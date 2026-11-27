@@ -3,9 +3,9 @@ using Features.PirateModule.Configuration;
 using Features.PirateModule.Core;
 
 namespace Features.PirateModule.Brain {
-    // A lobby pirate's brain, on the server. By priority: blown off the island → drift back to it; a player close by →
-    // stop and look at them; otherwise walk to another walk point and rest there a moment. Knockdown, HP and death are
-    // later steps.
+    // A lobby pirate's brain, on the server. By priority: knocked down → lie until the ragdoll gets up; blown off the
+    // island → drift back to it; a player close by → stop and look at them; otherwise walk to another walk point and rest
+    // there a moment. Death is a later step.
     public sealed class PirateTree : BtTree {
         private readonly PirateBrainBody _body;
         private readonly IPirateWalkRule _walkRule;
@@ -28,6 +28,7 @@ namespace Features.PirateModule.Brain {
         protected override BtNode Describe(BtBuilder builder) =>
             builder
                 .Priority("Pirate")
+                    .Guard("Knocked down", IsKnockedDown).Do("Lie until up", LieStill)
                     .Guard("Blown off the island", IsDrifting).Add(new PirateReturnNode("Drift back", _body, _walkRule, _returnRule, _configuration))
                     .Guard("Player close", IsPlayerClose).Add(new PirateWatchNode("Look at the player", _body, _senses, _configuration))
                     .Sequence("Wander")
@@ -36,6 +37,15 @@ namespace Features.PirateModule.Brain {
                     .End()
                 .End()
                 .Build();
+
+        private bool IsKnockedDown() =>
+            _body.Driver.IsKnockedDown;
+
+        // The ragdoll lies limp and gets up by itself (RagdollKnockdown); the brain only stops steering meanwhile.
+        private BtStatus LieStill(float deltaTime) {
+            _body.Controls.Stop();
+            return BtStatus.Running;
+        }
 
         private bool IsDrifting() =>
             _body.Drift.IsDrifting;

@@ -13,6 +13,15 @@ namespace Features.PirateModule.Configuration {
         [Tooltip("The colour of the pirate's body, so it does not look like a player.")]
         [SerializeField] private Color _bodyColor = new Color(0.55f, 0.12f, 0.1f);
 
+        [Header("Health")]
+        [Tooltip("A pirate's health when it appears.")]
+        [SerializeField, Min(1f)] private float _health = 100f;
+        [Tooltip("What an explosion does to a pirate at full strength (a player's weapons do their WeaponDefinition damage).")]
+        [SerializeField, Min(0f)] private float _explosionDamage = 60f;
+        [Tooltip("The wave speed at the pirate, m/s, from which an explosion does its full damage; a slower wave (farther, "
+            + "smaller) does less in proportion. The presets' centre speeds: small 15, medium 22, large 32.")]
+        [SerializeField, Min(0f)] private float _explosionFullDamageSpeed = 20f;
+
         [Header("Brain")]
         [Tooltip("How often the pirate's behaviour tree thinks, times a second (0 = every frame).")]
         [SerializeField, Min(0f)] private float _thinksPerSecond = 10f;
@@ -39,6 +48,9 @@ namespace Features.PirateModule.Configuration {
         public NetworkIdentity Prefab => _prefab;
         public int Count => _count;
         public Color BodyColor => _bodyColor;
+        public float Health => _health;
+        public float ExplosionDamage => _explosionDamage;
+        public float ExplosionFullDamageSpeed => _explosionFullDamageSpeed;
         public float ThinksPerSecond => _thinksPerSecond;
         public float WalkSpeedShare => _walkSpeedShare;
         public float ArriveDistance => _arriveDistance;

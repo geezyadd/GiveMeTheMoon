@@ -5,13 +5,16 @@ Built step by step from the spec "Lobby pirates" (2026-11-27). **Done:** step 1 
 spawn, the drift off the island, the explosion reaction) and step 2 (the brain: walk between the walk points, rest,
 and drift back to the island after being blown off — the last one asked by the user instead of the spec's "does not
 come back"), step 3 (stop and look at the nearest living player within 50 m — the user's number instead of the
-spec's 6 m). Next: HP and damage, death and respawn, the fall-off death.
+spec's 6 m), step 4 (health 100, damage from players' weapons and explosions, punch and shot reactions like a
+player's, lying while knocked down, a health bar over the head — the bar asked by the user). Next: death and respawn,
+the fall-off death.
 
 ## Key places
 - Assembly `Features.PirateModule` (`Scripts/`, layer 6): Mirror, Zenject, CharacterMovable, Connection, ShipModule
   (the overboard areas and rule for the drift), BehaviourTreeModule (+ `.Network`). Tests:
   `Features.PirateModule.Editor.Tests` (EditMode: the spawn point, walk, sight and return rules). Also references
-  PlayerLifeModule (the server list of player bodies the pirates see).
+  PlayerLifeModule (the server list of player bodies the pirates see), WeaponModule.Contracts and
+  ExplosionModule.Contracts (health as a weapon target and an explosion receiver).
 - `PirateConfiguration` (`GameResources/Configurations/PirateConfiguration_Default.asset`, Addressables group
   `Configurations`, bound in `ConfigurationInstaller`): the prefab, how many pirates (3), the body colour, and the
   brain's numbers (thinks 10 times a second, walk pace, arrive distance, give-up time, rest 2–5 s, the way back's height, clearance and edge margin, watch distance 50 m).
@@ -41,8 +44,16 @@ spec's 6 m). Next: HP and damage, death and respawn, the fall-off death.
 - The walk animation follows the wish's length like a player's stick, not the body's speed: keep the walk pace at 1
   (the player's walk) or the legs play the slower walk of the blend.
 - `PirateBodyColor` paints the body in the configured colour through a property block, on every peer.
-- `PlayerExplosionReaction` (PlayerBodyModule) is on the prefab: an explosion throws the ragdoll and knocks it limp
-  like a player.
+- Reactions copied from the player's prefab with the player's numbers: `PlayerExplosionReaction` (an explosion throws
+  the ragdoll and knocks it limp), `Target` + `PlayerHitPush` (a punch on the head; the server sees the attacker's copy
+  land it and pushes the real body), `PlayerWeaponImpactReaction` (a shot pushes the struck limb, may knock down).
+- **Health:** `PirateHealth` (server value, `SyncVar`, shown in the inspector) is a weapon target under its own id range
+  (`TARGET_ID_BASE + netId`, registered in `IWeaponTargetRegistry`) and an explosion receiver. `PirateWeaponTargetPart`
+  on each of the 21 solid colliders reports a struck collider as that target, so a player's shot does its
+  `WeaponDefinition` damage. An explosion does `ExplosionDamage` (60) scaled by the wave's speed at the pirate over
+  `ExplosionFullDamageSpeed` (20 m/s) (`PirateDamageRule`, tested). At 0 the pirate stops taking damage; death is step 5.
+- `HealthBar` child: a world-space canvas over the head with a red fill as wide as the health share
+  (`PirateHealthBar`, faces each peer's camera).
 - **Drift:** `PirateDriftSystem` (server, every 0.2 s) checks every spawned `PirateDrift` with the loose items' rule
   (`ShipOverboardRule.DecideItem`, `OverboardAreas`): outside every area → drift, over a floor again after a moment →
   back to normal. `PirateDrift` syncs the flag and runs `CharacterDrift` with the player's drift numbers
@@ -53,6 +64,7 @@ spec's 6 m). Next: HP and damage, death and respawn, the fall-off death.
   (`ServerSetIsland`) before `NetworkServer.Spawn`, and it passes a `PirateBrainBody` (driver, drift, walk points,
   current point) to the tree through `TreeArguments()`.
 - `PirateTree`, by priority:
+  0. `Guard("Knocked down")` → lie still until the ragdoll gets up (`RagdollKnockdown` decides when).
   1. `Guard("Blown off the island", drifting)` → `PirateReturnNode`: goes back around the island's rocks
      (`PirateIsland.RockBounds`, `PirateReturnRule`): from under the island out past its edge, up beside it above its
      top, then to a spot `ReturnHeight` above the nearest walk point; the drift ends over the floor and it lands.
@@ -63,8 +75,6 @@ spec's 6 m). Next: HP and damage, death and respawn, the fall-off death.
 - Window > GiveMeTheMoon > BT Inspector shows a pirate's tree live (select it in the host's Play mode).
 
 ## Known limits
-- No reaction to punches (`AttackModule`) or weapon hits yet: `PlayerHitPush` / `PlayerWeaponImpactReaction` and
-  damage come with the HP step.
 - The way back goes around the island's bounding box, not its real shape: other rocks in the way (another island)
   can still stop it. The fall-off death (a later step) will cover a pirate that never makes it back.
 - With a 50 m watch distance a pirate mostly stands and watches while players are near the island.
