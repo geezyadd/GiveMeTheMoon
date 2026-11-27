@@ -18,6 +18,8 @@ MonoBehaviour:
   _health: 100
   _explosionDamage: 60
   _explosionFullDamageSpeed: 20
+  _corpseSeconds: 10
+  _respawnSeconds: 30
   _thinksPerSecond: 10
   _walkSpeedShare: 1
   _arriveDistance: 0.8

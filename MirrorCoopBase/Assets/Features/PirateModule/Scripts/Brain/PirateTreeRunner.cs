@@ -11,6 +11,7 @@ namespace Features.PirateModule.Brain {
     public sealed class PirateTreeRunner : NetworkBtTreeRunner<PirateTree> {
         [SerializeField] private PirateBodyDriver _driver;
         [SerializeField] private PirateDrift _drift;
+        [SerializeField] private PirateHealth _health;
 
         private readonly List<Vector3> _walkPoints = new();
         private Bounds _islandBounds;
@@ -26,6 +27,6 @@ namespace Features.PirateModule.Brain {
         }
 
         protected override object[] TreeArguments() =>
-            new object[] { new PirateBrainBody(_driver, _drift, _walkPoints, _islandBounds) };
+            new object[] { new PirateBrainBody(_driver, _drift, _health, _walkPoints, _islandBounds) };
     }
 }

@@ -140,6 +140,7 @@ GameObject:
   - component: {fileID: 4411825329038679839}
   - component: {fileID: 5006098896011454157}
   - component: {fileID: 6154641691667595415}
+  - component: {fileID: 8123239753051545268}
   m_Layer: 0
   m_Name: Pirate
   m_TagString: Untagged
@@ -505,6 +506,7 @@ MonoBehaviour:
   syncInterval: 0
   _driver: {fileID: 7923382077893434752}
   _drift: {fileID: 5195118679789985128}
+  _health: {fileID: 5006098896011454157}
 --- !u!114 &1397723182175277107
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -589,6 +591,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _health: {fileID: 5006098896011454157}
+--- !u!114 &8123239753051545268
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1e7cf8c85cfabd428ba9c81df48bd25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _health: {fileID: 5006098896011454157}
+  _knockdown: {fileID: 6423245533352839334}
+  _healthBar: {fileID: 7014417416825220086}
 --- !u!1 &1653071117312433485
 GameObject:
   m_ObjectHideFlags: 0

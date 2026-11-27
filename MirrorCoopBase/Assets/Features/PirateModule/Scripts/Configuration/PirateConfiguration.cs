@@ -22,6 +22,12 @@ namespace Features.PirateModule.Configuration {
             + "smaller) does less in proportion. The presets' centre speeds: small 15, medium 22, large 32.")]
         [SerializeField, Min(0f)] private float _explosionFullDamageSpeed = 20f;
 
+        [Header("Death")]
+        [Tooltip("A dead pirate lies limp this long before it is removed, seconds.")]
+        [SerializeField, Min(0f)] private float _corpseSeconds = 10f;
+        [Tooltip("A new pirate appears this long after a dead one was removed, seconds, at a free walk point nobody sees.")]
+        [SerializeField, Min(0f)] private float _respawnSeconds = 30f;
+
         [Header("Brain")]
         [Tooltip("How often the pirate's behaviour tree thinks, times a second (0 = every frame).")]
         [SerializeField, Min(0f)] private float _thinksPerSecond = 10f;
@@ -51,6 +57,8 @@ namespace Features.PirateModule.Configuration {
         public float Health => _health;
         public float ExplosionDamage => _explosionDamage;
         public float ExplosionFullDamageSpeed => _explosionFullDamageSpeed;
+        public float CorpseSeconds => _corpseSeconds;
+        public float RespawnSeconds => _respawnSeconds;
         public float ThinksPerSecond => _thinksPerSecond;
         public float WalkSpeedShare => _walkSpeedShare;
         public float ArriveDistance => _arriveDistance;

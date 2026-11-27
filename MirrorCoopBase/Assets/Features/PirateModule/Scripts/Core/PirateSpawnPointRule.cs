@@ -26,5 +26,26 @@ namespace Features.PirateModule.Core {
             Array.Copy(indices, picked, count);
             return picked;
         }
+
+        public int PickUsable(IReadOnlyList<bool> usable, Random random) {
+            int usableCount = 0;
+            for (int i = 0; i < usable.Count; i++)
+                if (usable[i])
+                    usableCount++;
+
+            if (usableCount == 0)
+                return -1;
+
+            int pick = random.Next(usableCount);
+            for (int i = 0; i < usable.Count; i++) {
+                if (usable[i] == false)
+                    continue;
+                if (pick == 0)
+                    return i;
+                pick--;
+            }
+
+            return -1;
+        }
     }
 }

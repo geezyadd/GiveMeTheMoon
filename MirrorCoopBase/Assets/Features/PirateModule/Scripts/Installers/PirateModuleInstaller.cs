@@ -15,6 +15,7 @@ namespace Features.PirateModule.Installers {
             Container.BindInterfacesTo<PirateSpawnService>().AsSingle();
             Container.BindInterfacesTo<PiratePrefabRegistrationSystem>().AsSingle();
             Container.BindInterfacesTo<PirateDriftSystem>().AsSingle();
+            Container.BindInterfacesTo<PirateRespawnSystem>().AsSingle();
         }
     }
 }
