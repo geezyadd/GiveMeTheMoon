@@ -1,3 +1,4 @@
+using Features.PirateModule.Brain;
 using Features.PirateModule.Core;
 using Features.PirateModule.Systems;
 using Zenject;
@@ -7,6 +8,9 @@ namespace Features.PirateModule.Installers {
         public override void InstallBindings() {
             Container.BindInterfacesTo<PirateSpawnPointRule>().AsSingle();
             Container.BindInterfacesTo<PirateWalkRule>().AsSingle();
+            Container.BindInterfacesTo<PirateSightRule>().AsSingle();
+            Container.BindInterfacesTo<PirateReturnRule>().AsSingle();
+            Container.Bind<PirateSenses>().AsSingle();
             Container.BindInterfacesTo<PirateSpawnService>().AsSingle();
             Container.BindInterfacesTo<PiratePrefabRegistrationSystem>().AsSingle();
             Container.BindInterfacesTo<PirateDriftSystem>().AsSingle();

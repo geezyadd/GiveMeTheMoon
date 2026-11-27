@@ -8,7 +8,8 @@ namespace Features.PirateModule.Brain {
     public sealed class PirateBrainBody {
         private readonly Vector3[] _walkPoints;
 
-        public PirateBrainBody(PirateBodyDriver driver, PirateDrift drift, IReadOnlyList<Vector3> walkPoints) {
+        public PirateBrainBody(PirateBodyDriver driver, PirateDrift drift, IReadOnlyList<Vector3> walkPoints, Bounds islandBounds) {
+            IslandBounds = islandBounds;
             Driver = driver;
             Drift = drift;
             _walkPoints = new Vector3[walkPoints.Count];
@@ -19,6 +20,8 @@ namespace Features.PirateModule.Brain {
         public PirateBodyDriver Driver { get; }
         public PirateDrift Drift { get; }
         public IReadOnlyList<Vector3> WalkPoints => _walkPoints;
+        // The island's rocks, world bounds: what the way back goes around.
+        public Bounds IslandBounds { get; }
         public PirateMovementControls Controls => Driver.Controls;
         public Vector3 Position => Driver.Position;
 

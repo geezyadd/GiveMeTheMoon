@@ -4,17 +4,20 @@ using Features.PirateModule.Core;
 using UnityEngine;
 
 namespace Features.PirateModule.Brain {
-    // While the pirate drifts in open space (blown off its island): pushes it toward a spot above its nearest walk
-    // point, so it comes back; the drift ends over the island's floor and it lands. Running as long as it is ticked.
+    // While the pirate drifts in open space (blown off its island): pushes it back around the island's rocks to a spot
+    // above its nearest walk point (PirateReturnRule: out from under the island, up beside it, then over to the spot);
+    // the drift ends over the island's floor and it lands. Running as long as it is ticked.
     public sealed class PirateReturnNode : BtNode {
         private readonly PirateBrainBody _body;
         private readonly IPirateWalkRule _walkRule;
+        private readonly IPirateReturnRule _returnRule;
         private readonly PirateConfiguration _configuration;
 
-        public PirateReturnNode(string name, PirateBrainBody body, IPirateWalkRule walkRule, PirateConfiguration configuration)
-            : base(name) {
+        public PirateReturnNode(string name, PirateBrainBody body, IPirateWalkRule walkRule, IPirateReturnRule returnRule,
+            PirateConfiguration configuration) : base(name) {
             _body = body;
             _walkRule = walkRule;
+            _returnRule = returnRule;
             _configuration = configuration;
         }
 
@@ -30,9 +33,10 @@ namespace Features.PirateModule.Brain {
                 return BtStatus.Failure;
 
             Vector3 target = _body.WalkPoints[nearest] + Vector3.up * _configuration.ReturnHeight;
-            Vector3 direction = target - position;
-            _body.Controls.SetDriftPush(direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.zero);
-            _body.Driver.LookAlong(direction);
+            Vector3 push = _returnRule.Steer(_body.IslandBounds, position, target, _configuration.ReturnClearance,
+                _configuration.ReturnEdgeMargin);
+            _body.Controls.SetDriftPush(push);
+            _body.Driver.LookAlong(push);
             return BtStatus.Running;
         }
 

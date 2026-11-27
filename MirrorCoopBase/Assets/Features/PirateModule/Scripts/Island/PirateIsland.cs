@@ -14,6 +14,25 @@ namespace Features.PirateModule.Island {
 
         public IReadOnlyList<PirateWalkPoint> WalkPoints => _walkPoints;
 
+        // The world bounds of the island's rocks (its solid colliders): what a pirate flying back has to go around.
+        public Bounds RockBounds() {
+            Collider[] colliders = GetComponentsInChildren<Collider>();
+            Bounds bounds = new(transform.position, Vector3.zero);
+            bool hasAny = false;
+            foreach (Collider rock in colliders) {
+                if (rock.isTrigger || rock.enabled == false)
+                    continue;
+
+                if (hasAny)
+                    bounds.Encapsulate(rock.bounds);
+                else
+                    bounds = rock.bounds;
+                hasAny = true;
+            }
+
+            return bounds;
+        }
+
         [Inject]
         private void InjectDependencies(IPirateSpawnService pirateSpawnService) =>
             _pirateSpawnService = pirateSpawnService;

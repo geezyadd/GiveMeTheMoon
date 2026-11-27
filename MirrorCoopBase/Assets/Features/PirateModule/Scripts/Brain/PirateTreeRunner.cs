@@ -13,10 +13,12 @@ namespace Features.PirateModule.Brain {
         [SerializeField] private PirateDrift _drift;
 
         private readonly List<Vector3> _walkPoints = new();
+        private Bounds _islandBounds;
 
         [Server]
         public void ServerSetIsland(PirateIsland island) {
             _walkPoints.Clear();
+            _islandBounds = island.RockBounds();
             IReadOnlyList<PirateWalkPoint> points = island.WalkPoints;
             for (int i = 0; i < points.Count; i++)
                 if (points[i] != null)
@@ -24,6 +26,6 @@ namespace Features.PirateModule.Brain {
         }
 
         protected override object[] TreeArguments() =>
-            new object[] { new PirateBrainBody(_driver, _drift, _walkPoints) };
+            new object[] { new PirateBrainBody(_driver, _drift, _walkPoints, _islandBounds) };
     }
 }

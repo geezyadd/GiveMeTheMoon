@@ -21,4 +21,7 @@ MonoBehaviour:
   _walkGiveUpSeconds: 15
   _restMinSeconds: 2
   _restMaxSeconds: 5
+  _returnClearance: 1
+  _returnEdgeMargin: 1.5
+  _watchDistance: 50
   _returnHeight: 2

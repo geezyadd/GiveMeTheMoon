@@ -4,17 +4,19 @@ Lobby pirates: server-owned bodies that look and move like players and live on t
 Built step by step from the spec "Lobby pirates" (2026-11-27). **Done:** step 1 (the island, the prefab, the server
 spawn, the drift off the island, the explosion reaction) and step 2 (the brain: walk between the walk points, rest,
 and drift back to the island after being blown off — the last one asked by the user instead of the spec's "does not
-come back"). Next: looking at players, HP and damage, death and respawn, the fall-off death.
+come back"), step 3 (stop and look at the nearest living player within 50 m — the user's number instead of the
+spec's 6 m). Next: HP and damage, death and respawn, the fall-off death.
 
 ## Key places
 - Assembly `Features.PirateModule` (`Scripts/`, layer 6): Mirror, Zenject, CharacterMovable, Connection, ShipModule
   (the overboard areas and rule for the drift), BehaviourTreeModule (+ `.Network`). Tests:
-  `Features.PirateModule.Editor.Tests` (EditMode: the spawn point rule, the walk rule).
+  `Features.PirateModule.Editor.Tests` (EditMode: the spawn point, walk, sight and return rules). Also references
+  PlayerLifeModule (the server list of player bodies the pirates see).
 - `PirateConfiguration` (`GameResources/Configurations/PirateConfiguration_Default.asset`, Addressables group
   `Configurations`, bound in `ConfigurationInstaller`): the prefab, how many pirates (3), the body colour, and the
-  brain's numbers (thinks 10 times a second, walk pace, arrive distance, give-up time, rest 2–5 s, return height).
-- `PirateModuleInstaller` (installed in `GlobalSceneInstaller`): the spawn service, the spawn point and walk rules, the
-  prefab registration and the drift system.
+  brain's numbers (thinks 10 times a second, walk pace, arrive distance, give-up time, rest 2–5 s, the way back's height, clearance and edge margin, watch distance 50 m).
+- `PirateModuleInstaller` (installed in `GlobalSceneInstaller`): the spawn service, the spawn point, walk, sight and
+  return rules, `PirateSenses`, the prefab registration and the drift system.
 
 ## Island and spawn
 - `LobbyScene` → `RockIslands/Island_Pirates`: a rock island further from the spawn than the others, built like them.
@@ -51,16 +53,20 @@ come back"). Next: looking at players, HP and damage, death and respawn, the fal
   (`ServerSetIsland`) before `NetworkServer.Spawn`, and it passes a `PirateBrainBody` (driver, drift, walk points,
   current point) to the tree through `TreeArguments()`.
 - `PirateTree`, by priority:
-  1. `Guard("Blown off the island", drifting)` → `PirateReturnNode`: pushes toward a spot `ReturnHeight` above the
-     nearest walk point; the drift ends over the floor and the pirate lands.
-  2. `Sequence("Wander")`: `PirateWalkNode` (another random point, `PirateWalkRule`; Failure after `WalkGiveUpSeconds`)
+  1. `Guard("Blown off the island", drifting)` → `PirateReturnNode`: goes back around the island's rocks
+     (`PirateIsland.RockBounds`, `PirateReturnRule`): from under the island out past its edge, up beside it above its
+     top, then to a spot `ReturnHeight` above the nearest walk point; the drift ends over the floor and it lands.
+  2. `Guard("Player close", ...)` → `PirateWatchNode`: a living player within `WatchDistance` (3D) → stop and turn to
+     the nearest one (`PirateSenses` reads `IPlayerBodyRegistry.ServerBodies`; `PirateSightRule`).
+  3. `Sequence("Wander")`: `PirateWalkNode` (another random point, `PirateWalkRule`; Failure after `WalkGiveUpSeconds`)
      → `PirateRestNode` (random 2–5 s).
 - Window > GiveMeTheMoon > BT Inspector shows a pirate's tree live (select it in the host's Play mode).
 
 ## Known limits
 - No reaction to punches (`AttackModule`) or weapon hits yet: `PlayerHitPush` / `PlayerWeaponImpactReaction` and
   damage come with the HP step.
-- The way back is a straight push: a pirate blown below the island can get stuck under it. The fall-off death (a later
-  step) will cover a pirate that never makes it back.
+- The way back goes around the island's bounding box, not its real shape: other rocks in the way (another island)
+  can still stop it. The fall-off death (a later step) will cover a pirate that never makes it back.
+- With a 50 m watch distance a pirate mostly stands and watches while players are near the island.
 - A walk goes straight to its point (no path finding); a blocked walk gives up after `WalkGiveUpSeconds`.
 - Checked by hand as host only; the two-player pass is the last step.
