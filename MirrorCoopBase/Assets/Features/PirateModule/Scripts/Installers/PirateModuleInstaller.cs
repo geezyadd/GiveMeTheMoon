@@ -6,6 +6,7 @@ namespace Features.PirateModule.Installers {
     public sealed class PirateModuleInstaller : Installer<PirateModuleInstaller> {
         public override void InstallBindings() {
             Container.BindInterfacesTo<PirateSpawnPointRule>().AsSingle();
+            Container.BindInterfacesTo<PirateWalkRule>().AsSingle();
             Container.BindInterfacesTo<PirateSpawnService>().AsSingle();
             Container.BindInterfacesTo<PiratePrefabRegistrationSystem>().AsSingle();
             Container.BindInterfacesTo<PirateDriftSystem>().AsSingle();

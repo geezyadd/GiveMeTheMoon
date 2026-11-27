@@ -132,6 +132,12 @@ namespace Features.CharacterMovableModule.Scripts {
             _jump.RefillAirJumps(ExtraAirJumps);
         }
 
+        // On the server, for a body nobody owns: where the AI looks, degrees around the up axis. Copies get it through the
+        // state packets like an owner's look.
+        [Server]
+        public void SetServerLook(float yaw) =>
+            _facingYaw = yaw;
+
         // On a peer that does not own this body: the look to turn toward instead of the synced one, degrees around the
         // up axis, so a simulated copy turns at the same moment as it walks. ClearRemoteLook goes back to the synced one.
         public void SetRemoteLook(float yaw) {

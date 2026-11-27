@@ -1,17 +1,20 @@
 # PirateModule
 
 Lobby pirates: server-owned bodies that look and move like players and live on their own rock island in the lobby.
-Built step by step from the spec "Lobby pirates" (2026-11-27). **Step 1 is done:** the island, the prefab, the server
-spawn, the drift off the island and the explosion reaction. The pirates only stand for now; walking (behaviour tree),
-looking at players, HP and damage, death and respawn, and the fall-off death are the next steps.
+Built step by step from the spec "Lobby pirates" (2026-11-27). **Done:** step 1 (the island, the prefab, the server
+spawn, the drift off the island, the explosion reaction) and step 2 (the brain: walk between the walk points, rest,
+and drift back to the island after being blown off — the last one asked by the user instead of the spec's "does not
+come back"). Next: looking at players, HP and damage, death and respawn, the fall-off death.
 
 ## Key places
 - Assembly `Features.PirateModule` (`Scripts/`, layer 6): Mirror, Zenject, CharacterMovable, Connection, ShipModule
-  (the overboard areas and rule for the drift). Tests: `Features.PirateModule.Editor.Tests` (EditMode).
+  (the overboard areas and rule for the drift), BehaviourTreeModule (+ `.Network`). Tests:
+  `Features.PirateModule.Editor.Tests` (EditMode: the spawn point rule, the walk rule).
 - `PirateConfiguration` (`GameResources/Configurations/PirateConfiguration_Default.asset`, Addressables group
-  `Configurations`, bound in `ConfigurationInstaller`): the prefab, how many pirates (3), the body colour.
-- `PirateModuleInstaller` (installed in `GlobalSceneInstaller`): the spawn service and rule, the prefab registration and
-  the drift system.
+  `Configurations`, bound in `ConfigurationInstaller`): the prefab, how many pirates (3), the body colour, and the
+  brain's numbers (thinks 10 times a second, walk pace, arrive distance, give-up time, rest 2–5 s, return height).
+- `PirateModuleInstaller` (installed in `GlobalSceneInstaller`): the spawn service, the spawn point and walk rules, the
+  prefab registration and the drift system.
 
 ## Island and spawn
 - `LobbyScene` → `RockIslands/Island_Pirates`: a rock island further from the spawn than the others, built like them.
@@ -30,8 +33,11 @@ looking at players, HP and damage, death and respawn, and the fall-off death are
   server for a body nobody owns. Movement, float spring, carrier riding, ragdoll and the replica's state packets use it
   instead of `isOwned`, so the server simulates a pirate the way an owner simulates a player, and clients show a copy
   through PlayerReplicaModule.
-- `PirateBodyDriver` hands the movement `PirateMovementControls` on the server (`CharacterMovableBase.SetServerInput`).
-  They press nothing yet, so the pirate stands.
+- `PirateBodyDriver` hands the movement `PirateMovementControls` on the server (`CharacterMovableBase.SetServerInput`)
+  and turns the body (`CharacterMovableBase.SetServerLook`; copies get the look through the state packets). The
+  controls carry the brain's walk wish and, while drifting, its push (`IDriftSteering`, read by `CharacterDrift`).
+- The walk animation follows the wish's length like a player's stick, not the body's speed: keep the walk pace at 1
+  (the player's walk) or the legs play the slower walk of the blend.
 - `PirateBodyColor` paints the body in the configured colour through a property block, on every peer.
 - `PlayerExplosionReaction` (PlayerBodyModule) is on the prefab: an explosion throws the ragdoll and knocks it limp
   like a player.
@@ -40,8 +46,21 @@ looking at players, HP and damage, death and respawn, and the fall-off death are
   back to normal. `PirateDrift` syncs the flag and runs `CharacterDrift` with the player's drift numbers
   (`ShipOverboardConfiguration.Drift`). The rule's "too far, remove" answer is ignored until the fall-off step.
 
+## Brain (`Scripts/Brain`, server only)
+- `PirateTreeRunner` (`NetworkBtTreeRunner<PirateTree>` on the prefab): the spawn service gives it the island
+  (`ServerSetIsland`) before `NetworkServer.Spawn`, and it passes a `PirateBrainBody` (driver, drift, walk points,
+  current point) to the tree through `TreeArguments()`.
+- `PirateTree`, by priority:
+  1. `Guard("Blown off the island", drifting)` → `PirateReturnNode`: pushes toward a spot `ReturnHeight` above the
+     nearest walk point; the drift ends over the floor and the pirate lands.
+  2. `Sequence("Wander")`: `PirateWalkNode` (another random point, `PirateWalkRule`; Failure after `WalkGiveUpSeconds`)
+     → `PirateRestNode` (random 2–5 s).
+- Window > GiveMeTheMoon > BT Inspector shows a pirate's tree live (select it in the host's Play mode).
+
 ## Known limits
 - No reaction to punches (`AttackModule`) or weapon hits yet: `PlayerHitPush` / `PlayerWeaponImpactReaction` and
   damage come with the HP step.
-- A pirate that drifts away stays in the void forever (the fall-off death is a later step).
+- The way back is a straight push: a pirate blown below the island can get stuck under it. The fall-off death (a later
+  step) will cover a pirate that never makes it back.
+- A walk goes straight to its point (no path finding); a blocked walk gives up after `WalkGiveUpSeconds`.
 - Checked by hand as host only; the two-player pass is the last step.

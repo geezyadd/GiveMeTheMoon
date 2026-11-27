@@ -82,6 +82,9 @@ Queries a priority uses so it does not interrupt a running branch for nothing (b
   `DiContainer.Inject`. **Exception to the constructor-injection rule:** nodes are created with `new` inside
   `Describe` (their constructor takes plain values only), so a node gets its services through an `[Inject]` method
   named `InjectDependencies`. Services are not available in a node's constructor.
+- Objects of one tree's body that no container holds (its components, its island's points) go to the tree's
+  constructor through the runner's `protected virtual object[] TreeArguments()` (`BtTreeFactory.Create<TTree>(args)`,
+  passed to `DiContainer.Instantiate` as extra arguments). Example: `PirateTreeRunner` (PirateModule).
 - Both runners implement `IBtTreeHolder` (`TryGetTree`), which the editor inspector reads.
 
 ## Editor inspector (`Scripts/Editor`)

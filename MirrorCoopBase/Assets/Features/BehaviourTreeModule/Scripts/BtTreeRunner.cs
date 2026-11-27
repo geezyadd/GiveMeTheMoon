@@ -14,7 +14,7 @@ namespace Features.BehaviourTreeModule {
             _treeFactory = new BtTreeFactory(container);
 
         private void Start() {
-            _tree = _treeFactory.Create<TTree>();
+            _tree = _treeFactory.Create<TTree>(TreeArguments());
             _tickRateLimiter = new BtTickRateLimiter(_tree.TicksPerSecond);
         }
 
@@ -33,6 +33,10 @@ namespace Features.BehaviourTreeModule {
             if (_tree != null)
                 _tree.Dispose();
         }
+
+        // Objects of this tree's body passed to the tree's constructor besides the container's bindings.
+        protected virtual object[] TreeArguments() =>
+            System.Array.Empty<object>();
 
         public bool TryGetTree(out BtTree tree) {
             tree = _tree;

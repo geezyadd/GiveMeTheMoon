@@ -2,7 +2,8 @@ using Mirror;
 using UnityEngine;
 
 namespace Features.PirateModule.Configuration {
-    // The lobby pirates: their prefab, how many the server spawns on the pirate island and the colour of their body.
+    // The lobby pirates: their prefab, how many the server spawns on the pirate island, the colour of their body and
+    // the numbers of their brain (walking between the walk points, resting, coming back after being blown off).
     [CreateAssetMenu(fileName = nameof(PirateConfiguration) + "_Default", menuName = "Configurations/Pirate/" + nameof(PirateConfiguration))]
     public sealed class PirateConfiguration : ScriptableObject {
         [Tooltip("The pirate's body: the player's body, movement, ragdoll and animator without the human player's parts.")]
@@ -12,8 +13,32 @@ namespace Features.PirateModule.Configuration {
         [Tooltip("The colour of the pirate's body, so it does not look like a player.")]
         [SerializeField] private Color _bodyColor = new Color(0.55f, 0.12f, 0.1f);
 
+        [Header("Brain")]
+        [Tooltip("How often the pirate's behaviour tree thinks, times a second (0 = every frame).")]
+        [SerializeField, Min(0f)] private float _thinksPerSecond = 10f;
+        [Tooltip("Walking pace: the share of the player's walk speed (0..1). The walk animation follows the same share, "
+            + "like a player's stick: below 1 the pirate walks slower and its legs play the slower walk of the blend.")]
+        [SerializeField, Range(0.1f, 1f)] private float _walkSpeedShare = 1f;
+        [Tooltip("A walk point counts as reached this close, meters (flat distance).")]
+        [SerializeField, Min(0.1f)] private float _arriveDistance = 0.8f;
+        [Tooltip("A walk that has not reached its point by then gives up, seconds (something is in the way).")]
+        [SerializeField, Min(1f)] private float _walkGiveUpSeconds = 15f;
+        [Tooltip("Shortest rest at a point, seconds.")]
+        [SerializeField, Min(0f)] private float _restMinSeconds = 2f;
+        [Tooltip("Longest rest at a point, seconds.")]
+        [SerializeField, Min(0f)] private float _restMaxSeconds = 5f;
+        [Tooltip("A pirate blown off the island drifts back toward this height above its nearest walk point, meters.")]
+        [SerializeField, Min(0f)] private float _returnHeight = 2f;
+
         public NetworkIdentity Prefab => _prefab;
         public int Count => _count;
         public Color BodyColor => _bodyColor;
+        public float ThinksPerSecond => _thinksPerSecond;
+        public float WalkSpeedShare => _walkSpeedShare;
+        public float ArriveDistance => _arriveDistance;
+        public float WalkGiveUpSeconds => _walkGiveUpSeconds;
+        public float RestMinSeconds => _restMinSeconds;
+        public float RestMaxSeconds => Mathf.Max(_restMinSeconds, _restMaxSeconds);
+        public float ReturnHeight => _returnHeight;
     }
 }

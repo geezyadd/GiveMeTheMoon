@@ -8,8 +8,10 @@ namespace Features.BehaviourTreeModule {
         public BtTreeFactory(DiContainer container) =>
             _container = container;
 
-        public TTree Create<TTree>() where TTree : BtTree {
-            TTree tree = _container.Instantiate<TTree>();
+        // The extra arguments go to the tree's constructor before the container's bindings: objects of this one tree
+        // (its body's components) that no container holds.
+        public TTree Create<TTree>(params object[] extraArguments) where TTree : BtTree {
+            TTree tree = _container.Instantiate<TTree>(extraArguments);
             tree.Build();
             InjectBranch(tree.Root);
             return tree;

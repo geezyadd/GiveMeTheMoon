@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.PirateModule.Brain;
 using Features.PirateModule.Configuration;
 using Features.PirateModule.Island;
 using Mirror;
@@ -23,11 +24,14 @@ namespace Features.PirateModule.Core {
             IReadOnlyList<PirateWalkPoint> points = island.WalkPoints;
             IReadOnlyList<int> picked = _pirateSpawnPointRule.PickDistinct(_pirateConfiguration.Count, points.Count, _random);
             for (int i = 0; i < picked.Count; i++)
-                Spawn(points[picked[i]], island.gameObject.scene);
+                Spawn(island, points[picked[i]], island.gameObject.scene);
         }
 
-        private void Spawn(PirateWalkPoint point, Scene scene) {
+        private void Spawn(PirateIsland island, PirateWalkPoint point, Scene scene) {
             NetworkIdentity pirate = Object.Instantiate(_pirateConfiguration.Prefab, point.Position, point.Rotation);
+            // Before the spawn: the brain is built in OnStartServer with the island's walk points.
+            if (pirate.TryGetComponent(out PirateTreeRunner treeRunner))
+                treeRunner.ServerSetIsland(island);
             SceneManager.MoveGameObjectToScene(pirate.gameObject, scene);
             NetworkServer.Spawn(pirate.gameObject);
         }

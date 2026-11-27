@@ -15,3 +15,10 @@ MonoBehaviour:
   _prefab: {fileID: 8912313244057681703, guid: 7749ffdbb2fea934ba76e75e8ab1ef12, type: 3}
   _count: 3
   _bodyColor: {r: 0.55, g: 0.12, b: 0.1, a: 1}
+  _thinksPerSecond: 10
+  _walkSpeedShare: 1
+  _arriveDistance: 0.8
+  _walkGiveUpSeconds: 15
+  _restMinSeconds: 2
+  _restMaxSeconds: 5
+  _returnHeight: 2

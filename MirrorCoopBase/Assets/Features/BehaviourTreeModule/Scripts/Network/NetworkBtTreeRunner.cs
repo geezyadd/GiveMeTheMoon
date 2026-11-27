@@ -30,7 +30,7 @@ namespace Features.BehaviourTreeModule.Network {
         }
 
         public override void OnStartServer() {
-            _tree = _treeFactory.Create<TTree>();
+            _tree = _treeFactory.Create<TTree>(TreeArguments());
             _tickRateLimiter = new BtTickRateLimiter(_tree.TicksPerSecond);
         }
 
@@ -39,6 +39,10 @@ namespace Features.BehaviourTreeModule.Network {
             _tree = null;
             _tickRateLimiter = null;
         }
+
+        // Objects of this tree's body passed to the tree's constructor besides the container's bindings.
+        protected virtual object[] TreeArguments() =>
+            System.Array.Empty<object>();
 
         public bool TryGetTree(out BtTree tree) {
             tree = _tree;
