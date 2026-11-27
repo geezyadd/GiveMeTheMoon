@@ -213,8 +213,11 @@ namespace Features.PlayerReplicaModule {
             BodyStatePacket packet = _delayBuffer.Current;
             BodyCorrectionSettings settings = _configuration.CorrectionSettings;
             // Ahead along the velocity only while the owner walks: a braking owner's velocity would carry the target
-            // past the place they stop at, and the copy would be pulled back.
-            bool ownerSteers = packet.WalkDirection != Vector2.zero;
+            // past the place they stop at, and the copy would be pulled back. A drifting body does not brake (its drift
+            // or an AI's push carries it), so it is followed the same way; with no gravity it has no jumps to keep the
+            // height dead zone for either.
+            bool isDrifting = packet.Has(BodyStateFlags.Drifting);
+            bool ownerSteers = packet.WalkDirection != Vector2.zero || isDrifting;
             double age = ownerSteers ? showTime - packet.ServerTime : 0d;
             Vector3 localTarget = CorrectionTarget.Predict(packet.RelativePosition, packet.RelativeVelocity, age, settings.LeadLimitSeconds);
             Vector3 target = _carrierFrame.ToWorldPoint(localTarget);
@@ -225,7 +228,7 @@ namespace Features.PlayerReplicaModule {
             bool isStuck = _groundTimer.IsStuck(settings.GroundMismatchSeconds);
             Vector3 error = target - body.Position;
             _channel.ReceiveStats.RecordError(error.magnitude, Time.unscaledTimeAsDouble);
-            PositionCorrectionStep step = PositionCorrection.Compute(error, ownerSteers, isStuck, settings);
+            PositionCorrectionStep step = PositionCorrection.Compute(error, ownerSteers, isStuck || isDrifting, settings);
             if (step.IsSnap) {
                 Snap(body, target, ownerVelocity, true);
                 return;

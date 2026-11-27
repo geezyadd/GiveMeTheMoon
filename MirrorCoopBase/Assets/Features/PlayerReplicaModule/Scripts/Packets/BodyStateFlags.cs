@@ -11,6 +11,9 @@ namespace Features.PlayerReplicaModule.Packets {
         Seated = 1 << 3,
         Dead = 1 << 4,
         // The owner's emote plays (IEmotePlays.IsEmoting); a copy stops its emote as soon as this is off.
-        Emoting = 1 << 5
+        Emoting = 1 << 5,
+        // The body drifts in open space (no gravity, pushed along by its drift): a copy follows it like a walking owner,
+        // ahead along its velocity and without the height dead zone that is there for jumps.
+        Drifting = 1 << 6
     }
 }

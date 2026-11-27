@@ -73,6 +73,8 @@ namespace Features.PlayerReplicaModule.Sending {
                 flags |= BodyStateFlags.Grounded;
             if (_emotePlays != null && _emotePlays.IsEmoting)
                 flags |= BodyStateFlags.Emoting;
+            if (_movable.IsDrifting)
+                flags |= BodyStateFlags.Drifting;
 
             return flags;
         }
