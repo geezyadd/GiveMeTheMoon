@@ -1,0 +1,14 @@
+using Features.PirateModule.Core;
+using Features.PirateModule.Systems;
+using Zenject;
+
+namespace Features.PirateModule.Installers {
+    public sealed class PirateModuleInstaller : Installer<PirateModuleInstaller> {
+        public override void InstallBindings() {
+            Container.BindInterfacesTo<PirateSpawnPointRule>().AsSingle();
+            Container.BindInterfacesTo<PirateSpawnService>().AsSingle();
+            Container.BindInterfacesTo<PiratePrefabRegistrationSystem>().AsSingle();
+            Container.BindInterfacesTo<PirateDriftSystem>().AsSingle();
+        }
+    }
+}

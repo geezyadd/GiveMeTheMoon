@@ -14,6 +14,7 @@ using Features.GrabModule.Scripts;
 using Features.InputModule.Realization.Scripts;
 using Features.InventoryModule.Scripts;
 using Features.PlayerLifeModule.Scripts.Installers;
+using Features.PirateModule.Installers;
 using Features.PlayerProfileModule.Scripts;
 using Features.ShipDamageModule.Scripts;
 using Features.ShipImpactModule.Scripts;
@@ -65,6 +66,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             StagePresetModuleInstaller.Install(Container);
             TooltipModuleInstaller.Install(Container);
             CrewInviteModuleInstaller.Install(Container);
+            PirateModuleInstaller.Install(Container);
             ConnectionModuleInstaller.Install(Container);
             WindowsModuleInstaller.Install(Container);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

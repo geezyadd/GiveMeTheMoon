@@ -77,7 +77,7 @@ namespace Features.PlayerReplicaModule {
         }
 
         private void FixedUpdate() {
-            if (_channel.isOwned || _configuration == null)
+            if (_movable.SimulatesSelf || _configuration == null)
                 return;
 
             Rigidbody capsule = _movable.Body;
@@ -165,7 +165,7 @@ namespace Features.PlayerReplicaModule {
 
         // The server moved the body: it waits at the new place for the owner's packets from after the move.
         private void OnPlaced(byte placeCount) {
-            if (_channel.isOwned)
+            if (_movable.SimulatesSelf)
                 return;
 
             _placementFence.Begin(placeCount, Time.timeAsDouble);
