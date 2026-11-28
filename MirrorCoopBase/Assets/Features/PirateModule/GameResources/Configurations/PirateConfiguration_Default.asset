@@ -20,6 +20,13 @@ MonoBehaviour:
   _explosionFullDamageSpeed: 20
   _corpseSeconds: 10
   _respawnSeconds: 30
+  _weapons:
+  - {fileID: 11400000, guid: 03cbf702d05c0e6459e2cc6281121f48, type: 2}
+  - {fileID: 11400000, guid: 6a2884ccfb50d814e9276e33a843d980, type: 2}
+  _shootRange: 30
+  _shotPauseMinSeconds: 0
+  _shotPauseMaxSeconds: 0
+  _aimSpreadDegrees: 4
   _thinksPerSecond: 10
   _walkSpeedShare: 1
   _arriveDistance: 0.8

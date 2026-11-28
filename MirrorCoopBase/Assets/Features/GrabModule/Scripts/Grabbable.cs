@@ -77,7 +77,8 @@ namespace Features.GrabModule.Scripts {
                 _rb.position = position;
         }
 
-        internal void ApplyHold(Transform holdPoint) {
+        // Public for a holder that is not a player's hand (a lobby pirate's weapon), applied on every peer like the hand's.
+        public void ApplyHold(Transform holdPoint) {
             ShowIfStowed();
             _isHeld = true;
             _holdPoint = holdPoint;
@@ -101,14 +102,14 @@ namespace Features.GrabModule.Scripts {
             _stowedVisibility.Hide();
         }
 
-        internal void ApplyRelease() {
+        public void ApplyRelease() {
             ShowIfStowed();
             _isHeld = false;
             _holdPoint = null;
             ApplyLoosePhysics();
         }
 
-        internal void FollowHolder() {
+        public void FollowHolder() {
             if (_holdPoint == null)
                 return;
 

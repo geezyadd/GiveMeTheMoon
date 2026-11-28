@@ -14,6 +14,7 @@ namespace Features.PirateModule.Brain {
         [SerializeField] private PirateBodyDriver _driver;
         [SerializeField] private PirateDrift _drift;
         [SerializeField] private PirateHealth _health;
+        [SerializeField] private PirateWeaponHand _weaponHand;
 
         private PirateIslandClaims _claims;
         private IReadOnlyList<PiratePatrolIsland> _islands = System.Array.Empty<PiratePatrolIsland>();
@@ -38,7 +39,7 @@ namespace Features.PirateModule.Brain {
         }
 
         protected override object[] TreeArguments() {
-            _body = new PirateBrainBody(_driver, _drift, _health, _islands, _homeIsland);
+            _body = new PirateBrainBody(_driver, _drift, _health, _weaponHand, _islands, _homeIsland);
             return new object[] { _body };
         }
     }

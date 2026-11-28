@@ -4,13 +4,14 @@ using Features.PirateModule.Island;
 using UnityEngine;
 
 namespace Features.PirateModule.Brain {
-    // What one pirate's brain works with: its body (controls, position, look), its drift and health, and the islands of
+    // What one pirate's brain works with: its body (controls, position, look), its drift, health and weapon hand, and the islands of
     // its patrol with the one it stands on and the one it flies to. Made by the tree runner on the server and handed to
     // the tree's constructor.
     public sealed class PirateBrainBody {
-        public PirateBrainBody(PirateBodyDriver driver, PirateDrift drift, PirateHealth health,
+        public PirateBrainBody(PirateBodyDriver driver, PirateDrift drift, PirateHealth health, PirateWeaponHand hand,
             IReadOnlyList<PiratePatrolIsland> islands, int homeIsland) {
             Driver = driver;
+            Hand = hand;
             Drift = drift;
             Health = health;
             Islands = islands;
@@ -20,6 +21,7 @@ namespace Features.PirateModule.Brain {
         public PirateBodyDriver Driver { get; }
         public PirateDrift Drift { get; }
         public PirateHealth Health { get; }
+        public PirateWeaponHand Hand { get; }
         public IReadOnlyList<PiratePatrolIsland> Islands { get; }
         public PirateMovementControls Controls => Driver.Controls;
         public Vector3 Position => Driver.Position;

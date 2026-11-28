@@ -197,7 +197,7 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
 - **The drift** (`CharacterDrift`, CharacterMovableModule): each peer drifts the body it simulates: weightless
   (`IMovableBody.SetWeightless`), the movement neither walks nor jumps, the speed fades to a slow drift, the owner's
   move keys push it along the view (not while it lies limp in a knockdown, since 2026-11-27: then it only drifts; 3 m/s² up to 4 m/s, times this peer's `DriftPushScaleModel.Scale`: the debug window's Player → "Drift speed"
-  slider, x1..x10, `Debug/ShipOverboardDebugSystem`); the ragdoll turns smoothly to fly head first (PlayerBodyModule). The fall kill
+  slider, x1..x10, starts at x10 since 2026-11-28, `Debug/ShipOverboardDebugSystem`); the ragdoll turns smoothly to fly head first (PlayerBodyModule). The fall kill
   skips a drifter (`IShipOverboardQuery`). Ends also on death (`ShipRunRiderService.ServerReleaseRider`). Not restored
   on a rejoin.
 - **Loose items drift too** (`ShipOverboardItemSystem`, server, every 0.2 s, rule `ShipOverboardRule.DecideItem`, since

@@ -17,6 +17,8 @@ namespace Features.WeaponModule.Scripts.Network {
     // (CmdShot), which checks it against what it knows (holding, rounds, the hit rule), applies a target hit, launches
     // the real projectile and tells every other peer, which shows the same shot (RpcShot). The trigger and the aim are
     // also synced, throttled, for what lasts between shots (barrel spin, the weapon's pose in other players' views).
+    // A body the server spawned without an owner (a lobby pirate) is its own holder on the server: the server pulls its
+    // trigger, takes its shots without a command and tells every client, the host's own client included.
     public sealed class WeaponHolderSync : NetworkBehaviour {
         [SyncVar]
         private bool _isTriggerHeld;
@@ -52,6 +54,10 @@ namespace Features.WeaponModule.Scripts.Network {
         public bool OwnerIsTriggerHeld => _isSentTriggerHeld;
         public Vector3 AimDirection => _aimDirection;
         public IWeapon Weapon => IsAlive(_weapon) ? _weapon : null;
+
+        // The peer that pulls the trigger: the owner of a player's body, or the server for a body nobody owns.
+        private bool IsServerHolder => isServer && connectionToClient == null;
+        private bool IsHolderPeer => isOwned || IsServerHolder;
 
         // How ready the held weapon's next shot is on the holder's peer: the reload while one runs.
         public float OwnerReadiness {
@@ -99,7 +105,7 @@ namespace Features.WeaponModule.Scripts.Network {
         // Every other peer moves the held weapon's fire mode from the synced trigger, only for what lasts between
         // shots (a minigun's barrels spin up); its shots come from the server.
         private void Update() {
-            if (_shooter == null || isOwned || IsAlive(_weapon) == false)
+            if (_shooter == null || IsHolderPeer || IsAlive(_weapon) == false)
                 return;
 
             _shooter.Advance(_isTriggerHeld && _weapon.IsUsable, Time.deltaTime, _weapon.Feel);
@@ -115,12 +121,13 @@ namespace Features.WeaponModule.Scripts.Network {
             _shooter = _weaponShooterFactory.Create(weapon.Definition);
             _ownColliders.Collect(_impactLookup, netId, weapon as Object);
             if (isServer)
-                _serverHolding = new ServerWeaponHolding(weapon.Definition, _weaponIndex, _playerIdentityService.GetKey(connectionToClient), aim);
+                _serverHolding = new ServerWeaponHolding(weapon.Definition, _weaponIndex,
+                    connectionToClient != null ? _playerIdentityService.GetKey(connectionToClient) : default, aim);
 
+            _isSentTriggerHeld = false;
             if (isOwned == false)
                 return;
 
-            _isSentTriggerHeld = false;
             _weaponService.Equip(weapon, this);
             weapon.Feel.SetViewOwned(true);
         }
@@ -205,7 +212,10 @@ namespace Features.WeaponModule.Scripts.Network {
             WeaponShotMessage message = WeaponShotMessage.From(outcome, _weaponIndex, ++_sequence);
             _shotPresenter.Present(_weapon.Definition, _weapon.Feel, outcome, ProjectileId(message.Sequence), spawnsCopy: isServer == false,
                 _ownColliders.Colliders);
-            CmdShot(message);
+            if (IsServerHolder)
+                ServerTakeShot(message);
+            else
+                CmdShot(message);
         }
 
         private void SendAim(Vector3 frameAimDirection, bool isTriggerHeld) {
@@ -235,7 +245,10 @@ namespace Features.WeaponModule.Scripts.Network {
         }
 
         [Command]
-        private void CmdShot(WeaponShotMessage message) {
+        private void CmdShot(WeaponShotMessage message) =>
+            ServerTakeShot(message);
+
+        private void ServerTakeShot(WeaponShotMessage message) {
             if (_serverHolding == null || IsAlive(_weapon) == false || message.WeaponIndex != _weaponIndex)
                 return;
 
@@ -256,6 +269,10 @@ namespace Features.WeaponModule.Scripts.Network {
 
         [ClientRpc(includeOwner = false)]
         private void RpcShot(WeaponShotMessage message) {
+            // The server holder already showed its own shot when it fired.
+            if (IsServerHolder)
+                return;
+
             if (message.WeaponIndex < 0 || message.WeaponIndex >= _weaponCatalog.Weapons.Count)
                 return;
 

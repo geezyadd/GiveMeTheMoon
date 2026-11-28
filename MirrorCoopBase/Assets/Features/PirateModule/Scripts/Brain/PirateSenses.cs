@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using Features.CharacterMovableModule.Scripts;
+using Features.GrabModule.Scripts;
 using Features.PirateModule.Core;
+using Features.PirateModule.Island;
 using Features.PlayerLifeModule.Scripts;
 using UnityEngine;
 
@@ -11,6 +13,8 @@ namespace Features.PirateModule.Brain {
         // A player's eyes above their body's position, meters.
         private const float EYE_HEIGHT = 1.6f;
         private const int MAX_SIGHT_HITS = 16;
+        // A player counts as on an island up to this far over its top (a jump, a short hover), meters.
+        private const float ON_ISLAND_HEIGHT = 5f;
 
         private static readonly RaycastHit[] _sightHits = new RaycastHit[MAX_SIGHT_HITS];
 
@@ -43,7 +47,7 @@ namespace Features.PirateModule.Brain {
         }
 
         // Whether any living player has a clear line from their head to the point: rocks hide it, bodies (players,
-        // pirates) do not.
+        // pirates) and items do not.
         public bool CanAnyPlayerSee(Vector3 point) {
             IReadOnlyList<PlayerLifeBody> bodies = _playerBodyRegistry.ServerBodies;
             for (int i = 0; i < bodies.Count; i++) {
@@ -59,6 +63,27 @@ namespace Features.PirateModule.Brain {
             return false;
         }
 
+        // Whether a living player stands on the island: over it, with its rock below and not high above its top.
+        public bool IsAnyPlayerOn(PiratePatrolIsland island) {
+            IReadOnlyList<PlayerLifeBody> bodies = _playerBodyRegistry.ServerBodies;
+            for (int i = 0; i < bodies.Count; i++) {
+                PlayerLifeBody body = bodies[i];
+                if (body == null || body.LifeState != PlayerLifeState.Alive)
+                    continue;
+
+                Vector3 position = body.transform.position;
+                if (position.y <= island.Bounds.max.y + ON_ISLAND_HEIGHT && island.IsOver(position, 0f)
+                    && island.HasRockBelow(position))
+                    return true;
+            }
+
+            return false;
+        }
+
+        // Whether nothing of the world stands between the two points (bodies and carried items do not count).
+        public bool CanSee(Vector3 from, Vector3 to) =>
+            IsHiddenByWorld(from, to) == false;
+
         private static bool IsHiddenByWorld(Vector3 from, Vector3 to) {
             Vector3 direction = to - from;
             float distance = direction.magnitude;
@@ -68,7 +93,8 @@ namespace Features.PirateModule.Brain {
             int count = Physics.RaycastNonAlloc(from, direction / distance, _sightHits, distance,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
-                if (_sightHits[i].collider.GetComponentInParent<CharacterMovableBase>() == null)
+                if (_sightHits[i].collider.GetComponentInParent<CharacterMovableBase>() == null
+                    && _sightHits[i].collider.GetComponentInParent<Grabbable>() == null)
                     return true;
 
             return false;

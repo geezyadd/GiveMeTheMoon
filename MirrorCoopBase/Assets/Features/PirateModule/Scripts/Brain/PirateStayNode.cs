@@ -7,8 +7,10 @@ using UnityEngine;
 
 namespace Features.PirateModule.Brain {
     // A pirate's time on the island it stands on: for a random stay time it walks to random spots on the island and
-    // rests at each a moment, turning to the nearest player within its watch distance while it rests. Success when the
-    // stay is over (at the end of a rest); also at once when it stands on no patrol island.
+    // rests at each a moment, turning to (and shooting at, PirateGunner) the nearest player within its watch distance while it rests. Success when the
+    // stay is over (at the end of a rest) and no player stands on its island; also at once when it stands on no patrol
+    // island. While it has a player in range and in sight it rests on (it does not walk away from a fight). A player on
+    // its island keeps it there past the stay: it goes back to patrolling only once they have left the island.
     public sealed class PirateStayNode : BtNode {
         private const string WALK_TEXT = "walk, stay {0:0} s left";
         private const string REST_TEXT = "rest, stay {0:0} s left";
@@ -16,6 +18,7 @@ namespace Features.PirateModule.Brain {
         private readonly PirateBrainBody _body;
         private readonly IPirateWalkRule _walkRule;
         private readonly PirateSenses _senses;
+        private readonly PirateGunner _gunner;
         private readonly PirateConfiguration _configuration;
         private readonly System.Random _random;
 
@@ -25,10 +28,11 @@ namespace Features.PirateModule.Brain {
         private double _phaseUntil;
 
         public PirateStayNode(string name, PirateBrainBody body, IPirateWalkRule walkRule, PirateSenses senses,
-            PirateConfiguration configuration, System.Random random) : base(name) {
+            PirateGunner gunner, PirateConfiguration configuration, System.Random random) : base(name) {
             _body = body;
             _walkRule = walkRule;
             _senses = senses;
+            _gunner = gunner;
             _configuration = configuration;
             _random = random;
         }
@@ -71,18 +75,26 @@ namespace Features.PirateModule.Brain {
 
         private BtStatus Rest() {
             Vector3 position = _body.Position;
-            if (_senses.TryFindNearestPlayer(position, _configuration.WatchDistance, out Vector3 player))
+            bool isEngaged = false;
+            if (_senses.TryFindNearestPlayer(position, _configuration.WatchDistance, out Vector3 player)) {
                 _body.Driver.LookAlong(player - position);
+                isEngaged = _gunner.AimAndShoot(player, Clock.ElapsedSeconds);
+            }
 
-            if (Clock.ElapsedSeconds < _phaseUntil)
-                return BtStatus.Running;
-
-            if (Clock.ElapsedSeconds >= _stayUntil)
+            // A player on its island keeps it here past the stay; it flies on only once they have left.
+            if (Clock.ElapsedSeconds >= _stayUntil && IsPlayerOnIsland() == false)
                 return BtStatus.Success;
+
+            // A player in range and in sight keeps it standing and shooting instead of walking on.
+            if (Clock.ElapsedSeconds < _phaseUntil || isEngaged)
+                return BtStatus.Running;
 
             StartWalk();
             return BtStatus.Running;
         }
+
+        private bool IsPlayerOnIsland() =>
+            _body.TryGetIsland(_body.CurrentIsland, out PiratePatrolIsland island) && _senses.IsAnyPlayerOn(island);
 
         private void StartWalk() {
             _isResting = false;

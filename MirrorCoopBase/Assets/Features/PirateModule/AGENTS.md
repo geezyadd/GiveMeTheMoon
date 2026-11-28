@@ -9,19 +9,20 @@ spec's 6 m), step 4 (health 100, damage from players' weapons and explosions, pu
 player's, lying while knocked down, a health bar over the head — the bar asked by the user), step 5 (death: a limp
 corpse for 10 s, then removed; a new pirate 30 s later at a free walk point no player sees). Step 6 (the fall-off
 death) was dropped by the user: pirates travel between islands. Stage 2 was redone by the user as an island patrol
-(see Brain). Next: stage 3 (weapons), stage 4 (kidnapping), then the late-join and two-player pass.
+(see Brain). Stage 3 (weapons, see "The weapon") written 2026-11-28. Next: stage 4 (kidnapping), then the late-join
+and two-player pass.
 
 ## Key places
 - Assembly `Features.PirateModule` (`Scripts/`, layer 6): Mirror, Zenject, CharacterMovable, Connection, ShipModule
   (the overboard areas and rule for the drift), BehaviourTreeModule (+ `.Network`). Tests:
-  `Features.PirateModule.Editor.Tests` (EditMode: the spawn point, walk, sight, return, damage and patrol rules). Also references
+  `Features.PirateModule.Editor.Tests` (EditMode: the spawn point, walk, sight, return, damage, patrol and shoot rules). Also references
   PlayerLifeModule (the server list of player bodies the pirates see), WeaponModule.Contracts and
   ExplosionModule.Contracts (health as a weapon target and an explosion receiver).
 - `PirateConfiguration` (`GameResources/Configurations/PirateConfiguration_Default.asset`, Addressables group
   `Configurations`, bound in `ConfigurationInstaller`): the prefab, how many pirates (3), the body colour, and the
   brain's numbers (thinks 10 times a second, walk pace, arrive distance, give-up time, rest 2–5 s, watch distance 50 m, the patrol's stay 10–20 s, flight speed x2, the landing height and clearance).
 - `PirateModuleInstaller` (installed in `GlobalSceneInstaller`): the spawn service, the spawn point, walk, sight and
-  return, damage and patrol rules, `PirateSenses`, `PirateIslandClaims`, the prefab registration, the drift and
+  return, damage, patrol and shoot rules, `PirateSenses`, `PirateIslandClaims`, the prefab registration, the drift and
   respawn systems.
 
 ## Island and spawn
@@ -73,6 +74,29 @@ death) was dropped by the user: pirates travel between islands. Stage 2 was redo
   and runs `CharacterDrift` with the player's drift numbers (`ShipOverboardConfiguration.Drift`), its push scaled by
   `FlightSpeedScale`. The rule's "too far, remove" answer is ignored (no fall-off death).
 
+## The weapon
+- `PirateConfiguration.Weapons`: the hand weapons a pirate may get, one at random per new pirate — only the knockdown
+  gun and the rocket launcher (the user's choice: the pistol does nothing to players, no grenade launcher). The spawn
+  service spawns the weapon's own item (`HandWeaponDefinition.ItemPrefab`) in the island's scene and gives it to
+  `PirateWeaponHand`.
+- `PirateWeaponHand` (prefab, every peer): a synced item id; each peer pins the item to `ArmPoint` with Grabbable's
+  public hold (`ApplyHold` / `FollowHolder` / `ApplyRelease`, so no player can grab it), equips it on the pirate's
+  `WeaponHolderSync` and places the model in the real right hand (`HandWeaponGrip` with the player's bones and numbers,
+  `HandWeaponPoseDriver`). Clients turn it along the synced aim (`HandWeaponAimSync`).
+- `WeaponHolderSync` treats a body nobody owns as held by the server: the server pulls the trigger
+  (`OwnerAdvance`), takes the shot without a command and tells every client; the host's client skips the RPC (it
+  already showed the shot). A server holding has no player key.
+- Shooting (`PirateGunner`, `PirateShootRule`, tested): only while resting and watching a player — in `ShootRange`
+  (30 m), a clear line from the pirate's chest to the player's (`PirateSenses.CanSee`, bodies and items do not block),
+  when the weapon's cooldown is over (`PirateWeaponHand.IsWeaponReady`) and after a pause of
+  `ShotPauseMin/MaxSeconds` (0 since 2026-11-28 for tests, so it fires on the cooldown; was 1.5–3; a newly watched
+  player gets the shortest one first); the shot goes off the line by up to `AimSpreadDegrees` (4°). One press per shot
+  (single-shot weapons). While a player is in range and in sight the pirate keeps resting (no walk). A living player
+  on its island (over it, rock below, at most 5 m above the top: `PirateSenses.IsAnyPlayerOn`) keeps it there past the
+  stay; it flies on to patrol only once the player has left the island. The aim comes from the pirate's chest, not the muzzle: from the muzzle it fed back through the reaching arm
+  and swung the weapon side to side up close.
+- Death: `PirateDeath` drops the item loose on the server (`ServerDrop`); a player can pick it up.
+
 ## Brain (`Scripts/Brain`, server only)
 - `PirateTreeRunner` (`NetworkBtTreeRunner<PirateTree>` on the prefab): the spawn service gives it the island
   (`ServerSetIsland`) before `NetworkServer.Spawn`, and it passes a `PirateBrainBody` (driver, drift, health, the
@@ -83,12 +107,13 @@ death) was dropped by the user: pirates travel between islands. Stage 2 was redo
      the nearest) with `PirateReturnRule`: rock above → out sideways, rock below → toward the spot, else up past the
      island's top plus `ReturnClearance` and level to a random spot `ReturnHeight` over it; lands only there.
   2. `Sequence("Patrol")`: `PirateStayNode` (10–20 s: walk to random spots of the island, rest at each, look at the
-     nearest player within `WatchDistance` only while resting) → pick the next island (`PiratePatrolRule` over
+     nearest player within `WatchDistance` and shoot at them only while resting) → pick the next island (`PiratePatrolRule` over
      `PirateIslandClaims`: islands no other pirate stands on or flies to first) → `PirateLeaveNode` (walk off the
      edge toward it; the drift starts and branch 1 takes over).
 - Window > GiveMeTheMoon > BT Inspector shows a pirate's tree live (select it in the host's Play mode).
 
 ## Known limits
+- Dropped pirate weapons are never cleaned up: many deaths pile weapons up in the lobby.
 - Landing sometimes fails: a pirate coming from below goes up past the island, falls back beside it and loops.
   The user accepted it for now ("looks funny"); fix later.
 - The flight steers around one island's bounding box plus rays; other islands in the way can still stop it.

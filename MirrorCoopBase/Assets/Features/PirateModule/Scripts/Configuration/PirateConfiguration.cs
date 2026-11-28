@@ -1,9 +1,11 @@
+using System.Collections.Generic;
+using Features.HandWeaponModule.Scripts;
 using Mirror;
 using UnityEngine;
 
 namespace Features.PirateModule.Configuration {
     // The lobby pirates: their prefab, how many the server spawns on the pirate island, the colour of their body and
-    // the numbers of their brain (walking between the walk points, resting, coming back after being blown off).
+    // the numbers of their brain (walking on an island, resting, flying to the next one) and of their weapons.
     [CreateAssetMenu(fileName = nameof(PirateConfiguration) + "_Default", menuName = "Configurations/Pirate/" + nameof(PirateConfiguration))]
     public sealed class PirateConfiguration : ScriptableObject {
         [Tooltip("The pirate's body: the player's body, movement, ragdoll and animator without the human player's parts.")]
@@ -27,6 +29,18 @@ namespace Features.PirateModule.Configuration {
         [SerializeField, Min(0f)] private float _corpseSeconds = 10f;
         [Tooltip("A new pirate appears this long after a dead one was removed, seconds, at a free walk point nobody sees.")]
         [SerializeField, Min(0f)] private float _respawnSeconds = 30f;
+
+        [Header("Weapons")]
+        [Tooltip("Hand weapons a pirate may get, one at random for each new pirate (lobby items players can hold too).")]
+        [SerializeField] private HandWeaponDefinition[] _weapons = System.Array.Empty<HandWeaponDefinition>();
+        [Tooltip("A pirate shoots at the player it watches only this close, meters.")]
+        [SerializeField, Min(0f)] private float _shootRange = 30f;
+        [Tooltip("The shortest pause after a shot before the next one, seconds; 0 fires on the weapon's cooldown.")]
+        [SerializeField, Min(0f)] private float _shotPauseMinSeconds = 0f;
+        [Tooltip("The longest pause after a shot before the next one, seconds.")]
+        [SerializeField, Min(0f)] private float _shotPauseMaxSeconds = 0f;
+        [Tooltip("A shot goes off the line to the player's chest by up to this angle, degrees, so not every shot lands.")]
+        [SerializeField, Range(0f, 30f)] private float _aimSpreadDegrees = 4f;
 
         [Header("Brain")]
         [Tooltip("How often the pirate's behaviour tree thinks, times a second (0 = every frame).")]
@@ -63,6 +77,11 @@ namespace Features.PirateModule.Configuration {
         public float ExplosionFullDamageSpeed => _explosionFullDamageSpeed;
         public float CorpseSeconds => _corpseSeconds;
         public float RespawnSeconds => _respawnSeconds;
+        public IReadOnlyList<HandWeaponDefinition> Weapons => _weapons;
+        public float ShootRange => _shootRange;
+        public float ShotPauseMinSeconds => _shotPauseMinSeconds;
+        public float ShotPauseMaxSeconds => Mathf.Max(_shotPauseMinSeconds, _shotPauseMaxSeconds);
+        public float AimSpreadDegrees => _aimSpreadDegrees;
         public float ThinksPerSecond => _thinksPerSecond;
         public float WalkSpeedShare => _walkSpeedShare;
         public float ArriveDistance => _arriveDistance;

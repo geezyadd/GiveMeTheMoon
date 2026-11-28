@@ -8,7 +8,7 @@ using Zenject;
 
 namespace Features.PirateModule.Body {
     // A pirate with no health left. On every peer (a late joiner too): the ragdoll goes limp for good (a knockdown
-    // longer than the corpse lies) and the health bar hides. On the server: the corpse lies for the configured time,
+    // longer than the corpse lies) and the health bar hides. On the server: the weapon drops loose, the corpse lies for the configured time,
     // then the pirate is removed and its island gets a new one later (IPirateRespawnQueue).
     public sealed class PirateDeath : NetworkBehaviour {
         // The limp time is longer than the corpse lies, so it never gets up before it is removed.
@@ -17,6 +17,7 @@ namespace Features.PirateModule.Body {
         [SerializeField] private PirateHealth _health;
         [SerializeField] private RagdollKnockdown _knockdown;
         [SerializeField] private GameObject _healthBar;
+        [SerializeField] private PirateWeaponHand _weaponHand;
 
         private PirateConfiguration _configuration;
         private IPirateRespawnQueue _respawnQueue;
@@ -52,6 +53,8 @@ namespace Features.PirateModule.Body {
             _knockdown.KnockDown(_configuration.CorpseSeconds + LIMP_EXTRA_SECONDS);
             if (_healthBar != null)
                 _healthBar.SetActive(false);
+            if (isServer && _weaponHand != null)
+                _weaponHand.ServerDrop();
         }
 
         private void ServerRemove() {

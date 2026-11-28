@@ -6,7 +6,8 @@ using Zenject;
 
 namespace Features.ShipModule.Scripts.Debug {
     // Debug only, any player, local: the debug window's "Drift speed" slider scales how hard this peer's own drifting
-    // body pushes with the move keys (acceleration and top speed), from the configured push (x1) to ten times it.
+    // body pushes with the move keys (acceleration and top speed), from the configured push (x1) to ten times it. It
+    // starts at the top (the user's choice for play tests, 2026-11-28).
     public sealed class ShipOverboardDebugSystem : IInitializable, IDisposable {
         private const string DRIFT_SPEED_LABEL = "Drift speed";
         private const string DRIFT_SPEED_DESCRIPTION = "How hard the move keys push you while drifting in open space, times the configured push (acceleration and top speed). This player only.";
@@ -25,7 +26,8 @@ namespace Features.ShipModule.Scripts.Debug {
         }
 
         public void Initialize() {
-            DebugActionValue scale = new(DRIFT_SPEED_VALUE_LABEL, MIN_SCALE, MIN_SCALE, MAX_SCALE, ReadScale);
+            _driftPushScaleModel.Scale = MAX_SCALE;
+            DebugActionValue scale = new(DRIFT_SPEED_VALUE_LABEL, MAX_SCALE, MIN_SCALE, MAX_SCALE, ReadScale);
             _registration = _debugActionRegistry.Register(new DebugActionDefinition(DebugSections.PLAYER, DRIFT_SPEED_LABEL,
                 DRIFT_SPEED_DESCRIPTION, ReadAlwaysAvailable, scale, SetScale));
         }

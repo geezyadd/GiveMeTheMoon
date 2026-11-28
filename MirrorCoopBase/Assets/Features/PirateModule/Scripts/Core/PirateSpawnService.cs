@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.HandWeaponModule.Scripts;
 using Features.PirateModule.Body;
 using Features.PirateModule.Brain;
 using Features.PirateModule.Configuration;
@@ -10,7 +11,8 @@ using UnityEngine.SceneManagement;
 namespace Features.PirateModule.Core {
     // Spawns the lobby pirates on the server. A pirate is put into the island's scene, so it goes away with the lobby;
     // nobody owns it, so the server simulates its body and every client shows a copy (PlayerReplicaModule). Its
-    // components are injected on every peer by the prefab's ZenAutoInjecter, the way a player's are. A pirate that
+    // components are injected on every peer by the prefab's ZenAutoInjecter, the way a player's are. Each pirate gets a random hand weapon of the
+    // configuration (PirateWeaponHand). A pirate that
     // replaces a dead one appears where no pirate stands and no player looks.
     public sealed class PirateSpawnService : IPirateSpawnService {
         // A walk point with a living pirate this close is taken, meters.
@@ -65,6 +67,23 @@ namespace Features.PirateModule.Core {
                 death.ServerSetIsland(island);
             SceneManager.MoveGameObjectToScene(pirate.gameObject, island.gameObject.scene);
             NetworkServer.Spawn(pirate.gameObject);
+            GiveWeapon(pirate, island);
+        }
+
+        // One of the configured hand weapons at random: its own item, spawned in the island's scene and put in the hand.
+        private void GiveWeapon(NetworkIdentity pirate, PirateIsland island) {
+            IReadOnlyList<HandWeaponDefinition> weapons = _pirateConfiguration.Weapons;
+            if (weapons.Count == 0 || pirate.TryGetComponent(out PirateWeaponHand hand) == false)
+                return;
+
+            HandWeaponDefinition weapon = weapons[_random.Next(weapons.Count)];
+            if (weapon == null || weapon.ItemPrefab == null)
+                return;
+
+            HandWeaponItem item = Object.Instantiate(weapon.ItemPrefab, hand.MuzzlePosition, pirate.transform.rotation);
+            SceneManager.MoveGameObjectToScene(item.gameObject, island.gameObject.scene);
+            NetworkServer.Spawn(item.gameObject);
+            hand.ServerGive(item.GetComponent<NetworkIdentity>());
         }
 
         private void CollectLivingPirates() {

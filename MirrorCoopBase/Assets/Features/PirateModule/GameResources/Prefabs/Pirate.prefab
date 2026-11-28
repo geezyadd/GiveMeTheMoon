@@ -141,6 +141,9 @@ GameObject:
   - component: {fileID: 5006098896011454157}
   - component: {fileID: 6154641691667595415}
   - component: {fileID: 8123239753051545268}
+  - component: {fileID: 8422306611635680484}
+  - component: {fileID: 5693912722497778474}
+  - component: {fileID: 8273650336155136847}
   m_Layer: 0
   m_Name: Pirate
   m_TagString: Untagged
@@ -507,6 +510,7 @@ MonoBehaviour:
   _driver: {fileID: 7923382077893434752}
   _drift: {fileID: 5195118679789985128}
   _health: {fileID: 5006098896011454157}
+  _weaponHand: {fileID: 8273650336155136847}
 --- !u!114 &1397723182175277107
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -609,6 +613,59 @@ MonoBehaviour:
   _health: {fileID: 5006098896011454157}
   _knockdown: {fileID: 6423245533352839334}
   _healthBar: {fileID: 7014417416825220086}
+  _weaponHand: {fileID: 8273650336155136847}
+--- !u!114 &8422306611635680484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b17da6ee11021cc46851d048e2fb5b21, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _reach: {fileID: 1884149545872864412}
+  _upperArm: {fileID: 4291772493261611107}
+  _lowerArm: {fileID: 2752218414304252258}
+  _hand: {fileID: 4198790387351131566}
+  _fingers: {fileID: 5434198419766341581}
+  _palmShare: 0.5
+  _reachShare: 0.85
+--- !u!114 &5693912722497778474
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ae08cfbc7614cf14597786da6359ebbf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+--- !u!114 &8273650336155136847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5a4b428f6ad71d641b4574fe46123f95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _armPoint: {fileID: 2113930397777874509}
+  _weaponSync: {fileID: 5693912722497778474}
+  _grip: {fileID: 8422306611635680484}
 --- !u!1 &1653071117312433485
 GameObject:
   m_ObjectHideFlags: 0

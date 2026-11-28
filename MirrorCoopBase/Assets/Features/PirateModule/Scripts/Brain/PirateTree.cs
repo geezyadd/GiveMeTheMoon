@@ -6,7 +6,7 @@ using Features.PirateModule.Core;
 namespace Features.PirateModule.Brain {
     // A lobby pirate's brain, on the server. By priority: dead → nothing (PirateDeath lays it down and removes it);
     // knocked down → lie until the ragdoll gets up; drifting in open space → fly to its target island and land; else the
-    // patrol: stay on its island a while (walk to spots, rest, look at a near player while resting), pick another island
+    // patrol: stay on its island a while (walk to spots, rest, look at and shoot at a near player while resting), pick another island
     // no other pirate takes, walk off the edge toward it (the drift starts, the flight branch takes over).
     public sealed class PirateTree : BtTree {
         private readonly PirateBrainBody _body;
@@ -16,11 +16,13 @@ namespace Features.PirateModule.Brain {
         private readonly PirateIslandClaims _claims;
         private readonly PirateSenses _senses;
         private readonly PirateConfiguration _configuration;
+        private readonly PirateGunner _gunner;
         private readonly System.Random _random = new();
         private readonly List<bool> _takenByOthers = new();
 
         public PirateTree(PirateBrainBody body, IPirateWalkRule walkRule, IPirateReturnRule returnRule,
-            IPiratePatrolRule patrolRule, PirateIslandClaims claims, PirateSenses senses, PirateConfiguration configuration) {
+            IPiratePatrolRule patrolRule, IPirateShootRule shootRule, PirateIslandClaims claims, PirateSenses senses,
+            PirateConfiguration configuration) {
             _body = body;
             _walkRule = walkRule;
             _returnRule = returnRule;
@@ -28,6 +30,7 @@ namespace Features.PirateModule.Brain {
             _claims = claims;
             _senses = senses;
             _configuration = configuration;
+            _gunner = new PirateGunner(body, shootRule, senses, configuration, _random);
             _body.Controls.SetDriftPushScale(_configuration.FlightSpeedScale);
             _claims.SetCurrent(_body, _body.CurrentIsland);
         }
@@ -41,7 +44,7 @@ namespace Features.PirateModule.Brain {
                     .Guard("Knocked down", IsKnockedDown).Do("Lie until up", LieStill)
                     .Guard("In open space", IsDrifting).Add(new PirateFlyNode("Fly to the island", _body, _returnRule, _claims, _configuration, _random))
                     .Sequence("Patrol")
-                        .Add(new PirateStayNode("Stay on the island", _body, _walkRule, _senses, _configuration, _random))
+                        .Add(new PirateStayNode("Stay on the island", _body, _walkRule, _senses, _gunner, _configuration, _random))
                         .Do("Pick the next island", PickNextIsland)
                         .Add(new PirateLeaveNode("Step off toward it", _body, _claims, _configuration))
                     .End()
