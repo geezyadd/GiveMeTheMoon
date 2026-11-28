@@ -11,6 +11,8 @@ namespace Features.PirateModule.Installers {
             Container.BindInterfacesTo<PirateSightRule>().AsSingle();
             Container.BindInterfacesTo<PirateReturnRule>().AsSingle();
             Container.BindInterfacesTo<PirateDamageRule>().AsSingle();
+            Container.BindInterfacesTo<PiratePatrolRule>().AsSingle();
+            Container.Bind<PirateIslandClaims>().AsSingle();
             Container.Bind<PirateSenses>().AsSingle();
             Container.BindInterfacesTo<PirateSpawnService>().AsSingle();
             Container.BindInterfacesTo<PiratePrefabRegistrationSystem>().AsSingle();

@@ -3680,6 +3680,14 @@ MonoBehaviour:
   - {fileID: 1199746049}
   - {fileID: 194544092}
   - {fileID: 1643245224}
+  _patrolIslands:
+  - {fileID: 2018990656}
+  - {fileID: 1148525448}
+  - {fileID: 736716323}
+  - {fileID: 1967180201}
+  - {fileID: 1776179552}
+  - {fileID: 13066662}
+  - {fileID: 254636437}
 --- !u!114 &254636439
 MonoBehaviour:
   m_ObjectHideFlags: 0

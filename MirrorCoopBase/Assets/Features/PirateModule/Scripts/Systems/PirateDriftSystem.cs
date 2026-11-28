@@ -42,7 +42,8 @@ namespace Features.PirateModule.Systems {
                     pirateDrift.ServerBegin();
                     break;
                 case ShipOverboardItemDecision.EndDrift:
-                    pirateDrift.ServerEnd();
+                    if (pirateDrift.MayLandAt(position))
+                        pirateDrift.ServerEnd();
                     break;
             }
         }

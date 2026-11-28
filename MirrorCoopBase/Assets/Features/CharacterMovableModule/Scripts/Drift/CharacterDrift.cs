@@ -49,7 +49,7 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
                 return;
 
             Vector3 push = _movable.IsKnockedDown ? Vector3.zero : ReadPush();
-            body.SetVelocity(_motion.Step(body.Velocity, push, _settings, Time.fixedDeltaTime, _driftPushScaleModel.Scale));
+            body.SetVelocity(_motion.Step(body.Velocity, push, _settings, Time.fixedDeltaTime, _driftPushScaleModel.Scale * OwnPushScale()));
         }
 
         // The body keeps the velocity it has at this moment (the exit velocity in the world).
@@ -75,6 +75,12 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
                 ? steering.ReadDriftPush()
                 : Vector3.zero;
         }
+
+        // An AI body's own push scale (a pirate flies faster than a player pushes); 1 for everyone else.
+        private float OwnPushScale() =>
+            _movable.isOwned == false && _movable.SimulatesSelf && _movable.ActiveControls is IDriftSteering steering
+                ? steering.DriftPushScale
+                : 1f;
 
         private Vector3 ReadPushDirection() {
             if (_characterInputBuffer.IsBlocked)

@@ -1,27 +1,35 @@
+using System.Collections.Generic;
 using Features.BehaviourTreeModule;
 using Features.PirateModule.Configuration;
 using Features.PirateModule.Core;
 
 namespace Features.PirateModule.Brain {
     // A lobby pirate's brain, on the server. By priority: dead → nothing (PirateDeath lays it down and removes it);
-    // knocked down → lie until the ragdoll gets up; blown off the
-    // island → drift back to it; a player close by → stop and look at them; otherwise walk to another walk point and rest
-    // there a moment.
+    // knocked down → lie until the ragdoll gets up; drifting in open space → fly to its target island and land; else the
+    // patrol: stay on its island a while (walk to spots, rest, look at a near player while resting), pick another island
+    // no other pirate takes, walk off the edge toward it (the drift starts, the flight branch takes over).
     public sealed class PirateTree : BtTree {
         private readonly PirateBrainBody _body;
         private readonly IPirateWalkRule _walkRule;
         private readonly IPirateReturnRule _returnRule;
+        private readonly IPiratePatrolRule _patrolRule;
+        private readonly PirateIslandClaims _claims;
         private readonly PirateSenses _senses;
         private readonly PirateConfiguration _configuration;
         private readonly System.Random _random = new();
+        private readonly List<bool> _takenByOthers = new();
 
-        public PirateTree(PirateBrainBody body, IPirateWalkRule walkRule, IPirateReturnRule returnRule, PirateSenses senses,
-            PirateConfiguration configuration) {
-            _returnRule = returnRule;
+        public PirateTree(PirateBrainBody body, IPirateWalkRule walkRule, IPirateReturnRule returnRule,
+            IPiratePatrolRule patrolRule, PirateIslandClaims claims, PirateSenses senses, PirateConfiguration configuration) {
             _body = body;
             _walkRule = walkRule;
+            _returnRule = returnRule;
+            _patrolRule = patrolRule;
+            _claims = claims;
             _senses = senses;
             _configuration = configuration;
+            _body.Controls.SetDriftPushScale(_configuration.FlightSpeedScale);
+            _claims.SetCurrent(_body, _body.CurrentIsland);
         }
 
         public override float TicksPerSecond => _configuration.ThinksPerSecond;
@@ -31,11 +39,11 @@ namespace Features.PirateModule.Brain {
                 .Priority("Pirate")
                     .Guard("Dead", IsDead).Do("Lie dead", LieStill)
                     .Guard("Knocked down", IsKnockedDown).Do("Lie until up", LieStill)
-                    .Guard("Blown off the island", IsDrifting).Add(new PirateReturnNode("Drift back", _body, _walkRule, _returnRule, _configuration))
-                    .Guard("Player close", IsPlayerClose).Add(new PirateWatchNode("Look at the player", _body, _senses, _configuration))
-                    .Sequence("Wander")
-                        .Add(new PirateWalkNode("Walk to a point", _body, _walkRule, _configuration, _random))
-                        .Add(new PirateRestNode("Rest", _body, _walkRule, _configuration, _random))
+                    .Guard("In open space", IsDrifting).Add(new PirateFlyNode("Fly to the island", _body, _returnRule, _claims, _configuration, _random))
+                    .Sequence("Patrol")
+                        .Add(new PirateStayNode("Stay on the island", _body, _walkRule, _senses, _configuration, _random))
+                        .Do("Pick the next island", PickNextIsland)
+                        .Add(new PirateLeaveNode("Step off toward it", _body, _claims, _configuration))
                     .End()
                 .End()
                 .Build();
@@ -46,16 +54,24 @@ namespace Features.PirateModule.Brain {
         private bool IsKnockedDown() =>
             _body.Driver.IsKnockedDown;
 
+        private bool IsDrifting() =>
+            _body.Drift.IsDrifting;
+
         // The ragdoll lies limp and gets up by itself (RagdollKnockdown); the brain only stops steering meanwhile.
         private BtStatus LieStill(float deltaTime) {
             _body.Controls.Stop();
             return BtStatus.Running;
         }
 
-        private bool IsDrifting() =>
-            _body.Drift.IsDrifting;
+        private BtStatus PickNextIsland(float deltaTime) {
+            _claims.FillTakenByOthers(_body, _body.Islands.Count, _takenByOthers);
+            int next = _patrolRule.PickNextIsland(_body.CurrentIsland, _takenByOthers, _random);
+            if (next < 0)
+                return BtStatus.Failure;
 
-        private bool IsPlayerClose() =>
-            _senses.TryFindNearestPlayer(_body.Position, _configuration.WatchDistance, out _);
+            _body.TargetIsland = next;
+            _claims.SetTarget(_body, next);
+            return BtStatus.Success;
+        }
     }
 }

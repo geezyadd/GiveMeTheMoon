@@ -8,6 +8,7 @@ namespace Features.PirateModule.Body {
     public sealed class PirateMovementControls : IMovementControls, IDriftSteering {
         private Vector3 _wish;
         private Vector3 _driftPush;
+        private float _driftPushScale = 1f;
 
         public bool SprintHeld => false;
         public bool JumpHeld => false;
@@ -20,6 +21,11 @@ namespace Features.PirateModule.Body {
 
         public Vector3 ReadDriftPush() =>
             _driftPush;
+
+        public float DriftPushScale => _driftPushScale;
+
+        public void SetDriftPushScale(float scale) =>
+            _driftPushScale = Mathf.Max(0f, scale);
 
         // The walk direction in world axes, flat, at most one long (its length is the share of the walk speed).
         public void SetWish(Vector3 wish) {

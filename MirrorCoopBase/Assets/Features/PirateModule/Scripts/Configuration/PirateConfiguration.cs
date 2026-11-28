@@ -44,10 +44,14 @@ namespace Features.PirateModule.Configuration {
         [SerializeField, Min(0f)] private float _restMaxSeconds = 5f;
         [Tooltip("On the way back, a pirate rises this far above the island's top rock before it goes over it, meters.")]
         [SerializeField, Min(0f)] private float _returnClearance = 1f;
-        [Tooltip("On the way back, a pirate under the island goes this far past its edge before it rises, meters.")]
-        [SerializeField, Min(0f)] private float _returnEdgeMargin = 1.5f;
         [Tooltip("A living player closer than this, meters, makes the pirate stop and look at them.")]
         [SerializeField, Min(0f)] private float _watchDistance = 50f;
+        [Tooltip("Patrol: the shortest time a pirate stays on an island before it flies on, seconds.")]
+        [SerializeField, Min(0f)] private float _stayMinSeconds = 10f;
+        [Tooltip("Patrol: the longest time a pirate stays on an island before it flies on, seconds.")]
+        [SerializeField, Min(0f)] private float _stayMaxSeconds = 20f;
+        [Tooltip("Flight speed: the player's overboard push (acceleration and top speed) times this.")]
+        [SerializeField, Min(0f)] private float _flightSpeedScale = 2f;
         [Tooltip("A pirate blown off the island drifts back toward this height above its nearest walk point, meters.")]
         [SerializeField, Min(0f)] private float _returnHeight = 2f;
 
@@ -67,7 +71,9 @@ namespace Features.PirateModule.Configuration {
         public float RestMaxSeconds => Mathf.Max(_restMinSeconds, _restMaxSeconds);
         public float ReturnHeight => _returnHeight;
         public float WatchDistance => _watchDistance;
+        public float StayMinSeconds => _stayMinSeconds;
+        public float StayMaxSeconds => Mathf.Max(_stayMinSeconds, _stayMaxSeconds);
+        public float FlightSpeedScale => _flightSpeedScale;
         public float ReturnClearance => _returnClearance;
-        public float ReturnEdgeMargin => _returnEdgeMargin;
     }
 }

@@ -4,29 +4,42 @@ using Features.PirateModule.Body;
 using Features.PirateModule.Island;
 using Mirror;
 using UnityEngine;
+using Zenject;
 
 namespace Features.PirateModule.Brain {
-    // Runs the pirate's tree on the server (NetworkBtTreeRunner). The spawn service tells it its island before the
-    // pirate is spawned, so the tree gets the island's walk points when it is built.
+    // Runs the pirate's tree on the server (NetworkBtTreeRunner). The spawn service tells it its home island before
+    // the pirate is spawned, so the tree gets the patrol's islands when it is built. Its island claims go when the brain
+    // stops.
     public sealed class PirateTreeRunner : NetworkBtTreeRunner<PirateTree> {
         [SerializeField] private PirateBodyDriver _driver;
         [SerializeField] private PirateDrift _drift;
         [SerializeField] private PirateHealth _health;
 
-        private readonly List<Vector3> _walkPoints = new();
-        private Bounds _islandBounds;
+        private PirateIslandClaims _claims;
+        private IReadOnlyList<PiratePatrolIsland> _islands = System.Array.Empty<PiratePatrolIsland>();
+        private int _homeIsland = -1;
+        private PirateBrainBody _body;
+
+        [Inject]
+        private void InjectClaims(PirateIslandClaims claims) =>
+            _claims = claims;
 
         [Server]
         public void ServerSetIsland(PirateIsland island) {
-            _walkPoints.Clear();
-            _islandBounds = island.RockBounds();
-            IReadOnlyList<PirateWalkPoint> points = island.WalkPoints;
-            for (int i = 0; i < points.Count; i++)
-                if (points[i] != null)
-                    _walkPoints.Add(points[i].Position);
+            _islands = island.PatrolIslands();
+            _homeIsland = island.HomeIndex();
         }
 
-        protected override object[] TreeArguments() =>
-            new object[] { new PirateBrainBody(_driver, _drift, _health, _walkPoints, _islandBounds) };
+        public override void OnStopServer() {
+            base.OnStopServer();
+            if (_body != null)
+                _claims.Release(_body);
+            _body = null;
+        }
+
+        protected override object[] TreeArguments() {
+            _body = new PirateBrainBody(_driver, _drift, _health, _islands, _homeIsland);
+            return new object[] { _body };
+        }
     }
 }

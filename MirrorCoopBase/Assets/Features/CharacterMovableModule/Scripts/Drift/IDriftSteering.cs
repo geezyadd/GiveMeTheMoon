@@ -5,5 +5,8 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
     // one long. A player's body is pushed by its move keys along the view instead.
     public interface IDriftSteering {
         Vector3 ReadDriftPush();
+
+        // Multiplies the drift push's acceleration and its cap for this body (1: a player's push).
+        float DriftPushScale { get; }
     }
 }

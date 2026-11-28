@@ -7,24 +7,29 @@ and drift back to the island after being blown off — the last one asked by the
 come back"), step 3 (stop and look at the nearest living player within 50 m — the user's number instead of the
 spec's 6 m), step 4 (health 100, damage from players' weapons and explosions, punch and shot reactions like a
 player's, lying while knocked down, a health bar over the head — the bar asked by the user), step 5 (death: a limp
-corpse for 10 s, then removed; a new pirate 30 s later at a free walk point no player sees). Next: the fall-off death,
-then the late-join and two-player pass.
+corpse for 10 s, then removed; a new pirate 30 s later at a free walk point no player sees). Step 6 (the fall-off
+death) was dropped by the user: pirates travel between islands. Stage 2 was redone by the user as an island patrol
+(see Brain). Next: stage 3 (weapons), stage 4 (kidnapping), then the late-join and two-player pass.
 
 ## Key places
 - Assembly `Features.PirateModule` (`Scripts/`, layer 6): Mirror, Zenject, CharacterMovable, Connection, ShipModule
   (the overboard areas and rule for the drift), BehaviourTreeModule (+ `.Network`). Tests:
-  `Features.PirateModule.Editor.Tests` (EditMode: the spawn point, walk, sight and return rules). Also references
+  `Features.PirateModule.Editor.Tests` (EditMode: the spawn point, walk, sight, return, damage and patrol rules). Also references
   PlayerLifeModule (the server list of player bodies the pirates see), WeaponModule.Contracts and
   ExplosionModule.Contracts (health as a weapon target and an explosion receiver).
 - `PirateConfiguration` (`GameResources/Configurations/PirateConfiguration_Default.asset`, Addressables group
   `Configurations`, bound in `ConfigurationInstaller`): the prefab, how many pirates (3), the body colour, and the
-  brain's numbers (thinks 10 times a second, walk pace, arrive distance, give-up time, rest 2–5 s, the way back's height, clearance and edge margin, watch distance 50 m).
+  brain's numbers (thinks 10 times a second, walk pace, arrive distance, give-up time, rest 2–5 s, watch distance 50 m, the patrol's stay 10–20 s, flight speed x2, the landing height and clearance).
 - `PirateModuleInstaller` (installed in `GlobalSceneInstaller`): the spawn service, the spawn point, walk, sight and
-  return rules, `PirateSenses`, the prefab registration and the drift system.
+  return, damage and patrol rules, `PirateSenses`, `PirateIslandClaims`, the prefab registration, the drift and
+  respawn systems.
 
 ## Island and spawn
 - `LobbyScene` → `RockIslands/Island_Pirates`: a rock island further from the spawn than the others, built like them.
   Its floors are in the lobby's `OverboardArea`, so standing on it is "inside" for the drift rules.
+- `PirateIsland` also lists the patrol islands (`_patrolIslands`: every lobby rock island except `Island_Main`,
+  its own included). `PiratePatrolIsland` reads an island's rock bounds, picks a random spot on its top, and casts
+  rays up and down for rock over or under a point.
 - `PirateIsland` (NetworkBehaviour on the island) holds the `PirateWalkPoint`s (`PirateWalkPoints/PirateWalkPoint_0..5`).
   In `OnStartServer` it asks `PirateSpawnService` to spawn the configured number at distinct random points
   (`PirateSpawnPointRule`, tested). A pirate is instantiated, moved into the island's scene (it goes away with the
@@ -64,27 +69,28 @@ then the late-join and two-player pass.
   (`PirateHealthBar`, faces each peer's camera).
 - **Drift:** `PirateDriftSystem` (server, every 0.2 s) checks every spawned `PirateDrift` with the loose items' rule
   (`ShipOverboardRule.DecideItem`, `OverboardAreas`): outside every area → drift, over a floor again after a moment →
-  back to normal. `PirateDrift` syncs the flag and runs `CharacterDrift` with the player's drift numbers
-  (`ShipOverboardConfiguration.Drift`). The rule's "too far, remove" answer is ignored until the fall-off step.
+  back to normal, but only over the island the pirate flies to (`ServerSetLanding`). `PirateDrift` syncs the flag
+  and runs `CharacterDrift` with the player's drift numbers (`ShipOverboardConfiguration.Drift`), its push scaled by
+  `FlightSpeedScale`. The rule's "too far, remove" answer is ignored (no fall-off death).
 
 ## Brain (`Scripts/Brain`, server only)
 - `PirateTreeRunner` (`NetworkBtTreeRunner<PirateTree>` on the prefab): the spawn service gives it the island
-  (`ServerSetIsland`) before `NetworkServer.Spawn`, and it passes a `PirateBrainBody` (driver, drift, walk points,
-  current point) to the tree through `TreeArguments()`.
+  (`ServerSetIsland`) before `NetworkServer.Spawn`, and it passes a `PirateBrainBody` (driver, drift, health, the
+  patrol islands, the home island, the current and target island) to the tree through `TreeArguments()`.
 - `PirateTree`, by priority:
-  0. `Guard("Dead")` → nothing; `Guard("Knocked down")` → lie still until the ragdoll gets up (`RagdollKnockdown` decides when).
-  1. `Guard("Blown off the island", drifting)` → `PirateReturnNode`: goes back around the island's rocks
-     (`PirateIsland.RockBounds`, `PirateReturnRule`): from under the island out past its edge, up beside it above its
-     top, then to a spot `ReturnHeight` above the nearest walk point; the drift ends over the floor and it lands.
-  2. `Guard("Player close", ...)` → `PirateWatchNode`: a living player within `WatchDistance` (3D) → stop and turn to
-     the nearest one (`PirateSenses` reads `IPlayerBodyRegistry.ServerBodies`; `PirateSightRule`).
-  3. `Sequence("Wander")`: `PirateWalkNode` (another random point, `PirateWalkRule`; Failure after `WalkGiveUpSeconds`)
-     → `PirateRestNode` (random 2–5 s).
+  0. `Guard("Dead")` / `Guard("Knocked down")` → lie still (`RagdollKnockdown` decides when it gets up).
+  1. `Guard("In open space", drifting)` → `PirateFlyNode`: flies to its target island (else the one under it, else
+     the nearest) with `PirateReturnRule`: rock above → out sideways, rock below → toward the spot, else up past the
+     island's top plus `ReturnClearance` and level to a random spot `ReturnHeight` over it; lands only there.
+  2. `Sequence("Patrol")`: `PirateStayNode` (10–20 s: walk to random spots of the island, rest at each, look at the
+     nearest player within `WatchDistance` only while resting) → pick the next island (`PiratePatrolRule` over
+     `PirateIslandClaims`: islands no other pirate stands on or flies to first) → `PirateLeaveNode` (walk off the
+     edge toward it; the drift starts and branch 1 takes over).
 - Window > GiveMeTheMoon > BT Inspector shows a pirate's tree live (select it in the host's Play mode).
 
 ## Known limits
-- The way back goes around the island's bounding box, not its real shape: other rocks in the way (another island)
-  can still stop it. The fall-off death (a later step) will cover a pirate that never makes it back.
-- With a 50 m watch distance a pirate mostly stands and watches while players are near the island.
-- A walk goes straight to its point (no path finding); a blocked walk gives up after `WalkGiveUpSeconds`.
+- Landing sometimes fails: a pirate coming from below goes up past the island, falls back beside it and loops.
+  The user accepted it for now ("looks funny"); fix later.
+- The flight steers around one island's bounding box plus rays; other islands in the way can still stop it.
+- A walk goes straight to its spot (no path finding); a blocked walk or leave gives up after a while.
 - Checked by hand as host only; the two-player pass is the last step.

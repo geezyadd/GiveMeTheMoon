@@ -17,11 +17,29 @@ namespace Features.PirateModule.Body {
 
         private ShipOverboardConfiguration _shipOverboardConfiguration;
         private double _driftSince;
+        private bool _hasLanding;
+        private Bounds _landing;
 
         public bool IsDrifting => _isDrifting;
         public Vector3 Position => _drift.Body.Position;
         // Server: seconds since the drift began.
         public float DriftSeconds => (float)(NetworkTime.time - _driftSince);
+
+        // Server: whether the drift may end here. With a landing set (the island the brain flies to) only over it, so a
+        // pirate flying past another island does not drop onto it.
+        public bool MayLandAt(Vector3 point) =>
+            _hasLanding == false
+            || (point.x >= _landing.min.x && point.x <= _landing.max.x && point.z >= _landing.min.z && point.z <= _landing.max.z);
+
+        [Server]
+        public void ServerSetLanding(Bounds island) {
+            _landing = island;
+            _hasLanding = true;
+        }
+
+        [Server]
+        public void ServerClearLanding() =>
+            _hasLanding = false;
 
         [Inject]
         private void InjectDependencies(ShipOverboardConfiguration shipOverboardConfiguration) =>
