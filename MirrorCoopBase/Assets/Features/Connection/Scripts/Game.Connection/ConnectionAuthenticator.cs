@@ -79,6 +79,8 @@ namespace Game.Connection
             if (pendingDisconnects.Contains(conn))
                 return;
 
+            DropEarlierConnectionOf(conn, msg.steamId);
+
             // Decided here, once: a player accepted at a station finishes joining even if the ship takes off meanwhile.
             ConnectionRejectReason rejection = joinPolicy.EvaluateJoin(msg.version, msg.steamId);
             if (rejection != ConnectionRejectReason.Accepted)
@@ -90,6 +92,36 @@ namespace Game.Connection
             conn.authenticationData = msg;
             conn.Send(new AuthResponseMessage { rejection = (byte)ConnectionRejectReason.Accepted });
             ServerAccept(conn);
+        }
+
+        // One player per Steam account. A client has a single connection, so an earlier one from the same account and
+        // the same transport address is a stale leftover (a second join on top of the first): it is dropped, with its
+        // player, before the new one is judged, so the server never holds two bodies for one player.
+        static void DropEarlierConnectionOf(NetworkConnectionToClient conn, ulong steamId)
+        {
+            if (steamId == 0)
+                return;
+
+            NetworkConnectionToClient earlier = FindConnectionOf(conn, steamId);
+            if (earlier == null)
+                return;
+
+            Debug.LogWarning($"Steam id {steamId} connected again (connection {conn.connectionId}): dropping its earlier connection {earlier.connectionId}.");
+            earlier.Disconnect();
+        }
+
+        static NetworkConnectionToClient FindConnectionOf(NetworkConnectionToClient conn, ulong steamId)
+        {
+            foreach (NetworkConnectionToClient other in NetworkServer.connections.Values)
+            {
+                if (other == conn || other is LocalConnectionToClient)
+                    continue;
+
+                if (other.authenticationData is AuthRequestMessage request && request.steamId == steamId && other.address == conn.address)
+                    return other;
+            }
+
+            return null;
         }
 
         void Reject(NetworkConnectionToClient conn, ConnectionRejectReason reason)

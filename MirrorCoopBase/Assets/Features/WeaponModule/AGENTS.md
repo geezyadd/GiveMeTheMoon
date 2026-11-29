@@ -89,6 +89,7 @@ model's bounds.
   and the knockdown gun use `PistolImpactVfx` (`GameResources/Weapons/PistolImpact.prefab`: the user's
   `vfx_pistol_impact` from the GabrielAguiarProductions pack with a `ParticleSystemVfx`, Play Once; pool 4..16, 3 s).
 - `HeldWeaponReadinessModel` (bound in `DataInstaller`, local): the local player's weapon in hand for the HUD ring around the crosshair (`HeldWeaponReadinessView` in `GameHudWindow`, LobbyModule).
+- A weapon swap never resets a cooldown (2026-11-29): `WeaponHolderSync` keeps each put-away weapon's `WeaponShooter` and server `WeaponShotBudget` in `WeaponHoldingMemory` and takes them back on the next `Equip`, the cooldown having run on while away. `HandGunFeel` moves its tracers in its own `Update`, held or not, so a stowed gun never leaves them frozen.
 
 ## Tests
 - `SingleShotFireModeTests`, `WeaponCatalogIndexServiceTests` (a copy of a definition finds its index, an unknown one throws).

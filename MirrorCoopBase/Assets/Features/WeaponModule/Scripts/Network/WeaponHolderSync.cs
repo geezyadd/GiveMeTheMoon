@@ -28,6 +28,7 @@ namespace Features.WeaponModule.Scripts.Network {
         private Vector3 _aimDirection = Vector3.forward;
 
         private readonly WeaponHolderColliders _ownColliders = new WeaponHolderColliders();
+        private readonly WeaponHoldingMemory _holdingMemory = new WeaponHoldingMemory();
 
         private IWeaponHitService _weaponHitService;
         private IPlayerIdentityService _playerIdentityService;
@@ -112,17 +113,20 @@ namespace Features.WeaponModule.Scripts.Network {
         }
 
         // On every peer, by what holds the weapon (a hand, a turret seat). The latest one wins: a turret seat takes over
-        // from a weapon in the hand, which the hand equips again once the holder is free (HandWeaponWielder).
+        // from a weapon in the hand, which the hand equips again once the holder is free (HandWeaponWielder). A weapon
+        // held before goes on with its own cooldown and fire rate budget (WeaponHoldingMemory), so a swap skips neither.
         public void Equip(IWeapon weapon, IWeaponAim aim) {
             ClearHolding();
             _weapon = weapon;
             _aim = aim;
             _weaponIndex = _weaponCatalogIndexService.GetIndex(weapon.Definition);
-            _shooter = _weaponShooterFactory.Create(weapon.Definition);
+            if (_holdingMemory.TryRecall(weapon, Time.timeAsDouble, out _shooter, out WeaponShotBudget budget) == false)
+                _shooter = _weaponShooterFactory.Create(weapon.Definition);
+
             _ownColliders.Collect(_impactLookup, netId, weapon as Object);
             if (isServer)
                 _serverHolding = new ServerWeaponHolding(weapon.Definition, _weaponIndex,
-                    connectionToClient != null ? _playerIdentityService.GetKey(connectionToClient) : default, aim);
+                    connectionToClient != null ? _playerIdentityService.GetKey(connectionToClient) : default, aim, budget);
 
             _isSentTriggerHeld = false;
             if (isOwned == false)
@@ -152,6 +156,7 @@ namespace Features.WeaponModule.Scripts.Network {
                     _weapon.Feel.SetViewOwned(false);
             }
 
+            _holdingMemory.Remember(_weapon, _shooter, _serverHolding?.Budget, Time.timeAsDouble);
             if (isServer) {
                 _serverHolding = null;
                 _isTriggerHeld = false;
