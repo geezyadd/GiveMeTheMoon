@@ -3,6 +3,7 @@ using Features.AddressablesConstantsGenerator.Generated;
 using Features.PlayerReplicaModule.Configuration;
 using Features.CameraModule.Scripts;
 using Features.ConstellationModule.Scripts.Configurations;
+using Features.ContractModule.Scripts.Configurations;
 using Features.ConstellationModule.Scripts.Definitions;
 using Features.ExplosionModule.Configuration;
 using Features.AudioModule.Ambience;
@@ -95,6 +96,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ConstellationHighlightConfiguration>(Address.Configurations.ConstellationHighlightConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CelestialSkyFrameConfiguration>(Address.Configurations.CelestialSkyFrameConfiguration_LobbySky).AsSingle();
             Container.BindConfigurationFromAddressables<PirateConfiguration>(Address.Configurations.PirateConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<ContractTierCatalog>(Address.Configurations.ContractTierCatalog_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<ContractBoardConfiguration>(Address.Configurations.ContractBoardConfiguration_Default).AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                         Container.BindConfigurationFromAddressables<Features.ShipModule.Scripts.Debug.WeaponDebugTargetConfiguration>(Address.Configurations.WeaponDebugTargetConfiguration_Default).AsSingle();
 #endif

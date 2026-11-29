@@ -1,3 +1,4 @@
+using Features.ContractModule.Scripts.UI;
 using Features.EmoteModule.UI;
 using Features.LobbyModule.Scripts;
 using Features.LobbyModule.Scripts.Pause;
@@ -18,6 +19,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindInterfacesAndSelfTo<GameHudWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<ShopWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<SonarWindow>().AsSingle();
+            Container.BindInterfacesAndSelfTo<ContractBoardWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<EmoteWheelWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<SettingsWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<PauseMenuWindow>().AsSingle();

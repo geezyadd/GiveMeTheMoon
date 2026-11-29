@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c356939542765744d84769ed76cffca2, type: 3}
+  m_Name: ContractTierCatalog_Default
+  m_EditorClassIdentifier: 
+  _tiers:
+  - _minLoopIndex: 0
+    _offerCount:
+      _min: 2
+      _max: 3
+    _contracts:
+    - _item: {fileID: 11400000, guid: a11126acc03212f40b69d82e1b1e9a2b, type: 2}
+      _weight: 3
+    - _item: {fileID: 11400000, guid: 46ed1a694d3dea543983351b276655f4, type: 2}
+      _weight: 2
+    - _item: {fileID: 11400000, guid: 2d50ba15e16a4174ea12af341c279fdd, type: 2}
+      _weight: 1
+    _rewardMultiplier: 1

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0533a1f1990bf0d4caee55dbbb742a63, type: 3}
+  m_Name: HintPool_Default
+  m_EditorClassIdentifier: 
+  _id: hint_pool_default
+  _hints:
+  - _item: {fileID: 11400000, guid: a10a4df61018dc244b5596f2d3424873, type: 2}
+    _weight: 1
+  - _item: {fileID: 11400000, guid: b196d55431eb84b4894b678d0aac65d2, type: 2}
+    _weight: 1
+  - _item: {fileID: 11400000, guid: 30d65d19ba8703c41be3207a2a418554, type: 2}
+    _weight: 1

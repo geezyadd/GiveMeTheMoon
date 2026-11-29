@@ -3,6 +3,8 @@ using Features.CameraModule.Scripts.Shake;
 using Features.PlayerLifeModule.Scripts.Spectator;
 using Features.CharacterMovableModule.Scripts.Drift;
 using Features.CharacterMovableModule.Scripts.Models;
+using Features.ContractModule.Data;
+using Features.ContractModule.Data.Generated;
 using Features.CrewInviteModule.Data.Generated;
 using Features.EmoteModule;
 using Features.FlightFieldModule.Scripts.Decor;
@@ -107,6 +109,12 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<ConstellationRevealModel>().AsSingle();
             ConstellationSkyModelInstaller.Install(Container);
             Container.Bind<ConstellationSkyBindingModel>().AsSingle();
+            ContractBoardModelInstaller.Install(Container);
+            ActiveContractModelInstaller.Install(Container);
+            Container.Bind<ContractWritersBindingModel>().AsSingle();
+            Container.Bind<ContractBoardVisitModel>().AsSingle();
+            Container.Bind<ContractBoardWindowModel>().AsSingle();
+            Container.Bind<ContractBoardRequests>().AsSingle();
         }
     }
 }
