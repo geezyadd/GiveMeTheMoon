@@ -12,6 +12,7 @@ using Features.FlightFieldModule.Scripts.Structures;
 using Features.GrabModule.Scripts;
 using Features.InventoryModule.Scripts;
 using Features.LobbyModule.Scripts;
+using Features.PirateModule.Configuration;
 using Features.PlayerLifeModule.Scripts;
 using Features.PlayerProfileModule.Scripts;
 using Features.SavingSystemModule;
@@ -93,6 +94,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ConstellationCatalog>(Address.Configurations.ConstellationCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ConstellationHighlightConfiguration>(Address.Configurations.ConstellationHighlightConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CelestialSkyFrameConfiguration>(Address.Configurations.CelestialSkyFrameConfiguration_LobbySky).AsSingle();
+            Container.BindConfigurationFromAddressables<PirateConfiguration>(Address.Configurations.PirateConfiguration_Default).AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                         Container.BindConfigurationFromAddressables<Features.ShipModule.Scripts.Debug.WeaponDebugTargetConfiguration>(Address.Configurations.WeaponDebugTargetConfiguration_Default).AsSingle();
 #endif

@@ -58,7 +58,8 @@ namespace Features.MovingPlatformModule {
             _cameraCarryTurnModel = cameraCarryTurnModel;
 
         private void FixedUpdate() {
-            bool isSimulated = _identity.isOwned || _isCopy;
+            bool simulatesSelf = BodySimulationAuthority.SimulatesSelf(_identity);
+            bool isSimulated = simulatesSelf || _isCopy;
             if (isSimulated == false || _body.isKinematic) {
                 _carrier = null;
                 _addedCarry = Vector3.zero;
@@ -68,17 +69,17 @@ namespace Features.MovingPlatformModule {
             _body.linearVelocity -= _addedCarry;
             _addedCarry = Vector3.zero;
 
-            // A catch in the air (the owner's own body only): it rides the carrier from this step at rest on it.
+            // A catch in the air (a body this peer simulates itself only): it rides the carrier from this step at rest on it.
             ICarrier caughtBy = _caughtBy;
             _caughtBy = null;
-            if (caughtBy != null && _identity.isOwned) {
+            if (caughtBy != null && simulatesSelf) {
                 _carrier = caughtBy;
                 _hasDrawnYaw = false;
                 _body.linearVelocity = Vector3.zero;
                 return;
             }
 
-            ICarrier wanted = _identity.isOwned ? PickOwnCarrier() : _copyCarrier;
+            ICarrier wanted = simulatesSelf ? PickOwnCarrier() : _copyCarrier;
             if (wanted == _carrier)
                 return;
 

@@ -59,7 +59,8 @@
         "Features.SettingsModule.Data",
         "Features.SettingsModule",
         "GUID:39076d4e748b64043bf231e55fe7608e",
-        "GUID:f984bbca5a12436c840dda8f81ecec0b"
+        "GUID:f984bbca5a12436c840dda8f81ecec0b",
+        "GUID:a8e6d4dfcc1549c18212d74aa40f2e19"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

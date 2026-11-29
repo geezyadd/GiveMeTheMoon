@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa8349e515d32f945b4f24e9e2b089ae, type: 3}
+  m_Name: PirateConfiguration_Default
+  m_EditorClassIdentifier: 
+  _prefab: {fileID: 8912313244057681703, guid: 7749ffdbb2fea934ba76e75e8ab1ef12, type: 3}
+  _count: 3
+  _bodyColor: {r: 0.55, g: 0.12, b: 0.1, a: 1}
+  _health: 100
+  _explosionDamage: 60
+  _explosionFullDamageSpeed: 20
+  _corpseSeconds: 10
+  _respawnSeconds: 30
+  _weapons:
+  - {fileID: 11400000, guid: 03cbf702d05c0e6459e2cc6281121f48, type: 2}
+  - {fileID: 11400000, guid: 6a2884ccfb50d814e9276e33a843d980, type: 2}
+  _shootRange: 30
+  _shotPauseMinSeconds: 0
+  _shotPauseMaxSeconds: 0
+  _aimSpreadDegrees: 4
+  _thinksPerSecond: 10
+  _walkSpeedShare: 1
+  _arriveDistance: 0.8
+  _walkGiveUpSeconds: 15
+  _restMinSeconds: 2
+  _restMaxSeconds: 5
+  _returnClearance: 1
+  _watchDistance: 50
+  _stayMinSeconds: 10
+  _stayMaxSeconds: 20
+  _flightSpeedScale: 2
+  _returnHeight: 2

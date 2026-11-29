@@ -33,7 +33,8 @@ ported, on purpose).
   fire mode + delivery), shown at once (`WeaponShotPresenter`) and sent as a `WeaponShotMessage` (`CmdShot`). The
   server checks it (holding, weapon index, `ServerTrySpendRound`), applies a target hit with `WeaponHitService` /
   `WeaponHitRule` as before, launches the real projectile and passes the shot to every other peer (`RpcShot`,
-  `includeOwner = false`), which shows the same shot: feel, the struck surface's `IWeaponImpactFeedback` (found by a
+  `includeOwner = false`; a body nobody owns, such as a lobby pirate, is held by the server itself: it fires without
+  a command and the host's client skips the RPC), which shows the same shot: feel, the struck surface's `IWeaponImpactFeedback` (found by a
   ray to the end point), the struck body's reaction. So every peer shows each shot exactly once. The trigger and the
   aim are still SyncVars (`CmdSetAim`, sent on a trigger change and on the turret's schedule) for what lasts between
   shots: barrel spin on other peers, the weapon's pose in other players' views. `CmdReload` starts a reload on the

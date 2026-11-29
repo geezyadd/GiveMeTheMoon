@@ -16,7 +16,8 @@ namespace Features.PlayerReplicaModule {
     // Carries one player's state packets. The owner sends them unreliably to the server; the server stamps when the
     // owner took each one (its time minus half the owner's round trip) and forwards it unreliably to everyone else.
     // Every peer that does not own the body keeps the newest packet it got. Packets are always whole, so a lost one
-    // only means the next one arrives a little later.
+    // only means the next one arrives a little later. A body nobody owns (an AI body) is simulated by the server, which
+    // sends its packets the way the host sends its own player's.
     // The server also moves the body here on every peer (IPlayerBodyPlacement): each move has a number the owner puts
     // into its packets from then on, so a copy waits for the first packet sent after the move.
     public sealed class BodyStateChannel : NetworkBehaviour, IPlayerBodyPlacement {
@@ -64,7 +65,7 @@ namespace Features.PlayerReplicaModule {
             _registry?.Remove(this);
 
         private void FixedUpdate() {
-            if (isOwned == false || _configuration == null || _movable.Body == null)
+            if (_movable.SimulatesSelf == false || _configuration == null || _movable.Body == null)
                 return;
 
             double now = Time.fixedTimeAsDouble;
@@ -90,7 +91,7 @@ namespace Features.PlayerReplicaModule {
         [Server]
         private void ServerForward(BodyStatePacket packet, double takenAt) {
             packet.ServerTime = takenAt;
-            if (isOwned == false)
+            if (_movable.SimulatesSelf == false)
                 Receive(packet, NetworkTime.localTime);
 
             RpcReceive(packet);

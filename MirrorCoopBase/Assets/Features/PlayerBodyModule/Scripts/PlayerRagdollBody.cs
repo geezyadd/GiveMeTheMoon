@@ -104,7 +104,7 @@ namespace Features.PlayerBodyModule {
             if (_isAwake && _ragdoll == null)
                 LoseRagdoll();
 
-            bool simulated = _movable.isOwned || (_copyDriver != null && _copyDriver.IsSimulating);
+            bool simulated = _movable.SimulatesSelf || (_copyDriver != null && _copyDriver.IsSimulating);
             bool wanted = simulated && _isSuspended == false && _ragdoll != null;
             if (wanted != _isAwake) {
                 if (wanted)

@@ -19,6 +19,7 @@ namespace Features.CharacterMovableModule.Scripts {
         [Inject]
         private CharacterInputBuffer _input;
         private IMovementControls _ownInput;
+        private IMovementControls _serverInput;
         private IMovementControls _remoteInput;
         private bool _hasRemoteLook;
         private float _remoteLookYaw;
@@ -39,7 +40,7 @@ namespace Features.CharacterMovableModule.Scripts {
         public IMovementControls ActiveControls => ActiveInput;
 
         // The look the body shows on this peer, degrees around the up axis: a copy's packet look while it has one.
-        public float ShownLookYaw => _hasRemoteLook && ControlsSelf == false ? _remoteLookYaw : _facingYaw;
+        public float ShownLookYaw => _hasRemoteLook && SimulatesSelf == false ? _remoteLookYaw : _facingYaw;
 
         // Grows by one on every takeoff of this body (wraps at 255): the state packet carries it, so a remote copy sees
         // every jump even when the packet of that moment is lost.
@@ -51,17 +52,23 @@ namespace Features.CharacterMovableModule.Scripts {
         // Whether the body stands on something right now (the float probe's support).
         public bool IsSupported => HasSupport();
 
-        private bool ControlsSelf => isOwned;
+        // Whether this peer simulates the body itself and sends its state packets: the owner of a player's body, or the
+        // server for a body nobody owns (an AI body). Every other peer runs a copy of it.
+        public bool SimulatesSelf => BodySimulationAuthority.SimulatesSelf(netIdentity);
 
-        // The controls this peer simulates the body from: its own keyboard, a remote copy's source, or none (the body is
-        // moved by someone else).
-        private IMovementControls ActiveInput => ControlsSelf ? OwnInput : _remoteInput;
+        // The controls this peer simulates the body from: its own keyboard or the AI's controls, a remote copy's
+        // source, or none (the body is moved by someone else).
+        private IMovementControls ActiveInput => SimulatesSelf ? OwnInput : _remoteInput;
 
-        // The keyboard source of the player's own body, made on first use: the input buffer is injected after Awake.
-        // Null on peers that do not own this body.
+        // The controls of the body this peer simulates itself: the owner's keyboard, made on first use (the input
+        // buffer is injected after Awake), or on the server the AI's controls of a body nobody owns (null until set).
+        // Null on peers that run a copy.
         public IMovementControls OwnInput {
             get {
-                if (_ownInput == null && _input != null && ControlsSelf)
+                if (BodySimulationAuthority.IsServerBody(netIdentity))
+                    return _serverInput;
+
+                if (_ownInput == null && _input != null && isOwned)
                     _ownInput = new KeyboardMovementControls(_input, _stats);
 
                 return _ownInput;
@@ -115,6 +122,22 @@ namespace Features.CharacterMovableModule.Scripts {
             _jump.RefillAirJumps(ExtraAirJumps);
         }
 
+        // On the server, for a body nobody owns: the AI's controls it is simulated from (null: it stands without any).
+        [Server]
+        public void SetServerInput(IMovementControls source) {
+            _serverInput = source;
+            if (source == null)
+                return;
+
+            _jump.RefillAirJumps(ExtraAirJumps);
+        }
+
+        // On the server, for a body nobody owns: where the AI looks, degrees around the up axis. Copies get it through the
+        // state packets like an owner's look.
+        [Server]
+        public void SetServerLook(float yaw) =>
+            _facingYaw = yaw;
+
         // On a peer that does not own this body: the look to turn toward instead of the synced one, degrees around the
         // up axis, so a simulated copy turns at the same moment as it walks. ClearRemoteLook goes back to the synced one.
         public void SetRemoteLook(float yaw) {
@@ -134,7 +157,7 @@ namespace Features.CharacterMovableModule.Scripts {
         }
 
         private void LateUpdate() {
-            if (ControlsSelf && _input.IsBlocked == false)
+            if (isOwned && _input.IsBlocked == false)
                 CaptureFacingYaw();
 
             ApplyRotatableLook();

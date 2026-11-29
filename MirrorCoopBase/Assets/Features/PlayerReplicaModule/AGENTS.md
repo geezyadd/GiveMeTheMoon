@@ -49,7 +49,10 @@ The body is the one the movement drives (`CharacterMovableBase.DrivenBody`): the
   reaches their stamp; the current one gives the controls and the target. After each physics step it pulls the body
   toward the target (`PositionCorrection`), reconciles the velocity once per packet (only slowing the copy while the owner presses no
   walk key) and snaps past the snap distance (counted in the
-  stats). A body a seat holds (kinematic, collisions off) is left alone until it is dynamic again. After a move by the
+  stats). A drifting body (packet flag `Drifting`, set from `CharacterMovableBase.IsDrifting`) counts as steering: it
+  does not brake, so the copy is led along its velocity and may gain speed, and the height dead zone (kept for jumps)
+  is off since a drift has no gravity; without it a copy of a body pushed in open space (an AI pirate flying back,
+  a player pushing overboard) fell behind and snapped every few packets. A body a seat holds (kinematic, collisions off) is left alone until it is dynamic again. After a move by the
   server (`BodyStateChannel.OnPlaced`) the copy stops, holds still at the new place and starts over from the first
   packet with the move's number (`PlacementFence`; at most `PlacementWaitSeconds`, 1 s). The server's copy pushes
   items by contact.
