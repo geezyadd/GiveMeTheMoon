@@ -107,8 +107,10 @@ namespace Features.MenuModule.Scripts {
             await _gameFlowStateMachine.EnterAsync<SessionGameFlowState>();
         }
 
+        // A join or host asked for while one is starting or a session runs (a Steam invite accepted after the Join
+        // button) is ignored: never a second connection.
         async Task RunAsync(Func<Task> operation) {
-            if (_isBusy)
+            if (_isBusy || _connectionSession.IsSessionActive)
                 return;
 
             _isBusy = true;

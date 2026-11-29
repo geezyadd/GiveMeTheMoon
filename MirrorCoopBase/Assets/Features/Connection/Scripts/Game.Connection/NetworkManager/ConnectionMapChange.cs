@@ -112,7 +112,8 @@ namespace Game.Connection
 
         public void ForgetConnection(NetworkConnectionToClient conn)
         {
-            _mapLoadedByConnection?.Remove(conn);
+            if (conn != null)
+                _mapLoadedByConnection?.Remove(conn);
         }
 
         // A player who left no longer holds up the others.
