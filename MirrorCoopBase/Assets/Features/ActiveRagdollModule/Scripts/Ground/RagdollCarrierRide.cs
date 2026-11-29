@@ -24,6 +24,7 @@ namespace Features.ActiveRagdollModule {
         private bool _isCopy;
         private ICarrier _copyCarrier;
         private ICarrier _caughtBy;
+        private float _caughtKeptSpeed;
 
         // The carrier the body moves with now, or null on still ground.
         public ICarrier Carrier { get; private set; }
@@ -44,8 +45,10 @@ namespace Features.ActiveRagdollModule {
             Array.Clear(_addedCarry, 0, _addedCarry.Length);
         }
 
-        public void CatchInAir(ICarrier carrier) =>
+        public void CatchInAir(ICarrier carrier, float keptSpeed) {
             _caughtBy = carrier;
+            _caughtKeptSpeed = keptSpeed;
+        }
 
         private void Awake() {
             _body = GetComponent<RagdollBody>();
@@ -123,7 +126,7 @@ namespace Features.ActiveRagdollModule {
             Carrier = carrier;
             foreach (RagdollLimb limb in _body.Limbs)
                 if (limb.Rigidbody.isKinematic == false)
-                    limb.Rigidbody.linearVelocity = Vector3.zero;
+                    limb.Rigidbody.linearVelocity = CarrierMotion.CaughtVelocity(limb.Rigidbody.linearVelocity, CarrierPointVelocities(limb.Rigidbody), _caughtKeptSpeed);
             return true;
         }
 

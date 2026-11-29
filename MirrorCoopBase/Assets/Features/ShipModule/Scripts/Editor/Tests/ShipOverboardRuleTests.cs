@@ -89,6 +89,21 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
             Assert.AreEqual(ShipOverboardDecision.None, _rule.Decide(Aboard(isFlying: false, hasRidden: false, isRiding: false, isInVolume: false)));
 
         [Test]
+        public void WhenFlightDrifterIsOverAFieldPlatformAfterAMoment_ThenItLandsThere() =>
+            Assert.AreEqual(ShipOverboardDecision.EndDrift, _rule.Decide(DriftingInFlight(isOverFloor: true, LONG_ENOUGH_SECONDS)));
+
+        [Test]
+        public void WhenFlightDrifterIsOverAFieldPlatformRightAfterLeaving_ThenItDriftsOn() {
+            float justLeft = _configuration.MinDriftSecondsBeforeCapture * 0.5f;
+
+            Assert.AreEqual(ShipOverboardDecision.None, _rule.Decide(DriftingInFlight(isOverFloor: true, justLeft)));
+        }
+
+        [Test]
+        public void WhenRiderStandsOnAFieldPlatformInFlight_ThenItIsNotOverboard() =>
+            Assert.AreEqual(ShipOverboardDecision.None, _rule.Decide(Aboard(isFlying: true, hasRidden: true, isRiding: false, isInVolume: true)));
+
+        [Test]
         public void WhenGroundDrifterIsBackInAreaAfterAMoment_ThenDriftEnds() =>
             Assert.AreEqual(ShipOverboardDecision.EndDrift, _rule.Decide(DriftingOnGround(isInArea: true, isOverFloor: true, LONG_ENOUGH_SECONDS, NEAR_SHIP_METERS)));
 
@@ -210,6 +225,9 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
 
         private static ShipOverboardState Drifting(bool isRiding, bool isInVolume, float driftSeconds, float distanceMeters) =>
             new ShipOverboardState(true, true, true, isRiding, isInVolume, driftSeconds, distanceMeters);
+
+        private static ShipOverboardState DriftingInFlight(bool isOverFloor, float driftSeconds) =>
+            new ShipOverboardState(true, true, true, false, isOverFloor, driftSeconds, NEAR_SHIP_METERS, isOverFloor);
 
         private static ShipOverboardState DriftingOnGround(bool isInArea, bool isOverFloor, float driftSeconds, float distanceMeters) =>
             new ShipOverboardState(false, true, true, false, isInArea, driftSeconds, distanceMeters, isOverFloor);

@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
 using Features.ContractModule.Scripts.Configurations;
+using Features.ContractModule.Scripts.Network;
+using Mirror;
+using UnityEngine;
 
 namespace Features.ContractModule.Scripts.Core {
     // The POI side of the contract data check: a contract's variant pool and mixing rules, each variant, its slot
@@ -33,10 +36,24 @@ namespace Features.ContractModule.Scripts.Core {
             if (variant.Objective == null)
                 throw new InvalidOperationException($"{variantOwner}: no objective.");
 
+            ValidatePlatform(variant, variantOwner);
+            if (variant.SonarKind == null || variant.DoneSonarKind == null)
+                throw new InvalidOperationException($"{variantOwner}: the open and the done sonar kinds must be set.");
+
             for (int i = 0; i < variant.SlotFillRules.Count; i++)
                 ValidateSlotRule(variant.SlotFillRules[i], $"{variantOwner} slot rule {i}", ids);
 
             ValidateObjective(variant.Objective, variantOwner, ids);
+        }
+
+        // The platform is a Mirror prefab (spawned by the server, registered on every client) with the point's root.
+        private static void ValidatePlatform(PoiVariantDefinition variant, string owner) {
+            GameObject prefab = variant.PlatformPrefab;
+            if (prefab == null || prefab.GetComponent<NetworkIdentity>() == null || prefab.GetComponent<ContractPoiPlatform>() == null)
+                throw new InvalidOperationException($"{owner}: the platform must be a prefab with a NetworkIdentity and a ContractPoiPlatform at its root.");
+
+            if (prefab.GetComponent<ContractPoiPlatform>().Area == null)
+                throw new InvalidOperationException($"{owner}: the platform's ContractPoiPlatform has no overboard area.");
         }
 
         private static void ValidateGuaranteed(ContractDefinition contract, string owner) {

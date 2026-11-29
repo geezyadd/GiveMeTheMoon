@@ -27,6 +27,6 @@ MonoBehaviour:
     _isRepeatForbidden: 0
     _guaranteedVariants: []
     _maxPerVariant: 0
-  _parcelPointVariant: {fileID: 11400000, guid: 20e199c723806a44a83237545b8b0d61, type: 2}
+  _parcelPointVariant: {fileID: 11400000, guid: 02aabdce32d9d9a49b4b1e2878b6f2c4, type: 2}
   _parcel: {fileID: 11400000, guid: 230a0115b4caffb43adefbc9d4a5f6ae, type: 2}
   _deliveryTarget: {fileID: 11400000, guid: 7c4803965829a534f91c0d08ce860331, type: 2}

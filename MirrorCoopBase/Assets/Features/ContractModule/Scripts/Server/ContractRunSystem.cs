@@ -79,6 +79,9 @@ namespace Features.ContractModule.Scripts.Server {
 
             if (phase == ShipRunPhase.Build && _lastPhase == ShipRunPhase.Landing)
                 _contractArrivalHandler.ServerOnArrivedAtStation();
+
+            if (phase == ShipRunPhase.Takeoff && _lastPhase == ShipRunPhase.Build)
+                _contractArrivalHandler.ServerOnLeftStation(loopIndex);
         }
 
         private void ClearAll(int runSeed) {

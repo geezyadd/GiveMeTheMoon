@@ -91,6 +91,10 @@ namespace Features.ShipModule.Scripts.Overboard {
             if (state.IsRiding)
                 return ShipOverboardDecision.EndDrift;
 
+            // Right over a platform in the field (a point of interest's) after a moment: it lands there.
+            if (state.IsOverFloor && state.DriftSeconds >= _shipOverboardConfiguration.MinDriftSecondsBeforeCapture)
+                return ShipOverboardDecision.EndDrift;
+
             bool isPastLimit = state.DistanceMeters > _shipOverboardConfiguration.MaxDistanceMeters || state.DriftSeconds > _shipOverboardConfiguration.MaxDriftSeconds;
             return isPastLimit ? ShipOverboardDecision.Expire : ShipOverboardDecision.None;
         }

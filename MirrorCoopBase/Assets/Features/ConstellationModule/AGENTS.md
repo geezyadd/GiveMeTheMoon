@@ -2,7 +2,9 @@
 
 A constellation drawn over the painted stars of the skybox: each star like a bright star photographed through a telescope (a small bright core, a soft halo, four thin diffraction spikes) and glowing lines of its figure. Nothing is
 shown by default; a constellation the host picks (debug window, later missions), or all of them at once ("Show all"),
-lights up on every player's sky with a reveal (star by star, line by line) and the one shown before fades out. Only in `LobbyScene`; the shown constellation is
+lights up on every player's sky with a reveal (star by star, line by line) and the one shown before fades out. In `LobbyScene`
+and, since 2026-11-29, in `GameScene` (the contract chain lights the constellation of its next point; the game's sky
+bridge and view sit on ContractModule's `ContractSync` prefab, and the module is installed in `GlobalSceneInstaller`); the shown constellation is
 a shared synced model written by the server, and every peer runs the animation itself from it in network time. Read the
 [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map). Change this module's description here, not in
 the root file.
@@ -18,8 +20,9 @@ the root file.
 - `Features.ConstellationModule` (layer 2; references: ConstellationModule.Data, DebugModule.Contracts, Zenject,
   Mirror, NetworkModel): the service and the sky's network bridge, the
   constellation data and catalog, the sky frame and look configurations, the mesh builder, the reveal timeline and fade
-  rule, the systems and the views; installed by `ConstellationModuleInstaller` in `LobbySceneInstaller` (the lobby's
-  scene context), so its systems and debug buttons live only while the lobby is loaded. The three configurations are in
+  rule, the systems and the views; installed by `ConstellationModuleInstaller` in `GlobalSceneInstaller` for the
+  whole session since 2026-11-29 (was the lobby's scene context), so its systems and debug buttons live in the lobby
+  and the game. The three configurations are in
   the Addressables `Configurations` group and bound in `ConfigurationInstaller`. Tests:
   `Features.ConstellationModule.Editor.Tests`.
 

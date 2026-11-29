@@ -20,6 +20,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindInterfacesAndSelfTo<ShopWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<SonarWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<ContractBoardWindow>().AsSingle();
+            Container.BindInterfacesAndSelfTo<ContractHudWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<EmoteWheelWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<SettingsWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<PauseMenuWindow>().AsSingle();

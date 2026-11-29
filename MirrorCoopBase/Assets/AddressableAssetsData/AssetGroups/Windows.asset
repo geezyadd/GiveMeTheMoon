@@ -45,6 +45,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c365f729183b0041bb335e3932102e4
+    m_Address: ContractHudWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d403370d131db98438a238f8a2ed653a
     m_Address: PauseMenuWindow
     m_ReadOnly: 0

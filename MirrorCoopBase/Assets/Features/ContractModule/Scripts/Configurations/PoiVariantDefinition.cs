@@ -3,13 +3,19 @@ using Features.SonarModule.Contracts;
 using UnityEngine;
 
 namespace Features.ContractModule.Scripts.Configurations {
-    // One kind of POI: its sonar icon, its platform, how its slots are filled, what the crew must do there and how
-    // much room the field clears around it. The platform prefab and the sonar kind are filled in with the field stage.
+    // One kind of POI: its sonar icons (open and done), its platform and how far below the flight plane it stands, how
+    // its slots are filled, what the crew must do there and how much room the field clears around it.
     [CreateAssetMenu(fileName = "PoiVariant_", menuName = "Configurations/ContractModule/" + nameof(PoiVariantDefinition))]
     public sealed class PoiVariantDefinition : ScriptableObject {
         [SerializeField] private string _id;
+        [Tooltip("The sonar contact while the point is open (the parcel point: once it opens).")]
         [SerializeField] private SonarContactKind _sonarKind;
+        [Tooltip("The sonar contact once the crew has done the point.")]
+        [SerializeField] private SonarContactKind _doneSonarKind;
+        [Tooltip("A Mirror prefab with a ContractPoiPlatform at its root, registered on every client from this asset.")]
         [SerializeField] private GameObject _platformPrefab;
+        [Tooltip("Where the platform stands from the point on the flight plane, meters (below it: the ship passes over it).")]
+        [SerializeField] private float _platformHeightOffset = -14f;
         [SerializeField] private List<PoiSlotFillRule> _slotFillRules = new();
         [SerializeField] private PoiObjectiveDefinition _objective;
         [SerializeField, Min(0f)] private float _zoneRadius = 40f;
@@ -21,8 +27,18 @@ namespace Features.ContractModule.Scripts.Configurations {
         public SonarContactKind SonarKind =>
             _sonarKind;
 
+        public SonarContactKind DoneSonarKind =>
+            _doneSonarKind;
+
         public GameObject PlatformPrefab =>
             _platformPrefab;
+
+        public float PlatformHeightOffset =>
+            _platformHeightOffset;
+
+        // The radius the field keeps free of rocks around the point.
+        public float ClearRadius =>
+            _zoneRadius + _rockClearance;
 
         public IReadOnlyList<PoiSlotFillRule> SlotFillRules =>
             _slotFillRules;

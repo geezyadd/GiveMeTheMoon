@@ -1,6 +1,7 @@
 using Features.PlayerReplicaModule.Installers;
 using Features.CameraModule.Scripts;
 using Features.CharacterMovableModule.Scripts;
+using Features.ConstellationModule.Scripts.Installers;
 using Features.ContractModule.Scripts.Installers;
 using Features.CoroutineRunnerModule;
 using Features.LoadingScreenModule;
@@ -62,6 +63,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             PlayerProfileModuleInstaller.Install(Container);
             ShopModuleInstaller.Install(Container);
             SonarModuleInstaller.Install(Container);
+            ConstellationModuleInstaller.Install(Container);
             ContractModuleInstaller.Install(Container);
             EmoteModuleInstaller.Install(Container);
             SpaceHazeModuleInstaller.Install(Container);

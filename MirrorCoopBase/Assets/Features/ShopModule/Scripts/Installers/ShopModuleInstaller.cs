@@ -29,6 +29,7 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.BindInterfacesTo<ShopKioskRangeSystem>().AsSingle();
             Container.BindInterfacesTo<DeadCrewSystem>().AsSingle();
             Container.BindInterfacesTo<FieldTargetRewardSystem>().AsSingle();
+            Container.BindInterfacesTo<ContractRewardSystem>().AsSingle();
         }
     }
 }

@@ -32,5 +32,10 @@ namespace Features.FloatingControllerModule {
 
         public static Vector3 ToWorldDirection(Pose pose, Vector3 localDirection) =>
             pose.rotation * localDirection;
+
+        // A body caught in the air by a carrier: its velocity relative to the carrier, kept up to the given speed, so it
+        // flies on onto the carrier instead of stopping dead, but a carrier racing past does not throw it.
+        public static Vector3 CaughtVelocity(Vector3 worldVelocity, Vector3 carrierPointVelocity, float keptSpeed) =>
+            Vector3.ClampMagnitude(worldVelocity - carrierPointVelocity, Mathf.Max(0f, keptSpeed));
     }
 }

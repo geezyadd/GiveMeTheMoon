@@ -54,10 +54,12 @@ namespace Features.ShipModule.Scripts.Riding {
             _rb.rotation = rotation;
         }
 
-        // Puts the body back into the physics where it stands; with carryVelocity it leaves with the ride's velocity.
+        // Puts the body back into the physics where it stands, upright (the seat gave it the ship's whole turn, and its
+        // rotation is frozen: a ship that rocked would leave it, and the camera on it, tilted for good); with
+        // carryVelocity it leaves with the ride's velocity.
         public void Detach(bool carryVelocity, Vector3 rideVelocity) {
             Vector3 worldPosition = _transform.position;
-            Quaternion worldRotation = _transform.rotation;
+            Quaternion worldRotation = Quaternion.Euler(0f, _transform.rotation.eulerAngles.y, 0f);
             _transform.SetParent(null, true);
             _transform.SetPositionAndRotation(worldPosition, worldRotation);
 
@@ -65,6 +67,7 @@ namespace Features.ShipModule.Scripts.Riding {
                 _rb.isKinematic = _wasKinematic;
                 _rb.detectCollisions = true;
                 _rb.interpolation = _wasInterpolation;
+                _rb.rotation = worldRotation;
                 if (carryVelocity && _rb.isKinematic == false)
                     _rb.linearVelocity = rideVelocity;
             }

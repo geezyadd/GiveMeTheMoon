@@ -1,13 +1,17 @@
 using System;
 using System.Collections.Generic;
 using Features.ContractModule.Scripts.Configurations;
+using Features.ContractModule.Scripts.Network;
+using Features.GrabModule.Scripts;
+using Mirror;
+using UnityEngine;
 using Zenject;
 
 namespace Features.ContractModule.Scripts.Core {
     // The one startup check of the contract data: every tier, contract, POI variant, slot rule, entity, objective,
     // hint, parcel and delivery target reachable from the catalog is set, has a unique id and a positive weight, and
-    // every mixing rule can be met. Fields filled in later stages (platform and entity prefabs, sonar kind, hint
-    // icon and prefab, parcel prefab) may stay empty.
+    // every mixing rule can be met, and every parcel is a Mirror prefab with a Grabbable and a ContractParcel. The
+    // hint icon and prefab and an entity's prefab may stay empty.
     public sealed class ContractTierCatalogValidator : IInitializable {
         private const int FIRST_LOOP_INDEX = 0;
 
@@ -63,6 +67,14 @@ namespace Features.ContractModule.Scripts.Core {
                 ValidateContract(entry.Item, ids);
         }
 
+        // The parcel is spawned by the server, registered on every client and carried in the hands.
+        private static void ValidateParcel(ParcelDefinition parcel, string owner) {
+            GameObject prefab = parcel.Prefab;
+            if (prefab == null || prefab.GetComponent<NetworkIdentity>() == null || prefab.GetComponent<Grabbable>() == null
+                || prefab.GetComponent<ContractParcel>() == null)
+                throw new InvalidOperationException($"{owner}: the parcel {parcel.name} must be a prefab with a NetworkIdentity, a Grabbable and a ContractParcel at its root.");
+        }
+
         private void ValidateContract(ContractDefinition contract, ContractAssetIds ids) {
             string owner = $"{Owner}/{contract.name}";
             if (string.IsNullOrEmpty(contract.DisplayName))
@@ -80,6 +92,7 @@ namespace Features.ContractModule.Scripts.Core {
             _contractPoiDataValidator.ValidatePool(contract, owner, ids);
             _contractPoiDataValidator.ValidateVariant(contract.ParcelPointVariant, owner, ids);
             ids.Register(contract.Parcel, contract.Parcel.Id, owner);
+            ValidateParcel(contract.Parcel, owner);
             ids.Register(contract.DeliveryTarget, contract.DeliveryTarget.Id, owner);
         }
     }

@@ -16,7 +16,8 @@ namespace Features.FloatingControllerModule {
         void DropCarrier();
 
         // The body is caught in the air by a carrier (a drifting player taken back by the ship): from the next physics
-        // step it rides that carrier at rest on it, as if it had jumped from it, while the carrier holds it.
-        void CatchInAir(ICarrier carrier);
+        // step it rides that carrier, as if it had jumped from it, while the carrier holds it, keeping its velocity
+        // relative to the carrier up to keptSpeed (0: at rest on it).
+        void CatchInAir(ICarrier carrier, float keptSpeed);
     }
 }

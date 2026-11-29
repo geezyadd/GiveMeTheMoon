@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Parcel_Default
   m_EditorClassIdentifier: 
   _id: parcel_default
-  _prefab: {fileID: 0}
+  _prefab: {fileID: 9101338388048282597, guid: 3472760d8c3ae9c41ac6cc2e8d53d13e, type: 3}
+  _slotTag: {fileID: 11400000, guid: 48c5a57b2eb0ef1459a2c120f9e5e14d, type: 2}

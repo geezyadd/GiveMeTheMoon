@@ -116,7 +116,7 @@ namespace Features.ShipModule.Scripts.Overboard {
                 return;
 
             if (carrier.Holds(body.Position))
-                bodyRider.CatchInAir(carrier);
+                bodyRider.CatchInAir(carrier, _shipOverboardConfiguration.CatchKeptSpeedMeters);
         }
 
         private void ShowOverboard(bool isOverboard) {

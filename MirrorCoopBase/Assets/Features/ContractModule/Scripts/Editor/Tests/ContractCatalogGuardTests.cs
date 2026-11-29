@@ -55,8 +55,7 @@ namespace Features.ContractModule.Editor.Tests {
 
         [Test]
         public void ValidDataWithTheLaterStageFieldsEmptyPasses() {
-            Assert.IsNull(_variant.PlatformPrefab);
-            Assert.IsNull(_variant.SonarKind);
+            Assert.IsNotNull(_variant.PlatformPrefab);
 
             Assert.DoesNotThrow(CreateValidator(Catalog(Contract("one"), Contract("two"))).Initialize);
         }
@@ -163,6 +162,40 @@ namespace Features.ContractModule.Editor.Tests {
             SetSlotRule(entity);
 
             Assert.DoesNotThrow(CreateValidator(Catalog(Contract("one"), Contract("two"))).Initialize);
+        }
+
+        [TestCase("_platformPrefab")]
+        [TestCase("_sonarKind")]
+        [TestCase("_doneSonarKind")]
+        public void AVariantWithoutItsPlatformOrSonarKindsFails(string field) {
+            ContractTestAssets.SetReference(_variant, field, null);
+
+            AssertFails(Catalog(Contract("one"), Contract("two")));
+        }
+
+        [Test]
+        public void APlatformWithoutItsPointRootFails() {
+            GameObject bare = new("bare", typeof(Mirror.NetworkIdentity));
+            ContractTestAssets.SetReference(_variant, "_platformPrefab", bare);
+
+            try {
+                AssertFails(Catalog(Contract("one"), Contract("two")));
+            } finally {
+                UnityEngine.Object.DestroyImmediate(bare);
+            }
+        }
+
+        [Test]
+        public void AParcelWithoutItsCrateRootFails() {
+            ContractDefinition contract = Contract("one");
+            GameObject bare = new("bare", typeof(Mirror.NetworkIdentity));
+            ContractTestAssets.SetReference(contract.Parcel, "_prefab", bare);
+
+            try {
+                AssertFails(Catalog(contract, Contract("two")));
+            } finally {
+                UnityEngine.Object.DestroyImmediate(bare);
+            }
         }
 
         private void SetSlotRule(PoiEntityDefinition entity) {

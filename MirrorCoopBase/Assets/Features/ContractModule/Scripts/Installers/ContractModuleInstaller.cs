@@ -1,6 +1,8 @@
 using Features.ContractModule.Scripts.Core;
 using Features.ContractModule.Scripts.Server;
+using Features.ContractModule.Scripts.Sources;
 using Features.ContractModule.Scripts.Systems;
+using Features.SonarModule.Contracts;
 using Zenject;
 
 namespace Features.ContractModule.Scripts.Installers {
@@ -25,6 +27,27 @@ namespace Features.ContractModule.Scripts.Installers {
             Container.BindInterfacesTo<ContractBoardVisitSystem>().AsSingle();
             Container.BindInterfacesTo<ContractBoardWindowSystem>().AsSingle();
             Container.BindInterfacesTo<ContractBoardRangeSystem>().AsSingle();
+            Container.BindInterfacesTo<ContractHudWindowSystem>().AsSingle();
+            InstallPointsOfInterest();
+        }
+
+        private void InstallPointsOfInterest() {
+            Container.Bind<IPoiVariantLookup>().To<PoiVariantLookup>().AsSingle();
+            Container.Bind<IContractConstellations>().To<ContractConstellations>().AsSingle();
+            Container.Bind<IContractSky>().To<ContractSky>().AsSingle();
+            Container.BindInterfacesTo<ContractParcelService>().AsSingle();
+            Container.BindInterfacesTo<ContractPoiDiscoverySystem>().AsSingle();
+            Container.Bind<IContractPoiPlanner>().To<ContractPoiPlanner>().AsSingle();
+            Container.Bind<IContractFieldRequestWriter>().To<ContractFieldRequestWriter>().AsSingle();
+            Container.Bind<IContractPoiPlatforms>().To<ContractPoiPlatforms>().AsSingle();
+            Container.Bind<IPoiSlotFiller>().To<PoiSlotFiller>().AsSingle();
+            Container.Bind<IPoiHintChooser>().To<PoiHintChooser>().AsSingle();
+            Container.Bind<IContractPoiOpener>().To<ContractPoiOpener>().AsSingle();
+            Container.Bind<IContractPoiProgress>().To<ContractPoiProgress>().AsSingle();
+            Container.BindInterfacesTo<ContractPoiFieldListener>().AsSingle();
+            Container.BindInterfacesTo<ContractPoiWorldShift>().AsSingle();
+            Container.BindInterfacesTo<ContractPoiPrefabRegistrationSystem>().AsSingle();
+            Container.Bind<ISonarContactSource>().To<ContractPoiSonarContactSource>().AsSingle();
         }
     }
 }

@@ -9,6 +9,8 @@ namespace Features.ContractModule.Editor.Tests {
         private readonly List<ContractPoiState> _poiStates = new();
         private ActiveContractState _state;
 
+        public List<string> Announcements { get; } = new();
+
         public string ContractId => _state.ContractId;
         public long Reward => _state.Reward;
         public int Seed => _state.Seed;
@@ -42,5 +44,20 @@ namespace Features.ContractModule.Editor.Tests {
 
         public void ServerClearPoiStates() =>
             _poiStates.Clear();
+
+        public void ServerAddPoiStates(ContractPoiState value) =>
+            _poiStates.Add(value);
+
+        public void ServerSetPoiStates(int index, ContractPoiState value) =>
+            _poiStates[index] = value;
+
+        public void ServerSetHintsFound(int value) =>
+            _state.HintsFound = value;
+
+        public void ServerSetParcelState(ContractParcelState value) =>
+            _state.ParcelState = value;
+
+        public void ServerAnnounce(string message) =>
+            Announcements.Add(message);
     }
 }

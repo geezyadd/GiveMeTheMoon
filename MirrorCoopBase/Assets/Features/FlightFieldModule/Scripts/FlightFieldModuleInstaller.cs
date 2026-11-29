@@ -138,6 +138,7 @@ namespace Features.FlightFieldModule.Scripts {
             Container.Bind<IFieldGenerationStep>().To<FieldFrameStep>().AsSingle();
             Container.Bind<IFieldGenerationStep>().To<FieldStationZoneStep>().AsSingle();
             Container.Bind<IFieldGenerationStep>().To<FieldTakeoffCorridorStep>().AsSingle();
+            Container.Bind<IFieldGenerationStep>().To<FieldPointOfInterestStep>().AsSingle();
             Container.Bind<IFieldGenerationStep>().To<FieldObstacleRouteStep>().AsSingle();
             Container.Bind<IFieldGenerationStep>().To<FieldDensityMapStep>().AsSingle();
             Container.Bind<IFieldGenerationStep>().To<FieldObstacleGiantStep>().AsSingle();

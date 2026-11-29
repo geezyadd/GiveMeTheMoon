@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.FlightFieldModule.Contracts;
 using Features.FlightFieldModule.Scripts.Configuration;
 using UnityEngine;
 
@@ -20,9 +21,14 @@ namespace Features.FlightFieldModule.Scripts.Model {
         public float Difficulty { get; }
         // The stage preset's scale of the target balloon count (1 = the target configuration's count).
         public float TargetCountScale { get; }
+        // The points of interest to place, in order (an active contract's); empty: none.
+        public IReadOnlyList<FieldPoiRequest> PointsOfInterest { get; }
+        // Whether the points of interest form a chain along directions (none: each stands on its own).
+        public FieldPoiChain PoiChain { get; }
 
         public FieldRequest(Vector3 stationA, Vector3 stationB, Vector3 cruiseStart, int loopIndex, int seed, IReadOnlyList<FieldRouteRequest> routeRequests,
-                            FieldDifficultyProfile profile, float targetCountScale = NO_TARGET_COUNT_SCALE) {
+                            FieldDifficultyProfile profile, float targetCountScale = NO_TARGET_COUNT_SCALE,
+                            IReadOnlyList<FieldPoiRequest> pointsOfInterest = null, FieldPoiChain poiChain = null) {
             StationA = stationA;
             StationB = stationB;
             CruiseStart = cruiseStart;
@@ -32,6 +38,8 @@ namespace Features.FlightFieldModule.Scripts.Model {
             Profile = profile;
             Difficulty = HardestDifficulty(routeRequests);
             TargetCountScale = targetCountScale;
+            PointsOfInterest = pointsOfInterest ?? System.Array.Empty<FieldPoiRequest>();
+            PoiChain = poiChain ?? FieldPoiChain.None;
         }
 
         private static float HardestDifficulty(IReadOnlyList<FieldRouteRequest> routeRequests) {

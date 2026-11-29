@@ -151,9 +151,11 @@ namespace Features.PlayerReplicaModule {
             ApplyShift(delta, placeCount);
         }
 
+        // The body stands upright whatever the pose says (a spawn point on a rocking ship): its rotation is frozen, and
+        // the camera rides on it.
         private void ApplyPlace(Vector3 position, Quaternion rotation, byte placeCount) {
             Rigidbody body = _movable.Body;
-            MoveBody(body, position, rotation);
+            MoveBody(body, position, Quaternion.Euler(0f, rotation.eulerAngles.y, 0f));
             body.StopIfDynamic();
             _carrierRider?.DropCarrier();
             // A ragdoll body rides on its own rider; it forgets its carrier too.

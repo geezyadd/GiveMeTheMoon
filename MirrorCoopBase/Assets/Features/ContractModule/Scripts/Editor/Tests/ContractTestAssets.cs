@@ -1,5 +1,10 @@
 using System.Collections.Generic;
 using Features.ContractModule.Scripts.Configurations;
+using Features.ContractModule.Scripts.Network;
+using Features.GrabModule.Scripts;
+using Features.ShipModule.Scripts.Overboard;
+using Features.SonarModule.Contracts;
+using Mirror;
 using UnityEditor;
 using UnityEngine;
 
@@ -24,7 +29,25 @@ namespace Features.ContractModule.Editor.Tests {
             SetReference(objective, "_hintPool", pool);
             PoiVariantDefinition variant = Create<PoiVariantDefinition>(id, ("_id", id));
             SetReference(variant, "_objective", objective);
+            SetReference(variant, "_platformPrefab", CreatePlatform(id + "_platform"));
+            SetReference(variant, "_sonarKind", Create<SonarContactKind>(id + "_open", ("_id", id + "_open")));
+            SetReference(variant, "_doneSonarKind", Create<SonarContactKind>(id + "_done", ("_id", id + "_done")));
             return variant;
+        }
+
+        // A parcel crate as the validator wants it: a NetworkIdentity, a Grabbable and a ContractParcel.
+        public GameObject CreateParcelPrefab(string name) {
+            GameObject crate = new(name, typeof(NetworkIdentity), typeof(Grabbable), typeof(ContractParcel));
+            _created.Add(crate);
+            return crate;
+        }
+
+        // A platform as the validator wants it: a NetworkIdentity and a ContractPoiPlatform with its overboard area.
+        public GameObject CreatePlatform(string name) {
+            GameObject platform = new(name, typeof(NetworkIdentity), typeof(OverboardArea), typeof(ContractPoiPlatform));
+            _created.Add(platform);
+            SetReference(platform.GetComponent<ContractPoiPlatform>(), "_area", platform.GetComponent<OverboardArea>());
+            return platform;
         }
 
         public ContractDefinition CreateContract(string id, long reward, PoiVariantDefinition variant) {
@@ -34,7 +57,9 @@ namespace Features.ContractModule.Editor.Tests {
             serialized.ApplyModifiedPropertiesWithoutUndo();
             SetWeightedList(contract, "_poiVariants", new Object[] { variant }, new[] { 1f });
             SetReference(contract, "_parcelPointVariant", variant);
-            SetReference(contract, "_parcel", Create<ParcelDefinition>(id + "_parcel", ("_id", id + "_parcel")));
+            ParcelDefinition parcel = Create<ParcelDefinition>(id + "_parcel", ("_id", id + "_parcel"));
+            SetReference(parcel, "_prefab", CreateParcelPrefab(id + "_crate"));
+            SetReference(contract, "_parcel", parcel);
             SetReference(contract, "_deliveryTarget", Create<StationReceiverDeliveryTargetDefinition>(id + "_target", ("_id", id + "_target")));
             return contract;
         }

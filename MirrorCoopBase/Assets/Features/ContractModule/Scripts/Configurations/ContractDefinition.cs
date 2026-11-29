@@ -16,6 +16,13 @@ namespace Features.ContractModule.Scripts.Configurations {
         [SerializeField] private PoiVariantDefinition _parcelPointVariant;
         [SerializeField] private ParcelDefinition _parcel;
         [SerializeField] private DeliveryTargetDefinition _deliveryTarget;
+        [Header("Constellation chain")]
+        [Tooltip("The points form a chain: the first is on the sonar, each hint names the constellation the next one lies toward. Off: every regular point is open at once.")]
+        [SerializeField] private bool _isConstellationChain = true;
+        [Tooltip("How far the next point of the chain lies from the one before, meters (min, max).")]
+        [SerializeField] private Vector2 _hopMeters = new(400f, 700f);
+        [Tooltip("A point found by its constellation shows on the sonar once the ship is this close, meters.")]
+        [SerializeField, Min(1f)] private float _discoveryRadius = 300f;
 
         public string Id =>
             _id;
@@ -46,5 +53,14 @@ namespace Features.ContractModule.Scripts.Configurations {
 
         public DeliveryTargetDefinition DeliveryTarget =>
             _deliveryTarget;
+
+        public bool IsConstellationChain =>
+            _isConstellationChain;
+
+        public Vector2 HopMeters =>
+            _hopMeters;
+
+        public float DiscoveryRadius =>
+            _discoveryRadius;
     }
 }

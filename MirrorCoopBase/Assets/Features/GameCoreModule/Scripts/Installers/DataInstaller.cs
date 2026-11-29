@@ -7,6 +7,7 @@ using Features.ContractModule.Data;
 using Features.ContractModule.Data.Generated;
 using Features.CrewInviteModule.Data.Generated;
 using Features.EmoteModule;
+using Features.FlightFieldModule.Contracts;
 using Features.FlightFieldModule.Scripts.Decor;
 using Features.FlightFieldModule.Scripts.Network;
 using Features.FlightFieldModule.Scripts.Network.Generated;
@@ -97,6 +98,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<FieldTargetDamageModel>().AsSingle();
             Container.BindInterfacesAndSelfTo<FieldTargetSceneModel>().AsSingle();
             Container.BindInterfacesAndSelfTo<FieldTargetCountScaleModel>().AsSingle();
+            Container.Bind<FieldPoiRequestModel>().AsSingle();
             Container.BindInterfacesAndSelfTo<CrewWalletBindingModel>().AsSingle();
             Container.Bind<FieldDecorSceneModel>().AsSingle();
             SonarConsoleModelInstaller.Install(Container);
@@ -115,6 +117,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<ContractBoardVisitModel>().AsSingle();
             Container.Bind<ContractBoardWindowModel>().AsSingle();
             Container.Bind<ContractBoardRequests>().AsSingle();
+            Container.Bind<ContractAnnouncementModel>().AsSingle();
+            Container.Bind<ContractRewardModel>().AsSingle();
         }
     }
 }

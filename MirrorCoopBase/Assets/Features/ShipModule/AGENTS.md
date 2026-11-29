@@ -176,10 +176,12 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
   - **In flight:** a player who rode the ship in this flight (`IShipRiders.IsAboard`) and is out of the ship's volume
     (the deck's walk area widened by `VolumeEdgeMeters` 2.5 m, `VolumeMinHeightMeters`..`VolumeMaxHeightMeters`
     −1.5..8 m over the deck surface) drifts. Back: the owner's peer catches its drifting body over the deck after
-    `MinDriftSecondsBeforeCapture` (1 s) when `ShipCarrier.Holds` it (`ICarrierRider.CatchInAir`: it rides the ship at
-    rest on it), the owner's packets say it rides, and the server ends the drift. Past `MaxDistanceMeters` (400 m) or
+    `MinDriftSecondsBeforeCapture` (1 s) when `ShipCarrier.Holds` it (`ICarrierRider.CatchInAir`: it rides the ship,
+    keeping its speed relative to the ship up to `CatchKeptSpeedMeters`, 6 m/s since 2026-11-29 (was 0: it stopped dead),
+    `CarrierMotion.CaughtVelocity`), the owner's packets say it rides, and the server ends the drift. Past `MaxDistanceMeters` (400 m) or
     `MaxDriftSeconds` (240 s): `IShipOverboardEvents.OnDriftLimitReached`, PlayerLifeModule kills it
-    (`DamageType.Drift`).
+    (`DamageType.Drift`). Since 2026-11-29 any registered `OverboardArea` is safe in flight too, and a drift ends right
+    over its floor after `MinDriftSecondsBeforeCapture`: a contract point's platform in the field (see ContractModule).
   - **On the ground** (no ship: the lobby; or the ship standing at a station): the safe space is any `OverboardArea`
     or the standing ship's volume. An `OverboardArea` is a list of floor colliders, its space their live bounds
     widened the same way (`ShipOverboardRule.IsInArea`), so it follows a moving platform, and an optional return
