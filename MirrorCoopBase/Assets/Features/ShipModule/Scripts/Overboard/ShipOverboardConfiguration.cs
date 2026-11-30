@@ -18,6 +18,8 @@ namespace Features.ShipModule.Scripts.Overboard {
         [SerializeField] private float _volumeMaxHeightMeters = 8f;
         [Tooltip("A player who just went overboard drifts at least this long before the ship can catch it over the deck, seconds.")]
         [SerializeField, Min(0f)] private float _minDriftSecondsBeforeCapture = 1f;
+        [Tooltip("A drifting player the flying ship catches over its deck keeps its speed relative to the ship up to this, m/s, so it flies on onto the deck instead of stopping dead (0: stops on the spot, as before 2026-11-29).")]
+        [SerializeField, Min(0f)] private float _catchKeptSpeedMeters = 6f;
 
         [Header("Limit")]
         [Tooltip("A drifting player farther than this from the ship dies, meters.")]
@@ -49,6 +51,7 @@ namespace Features.ShipModule.Scripts.Overboard {
         public float VolumeMinHeightMeters => _volumeMinHeightMeters;
         public float VolumeMaxHeightMeters => _volumeMaxHeightMeters;
         public float MinDriftSecondsBeforeCapture => _minDriftSecondsBeforeCapture;
+        public float CatchKeptSpeedMeters => _catchKeptSpeedMeters;
         public float MaxDistanceMeters => _maxDistanceMeters;
         public float MaxDriftSeconds => _maxDriftSeconds;
     }

@@ -18,6 +18,7 @@ MonoBehaviour:
   _pingWaveSeconds: 1.2
   _echoFadeSeconds: 4
   _markLimit: 3
+  _markEdgeReachMeters: 20
   _serverCheckSeconds: 0.25
   _markerEdgeMarginPixels: 56
   _consoleKeepOpenMeters: 3
@@ -29,6 +30,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 5e946e5f004057046b015d272e17ee1d, type: 2}
   - {fileID: 11400000, guid: 52c0fe82f51b41f4a03770a495ab1f85, type: 2}
   - {fileID: 11400000, guid: 008833d17a864379b98297238cd5052b, type: 2}
+  - {fileID: 11400000, guid: 404932e07d4f93646b87ef26da05f106, type: 2}
+  - {fileID: 11400000, guid: ad639c5461c5a22408d9cca60b7ff59c, type: 2}
+  - {fileID: 11400000, guid: 212b95672aa5a8e439a3c94326ae7fcb, type: 2}
+  - {fileID: 11400000, guid: 58e3be37bc1794c45963e1ebf6f7f15d, type: 2}
   _stationKind: {fileID: 11400000, guid: c9e6921bf57271343a9ada775a0ad1b0, type: 2}
   _largeRockKind: {fileID: 11400000, guid: 0d73de613562993449c922c389c3e8ad, type: 2}
   _bigRockKind: {fileID: 11400000, guid: 770e0337d1fc4a06bb40b6dfad8d2ba6, type: 2}

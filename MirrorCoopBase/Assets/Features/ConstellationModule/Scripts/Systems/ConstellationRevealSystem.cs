@@ -61,6 +61,8 @@ namespace Features.ConstellationModule.Scripts.Systems {
         private int FindShownConstellation(string constellationId) {
             if (constellationId == ConstellationSkyIds.ALL_CONSTELLATIONS)
                 return ConstellationRevealModel.ALL_CONSTELLATIONS;
+            if (constellationId == ConstellationSkyIds.ALL_STARS)
+                return ConstellationRevealModel.ALL_STARS;
             if (_constellationCatalog.TryFindIndex(constellationId, out int constellation) == false)
                 throw new InvalidOperationException(string.Format(UNKNOWN_CONSTELLATION_FORMAT, constellationId));
 

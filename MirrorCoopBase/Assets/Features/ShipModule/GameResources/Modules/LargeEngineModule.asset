@@ -18,11 +18,12 @@ MonoBehaviour:
   _slotViewPrefab: {fileID: 6201338388048282597, guid: 4a7c91e2b3d046f0a1c2d3e4f5061728, type: 3}
   _displayName: Large Engine
   _icon: {fileID: 0}
-  _description: Heavy engine with a high top speed. The ship flies 50 % faster.
+  _description: 'Heavy engine with a high top speed. Adds 350 % flight speed: two
+    of them fly twice as fast as two rocket engines.'
   _price: 1000
   _statModifiers:
   - Stat: 5
-    Value: 0.5
+    Value: 3.5
     Type: 0
   _isRemovable: 1
   _isControlModule: 0

@@ -4,7 +4,7 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map)
 here, not in the root file.
 
 ## The idea
-Ported from FLEXUS-test-assignment's VfxModule (2026-11-27). An effect is a prefab with a `VfxEffectBase` component;
+An effect is a prefab with a `VfxEffectBase` component;
 what draws it is an implementation detail: `ParticleSystemVfx` (particle systems) or `VisualEffectVfx` (VFX Graph). The
 pool only plays, stops and asks whether the effect is still alive. Effects are local: nothing here goes over the
 network; each peer plays an effect where it sees the thing happen.

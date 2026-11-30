@@ -16,6 +16,18 @@ namespace Features.CameraModule.Scripts.Models {
         // camera, the station turns itself.
         public Transform FixedViewEye { get; internal set; }
         public string CameraIdBeforeFixedView { get; internal set; }
+        // The pilot's view of the whole ship: while set, the mouse turns the view around this anchor. It has a pivot of
+        // its own, so the player's look stays as it was and the cameras blend from one to the other.
+        public Transform ShipViewAnchor { get; internal set; }
+        public Transform ShipViewPivot { get; internal set; }
+        // Where the ship camera stands: behind the pivot and turned with it.
+        public Transform ShipViewEye { get; internal set; }
+        public string CameraIdBeforeShipView { get; internal set; }
+
+        public bool IsShipView => ShipViewAnchor != null;
+
+        // What a shake moves now (put back every frame before it).
+        public Transform ViewPivot => IsShipView ? ShipViewEye : LookPivot;
 
         public IReadOnlyDictionary<string, GameCamera> Cameras => _cameras;
 
@@ -60,6 +72,10 @@ namespace Features.CameraModule.Scripts.Models {
             OrbitHoldAnchor = null;
             FixedViewEye = null;
             CameraIdBeforeFixedView = null;
+            ShipViewAnchor = null;
+            ShipViewPivot = null;
+            ShipViewEye = null;
+            CameraIdBeforeShipView = null;
         }
     }
 }

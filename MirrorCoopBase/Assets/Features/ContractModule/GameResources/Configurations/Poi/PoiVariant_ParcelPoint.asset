@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84d5a63928856d84a9cf0c0330e8c17a, type: 3}
+  m_Name: PoiVariant_ParcelPoint
+  m_EditorClassIdentifier: 
+  _id: parcel_point
+  _sonarKind: {fileID: 11400000, guid: 212b95672aa5a8e439a3c94326ae7fcb, type: 2}
+  _doneSonarKind: {fileID: 11400000, guid: ad639c5461c5a22408d9cca60b7ff59c, type: 2}
+  _platformPrefab: {fileID: 9148045794669296907, guid: 1ff70d04b8ef7cd4685149c0c5f072cb, type: 3}
+  _platformHeightOffset: -14
+  _slotFillRules: []
+  _objective: {fileID: 11400000, guid: 684f876da0e96354a9b488bf16384bc3, type: 2}
+  _zoneRadius: 75
+  _rockClearance: 25

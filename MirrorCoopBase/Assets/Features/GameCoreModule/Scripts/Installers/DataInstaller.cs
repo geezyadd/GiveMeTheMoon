@@ -3,8 +3,11 @@ using Features.CameraModule.Scripts.Shake;
 using Features.PlayerLifeModule.Scripts.Spectator;
 using Features.CharacterMovableModule.Scripts.Drift;
 using Features.CharacterMovableModule.Scripts.Models;
+using Features.ContractModule.Data;
+using Features.ContractModule.Data.Generated;
 using Features.CrewInviteModule.Data.Generated;
 using Features.EmoteModule;
+using Features.FlightFieldModule.Contracts;
 using Features.FlightFieldModule.Scripts.Decor;
 using Features.FlightFieldModule.Scripts.Network;
 using Features.FlightFieldModule.Scripts.Network.Generated;
@@ -33,6 +36,10 @@ using Features.SettingsModule.UI;
 using Features.SpaceHazeModule.Data;
 using Features.ConstellationModule.Data;
 using Features.ConstellationModule.Data.Generated;
+using Features.ConstellationSearchModule.Data;
+using Features.ConstellationSearchModule.Data.Generated;
+using Features.DangerModule.Data;
+using Features.TelescopeModule.Models;
 using Features.StagePresetModule.Data;
 using Features.StagePresetModule.Data.Generated;
 using Features.WeaponModule.Scripts.Readiness;
@@ -95,6 +102,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<FieldTargetDamageModel>().AsSingle();
             Container.BindInterfacesAndSelfTo<FieldTargetSceneModel>().AsSingle();
             Container.BindInterfacesAndSelfTo<FieldTargetCountScaleModel>().AsSingle();
+            Container.Bind<FieldPoiRequestModel>().AsSingle();
             Container.BindInterfacesAndSelfTo<CrewWalletBindingModel>().AsSingle();
             Container.Bind<FieldDecorSceneModel>().AsSingle();
             SonarConsoleModelInstaller.Install(Container);
@@ -105,8 +113,27 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<SonarStationMarkerModel>().AsSingle();
             Container.Bind<SpaceHazeModel>().AsSingle();
             Container.Bind<ConstellationRevealModel>().AsSingle();
+            Container.Bind<ConstellationSkyYawModel>().AsSingle();
             ConstellationSkyModelInstaller.Install(Container);
             Container.Bind<ConstellationSkyBindingModel>().AsSingle();
+            ContractBoardModelInstaller.Install(Container);
+            ActiveContractModelInstaller.Install(Container);
+            Container.Bind<ContractWritersBindingModel>().AsSingle();
+            Container.Bind<ContractBoardVisitModel>().AsSingle();
+            Container.Bind<ContractBoardWindowModel>().AsSingle();
+            Container.Bind<ContractBoardRequests>().AsSingle();
+            Container.Bind<ContractAnnouncementModel>().AsSingle();
+            Container.Bind<ContractRewardModel>().AsSingle();
+            Container.Bind<ContractSightingRequests>().AsSingle();
+            Container.Bind<ConstellationBeckonModel>().AsSingle();
+            ConstellationSearchModelInstaller.Install(Container);
+            Container.Bind<ConstellationSearchBindingModel>().AsSingle();
+            Container.Bind<ConstellationSearchRequests>().AsSingle();
+            Container.Bind<ConstellationChartModel>().AsSingle();
+            Container.Bind<ConstellationObservationModel>().AsSingle();
+            Container.Bind<DangerModel>().AsSingle();
+            Container.Bind<LocalTelescopeModel>().AsSingle();
+            Container.Bind<TelescopeObserversModel>().AsSingle();
         }
     }
 }

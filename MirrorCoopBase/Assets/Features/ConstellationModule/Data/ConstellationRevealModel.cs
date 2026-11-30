@@ -8,6 +8,8 @@ namespace Features.ConstellationModule.Data {
         public const int NO_CONSTELLATION = -1;
         // Every catalog constellation, each revealed from the same start.
         public const int ALL_CONSTELLATIONS = -2;
+        // Every catalog constellation's stars, each lit as in its reveal, with no line drawn.
+        public const int ALL_STARS = -3;
 
         private double _shownRevealStartTime;
         private double _fadeStartTime;
@@ -20,6 +22,13 @@ namespace Features.ConstellationModule.Data {
         public float FadingSeconds => (float)(_time - _fadeStartTime);
         public bool HasShown => ShownConstellation != NO_CONSTELLATION;
         public bool HasFading => FadingConstellation != NO_CONSTELLATION;
+
+        // Whether a shown or fading value draws the whole catalog, and whether it draws the lines.
+        public static bool IsWholeCatalog(int constellation) =>
+            constellation == ALL_CONSTELLATIONS || constellation == ALL_STARS;
+
+        public static bool DrawsLines(int constellation) =>
+            constellation != ALL_STARS;
 
         public event Action OnFiguresChanged;
 

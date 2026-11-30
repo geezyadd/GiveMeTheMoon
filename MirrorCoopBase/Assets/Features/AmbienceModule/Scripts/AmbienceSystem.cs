@@ -1,0 +1,94 @@
+using System;
+using Features.AudioModule;
+using Features.ConstellationSearchModule.Data;
+using Features.ConstellationSearchModule.Data.Generated;
+using Features.DangerModule.Data;
+using Features.GameFlowStateMachineModule.Scripts;
+using Features.GameFlowStateMachineModule.Scripts.States;
+using UnityEngine;
+using Zenject;
+
+namespace Features.AmbienceModule {
+    // The music of the session (from the lobby until leaving to the menu). The idle and the tension music start together
+    // and play all the time; the danger near the player moves their intensities smoothly from one to the other. During a
+    // constellation search StarFindingMusic mutes them and plays its own. Local on each peer, from its own game flow and
+    // danger; the search is the synced one.
+    public sealed class AmbienceSystem : IInitializable, IDisposable, ITickable {
+        private readonly IGameFlowStateMachineService _gameFlow;
+        private readonly AmbienceConfiguration _configuration;
+        private readonly DangerModel _dangerModel;
+        private readonly IReadOnlyConstellationSearchModel _constellationSearchModel;
+        private readonly IntensityTrack _idle;
+        private readonly IntensityTrack _tension;
+        private readonly StarFindingMusic _starFinding;
+
+        private bool _isInSession;
+
+        public AmbienceSystem(IGameFlowStateMachineService gameFlow, IAudioService audioService, AmbienceConfiguration configuration,
+                              DangerModel dangerModel, IReadOnlyConstellationSearchModel constellationSearchModel) {
+            _gameFlow = gameFlow;
+            _configuration = configuration;
+            _dangerModel = dangerModel;
+            _constellationSearchModel = constellationSearchModel;
+            _idle = new IntensityTrack(audioService.CreateInstance(configuration.IdleMusic));
+            _tension = new IntensityTrack(audioService.CreateInstance(configuration.TensionMusic));
+            _starFinding = new StarFindingMusic(
+                new IntensityTrack(audioService.CreateInstance(configuration.SearchMuteSnapshot)),
+                new IntensityTrack(audioService.CreateInstance(configuration.StarFindingMusic)));
+        }
+
+        // The whole search event, the time a found constellation is lit included.
+        private bool IsSearchOn =>
+            _constellationSearchModel.IsAvailable && _constellationSearchModel.Phase != ConstellationSearchPhase.None;
+
+        public void Initialize() {
+            _gameFlow.StateEntered += OnStateEntered;
+            _gameFlow.StateExited += OnStateExited;
+        }
+
+        public void Dispose() {
+            _gameFlow.StateEntered -= OnStateEntered;
+            _gameFlow.StateExited -= OnStateExited;
+            _idle.Dispose();
+            _tension.Dispose();
+            _starFinding.Dispose();
+        }
+
+        public void Tick() {
+            if (_isInSession == false)
+                return;
+
+            float danger = _dangerModel.Danger;
+            float maxDelta = MaxDelta(_configuration.IntensityFadeSeconds);
+            _idle.MoveIntensity(1f - danger, maxDelta);
+            _tension.MoveIntensity(danger, maxDelta);
+            bool isSearchOn = IsSearchOn;
+            _starFinding.Advance(isSearchOn, MaxDelta(isSearchOn ? _configuration.SearchFadeSeconds : _configuration.SearchEndFadeSeconds));
+        }
+
+        // How far an intensity moves this frame when all the way takes these seconds.
+        private static float MaxDelta(float fadeSeconds) =>
+            fadeSeconds > 0f ? Time.unscaledDeltaTime / fadeSeconds : 1f;
+
+        private void OnStateEntered(Type stateType) {
+            if (stateType != typeof(SessionGameFlowState))
+                return;
+
+            _isInSession = true;
+            _idle.Start();
+            _tension.Start();
+        }
+
+        private void OnStateExited(Type stateType) {
+            if (stateType != typeof(SessionGameFlowState))
+                return;
+
+            // Muted music is cut at once: its own fade-out would be heard when the snapshot lets go.
+            bool fadeOut = _starFinding.IsMuting == false;
+            _isInSession = false;
+            _idle.Stop(fadeOut);
+            _tension.Stop(fadeOut);
+            _starFinding.End();
+        }
+    }
+}

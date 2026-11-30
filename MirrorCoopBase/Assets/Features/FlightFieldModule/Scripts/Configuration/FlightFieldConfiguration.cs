@@ -53,6 +53,20 @@ namespace Features.FlightFieldModule.Scripts.Configuration {
         [Tooltip("Length of the takeoff corridor past the cruise start along the takeoff heading, meters: the autopilot keeps that heading, and the pilot needs this run-out to find B on the radar and turn (run-up plus margin).")]
         [SerializeField, Min(0f)] private float _takeoffRunOutLength = 200f;
 
+        [Header("Points of interest")]
+        [Tooltip("Where along the way cruise start -> B the points of interest stand, as shares of that way (0 = the cruise start, 1 = B); the range is split into one stretch per point.")]
+        [SerializeField] private Vector2 _poiAlongShare = new(0.2f, 0.85f);
+        [Tooltip("How far beside the straight course a point of interest stands, meters (min, max).")]
+        [SerializeField] private Vector2 _poiSideOffsetMeters = new(250f, 700f);
+        [Tooltip("Least distance between two points of interest, meters.")]
+        [SerializeField, Min(0f)] private float _poiMinSpacingMeters = 400f;
+        [Tooltip("Least distance from a point of interest to station A and station B, meters.")]
+        [SerializeField, Min(0f)] private float _poiStationClearanceMeters = 300f;
+        [Tooltip("Least distance from a point of interest to the field's edge, meters (on top of its clear radius).")]
+        [SerializeField, Min(0f)] private float _poiEdgeMarginMeters = 120f;
+        [Tooltip("Random spots tried for one point of interest in its stretch before it may stand anywhere in the range.")]
+        [SerializeField, Min(1)] private int _poiPlacementTries = 24;
+
         [Header("Routes and profiles")]
         [SerializeField] private LoopRoutes[] _routesByLoop = { new() };
         [Tooltip("Every difficulty profile a field may get; a peer resolves the profile id of a field here.")]
@@ -99,6 +113,12 @@ namespace Features.FlightFieldModule.Scripts.Configuration {
         public float StationBZoneRadius => _stationBZoneRadius;
         public float TakeoffCorridorHalfWidth => _takeoffCorridorHalfWidth;
         public float TakeoffRunOutLength => _takeoffRunOutLength;
+        public Vector2 PoiAlongShare => _poiAlongShare;
+        public Vector2 PoiSideOffsetMeters => _poiSideOffsetMeters;
+        public float PoiMinSpacingMeters => _poiMinSpacingMeters;
+        public float PoiStationClearanceMeters => _poiStationClearanceMeters;
+        public float PoiEdgeMarginMeters => _poiEdgeMarginMeters;
+        public int PoiPlacementTries => _poiPlacementTries;
         public IReadOnlyList<LoopRoutes> RoutesByLoop => _routesByLoop;
         public IReadOnlyList<FieldDifficultyProfile> DifficultyProfiles => _difficultyProfiles;
         public FieldVolumeConfiguration Volume => _volume;

@@ -8,8 +8,8 @@ using Zenject;
 
 namespace Features.PirateModule.Systems {
     // Server: replaces the pirates that are gone. Each one's island gets a new pirate after the respawn time, at a free
-    // walk point nobody can see; while there is none, it tries again every second. An island that went away with its
-    // lobby drops its waiting respawns.
+    // walk point nobody can see; while there is none, it tries again every second. An island that
+    // is gone or sleeps drops its waiting respawns (a sleeping one gets all its pirates when it wakes).
     public sealed class PirateRespawnSystem : IPirateRespawnQueue, ITickable {
         private const float RETRY_SECONDS = 1f;
 
@@ -36,7 +36,7 @@ namespace Features.PirateModule.Systems {
 
             for (int i = _pending.Count - 1; i >= 0; i--) {
                 Pending pending = _pending[i];
-                if (pending.Island == null) {
+                if (pending.Island == null || pending.Island.IsAwake == false) {
                     _pending.RemoveAt(i);
                     continue;
                 }

@@ -9,6 +9,7 @@ namespace Features.PirateModule.Brain {
     // island (the one it stands on when it has none, the nearest when neither) around the rocks (PirateReturnRule: out
     // from under an island, up beside it, then over to a spot above a random place on its top). The drift ends only
     // over that island (PirateDrift's landing), and the pirate lands; then that island is the one it stands on.
+    // On the way it shoots at a player it goes for (PirateHunt).
     public sealed class PirateFlyNode : BtNode {
         // A pirate counts as standing on an island this far past its bounds, meters.
         private const float LANDED_MARGIN = 1f;
@@ -16,6 +17,7 @@ namespace Features.PirateModule.Brain {
         private readonly PirateBrainBody _body;
         private readonly IPirateReturnRule _returnRule;
         private readonly PirateIslandClaims _claims;
+        private readonly PirateHunt _hunt;
         private readonly PirateConfiguration _configuration;
         private readonly System.Random _random;
 
@@ -23,10 +25,11 @@ namespace Features.PirateModule.Brain {
         private Vector3 _spot;
 
         public PirateFlyNode(string name, PirateBrainBody body, IPirateReturnRule returnRule, PirateIslandClaims claims,
-            PirateConfiguration configuration, System.Random random) : base(name) {
+            PirateHunt hunt, PirateConfiguration configuration, System.Random random) : base(name) {
             _body = body;
             _returnRule = returnRule;
             _claims = claims;
+            _hunt = hunt;
             _configuration = configuration;
             _random = random;
         }
@@ -60,7 +63,8 @@ namespace Features.PirateModule.Brain {
             Vector3 push = _returnRule.Steer(island.Bounds, position, target, island.HasRockAbove(position),
                 island.HasRockBelow(position), _configuration.ReturnClearance);
             _body.Controls.SetDriftPush(push);
-            _body.Driver.LookAlong(push);
+            if (_hunt.Shoot(Clock.ElapsedSeconds) == false)
+                _body.Driver.LookAlong(push);
             return BtStatus.Running;
         }
 

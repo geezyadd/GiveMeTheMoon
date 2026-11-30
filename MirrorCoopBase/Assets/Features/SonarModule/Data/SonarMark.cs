@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Features.SonarModule.Data {
     // A contact the navigator marked for the crew: which one, of what kind, where it was when it was marked and the
-    // server's network time when the mark goes out.
+    // server's network time when the mark goes out (0: only once someone reaches the contact).
     [Serializable]
     public struct SonarMark : IEquatable<SonarMark> {
         public string ContactId;

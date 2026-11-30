@@ -1,0 +1,32 @@
+{
+    "name": "Features.ConstellationSearchModule.Editor.Tests",
+    "rootNamespace": "Features.ConstellationSearchModule.Editor.Tests",
+    "references": [
+        "GUID:56d9846a341f4cf4bfafee5e5a75d9c0",
+        "GUID:c4f6e9409606454ba96b537c987487cb",
+        "GUID:39076d4e748b64043bf231e55fe7608e",
+        "GUID:f984bbca5a12436c840dda8f81ecec0b",
+        "GUID:7c3e1a9b4d2f4e6a8b0c1d2e3f4a5b6c",
+        "GUID:30817c1a0e6d646d99c048fc403f5979",
+        "GUID:27619889b8ba8c24980f49ee34dbb44a",
+        "GUID:0acc523941302664db1f4e527237feb3",
+        "GUID:5d6793be2d204514a9702ab824c001ed",
+        "GUID:03a835aea0a645a7b43f5f0c61e8d191"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Zenject-usage.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

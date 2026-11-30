@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 using Zenject;
 
 namespace Features.FlightFieldModule.Scripts.Configuration {
@@ -14,6 +15,17 @@ namespace Features.FlightFieldModule.Scripts.Configuration {
         public void Initialize() {
             ValidateRoutes();
             ValidateStreaming();
+            ValidatePointsOfInterest();
+        }
+
+        private void ValidatePointsOfInterest() {
+            Vector2 along = _flightFieldConfiguration.PoiAlongShare;
+            if (along.x < 0f || along.y > 1f || along.x >= along.y)
+                throw new InvalidOperationException($"{_flightFieldConfiguration.name}: the POI along share ({along}) must rise within 0..1.");
+
+            Vector2 side = _flightFieldConfiguration.PoiSideOffsetMeters;
+            if (side.x < 0f || side.x > side.y)
+                throw new InvalidOperationException($"{_flightFieldConfiguration.name}: the POI side offset ({side}) must be 0 or more and rise.");
         }
 
         private void ValidateStreaming() {

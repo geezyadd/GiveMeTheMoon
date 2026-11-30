@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace Features.PirateModule.Brain {
     // Server: which island each pirate stands on and which one it flies to, so the patrol sends them to different
-    // islands. A pirate's entry goes when its brain stops (death, the lobby going away).
+    // islands. Islands are indices in a patrol's own list, so only pirates of the same patrol count. A pirate's entry goes when its brain stops (death, the lobby going away).
     public sealed class PirateIslandClaims {
         private readonly Dictionary<PirateBrainBody, Claim> _claims = new();
 
@@ -26,7 +26,7 @@ namespace Features.PirateModule.Brain {
                 taken.Add(false);
 
             foreach (KeyValuePair<PirateBrainBody, Claim> pair in _claims) {
-                if (pair.Key == body)
+                if (pair.Key == body || ReferenceEquals(pair.Key.Islands, body.Islands) == false)
                     continue;
 
                 Mark(pair.Value.Current, taken);

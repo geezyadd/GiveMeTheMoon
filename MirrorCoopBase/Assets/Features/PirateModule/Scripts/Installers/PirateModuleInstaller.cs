@@ -1,5 +1,6 @@
 using Features.PirateModule.Brain;
 using Features.PirateModule.Core;
+using Features.PirateModule.Island;
 using Features.PirateModule.Systems;
 using Zenject;
 
@@ -14,11 +15,14 @@ namespace Features.PirateModule.Installers {
             Container.BindInterfacesTo<PiratePatrolRule>().AsSingle();
             Container.BindInterfacesTo<PirateShootRule>().AsSingle();
             Container.Bind<PirateIslandClaims>().AsSingle();
+            Container.Bind<PirateIslandRegistry>().AsSingle();
+            Container.BindInterfacesTo<PirateIslandWakeSystem>().AsSingle();
             Container.Bind<PirateSenses>().AsSingle();
             Container.BindInterfacesTo<PirateSpawnService>().AsSingle();
             Container.BindInterfacesTo<PiratePrefabRegistrationSystem>().AsSingle();
             Container.BindInterfacesTo<PirateDriftSystem>().AsSingle();
             Container.BindInterfacesTo<PirateRespawnSystem>().AsSingle();
+            Container.BindInterfacesTo<PirateCleanupSystem>().AsSingle();
         }
     }
 }

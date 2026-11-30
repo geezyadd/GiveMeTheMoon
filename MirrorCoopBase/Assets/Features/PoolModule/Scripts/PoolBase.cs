@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 
 namespace Features.PoolModule {
-    // The life of reusable items shared by every pool (ported from FLEXUS): prewarmed items wait free, a taken one is
+    // The life of reusable items shared by every pool: prewarmed items wait free, a taken one is
     // active until it is released and waits free again. Past MaxSize items the active one at GetRecycleIndex is taken
     // back and reused; a pool whose items must never be taken from their user (a server's projectile, a networked
     // object) gives int.MaxValue.

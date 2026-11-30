@@ -13,6 +13,9 @@ slow machine may still show the end of the spawn. A call during the opposite fad
 fade still calls its actions so nobody waits forever. Async callers await `FadeInAsync()`
 (`LoadingScreenServiceExtensions`). The fade runs on `ICoroutineRunner` ([CoroutineRunnerModule](../CoroutineRunnerModule/AGENTS.md))
 on unscaled time.
+`CoverBriefly(coverSeconds, uncoverSeconds, whenCovered)` hides a short change in its own times (a telescope's view:
+0.25 s / 0.4 s): it covers, calls the action in the dark and uncovers. A cover someone else asked for, before or
+meanwhile (a map change), stays: then only the action is called.
 
 ## Assemblies
 - `Features.LoadingScreenModule.Contracts` (layer 1, no references): `ILoadingScreenService`, the async extension.
@@ -26,6 +29,7 @@ on unscaled time.
 | Menu → session (host, join, Steam) | `MenuSessionPresenter.RunAsync`: covers, connects and enters the session state, uncovers after the hold (at once on a failure) |
 | Leave to the menu (lobby or game) | `LeaveSessionPresenter`: covers, stops the session, enters the menu state, uncovers |
 | Lobby ↔ game (every peer) | `ConnectionMapChange.HandleSceneChange` waits for the cover before the map loads; `FinishMapReady` uncovers after `MapReady` and the hold |
+| A telescope's view (in and out) | `TelescopeObservingSystem` (TelescopeModule): `CoverBriefly` |
 | A dropped session | `ConnectionNetworkManager.StopSessionAndReturnToMenu` uncovers once the menu is back, so a drop during a map change does not leave the menu covered |
 
 ## Known limits

@@ -11,6 +11,12 @@ namespace Features.CameraModule.Scripts {
         [SerializeField] private float _thirdPersonFieldOfViewOffset = 20f;
         [SerializeField] private GameCamera _fpCameraPrefab;
         [SerializeField] private GameCamera _tpCameraPrefab;
+        [Tooltip("The pilot's far view of the whole ship: it stands right on the view's eye (no follow offset).")]
+        [SerializeField] private GameCamera _shipCameraPrefab;
+        [Tooltip("How far from the ship's middle the ship view stands, meters.")]
+        [SerializeField, Min(1f)] private float _shipViewDistance = 35f;
+        [Tooltip("How far down the ship view looks when it begins, degrees.")]
+        [SerializeField] private float _shipViewStartPitch = 20f;
         [Tooltip("The cameras' root: the output camera (main camera, audio listener, Cinemachine brain in manual " +
                  "update).")]
         [SerializeField] private GameObject _cameraRootPrefab;
@@ -26,6 +32,9 @@ namespace Features.CameraModule.Scripts {
         public float ThirdPersonFieldOfViewOffset => _thirdPersonFieldOfViewOffset;
         public GameCamera FpCameraPrefab => _fpCameraPrefab;
         public GameCamera TpCameraPrefab => _tpCameraPrefab;
+        public GameCamera ShipCameraPrefab => _shipCameraPrefab;
+        public float ShipViewDistance => _shipViewDistance;
+        public float ShipViewStartPitch => _shipViewStartPitch;
         public GameObject CameraRootPrefab => _cameraRootPrefab;
         public CameraLookRig LookPivotPrefab => _lookPivotPrefab;
     }

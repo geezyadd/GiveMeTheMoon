@@ -16,7 +16,9 @@ namespace Features.ShipModule.Scripts {
         // A body slower than this lies where physics put it: the deck takes it as resting, it does not fall again.
         private const float RESTING_SPEED = 0.2f;
 
-        private static readonly Collider[] _overlapScratch = new Collider[24];
+        // Grows when the deck has more colliders over it: a player's ragdoll alone has about twenty, and an item left out
+        // of a full buffer would not fly with the ship.
+        private static Collider[] _overlapScratch = new Collider[128];
 
         private readonly Transform _ship;
         private readonly ShipBase _deck;
@@ -25,9 +27,10 @@ namespace Features.ShipModule.Scripts {
         private readonly DeckCargoFall _fall;
         private readonly List<DeckCargoItem> _attached = new List<DeckCargoItem>(8);
         private readonly List<DeckCargoEntry> _pending = new List<DeckCargoEntry>(4);
-        private readonly List<Grabbable> _released = new List<Grabbable>(4);
+        private readonly List<ReleasedItem> _released = new List<ReleasedItem>(4);
         private readonly Dictionary<int, Grabbable> _known = new Dictionary<int, Grabbable>(16);
         private float _nextScan;
+        private Pose _lastDrawnShip;
 
         public int AttachedCount => _attached.Count;
 
@@ -37,6 +40,7 @@ namespace Features.ShipModule.Scripts {
             _poseSync = poseSync;
             _flightSettings = flightSettings;
             _fall = new DeckCargoFall(ship, deck.DeckGeometry);
+            _lastDrawnShip = new Pose(ship.position, ship.rotation);
         }
 
         internal void ServerReleaseGrabbed() {
@@ -50,10 +54,16 @@ namespace Features.ShipModule.Scripts {
         }
 
         // Any item let go in flight, also one carried onto the ship at the station: caught in this frame's
-        // ServerReleaseGrabbed, before the flight step moves the deck away from under it.
+        // ServerReleaseGrabbed. Its place on the ship is taken here, against the ship as last drawn: the item is still where
+        // the hand held it in that frame, while the ship may already stand where this frame draws it (a metre or two ahead
+        // at full speed), and a throw may move the item before the catch.
         internal void OnItemReleased(Grabbable grabbable) {
-            if (NetworkServer.active && _deck.IsFlying)
-                _released.Add(grabbable);
+            if (NetworkServer.active == false || _deck.IsFlying == false)
+                return;
+
+            Quaternion toShip = Quaternion.Inverse(_lastDrawnShip.rotation);
+            Transform item = grabbable.transform;
+            _released.Add(new ReleasedItem(grabbable, toShip * (item.position - _lastDrawnShip.position), toShip * item.rotation));
         }
 
         // The ship takes off: everything lying on the deck flies with it from the first step, not from the next scan.
@@ -83,6 +93,8 @@ namespace Features.ShipModule.Scripts {
             // After the landing's pin (and its origin shift) the ship stands still: physics takes the items back.
             if (server && _deck.IsFlying == false)
                 DetachAll(true);
+
+            _lastDrawnShip = new Pose(_ship.position, _ship.rotation);
         }
 
         public void DetachAll(bool tellClients) {
@@ -135,20 +147,20 @@ namespace Features.ShipModule.Scripts {
         // while the flying ship moves on. It falls from the hand onto the deck, lying level.
         private void ServerCatchReleased() {
             for (int i = 0; i < _released.Count; i++) {
-                Grabbable grabbable = _released[i];
-                if (IsCatchable(grabbable))
-                    Attach(grabbable, Level(LocalRotationOf(grabbable)), false);
+                ReleasedItem released = _released[i];
+                if (IsCatchable(released))
+                    Attach(released.Grabbable, released.LocalPosition, Level(released.LocalRotation), false);
             }
 
             _released.Clear();
         }
 
-        private bool IsCatchable(Grabbable grabbable) =>
-            grabbable != null
-            && grabbable.CanBeGrabbed
+        private bool IsCatchable(ReleasedItem released) =>
+            released.Grabbable != null
+            && released.Grabbable.CanBeGrabbed
             && _deck.IsFlying
-            && Contains(grabbable) == false
-            && IsOverDeck(grabbable, _flightSettings().CargoCatchMaxHeight);
+            && Contains(released.Grabbable) == false
+            && IsOverDeck(released.LocalPosition, _flightSettings().CargoCatchMaxHeight);
 
         private void ServerScan() {
             int hits = OverlapDeck();
@@ -166,15 +178,15 @@ namespace Features.ShipModule.Scripts {
                 if (grabbable == null || grabbable.CanBeGrabbed == false)
                     continue;
 
-                if (Contains(grabbable) || IsOverDeck(grabbable, REST_HEIGHT) == false)
+                Vector3 localPosition = _ship.InverseTransformPoint(grabbable.transform.position);
+                if (Contains(grabbable) || IsOverDeck(localPosition, REST_HEIGHT) == false)
                     continue;
 
-                Attach(grabbable, LocalRotationOf(grabbable), IsBodyResting(grabbable));
+                Attach(grabbable, localPosition, LocalRotationOf(grabbable), IsBodyResting(grabbable));
             }
         }
 
-        private bool IsOverDeck(Grabbable grabbable, float maxHeight) {
-            Vector3 local = _ship.InverseTransformPoint(grabbable.transform.position);
+        private bool IsOverDeck(Vector3 local, float maxHeight) {
             // The whole deck, no edge inset: anything lying on it flies with the ship.
             if (_deck.DeckGeometry.ContainsDeckWalk(local, 0f) == false)
                 return false;
@@ -214,17 +226,22 @@ namespace Features.ShipModule.Scripts {
 
             Vector3 center = volume.transform.TransformPoint(volume.center);
             Vector3 halfExtents = Vector3.Scale(volume.size, volume.transform.lossyScale) * 0.5f;
-            return Physics.OverlapBoxNonAlloc(
-                center,
-                halfExtents,
-                _overlapScratch,
-                volume.transform.rotation,
-                ~0,
-                QueryTriggerInteraction.Ignore);
+            while (true) {
+                int hits = Physics.OverlapBoxNonAlloc(
+                    center,
+                    halfExtents,
+                    _overlapScratch,
+                    volume.transform.rotation,
+                    ~0,
+                    QueryTriggerInteraction.Ignore);
+                if (hits < _overlapScratch.Length)
+                    return hits;
+
+                _overlapScratch = new Collider[_overlapScratch.Length * 2];
+            }
         }
 
-        private void Attach(Grabbable grabbable, Quaternion localRotation, bool isResting) {
-            Vector3 localPosition = _ship.InverseTransformPoint(grabbable.transform.position);
+        private void Attach(Grabbable grabbable, Vector3 localPosition, Quaternion localRotation, bool isResting) {
             NetworkIdentity identity = grabbable.GetComponent<NetworkIdentity>();
             uint netId = identity != null ? identity.netId : 0u;
             DeckCargoItem item = new DeckCargoItem(grabbable, netId, localPosition, localRotation);
@@ -353,6 +370,19 @@ namespace Features.ShipModule.Scripts {
             }
 
             return false;
+        }
+
+        // An item let go in flight and where on the ship it left the hand.
+        private readonly struct ReleasedItem {
+            public ReleasedItem(Grabbable grabbable, Vector3 localPosition, Quaternion localRotation) {
+                Grabbable = grabbable;
+                LocalPosition = localPosition;
+                LocalRotation = localRotation;
+            }
+
+            public Grabbable Grabbable { get; }
+            public Vector3 LocalPosition { get; }
+            public Quaternion LocalRotation { get; }
         }
     }
 }

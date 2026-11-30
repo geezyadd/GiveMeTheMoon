@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Features.GrabModule.Scripts.Generated;
 using Mirror;
 using UnityEngine;
@@ -37,6 +38,10 @@ namespace Features.GrabModule.Scripts {
         // The player's inventory, on the same prefab, binds itself as the storage of this hand.
         public void UseStorage(IHeldItemStorage storage) =>
             _storage = storage;
+
+        // Replaces the list with everything the player has: in the hand and stowed.
+        public void CollectItems(List<Grabbable> results) =>
+            _heldItems.CollectItems(this, results);
 
         // A storable item goes to the storage when there is one; anything else only into an empty hand.
         public bool CanTake(Grabbable item) =>
@@ -95,6 +100,20 @@ namespace Features.GrabModule.Scripts {
 
             ServerReleaseHeld();
             NetworkServer.Destroy(held.gameObject);
+        }
+
+        // One of the items the player has (CollectItems), in the hand or stowed, is used up.
+        [Server]
+        public void ServerConsume(Grabbable item) {
+            if (item == Held) {
+                ServerConsumeHeld();
+                return;
+            }
+
+            if (_storage != null)
+                _storage.ServerForget(item.netId);
+
+            NetworkServer.Destroy(item.gameObject);
         }
 
         // HeldItemRegistry reports an item destroyed under the hand; a newer item in the hand is left alone.

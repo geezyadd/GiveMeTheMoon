@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f106055f1c7924c44bc6c4b6af286621, type: 3}
+  m_Name: TelescopeConfiguration_Default
+  m_EditorClassIdentifier: 
+  _minPitchDegrees: -40
+  _maxPitchDegrees: 75
+  _visibleLayers:
+    serializedVersion: 2
+    m_Bits: 1024
+  _foundTurnSeconds: 1.2
+  _aimSendIntervalSeconds: 0.05
+  _remoteAimSmoothingSeconds: 0.1
+  _leaveDistance: 4

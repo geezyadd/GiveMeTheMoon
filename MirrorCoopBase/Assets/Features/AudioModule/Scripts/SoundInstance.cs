@@ -1,6 +1,7 @@
 using System;
 using FMOD.Studio;
 using FMODUnity;
+using UnityEngine;
 using STOP_MODE = FMOD.Studio.STOP_MODE;
 
 namespace Features.AudioModule {
@@ -8,8 +9,11 @@ namespace Features.AudioModule {
     // disposed when no longer needed: Dispose stops it and releases the instance. Made for an empty event reference
     // it does nothing.
     public sealed class SoundInstance : IDisposable {
+        private const string INTENSITY_PARAMETER = "Intensity";
+
         private EventInstance _instance;
         private bool _isDisposed;
+        private bool _isIntensityFailureLogged;
 
         internal SoundInstance(EventReference sound) {
             if (sound.IsNull == false)
@@ -38,6 +42,21 @@ namespace Features.AudioModule {
                 _instance.stop(fadeOut ? STOP_MODE.ALLOWFADEOUT : STOP_MODE.IMMEDIATE);
         }
 
+        // The event's own (not global) FMOD parameter "Intensity", 0 to 1. What it does is drawn in FMOD Studio; for the
+        // music it is how much of it is heard, for a snapshot how strong it is (a snapshot's volume does not change it).
+        // An event without the parameter is reported once and plays on unchanged.
+        public void SetIntensity(float intensity) {
+            if (_instance.isValid() == false)
+                return;
+
+            FMOD.RESULT result = _instance.setParameterByName(INTENSITY_PARAMETER, Mathf.Clamp01(intensity));
+            if (result == FMOD.RESULT.OK || _isIntensityFailureLogged)
+                return;
+
+            _isIntensityFailureLogged = true;
+            Debug.LogWarning($"Audio: '{ReadPath()}' does not take the parameter '{INTENSITY_PARAMETER}' ({result}).");
+        }
+
         // Stops it with its fade and releases the instance; FMOD frees it once the fade is over.
         public void Dispose() {
             if (_isDisposed)
@@ -50,6 +69,12 @@ namespace Features.AudioModule {
             _instance.stop(STOP_MODE.ALLOWFADEOUT);
             _instance.release();
             _instance.clearHandle();
+        }
+
+        private string ReadPath() {
+            _instance.getDescription(out EventDescription description);
+            description.getPath(out string path);
+            return path;
         }
     }
 }

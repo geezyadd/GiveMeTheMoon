@@ -361,8 +361,7 @@ namespace Features.ShipModule.Scripts {
         }
 
         private void LateUpdate() {
-            // Before this frame's flight step: an item released this frame is still at the hand's pose for the ship's
-            // pose of the last frame, so it goes back onto the deck exactly where it left the hand.
+            // An item released this frame goes onto the deck where it left the hand (its place on the ship was taken then).
             if (NetworkServer.active)
                 _cargo.ServerReleaseGrabbed();
 

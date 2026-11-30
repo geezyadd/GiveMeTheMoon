@@ -1,0 +1,30 @@
+{
+    "name": "Features.TelescopeModule",
+    "rootNamespace": "Features.TelescopeModule",
+    "references": [
+        "GUID:c4f6e9409606454ba96b537c987487cb",
+        "GUID:56d9846a341f4cf4bfafee5e5a75d9c0",
+        "GUID:30817c1a0e6d646d99c048fc403f5979",
+        "GUID:0d8beb7f090555447a6cf5ce9e54dbb4",
+        "GUID:1f74e8c7b4c74b6ab22be0bd160a9a17",
+        "GUID:7db74d1a1ce84239aafaf8624bce950c",
+        "GUID:28f96731f5c645d89bbee8e9e47e5c58",
+        "GUID:e4d63b71a7ca46d996e4627bd93b710b",
+        "GUID:df30af3d4a3efd54fa5765b9edb09e90",
+        "GUID:e72e6af06adf6b64cb51b57990ffca39",
+        "GUID:f442a720499d4c77954c3b8289763682",
+        "GUID:3b5eff428eda466ebde9ed0aa64229c5",
+        "GUID:fdd0b9d0874240ecb4326459ad87a585",
+        "GUID:2558d8ca72fc8d94286cfdbe1b76de93",
+        "GUID:4ac39fd73f688cf419435342254af3ea"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

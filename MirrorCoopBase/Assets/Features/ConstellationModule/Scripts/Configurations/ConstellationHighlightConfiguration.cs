@@ -1,3 +1,4 @@
+using FMODUnity;
 using UnityEngine;
 
 namespace Features.ConstellationModule.Scripts.Configurations {
@@ -73,6 +74,11 @@ namespace Features.ConstellationModule.Scripts.Configurations {
         [Tooltip("After a switch the new figure's reveal starts this long after the old figure starts fading, in seconds. Picking the shown figure again waits for the whole fade-out instead.")]
         [SerializeField] private float _switchRevealDelaySeconds = 0.3f;
 
+        [Header("Sound")]
+        [Tooltip("Played each time a star of a revealed constellation starts to light up (a line has reached it). Empty: silence.")]
+        [SerializeField] private EventReference _starSound;
+
+        public EventReference StarSound => _starSound;
         public float ReferenceMagnitude => _referenceMagnitude;
         public float MagnitudeSizeExponent => _magnitudeSizeExponent;
         public float MagnitudeBrightnessExponent => _magnitudeBrightnessExponent;

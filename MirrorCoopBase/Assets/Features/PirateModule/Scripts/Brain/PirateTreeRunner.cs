@@ -19,6 +19,7 @@ namespace Features.PirateModule.Brain {
         private PirateIslandClaims _claims;
         private IReadOnlyList<PiratePatrolIsland> _islands = System.Array.Empty<PiratePatrolIsland>();
         private int _homeIsland = -1;
+        private float _attackDistance;
         private PirateBrainBody _body;
 
         [Inject]
@@ -29,6 +30,7 @@ namespace Features.PirateModule.Brain {
         public void ServerSetIsland(PirateIsland island) {
             _islands = island.PatrolIslands();
             _homeIsland = island.HomeIndex();
+            _attackDistance = island.AttackDistance;
         }
 
         public override void OnStopServer() {
@@ -39,7 +41,7 @@ namespace Features.PirateModule.Brain {
         }
 
         protected override object[] TreeArguments() {
-            _body = new PirateBrainBody(_driver, _drift, _health, _weaponHand, _islands, _homeIsland);
+            _body = new PirateBrainBody(_driver, _drift, _health, _weaponHand, _islands, _homeIsland, _attackDistance);
             return new object[] { _body };
         }
     }

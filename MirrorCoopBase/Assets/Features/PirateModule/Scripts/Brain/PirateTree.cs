@@ -2,12 +2,14 @@ using System.Collections.Generic;
 using Features.BehaviourTreeModule;
 using Features.PirateModule.Configuration;
 using Features.PirateModule.Core;
+using UnityEngine;
 
 namespace Features.PirateModule.Brain {
-    // A lobby pirate's brain, on the server. By priority: dead → nothing (PirateDeath lays it down and removes it);
+    // A pirate's brain, on the server. By priority: dead → nothing (PirateDeath lays it down and removes it);
     // knocked down → lie until the ragdoll gets up; drifting in open space → fly to its target island and land; else the
     // patrol: stay on its island a while (walk to spots, rest, look at and shoot at a near player while resting), pick another island
-    // no other pirate takes, walk off the edge toward it (the drift starts, the flight branch takes over).
+    // no other pirate takes, walk off the edge toward it (the drift starts, the flight branch takes over). On an attacking
+    // island it goes for a near player instead (PirateHunt): the next island is theirs, taken or not.
     public sealed class PirateTree : BtTree {
         private readonly PirateBrainBody _body;
         private readonly IPirateWalkRule _walkRule;
@@ -17,6 +19,7 @@ namespace Features.PirateModule.Brain {
         private readonly PirateSenses _senses;
         private readonly PirateConfiguration _configuration;
         private readonly PirateGunner _gunner;
+        private readonly PirateHunt _hunt;
         private readonly System.Random _random = new();
         private readonly List<bool> _takenByOthers = new();
 
@@ -31,6 +34,7 @@ namespace Features.PirateModule.Brain {
             _senses = senses;
             _configuration = configuration;
             _gunner = new PirateGunner(body, shootRule, senses, configuration, _random);
+            _hunt = new PirateHunt(body, senses, _gunner);
             _body.Controls.SetDriftPushScale(_configuration.FlightSpeedScale);
             _claims.SetCurrent(_body, _body.CurrentIsland);
         }
@@ -42,11 +46,11 @@ namespace Features.PirateModule.Brain {
                 .Priority("Pirate")
                     .Guard("Dead", IsDead).Do("Lie dead", LieStill)
                     .Guard("Knocked down", IsKnockedDown).Do("Lie until up", LieStill)
-                    .Guard("In open space", IsDrifting).Add(new PirateFlyNode("Fly to the island", _body, _returnRule, _claims, _configuration, _random))
+                    .Guard("In open space", IsDrifting).Add(new PirateFlyNode("Fly to the island", _body, _returnRule, _claims, _hunt, _configuration, _random))
                     .Sequence("Patrol")
-                        .Add(new PirateStayNode("Stay on the island", _body, _walkRule, _senses, _gunner, _configuration, _random))
+                        .Add(new PirateStayNode("Stay on the island", _body, _walkRule, _senses, _gunner, _hunt, _configuration, _random))
                         .Do("Pick the next island", PickNextIsland)
-                        .Add(new PirateLeaveNode("Step off toward it", _body, _claims, _configuration))
+                        .Add(new PirateLeaveNode("Step off toward it", _body, _claims, _hunt, _configuration))
                     .End()
                 .End()
                 .Build();
@@ -67,14 +71,21 @@ namespace Features.PirateModule.Brain {
         }
 
         private BtStatus PickNextIsland(float deltaTime) {
-            _claims.FillTakenByOthers(_body, _body.Islands.Count, _takenByOthers);
-            int next = _patrolRule.PickNextIsland(_body.CurrentIsland, _takenByOthers, _random);
-            if (next < 0)
+            int next = FindNextIsland();
+            if (next < 0 || next == _body.CurrentIsland)
                 return BtStatus.Failure;
 
             _body.TargetIsland = next;
             _claims.SetTarget(_body, next);
             return BtStatus.Success;
+        }
+
+        private int FindNextIsland() {
+            if (_hunt.TryFindPrey(out Vector3 prey))
+                return _hunt.IslandOf(prey);
+
+            _claims.FillTakenByOthers(_body, _body.Islands.Count, _takenByOthers);
+            return _patrolRule.PickNextIsland(_body.CurrentIsland, _takenByOthers, _random);
         }
     }
 }

@@ -3,8 +3,8 @@ using Features.CameraModule.Scripts.Models;
 using Zenject;
 
 namespace Features.CameraModule.Scripts {
-    // Keeps the game cameras' field of view on the model's value: the first-person camera takes it, the third-person
-    // camera takes it plus the catalog's offset. Applied when the value changes and to every camera that spawns.
+    // Keeps the game cameras' field of view on the model's value: the first-person camera takes it, the others
+    // take it plus the catalog's offset. Applied when the value changes and to every camera that spawns.
     public sealed class CameraFieldOfViewSystem : IInitializable, IDisposable {
         private readonly CameraFieldOfViewModel _fieldOfViewModel;
         private readonly GameCameraModel _gameCameraModel;
@@ -40,7 +40,7 @@ namespace Features.CameraModule.Scripts {
                 return;
 
             float fieldOfView = _fieldOfViewModel.FirstPersonFieldOfView;
-            if (camera.Kind == GameCameraKind.ThirdPerson)
+            if (camera.Kind != GameCameraKind.FirstPerson)
                 fieldOfView += _catalog.ThirdPersonFieldOfViewOffset;
 
             camera.SetFieldOfView(fieldOfView);

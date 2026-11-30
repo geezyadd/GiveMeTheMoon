@@ -130,8 +130,8 @@ namespace Features.InputModule.Realization.Scripts.Editor {
         }
 
         private void AddPrivateVariable(IndentedTextWriter text, string variableType, string variableName) {
-            string muffinInputActionsName = variableName.Remove(0, 1).Insert(0, variableName[0].ToString().ToLower());
-            text.WriteLine($"private {variableType} _{muffinInputActionsName};");
+            string inputActionsVariableName = variableName.Remove(0, 1).Insert(0, variableName[0].ToString().ToLower());
+            text.WriteLine($"private {variableType} _{inputActionsVariableName};");
         }
 
         private void AddPublicVariable(IndentedTextWriter text, string variableType, string variableName, bool isInterface = false) {
@@ -144,12 +144,12 @@ namespace Features.InputModule.Realization.Scripts.Editor {
         private void AddConstructor(IndentedTextWriter text, string className, string variableClassName) {
             text.Write($"public {className}");
             text.AddOpenRoundBrace();
-            string muffinInputActionsName = variableClassName;
-            muffinInputActionsName = muffinInputActionsName.Remove(0, 1).Insert(0, muffinInputActionsName[0].ToString().ToLower());
-            text.Write($"{variableClassName} {muffinInputActionsName}");
+            string inputActionsVariableName = variableClassName;
+            inputActionsVariableName = inputActionsVariableName.Remove(0, 1).Insert(0, inputActionsVariableName[0].ToString().ToLower());
+            text.Write($"{variableClassName} {inputActionsVariableName}");
             text.AddCloseRoundBrace();
             text.OpenBlock();
-            text.WriteLine($"_{muffinInputActionsName} = {muffinInputActionsName};");
+            text.WriteLine($"_{inputActionsVariableName} = {inputActionsVariableName};");
             text.CloseBlock();
         }
         
@@ -207,22 +207,22 @@ namespace Features.InputModule.Realization.Scripts.Editor {
             }
         }
 
-        private void AddSetControlsCallback(IndentedTextWriter text, string muffinInputActionsName, List<string> allMapNames) {
+        private void AddSetControlsCallback(IndentedTextWriter text, string inputActionsVariableName, List<string> allMapNames) {
             text.WriteLine("private void SetControlsCallback()");
             text.OpenBlock();
             foreach (string mapName in allMapNames)
                 text.WriteLine(
-                    $"_{muffinInputActionsName.Remove(0, 1).Insert(0, muffinInputActionsName[0].ToString().ToLower())}.{mapName}.SetCallbacks(this);");
+                    $"_{inputActionsVariableName.Remove(0, 1).Insert(0, inputActionsVariableName[0].ToString().ToLower())}.{mapName}.SetCallbacks(this);");
 
             text.CloseBlock();
         }
 
-        private void AddRemoveControlsCallback(IndentedTextWriter text, string muffinInputActionsName, List<string> allMapNames) {
+        private void AddRemoveControlsCallback(IndentedTextWriter text, string inputActionsVariableName, List<string> allMapNames) {
             text.WriteLine("private void RemoveControlsCallback()");
             text.OpenBlock();
             foreach (string mapName in allMapNames)
                 text.WriteLine(
-                    $"_{muffinInputActionsName.Remove(0, 1).Insert(0, muffinInputActionsName[0].ToString().ToLower())}.{mapName}.RemoveCallbacks(this);");
+                    $"_{inputActionsVariableName.Remove(0, 1).Insert(0, inputActionsVariableName[0].ToString().ToLower())}.{mapName}.RemoveCallbacks(this);");
 
             text.CloseBlock();
         }

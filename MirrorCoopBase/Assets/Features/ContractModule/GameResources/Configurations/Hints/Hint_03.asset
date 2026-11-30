@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b29314b5c8bbe3b4395217bdde8b5879, type: 3}
+  m_Name: Hint_03
+  m_EditorClassIdentifier: 
+  _id: hint_03
+  _text: The beacon sleeps until every point is visited.
+  _icon: {fileID: 0}
+  _prefab: {fileID: 0}

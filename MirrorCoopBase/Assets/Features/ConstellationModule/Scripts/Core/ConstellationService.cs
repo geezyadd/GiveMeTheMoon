@@ -21,15 +21,18 @@ namespace Features.ConstellationModule.Scripts.Core {
             _constellationSkyStateRule = constellationSkyStateRule;
         }
 
-        public void ServerShow(string constellationId) {
+        public void ServerShow(string constellationId, float minimumDelaySeconds = 0f) {
             if (_constellationCatalog.TryFindIndex(constellationId, out _) == false)
                 throw new ArgumentException(string.Format(UNKNOWN_CONSTELLATION_FORMAT, constellationId), nameof(constellationId));
 
-            WriteShown(constellationId);
+            WriteShown(constellationId, minimumDelaySeconds);
         }
 
         public void ServerShowAll() =>
             WriteShown(ConstellationSkyIds.ALL_CONSTELLATIONS);
+
+        public void ServerShowAllStars() =>
+            WriteShown(ConstellationSkyIds.ALL_STARS);
 
         public void ServerHide() {
             IConstellationSkyWriter writer = GetWriter();
@@ -40,9 +43,9 @@ namespace Features.ConstellationModule.Scripts.Core {
             writer.ServerSetState(_constellationSkyStateRule.CreateHidden(current, NetworkTime.time));
         }
 
-        private void WriteShown(string constellationId) {
+        private void WriteShown(string constellationId, float minimumDelaySeconds = 0f) {
             IConstellationSkyWriter writer = GetWriter();
-            writer.ServerSetState(_constellationSkyStateRule.CreateShown(writer.State, constellationId, NetworkTime.time));
+            writer.ServerSetState(_constellationSkyStateRule.CreateShown(writer.State, constellationId, NetworkTime.time, minimumDelaySeconds));
         }
 
         private IConstellationSkyWriter GetWriter() {

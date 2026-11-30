@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Features.FlightFieldModule.Contracts;
 using Features.FlightFieldModule.Scripts.Generation;
 using Features.FlightFieldModule.Scripts.Model;
 using Features.FlightFieldModule.Scripts.Network;
@@ -24,10 +25,12 @@ namespace Features.FlightFieldModule.Scripts.Server {
         private readonly IFieldNetworkedStructures _fieldNetworkedStructures;
         private readonly List<IFieldRockReset> _fieldRockResets;
         private readonly List<IFieldTargetReset> _fieldTargetResets;
+        private readonly List<IFieldPoiListener> _fieldPoiListeners;
+        private readonly List<FieldPoiPlaced> _placedPoints = new();
 
         public FlightFieldService(IFieldRequestFactory fieldRequestFactory, IFlightFieldGenerator flightFieldGenerator, FlightFieldServerModel flightFieldServerModel,
                                   IFlightFieldPublisher flightFieldPublisher, IFieldNetworkedStructures fieldNetworkedStructures, List<IFieldRockReset> fieldRockResets,
-                                  List<IFieldTargetReset> fieldTargetResets) {
+                                  List<IFieldTargetReset> fieldTargetResets, List<IFieldPoiListener> fieldPoiListeners) {
             _fieldRequestFactory = fieldRequestFactory;
             _flightFieldGenerator = flightFieldGenerator;
             _flightFieldServerModel = flightFieldServerModel;
@@ -35,6 +38,7 @@ namespace Features.FlightFieldModule.Scripts.Server {
             _fieldNetworkedStructures = fieldNetworkedStructures;
             _fieldRockResets = fieldRockResets;
             _fieldTargetResets = fieldTargetResets;
+            _fieldPoiListeners = fieldPoiListeners;
         }
 
         public Task<FlightField> ServerStartGeneration(FlightLaunch launch) {
@@ -48,6 +52,7 @@ namespace Features.FlightFieldModule.Scripts.Server {
             _flightFieldServerModel.SetField(field);
             _fieldNetworkedStructures.ServerSpawn(_flightFieldServerModel);
             _flightFieldPublisher.Publish(_flightFieldServerModel.Field, _flightFieldServerModel.Number);
+            NotifyPointsPlaced(_flightFieldServerModel.Field);
         }
 
         // Also called when the run is reset after the server stopped: Mirror has destroyed the spawned objects and the
@@ -60,6 +65,8 @@ namespace Features.FlightFieldModule.Scripts.Server {
                 _fieldNetworkedStructures.ServerDespawn(_flightFieldServerModel);
                 _flightFieldPublisher.Clear();
                 ResetFieldContent();
+                foreach (IFieldPoiListener fieldPoiListener in _fieldPoiListeners)
+                    fieldPoiListener.ServerOnFieldCleared();
             }
 
             _flightFieldServerModel.ClearField();
@@ -78,6 +85,22 @@ namespace Features.FlightFieldModule.Scripts.Server {
             _flightFieldServerModel.ShiftFrame(delta);
             _fieldNetworkedStructures.ServerShift(_flightFieldServerModel, delta);
             _flightFieldPublisher.ShiftOrigin(delta);
+        }
+
+        // The points of interest in the world as the field stands now (field space: x along Right, z along Forward).
+        private void NotifyPointsPlaced(FlightField field) {
+            if (field.PointsOfInterest.Count == 0)
+                return;
+
+            FieldFrame frame = field.Frame;
+            _placedPoints.Clear();
+            foreach (FieldPoiPlacement point in field.PointsOfInterest) {
+                Vector3 world = frame.Origin + frame.Right * point.FieldPosition.x + Vector3.up * point.FieldPosition.y + frame.Forward * point.FieldPosition.z;
+                _placedPoints.Add(new FieldPoiPlaced(point.RequestIndex, world, point.DirectionId));
+            }
+
+            foreach (IFieldPoiListener fieldPoiListener in _fieldPoiListeners)
+                fieldPoiListener.ServerOnPointsPlaced(_placedPoints);
         }
 
         // The broken and popped lists and the damage taken belong to one field.

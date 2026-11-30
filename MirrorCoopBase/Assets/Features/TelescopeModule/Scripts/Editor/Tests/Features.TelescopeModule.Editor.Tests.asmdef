@@ -1,0 +1,31 @@
+{
+    "name": "Features.TelescopeModule.Editor.Tests",
+    "rootNamespace": "Features.TelescopeModule.Editor.Tests",
+    "references": [
+        "GUID:993e8c333d4b48dbaaf04561ff5eb093",
+        "GUID:c4f6e9409606454ba96b537c987487cb",
+        "GUID:39076d4e748b64043bf231e55fe7608e",
+        "GUID:27619889b8ba8c24980f49ee34dbb44a",
+        "GUID:0acc523941302664db1f4e527237feb3",
+        "GUID:5d6793be2d204514a9702ab824c001ed",
+        "GUID:03a835aea0a645a7b43f5f0c61e8d191",
+        "GUID:f442a720499d4c77954c3b8289763682",
+        "GUID:df380645f10b7bc4b97d4f5eb6303d95",
+        "GUID:15fc0a57446b3144c949da3e2b9737a9"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

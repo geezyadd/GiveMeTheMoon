@@ -2,6 +2,7 @@
     "name": "Features.GrabModule",
     "rootNamespace": "Features.GrabModule",
     "references": [
+        "GUID:fdd0b9d0874240ecb4326459ad87a585",
         "GUID:7db74d1a1ce84239aafaf8624bce950c",
         "GUID:28f96731f5c645d89bbee8e9e47e5c58",
         "GUID:0c44bd8d13774f0eab89b8401770257b",

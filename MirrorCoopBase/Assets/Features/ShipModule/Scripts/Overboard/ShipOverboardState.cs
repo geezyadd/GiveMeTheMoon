@@ -1,6 +1,7 @@
 namespace Features.ShipModule.Scripts.Overboard {
-    // One player as the server sees it this tick. In flight the safe space is the flying ship's volume; on the ground
-    // (the lobby, a ship standing at a station) it is any overboard area or the standing ship's volume.
+    // One player as the server sees it this tick. In flight the safe space is the flying ship's volume or an overboard
+    // area in the field; on the ground (the lobby, a ship standing at a station) it is any overboard area or the
+    // standing ship's volume.
     public readonly struct ShipOverboardState {
         public bool IsFlying { get; }
         public bool IsOverboard { get; }
@@ -9,7 +10,7 @@ namespace Features.ShipModule.Scripts.Overboard {
         // The flying ship carries the body or a seat holds it.
         public bool IsRiding { get; }
         public bool IsInSafeSpace { get; }
-        // On the ground: right over a floor or the standing ship's deck, where a drift can end without a fall.
+        // Right over a floor (on the ground also the standing ship's deck), where a drift can end without a fall.
         public bool IsOverFloor { get; }
         public float DriftSeconds { get; }
         // In flight from the ship, on the ground from the nearest overboard area.

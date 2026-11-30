@@ -28,6 +28,7 @@ namespace Features.MovingPlatformModule {
         private ICarrier _carrier;
         private ICarrier _copyCarrier;
         private ICarrier _caughtBy;
+        private float _caughtKeptSpeed;
         private bool _isCopy;
         private Vector3 _addedCarry;
         private bool _hasDrawnYaw;
@@ -50,8 +51,10 @@ namespace Features.MovingPlatformModule {
             _addedCarry = Vector3.zero;
         }
 
-        public void CatchInAir(ICarrier carrier) =>
+        public void CatchInAir(ICarrier carrier, float keptSpeed) {
             _caughtBy = carrier;
+            _caughtKeptSpeed = keptSpeed;
+        }
 
         [Inject]
         private void Construct(CameraCarryTurnModel cameraCarryTurnModel) =>
@@ -69,13 +72,15 @@ namespace Features.MovingPlatformModule {
             _body.linearVelocity -= _addedCarry;
             _addedCarry = Vector3.zero;
 
-            // A catch in the air (a body this peer simulates itself only): it rides the carrier from this step at rest on it.
+            // A catch in the air (a body this peer simulates itself only): it rides the carrier from this step, keeping its
+            // velocity relative to it up to the kept speed.
             ICarrier caughtBy = _caughtBy;
             _caughtBy = null;
             if (caughtBy != null && simulatesSelf) {
+                Vector3 carrierVelocity = CarrierMotion.PointVelocity(caughtBy.PoseBefore, caughtBy.PoseNow, _body.position, Time.fixedDeltaTime);
                 _carrier = caughtBy;
                 _hasDrawnYaw = false;
-                _body.linearVelocity = Vector3.zero;
+                _body.linearVelocity = CarrierMotion.CaughtVelocity(_body.linearVelocity, carrierVelocity, _caughtKeptSpeed);
                 return;
             }
 

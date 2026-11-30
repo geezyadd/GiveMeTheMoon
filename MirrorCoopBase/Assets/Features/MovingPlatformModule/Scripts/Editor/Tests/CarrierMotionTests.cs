@@ -60,6 +60,15 @@ namespace Features.MovingPlatformModule.Editor.Tests {
             AssertNear(Vector3.up, heading * Vector3.up);
         }
 
+        [Test]
+        public void WhenABodyIsCaughtByACarrier_ThenItKeepsItsRelativeVelocityUpToTheKeptSpeed() {
+            Vector3 carrier = new(10f, 0f, 0f);
+
+            AssertNear(new Vector3(0f, 0f, 3f), CarrierMotion.CaughtVelocity(new Vector3(10f, 0f, 3f), carrier, 6f));
+            AssertNear(new Vector3(-6f, 0f, 0f), CarrierMotion.CaughtVelocity(Vector3.zero, carrier, 6f));
+            AssertNear(Vector3.zero, CarrierMotion.CaughtVelocity(new Vector3(4f, 2f, 1f), carrier, 0f));
+        }
+
         private static void AssertNear(Vector3 expected, Vector3 actual) =>
             Assert.AreEqual(0f, Vector3.Distance(expected, actual), TOLERANCE, $"expected {expected}, got {actual}");
     }

@@ -46,6 +46,18 @@ namespace Features.ConstellationModule.Editor.Tests {
         }
 
         [Test]
+        public void WhenAllStarsAreShown_ThenTheSkyShowsTheStarsId() {
+            _bindingModel.Bind(_writer);
+
+            _service.ServerShowAllStars();
+
+            Assert.AreEqual(ConstellationSkyIds.ALL_STARS, _writer.State.ConstellationId);
+            Assert.IsTrue(ConstellationRevealModel.IsWholeCatalog(ConstellationRevealModel.ALL_STARS));
+            Assert.IsFalse(ConstellationRevealModel.DrawsLines(ConstellationRevealModel.ALL_STARS));
+            Assert.IsTrue(ConstellationRevealModel.DrawsLines(ConstellationRevealModel.ALL_CONSTELLATIONS));
+        }
+
+        [Test]
         public void WhenAllAreShownAndHidden_ThenTheSkyShowsNothing() {
             _bindingModel.Bind(_writer);
             _service.ServerShowAll();

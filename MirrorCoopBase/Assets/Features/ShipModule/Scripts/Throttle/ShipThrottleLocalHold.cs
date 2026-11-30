@@ -34,7 +34,7 @@ namespace Features.ShipModule.Scripts.Throttle {
             IsHolding = true;
         }
 
-        public ShipThrottleLocalStep Drive(float lookForward, float deltaTime, float maxPosition, string holderKey) {
+        public ShipThrottleLocalStep Drive(float pull, float deltaTime, float maxPosition, string holderKey) {
             if (IsHolding == false)
                 return new ShipThrottleLocalStep(new HeldControlFrame(true, false, Position), false);
 
@@ -44,7 +44,7 @@ namespace Features.ShipModule.Scripts.Throttle {
             if (IsLost(holderKey))
                 return new ShipThrottleLocalStep(new HeldControlFrame(true, false, Position), false);
 
-            bool isClick = _shipThrottleHandle.Step(lookForward, deltaTime, maxPosition);
+            bool isClick = _shipThrottleHandle.Step(pull, deltaTime, maxPosition);
             bool isSendDue = HasUnsentPosition() && _secondsSinceSend >= _shipThrottleConfiguration.SendIntervalSeconds;
             if (isSendDue)
                 MarkSent();

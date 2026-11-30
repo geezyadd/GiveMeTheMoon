@@ -1,0 +1,38 @@
+{
+    "name": "Features.ContractModule.Editor.Tests",
+    "rootNamespace": "Features.ContractModule.Editor.Tests",
+    "references": [
+        "GUID:c4f6e9409606454ba96b537c987487cb",
+        "GUID:2c8d5e1f7a4b4c39b1e6f0a3d5c7e9b2",
+        "GUID:7e1c4b2a9d3f4e58a6b0c2d4e6f81a3c",
+        "GUID:3b5eff428eda466ebde9ed0aa64229c5",
+        "GUID:5a1c0b7e3d9f4e21a6b8c4d2e0f13579",
+        "GUID:7c3e1a9b4d2f4e6a8b0c1d2e3f4a5b6c",
+        "GUID:30817c1a0e6d646d99c048fc403f5979",
+        "GUID:0d8beb7f090555447a6cf5ce9e54dbb4",
+        "GUID:03a835aea0a645a7b43f5f0c61e8d191",
+        "GUID:5d6793be2d204514a9702ab824c001ed",
+        "GUID:27619889b8ba8c24980f49ee34dbb44a",
+        "GUID:0acc523941302664db1f4e527237feb3",
+        "GUID:297532363aab4787b83d31ec2b8a3add",
+        "GUID:39076d4e748b64043bf231e55fe7608e",
+        "GUID:f984bbca5a12436c840dda8f81ecec0b",
+        "GUID:1f74e8c7b4c74b6ab22be0bd160a9a17"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Zenject-usage.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

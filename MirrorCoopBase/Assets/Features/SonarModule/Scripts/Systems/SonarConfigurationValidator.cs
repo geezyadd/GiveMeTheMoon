@@ -57,8 +57,8 @@ namespace Features.SonarModule.Scripts.Systems {
                 if (ids.Add(kind.Id) == false)
                     Fail($"the kind id '{kind.Id}' is listed twice.");
 
-                if (kind.MarkSeconds <= 0f || kind.IconPixels <= 0f)
-                    Fail($"the kind '{kind.Id}' needs a mark time and an icon size above zero.");
+                if (kind.IconPixels <= 0f)
+                    Fail($"the kind '{kind.Id}' needs an icon size above zero.");
             }
         }
 

@@ -17,6 +17,8 @@ already gets. Users now:
   `WeaponShotPresenter`, which shows each shot once on every peer. Pistol and knockdown gun: `blaster_shot` /
   `blaster_hit`; grenade and rocket launchers: `rocket_launch`, no impact sound (their explosion has its own); the
   turret tiers have none.
+- ConstellationModule: a star of a revealed constellation lights up (`star_earning`, everyone, 2D);
+  ConstellationSearchModule: the player lined the chart up (`constellation_matching`, only that player, 2D).
 - GrabModule: `Grabbable.EquipSound` where an item comes into a hand (pickup or taken out of an inventory slot), played
   by `HeldItemRegistry` on every peer from the hand model's change. The four hand weapons use `weapon_equip`; any other
   item gets one by setting the field.
@@ -38,12 +40,8 @@ GameCore's `GlobalSceneInstaller`.
   `PlayOneShot2D(sound)` (no position: the event should have no spatializer in FMOD Studio). An empty reference plays
   nothing.
 - `SoundInstance` (`IAudioService.CreateInstance(sound)`): a long sound (music, ambience, loops) around one FMOD
-  `EventInstance`: `Start`, `Stop(fadeOut)`, `IsPlaying`. Its owner must `Dispose` it: that stops it with its fade and
+  `EventInstance`: `Start`, `Stop(fadeOut)`, `IsPlaying`, `SetIntensity` (the event's own FMOD parameter `Intensity`, 0 to 1; an event without it is reported once and plays on; a snapshot fades with it too, its volume does not change its strength). The music uses it (AmbienceModule). Its owner must `Dispose` it: that stops it with its fade and
   releases the instance. An empty reference gives an instance that does nothing.
-- `Ambience/AmbienceConfiguration` (`GameResources/Configurations/AmbienceConfiguration_Default`, Addressables group
-  `Configurations`, bound in `ConfigurationInstaller`): `SessionMusic` (`event:/Music/tension_music`). GameCore's
-  `AmbienceSystem` (bound in `GlobalSceneInstaller`) starts it on entering `SessionGameFlowState` (the lobby comes first)
-  and stops it on leaving to the menu; it keeps playing in the game scene. It disposes the instance with the container.
 - `SetBusVolume(busPath, volume)`: an FMOD Studio bus's volume (0–1); a bus the banks lack is warned about once.
 - `Volume/AudioVolumeSettingsApplier` (bound in `AudioModuleInstaller`): the settings `audio.master_volume`,
   `audio.music_volume`, `audio.sfx_volume` (0–100 %) into the buses `bus:/All`, `bus:/All/Music`, `bus:/All/Sfx`; at

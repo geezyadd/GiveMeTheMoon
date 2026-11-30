@@ -74,6 +74,19 @@ namespace Features.GrabModule.Scripts {
             return item != null;
         }
 
+        // Replaces the list with everything the holder has on this peer: the item in the hand first, then the stowed ones.
+        public void CollectItems(GrabController holder, List<Grabbable> results) {
+            results.Clear();
+            if (TryGetItem(holder, out Grabbable held))
+                results.Add(held);
+
+            for (int i = 0; i < _carried.Count; i++) {
+                Grabbable item = _carried[i].Item;
+                if (_carried[i].Holder == holder && item != null && results.Contains(item) == false)
+                    results.Add(item);
+            }
+        }
+
         // Called once per frame after the look is applied, so a held item never lags behind the hand on screen.
         public void FollowHolders() {
             for (int i = 0; i < _held.Count; i++) {

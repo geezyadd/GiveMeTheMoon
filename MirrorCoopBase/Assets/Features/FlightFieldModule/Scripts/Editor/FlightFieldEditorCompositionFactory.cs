@@ -1,5 +1,6 @@
 using Features.AddressablesConstantGeneratorModule.EditorLoading;
 using Features.AddressablesConstantsGenerator.Generated;
+using Features.FlightFieldModule.Contracts;
 using Features.FlightFieldModule.Scripts.Configuration;
 using Features.FlightFieldModule.Scripts.Debris;
 using Features.FlightFieldModule.Scripts.Generation;
@@ -26,6 +27,7 @@ namespace Features.FlightFieldModule.Scripts.Editor {
             container.Bind<FieldTargetConfiguration>().FromInstance(AddressableConfigurationLoader.Load<FieldTargetConfiguration>(Address.Configurations.FieldTargetConfiguration_Default)).AsSingle();
             // The game binds the models in DataInstaller; the editor generates with the configuration's count.
             container.BindInterfacesAndSelfTo<FieldTargetCountScaleModel>().AsSingle();
+            container.Bind<FieldPoiRequestModel>().AsSingle();
             FlightFieldModuleInstaller.Install(container);
             return new FlightFieldEditorComposition(configuration, catalog, container.Resolve<IFlightFieldGenerator>(), container.Resolve<IFieldRequestFactory>(),
                 container.Resolve<IFieldFootprintReader>(), container.Resolve<IFieldDebrisLayout>(), container.Resolve<IFieldRandomFactory>(),

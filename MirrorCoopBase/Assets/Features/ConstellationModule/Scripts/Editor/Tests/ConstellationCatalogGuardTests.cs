@@ -29,8 +29,10 @@ namespace Features.ConstellationModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenTheCatalogIsChecked_ThenNoConstellationTakesTheAllId() =>
+        public void WhenTheCatalogIsChecked_ThenNoConstellationTakesTheAllId() {
             Assert.IsFalse(_catalog.TryFindIndex(ConstellationSkyIds.ALL_CONSTELLATIONS, out _));
+            Assert.IsFalse(_catalog.TryFindIndex(ConstellationSkyIds.ALL_STARS, out _));
+        }
 
         [Test]
         public void WhenTheWholeCatalogIsCounted_ThenItsStarsAndLinesFitTheRevealSteps() {

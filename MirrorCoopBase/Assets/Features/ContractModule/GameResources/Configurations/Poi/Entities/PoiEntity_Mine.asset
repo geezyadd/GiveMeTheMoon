@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 242daa6ac78a6b14e96e5f5af34090d5, type: 3}
+  m_Name: PoiEntity_Mine
+  m_EditorClassIdentifier: 
+  _id: mine
+  _prefab: {fileID: 5612436543358076492, guid: 62653f5f85706c941bf67f679b8798cd, type: 3}
+  _tags:
+  - {fileID: 11400000, guid: 591c6cb3bc29a28479ef087423aab108, type: 2}
+  _weight: 1
+  _minLoopIndex: 0

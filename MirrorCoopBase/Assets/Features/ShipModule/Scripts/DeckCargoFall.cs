@@ -1,3 +1,4 @@
+using Features.GrabModule.Scripts;
 using UnityEngine;
 
 namespace Features.ShipModule.Scripts {
@@ -48,17 +49,27 @@ namespace Features.ShipModule.Scripts {
             return Mathf.Max(0f, lowestY - surfaceY);
         }
 
-        // Whatever lies on the deck (a module, another item) stops the fall before the deck does.
+        // Whatever lies on the deck (a module, another item) stops the fall before the deck does. A player does not: the
+        // item is pinned where it comes to rest and would hang in the air once they walk away.
         private bool TrySweepDown(DeckCargoItem item, float drop, out float freeDrop) {
             freeDrop = drop;
             if (item.Rigidbody == null || drop <= 0f)
                 return false;
 
-            if (item.Rigidbody.SweepTest(-_ship.up, out RaycastHit hit, drop + SWEEP_SKIN, QueryTriggerInteraction.Ignore) == false)
-                return false;
+            RaycastHit[] hits = item.Rigidbody.SweepTestAll(-_ship.up, drop + SWEEP_SKIN, QueryTriggerInteraction.Ignore);
+            bool isStopped = false;
+            for (int i = 0; i < hits.Length; i++) {
+                if (IsSupport(hits[i].collider) == false)
+                    continue;
 
-            freeDrop = Mathf.Clamp(hit.distance - SWEEP_SKIN, 0f, drop);
-            return true;
+                freeDrop = Mathf.Min(freeDrop, Mathf.Clamp(hits[i].distance - SWEEP_SKIN, 0f, drop));
+                isStopped = true;
+            }
+
+            return isStopped;
         }
+
+        private bool IsSupport(Collider collider) =>
+            collider.transform.IsChildOf(_ship) || collider.GetComponentInParent<Grabbable>() != null;
     }
 }

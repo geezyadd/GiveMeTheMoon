@@ -9,7 +9,8 @@ namespace Features.ShipModule.Scripts.Overboard {
     // Server, every tick: asks the overboard rule about every player and carries the answer out.
     // - In flight, against the run's ship: a player is aboard when a seat binds it or the ship carries its body
     //   (IShipRiders.IsAboard; for a client's player that is the server's copy, which rides the carrier its owner's
-    //   packets name); past the limit the void takes it.
+    //   packets name); an overboard area in the field (a point of interest's platform) is safe too, and a drift ends
+    //   right over its floor; past the limit the void takes it.
     // - On the ground (no ship: the lobby; or the ship standing at a station), against the overboard areas and the
     //   standing ship's volume; past the area limit the player is put back at the nearest area's return point, or on
     //   the ship's deck.
@@ -90,8 +91,10 @@ namespace Features.ShipModule.Scripts.Overboard {
             bool isInShipVolume = _shipOverboardRule.IsInShipVolume(ship.DeckGeometry, ship.ToShipLocal(position));
             float distance = Vector3.Distance(position, ship.transform.position);
             bool isAboard = ship.Riders.IsAboard(overboardRider.Rider);
+            // An overboard area in the field (a point of interest's platform) is safe in flight too.
+            bool isInArea = _overboardAreas.Contains(position);
             return new ShipOverboardState(true, overboardRider.IsOverboard, overboardRider.HasBeenInside, isAboard,
-                isInShipVolume, overboardRider.DriftSeconds, distance);
+                isInShipVolume || isInArea, overboardRider.DriftSeconds, distance, _overboardAreas.IsOverFloor(position));
         }
 
         // The safe space on the ground: any overboard area, or the volume of the ship standing at a station.

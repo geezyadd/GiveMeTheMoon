@@ -4,7 +4,7 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map)
 here, not in the root file.
 
 ## The idea
-Ported from FLEXUS-test-assignment's ScreenShakeModule (2026-11-27). Every shake runs out its own time, but only the
+Every shake runs out its own time, but only the
 strongest one at each moment is shown: a small shake during a big one adds nothing, and when the big one ends a longer
 weaker one goes on from where its own fade is. The shake is the Cinemachine camera's noise
 (`CinemachineBasicMultiChannelPerlin`, the `6D Shake` noise profile). Local: a shake never goes over the network.
