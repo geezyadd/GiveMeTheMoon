@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &7685058953251725257
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1210166947532170968, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: FollowOffset.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1210166947532170968, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: FollowOffset.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1926480678323619635, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1926480678323619635, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1926480678323619635, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1926480678323619635, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1926480678323619635, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1926480678323619635, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1926480678323619635, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1926480678323619635, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1926480678323619635, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1926480678323619635, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3117109769662379925, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: m_Name
+      value: ShipCamera
+      objectReference: {fileID: 0}
+    - target: {fileID: 7386267856119321941, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: _id
+      value: ShipCamera
+      objectReference: {fileID: 0}
+    - target: {fileID: 7386267856119321941, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: _kind
+      value: 2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}

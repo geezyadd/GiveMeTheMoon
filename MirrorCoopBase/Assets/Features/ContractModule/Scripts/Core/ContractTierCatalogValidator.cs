@@ -89,7 +89,13 @@ namespace Features.ContractModule.Scripts.Core {
             if (contract.Parcel == null || contract.DeliveryTarget == null || contract.ParcelPointVariant == null)
                 throw new InvalidOperationException($"{owner}: the parcel, the delivery target and the parcel point variant must be set.");
 
+            if (contract.ObservatoryCount > 0 && contract.ObservatoryVariant == null)
+                throw new InvalidOperationException($"{owner}: {contract.ObservatoryCount} observatories without their variant.");
+
             _contractPoiDataValidator.ValidatePool(contract, owner, ids);
+            if (contract.ObservatoryVariant != null)
+                _contractPoiDataValidator.ValidateVariant(contract.ObservatoryVariant, owner, ids);
+
             _contractPoiDataValidator.ValidateVariant(contract.ParcelPointVariant, owner, ids);
             ids.Register(contract.Parcel, contract.Parcel.Id, owner);
             ValidateParcel(contract.Parcel, owner);

@@ -43,6 +43,7 @@ namespace Features.ContractModule.Scripts.Core {
             foreach (ContractWeightedEntry<PoiVariantDefinition> entry in contract.PoiVariants)
                 Add(entry.Item);
 
+            Add(contract.ObservatoryVariant);
             Add(contract.ParcelPointVariant);
         }
 

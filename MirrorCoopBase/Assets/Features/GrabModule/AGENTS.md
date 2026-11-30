@@ -32,11 +32,16 @@ extra goes over the network. The asmdef references `Features.AudioModule` and `F
 
 Seats and the helm are in [ShipModule](../ShipModule/AGENTS.md).
 
-**Aim on a moving deck.** `InteractionAim` casts its ray where the physics has the player: it adds how far the
-player's interpolated body is ahead of its drawn pose (`DrawLag`), because a moving body and the ship around it are
-drawn a fraction of a step behind their physics poses, which the colliders follow; and a target the ray just slipped
-off stays aimed at for `GrabConfiguration.AimHoldSeconds` (0.1 s), since deck cargo follows the ship's drawn pose and
-a one-frame miss made the outline flicker in flight.
+**Ship view.** While the pilot sees the ship from afar (`IGameCameraService.IsShipView`) nothing is aimed at.
+
+**Aim on a moving deck.** `LocalPlayerInteraction` aims in `IGameCameraService.CameraMoved`, right after the camera has
+moved: in `Update` the camera still stands where the last frame left it while the ship has moved on. The flying ship is
+drawn between its physics steps, a little behind its colliders, so `InteractionAim` casts two rays: one as drawn, for
+everything but the carrier's own colliders (the world, the deck cargo pinned at the ship's drawn pose), and the same ray
+moved and turned from the carrier's drawn pose to its physics pose, for the carrier's colliders only. The carrier is the
+driven body's `ICarrierRider.Carrier`, standing and seated alike (before 2026-11-30 the player's capsule gave the lag,
+which was none in a seat and wrong for the cargo). A target the ray just slipped off stays aimed at for
+`GrabConfiguration.AimHoldSeconds` (0.1 s), so a one-frame miss does not make the outline flicker.
 
 ## Tests
 - `Features.GrabModule.Editor.Tests` (`HoldUseProgressTests`: the hold completes after its time, resets on release, walking away, another item in the hand or an unusable target)

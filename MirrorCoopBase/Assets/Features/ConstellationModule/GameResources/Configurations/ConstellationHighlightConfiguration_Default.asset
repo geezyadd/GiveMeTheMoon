@@ -40,3 +40,10 @@ MonoBehaviour:
   _pauseBetweenStepsSeconds: 0.1
   _fadeOutSeconds: 0.8
   _switchRevealDelaySeconds: 0.3
+  _starSound:
+    Guid:
+      Data1: 1941823849
+      Data2: 1120434839
+      Data3: -715272268
+      Data4: 935487279
+    Path: event:/Gameplay/Stars/star_earning

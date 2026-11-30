@@ -19,10 +19,11 @@ radius; the server's `FieldPoiRequestModel` in `Contracts/`, written by the acti
 `FieldRequestFactory` at launch). `FieldPointOfInterestStep` (after the takeoff corridor, before any rock; its own
 random sequence from the field seed, so a field without requests is the same as before) puts each one beside the
 straight course cruise start -> B (`FieldPoiWay`): in its own stretch of `PoiAlongShare` (0.2-0.85 of the way, the
-stretches shuffled), `PoiSideOffsetMeters` (250-700 m) to a random side, inside the field by its clear radius +
+stretches shuffled; requests with `IsSpread`, a contract's observatories, get evenly spaced ones instead),
+`PoiSideOffsetMeters` (250-700 m) to a random side, inside the field by its clear radius +
 `PoiEdgeMarginMeters` (120 m), `PoiStationClearanceMeters` (300 m) + its radius from both stations and
-`PoiMinSpacingMeters` (400 m) from the others (`PoiPlacementTries` 24 per stretch, then the whole range, then without
-the spacing, then clamped: every request is placed), and reserves its clear radius (`FieldReserveKind.PointOfInterest`:
+`PoiMinSpacingMeters` (400 m) from the others (`PoiPlacementTries` 24 per stretch, 20 times as many over the whole range,
+then the spot farthest from the others, then clamped: every request is placed), and reserves its clear radius (`FieldReserveKind.PointOfInterest`:
 no giant, no debris, no balloon there). Numbers in `FlightFieldConfiguration` ("Points of interest", checked by its
 validator). The field keeps them (`FlightField.PointsOfInterest`, field space, request order); on publish
 `FlightFieldService` hands their world places to every `IFieldPoiListener` (Contracts) and tells them when the field

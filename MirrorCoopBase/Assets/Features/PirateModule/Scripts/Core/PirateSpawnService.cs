@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Features.PirateModule.Core {
-    // Spawns the lobby pirates on the server. A pirate is put into the island's scene, so it goes away with the lobby;
+    // Spawns the pirates of every pirate island on the server. A pirate is put into the island's scene, so it goes away with the lobby;
     // nobody owns it, so the server simulates its body and every client shows a copy (PlayerReplicaModule). Its
     // components are injected on every peer by the prefab's ZenAutoInjecter, the way a player's are. Each pirate gets a random hand weapon of the
     // configuration (PirateWeaponHand). A pirate that
@@ -26,6 +26,7 @@ namespace Features.PirateModule.Core {
         private readonly System.Random _random = new();
         private readonly List<bool> _usable = new();
         private readonly List<Vector3> _pirates = new();
+        private readonly List<SpawnedPirate> _spawned = new();
 
         public PirateSpawnService(PirateConfiguration pirateConfiguration, IPirateSpawnPointRule pirateSpawnPointRule,
             PirateSenses senses) {
@@ -57,6 +58,22 @@ namespace Features.PirateModule.Core {
             return true;
         }
 
+        public void ServerRemoveWithoutIsland() {
+            for (int i = _spawned.Count - 1; i >= 0; i--) {
+                SpawnedPirate spawned = _spawned[i];
+                if (spawned.Pirate != null && spawned.Island != null && spawned.Island.IsAwake)
+                    continue;
+
+                _spawned.RemoveAt(i);
+                if (spawned.Pirate == null)
+                    continue;
+
+                if (spawned.Pirate.TryGetComponent(out PirateWeaponHand hand))
+                    hand.ServerDestroyWeapon();
+                NetworkServer.Destroy(spawned.Pirate);
+            }
+        }
+
         private void Spawn(PirateIsland island, PirateWalkPoint point) {
             NetworkIdentity pirate = Object.Instantiate(_pirateConfiguration.Prefab, point.Position, point.Rotation);
             // Before the spawn: the brain is built in OnStartServer with the island's walk points, and the death needs
@@ -67,7 +84,9 @@ namespace Features.PirateModule.Core {
                 death.ServerSetIsland(island);
             SceneManager.MoveGameObjectToScene(pirate.gameObject, island.gameObject.scene);
             NetworkServer.Spawn(pirate.gameObject);
-            GiveWeapon(pirate, island);
+            _spawned.Add(new SpawnedPirate(island, pirate.gameObject));
+            if (island.HasWeapons)
+                GiveWeapon(pirate, island);
         }
 
         // One of the configured hand weapons at random: its own item, spawned in the island's scene and put in the hand.
@@ -102,6 +121,16 @@ namespace Features.PirateModule.Core {
             }
 
             return true;
+        }
+
+        private readonly struct SpawnedPirate {
+            public readonly PirateIsland Island;
+            public readonly GameObject Pirate;
+
+            public SpawnedPirate(PirateIsland island, GameObject pirate) {
+                Island = island;
+                Pirate = pirate;
+            }
         }
     }
 }

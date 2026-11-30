@@ -15,6 +15,8 @@ namespace Features.LoadingScreenModule {
         private readonly List<Action> _pending = new List<Action>();
         private Coroutine _fade;
         private float _target;
+        // The cover asked for now is a brief one, which uncovers by itself.
+        private bool _isBrief;
 
         public LoadingScreenService(ICoroutineRunner coroutineRunner, LoadingScreenView view) {
             _coroutineRunner = coroutineRunner;
@@ -23,14 +25,36 @@ namespace Features.LoadingScreenModule {
 
         public bool IsCovered => _view.Alpha >= Covered;
 
-        public void FadeIn(Action onComplete = null) =>
+        public void FadeIn(Action onComplete = null) {
+            _isBrief = false;
             Fade(Covered, _view.FadeInSeconds, 0f, onComplete);
+        }
 
         public void FadeOut(Action onComplete = null) =>
-            Fade(Uncovered, _view.FadeOutSeconds, 0f, onComplete);
+            FadeOut(0f, onComplete);
 
-        public void FadeOut(float delaySeconds, Action onComplete = null) =>
+        public void FadeOut(float delaySeconds, Action onComplete = null) {
+            _isBrief = false;
             Fade(Uncovered, _view.FadeOutSeconds, delaySeconds, onComplete);
+        }
+
+        public void CoverBriefly(float coverSeconds, float uncoverSeconds, Action whenCovered) {
+            bool isCoveredByOthers = Mathf.Approximately(_target, Covered) && _isBrief == false;
+            if (isCoveredByOthers) {
+                Fade(Covered, coverSeconds, 0f, whenCovered);
+                return;
+            }
+
+            _isBrief = true;
+            Fade(Covered, coverSeconds, 0f, () => {
+                whenCovered?.Invoke();
+                if (_isBrief == false)
+                    return;
+
+                _isBrief = false;
+                Fade(Uncovered, uncoverSeconds, 0f, null);
+            });
+        }
 
         private void Fade(float target, float seconds, float delaySeconds, Action onComplete) {
             // A fade turned around still calls its actions, so nobody waits on it forever.
@@ -41,6 +65,13 @@ namespace Features.LoadingScreenModule {
                 _pending.Add(onComplete);
 
             _target = target;
+            // Nothing to fade: a coroutine would end before its handle is kept, and the handle would look like a
+            // running fade.
+            if (_fade == null && delaySeconds <= 0f && Mathf.Approximately(_view.Alpha, target)) {
+                InvokePending();
+                return;
+            }
+
             if (_fade == null)
                 _fade = _coroutineRunner.StartCoroutine(FadeRoutine(seconds, delaySeconds));
         }

@@ -13,6 +13,8 @@ namespace Features.CameraModule.Scripts.Services {
     public sealed class GameCameraService : IGameCameraService, IInitializable, IDisposable, IGameplaySession {
         private const int LivePriority = 100;
         private const int StandbyPriority = 10;
+        private const string SHIP_VIEW_PIVOT_NAME = "ShipViewPivot";
+        private const string SHIP_VIEW_EYE_NAME = "ShipViewEye";
         private const string ORBIT_HOLD_ANCHOR_NAME = "OrbitHoldAnchor";
 
         private readonly GameCameraModel _model;
@@ -28,6 +30,7 @@ namespace Features.CameraModule.Scripts.Services {
         private static GameCameraService _presenting;
 
         public event Action LookApplied;
+        public event Action CameraMoved;
 
         public GameCameraService(GameCameraModel model, CameraCatalog catalog, ScreenShakeModel screenShakeModel) {
             _model = model;
@@ -36,6 +39,7 @@ namespace Features.CameraModule.Scripts.Services {
         }
 
         public string ActiveId => _model.ActiveId;
+        public bool IsShipView => _model.IsShipView;
 
         public Camera OutputCamera {
             get {
@@ -60,11 +64,13 @@ namespace Features.CameraModule.Scripts.Services {
         }
 
         public void CleanupGameplay() {
+            EndShipView();
             TearDownCameras();
             SpawnIdleCameras();
         }
 
         public void RestartGameplay() {
+            EndShipView();
             Transform follow = _model.Follow;
             Transform lookAt = _model.LookAt;
             Transform eye = _model.Eye;
@@ -161,6 +167,9 @@ namespace Features.CameraModule.Scripts.Services {
         }
 
         public void ToggleFpAndTp() {
+            if (IsShipView)
+                return;
+
             string next = ActiveId == CameraIds.FPCamera ? CameraIds.TPCamera : CameraIds.FPCamera;
             BlendTo(next);
         }
@@ -173,15 +182,43 @@ namespace Features.CameraModule.Scripts.Services {
             BlendTo(CameraIds.FPCamera, 0f);
         }
 
+        // The station may be going away with its map: the look pivot on its eye leaves it first, or it goes along.
         public void EndFixedView() {
-            if (_model.FixedViewEye == null)
+            if (ReferenceEquals(_model.FixedViewEye, null))
                 return;
 
+            ReturnLookPivotToRoot();
             _model.FixedViewEye = null;
             string previousId = _model.CameraIdBeforeFixedView;
             _model.CameraIdBeforeFixedView = null;
             if (string.IsNullOrEmpty(previousId) == false)
                 BlendTo(previousId, 0f);
+        }
+
+        public void BeginShipView(Transform anchor) {
+            if (anchor == null || _model.TryGet(CameraIds.ShipCamera, out GameCamera shipCamera) == false)
+                return;
+
+            EnsureShipViewPivot();
+            if (_model.IsShipView == false && ActiveId != CameraIds.ShipCamera)
+                _model.CameraIdBeforeShipView = ActiveId;
+
+            _model.ShipViewAnchor = anchor;
+            ApplyBinding(shipCamera);
+            BlendTo(CameraIds.ShipCamera);
+        }
+
+        // The pivot stays on the ship, so the camera that blends out keeps up with it; a pivot gone with its ship is
+        // made again for the next view. A camera chosen meanwhile (a dead player's) is left alone.
+        public void EndShipView() {
+            if (ReferenceEquals(_model.ShipViewAnchor, null))
+                return;
+
+            _model.ShipViewAnchor = null;
+            string previousId = _model.CameraIdBeforeShipView;
+            _model.CameraIdBeforeShipView = null;
+            if (ActiveId == CameraIds.ShipCamera)
+                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId);
         }
 
         private void SpawnIdleCameras() {
@@ -196,6 +233,9 @@ namespace Features.CameraModule.Scripts.Services {
         // of staying on the player next to the pivot the rebuilt cameras create.
         private void TearDownCameras() {
             ReturnLookPivotToRoot();
+            if (_model.ShipViewPivot != null)
+                UnityEngine.Object.Destroy(_model.ShipViewPivot.gameObject);
+
             if (_root != null)
                 UnityEngine.Object.Destroy(_root.gameObject);
 
@@ -210,6 +250,7 @@ namespace Features.CameraModule.Scripts.Services {
             GameCamera tpPrefab = _catalog != null ? _catalog.TpCameraPrefab : null;
             Spawn(CameraIds.FPCamera, fpPrefab);
             Spawn(CameraIds.TPCamera, tpPrefab);
+            Spawn(CameraIds.ShipCamera, _catalog != null ? _catalog.ShipCameraPrefab : null);
         }
 
         private void Spawn(string id, GameCamera prefab) {
@@ -235,6 +276,9 @@ namespace Features.CameraModule.Scripts.Services {
                 return;
 
             Transform target = _model.LookPivot != null ? _model.LookPivot : _model.Follow;
+            if (camera.Kind == GameCameraKind.Ship)
+                target = _model.ShipViewEye;
+
             camera.Bind(target, null);
             camera.LockFollowToTarget();
         }
@@ -273,6 +317,23 @@ namespace Features.CameraModule.Scripts.Services {
             pivot.name = prefab.name;
             _model.LookPivot = pivot.transform;
         }
+
+        private void EnsureShipViewPivot() {
+            EnsureRoot();
+            CameraLookRig prefab = _catalog != null ? _catalog.LookPivotPrefab : null;
+            if (_model.ShipViewPivot != null || prefab == null)
+                return;
+
+            CameraLookRig pivot = UnityEngine.Object.Instantiate(prefab, _root);
+            pivot.name = SHIP_VIEW_PIVOT_NAME;
+            _model.ShipViewPivot = pivot.transform;
+            _model.ShipViewEye = new GameObject(SHIP_VIEW_EYE_NAME).transform;
+            _model.ShipViewEye.SetParent(pivot.transform, false);
+            PlaceShipViewEye();
+        }
+
+        private void PlaceShipViewEye() =>
+            _model.ShipViewEye.SetLocalPositionAndRotation(Vector3.back * _catalog.ShipViewDistance, Quaternion.identity);
 
         private void ReturnLookPivotToRoot() {
             Transform pivot = _model.LookPivot;
@@ -401,6 +462,7 @@ namespace Features.CameraModule.Scripts.Services {
             if (_brain != null)
                 _brain.ManualUpdate();
 
+            CameraMoved?.Invoke();
             Action after = AfterPresent;
             if (after != null)
                 after();
@@ -416,6 +478,12 @@ namespace Features.CameraModule.Scripts.Services {
 
             if (_lookRig != null)
                 _lookRig.Apply();
+
+            if (_model.ShipViewPivot == null || _model.ShipViewPivot.TryGetComponent(out CameraLookRig shipRig) == false)
+                return;
+
+            shipRig.Apply();
+            PlaceShipViewEye();
         }
     }
 }

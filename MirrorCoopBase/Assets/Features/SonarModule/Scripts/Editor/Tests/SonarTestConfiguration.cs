@@ -66,6 +66,12 @@ namespace Features.SonarModule.Editor.Tests {
             Object.DestroyImmediate(GoldenTargetKind);
         }
 
+        public void Set(SonarContactKind kind, string field, float value) {
+            SerializedObject serialized = new SerializedObject(kind);
+            serialized.FindProperty(field).floatValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private void SetTargetTiers(SerializedProperty tiers) {
             tiers.arraySize = 2;
             tiers.GetArrayElementAtIndex(0).FindPropertyRelative("_minReward").intValue = 0;

@@ -5,7 +5,8 @@ using UnityEngine;
 namespace Features.CameraModule.Scripts {
     public enum GameCameraKind {
         ThirdPerson = 0,
-        FirstPerson = 1
+        FirstPerson = 1,
+        Ship = 2
     }
 
     public sealed class GameCamera : MonoBehaviour {

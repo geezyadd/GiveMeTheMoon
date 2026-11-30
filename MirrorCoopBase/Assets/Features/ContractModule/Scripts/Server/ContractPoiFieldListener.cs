@@ -8,7 +8,7 @@ using Features.FlightFieldModule.Contracts;
 namespace Features.ContractModule.Scripts.Server {
     // Server: when the field with the contract's points is published, every point gets its place (and in a chain the
     // constellation leading to it); a chain opens only its first point (on the sonar), the hints open the rest one by
-    // one; without a chain every regular point opens at once. The parcel point waits for the regular ones. When the field
+    // one; without a chain every regular point and observatory opens at once. The parcel point waits for the others. When the field
     // is taken down at the end of the flight, everything spawned for the points goes with it and the sky is cleared.
     public sealed class ContractPoiFieldListener : IFieldPoiListener {
         private const int FIRST_POINT = 0;
@@ -19,6 +19,7 @@ namespace Features.ContractModule.Scripts.Server {
         private readonly IContractPoiOpener _contractPoiOpener;
         private readonly IContractDefinitionLookup _contractDefinitionLookup;
         private readonly IContractSky _contractSky;
+        private readonly List<int> _placed = new();
 
         public ContractPoiFieldListener(IReadOnlyActiveContractModel activeContractModel, IContractStateService contractStateService,
                                         IContractPoiPlatforms contractPoiPlatforms, IContractPoiOpener contractPoiOpener,
@@ -36,17 +37,25 @@ namespace Features.ContractModule.Scripts.Server {
             _contractPoiOpener.ServerReset();
             bool isChain = _contractDefinitionLookup.TryGetContract(_activeContractModel.ContractId, out ContractDefinition contract) && contract.IsConstellationChain;
             IReadOnlyList<ContractPoiState> states = _activeContractModel.PoiStates;
+            _placed.Clear();
             foreach (FieldPoiPlaced point in points) {
                 if (point.RequestIndex < 0 || point.RequestIndex >= states.Count)
                     continue;
 
                 ContractPoiState state = states[point.RequestIndex];
                 state.Position = point.Position;
-                state.ConstellationId = point.DirectionId;
+                if (isChain)
+                    state.ConstellationId = point.DirectionId;
+
                 _contractStateService.ServerSetPoiState(point.RequestIndex, state);
-                bool opens = isChain ? point.RequestIndex == FIRST_POINT : state.Role == ContractPoiRole.Regular;
+                _placed.Add(point.RequestIndex);
+            }
+
+            // Opened only once every point has its place and constellation: a hint names the next point's.
+            foreach (int index in _placed) {
+                bool opens = isChain ? index == FIRST_POINT : states[index].Role is ContractPoiRole.Regular or ContractPoiRole.Observatory;
                 if (opens)
-                    _contractPoiOpener.ServerOpen(point.RequestIndex, ContractPoiStatus.Open);
+                    _contractPoiOpener.ServerOpen(index, ContractPoiStatus.Open);
             }
         }
 

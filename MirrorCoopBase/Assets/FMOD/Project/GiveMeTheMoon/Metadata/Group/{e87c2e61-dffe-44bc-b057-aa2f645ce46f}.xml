@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="MixerGroup" id="{e87c2e61-dffe-44bc-b057-aa2f645ce46f}">
+		<property name="name">
+			<value>IdleMusic</value>
+		</property>
+		<relationship name="effectChain">
+			<destination>{320d1a23-9bcb-46f9-9fba-07c015eb28c7}</destination>
+		</relationship>
+		<relationship name="panner">
+			<destination>{764a24b0-fd25-4c7e-b96e-d1b9ff04be1a}</destination>
+		</relationship>
+		<relationship name="output">
+			<destination>{07e01a01-ba54-49cd-b489-03aeb34327c8}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusEffectChain" id="{320d1a23-9bcb-46f9-9fba-07c015eb28c7}">
+		<relationship name="effects">
+			<destination>{11754cc7-5c8d-4e3c-9682-f8cbc1c12dcf}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusPanner" id="{764a24b0-fd25-4c7e-b96e-d1b9ff04be1a}" />
+	<object class="MixerBusFader" id="{11754cc7-5c8d-4e3c-9682-f8cbc1c12dcf}" />
+</objects>

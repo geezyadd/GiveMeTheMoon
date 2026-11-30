@@ -20,9 +20,11 @@ namespace Features.SonarModule.Scripts.Configurations {
         [SerializeField] private float _echoFadeSeconds = 4f;
 
         [Header("Marks")]
-        [Tooltip("Marks the crew may have at once.")]
+        [Tooltip("Marks the crew may have at once; one more takes the oldest one's place.")]
         [SerializeField] private int _markLimit = 3;
-        [Tooltip("How often the server drops marks that ran out or whose object broke.")]
+        [Tooltip("A mark of a kind without its own reach goes out once the ship or a player is this close to the object's edge, m.")]
+        [SerializeField, Min(0f)] private float _markEdgeReachMeters = 20f;
+        [Tooltip("How often the server drops marks that were reached or ran out, or whose object broke.")]
         [SerializeField] private float _serverCheckSeconds = 0.25f;
         [Tooltip("How far a world marker keeps from the screen edge while it points at a contact off screen, in pixels.")]
         [SerializeField] private float _markerEdgeMarginPixels = 56f;
@@ -55,6 +57,7 @@ namespace Features.SonarModule.Scripts.Configurations {
         public float PingWaveSeconds => _pingWaveSeconds;
         public float EchoFadeSeconds => _echoFadeSeconds;
         public int MarkLimit => _markLimit;
+        public float MarkEdgeReachMeters => _markEdgeReachMeters;
         public float ServerCheckSeconds => _serverCheckSeconds;
         public float MarkerEdgeMarginPixels => _markerEdgeMarginPixels;
         public float ConsoleKeepOpenMeters => _consoleKeepOpenMeters;

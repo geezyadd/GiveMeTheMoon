@@ -7,8 +7,8 @@ using UnityEngine;
 
 namespace Features.ContractModule.Scripts.Server {
     // Server: tells the flight field which points of interest the next field must place, one request per contract
-    // point with its variant's clear radius, in the contract's order (the field answers in the same order), and for a
-    // constellation chain the constellations' directions and the contract's hop length.
+    // point with its variant's clear radius, in the contract's order (the field answers in the same order; the
+    // observatories are kept in different parts of it), and for a constellation chain the constellations' directions and the contract's hop length.
     public sealed class ContractFieldRequestWriter : IContractFieldRequestWriter {
         private readonly FieldPoiRequestModel _fieldPoiRequestModel;
         private readonly IPoiVariantLookup _poiVariantLookup;
@@ -31,7 +31,7 @@ namespace Features.ContractModule.Scripts.Server {
                     return;
                 }
 
-                _requests.Add(new FieldPoiRequest(variant.ClearRadius));
+                _requests.Add(new FieldPoiRequest(variant.ClearRadius, point.Role == ContractPoiRole.Observatory));
             }
 
             bool isChain = contract != null && contract.IsConstellationChain && _requests.Count > 0;

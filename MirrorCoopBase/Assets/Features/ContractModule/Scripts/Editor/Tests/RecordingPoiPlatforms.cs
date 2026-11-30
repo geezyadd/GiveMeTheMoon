@@ -25,11 +25,12 @@ namespace Features.ContractModule.Editor.Tests {
             return Platform;
         }
 
-        public void ServerSpawnObject(GameObject prefab, Pose pose, Action<GameObject> prepare) {
+        public GameObject ServerSpawnObject(GameObject prefab, Pose pose, Action<GameObject> prepare) {
             GameObject instance = Object.Instantiate(prefab, pose.position, pose.rotation);
             _created.Add(instance);
             prepare?.Invoke(instance);
             _objects.Add(prefab);
+            return instance;
         }
 
         public void ServerDespawnAll() {

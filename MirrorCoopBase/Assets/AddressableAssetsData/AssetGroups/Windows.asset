@@ -60,6 +60,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: facebea69c85bc2419781946d1b4741e
+    m_Address: ConstellationChartWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: fc8f7c7ee83781b40bbfc4a765b46957
     m_Address: ContractBoardWindow
     m_ReadOnly: 0

@@ -9,7 +9,9 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.GrabModule.Scripts {
-    // The local player's side of interaction: one aim per frame, one highlight, and one handler for the interact
+    // The local player's side of interaction: one aim per frame (right after the camera has moved, so it looks from where
+    // this frame is drawn: before that, the camera still stands where the last frame left it and on the flying ship
+    // everything else has already moved on), one highlight, and one handler for the interact
     // button, so a press either uses an interactable or grabs an item, never both. A hold target is held until the
     // button is released or the crosshair leaves it. A held control is moved by the mouse, with the view locked, until
     // the button is released, the player is blocked or the server gives the control away. The release button (drop or
@@ -20,6 +22,7 @@ namespace Features.GrabModule.Scripts {
         [SerializeField] private Transform _aimOrigin;
 
         private IInputService _input;
+        private IGameCameraService _cameras;
         private PlayerControlBlockModel _controlBlock;
         private HoldUseModel _holdUseModel;
         private CameraLookLockModel _cameraLookLockModel;
@@ -43,6 +46,7 @@ namespace Features.GrabModule.Scripts {
             HoldUseModel holdUseModel,
             CameraLookLockModel cameraLookLockModel) {
             _input = input;
+            _cameras = cameras;
             _controlBlock = controlBlock;
             _holdUseModel = holdUseModel;
             _cameraLookLockModel = cameraLookLockModel;
@@ -55,6 +59,7 @@ namespace Features.GrabModule.Scripts {
             _input.Grab.Canceled += EndInteract;
             _input.Look.VectorChangedPerformed += MoveHeldControl;
             _use.OnHoldProgressChanged += OnHoldProgressChanged;
+            _cameras.CameraMoved += OnCameraMoved;
         }
 
         public override void OnStopLocalPlayer() {
@@ -62,6 +67,7 @@ namespace Features.GrabModule.Scripts {
             _input.Grab.Canceled -= EndInteract;
             _input.Look.VectorChangedPerformed -= MoveHeldControl;
             _use.OnHoldProgressChanged -= OnHoldProgressChanged;
+            _cameras.CameraMoved -= OnCameraMoved;
             _use.RequestEndHold();
             EndHeldControl();
             _holdUseModel.SetProgress(0f);
@@ -98,15 +104,15 @@ namespace Features.GrabModule.Scripts {
         }
 
         private void Update() {
-            if (isLocalPlayer == false)
-                return;
+            if (isLocalPlayer)
+                DriveHeldControl();
+        }
 
+        private void OnCameraMoved() {
             _target = FindTarget();
             _highlight.Show(_target);
             if (IsHoldTargetLost())
                 _use.RequestEndHold();
-
-            DriveHeldControl();
         }
 
         private void BeginHeldControl(IHeldControlDriver heldControl, InteractableBase target) {
@@ -161,7 +167,8 @@ namespace Features.GrabModule.Scripts {
             _use.RequestedHoldTarget != null && _use.RequestedHoldTarget != _target.Usable;
 
         private InteractionTarget FindTarget() {
-            if (_controlBlock.IsBlocked)
+            // From the pilot's far view of the ship nothing in reach is aimed at.
+            if (_controlBlock.IsBlocked || _cameras.IsShipView)
                 return default;
 
             if (_aim.TryGetLookedAt(transform, Eye, out Grabbable grabbable, out InteractableBase[] interactables) == false)

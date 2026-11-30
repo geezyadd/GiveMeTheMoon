@@ -31,11 +31,11 @@ namespace Features.ShipModule.Scripts.Throttle {
         }
 
         // Returns true when the handle clicked into a detent this step. The handle never goes past the max position.
-        public bool Step(float lookForward, float deltaTime, float maxPosition) {
+        public bool Step(float pull, float deltaTime, float maxPosition) {
             if (deltaTime <= 0f)
                 return false;
 
-            _handTarget = Mathf.Clamp(_handTarget + lookForward * _shipThrottleConfiguration.ThrottlePerLookUnit, 0f, maxPosition);
+            _handTarget = Mathf.Clamp(_handTarget + pull * _shipThrottleConfiguration.ThrottlePerLookUnit, 0f, maxPosition);
             float settle = Mathf.Min(_shipThrottleDetentRule.PullTowardsDetent(_handTarget), maxPosition);
             Position = Mathf.SmoothDamp(
                 Position,

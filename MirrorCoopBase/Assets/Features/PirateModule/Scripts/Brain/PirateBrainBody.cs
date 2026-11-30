@@ -9,13 +9,14 @@ namespace Features.PirateModule.Brain {
     // the tree's constructor.
     public sealed class PirateBrainBody {
         public PirateBrainBody(PirateBodyDriver driver, PirateDrift drift, PirateHealth health, PirateWeaponHand hand,
-            IReadOnlyList<PiratePatrolIsland> islands, int homeIsland) {
+            IReadOnlyList<PiratePatrolIsland> islands, int homeIsland, float attackDistance) {
             Driver = driver;
             Hand = hand;
             Drift = drift;
             Health = health;
             Islands = islands;
             CurrentIsland = homeIsland;
+            AttackDistance = attackDistance;
         }
 
         public PirateBodyDriver Driver { get; }
@@ -23,6 +24,8 @@ namespace Features.PirateModule.Brain {
         public PirateHealth Health { get; }
         public PirateWeaponHand Hand { get; }
         public IReadOnlyList<PiratePatrolIsland> Islands { get; }
+        // It goes for a player this close (0: never, it only patrols).
+        public float AttackDistance { get; }
         public PirateMovementControls Controls => Driver.Controls;
         public Vector3 Position => Driver.Position;
 
@@ -50,8 +53,10 @@ namespace Features.PirateModule.Brain {
         }
 
         // The patrol island whose bounds are nearest, -1 for none.
-        public int FindNearestIsland() {
-            Vector3 position = Position;
+        public int FindNearestIsland() =>
+            FindNearestIsland(Position);
+
+        public int FindNearestIsland(Vector3 position) {
             int nearest = -1;
             float nearestSqr = float.PositiveInfinity;
             for (int i = 0; i < Islands.Count; i++) {

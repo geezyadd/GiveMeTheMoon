@@ -18,6 +18,14 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   shake is ScreenShakeModule's, through the Cinemachine noise of the FP / TP cameras (`CameraShaker`, bound by
   `GameCameraService` when it spawns a camera).
 
+- **Ship view:** `IGameCameraService.BeginShipView(anchor)` / `EndShipView()` (`IsShipView`): the pilot's far view of the
+  whole ship (`ShipHelmStation` asks for it on the seated owner's peer, around the ship's level `ShipViewAnchor`).
+  `ShipCamera` stands on `ShipViewEye`, `CameraCatalog.ShipViewDistance` (35 m) behind a pivot of its own, so the
+  player's look stays as it was and the cameras blend both ways; the mouse turns the pivot, which starts behind the
+  ship looking `ShipViewStartPitch` (20) down. A follow offset did not turn with the pitch, hence the eye. The shake
+  moves the eye, the FP / TP key does nothing, and `LocalPlayerInteraction` aims at nothing (the pilot stands up with
+  the jump). A camera chosen meanwhile (a dead player's) is left alone at the end.
+
 - **Look lock:** while any owner holds `CameraLookLockModel` (bound in `CameraModuleInstaller`) the mouse does not turn
   the view (`CameraLookDriver` drops the look input; the cursor stays locked). The Grab module takes it while a held
   control (the throttle lever) is moved by the mouse.
@@ -25,7 +33,7 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
 ## Key places
 | What | Where |
 |---|---|
-| Camera objects | all from prefabs in `CameraCatalog` (nothing is added in code): `GameCameraRoot` (the root kept across scenes, with `GameCameraOutput`: the main camera, its audio listener and the Cinemachine brain in manual update with blends in LateUpdate), `CameraLookPivot` (the look pivot with `CameraLookRig`; a new one is made when the old one went down with a player), and the FP / TP camera prefabs. A missing prefab is an error in the console |
+| Camera objects | all from prefabs in `CameraCatalog` (nothing is added in code): `GameCameraRoot` (the root kept across scenes, with `GameCameraOutput`: the main camera, its audio listener and the Cinemachine brain in manual update with blends in LateUpdate), `CameraLookPivot` (the look pivot with `CameraLookRig`; a new one is made when the old one went down with a player), and the FP / TP / ship camera prefabs. A missing prefab is an error in the console |
 | Turning with a carrier | `CameraCarryTurnModel` (bound in `DataInstaller`): the local player's `CarrierRider` adds the yaw its carrier (a moving platform) turned each frame, as drawn; `CameraLookDriver.Tick` adds it to the rig's yaw on every look path, so the view turns with what the player stands on (the player body itself never turns) |
 | Camera shake | **only through `ICameraShakeService`** (contracts in `CameraModule/Contracts/`, assembly `Features.CameraModule.Contracts`; core in `CameraModule/Scripts/Shake/`). A shake is one `CameraShakeProfile` asset (degrees, roll share, metres, seconds, frequency, fade power, length scaled by strength); a new source brings its own profile asset, no code in the camera. One-shot: `AddShake(profile, strength)`, one entry per profile in `CameraShakeModel` (bound in `DataInstaller`): a stronger shake of that profile restarts it, a weaker one is ignored while the current one is still stronger, different profiles add up; it fades as (1 - age / length) ^ power and stays in the model at zero (no allocation per hit). Continuous: `BeginShake(profile)` returns an `ICameraShakeHandle` (`SetIntensity` eases over the profile's seconds, `Stop` removes it). `CameraShakeSampler` (pure, tested in `CameraShakeTests`) moves every shake on and sums them (Perlin noise per axis); `CameraShakeSystem` applies the sum to the look pivot in `LookApplied` and clears the model on `CleanupGameplay` / `RestartGameplay` and every scene load. Sources: rock impacts (`ShipImpactCameraShakeSystem`), the minigun (`MinigunFeel`) |
 
@@ -35,7 +43,7 @@ code that reads `SettingsModel` (`Features.SettingsModule.Data`):
 - `CameraLookSettingsModel` (bound in `DataInstaller`): mouse sensitivity and invert Y, read by `CameraLookDriver`
   (they were `CameraCatalog` fields before 2026-11-27); `CameraLookSettingsApplier`.
 - `CameraFieldOfViewModel` (bound in `DataInstaller`): the first-person field of view; `CameraFieldOfViewSystem` sets it
-  on the FP camera and adds `CameraCatalog.ThirdPersonFieldOfViewOffset` (20) for the TP camera, on a change and on
+  on the FP camera and adds `CameraCatalog.ThirdPersonFieldOfViewOffset` (20) for the TP and the ship camera, on a change and on
   every camera that registers (`GameCameraModel.OnCameraRegistered`); `CameraFieldOfViewSettingApplier`. Defaults
   60 / 80 as the prefabs had.
 - `CameraShakeModel.StrengthScale`: `CameraShakeSystem` multiplies the summed pose by it (0 = no shake);

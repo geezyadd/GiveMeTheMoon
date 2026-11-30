@@ -174,21 +174,23 @@ namespace Features.InventoryModule.Scripts {
             _grab.ServerSetHeldItemNetId(handItemNetId);
         }
 
+        // Moved before it is let go: the flying deck takes an item's place on the ship as it leaves the carrier. A carried
+        // item follows the carrier's hand, stowed or not, so it scatters from where it is.
         private void ServerDrop(uint itemNetId) {
+            if (NetworkServer.spawned.TryGetValue(itemNetId, out NetworkIdentity identity)
+                && identity != null
+                && identity.TryGetComponent(out Grabbable item))
+                item.ServerMoveTo(item.transform.position + RandomScatter());
+
             if (itemNetId == _grab.HeldItemNetId)
                 _grab.ServerReleaseHeld();
             else
                 ServerForget(itemNetId);
-
-            if (NetworkServer.spawned.TryGetValue(itemNetId, out NetworkIdentity identity)
-                && identity != null
-                && identity.TryGetComponent(out Grabbable item))
-                item.ServerMoveTo(ScatteredDropPoint());
         }
 
-        private Vector3 ScatteredDropPoint() {
+        private Vector3 RandomScatter() {
             Vector2 offset = Random.insideUnitCircle * _inventoryConfiguration.DropScatterRadius;
-            return _grab.ArmPoint.position + new Vector3(offset.x, 0f, offset.y);
+            return new Vector3(offset.x, 0f, offset.y);
         }
 
         private Vector3 ThrowDirection(Vector3 viewDirection) =>

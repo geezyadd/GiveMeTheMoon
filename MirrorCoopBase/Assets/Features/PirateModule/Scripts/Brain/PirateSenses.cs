@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.ActiveRagdollModule;
 using Features.CharacterMovableModule.Scripts;
 using Features.GrabModule.Scripts;
 using Features.PirateModule.Core;
@@ -93,11 +94,16 @@ namespace Features.PirateModule.Brain {
             int count = Physics.RaycastNonAlloc(from, direction / distance, _sightHits, distance,
                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
-                if (_sightHits[i].collider.GetComponentInParent<CharacterMovableBase>() == null
-                    && _sightHits[i].collider.GetComponentInParent<Grabbable>() == null)
+                if (IsBodyOrItem(_sightHits[i].collider) == false)
                     return true;
 
             return false;
         }
+
+        // An awake ragdoll stands outside its character's object, so it is known by its own component.
+        private static bool IsBodyOrItem(Collider collider) =>
+            collider.GetComponentInParent<CharacterMovableBase>() != null
+            || collider.GetComponentInParent<RagdollBody>() != null
+            || collider.GetComponentInParent<Grabbable>() != null;
     }
 }

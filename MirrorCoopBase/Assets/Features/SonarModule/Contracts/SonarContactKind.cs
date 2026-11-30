@@ -12,8 +12,10 @@ namespace Features.SonarModule.Contracts {
         [SerializeField] private Sprite _icon;
         [Tooltip("The blip on the scope and the marker on the screen, in pixels.")]
         [SerializeField] private float _iconPixels = 24f;
-        [Tooltip("How long a mark of this kind stays in the world.")]
-        [SerializeField] private float _markSeconds = 20f;
+        [Tooltip("How long a mark of this kind stays in the world at most, seconds. 0: until the ship or a player reaches the object.")]
+        [SerializeField, Min(0f)] private float _markSeconds;
+        [Tooltip("The mark goes out once the ship or a player is this close to the object's middle on the ground plane, m. 0: this close to its edge (the sonar configuration's MarkEdgeReachMeters).")]
+        [SerializeField, Min(0f)] private float _markReachMeters;
         [SerializeField] private bool _isMarkable = true;
         [Tooltip("Shown on the scope's edge when it lies beyond the sonar range (the station), instead of not at all.")]
         [SerializeField] private bool _isShownBeyondRange;
@@ -24,6 +26,7 @@ namespace Features.SonarModule.Contracts {
         public Sprite Icon => _icon;
         public float IconPixels => _iconPixels;
         public float MarkSeconds => _markSeconds;
+        public float MarkReachMeters => _markReachMeters;
         public bool IsMarkable => _isMarkable;
         public bool IsShownBeyondRange => _isShownBeyondRange;
     }

@@ -39,6 +39,15 @@ namespace Features.ConstellationModule.Editor.Tests {
             Assert.IsFalse(_rule.IsShown(default));
 
         [Test]
+        public void WhenAMinimumDelayIsAsked_ThenTheRevealWaitsForTheLongerOfItAndTheFade() {
+            const float LONG_DELAY = 100f;
+            ConstellationSkyState shown = _rule.CreateShown(default, ORION, START_TIME);
+
+            Assert.AreEqual(START_TIME + LONG_DELAY, _rule.CreateShown(default, ORION, START_TIME, LONG_DELAY).RevealStartTime);
+            Assert.AreEqual(_rule.CreateShown(shown, ORION, CHANGE_TIME).RevealStartTime, _rule.CreateShown(shown, ORION, CHANGE_TIME, 0.001f).RevealStartTime);
+        }
+
+        [Test]
         public void WhenAConstellationIsPickedOnAnEmptySky_ThenItsRevealStartsAtThePick() {
             ConstellationSkyState state = _rule.CreateShown(default, ORION, START_TIME);
 

@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d84bbfc5f4636a40b553570167a1fb5, type: 3}
+  m_Name: VignetteConfiguration_Default
+  m_EditorClassIdentifier: 
+  _volumePrefab: {fileID: 4715458626159211079, guid: b4789cf6e0d9aa040906a4a10ad969ca, type: 3}
+  _presets:
+  - _type: 0
+    _profile: {fileID: 0}
+  - _type: 1
+    _profile: {fileID: 11400000, guid: aaf70d4653ed9b84eb6692cd813246c3, type: 2}

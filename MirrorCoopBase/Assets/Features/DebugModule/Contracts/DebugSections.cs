@@ -10,5 +10,7 @@ namespace Features.DebugModule.Contracts {
         public const string NETWORK = "Network";
         public const string EXPLOSIONS = "Explosions";
         public const string CONSTELLATIONS = "Constellations";
+        public const string HINT_CHART = "Hint chart";
+        public const string DANGER = "Danger";
     }
 }

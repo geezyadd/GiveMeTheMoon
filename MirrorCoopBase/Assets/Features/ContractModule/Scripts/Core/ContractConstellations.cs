@@ -27,6 +27,19 @@ namespace Features.ContractModule.Scripts.Core {
             _celestialSkyFrameConfiguration = celestialSkyFrameConfiguration;
         }
 
+        public bool TryGetDirection(string constellationId, out Vector3 direction) {
+            foreach (FieldPoiDirection candidate in Directions) {
+                if (candidate.Id != constellationId)
+                    continue;
+
+                direction = candidate.WorldDirection;
+                return true;
+            }
+
+            direction = default;
+            return false;
+        }
+
         public string GetDisplayName(string constellationId) {
             foreach (ConstellationDefinition constellation in _constellationCatalog.Constellations) {
                 if (constellation != null && constellation.Id == constellationId)
@@ -42,11 +55,7 @@ namespace Features.ContractModule.Scripts.Core {
                 if (constellation == null || constellation.Stars.Count == 0)
                     continue;
 
-                Vector3 sum = Vector3.zero;
-                foreach (ConstellationStar star in constellation.Stars)
-                    sum += star.CelestialDirection;
-
-                _directions.Add(new FieldPoiDirection(constellation.Id, toWorld * sum.normalized));
+                _directions.Add(new FieldPoiDirection(constellation.Id, toWorld * constellation.CelestialMiddle));
             }
         }
     }

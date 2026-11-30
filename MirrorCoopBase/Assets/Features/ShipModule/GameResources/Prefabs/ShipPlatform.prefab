@@ -49,6 +49,7 @@ Transform:
   - {fileID: 2314756195054303913}
   - {fileID: 2304100886376376699}
   - {fileID: 8957453354327134597}
+  - {fileID: 8183443206335098387}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1000000003
@@ -142,6 +143,22 @@ MonoBehaviour:
     HalfExtents: {x: 4.9, y: 1.75, z: 2.4}
   - Center: {x: 0, y: 0.75, z: 5.4}
     HalfExtents: {x: 2.1, y: 1.75, z: 2.4}
+--- !u!114 &8419845104136635001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3c64c7b74cc4ccfa166c4e9dc3d3cba, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _ship: {fileID: 1000000003}
+  _rideHeight: 6
+  _rideEdgeMargin: 0.3
+  _maxStepMove: 5
 --- !u!1 &2000000001
 GameObject:
   m_ObjectHideFlags: 0
@@ -5033,6 +5050,50 @@ MonoBehaviour:
   precomputeOutline: 0
   bakeKeys: []
   bakeValues: []
+--- !u!1 &3458932793194808675
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8183443206335098387}
+  - component: {fileID: 4455149386467327111}
+  m_Layer: 0
+  m_Name: ShipViewAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8183443206335098387
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3458932793194808675}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.5, z: -1.4}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1000000002}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4455149386467327111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3458932793194808675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fda58d2a4f844c44a626ae2c2661960, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &3468932908563092604
 GameObject:
   m_ObjectHideFlags: 0
@@ -11985,6 +12046,9 @@ MonoBehaviour:
   syncInterval: 0
   _ship: {fileID: 1000000002}
   _interpolationDelay: 0.12
+  _clockMaxRateChange: 0.05
+  _clockCatchUpPerSecond: 1
+  _clockJumpGap: 0.5
 --- !u!114 &5512837465019283746
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17200,16 +17264,3 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 429286, guid: f36ce4ba2805ec743b6b519c4022ef51, type: 3}
   m_PrefabInstance: {fileID: 8698138267346842497}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &8419845104136635001
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1000000001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f3c64c7b74cc4ccfa166c4e9dc3d3cba, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _ship: {fileID: 1000000003}

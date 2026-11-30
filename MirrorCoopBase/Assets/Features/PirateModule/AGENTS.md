@@ -15,15 +15,33 @@ and two-player pass.
 ## Key places
 - Assembly `Features.PirateModule` (`Scripts/`, layer 6): Mirror, Zenject, CharacterMovable, Connection, ShipModule
   (the overboard areas and rule for the drift), BehaviourTreeModule (+ `.Network`). Tests:
-  `Features.PirateModule.Editor.Tests` (EditMode: the spawn point, walk, sight, return, damage, patrol and shoot rules). Also references
-  PlayerLifeModule (the server list of player bodies the pirates see), WeaponModule.Contracts and
+  `Features.PirateModule.Editor.Tests` (EditMode: the spawn point, walk, sight, return, damage, patrol, shoot and wake rules). Also references
+  PlayerLifeModule (the server list of player bodies the pirates see), GameCoreModule.Contracts (the ship's place,
+  for waking an island), WeaponModule.Contracts and
   ExplosionModule.Contracts (health as a weapon target and an explosion receiver).
 - `PirateConfiguration` (`GameResources/Configurations/PirateConfiguration_Default.asset`, Addressables group
   `Configurations`, bound in `ConfigurationInstaller`): the prefab, how many pirates (3), the body colour, and the
   brain's numbers (thinks 10 times a second, walk pace, arrive distance, give-up time, rest 2–5 s, watch distance 50 m, the patrol's stay 10–20 s, flight speed x2, the landing height and clearance).
 - `PirateModuleInstaller` (installed in `GlobalSceneInstaller`): the spawn service, the spawn point, walk, sight and
-  return, damage, patrol and shoot rules, `PirateSenses`, `PirateIslandClaims`, the prefab registration, the drift and
-  respawn systems.
+  return, damage, patrol and shoot rules, `PirateSenses`, `PirateIslandClaims`, the prefab registration, the drift,
+  respawn, island wake and cleanup systems.
+
+## On the points of interest (2026-11-30)
+`PirateIsland` also stands on ContractModule's `PoiPlatform_Islands` (on its middle island, which it must be on: the home
+island is found among the patrol's by its transform), with six walk points around `CardCube` and the six islands as
+the patrol. They are armed and **attack** (`_attackDistance` 100 m; 0 in the lobby, where they only patrol and shoot at a
+player near them): `PirateHunt`, shared by the tree's nodes, picks the nearest living player within that distance. A
+pirate stands and shoots while it has them in range and in sight (30 m, as in the lobby), else closes in on its island
+up to the edge, or flies to the island nearest to them, taken by others or not (2 s after a landing at the earliest);
+it also shoots while it drifts over and breaks off leaving an island when it gets a shot. `_wakeDistance` is 250 / `_sleepDistance`
+350 m: every pirate is a ragdoll the server simulates, and 9 of them from the launch on halved the frame rate in the
+editor, so they are there only while the ship or a player is near (`PirateIslandWakeSystem`, `PirateWakeRule`, over
+`PirateIslandRegistry`). A sleeping island drops its waiting respawns and wakes with all its pirates; the weapon in a hand goes with its
+pirate, one a dead pirate dropped stays. A world shift moves a point but not its pirates, so it puts every such island
+to sleep, and it wakes with new pirates and newly measured patrol bounds. The lobby's island
+has no wake distance: always awake, armed. `PirateCleanupSystem` removes the pirates of an island that sleeps or is gone
+(a platform is destroyed alone, not with a scene). `PirateIslandClaims` compares only pirates of the same patrol: the
+claims are indices in that patrol's list.
 
 ## Island and spawn
 - `LobbyScene` → `RockIslands/Island_Pirates`: a rock island further from the spawn than the others, built like them.
@@ -75,6 +93,9 @@ and two-player pass.
   `FlightSpeedScale`. The rule's "too far, remove" answer is ignored (no fall-off death).
 
 ## The weapon
+- **Sight:** rays ignore bodies and items. An awake ragdoll stands outside its character's object, so
+  `PirateSenses` knows it by `RagdollBody`; until 2026-11-30 it took every ragdoll, its own too, for rock, and no
+  pirate ever fired.
 - `PirateConfiguration.Weapons`: the hand weapons a pirate may get, one at random per new pirate — only the knockdown
   gun and the rocket launcher (the user's choice: the pistol does nothing to players, no grenade launcher). The spawn
   service spawns the weapon's own item (`HandWeaponDefinition.ItemPrefab`) in the island's scene and gives it to

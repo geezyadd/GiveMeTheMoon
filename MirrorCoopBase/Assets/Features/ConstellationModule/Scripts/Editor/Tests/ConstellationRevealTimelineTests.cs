@@ -81,6 +81,10 @@ namespace Features.ConstellationModule.Editor.Tests {
         }
 
         [Test]
+        public void WhenTheLastStarIsFullyLit_ThenTheRevealIsOver() =>
+            Assert.AreEqual(6.4f, CreateTimeline().DurationSeconds, TOLERANCE);
+
+        [Test]
         public void WhenALineIsLonger_ThenItTakesLongerToDraw() {
             ConstellationRevealTimeline timeline = CreateTimeline();
 

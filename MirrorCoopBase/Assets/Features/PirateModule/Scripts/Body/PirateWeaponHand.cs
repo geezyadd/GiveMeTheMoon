@@ -47,6 +47,15 @@ namespace Features.PirateModule.Body {
         public void ServerDrop() =>
             _itemNetId = 0;
 
+        // The weapon in the hand goes with its pirate; one dropped by a dead pirate stays.
+        [Server]
+        public void ServerDestroyWeapon() {
+            if (_itemNetId != 0 && NetworkServer.spawned.TryGetValue(_itemNetId, out NetworkIdentity item) && item != null)
+                NetworkServer.Destroy(item.gameObject);
+
+            _itemNetId = 0;
+        }
+
         // The brain's aim, a world direction; it reaches the other peers through the weapon's synced aim.
         [Server]
         public void ServerAimAlong(Vector3 worldDirection) {

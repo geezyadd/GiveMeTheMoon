@@ -14,6 +14,8 @@ namespace Features.ContractModule.Editor.Tests {
     // declining, the lock in flight, what landing, a wreck and a run reset do, and the contract's points: planned on
     // take, asked of the field, placed and opened when the field is published.
     public sealed class ContractLifecycleTests {
+        private const int OBSERVATORIES = 2;
+
         private ContractTestAssets _assets;
         private FakeShipRunModel _shipRun;
         private FakeContractBoard _board;
@@ -22,8 +24,13 @@ namespace Features.ContractModule.Editor.Tests {
         private PoiVariantDefinition _variant;
         private FieldPoiRequestModel _fieldRequests;
         private FakeConstellations _sky;
+        private ContractStateService _stateService;
         private ContractDefinition[] _contracts;
         private RecordingPoiPlatforms _platforms;
+        private PoiVariantDefinition _observatoryVariant;
+        private ContractCards _cards;
+        private FakeCourse _course;
+        private ContractObservatoryService _observatory;
         private ContractPoiFieldListener _fieldListener;
         private ContractPoiProgress _progress;
         private ContractRunSystem _runSystem;
@@ -52,15 +59,21 @@ namespace Features.ContractModule.Editor.Tests {
             _sky = new FakeConstellations();
             PoiVariantLookup variants = new(catalog);
             ContractStateService state = new(_writers, new ContractOfferService(new ContractTierSelector(catalog), new ContractWeightedPicker()),
-                new ContractDefinitionLookup(catalog), new ContractPoiPlanner(new PoiVariantMixer(new ContractWeightedPicker())),
+                new ContractDefinitionLookup(catalog), new ContractPoiPlanner(new PoiVariantMixer(new ContractWeightedPicker()), _sky),
                 new ContractFieldRequestWriter(_fieldRequests, variants, _sky));
             _platforms = new RecordingPoiPlatforms();
+            _stateService = state;
+            _observatoryVariant = _assets.CreateVariant("observatory");
+            _cards = new ContractCards(_active, state);
             ContractWeightedPicker picker = new();
             ContractPoiOpener opener = new(_active, state, variants, _platforms, new PoiSlotFiller(picker), new PoiHintChooser(picker),
-                new ContractDefinitionLookup(catalog), new RecordingParcelService());
+                new ContractDefinitionLookup(catalog), new RecordingParcelService(), _cards);
             ContractDefinitionLookup contracts = new(catalog);
             _fieldListener = new ContractPoiFieldListener(_active, state, _platforms, opener, contracts, _sky);
             _progress = new ContractPoiProgress(_active, state, opener, variants, contracts, _sky, _sky);
+            _course = new FakeCourse();
+            _observatory = new ContractObservatoryService(_active, state, contracts, opener, _course);
+            _observatory.Initialize();
             _runSystem = new ContractRunSystem(_shipRun, _board, _writers, state, new ContractArrivalHandler(state, _active), new FixedRunSeedSource());
             ContractBoardAccessService access = new(configuration, new ContractBoardAccessRule());
             _boardSystem = new ContractBoardSystem(_shipRun, _board, _active, new ContractBoardVisitModel(), access, new ContractRequestRule(), state);
@@ -76,6 +89,7 @@ namespace Features.ContractModule.Editor.Tests {
 
         [TearDown]
         public void TearDown() {
+            _observatory.Dispose();
             _runSystem.Dispose();
             _platforms.DestroyCreated();
             Object.DestroyImmediate(_player);
@@ -353,7 +367,7 @@ namespace Features.ContractModule.Editor.Tests {
         }
 
         [Test]
-        public void AChainHintPutsTheNextPointInTheFieldHintedLightsItsConstellationAndTellsTheWay() {
+        public void AChainHintPutsTheNextPointInTheFieldHintedClearsTheOldLinesAndNamesTheConstellation() {
             PlaceAll();
 
             _progress.ServerOnHintPicked(0, null);
@@ -362,8 +376,9 @@ namespace Features.ContractModule.Editor.Tests {
             Assert.AreEqual(ContractPoiStatus.Hinted, _active.PoiStates[1].Status);
             Assert.AreEqual(ContractPoiStatus.Closed, _active.PoiStates[2].Status);
             Assert.AreEqual(2, _platforms.Spawned.Count);
-            CollectionAssert.AreEqual(new[] { FakeConstellations.NORTH }, _sky.Shown);
-            StringAssert.Contains("fly toward north stars, about 100 m", _active.Announcements[0]);
+            Assert.AreEqual(0, _sky.Shown.Count, "The lines show only once a player has looked at the constellation.");
+            Assert.AreEqual(1, _sky.HideCount);
+            StringAssert.Contains("find north stars in the sky and fly toward it, about 100 m", _active.Announcements[0]);
         }
 
         [Test]
@@ -388,7 +403,7 @@ namespace Features.ContractModule.Editor.Tests {
             }
 
             Assert.AreEqual(ContractPoiStatus.Hinted, _active.PoiStates[parcel].Status);
-            StringAssert.StartsWith("Every point is done: the parcel lies toward", _active.Announcements[_active.Announcements.Count - 1]);
+            StringAssert.StartsWith("Every point is done: find north stars in the sky",_active.Announcements[_active.Announcements.Count - 1]);
         }
 
         [Test]
@@ -426,6 +441,146 @@ namespace Features.ContractModule.Editor.Tests {
             _shipRun.Set(ShipRunPhase.Takeoff, 0);
 
             Assert.IsTrue(_active.HasContract);
+        }
+
+        [Test]
+        public void ASightingOfTheHintedConstellationShowsItsLinesOnceAndOthersAreIgnored() {
+            FakeSkyModel skyModel = new();
+            ContractSightingService sighting = new(_active, skyModel, _sky, _stateService, _sky);
+            PlaceAll();
+            _progress.ServerOnHintPicked(0, null);
+
+            sighting.ServerOnSighted(FakeConstellations.EAST);
+            Assert.AreEqual(0, _sky.Shown.Count, "A constellation no point waits for was shown.");
+
+            sighting.ServerOnSighted(FakeConstellations.NORTH);
+            CollectionAssert.AreEqual(new[] { FakeConstellations.NORTH }, _sky.Shown);
+            StringAssert.StartsWith("north stars is in the sky", _active.Announcements[_active.Announcements.Count - 1]);
+
+            skyModel.ConstellationId = FakeConstellations.NORTH;
+            sighting.ServerOnSighted(FakeConstellations.NORTH);
+            Assert.AreEqual(1, _sky.Shown.Count, "A second player's sighting showed it again.");
+        }
+
+        [Test]
+        public void WithObservatoriesEveryPointGetsAConstellationAndTheFieldSpreadsTheObservatories() {
+            WithObservatories();
+            Take(0);
+
+            int regular = _active.RegularPoiCount;
+            IReadOnlyList<ContractPoiState> points = _active.PoiStates;
+            Assert.AreEqual(regular + OBSERVATORIES + 1, points.Count);
+            Assert.IsFalse(_fieldRequests.Chain.IsChain);
+            for (int i = 0; i < points.Count; i++) {
+                ContractPoiRole role = i < regular ? ContractPoiRole.Regular : i < points.Count - 1 ? ContractPoiRole.Observatory : ContractPoiRole.Parcel;
+                Assert.AreEqual(role, points[i].Role, $"Point {i}.");
+                Assert.AreEqual(role == ContractPoiRole.Regular, string.IsNullOrEmpty(points[i].ConstellationId) == false, $"Point {i}.");
+                Assert.AreEqual(role == ContractPoiRole.Observatory, _fieldRequests.Requests[i].IsSpread, $"Point {i}.");
+            }
+
+            Assert.AreNotEqual(points[0].ConstellationId, points[1].ConstellationId);
+        }
+
+        [Test]
+        public void WithObservatoriesEverythingButTheParcelPointIsOpenAtOnceAndKeepsItsConstellation() {
+            WithObservatories();
+            Take(0);
+            string constellation = _active.PoiStates[0].ConstellationId;
+            PlaceAll();
+
+            int parcel = _active.PoiStates.Count - 1;
+            for (int i = 0; i < parcel; i++)
+                Assert.AreEqual(ContractPoiStatus.Open, _active.PoiStates[i].Status, $"Point {i}.");
+
+            Assert.AreEqual(ContractPoiStatus.Closed, _active.PoiStates[parcel].Status);
+            Assert.AreEqual(constellation, _active.PoiStates[0].ConstellationId);
+        }
+
+        [Test]
+        public void EveryFoundCardLoadedStartsTheSearchForTheirConstellationsAndItsEndOpensTheParcelPoint() {
+            WithObservatories();
+            PlaceAll();
+            int regular = _active.RegularPoiCount;
+            int parcel = _active.PoiStates.Count - 1;
+            List<string> expected = new();
+            Assert.IsFalse(_observatory.ServerTryLoadCard(0), "A card nobody found was loaded.");
+            Assert.IsFalse(_observatory.ServerTryLoadCard(regular), "An observatory was loaded as a card.");
+            for (int i = 0; i < regular; i++) {
+                Assert.IsFalse(_course.IsRunning, $"The search started with {i} cards.");
+                expected.Add(_active.PoiStates[i].ConstellationId);
+                _progress.ServerOnHintPicked(i, null);
+                Assert.IsTrue(_observatory.ServerTryLoadCard(i));
+                Assert.IsFalse(_observatory.ServerTryLoadCard(i), "A card was loaded twice.");
+            }
+
+            Assert.IsTrue(_course.IsRunning);
+            CollectionAssert.AreEqual(expected, _course.Started);
+            Assert.AreEqual(ContractPoiStatus.Closed, _active.PoiStates[parcel].Status);
+
+            _course.Complete();
+            Assert.AreEqual(ContractPoiStatus.Open, _active.PoiStates[parcel].Status);
+            for (int i = regular; i < parcel; i++)
+                Assert.AreEqual(ContractPoiStatus.Done, _active.PoiStates[i].Status, $"Observatory {i}.");
+        }
+
+        [Test]
+        public void FindingEveryCardSendsTheCrewToAnObservatoryAndLeavesTheParcelPointClosed() {
+            WithObservatories();
+            PlaceAll();
+            for (int i = 0; i < _active.RegularPoiCount; i++)
+                _progress.ServerOnHintPicked(i, null);
+
+            Assert.AreEqual(ContractPoiStatus.Closed, _active.PoiStates[_active.PoiStates.Count - 1].Status);
+            StringAssert.Contains("observatory", _active.Announcements[_active.Announcements.Count - 1]);
+        }
+
+        [Test]
+        public void TheEndOfTheFieldStopsTheSearchAndACourseOfSomethingElseOpensNothing() {
+            WithObservatories();
+            PlaceAll();
+            int parcel = _active.PoiStates.Count - 1;
+            for (int i = 0; i < _active.RegularPoiCount; i++) {
+                _progress.ServerOnHintPicked(i, null);
+                _observatory.ServerTryLoadCard(i);
+            }
+
+            _observatory.ServerOnFieldCleared();
+            Assert.IsFalse(_course.IsRunning);
+
+            _course.Complete();
+            Assert.AreEqual(ContractPoiStatus.Closed, _active.PoiStates[parcel].Status);
+        }
+
+        [Test]
+        public void ALostCardIsLaidOutAgainAndItsPointOpensAgainButALoadedOneIsNot() {
+            WithObservatories();
+            PlaceAll();
+            GameObject first = new("card");
+            GameObject again = new("card again");
+            _cards.ServerAdd(0, first, () => again);
+            _progress.ServerOnHintPicked(0, null);
+
+            _cards.ServerRestoreLost();
+            Assert.AreEqual(ContractPoiStatus.Done, _active.PoiStates[0].Status, "A card that is there was laid out again.");
+
+            Object.DestroyImmediate(first);
+            _cards.ServerRestoreLost();
+            Assert.AreEqual(ContractPoiStatus.Open, _active.PoiStates[0].Status);
+            Assert.AreEqual(0, _active.HintsFound);
+
+            _progress.ServerOnHintPicked(0, null);
+            _observatory.ServerTryLoadCard(0);
+            Object.DestroyImmediate(again);
+            _cards.ServerRestoreLost();
+            Assert.AreEqual(ContractPoiStatus.Loaded, _active.PoiStates[0].Status);
+        }
+
+        private void WithObservatories() {
+            WithoutChain();
+            foreach (ContractDefinition contract in _contracts) {
+                ContractTestAssets.SetReference(contract, "_observatoryVariant", _observatoryVariant);
+                ContractTestAssets.SetInt(contract, "_observatoryCount", OBSERVATORIES);
+            }
         }
 
         private void WithoutChain() {

@@ -35,6 +35,9 @@ namespace Features.ContractModule.Scripts.Installers {
             Container.Bind<IPoiVariantLookup>().To<PoiVariantLookup>().AsSingle();
             Container.Bind<IContractConstellations>().To<ContractConstellations>().AsSingle();
             Container.Bind<IContractSky>().To<ContractSky>().AsSingle();
+            Container.Bind<IContractSightingService>().To<ContractSightingService>().AsSingle();
+            Container.BindInterfacesTo<ContractSightingSystem>().AsSingle();
+            Container.BindInterfacesTo<ContractSkyGuideSystem>().AsSingle();
             Container.BindInterfacesTo<ContractParcelService>().AsSingle();
             Container.BindInterfacesTo<ContractPoiDiscoverySystem>().AsSingle();
             Container.Bind<IContractPoiPlanner>().To<ContractPoiPlanner>().AsSingle();
@@ -42,6 +45,8 @@ namespace Features.ContractModule.Scripts.Installers {
             Container.Bind<IContractPoiPlatforms>().To<ContractPoiPlatforms>().AsSingle();
             Container.Bind<IPoiSlotFiller>().To<PoiSlotFiller>().AsSingle();
             Container.Bind<IPoiHintChooser>().To<PoiHintChooser>().AsSingle();
+            Container.BindInterfacesTo<ContractCards>().AsSingle();
+            Container.BindInterfacesTo<ContractObservatoryService>().AsSingle();
             Container.Bind<IContractPoiOpener>().To<ContractPoiOpener>().AsSingle();
             Container.Bind<IContractPoiProgress>().To<ContractPoiProgress>().AsSingle();
             Container.BindInterfacesTo<ContractPoiFieldListener>().AsSingle();

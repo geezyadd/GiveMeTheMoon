@@ -36,6 +36,10 @@ using Features.SettingsModule.UI;
 using Features.SpaceHazeModule.Data;
 using Features.ConstellationModule.Data;
 using Features.ConstellationModule.Data.Generated;
+using Features.ConstellationSearchModule.Data;
+using Features.ConstellationSearchModule.Data.Generated;
+using Features.DangerModule.Data;
+using Features.TelescopeModule.Models;
 using Features.StagePresetModule.Data;
 using Features.StagePresetModule.Data.Generated;
 using Features.WeaponModule.Scripts.Readiness;
@@ -109,6 +113,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<SonarStationMarkerModel>().AsSingle();
             Container.Bind<SpaceHazeModel>().AsSingle();
             Container.Bind<ConstellationRevealModel>().AsSingle();
+            Container.Bind<ConstellationSkyYawModel>().AsSingle();
             ConstellationSkyModelInstaller.Install(Container);
             Container.Bind<ConstellationSkyBindingModel>().AsSingle();
             ContractBoardModelInstaller.Install(Container);
@@ -119,6 +124,16 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<ContractBoardRequests>().AsSingle();
             Container.Bind<ContractAnnouncementModel>().AsSingle();
             Container.Bind<ContractRewardModel>().AsSingle();
+            Container.Bind<ContractSightingRequests>().AsSingle();
+            Container.Bind<ConstellationBeckonModel>().AsSingle();
+            ConstellationSearchModelInstaller.Install(Container);
+            Container.Bind<ConstellationSearchBindingModel>().AsSingle();
+            Container.Bind<ConstellationSearchRequests>().AsSingle();
+            Container.Bind<ConstellationChartModel>().AsSingle();
+            Container.Bind<ConstellationObservationModel>().AsSingle();
+            Container.Bind<DangerModel>().AsSingle();
+            Container.Bind<LocalTelescopeModel>().AsSingle();
+            Container.Bind<TelescopeObserversModel>().AsSingle();
         }
     }
 }

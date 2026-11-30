@@ -7,9 +7,11 @@ using Features.MvpModule;
 
 namespace Features.ContractModule.Scripts.UI {
     // The active contract's progress while its points stand in the field (the constellation to fly toward, points done
-    // of all, or the parcel point open) and the messages the server tells everyone (a hint found).
+    // of all, the cards to load at an observatory, the search there, or the parcel point open) and the messages the server tells everyone (a hint found).
     public sealed class ContractHudPresenter : PresenterBehaviour<ContractHudViewBase> {
         private const string POINTS_FORMAT = "{0}: points {1}/{2}";
+        private const string TO_OBSERVATORY_FORMAT = "{0}: load the cards at an observatory {1}/{2}";
+        private const string SEARCH_FORMAT = "{0}: find the constellations through the telescopes";
         private const string PARCEL_OPEN_FORMAT = "{0}: the parcel point is open";
         private const string FOLLOW_FORMAT = "{0}: fly toward {1}";
         private const string PARCEL_ON_BOARD_FORMAT = "{0}: bring the parcel to the next station's receiver";
@@ -47,8 +49,7 @@ namespace Features.ContractModule.Scripts.UI {
 
         private string DescribeProgress() {
             IReadOnlyList<ContractPoiState> states = _activeContractModel.PoiStates;
-            int regular = 0;
-            int done = 0;
+            ContractCardCount cards = ContractCardCount.Of(states);
             bool isPlaced = false;
             bool isParcelOpen = false;
             string hintedConstellation = null;
@@ -56,13 +57,8 @@ namespace Features.ContractModule.Scripts.UI {
                 isPlaced |= state.Status != ContractPoiStatus.Closed;
                 if (state.Status == ContractPoiStatus.Hinted)
                     hintedConstellation = state.ConstellationId;
-                if (state.Role == ContractPoiRole.Parcel) {
+                if (state.Role == ContractPoiRole.Parcel)
                     isParcelOpen |= state.Status == ContractPoiStatus.Open;
-                    continue;
-                }
-
-                regular++;
-                done += state.Status == ContractPoiStatus.Done ? 1 : 0;
             }
 
             bool isParcelOnBoard = _activeContractModel.ParcelState == ContractParcelState.OnBoard;
@@ -77,7 +73,14 @@ namespace Features.ContractModule.Scripts.UI {
             if (string.IsNullOrEmpty(hintedConstellation) == false)
                 return string.Format(FOLLOW_FORMAT, name, _contractConstellations.GetDisplayName(hintedConstellation));
 
-            return isParcelOpen ? string.Format(PARCEL_OPEN_FORMAT, name) : string.Format(POINTS_FORMAT, name, done, regular);
+            if (isParcelOpen)
+                return string.Format(PARCEL_OPEN_FORMAT, name);
+            if (cards.IsEveryCardLoaded)
+                return string.Format(SEARCH_FORMAT, name);
+
+            return cards.IsEveryCardFound && contract != null && contract.HasObservatories
+                ? string.Format(TO_OBSERVATORY_FORMAT, name, cards.Loaded, cards.Total)
+                : string.Format(POINTS_FORMAT, name, cards.Found, cards.Total);
         }
     }
 }

@@ -1,0 +1,26 @@
+{
+    "name": "Features.AmbienceModule.Editor.Tests",
+    "rootNamespace": "Features.AmbienceModule.Editor.Tests",
+    "references": [
+        "GUID:953699e2e40741958aac5072dcd16f73",
+        "GUID:3555b6e90d9d52d4e94a8c0e6510bce7",
+        "GUID:0c752da273b17c547ae705acf0f2adf2",
+        "GUID:27619889b8ba8c24980f49ee34dbb44a",
+        "GUID:0acc523941302664db1f4e527237feb3"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

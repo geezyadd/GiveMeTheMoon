@@ -9,5 +9,8 @@ namespace Features.PirateModule.Core {
         // On the server: spawns one pirate at a walk point that no pirate stands at and no living player can see;
         // false when there is no such point now.
         bool ServerTrySpawnUnseen(PirateIsland island);
+
+        // Removes the pirates whose island sleeps or is gone (a point of interest's platform taken down with the field).
+        void ServerRemoveWithoutIsland();
     }
 }

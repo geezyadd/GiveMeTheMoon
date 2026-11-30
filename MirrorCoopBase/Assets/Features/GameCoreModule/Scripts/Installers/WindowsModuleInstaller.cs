@@ -1,3 +1,4 @@
+using Features.ConstellationSearchModule.Scripts.UI;
 using Features.ContractModule.Scripts.UI;
 using Features.EmoteModule.UI;
 using Features.LobbyModule.Scripts;
@@ -21,6 +22,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindInterfacesAndSelfTo<SonarWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<ContractBoardWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<ContractHudWindow>().AsSingle();
+            Container.BindInterfacesAndSelfTo<ConstellationChartWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<EmoteWheelWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<SettingsWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<PauseMenuWindow>().AsSingle();

@@ -12,6 +12,8 @@ namespace Features.ConstellationModule.Scripts.Core {
 
         public int StarCount => _starStartSeconds.Length;
         public int LineCount => _lineStartSeconds.Length;
+        // From the reveal's start to its last star or line being fully lit.
+        public float DurationSeconds { get; }
 
         public ConstellationRevealTimeline(float[] starStartSeconds, float[] lineStartSeconds, float[] lineDrawSeconds, float starFadeInSeconds, float starFlashOvershoot) {
             _starStartSeconds = starStartSeconds;
@@ -19,6 +21,10 @@ namespace Features.ConstellationModule.Scripts.Core {
             _lineDrawSeconds = lineDrawSeconds;
             _starFadeInSeconds = starFadeInSeconds;
             _starFlashOvershoot = starFlashOvershoot;
+            foreach (float start in _starStartSeconds)
+                DurationSeconds = Mathf.Max(DurationSeconds, start + _starFadeInSeconds);
+            for (int i = 0; i < _lineStartSeconds.Length; i++)
+                DurationSeconds = Mathf.Max(DurationSeconds, _lineStartSeconds[i] + _lineDrawSeconds[i]);
         }
 
         // 0 before the star lights up, 1 once it has; on the way it eases in and flashes past 1 halfway (the sine is
@@ -30,6 +36,16 @@ namespace Features.ConstellationModule.Scripts.Core {
 
             float eased = progress * progress * (3f - 2f * progress);
             return eased + _starFlashOvershoot * Mathf.Sin(Mathf.PI * progress);
+        }
+
+        // Whether a star starts to light up after the first time and not after the second.
+        public bool HasStarStartBetween(float afterSeconds, float untilSeconds) {
+            foreach (float start in _starStartSeconds) {
+                if (start > afterSeconds && start <= untilSeconds)
+                    return true;
+            }
+
+            return false;
         }
 
         // Share of the line drawn from its first star: 0 before it starts, 1 once it has reached its second star.

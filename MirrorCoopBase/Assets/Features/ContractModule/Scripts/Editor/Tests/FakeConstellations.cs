@@ -17,6 +17,11 @@ namespace Features.ContractModule.Editor.Tests {
         public List<string> Shown { get; } = new();
         public int HideCount { get; private set; }
 
+        public bool TryGetDirection(string constellationId, out Vector3 direction) {
+            direction = constellationId == EAST ? Vector3.right : constellationId == NORTH ? Vector3.forward : default;
+            return constellationId == EAST || constellationId == NORTH;
+        }
+
         public string GetDisplayName(string constellationId) =>
             constellationId + " stars";
 

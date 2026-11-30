@@ -4,9 +4,13 @@ using UnityEngine;
 namespace Features.CameraModule.Scripts.Services {
     public interface IGameCameraService {
         event Action LookApplied;
+        // Every frame right after the camera has moved: it and everything else stand as they are drawn this frame.
+        event Action CameraMoved;
 
         string ActiveId { get; }
         Camera OutputCamera { get; }
+        // The pilot's view of the whole ship is on.
+        bool IsShipView { get; }
 
         void Register(GameCamera camera);
         void Unregister(GameCamera camera);
@@ -18,6 +22,9 @@ namespace Features.CameraModule.Scripts.Services {
         void ToggleFpAndTp();
         void BeginFixedView(Transform eye);
         void EndFixedView();
+        // The far view around the anchor (the pilot's, of the whole ship), and back to the camera before it.
+        void BeginShipView(Transform anchor);
+        void EndShipView();
         bool TryGet(string id, out GameCamera camera);
     }
 }

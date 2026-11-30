@@ -3,8 +3,10 @@ using Features.AddressablesConstantGeneratorModule.EditorLoading;
 using Features.AddressablesConstantsGenerator.Generated;
 using Features.ContractModule.Scripts.Configurations;
 using Features.ContractModule.Scripts.Core;
+using Features.ContractModule.Scripts.Network;
 using NUnit.Framework;
 using UnityEngine;
+using Zenject;
 
 namespace Features.ContractModule.Editor.Tests {
     // The data rules of the contracts: the shipped catalog and board configuration pass their startup checks, and
@@ -44,6 +46,72 @@ namespace Features.ContractModule.Editor.Tests {
             Assert.AreNotEqual(tier.Contracts[1].Item.DisplayName, tier.Contracts[2].Item.DisplayName);
             IHintPoolSource objective = (IHintPoolSource)tier.Contracts[0].Item.PoiVariants[0].Item.Objective;
             Assert.AreEqual(3, objective.HintPool.Hints.Count);
+        }
+
+        // Every shipped contract ends its search at two observatories, each with a place for the cards and a telescope
+        // for each of the four players.
+        [Test]
+        public void EveryShippedContractHasTwoObservatoriesWithACardReceiverAndFourTelescopes() {
+            ContractTierCatalog catalog = AddressableConfigurationLoader.Load<ContractTierCatalog>(Address.Configurations.ContractTierCatalog_Default);
+            foreach (ContractWeightedEntry<ContractDefinition> entry in catalog.Tiers[0].Contracts) {
+                ContractDefinition contract = entry.Item;
+                Assert.IsTrue(contract.HasObservatories, contract.name);
+                Assert.AreEqual(2, contract.ObservatoryCount, contract.name);
+                PoiVariantDefinition observatory = contract.ObservatoryVariant;
+                Assert.AreEqual(1, CountAlwaysFilled(observatory, prefab => prefab.GetComponent<ContractCardReceiver>() != null));
+                Assert.AreEqual(4, CountAlwaysFilled(observatory, prefab => prefab.name.Contains("Telescope")));
+            }
+        }
+
+        // A loose body could be knocked off its place (a pirate, a blast) or fall into the rock it starts on, where nobody
+        // sees or reaches it: what lies on a point stays there until a hand takes it, just over its slot.
+        [Test]
+        public void EveryShippedBodyOnAPointStaysWhereItLies() {
+            ContractTierCatalog catalog = AddressableConfigurationLoader.Load<ContractTierCatalog>(Address.Configurations.ContractTierCatalog_Default);
+            int bodies = 0;
+            foreach (PoiVariantDefinition variant in new PoiVariantLookup(catalog).AllVariants) {
+                foreach (PoiSlotFillRule rule in variant.SlotFillRules) {
+                    foreach (PoiEntityDefinition entity in rule.Entities) {
+                        if (entity.Prefab.TryGetComponent(out Rigidbody body) == false)
+                            continue;
+
+                        bodies++;
+                        Assert.IsTrue(body.isKinematic, entity.name);
+                        Assert.GreaterOrEqual(entity.LayOutHeight, entity.Prefab.GetComponent<BoxCollider>().size.y * 0.5f, entity.name);
+                    }
+                }
+            }
+
+            Assert.Greater(bodies, 0);
+        }
+
+        // A client's copy of what stands at an observatory gets its services from its own injecter and follows a world
+        // shift by its mark.
+        private static int CountAlwaysFilled(PoiVariantDefinition variant, Predicate<GameObject> isSought) {
+            int count = 0;
+            foreach (PoiSlotFillRule rule in variant.SlotFillRules) {
+                GameObject prefab = rule.Entities[0].Prefab;
+                if (rule.Entities.Count != 1 || rule.EmptyChance > 0f || isSought(prefab) == false)
+                    continue;
+
+                Assert.IsNotNull(prefab.GetComponent<ZenAutoInjecter>(), prefab.name);
+                Assert.IsNotNull(prefab.GetComponent<ContractPoiObject>(), prefab.name);
+                int slots = 0;
+                foreach (PoiSlot slot in variant.PlatformPrefab.GetComponent<ContractPoiPlatform>().Slots)
+                    slots += slot.Tag == rule.SlotTag ? 1 : 0;
+
+                count += Mathf.Min(rule.Count.Min, slots);
+            }
+
+            return count;
+        }
+
+        [Test]
+        public void ObservatoriesWithoutTheirVariantFail() {
+            ContractDefinition contract = Contract("one");
+            ContractTestAssets.SetInt(contract, "_observatoryCount", 2);
+
+            AssertFails(Catalog(contract, Contract("two")));
         }
 
         [Test]

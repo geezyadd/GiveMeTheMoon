@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _id: hint
   _prefab: {fileID: 7716091809467871037, guid: 474402703418ada4abd2459455eb33b0, type: 3}
+  _layOutHeight: 0.04
   _tags:
   - {fileID: 11400000, guid: 48c5a57b2eb0ef1459a2c120f9e5e14d, type: 2}
   _weight: 1

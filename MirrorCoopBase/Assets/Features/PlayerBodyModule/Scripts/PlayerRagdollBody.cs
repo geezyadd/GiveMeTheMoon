@@ -35,6 +35,7 @@ namespace Features.PlayerBodyModule {
         [SerializeField] private CharacterDrift _drift;
 
         private readonly CharacterDriftHeadFirstTurn _headFirstTurn = new();
+        private BodyStateChannel _channel;
         private RagdollBodyParts _parts;
         private RagdollMovableBody _movableBody;
         private CapsuleColliders _capsuleColliders;
@@ -57,6 +58,7 @@ namespace Features.PlayerBodyModule {
             _cameraCarryTurnModel = cameraCarryTurnModel;
 
         private void Awake() {
+            _channel = _movable.GetComponent<BodyStateChannel>();
             _parts = new RagdollBodyParts(_ragdoll);
             _movableBody = new RagdollMovableBody(_ragdoll, _parts.Ground, _parts.Ride);
             _capsuleColliders = new CapsuleColliders(_capsule.transform, _ragdoll.transform);
@@ -74,11 +76,15 @@ namespace Features.PlayerBodyModule {
 
         // A player object that is turned off (not destroyed) must not leave its ragdoll standing in the world.
         private void OnEnable() {
+            if (_channel != null)
+                _channel.OnShifted += OnWorldShifted;
             if (_isAwake && _ragdoll != null)
                 _ragdoll.gameObject.SetActive(true);
         }
 
         private void OnDisable() {
+            if (_channel != null)
+                _channel.OnShifted -= OnWorldShifted;
             if (_isAwake && _ragdoll != null)
                 _ragdoll.gameObject.SetActive(false);
         }
@@ -119,14 +125,9 @@ namespace Features.PlayerBodyModule {
         }
 
         // The local player's view turns with the carrier the ragdoll rides, as the carrier is drawn each frame. A held
-        // player's capsule is turned by its ride, and the view with it, so nothing is added then. A carrier destroyed
-        // under the ride (the ship's scene unloaded when the crew goes back to the lobby) counts as none: through the
-        // interface a destroyed object is not null.
+        // player's capsule is turned by its ride, and the view with it, so nothing is added then.
         private void TurnCameraWithCarrier() {
-            bool riding = _isAwake && _movable.IsHeld == false && _parts.Ride != null;
-            ICarrier carrier = riding ? _parts.Ride.Carrier : null;
-            if (carrier is Object carrierObject && carrierObject == null)
-                carrier = null;
+            ICarrier carrier = _isAwake && _movable.IsHeld == false ? LiveCarrier() : null;
             if (carrier == null || _movable.isLocalPlayer == false || _cameraCarryTurnModel == null) {
                 _hasDrawnYaw = false;
                 return;
@@ -169,8 +170,24 @@ namespace Features.PlayerBodyModule {
             FollowCapsuleTeleport();
             // Others may turn the capsule dynamic again; while the ragdoll leads it only follows.
             _capsule.isKinematic = true;
-            _lastPlacedCapsule = _ragdoll.Root.Rigidbody.position + _capsuleOffset;
+            _lastPlacedCapsule = CarriedRootPosition() + _capsuleOffset;
             _capsule.MovePosition(_lastPlacedCapsule);
+        }
+
+        // Where the carrier takes the root limb in this step. The ragdoll is carried by its velocity, so it gets there
+        // only in the physics step that also moves the capsule: following where the ragdoll is before that step, the
+        // capsule, and the camera on it, would trail it by a whole step of the carrier's way.
+        private Vector3 CarriedRootPosition() {
+            Vector3 root = _ragdoll.Root.Rigidbody.position;
+            ICarrier carrier = LiveCarrier();
+            return carrier != null ? CarrierMotion.CarryPoint(carrier.PoseBefore, carrier.PoseNow, root) : root;
+        }
+
+        // What the ragdoll rides. A carrier destroyed under the ride (the ship's scene unloaded when the crew goes back
+        // to the lobby) counts as none: through the interface a destroyed object is not null.
+        private ICarrier LiveCarrier() {
+            ICarrier carrier = _parts.Ride != null ? _parts.Ride.Carrier : null;
+            return carrier is Object carrierObject && carrierObject == null ? null : carrier;
         }
 
         // The seat places the capsule once a frame on the carrier as drawn, the ragdoll is carried once a physics step:
@@ -210,6 +227,14 @@ namespace Features.PlayerBodyModule {
             }
 
             return Vector3.ProjectOnPlane(spot - _ragdoll.Root.Rigidbody.position, up);
+        }
+
+        // Held, or let go since the last step, the capsule's place is taken as it is, so its jump would be missed (a
+        // landing lets the seated players go and shifts the world in one frame): the ragdoll goes along right here.
+        // Otherwise the next step sees the capsule's jump (FollowCapsuleTeleport).
+        private void OnWorldShifted(Vector3 delta) {
+            if (_isAwake && _wasHeld && _ragdoll != null)
+                _ragdoll.MoveAllBy(delta);
         }
 
         private void FollowCapsuleTeleport() {

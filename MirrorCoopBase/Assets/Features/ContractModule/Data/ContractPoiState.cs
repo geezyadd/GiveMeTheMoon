@@ -3,14 +3,15 @@ using UnityEngine;
 
 namespace Features.ContractModule.Data {
     // One point of interest of the active contract as the crew sees it: its variant, where it stands, whether it is a
-    // regular point or the parcel point, how far the crew is with it and, in a chain, the constellation leading to it.
+    // regular point, an observatory or the parcel point, how far the crew is with it and its constellation.
     [Serializable]
     public struct ContractPoiState : IEquatable<ContractPoiState> {
         public string VariantId;
         public Vector3 Position;
         public ContractPoiRole Role;
         public ContractPoiStatus Status;
-        // In a constellation chain: the constellation this point lies toward from the point before (empty for the first).
+        // With observatories: the constellation a regular point's card names. In a constellation chain: the one this
+        // point lies toward from the point before (empty for the first).
         public string ConstellationId;
 
         public ContractPoiState(string variantId, Vector3 position, ContractPoiRole role, ContractPoiStatus status, string constellationId = null) {

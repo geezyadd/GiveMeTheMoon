@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Tooltip_PoiHint
   m_EditorClassIdentifier: 
   _title: Hint
-  _description: A note left for the crew. Pick it up to finish this point.
+  _description: 'A card with a constellation: hold it to see it. Bring it to an observatory.'
   _actionHint: Pick up

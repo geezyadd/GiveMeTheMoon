@@ -4,7 +4,8 @@
 // One shader for both submeshes (ConstellationMeshBuilder): _IsLine picks the star look or the line look.
 // Reveal (ConstellationFigureView): _StepProgress holds, per submesh, each star's light (0 dark, 1 lit, a little more
 // while it flashes) or each line's drawn share (0..1), picked by the vertex's step index; _FigureAlpha fades the whole
-// figure out. A lit star and a fully drawn line look exactly as without the reveal.
+// figure out. A lit star and a fully drawn line look exactly as without the reveal. The global _ConstellationSkyYaw
+// turns every figure with the skybox (ConstellationSkyYawSystem).
 Shader "Features/ConstellationModule/ConstellationAtInfinity" {
     Properties {
         [HDR] _Color ("Color", Color) = (1, 1, 1, 1)
@@ -75,6 +76,9 @@ Shader "Features/ConstellationModule/ConstellationAtInfinity" {
 
             // Set per renderer from a property block, so it lives outside the material's constant buffer.
             float _StepProgress[MAX_REVEAL_STEPS];
+            // Global (ConstellationSkyYawSystem): the whole sky's turn around the vertical axis, degrees, as
+            // Quaternion.Euler(0, yaw, 0) turns a direction; the skybox is turned by the same amount.
+            float _ConstellationSkyYaw;
 
             struct Attributes {
                 float3 direction : POSITION;
@@ -96,6 +100,14 @@ Shader "Features/ConstellationModule/ConstellationAtInfinity" {
                 return mul(UNITY_MATRIX_VP, float4(direction, 0.0));
             }
 
+            // Quaternion.Euler(0, yaw, 0) * direction.
+            float3 TurnBySkyYaw(float3 direction) {
+                float angle = radians(_ConstellationSkyYaw);
+                float s = sin(angle);
+                float c = cos(angle);
+                return float3(direction.x * c + direction.z * s, direction.y, -direction.x * s + direction.z * c);
+            }
+
             // Moves a line vertex sideways on screen by half the line's width, so the strip has the same width in
             // pixels at any zoom. A line with an end behind the camera is collapsed: Orion's lines are a few degrees
             // long, so that only happens far outside the view.
@@ -112,9 +124,9 @@ Shader "Features/ConstellationModule/ConstellationAtInfinity" {
 
             Varyings Vert(Attributes input) {
                 Varyings output;
-                float4 positionCS = ProjectAtInfinity(input.direction);
+                float4 positionCS = ProjectAtInfinity(TurnBySkyYaw(input.direction));
                 if (_IsLine > 0.5)
-                    positionCS = WidenLine(positionCS, input.otherEndAndStep.xyz, input.shape.x, input.shape.w);
+                    positionCS = WidenLine(positionCS, TurnBySkyYaw(input.otherEndAndStep.xyz), input.shape.x, input.shape.w);
                 positionCS.z = positionCS.w * FAR_PLANE_DEPTH;
                 output.positionCS = positionCS;
                 output.shape = input.shape;

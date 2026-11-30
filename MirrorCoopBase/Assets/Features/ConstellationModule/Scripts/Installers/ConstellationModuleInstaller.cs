@@ -10,7 +10,10 @@ namespace Features.ConstellationModule.Scripts.Installers {
             Container.Bind<IConstellationFadeRule>().To<ConstellationFadeRule>().AsSingle();
             Container.Bind<IConstellationSkyStateRule>().To<ConstellationSkyStateRule>().AsSingle();
             Container.Bind<IConstellationService>().To<ConstellationService>().AsSingle();
+            Container.Bind<IConstellationChartBuilder>().To<ConstellationChartBuilder>().AsSingle();
             Container.BindInterfacesTo<ConstellationRevealSystem>().AsSingle();
+            Container.BindInterfacesTo<ConstellationStarSoundSystem>().AsSingle();
+            Container.BindInterfacesTo<ConstellationSkyYawSystem>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Container.BindInterfacesTo<ConstellationDebugSystem>().AsSingle();
 #endif

@@ -9,7 +9,8 @@ namespace Features.WeaponModule.Scripts.Feel {
     // How a single-shot gun in a hand looks and feels on one peer, by its WeaponFeelProfile: a muzzle flash and a
     // recoil kick on every shot, a tracer to where it landed, an impact (the profile's impact effect when it has one,
     // the burst of sparks, chips and dust otherwise) and, for the player who holds it, a short view kick. Every effect comes from a pool made at Bind. The holder drives it every frame with
-    // Advance.
+    // Advance. Fired tracers fly on by themselves (Update), held or not, so a gun put away never leaves them frozen in
+    // the air for the next draw to carry on.
     public sealed class HandGunFeel : MonoBehaviour, IWeaponFeelPresenter {
         private const string EFFECTS_ROOT_NAME = "WeaponFeelEffects";
 
@@ -42,6 +43,9 @@ namespace Features.WeaponModule.Scripts.Feel {
             _cameraShakeService = cameraShakeService;
             _vfxService = vfxService;
         }
+
+        private void Update() =>
+            _tracers?.Advance(Time.deltaTime);
 
         private void OnDestroy() {
             if (_effectsRoot != null)
@@ -84,7 +88,6 @@ namespace Features.WeaponModule.Scripts.Feel {
         public void Advance(float deltaTime) {
             _muzzleFlash.Advance(deltaTime);
             _recoilKick.Advance(deltaTime);
-            _tracers.Advance(deltaTime);
         }
 
         private void PresentImpact(in WeaponShotOutcome outcome) {

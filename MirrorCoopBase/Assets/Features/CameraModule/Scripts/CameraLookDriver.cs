@@ -23,6 +23,9 @@ namespace Features.CameraModule.Scripts {
         private Vector2 _pendingLook;
         private float _yaw;
         private float _pitch;
+        private float _shipYaw;
+        private float _shipPitch;
+        private bool _wasShipView;
         private bool _synced;
         private bool _cursorLocked;
         private bool _cursorWantedLocked = true;
@@ -99,6 +102,8 @@ namespace Features.CameraModule.Scripts {
                 return;
             }
 
+            BeginShipViewLook();
+
             if (_cursorWantedLocked == false || _cursorModel.IsFreeCursorRequested) {
                 UnlockCursor();
                 _pendingLook = Vector2.zero;
@@ -109,23 +114,41 @@ namespace Features.CameraModule.Scripts {
             Vector2 look = _cameraLookLockModel.IsLocked ? Vector2.zero : _pendingLook;
             _pendingLook = Vector2.zero;
             if (look.sqrMagnitude > 0.000001f) {
-                float sensitivity = _lookSettingsModel.LookSensitivity;
-                float invert = _lookSettingsModel.InvertY ? 1f : -1f;
-                _yaw += look.x * sensitivity;
-                _pitch += look.y * sensitivity * invert;
-
-                float minPitch = _catalog != null ? _catalog.MinPitch : -70f;
-                float maxPitch = _catalog != null ? _catalog.MaxPitch : 70f;
-                _pitch = Mathf.Clamp(_pitch, minPitch, maxPitch);
-                if (_yaw > 180f || _yaw < -180f)
-                    _yaw = Mathf.Repeat(_yaw + 180f, 360f) - 180f;
+                if (_model.IsShipView)
+                    Turn(look, ref _shipYaw, ref _shipPitch);
+                else
+                    Turn(look, ref _yaw, ref _pitch);
             }
 
             ApplyRig(rig, follow);
             LockCursor();
         }
 
+        private void Turn(Vector2 look, ref float yaw, ref float pitch) {
+            float sensitivity = _lookSettingsModel.LookSensitivity;
+            float invert = _lookSettingsModel.InvertY ? 1f : -1f;
+            yaw += look.x * sensitivity;
+            pitch += look.y * sensitivity * invert;
+
+            float minPitch = _catalog != null ? _catalog.MinPitch : -70f;
+            float maxPitch = _catalog != null ? _catalog.MaxPitch : 70f;
+            pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+            if (yaw > 180f || yaw < -180f)
+                yaw = Mathf.Repeat(yaw + 180f, 360f) - 180f;
+        }
+
+        // Every ship view begins behind the ship, a little from above.
+        private void BeginShipViewLook() {
+            if (_model.IsShipView && _wasShipView == false) {
+                _shipYaw = 0f;
+                _shipPitch = _catalog.ShipViewStartPitch;
+            }
+
+            _wasShipView = _model.IsShipView;
+        }
+
         private void ApplyRig(CameraLookRig rig, Transform follow) {
+            ApplyShipRig();
             if (rig == null)
                 return;
 
@@ -135,6 +158,16 @@ namespace Features.CameraModule.Scripts {
             rig.Anchor = _model.Eye != null ? _model.Eye : follow;
             rig.Yaw = _yaw;
             rig.Pitch = _pitch;
+        }
+
+        private void ApplyShipRig() {
+            if (_model.IsShipView == false || _model.ShipViewPivot == null
+                || _model.ShipViewPivot.TryGetComponent(out CameraLookRig shipRig) == false)
+                return;
+
+            shipRig.Anchor = _model.ShipViewAnchor;
+            shipRig.Yaw = _shipYaw;
+            shipRig.Pitch = _shipPitch;
         }
 
         // The station turns its eye itself; the free cursor of a window still wins, as in the normal look.

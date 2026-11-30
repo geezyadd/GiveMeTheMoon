@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ead851c313764148889f9e1493f9976, type: 3}
+  m_Name: ConstellationSearchConfiguration_Default
+  m_EditorClassIdentifier: 
+  _alignAngleDegrees: 0.75
+  _alignHoldSeconds: 0.5
+  _foundHoldSeconds: 1.5
+  _chartFadeSeconds: 0.25
+  _afterRevealSeconds: 2
+  _matchSound:
+    Guid:
+      Data1: -1920401055
+      Data2: 1250440346
+      Data3: 1900176024
+      Data4: 1178395800
+    Path: event:/Gameplay/Stars/constellation_matching

@@ -12,11 +12,12 @@ namespace Features.AddressablesConstantsGenerator.Generated {
             public const string SonarWindow = "SonarWindow";
             public const string SettingsWindow = "SettingsWindow";
             public const string EmoteWheelWindow = "EmoteWheelWindow";
+            public const string ContractHudWindow = "ContractHudWindow";
             public const string PauseMenuWindow = "PauseMenuWindow";
             public const string DebugWindow = "DebugWindow";
+            public const string ConstellationChartWindow = "ConstellationChartWindow";
             public const string ContractBoardWindow = "ContractBoardWindow";
-            public const string ContractHudWindow = "ContractHudWindow";
-            public static List<string> AllAddressablesInGroup = new List<string>() {"ShopWindow","MenuWindow","GameHudWindow","SonarWindow","SettingsWindow","EmoteWheelWindow","PauseMenuWindow","DebugWindow","ContractBoardWindow","ContractHudWindow",};
+            public static List<string> AllAddressablesInGroup = new List<string>() {"ShopWindow","MenuWindow","GameHudWindow","SonarWindow","SettingsWindow","EmoteWheelWindow","ContractHudWindow","PauseMenuWindow","DebugWindow","ConstellationChartWindow","ContractBoardWindow",};
         }
         public static partial class Scenes {
             public const string ADDRESSABLE_GROUP_NAME = "Scenes";
@@ -28,9 +29,11 @@ namespace Features.AddressablesConstantsGenerator.Generated {
         }
         public static partial class Configurations {
             public const string ADDRESSABLE_GROUP_NAME = "Configurations";
+            public const string VignetteConfiguration_Default = "VignetteConfiguration_Default";
             public const string SonarConfiguration_Default = "SonarConfiguration_Default";
             public const string ShopKioskConfiguration_Default = "ShopKioskConfiguration_Default";
             public const string PirateConfiguration_Default = "PirateConfiguration_Default";
+            public const string TelescopeConfiguration_Default = "TelescopeConfiguration_Default";
             public const string ConnectionConfig_Default = "ConnectionConfig_Default";
             public const string WeaponDebugTargetConfiguration_Default = "WeaponDebugTargetConfiguration_Default";
             public const string SettingsWindowConfiguration_Default = "SettingsWindowConfiguration_Default";
@@ -38,6 +41,7 @@ namespace Features.AddressablesConstantsGenerator.Generated {
             public const string EmoteWheelConfiguration_Default = "EmoteWheelConfiguration_Default";
             public const string ShipOverboardConfiguration_Default = "ShipOverboardConfiguration_Default";
             public const string CameraCatalog_Default = "CameraCatalog_Default";
+            public const string ConstellationSearchConfiguration_Default = "ConstellationSearchConfiguration_Default";
             public const string ShipStationCatalog_Default = "ShipStationCatalog_Default";
             public const string ExplosionConfiguration_Default = "ExplosionConfiguration_Default";
             public const string WindowsRootConfiguration_Default = "WindowsRootConfiguration_Default";
@@ -80,7 +84,8 @@ namespace Features.AddressablesConstantsGenerator.Generated {
             public const string ConstellationCatalog_Default = "ConstellationCatalog_Default";
             public const string StagePresetCatalog_Default = "StagePresetCatalog_Default";
             public const string FlightFieldDecorConfiguration_Default = "FlightFieldDecorConfiguration_Default";
-            public static List<string> AllAddressablesInGroup = new List<string>() {"SonarConfiguration_Default","ShopKioskConfiguration_Default","PirateConfiguration_Default","ConnectionConfig_Default","WeaponDebugTargetConfiguration_Default","SettingsWindowConfiguration_Default","ShipHullHudConfiguration_Default","EmoteWheelConfiguration_Default","ShipOverboardConfiguration_Default","CameraCatalog_Default","ShipStationCatalog_Default","ExplosionConfiguration_Default","WindowsRootConfiguration_Default","GrabConfiguration_Default","WeaponHitRuleConfiguration_Default","EmoteCatalog_Default","FieldTargetConfiguration_Default","PlayerAnimationConfiguration_Default","AmbienceConfiguration_Default","PlayerLifeConfiguration_Default","ConstellationHighlightConfiguration_Default","WeaponCatalog_Default","SpaceHazeConfiguration_Default","InventoryConfiguration_Default","ShipRockImpactConfiguration_Default","FlightFieldConfiguration_Default","ShipRunConfig_Default","ContractBoardConfiguration_Default","SettingsCatalog_Default","ContractTierCatalog_Default","ReplicaConfiguration_Default","ShipFlightConfig_Default","ShipDamageConfiguration_Default","ReviveConfiguration_Default","ShipHullConfiguration_Default","PlayerDamageConfiguration_Default","FieldTargetCatalog_Default","FieldRockDurabilityConfiguration_Default","VideoSettingsConfiguration_Default","ShopCatalog_Default","ModuleCatalog_Default","FieldStructureCatalog_Default","CelestialSkyFrameConfiguration_LobbySky","WalletConfiguration_Default","PlayerNameplateConfiguration_Default","PlayerStatsConfiguration_Default","ShipAccumulativeStatsConfiguration_Default","SavingSystemConfiguration_Default","ShipThrottleConfiguration_Default","ConstellationCatalog_Default","StagePresetCatalog_Default","FlightFieldDecorConfiguration_Default",};
+            public const string ContractSkyConfiguration_Default = "ContractSkyConfiguration_Default";
+            public static List<string> AllAddressablesInGroup = new List<string>() {"VignetteConfiguration_Default","SonarConfiguration_Default","ShopKioskConfiguration_Default","PirateConfiguration_Default","TelescopeConfiguration_Default","ConnectionConfig_Default","WeaponDebugTargetConfiguration_Default","SettingsWindowConfiguration_Default","ShipHullHudConfiguration_Default","EmoteWheelConfiguration_Default","ShipOverboardConfiguration_Default","CameraCatalog_Default","ConstellationSearchConfiguration_Default","ShipStationCatalog_Default","ExplosionConfiguration_Default","WindowsRootConfiguration_Default","GrabConfiguration_Default","WeaponHitRuleConfiguration_Default","EmoteCatalog_Default","FieldTargetConfiguration_Default","PlayerAnimationConfiguration_Default","AmbienceConfiguration_Default","PlayerLifeConfiguration_Default","ConstellationHighlightConfiguration_Default","WeaponCatalog_Default","SpaceHazeConfiguration_Default","InventoryConfiguration_Default","ShipRockImpactConfiguration_Default","FlightFieldConfiguration_Default","ShipRunConfig_Default","ContractBoardConfiguration_Default","SettingsCatalog_Default","ContractTierCatalog_Default","ReplicaConfiguration_Default","ShipFlightConfig_Default","ShipDamageConfiguration_Default","ReviveConfiguration_Default","ShipHullConfiguration_Default","PlayerDamageConfiguration_Default","FieldTargetCatalog_Default","FieldRockDurabilityConfiguration_Default","VideoSettingsConfiguration_Default","ShopCatalog_Default","ModuleCatalog_Default","FieldStructureCatalog_Default","CelestialSkyFrameConfiguration_LobbySky","WalletConfiguration_Default","PlayerNameplateConfiguration_Default","PlayerStatsConfiguration_Default","ShipAccumulativeStatsConfiguration_Default","SavingSystemConfiguration_Default","ShipThrottleConfiguration_Default","ConstellationCatalog_Default","StagePresetCatalog_Default","FlightFieldDecorConfiguration_Default","ContractSkyConfiguration_Default",};
         }
         public static partial class Groups {
             public static List<List<string>> AllAddressablesGroups = new List<List<string>>() {Windows.AllAddressablesInGroup,Scenes.AllAddressablesInGroup,Configurations.AllAddressablesInGroup,};

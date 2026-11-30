@@ -17,6 +17,7 @@ MonoBehaviour:
   _color: {r: 1, g: 0.55, b: 0.15, a: 1}
   _icon: {fileID: 21300000, guid: 0a15353a5b3726e4b9792f1f7f5a0792, type: 3}
   _iconPixels: 22
-  _markSeconds: 20
+  _markSeconds: 0
+  _markReachMeters: 0
   _isMarkable: 1
   _isShownBeyondRange: 0

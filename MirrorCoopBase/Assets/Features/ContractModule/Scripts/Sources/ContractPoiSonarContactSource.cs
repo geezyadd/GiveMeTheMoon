@@ -48,7 +48,7 @@ namespace Features.ContractModule.Scripts.Sources {
 
             SonarContactKind kind = state.Status switch {
                 ContractPoiStatus.Open => variant.SonarKind,
-                ContractPoiStatus.Done => variant.DoneSonarKind,
+                ContractPoiStatus.Done or ContractPoiStatus.Loaded => variant.DoneSonarKind,
                 _ => null
             };
             if (kind == null)

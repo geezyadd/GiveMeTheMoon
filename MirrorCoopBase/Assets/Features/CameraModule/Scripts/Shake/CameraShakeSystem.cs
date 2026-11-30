@@ -44,7 +44,7 @@ namespace Features.CameraModule.Scripts.Shake {
             _cameraShakeModel.Clear();
 
         private void OnLookApplied() {
-            Transform pivot = _gameCameraModel.LookPivot;
+            Transform pivot = _gameCameraModel.ViewPivot;
             if (_cameraShakeModel.IsEmpty || pivot == null)
                 return;
 

@@ -2,6 +2,7 @@ using Features.PlayerReplicaModule.Installers;
 using Features.CameraModule.Scripts;
 using Features.CharacterMovableModule.Scripts;
 using Features.ConstellationModule.Scripts.Installers;
+using Features.ConstellationSearchModule.Scripts.Installers;
 using Features.ContractModule.Scripts.Installers;
 using Features.CoroutineRunnerModule;
 using Features.LoadingScreenModule;
@@ -27,7 +28,11 @@ using Features.SpaceHazeModule.Scripts.Installers;
 using Features.TargetModule.Installers;
 using Features.ExplosionModule.Installers;
 using Features.ScreenShakeModule;
+using Features.AmbienceModule;
 using Features.AudioModule;
+using Features.DangerModule;
+using Features.TelescopeModule;
+using Features.VignetteModule;
 using Features.SettingsModule;
 using Features.VfxModule;
 using Features.StagePresetModule.Scripts.Installers;
@@ -64,6 +69,11 @@ namespace Features.GameCoreModule.Scripts.Installers {
             ShopModuleInstaller.Install(Container);
             SonarModuleInstaller.Install(Container);
             ConstellationModuleInstaller.Install(Container);
+            ConstellationSearchModuleInstaller.Install(Container);
+            VignetteModuleInstaller.Install(Container);
+            TelescopeModuleInstaller.Install(Container);
+            DangerModuleInstaller.Install(Container);
+            AmbienceModuleInstaller.Install(Container);
             ContractModuleInstaller.Install(Container);
             EmoteModuleInstaller.Install(Container);
             SpaceHazeModuleInstaller.Install(Container);
@@ -78,7 +88,6 @@ namespace Features.GameCoreModule.Scripts.Installers {
 #endif
             Container.BindInterfacesTo<GameplaySessionLifecycle>().AsSingle();
             Container.BindInterfacesTo<SessionDroppedMenuSystem>().AsSingle();
-            Container.BindInterfacesTo<AmbienceSystem>().AsSingle();
             Container.BindInterfacesTo<FieldNetworkedPrefabSystem>().AsSingle();
             Container.BindInterfacesTo<ExplosionNetworkChannelSystem>().AsSingle();
         }

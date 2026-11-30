@@ -5,8 +5,11 @@ using Features.CameraModule.Scripts;
 using Features.ConstellationModule.Scripts.Configurations;
 using Features.ContractModule.Scripts.Configurations;
 using Features.ConstellationModule.Scripts.Definitions;
+using Features.ConstellationSearchModule.Scripts.Configurations;
+using Features.TelescopeModule;
+using Features.VignetteModule;
 using Features.ExplosionModule.Configuration;
-using Features.AudioModule.Ambience;
+using Features.AmbienceModule;
 using Features.CharacterMovableModule.Scripts.PlayerStats;
 using Features.FlightFieldModule.Scripts.Configuration;
 using Features.FlightFieldModule.Scripts.Structures;
@@ -95,9 +98,13 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ConstellationCatalog>(Address.Configurations.ConstellationCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ConstellationHighlightConfiguration>(Address.Configurations.ConstellationHighlightConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CelestialSkyFrameConfiguration>(Address.Configurations.CelestialSkyFrameConfiguration_LobbySky).AsSingle();
+            Container.BindConfigurationFromAddressables<ConstellationSearchConfiguration>(Address.Configurations.ConstellationSearchConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<TelescopeConfiguration>(Address.Configurations.TelescopeConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<VignetteConfiguration>(Address.Configurations.VignetteConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<PirateConfiguration>(Address.Configurations.PirateConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ContractTierCatalog>(Address.Configurations.ContractTierCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ContractBoardConfiguration>(Address.Configurations.ContractBoardConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<ContractSkyConfiguration>(Address.Configurations.ContractSkyConfiguration_Default).AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                         Container.BindConfigurationFromAddressables<Features.ShipModule.Scripts.Debug.WeaponDebugTargetConfiguration>(Address.Configurations.WeaponDebugTargetConfiguration_Default).AsSingle();
 #endif

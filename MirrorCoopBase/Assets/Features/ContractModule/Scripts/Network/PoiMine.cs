@@ -1,12 +1,13 @@
 using Features.ExplosionModule;
 using Features.ExplosionModule.Configuration;
+using Features.PlayerLifeModule.Scripts;
 using Features.TargetModule;
 using Mirror;
 using UnityEngine;
 using Zenject;
 
 namespace Features.ContractModule.Scripts.Network {
-    // A trap on a point's platform: on the server, once a player (a hittable target that is simulated, so not dead)
+    // A trap on a point's platform: on the server, once a player (a hittable target that is simulated, so not dead; not a pirate)
     // comes near, it sets off its explosion and is gone. The server spawns it through the container (its services are
     // injected there); a client only shows it.
     public sealed class PoiMine : MonoBehaviour {
@@ -38,7 +39,8 @@ namespace Features.ContractModule.Scripts.Network {
         private bool IsPlayerNear() {
             float radiusSquared = _triggerRadius * _triggerRadius;
             foreach (Target target in _targetRegistry.Targets) {
-                if (target == null || target.Is(TargetKind.Hittable) == false || target.IsAvailable == false)
+                if (target == null || target.Is(TargetKind.Hittable) == false || target.IsAvailable == false
+                    || target.TryGetComponent(out PlayerLifeBody _) == false)
                     continue;
 
                 Vector3 offset = target.AimPoint.position - transform.position;

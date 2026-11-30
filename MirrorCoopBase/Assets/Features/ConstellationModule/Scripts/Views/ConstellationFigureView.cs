@@ -78,11 +78,12 @@ namespace Features.ConstellationModule.Scripts.Views {
         }
 
         // One timeline per shown figure, in the order the figures were shown; every figure is at the same reveal time.
-        public void Draw(IReadOnlyList<ConstellationRevealTimeline> timelines, float revealSeconds, float alpha) {
+        // Without lines (the stars alone) every line stays undrawn while the stars light up as in the reveal.
+        public void Draw(IReadOnlyList<ConstellationRevealTimeline> timelines, float revealSeconds, float alpha, bool drawsLines = true) {
             int firstStar = 0;
             int firstLine = 0;
             for (int i = 0; i < timelines.Count; i++) {
-                FillProgress(timelines[i], revealSeconds, firstStar, firstLine);
+                FillProgress(timelines[i], revealSeconds, firstStar, firstLine, drawsLines);
                 firstStar += timelines[i].StarCount;
                 firstLine += timelines[i].LineCount;
             }
@@ -101,11 +102,11 @@ namespace Features.ConstellationModule.Scripts.Views {
             return true;
         }
 
-        private void FillProgress(ConstellationRevealTimeline timeline, float revealSeconds, int firstStar, int firstLine) {
+        private void FillProgress(ConstellationRevealTimeline timeline, float revealSeconds, int firstStar, int firstLine, bool drawsLines) {
             for (int i = 0; i < timeline.StarCount; i++)
                 _starLights[firstStar + i] = timeline.GetStarLight(i, revealSeconds);
             for (int i = 0; i < timeline.LineCount; i++)
-                _lineProgress[firstLine + i] = timeline.GetLineProgress(i, revealSeconds);
+                _lineProgress[firstLine + i] = drawsLines ? timeline.GetLineProgress(i, revealSeconds) : 0f;
         }
 
         private void ApplyProgress(MaterialPropertyBlock block, float[] stepProgress, float alpha, int submesh) {

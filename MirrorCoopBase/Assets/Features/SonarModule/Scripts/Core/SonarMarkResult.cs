@@ -6,6 +6,6 @@ namespace Features.SonarModule.Scripts.Core {
         NotNavigator = 3,
         UnknownContact = 4,
         NotMarkable = 5,
-        LimitReached = 6
+        ReplacesOldest = 6
     }
 }

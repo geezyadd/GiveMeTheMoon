@@ -157,7 +157,8 @@ namespace Features.CharacterMovableModule.Scripts {
         }
 
         private void LateUpdate() {
-            if (isOwned && _input.IsBlocked == false)
+            // A seat's view turns its player also while their controls are blocked (a telescope).
+            if (isOwned && (IsHeld || _input.IsBlocked == false))
                 CaptureFacingYaw();
 
             ApplyRotatableLook();

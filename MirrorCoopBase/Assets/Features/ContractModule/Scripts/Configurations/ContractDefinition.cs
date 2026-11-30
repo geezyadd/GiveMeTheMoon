@@ -16,6 +16,11 @@ namespace Features.ContractModule.Scripts.Configurations {
         [SerializeField] private PoiVariantDefinition _parcelPointVariant;
         [SerializeField] private ParcelDefinition _parcel;
         [SerializeField] private DeliveryTargetDefinition _deliveryTarget;
+        [Header("Observatories")]
+        [Tooltip("Where the crew loads the cards from the regular points and finds their constellations; the parcel point opens after that. Not used in a constellation chain.")]
+        [SerializeField] private PoiVariantDefinition _observatoryVariant;
+        [Tooltip("How many observatories stand in different parts of the field (any of them will do). 0: the parcel point opens once every regular point is done.")]
+        [SerializeField, Min(0)] private int _observatoryCount;
         [Header("Constellation chain")]
         [Tooltip("The points form a chain: the first is on the sonar, each hint names the constellation the next one lies toward. Off: every regular point is open at once.")]
         [SerializeField] private bool _isConstellationChain = true;
@@ -53,6 +58,15 @@ namespace Features.ContractModule.Scripts.Configurations {
 
         public DeliveryTargetDefinition DeliveryTarget =>
             _deliveryTarget;
+
+        public PoiVariantDefinition ObservatoryVariant =>
+            _observatoryVariant;
+
+        public int ObservatoryCount =>
+            _observatoryCount;
+
+        public bool HasObservatories =>
+            _isConstellationChain == false && _observatoryVariant != null && _observatoryCount > 0;
 
         public bool IsConstellationChain =>
             _isConstellationChain;

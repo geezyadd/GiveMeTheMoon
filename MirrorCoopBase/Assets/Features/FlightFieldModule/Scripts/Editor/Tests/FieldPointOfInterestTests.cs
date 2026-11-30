@@ -14,6 +14,7 @@ namespace Features.FlightFieldModule.Scripts.Editor.Tests {
         private const int LATE_LOOP = 5;
         private const int POINTS = 4;
         private const float CLEAR_RADIUS = 60f;
+        private const float SPREAD_CLEAR_RADIUS = 100f;
         private const float TOLERANCE = 0.01f;
         private static readonly Vector2 HOP_METERS = new(400f, 700f);
 
@@ -45,6 +46,30 @@ namespace Features.FlightFieldModule.Scripts.Editor.Tests {
 
                 AssertSpaced(field, label);
             }
+        }
+
+        // Three points, two spread ones and the last one, as a contract with two observatories asks.
+        [TestCase(0)]
+        [TestCase(LATE_LOOP)]
+        public void WhenTwoPointsAreSpread_ThenTheyStandInDifferentPartsOfTheField(int loopIndex) {
+            float nearest = float.PositiveInfinity;
+            for (int seed = 0; seed < SEEDS; seed++) {
+                FieldRequest plain = Request(seed, loopIndex, 0);
+                List<FieldPoiRequest> requests = new() {
+                    new(SPREAD_CLEAR_RADIUS), new(SPREAD_CLEAR_RADIUS), new(SPREAD_CLEAR_RADIUS),
+                    new(SPREAD_CLEAR_RADIUS, true), new(SPREAD_CLEAR_RADIUS, true), new(SPREAD_CLEAR_RADIUS)
+                };
+                FieldRequest request = new(plain.StationA, plain.StationB, plain.CruiseStart, plain.LoopIndex, plain.Seed, plain.RouteRequests,
+                    plain.Profile, plain.TargetCountScale, requests);
+                FlightField field = _composition.Generator.Generate(request);
+                string label = $"loop {loopIndex} seed {seed}";
+                Assert.AreEqual(requests.Count, field.PointsOfInterest.Count, $"{label}: not every point was placed.");
+                AssertSpaced(field, label);
+                nearest = Mathf.Min(nearest, Vector3.Distance(field.PointsOfInterest[3].FieldPosition, field.PointsOfInterest[4].FieldPosition));
+            }
+
+            Debug.Log($"[FieldPoi] loop {loopIndex}: the nearest spread points are {nearest:F0} m apart");
+            Assert.GreaterOrEqual(nearest, _configuration.PoiMinSpacingMeters);
         }
 
         [Test]

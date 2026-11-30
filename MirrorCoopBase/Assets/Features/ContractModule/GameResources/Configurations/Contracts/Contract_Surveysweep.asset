@@ -30,3 +30,8 @@ MonoBehaviour:
   _parcelPointVariant: {fileID: 11400000, guid: 02aabdce32d9d9a49b4b1e2878b6f2c4, type: 2}
   _parcel: {fileID: 11400000, guid: 230a0115b4caffb43adefbc9d4a5f6ae, type: 2}
   _deliveryTarget: {fileID: 11400000, guid: 7c4803965829a534f91c0d08ce860331, type: 2}
+  _observatoryVariant: {fileID: 11400000, guid: bae4a2be7058de04fa47d3628cc72989, type: 2}
+  _observatoryCount: 2
+  _isConstellationChain: 0
+  _hopMeters: {x: 400, y: 700}
+  _discoveryRadius: 300
