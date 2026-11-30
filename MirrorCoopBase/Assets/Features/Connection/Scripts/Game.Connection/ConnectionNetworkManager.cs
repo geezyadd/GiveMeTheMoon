@@ -180,6 +180,10 @@ namespace Game.Connection
 
         public override void OnServerDisconnect(NetworkConnectionToClient conn)
         {
+            // Mirror reports the host's own connection on StopHost, where it may already be gone: nothing to clean up.
+            if (conn == null)
+                return;
+
             mapChange.ForgetConnection(conn);
             lateJoin.Forget(conn);
             base.OnServerDisconnect(conn);

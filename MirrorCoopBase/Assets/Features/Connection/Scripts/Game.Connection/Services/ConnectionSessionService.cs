@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using Mirror;
 using UnityEngine.SceneManagement;
 
 namespace Game.Connection
@@ -11,6 +12,7 @@ namespace Game.Connection
         private readonly ConnectionNetworkEvents _networkEvents;
         private readonly ConnectionRejectModel _rejectModel;
         private readonly ConnectionConfig _connectionConfig;
+        private bool _isStarting;
 
         public bool CanStartGame => RequireNetworkManager().CanStartGame();
 
@@ -31,32 +33,61 @@ namespace Game.Connection
         public bool IsInLobby =>
             SceneManager.GetActiveScene().name == RequireNetworkManager().LobbySceneName;
 
+        // One session at a time: a second join on top of the first (a Steam invite accepted while the Join button's
+        // join runs) would leave the lobby, switch the transport and reload the lobby under the live connection.
+        public bool IsSessionActive =>
+            _isStarting || NetworkClient.active || NetworkServer.active;
+
         public event Action OnMapReady
         {
             add => _networkEvents.MapReady += value;
             remove => _networkEvents.MapReady -= value;
         }
 
-        public async Task HostAsync()
+        public Task HostAsync() =>
+            StartSessionAsync(async () =>
+            {
+                ConnectionNetworkManager networkManager = RequireNetworkManager();
+                PrepareDirect(networkManager);
+                await networkManager.PrepareLobbySceneAsync();
+                await networkManager.UnloadSceneIfLoadedAsync(networkManager.MenuSceneName);
+                networkManager.StartHost();
+            });
+
+        public Task JoinAsync(string address) =>
+            StartSessionAsync(async () =>
+            {
+                ConnectionNetworkManager networkManager = RequireNetworkManager();
+                PrepareDirect(networkManager);
+                networkManager.networkAddress = string.IsNullOrWhiteSpace(address) ? "localhost" : address;
+                await networkManager.PrepareLobbySceneAsync();
+                await networkManager.UnloadSceneIfLoadedAsync(networkManager.MenuSceneName);
+                networkManager.StartClient();
+            });
+
+        public Task HostSteamAsync() =>
+            StartSessionAsync(HostSteamSessionAsync);
+
+        public Task JoinSteamAsync(ulong lobbyId) =>
+            StartSessionAsync(() => JoinSteamSessionAsync(lobbyId));
+
+        async Task StartSessionAsync(Func<Task> start)
         {
-            ConnectionNetworkManager networkManager = RequireNetworkManager();
-            PrepareDirect(networkManager);
-            await networkManager.PrepareLobbySceneAsync();
-            await networkManager.UnloadSceneIfLoadedAsync(networkManager.MenuSceneName);
-            networkManager.StartHost();
+            if (IsSessionActive)
+                throw new InvalidOperationException("A session is already starting or running.");
+
+            _isStarting = true;
+            try
+            {
+                await start();
+            }
+            finally
+            {
+                _isStarting = false;
+            }
         }
 
-        public async Task JoinAsync(string address)
-        {
-            ConnectionNetworkManager networkManager = RequireNetworkManager();
-            PrepareDirect(networkManager);
-            networkManager.networkAddress = string.IsNullOrWhiteSpace(address) ? "localhost" : address;
-            await networkManager.PrepareLobbySceneAsync();
-            await networkManager.UnloadSceneIfLoadedAsync(networkManager.MenuSceneName);
-            networkManager.StartClient();
-        }
-
-        public async Task HostSteamAsync()
+        async Task HostSteamSessionAsync()
         {
             ConnectionNetworkManager networkManager = RequireNetworkManager();
             _rejectModel.Clear();
@@ -76,7 +107,7 @@ namespace Game.Connection
             }
         }
 
-        public async Task JoinSteamAsync(ulong lobbyId)
+        async Task JoinSteamSessionAsync(ulong lobbyId)
         {
             ConnectionNetworkManager networkManager = RequireNetworkManager();
             _rejectModel.Clear();
