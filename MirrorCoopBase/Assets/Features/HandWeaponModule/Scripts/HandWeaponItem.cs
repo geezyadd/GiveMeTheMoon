@@ -32,6 +32,11 @@ namespace Features.HandWeaponModule.Scripts {
             Feel.Bind(_definition.Weapon.FeelProfile, new OpenAirFeelFloor(_feelFrame));
         }
 
+        // A spawner may move the item into another scene after Instantiate (the pirate's into the island's), and
+        // a frame left behind in the scene it was created in dies with that scene while the item still fires.
+        private void Start() =>
+            SceneManager.MoveGameObjectToScene(_feelFrame.gameObject, gameObject.scene);
+
         // The frame may already be gone with its scene.
         private void OnDestroy() {
             if (_feelFrame != null)
