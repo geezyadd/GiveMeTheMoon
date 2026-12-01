@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using FMOD.Studio;
 using FMODUnity;
@@ -7,6 +8,13 @@ namespace Features.AudioModule {
     // IAudioService over FMOD's RuntimeManager. An empty event reference plays nothing.
     public sealed class FmodAudioService : IAudioService {
         private readonly HashSet<string> _missingBuses = new();
+
+        public int MixerSampleRate {
+            get {
+                RuntimeManager.CoreSystem.getSoftwareFormat(out int sampleRate, out _, out _);
+                return sampleRate;
+            }
+        }
 
         public void PlayOneShot(EventReference sound, Vector3 position) {
             if (sound.IsNull)
@@ -26,6 +34,12 @@ namespace Features.AudioModule {
 
         public SoundInstance CreateInstance(EventReference sound) =>
             new SoundInstance(sound);
+
+        public PcmSoundInstance CreatePcmInstance(EventReference sound, IPcmSource source) =>
+            new PcmSoundInstance(sound, source);
+
+        public MixerPump CreateMixerPump(Action<int> onMix) =>
+            new MixerPump(onMix);
 
         public void SetBusVolume(string busPath, float volume) {
             Bus bus;

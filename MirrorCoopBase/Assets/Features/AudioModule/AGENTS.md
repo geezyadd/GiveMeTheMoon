@@ -42,6 +42,11 @@ GameCore's `GlobalSceneInstaller`.
 - `SoundInstance` (`IAudioService.CreateInstance(sound)`): a long sound (music, ambience, loops) around one FMOD
   `EventInstance`: `Start`, `Stop(fadeOut)`, `IsPlaying`, `SetIntensity` (the event's own FMOD parameter `Intensity`, 0 to 1; an event without it is reported once and plays on; a snapshot fades with it too, its volume does not change its strength). The music uses it (AmbienceModule). Its owner must `Dispose` it: that stops it with its fade and
   releases the instance. An empty reference gives an instance that does nothing.
+- `PcmSoundInstance` (`IAudioService.CreatePcmInstance(sound, source)`, `Scripts/Streaming`): an event whose programmer
+  instrument plays live mono samples from an `IPcmSource`, read on FMOD's threads: `SetPosition`, `Start`,
+  `SetParameter`, `IsPlaying`. Its owner must `Dispose` it. VoiceModule uses it.
+- `MixerPump` (`IAudioService.CreateMixerPump(onMix)`): calls back on FMOD's mixer thread for every mixed block, at
+  `MixerSampleRate`; what it plays is silence. Its owner must `Dispose` it. VoiceModule writes the voices by it.
 - `SetBusVolume(busPath, volume)`: an FMOD Studio bus's volume (0–1); a bus the banks lack is warned about once.
 - `Volume/AudioVolumeSettingsApplier` (bound in `AudioModuleInstaller`): the settings `audio.master_volume`,
   `audio.music_volume`, `audio.sfx_volume` (0–100 %) into the buses `bus:/All`, `bus:/All/Music`, `bus:/All/Sfx`; at
