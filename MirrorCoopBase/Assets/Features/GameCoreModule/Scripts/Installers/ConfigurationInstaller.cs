@@ -19,6 +19,7 @@ using Features.LobbyModule.Scripts;
 using Features.PirateModule.Configuration;
 using Features.PoiChallengeModule;
 using Features.PoiDanceModule;
+using Features.PoiEyeModule;
 using Features.PoiPathModule;
 using Features.PlayerLifeModule.Scripts;
 using Features.PlayerProfileModule.Scripts;
@@ -113,6 +114,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<PoiChallengeConfiguration>(Address.Configurations.PoiChallengeConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<PoiPathConfiguration>(Address.Configurations.PoiPathConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<PoiDanceConfiguration>(Address.Configurations.PoiDanceConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<PoiEyeConfiguration>(Address.Configurations.PoiEyeConfiguration_Default).AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                         Container.BindConfigurationFromAddressables<Features.ShipModule.Scripts.Debug.WeaponDebugTargetConfiguration>(Address.Configurations.WeaponDebugTargetConfiguration_Default).AsSingle();
 #endif

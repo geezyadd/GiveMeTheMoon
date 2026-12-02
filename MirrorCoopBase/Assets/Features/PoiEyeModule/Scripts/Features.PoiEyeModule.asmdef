@@ -1,0 +1,22 @@
+{
+    "name": "Features.PoiEyeModule",
+    "rootNamespace": "Features.PoiEyeModule",
+    "references": [
+        "GUID:30817c1a0e6d646d99c048fc403f5979",
+        "GUID:0d8beb7f090555447a6cf5ce9e54dbb4",
+        "GUID:7c3e1a9b4d2f4e6a8b0c1d2e3f4a5b6c",
+        "GUID:e4d63b71a7ca46d996e4627bd93b710b",
+        "GUID:4d4a240b68734611a184841c13b61a3f",
+        "GUID:ba198b075101407988e64702ef91bba3",
+        "GUID:c42d1882a1ddc284fb2ee6102775de90"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

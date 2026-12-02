@@ -26,7 +26,7 @@ namespace Features.PoiPathModule {
             bool isAlive = body.LifeState == PlayerLifeState.Alive;
             bool isOnFeet = isAlive && movable.IsKnockedDown == false && movable.IsHeld == false && movable.IsDrifting == false
                             && driven.HasSupport && StandsOnFloor(body.transform, driven.Position, floors);
-            return new PoiPathObservation(isAlive, movable.IsDrifting, isOnFeet, frame.ToLocal(driven.Position));
+            return new PoiPathObservation(isAlive, movable.IsDrifting, isOnFeet, movable.IsKnockedDown, frame.ToLocal(driven.Position));
         }
 
         public void Forget(PlayerLifeBody body) =>

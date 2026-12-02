@@ -122,14 +122,14 @@ namespace Features.PoiPathModule.Editor.Tests {
 
         [Test]
         public void DriftingWeightlessTakesTheMarkAtOnce() {
-            PoiPathWalkerState state = _rule.Step(_shape, WalkTo(2), new PoiPathObservation(true, true, false, Section(2)), STEP, _settings);
+            PoiPathWalkerState state = _rule.Step(_shape, WalkTo(2), new PoiPathObservation(true, true, false, false, Section(2)), STEP, _settings);
 
             Assert.IsFalse(state.HasMark);
         }
 
         [Test]
         public void DeathTakesTheMarkAtOnce() {
-            PoiPathWalkerState state = _rule.Step(_shape, WalkTo(2), new PoiPathObservation(false, false, false, Section(2)), STEP, _settings);
+            PoiPathWalkerState state = _rule.Step(_shape, WalkTo(2), new PoiPathObservation(false, false, false, false, Section(2)), STEP, _settings);
 
             Assert.IsFalse(state.HasMark);
         }
@@ -202,11 +202,11 @@ namespace Features.PoiPathModule.Editor.Tests {
         }
 
         private PoiPathWalkerState Stand(PoiPathWalkerState state, Vector3 local) =>
-            _rule.Step(_shape, state, new PoiPathObservation(true, false, true, local), STEP, _settings);
+            _rule.Step(_shape, state, new PoiPathObservation(true, false, true, false, local), STEP, _settings);
 
         // In the air, lying or seated: alive and not drifting, but not on the feet.
         private PoiPathWalkerState Air(PoiPathWalkerState state, Vector3 local) =>
-            _rule.Step(_shape, state, new PoiPathObservation(true, false, false, local), STEP, _settings);
+            _rule.Step(_shape, state, new PoiPathObservation(true, false, false, false, local), STEP, _settings);
 
         // The middle of a section: the start 0-8 m, the strips 10 m each, the finish 48-56 m.
         private static Vector3 Section(int section) {

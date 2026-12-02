@@ -31,6 +31,7 @@ namespace Features.PoiPathModule {
 
         private readonly SyncList<string> _markedPlayers = new();
         private readonly Dictionary<string, PoiPathWalkerState> _walkers = new();
+        private readonly Dictionary<string, PoiPathObservation> _observations = new();
         private readonly Dictionary<PlayerLifeBody, string> _seenBodies = new();
         private readonly List<PlayerLifeBody> _goneBodies = new();
 
@@ -75,12 +76,17 @@ namespace Features.PoiPathModule {
 
         public override void OnStopServer() {
             _walkers.Clear();
+            _observations.Clear();
             _seenBodies.Clear();
         }
 
         // The server only; a player the path has not seen yet has no mark.
         public bool TryGetWalker(PlayerKey key, out PoiPathWalkerState state) =>
             _walkers.TryGetValue(key.Id ?? string.Empty, out state);
+
+        // The server only: what the path saw of the player's body on its last physics step.
+        public bool TryGetObservation(PlayerKey key, out PoiPathObservation observation) =>
+            _observations.TryGetValue(key.Id ?? string.Empty, out observation);
 
         private void FixedUpdate() {
             if (isServer == false)
@@ -108,6 +114,7 @@ namespace Features.PoiPathModule {
                 state = PoiPathWalkerState.Unmarked;
 
             PoiPathObservation observation = _poiPathBodyProbe.Observe(body, frame, _floors);
+            _observations[id] = observation;
             PoiPathWalkerState next = _poiPathRule.Step(shape, state, observation, Time.fixedDeltaTime, _poiPathConfiguration.RuleSettings);
             _walkers[id] = next;
             ShowMark(id, next.HasMark);
@@ -128,6 +135,7 @@ namespace Features.PoiPathModule {
                 _seenBodies.Remove(gone);
                 _poiPathBodyProbe.Forget(gone);
                 _walkers.Remove(id);
+                _observations.Remove(id);
                 ShowMark(id, false);
             }
         }

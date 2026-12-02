@@ -20,6 +20,7 @@ using Features.PlayerLifeModule.Scripts.Installers;
 using Features.PirateModule.Installers;
 using Features.PoiChallengeModule;
 using Features.PoiDanceModule;
+using Features.PoiEyeModule;
 using Features.PoiPathModule;
 using Features.PlayerProfileModule.Scripts;
 using Features.ShipDamageModule.Scripts;
@@ -89,6 +90,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             PoiChallengeModuleInstaller.Install(Container);
             PoiDanceModuleInstaller.Install(Container);
             PoiPathModuleInstaller.Install(Container);
+            PoiEyeModuleInstaller.Install(Container);
             ConnectionModuleInstaller.Install(Container);
             WindowsModuleInstaller.Install(Container);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

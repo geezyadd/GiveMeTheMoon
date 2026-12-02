@@ -275,6 +275,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c9a535935a6e15045b92a8b0e2bd3dd7
+    m_Address: PoiEyeConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cbf5d8174e0a419f6d3c2e50817fa3e8
     m_Address: PlayerStatsConfiguration_Default
     m_ReadOnly: 0

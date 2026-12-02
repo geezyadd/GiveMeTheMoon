@@ -4,6 +4,7 @@
     "references": [
         "GUID:dada31cb14d4411ab21a160c7afaf2bf",
         "GUID:ba198b075101407988e64702ef91bba3",
+        "GUID:fef3fba294254e1684fcc2c9624fb621",
         "GUID:4d4a240b68734611a184841c13b61a3f",
         "GUID:297532363aab4787b83d31ec2b8a3add",
         "Features.TargetModule",
