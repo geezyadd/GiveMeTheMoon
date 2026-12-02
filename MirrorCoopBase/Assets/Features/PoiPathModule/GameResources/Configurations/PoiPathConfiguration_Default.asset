@@ -15,4 +15,3 @@ MonoBehaviour:
   _outsideGraceSeconds: 0.25
   _borderMargin: 0.2
   _floorProbeDistance: 4
-  _markHeight: 1.5
