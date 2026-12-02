@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using Features.CharacterMovableModule.Scripts;
 using Features.ExplosionModule;
 using Features.NetworkModelModule.Scripts;
+using Features.PlayerLifeModule.Scripts;
 using Features.PoiChallengeModule;
 using Features.PoiEyeModule.Core;
 using Features.PoiPathModule;
@@ -12,8 +14,10 @@ using Zenject;
 namespace Features.PoiEyeModule {
     // The eye point (spec 05): the server runs the eye's rules (PoiEyeGame) from the server time over what its path
     // sees of every player, and syncs what every peer shows: the signal, red's circles, whom it aims at and looks at (a
-    // late joiner sees them at once; the views read them every frame). A shot and its arrival are one-off: every peer is told when it leaves and where
-    // it lands, the server sets off the blast. The point's completed challenge (the first honest finisher) puts the eye
+    // late joiner sees them at once; the views read them every frame). Whether a player left their circle is judged by
+    // their own peer, from the moment their circle shows there (fair whatever the ping), and reported to the server,
+    // which shoots only if they still hold a circle. A shot and its arrival are one-off: every peer is told when it
+    // leaves and where it lands, the server sets off the blast. The point's completed challenge (the first honest finisher) puts the eye
     // to sleep for good.
     public sealed class PoiEye : NetworkBehaviour {
         [SerializeField] private PoiPath _path;
@@ -27,10 +31,14 @@ namespace Features.PoiEyeModule {
 
         private readonly SyncList<PoiEyeCircle> _circles = new();
         private readonly List<PoiEyeWalker> _walkers = new();
+        private readonly PoiEyeOwnCircle _ownCircle = new();
 
         private PoiEyeConfiguration _poiEyeConfiguration;
         private IPoiEyeWalkerReader _poiEyeWalkerReader;
         private IExplosionService _explosionService;
+        private IPlayerBodyRegistry _playerBodyRegistry;
+        private PlayerLifeBody _localBody;
+        private CharacterMovableBase _localMovable;
         private PoiEyeGame _game;
 
         public PoiEyeSignal Signal =>
@@ -57,10 +65,12 @@ namespace Features.PoiEyeModule {
         public event Action<Vector3> OnHitShown;
 
         [Inject]
-        private void InjectDependencies(PoiEyeConfiguration poiEyeConfiguration, IPoiEyeWalkerReader poiEyeWalkerReader, IExplosionService explosionService) {
+        private void InjectDependencies(PoiEyeConfiguration poiEyeConfiguration, IPoiEyeWalkerReader poiEyeWalkerReader, IExplosionService explosionService,
+                                        IPlayerBodyRegistry playerBodyRegistry) {
             _poiEyeConfiguration = poiEyeConfiguration;
             _poiEyeWalkerReader = poiEyeWalkerReader;
             _explosionService = explosionService;
+            _playerBodyRegistry = playerBodyRegistry;
         }
 
         public override void OnStartServer() {
@@ -73,6 +83,18 @@ namespace Features.PoiEyeModule {
         public override void OnStopServer() {
             _challenge.OnServerCompleted -= OnChallengeCompleted;
             _game = null;
+        }
+
+        // Every peer: checks its own player against their circle.
+        private void Update() {
+            if (isClient == false || _playerBodyRegistry == null)
+                return;
+
+            PlayerLifeBody local = _playerBodyRegistry.LocalBody;
+            bool hasCircle = local != null && HasCircle(local.Key.Id);
+            Vector2 floor = hasCircle ? OwnFloor(local) : Vector2.zero;
+            if (_ownCircle.Step(hasCircle, floor, _poiEyeConfiguration.CircleRadius))
+                CmdReportMoved();
         }
 
         private void FixedUpdate() {
@@ -121,6 +143,42 @@ namespace Features.PoiEyeModule {
         private void FinishGame() {
             _game.Finish();
             ShowState();
+        }
+
+        private bool HasCircle(string playerId) {
+            for (int i = 0; i < _circles.Count; i++) {
+                if (_circles[i].PlayerId == playerId)
+                    return true;
+            }
+
+            return false;
+        }
+
+        // Where the local player's body is on the bridge's floor, the same point the server's path reads.
+        private Vector2 OwnFloor(PlayerLifeBody local) {
+            if (_localBody != local) {
+                _localBody = local;
+                _localMovable = local.GetComponent<CharacterMovableBase>();
+            }
+
+            Vector3 position = _localMovable != null ? _localMovable.DrivenBody.Position : local.transform.position;
+            Vector3 onPath = _path.Frame.ToLocal(position);
+            return new Vector2(onPath.x, onPath.z);
+        }
+
+        [Command(requiresAuthority = false)]
+        private void CmdReportMoved(NetworkConnectionToClient sender = null) {
+            if (_game == null || sender == null)
+                return;
+
+            IReadOnlyList<PlayerLifeBody> bodies = _playerBodyRegistry.ServerBodies;
+            for (int i = 0; i < bodies.Count; i++) {
+                if (bodies[i] == null || bodies[i].connectionToClient != sender)
+                    continue;
+
+                _game.ReportMoved(bodies[i].Key.Id ?? string.Empty);
+                return;
+            }
         }
 
         [ClientRpc]

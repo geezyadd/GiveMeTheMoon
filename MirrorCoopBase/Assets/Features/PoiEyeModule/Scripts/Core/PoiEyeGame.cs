@@ -3,7 +3,8 @@ using UnityEngine;
 
 namespace Features.PoiEyeModule.Core {
     // The eye's rules on the server, one physics step at a time (spec 05): the signals, red's circles, the aim at
-    // players without the mark, and the shots. A caught player is shot even if they step back or the signal changes;
+    // players without the mark, and the shots. Leaving a circle is judged by the player's own peer and reported
+    // (ReportMoved); the server only checks the report against the circles it gave. A caught player is shot even if they step back or the signal changes;
     // the blast goes off a little in front of them on the eye's side, and everyone it may reach is not checked again
     // in that red. Once the point is passed the eye is finished: no circles, no aim, no new shots.
     public sealed class PoiEyeGame {
@@ -14,7 +15,7 @@ namespace Features.PoiEyeModule.Core {
         private readonly List<PoiEyeShot> _shots = new();
         private readonly List<PoiEyeShot> _newShots = new();
         private readonly List<PoiEyeHit> _hits = new();
-        private readonly List<string> _caught = new();
+        private readonly List<string> _reports = new();
 
         public PoiEyeSignal Signal =>
             _cycle.Signal;
@@ -62,7 +63,14 @@ namespace Features.PoiEyeModule.Core {
                 TickIntruders(now, eyeLocal, walkers);
             }
 
+            _reports.Clear();
             FlyShots(now, deltaSeconds, eyeLocal, walkers);
+        }
+
+        // The player's own peer saw them leave their circle; handled on the next step.
+        public void ReportMoved(string playerId) {
+            if (_reports.Contains(playerId) == false)
+                _reports.Add(playerId);
         }
 
         // The point is passed: the eye sleeps for good; shots already flying still land.
@@ -100,9 +108,14 @@ namespace Features.PoiEyeModule.Core {
                 return;
 
             HaveCirclesChanged |= _redJudge.TryPlaceCircles(now, walkers);
-            HaveCirclesChanged |= _redJudge.Judge(walkers, _settings.CircleRadius, _caught);
-            for (int i = 0; i < _caught.Count; i++)
-                Shoot(_caught[i], now, eyeLocal, walkers);
+            HaveCirclesChanged |= _redJudge.Prune(walkers);
+            for (int i = 0; i < _reports.Count; i++) {
+                if (_redJudge.Catch(_reports[i]) == false)
+                    continue;
+
+                HaveCirclesChanged = true;
+                Shoot(_reports[i], now, eyeLocal, walkers);
+            }
         }
 
         private void TickIntruders(double now, Vector3 eyeLocal, IReadOnlyList<PoiEyeWalker> walkers) {

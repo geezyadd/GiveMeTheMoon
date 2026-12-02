@@ -16,7 +16,7 @@ namespace Features.PoiEyeModule.Editor.Tests {
 
         private static readonly Vector3 _eye = new(0f, 9f, 64f);
         private static readonly PoiEyeSignalTimes _times = new(3f, 3f, 1.5f, 2f, 2f, 5f);
-        private static readonly PoiEyeSettings _settings = new(0.3f, 1.25f, 1f, 0.25f, 200f, 1f, 4f);
+        private static readonly PoiEyeSettings _settings = new(0.3f, 1f, 0.25f, 200f, 1f, 4f);
 
         private readonly List<PoiEyeWalker> _walkers = new();
         private readonly List<PoiEyeHit> _hits = new();
@@ -152,22 +152,12 @@ namespace Features.PoiEyeModule.Editor.Tests {
         }
 
         [Test]
-        public void StayingInsideTheCircleIsSafeAndHeightDoesNotCount() {
-            Place(HOST, 20f);
-            RunUntil(CIRCLES_AT + 0.05);
-
-            Place(HOST, 21.2f, height: 4f);
-            RunUntil(RED_ENDS + 1);
-
-            Assert.AreEqual(0, _shots.Count);
-        }
-
-        [Test]
-        public void LeavingTheCircleChoosesAShot() {
+        public void AReportOfLeavingTheCircleChoosesAShot() {
             Place(HOST, 20f);
             RunUntil(CIRCLES_AT + 0.05);
 
             Place(HOST, 21.3f);
+            _game.ReportMoved(HOST);
             RunUntil(CIRCLES_AT + 0.1);
 
             Assert.AreEqual(new[] { HOST }, _shots);
@@ -180,6 +170,7 @@ namespace Features.PoiEyeModule.Editor.Tests {
             RunUntil(CIRCLES_AT + 0.05);
 
             Place(HOST, 23f, isKnockedDown: true);
+            _game.ReportMoved(HOST);
             RunUntil(CIRCLES_AT + 0.1);
 
             Assert.AreEqual(new[] { HOST }, _shots);
@@ -191,8 +182,10 @@ namespace Features.PoiEyeModule.Editor.Tests {
             RunUntil(CIRCLES_AT + 0.05);
 
             Place(HOST, 23f);
+            _game.ReportMoved(HOST);
             RunUntil(CIRCLES_AT + 0.6);
             Place(HOST, 30f);
+            _game.ReportMoved(HOST);
             RunUntil(RED_ENDS - 0.05);
 
             Assert.AreEqual(1, _shots.Count);
@@ -204,6 +197,7 @@ namespace Features.PoiEyeModule.Editor.Tests {
             RunUntil(RED_ENDS - 0.1);
 
             Place(HOST, 23f);
+            _game.ReportMoved(HOST);
             RunUntil(RED_ENDS - 0.08);
             Place(HOST, 20f);
             RunUntil(RED_ENDS + 0.5);
@@ -217,6 +211,7 @@ namespace Features.PoiEyeModule.Editor.Tests {
             Place(HOST, 20f);
             RunUntil(CIRCLES_AT + 0.05);
             Place(HOST, 23f);
+            _game.ReportMoved(HOST);
             RunUntil(CIRCLES_AT + 0.1);
             double chosenAt = _now;
 
@@ -235,6 +230,7 @@ namespace Features.PoiEyeModule.Editor.Tests {
             Place(HOST, 20f);
             RunUntil(CIRCLES_AT + 0.05);
             Place(HOST, 23f);
+            _game.ReportMoved(HOST);
             RunUntil(CIRCLES_AT + 0.1);
 
             _walkers.Clear();
@@ -250,10 +246,12 @@ namespace Features.PoiEyeModule.Editor.Tests {
             Place(FRIEND, 22f, x: 1f);
             RunUntil(CIRCLES_AT + 0.05);
             Place(HOST, 23f);
+            _game.ReportMoved(HOST);
             RunUntil(CIRCLES_AT + 0.6);
             Assert.AreEqual(1, _hits.Count);
 
             Place(FRIEND, 26f, x: 4f);
+            _game.ReportMoved(FRIEND);
             RunUntil(RED_ENDS - 0.05);
 
             Assert.AreEqual(new[] { HOST }, _shots);
@@ -266,9 +264,22 @@ namespace Features.PoiEyeModule.Editor.Tests {
             RunUntil(CIRCLES_AT + 0.05);
 
             Place(FRIEND, 20f, x: 5f);
+            _game.ReportMoved(FRIEND);
             RunUntil(CIRCLES_AT + 0.1);
 
             Assert.AreEqual(new[] { FRIEND }, _shots);
+        }
+
+        [Test]
+        public void AReportWithoutACircleStartsNoShot() {
+            Place(HOST, 20f);
+            RunUntil(RED_STARTS - 0.5);
+            _game.ReportMoved(HOST);
+            RunUntil(RED_STARTS + 0.1);
+            _game.ReportMoved(HOST);
+            RunUntil(RED_STARTS + 0.2);
+
+            Assert.AreEqual(0, _shots.Count);
         }
 
         [Test]

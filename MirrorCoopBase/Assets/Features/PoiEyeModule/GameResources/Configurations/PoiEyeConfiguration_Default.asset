@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10ca2fec8709f154e9f5866b4bd3bfa2, type: 3}
   m_Name: PoiEyeConfiguration_Default
   m_EditorClassIdentifier: 
-  _greenMinSeconds: 3
-  _greenMaxSeconds: 6
-  _yellowSeconds: 1.5
-  _redMinSeconds: 2
-  _redMaxSeconds: 3
+  _greenMinSeconds: 1.5
+  _greenMaxSeconds: 3
+  _yellowSeconds: 0.5
+  _redMinSeconds: 1.5
+  _redMaxSeconds: 2.5
   _sleepAfterSeconds: 5
-  _circleDelaySeconds: 0.3
+  _circleDelaySeconds: 0
   _circleRadius: 0.1
   _aimSeconds: 1
   _flashSeconds: 0.25

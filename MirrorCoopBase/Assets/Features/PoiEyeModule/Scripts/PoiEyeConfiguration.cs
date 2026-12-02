@@ -15,9 +15,9 @@ namespace Features.PoiEyeModule {
         [SerializeField, Min(0f)] private float _sleepAfterSeconds = 5f;
 
         [Header("Circles")]
-        [Tooltip("How long after red begins the circles are put down and checked, s (red reaches a client a little later).")]
+        [Tooltip("How long after red begins the server gives the circles, s. Each player is checked by their own peer from the moment their circle shows there, so the ping needs no delay.")]
         [SerializeField, Min(0f)] private float _circleDelaySeconds = 0.3f;
-        [Tooltip("A player farther than this from their circle's middle along the floor is shot, m.")]
+        [Tooltip("A player who moves farther than this along the floor from where they stood when their circle showed (on their own peer) is shot, m.")]
         [SerializeField, Min(0.1f)] private float _circleRadius = 1.25f;
 
         [Header("Shot")]
@@ -46,7 +46,7 @@ namespace Features.PoiEyeModule {
             new(_greenMinSeconds, _greenMaxSeconds, _yellowSeconds, _redMinSeconds, _redMaxSeconds, _sleepAfterSeconds);
 
         public PoiEyeSettings Settings =>
-            new(_circleDelaySeconds, _circleRadius, _aimSeconds, _flashSeconds, _shotSpeed, _blastAheadDistance, _explosion.Radius + _waveReachMargin);
+            new(_circleDelaySeconds, _aimSeconds, _flashSeconds, _shotSpeed, _blastAheadDistance, _explosion.Radius + _waveReachMargin);
 
         public ExplosionPreset Explosion =>
             _explosion;

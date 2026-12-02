@@ -4,8 +4,9 @@ using UnityEngine;
 namespace Features.PoiEyeModule.Core {
     // One red signal's circles: a moment after red begins, every live player on the bridge or the finish who held the
     // mark when red began and is not knocked down gets a circle on the floor under them (a jumper right under them); a
-    // mark gained during red, later arrivals and the start pad get none. Whoever is then farther from their circle's middle along the floor than its radius (height does not
-    // count) is caught, once per red; whoever the eye's own blast reached is not checked again until the red ends.
+    // mark gained during red, later arrivals and the start pad get none. Whether a player left their circle is judged
+    // by that player's own peer (PoiEyeOwnCircle) and reported; a report catches them once per red, as long as they
+    // still hold a circle: whoever the eye's own blast reached has none until the red ends.
     public sealed class PoiEyeRedJudge {
         private readonly List<PoiEyeCircle> _circles = new();
         private readonly HashSet<string> _released = new();
@@ -48,26 +49,28 @@ namespace Features.PoiEyeModule.Core {
             return true;
         }
 
-        // Fills the players caught out of their circle on this step and takes their circles away; true when any
-        // circle went (caught, dead or gone).
-        public bool Judge(IReadOnlyList<PoiEyeWalker> walkers, float radius, List<string> caught) {
-            caught.Clear();
+        // Takes away the circles of players who died or are gone; true when any went.
+        public bool Prune(IReadOnlyList<PoiEyeWalker> walkers) {
             int before = _circles.Count;
             for (int i = _circles.Count - 1; i >= 0; i--) {
-                PoiEyeCircle circle = _circles[i];
-                if (TryFind(walkers, circle.PlayerId, out PoiEyeWalker walker) == false || walker.IsAlive == false) {
+                if (TryFind(walkers, _circles[i].PlayerId, out PoiEyeWalker walker) == false || walker.IsAlive == false)
                     _circles.RemoveAt(i);
-                    continue;
-                }
-
-                if (Vector2.Distance(walker.Floor, circle.Center) <= radius)
-                    continue;
-
-                _circles.RemoveAt(i);
-                caught.Add(circle.PlayerId);
             }
 
             return _circles.Count != before;
+        }
+
+        // The player reported leaving their circle: true (and the circle goes) when they still held one.
+        public bool Catch(string playerId) {
+            for (int i = 0; i < _circles.Count; i++) {
+                if (_circles[i].PlayerId != playerId)
+                    continue;
+
+                _circles.RemoveAt(i);
+                return true;
+            }
+
+            return false;
         }
 
         // The eye's blast reached the player: no more checks in this red. True when their circle went.
