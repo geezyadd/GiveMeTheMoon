@@ -83,6 +83,9 @@ namespace Features.PlayerBodyModule {
 
             if (hit.KnocksDown && _knockdown != null)
                 _knockdown.KnockDown(hit.KnockdownSeconds);
+            // Temporary [BodySplit] diagnostics: explosions that throw a player's ragdoll.
+            Debug.Log($"[BodySplit] {name} f{Time.frameCount} t{Time.unscaledTime:F2}: explosion knockdown"
+                      + $" {hit.KnockdownSeconds:F1}s root {_ragdoll.Root.Rigidbody.position}", this);
 
             foreach (RagdollLimb limb in _ragdoll.Limbs)
                 limb.Rigidbody.AddForce(hit.VelocityAt(limb.Rigidbody.worldCenterOfMass), ForceMode.VelocityChange);

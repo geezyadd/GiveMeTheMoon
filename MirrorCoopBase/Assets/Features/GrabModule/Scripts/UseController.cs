@@ -64,7 +64,13 @@ namespace Features.GrabModule.Scripts {
                 return;
             }
 
-            CmdUse(target);
+            target.OwnerUse(() => SendUse(target));
+        }
+
+        // The target may have sent it later (OwnerUse): the use is checked again then.
+        private void SendUse(InteractableBase target) {
+            if (this != null && CanUse(target))
+                CmdUse(target);
         }
 
         public void RequestEndHold() {

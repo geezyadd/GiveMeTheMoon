@@ -205,11 +205,11 @@ namespace Features.CameraModule.Scripts.Services {
 
             _model.ShipViewAnchor = anchor;
             ApplyBinding(shipCamera);
-            BlendTo(CameraIds.ShipCamera);
+            BlendTo(CameraIds.ShipCamera, 0f);
         }
 
-        // The pivot stays on the ship, so the camera that blends out keeps up with it; a pivot gone with its ship is
-        // made again for the next view. A camera chosen meanwhile (a dead player's) is left alone.
+        // Both ways are a cut: the caller hides it (the helm covers it with the black screen). A pivot gone with its ship
+        // is made again for the next view. A camera chosen meanwhile (a dead player's) is left alone.
         public void EndShipView() {
             if (ReferenceEquals(_model.ShipViewAnchor, null))
                 return;
@@ -218,7 +218,7 @@ namespace Features.CameraModule.Scripts.Services {
             string previousId = _model.CameraIdBeforeShipView;
             _model.CameraIdBeforeShipView = null;
             if (ActiveId == CameraIds.ShipCamera)
-                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId);
+                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId, 0f);
         }
 
         private void SpawnIdleCameras() {

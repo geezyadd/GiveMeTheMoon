@@ -32,6 +32,8 @@ namespace Features.ShipModule.Scripts {
         private float _bank;
         private float _bankVel;
         private float _steer;
+        private float _turn;
+        private float _turnVel;
         private float _dodge;
         private float _dodgeVel;
         private float _dodgeRangeScale = 1f;
@@ -72,6 +74,8 @@ namespace Features.ShipModule.Scripts {
             _velocity = Vector3.zero;
             _landVelocity = Vector3.zero;
             _steer = 0f;
+            _turn = 0f;
+            _turnVel = 0f;
             _dodge = 0f;
             _dodgeVel = 0f;
             _dodgeRangeScale = Mathf.Max(0.1f, dodgeRangeScale);
@@ -189,13 +193,13 @@ namespace Features.ShipModule.Scripts {
         }
 
         private void SimulateCruise(float dt) {
-            if (_manualHeading && Mathf.Abs(_steer) >= 0.08f) {
+            ApplyAttitude(dt, true);
+            if (Mathf.Abs(_turn) > 0.001f) {
                 float turnRate = _settings != null ? _settings.TurnRate : 80f;
-                _restHeading = Quaternion.AngleAxis(_steer * turnRate * dt, Vector3.up) * _restHeading;
+                _restHeading = Quaternion.AngleAxis(_turn * turnRate * dt, Vector3.up) * _restHeading;
                 _restHeading = FlattenHeading(_restHeading);
             }
 
-            ApplyAttitude(dt, true);
             if (_mode == ShipFlightMode.TravelInSpace)
                 AdvanceRoute(dt);
 
@@ -268,7 +272,8 @@ namespace Features.ShipModule.Scripts {
         }
 
         private void ApplyAttitude(float dt, bool allowSteer) {
-            float held = allowSteer && _manualHeading ? Mathf.Abs(_steer) : 0f;
+            StepTurn(dt, allowSteer);
+            float held = Mathf.Abs(_turn);
             float stiffness = _settings != null ? _settings.SwayStiffness : 10f;
             float restDamping = _settings != null ? _settings.SwayDamping : 0.32f;
             float damping = Mathf.Lerp(restDamping, 0.78f, Mathf.SmoothStep(0f, 1f, held));
@@ -276,12 +281,25 @@ namespace Features.ShipModule.Scripts {
             Spring(ref _yaw, ref _yawVel, 0f, stiffness, damping, dt);
 
             float dodgeRange = (_settings != null ? _settings.DodgeRange : 4f) * _dodgeRangeScale;
-            float dodgeTarget = allowSteer && _manualHeading ? _steer * dodgeRange : 0f;
+            float dodgeTarget = _turn * dodgeRange;
             Spring(ref _dodge, ref _dodgeVel, dodgeTarget, stiffness, damping, dt);
 
             float bankDegrees = _settings != null ? _settings.BankDegrees : 22f;
-            float bankTarget = allowSteer && _manualHeading ? -_steer * bankDegrees : 0f;
+            float bankTarget = -_turn * bankDegrees;
             Spring(ref _bank, ref _bankVel, bankTarget, stiffness * 1.15f, damping, dt);
+        }
+
+        // The helm input eases toward the stick, so a quick tap turns, banks and slides the ship smoothly instead of in steps.
+        private void StepTurn(float dt, bool allowSteer) {
+            float target = allowSteer && _manualHeading ? _steer : 0f;
+            float smoothSeconds = _settings != null ? _settings.TurnSmoothSeconds : 0.35f;
+            if (smoothSeconds <= 0f) {
+                _turn = target;
+                _turnVel = 0f;
+                return;
+            }
+
+            _turn = Mathf.SmoothDamp(_turn, target, ref _turnVel, smoothSeconds, Mathf.Infinity, dt);
         }
 
         private Vector3 CruiseDodge() {

@@ -58,6 +58,9 @@ namespace Features.PlayerBodyModule {
                 return;
 
             bool knocksDown = impact.KnockdownSeconds > 0f && _knockdown != null;
+            // Temporary [BodySplit] diagnostics: shots that throw a player's ragdoll.
+            Debug.Log($"[BodySplit] {name} net {NetworkId} f{Time.frameCount} t{Time.unscaledTime:F2}: shot push"
+                      + $" {impact.PushSpeed:F1} knockdown {impact.KnockdownSeconds:F1}s root {_ragdoll.Root.Rigidbody.position}", this);
             if (knocksDown)
                 _knockdown.KnockDown(impact.KnockdownSeconds);
 
