@@ -553,6 +553,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c4c1999a81e928c49a9b4531a5626327, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.49999997
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.04999999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1007,6 +1015,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 27dd08a1cdbf1c84cbd5176a4afd0939, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.029999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.37999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1073,6 +1089,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2484,6 +2508,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5931,6 +5963,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c4c1999a81e928c49a9b4531a5626327, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.49999997
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.04999999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5997,6 +6037,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c4c1999a81e928c49a9b4531a5626327, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.49999997
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.04999999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6063,6 +6111,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad1c012343f9af34a995f67e3bec5fd9, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.079999976
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.49999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -6783,6 +6839,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad1c012343f9af34a995f67e3bec5fd9, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.079999976
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.49999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7935,6 +7999,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: NeonLamp_Pink
       objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8592,6 +8664,14 @@ PrefabInstance:
     - target: {fileID: 4103226674914764034, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
       propertyPath: m_Name
       value: NeonLamp_Pink
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9920,6 +10000,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 27dd08a1cdbf1c84cbd5176a4afd0939, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.029999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.37999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11355,6 +11443,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12391,6 +12487,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c4c1999a81e928c49a9b4531a5626327, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.49999997
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.04999999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13628,6 +13732,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c4c1999a81e928c49a9b4531a5626327, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.49999997
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.04999999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13689,6 +13801,14 @@ PrefabInstance:
     - target: {fileID: 4103226674914764034, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
       propertyPath: m_Name
       value: NeonLamp_Pink
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13865,6 +13985,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -14040,6 +14168,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -14905,6 +15041,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 27dd08a1cdbf1c84cbd5176a4afd0939, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.029999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.37999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -16152,6 +16296,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -17268,6 +17420,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad1c012343f9af34a995f67e3bec5fd9, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.079999976
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.49999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -17766,6 +17926,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: NeonLamp_Pink
       objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -18050,6 +18218,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad1c012343f9af34a995f67e3bec5fd9, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.079999976
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.49999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -18439,6 +18615,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: NeonLamp_Pink
       objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -18614,6 +18798,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 27dd08a1cdbf1c84cbd5176a4afd0939, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.029999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.37999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -19879,6 +20071,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad1c012343f9af34a995f67e3bec5fd9, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.079999976
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.49999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -20122,6 +20322,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 27dd08a1cdbf1c84cbd5176a4afd0939, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.029999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.37999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -21629,6 +21837,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 27dd08a1cdbf1c84cbd5176a4afd0939, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.029999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.37999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -23282,6 +23498,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c4c1999a81e928c49a9b4531a5626327, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.49999997
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.04999999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -25661,6 +25885,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: NeonLamp_Pink
       objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -25994,6 +26226,14 @@ PrefabInstance:
     - target: {fileID: 4103226674914764034, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
       propertyPath: m_Name
       value: NeonLamp_Pink
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -26497,6 +26737,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad1c012343f9af34a995f67e3bec5fd9, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.079999976
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.49999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -26802,6 +27050,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 27dd08a1cdbf1c84cbd5176a4afd0939, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.029999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.37999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -26863,6 +27119,14 @@ PrefabInstance:
     - target: {fileID: 4103226674914764034, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
       propertyPath: m_Name
       value: NeonLamp_Pink
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -27577,6 +27841,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad1c012343f9af34a995f67e3bec5fd9, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.079999976
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.49999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -28511,6 +28783,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: NeonLamp_Pink
       objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -29213,6 +29493,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad1c012343f9af34a995f67e3bec5fd9, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.079999976
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.49999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -29388,6 +29676,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad1c012343f9af34a995f67e3bec5fd9, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.079999976
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.49999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -31485,6 +31781,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: ad1c012343f9af34a995f67e3bec5fd9, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.079999976
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.49999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -31660,6 +31964,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 27dd08a1cdbf1c84cbd5176a4afd0939, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.029999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.37999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -31835,6 +32147,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -34303,6 +34623,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: NeonLamp_Pink
       objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -34369,6 +34697,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -36499,6 +36835,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c4c1999a81e928c49a9b4531a5626327, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.49999997
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.04999999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -36707,6 +37051,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 27dd08a1cdbf1c84cbd5176a4afd0939, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.029999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.37999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -36882,6 +37234,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c4c1999a81e928c49a9b4531a5626327, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.49999997
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.04999999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -37493,6 +37853,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -37559,6 +37927,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 27dd08a1cdbf1c84cbd5176a4afd0939, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.029999986
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.37999997
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -39411,6 +39787,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -39943,6 +40327,14 @@ PrefabInstance:
     - target: {fileID: 4103226674914764034, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
       propertyPath: m_Name
       value: NeonLamp_Pink
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.41999996
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.03999998
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -40688,6 +41080,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c4c1999a81e928c49a9b4531a5626327, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.49999997
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.04999999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -43208,6 +43608,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: c4c1999a81e928c49a9b4531a5626327, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.b
+      value: 0.49999997
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.04999999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -43383,6 +43791,14 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: f82594aaa7914b5489186fa13b13a122, type: 2}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.g
+      value: 0.74999994
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529735339605089630, guid: 4e776367f80fde143b654f3bfd0be1cf, type: 3}
+      propertyPath: m_Color.r
+      value: 0.019999987
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
