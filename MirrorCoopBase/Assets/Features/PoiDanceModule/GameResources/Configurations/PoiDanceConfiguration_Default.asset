@@ -32,9 +32,9 @@ MonoBehaviour:
   _failExplosionOffset: {x: 0, y: -0.5, z: 0}
   _music:
     Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 
+      Data1: 48596089
+      Data2: 1090959248
+      Data3: -1881157463
+      Data4: 1535776332
+    Path: event:/Music/dance_music
   _musicRadius: 40
