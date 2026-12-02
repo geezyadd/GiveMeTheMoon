@@ -245,6 +245,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bef941c9262fc454ebfc129ea8b28ba7
+    m_Address: VoiceConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c3dde0722651bd54caf061cf9ac2aed3
     m_Address: WalletConfiguration_Default
     m_ReadOnly: 0

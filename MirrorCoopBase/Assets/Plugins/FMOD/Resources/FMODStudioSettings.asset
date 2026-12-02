@@ -409,6 +409,7 @@ MonoBehaviour:
   - Music
   - Player
   - Stars
+  - Voice
   - Weapon
   BanksToLoad: []
   LiveUpdatePort: 9264

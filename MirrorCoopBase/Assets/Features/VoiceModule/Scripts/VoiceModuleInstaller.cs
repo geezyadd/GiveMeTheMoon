@@ -1,0 +1,14 @@
+using Features.VoiceModule.Effects;
+using Features.VoiceModule.Speakers;
+using Features.VoiceModule.Streams;
+using Zenject;
+
+namespace Features.VoiceModule {
+    public sealed class VoiceModuleInstaller : Installer<VoiceModuleInstaller> {
+        public override void InstallBindings() {
+            Container.Bind<IVoiceStreamService>().To<VoiceStreamService>().AsSingle();
+            Container.BindInterfacesTo<VoiceEffectService>().AsSingle();
+            Container.BindInterfacesTo<VoiceSpeakerSystem>().AsSingle();
+        }
+    }
+}
