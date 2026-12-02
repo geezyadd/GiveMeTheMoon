@@ -5,8 +5,13 @@ get blown over part of it (spec 04 part A; the eye's bridge, spec 05, uses it; t
 Read the [root AGENTS.md](../../../../AGENTS.md) first. Design: spec 04 (outside the repository).
 
 ## Status (2026-12-02)
-Code only, written while no editor was available: not compiled, not checked in Play mode, the lobby bridge prefab is an
-editor step still to do. Only the strip shape exists; the grid of the minefield (part B) is not made.
+Compiled, its EditMode tests pass, and it runs on the eye's lobby bridge (`PoiEyeModule`'s `PoiEye_Lobby`).
+Checked on a host in the lobby (bot input: sprint, jump, walk): the start gives the mark (its light hangs over the
+player), a running jump across a strip border keeps it, walking start -> finish completes the point's challenge (the
+dome opens, the test item appears); put straight into the middle of the bridge and walked to the finish: no mark at
+any time; walked off the side of a strip: the mark goes 0.25 s after leaving the footprint, the drift starts a moment
+later. **Not checked:** a client (its body as the server's copy, with lag), a friend's rocket over strips, a drop from
+the ship. Only the strip shape exists; the grid of the minefield (part B) is not made.
 
 ## Assembly
 `Features.PoiPathModule` (layer 6; references: Mirror, Zenject, NetworkModelModule, PlayerLifeModule,
@@ -29,15 +34,21 @@ CharacterMovableModule, FloatingControllerModule, PoiChallengeModule). Installed
   - **alive**: `PlayerLifeBody.LifeState` (server authoritative).
 - **How late**: the copy shows the owner about the copy delay (`ReplicaConfiguration.CopyDelaySeconds`, 0.1 s) plus
   half the round trip in the past, at about 30 packets a second. The tolerances (0.25 s out of the zone, 0.2 m into a new
-  section) are above that. Not measured in Play mode (no editor in this run): check on a host and a client with lag.
+  section) are above that. Not measured with a client yet: check on a host and a client with lag.
+- **Explosions**: every peer runs the same wave (`ExplosionMessage` to every client), so the server's copy of a
+  client's body is thrown and knocked down by the server's own wave; the packet's flags are never read.
+- **Verdict**: robust enough for the walk check without trusting the client's word on support, knockdown, seat or
+  drift. The one hole is the position itself (client-authoritative movement in the whole game): a modified client that
+  sends false positions can fake a walk. Closing it needs server-authoritative movement, out of scope here.
 
 ## Jump and strip length
-Not measured (no editor). Calculated from `PlayerStatsConfiguration_Default` and `JumpAndAirGravity`: takeoff speed
-`sqrt(2 * JumpHeight 4 * 9.81)` = 8.9 m/s, rising with gravity x (1 + RiseGravity 1.2) = 21.6 m/s2 (0.41 s, apex 1.8 m),
-falling with x (1 + FallGravity 3) = 39.2 m/s2 (0.30 s): about 0.75 s in the air with the 0.07 s push; at the sprint
-speed 8 m/s that is about 6 m, plus up to 1.6 m of coyote time and the body's own length: the farthest running jump is
-about 8-9 m. The strips are **10 m** (`PoiPath._stripLength`), the zone **7 m** high (the scaled player's head at about
-4 m plus the 1.8 m jump). Measure on a host and a client before relying on it and write the numbers here.
+Measured on a host in the lobby on the eye's bridge (2026-12-02; sprint held 1.6 s, then jump held to the top, flat
+floor): sprint speed 8.0 m/s; the body's middle (what the path reads) loses its support and gets it back **6.2 m**
+further on, after 0.78 s in the air, and rises **2.1 m** over its standing height (the middle stands 1.4 m over the
+floor, so it tops out about 3.5 m over it). The calculation from `PlayerStatsConfiguration_Default` (takeoff
+8.9 m/s, rise x 2.2 gravity, fall x 4: about 6 m) matches. So the strips stay **10 m** (`PoiPath._stripLength`; the
+eye's 40 m bridge has 4) and the zone **7 m** high: a running jump never skips a strip, a normal jump stays in the
+zone. A client was not measured (same stats and controller, so the same jump is expected).
 
 ## Key places
 | What | Where |
@@ -48,7 +59,7 @@ about 8-9 m. The strips are **10 m** (`PoiPath._stripLength`), the zone **7 m** 
 | Server | `PoiPath` (`NetworkBehaviour`): each physics step every server body through `PoiPathBodyProbe` and the rule; state per `PlayerKey`; a body that is gone (left, rejoined as a new object) is forgotten, so a rejoining player starts without a mark. `OnServerFinished(PlayerKey)` every step a marked player stands on the finish; `TryGetWalker` for the mini-game (the eye) |
 | Mark | the marked players are a `SyncList<string>`; `PoiPathMarkView` (every peer) hangs one of its child lights over each of them (`PoiPathConfiguration.MarkHeight`) |
 | Finish | `PoiPathFinishChallenge`: the first finisher completes the point's `PoiChallenge` (the dome opens for all) |
-| Numbers | `PoiPathConfiguration` (Addressables `Configurations`, bound in `ConfigurationInstaller`: an editor step still to do) |
+| Numbers | `PoiPathConfiguration` (Addressables `Configurations`, bound in `ConfigurationInstaller`); the shape's sizes sit on each `PoiPath`, next to the floors they describe |
 
 ## Tests
 `PoiPathRuleTests`: the start gives the mark, every strip in turn reaches the finish, a skipped strip, start only to
