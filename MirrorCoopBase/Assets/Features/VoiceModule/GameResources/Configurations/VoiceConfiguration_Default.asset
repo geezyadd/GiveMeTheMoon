@@ -14,17 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _spatialVoice:
     Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 
+      Data1: 1737926893
+      Data2: 1083515433
+      Data3: -91864913
+      Data4: 143922116
+    Path: event:/Voice/player_voice3d
   _flatVoice:
     Guid:
-      Data1: 0
-      Data2: 0
-      Data3: 0
-      Data4: 0
-    Path: 
+      Data1: -534358769
+      Data2: 1263369350
+      Data3: -1383289161
+      Data4: -1415788658
+    Path: event:/Voice/player_voice2d
   _bufferSeconds: 10
   _speakerDelaySeconds: 0.06

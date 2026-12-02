@@ -41,8 +41,9 @@ records a phrase and plays it later copies it out of a reader into a buffer of i
 
 ## FMOD
 - `VoiceConfiguration_Default` (`GameResources/Configurations`, Addressables `Configurations`, bound in
-  `ConfigurationInstaller`): `SpatialVoice` (the event with the spatializer) and `FlatVoice`
-  (no spatializer). **Both are empty until the events exist, and until then nobody is heard.**
+  `ConfigurationInstaller`): `SpatialVoice` = `event:/Voice/player_voice3d` (with the spatializer) and `FlatVoice` =
+  `event:/Voice/player_voice2d` (without), both in the bank `Voice`, routed to the group `bus:/All/Voice`. An empty
+  reference: those voices are not heard.
 - Each event has one programmer instrument; `PcmSoundInstance` (AudioModule) feeds it. On a timeline it must be
   **Async**, with Cut off: a synchronous one ends with its region. An action sheet's instruments are always
   asynchronous.
@@ -60,7 +61,9 @@ records a phrase and plays it later copies it out of a reader into a buffer of i
 - The speakers add to Dissonance's own delay: `SpeakerDelaySeconds` (0.06) and FMOD's stream buffer (1024 samples at a
   time, about 20 ms).
 - Dissonance needs Run In Background (Project Settings > Player), on since this module.
-- Not checked yet: two real players over the network (Steam or direct), a real microphone, listening, a build.
+- 2026-12-02 the user heard it work with the real events. Not checked yet: a build, Steam with two machines.
+- The voice events have no effects yet (no `Pitch` parameter): `VoiceEffect_Pitch` reports once that the event
+  lacks it and changes nothing.
 
 ## Assembly
 `Features.VoiceModule` (layer 6; references: AudioModule, PlayerLifeModule, NetworkModelModule,
