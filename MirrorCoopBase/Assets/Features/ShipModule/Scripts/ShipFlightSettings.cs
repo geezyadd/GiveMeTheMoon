@@ -8,6 +8,8 @@ namespace Features.ShipModule.Scripts {
         [SerializeField] private float _cruiseAcceleration = 8f;
         [SerializeField] private float _dodgeRange = 4f;
         [SerializeField] private float _turnRate = 80f;
+        [Tooltip("The helm turn eases in and out over about this long, so tapping left / right does not jerk the ship (s).")]
+        [SerializeField] private float _turnSmoothSeconds = 0.35f;
         [SerializeField] private float _cruiseSpeed = 14f;
         [SerializeField] private float _bankDegrees = 22f;
         [SerializeField] private float _swayStiffness = 10f;
@@ -23,6 +25,7 @@ namespace Features.ShipModule.Scripts {
         public float CruiseAcceleration => Mathf.Max(0f, _cruiseAcceleration);
         public float DodgeRange => Mathf.Max(0f, _dodgeRange);
         public float TurnRate => Mathf.Max(10f, _turnRate);
+        public float TurnSmoothSeconds => Mathf.Max(0f, _turnSmoothSeconds);
         public float CruiseSpeed => Mathf.Max(0f, _cruiseSpeed);
         public float BankDegrees => _bankDegrees;
         public float SwayStiffness => Mathf.Max(0.5f, _swayStiffness);
