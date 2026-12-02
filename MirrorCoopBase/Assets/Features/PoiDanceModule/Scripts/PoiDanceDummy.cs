@@ -5,9 +5,10 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.PoiDanceModule {
-    // Every peer: the dummy on the podium (the player's model and animator controller, nothing else: no ragdoll, input
-    // or network body) dances the synced dance from the round's server start time; a late joiner starts it at once.
-    // It stops when the dance stops.
+    // Every peer: the dummy on the podium dances the synced dance from the round's server start time; a late joiner
+    // starts it at once. It stops when the dance stops. The dummy is the player's ragdoll body (the player's model,
+    // body profile and animator controller; no input, network body or life): the triggers set here are sampled by its
+    // AnimatedPoseSampler once a physics step and the limbs follow the pose, as a player's emote does.
     public sealed class PoiDanceDummy : MonoBehaviour {
         private const int NO_DANCE = -1;
 

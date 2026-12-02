@@ -38,3 +38,5 @@ MonoBehaviour:
       Data4: 0
     Path: 
   _musicRadius: 40
+  _dummySpotSpring: 20
+  _dummySpotDamping: 8

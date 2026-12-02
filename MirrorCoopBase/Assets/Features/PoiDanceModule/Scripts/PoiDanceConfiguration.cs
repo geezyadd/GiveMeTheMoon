@@ -29,6 +29,10 @@ namespace Features.PoiDanceModule {
         [SerializeField] private EventReference _music;
         [Tooltip("Players farther than this from the dance floor do not hear its music, m.")]
         [SerializeField, Min(0f)] private float _musicRadius = 40f;
+        [Tooltip("The dummy is pulled back to its spot on the podium by this much acceleration per metre it is off, 1/s^2 (a dance pushes its body around through the feet and hands).")]
+        [SerializeField, Min(0f)] private float _dummySpotSpring = 20f;
+        [Tooltip("The dummy's sideways speed is damped by this much acceleration per m/s, 1/s, so the pull back does not swing it.")]
+        [SerializeField, Min(0f)] private float _dummySpotDamping = 8f;
 
         public IReadOnlyList<string> DanceTriggers =>
             _danceTriggers;
@@ -50,5 +54,11 @@ namespace Features.PoiDanceModule {
 
         public float MusicRadius =>
             _musicRadius;
+
+        public float DummySpotSpring =>
+            _dummySpotSpring;
+
+        public float DummySpotDamping =>
+            _dummySpotDamping;
     }
 }
