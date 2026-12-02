@@ -20,6 +20,10 @@ namespace Features.ContractModule.Scripts.Configurations {
         [SerializeField] private PoiObjectiveDefinition _objective;
         [SerializeField, Min(0f)] private float _zoneRadius = 40f;
         [SerializeField, Min(0f)] private float _rockClearance = 20f;
+        [Tooltip("The fewest live players the point can be played with: it is never mixed into a contract for fewer.")]
+        [SerializeField, Min(1)] private int _minPlayers = 1;
+        [Tooltip("The first flight of a run (its LoopIndex, 0 = the first flight) the point may come up in.")]
+        [SerializeField, Min(0)] private int _minLoopIndex;
 
         public string Id =>
             _id;
@@ -51,5 +55,11 @@ namespace Features.ContractModule.Scripts.Configurations {
 
         public float RockClearance =>
             _rockClearance;
+
+        public int MinPlayers =>
+            _minPlayers;
+
+        public int MinLoopIndex =>
+            _minLoopIndex;
     }
 }

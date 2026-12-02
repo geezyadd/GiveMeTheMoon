@@ -2,6 +2,7 @@
     "name": "Features.ContractModule.Editor.Tests",
     "rootNamespace": "Features.ContractModule.Editor.Tests",
     "references": [
+        "GUID:4d4a240b68734611a184841c13b61a3f",
         "GUID:c4f6e9409606454ba96b537c987487cb",
         "GUID:2c8d5e1f7a4b4c39b1e6f0a3d5c7e9b2",
         "GUID:7e1c4b2a9d3f4e58a6b0c2d4e6f81a3c",

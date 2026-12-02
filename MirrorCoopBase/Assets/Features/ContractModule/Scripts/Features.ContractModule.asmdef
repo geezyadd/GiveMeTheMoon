@@ -2,6 +2,7 @@
     "name": "Features.ContractModule",
     "rootNamespace": "Features.ContractModule",
     "references": [
+        "GUID:4d4a240b68734611a184841c13b61a3f",
         "GUID:c4f6e9409606454ba96b537c987487cb",
         "GUID:56d9846a341f4cf4bfafee5e5a75d9c0",
         "GUID:7e1c4b2a9d3f4e58a6b0c2d4e6f81a3c",

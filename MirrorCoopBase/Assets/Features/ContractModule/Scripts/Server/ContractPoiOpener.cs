@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using Features.ContractModule.Data;
 using Features.ContractModule.Data.Generated;
 using Features.ContractModule.Scripts.Configurations;
 using Features.ContractModule.Scripts.Core;
 using Features.ContractModule.Scripts.Network;
+using Features.PoiChallengeModule;
 using UnityEngine;
 
 namespace Features.ContractModule.Scripts.Server {
@@ -11,7 +13,8 @@ namespace Features.ContractModule.Scripts.Server {
     // its slots are filled
     // from the contract's seed and the point's index (the same contract fills the same), a hint gets its text from the
     // objective's pool (a different one for every point while the pool has them). With observatories a hint is the
-    // point's card: ContractCards lays a lost one out again.
+    // point's card: ContractCards lays a lost one out again. On a platform with a reward gate (the dome of a challenge)
+    // the card waits until the gate opens.
     public sealed class ContractPoiOpener : IContractPoiOpener {
         private const int POINT_SEED_STEP = 7919;
 
@@ -26,6 +29,7 @@ namespace Features.ContractModule.Scripts.Server {
         private readonly IContractCards _contractCards;
         private readonly List<HintDefinition> _usedHints = new();
         private readonly List<PoiTag> _slotTags = new();
+        private readonly List<ContractPoiGatedCard> _gatedCards = new();
 
         public ContractPoiOpener(IReadOnlyActiveContractModel activeContractModel, IContractStateService contractStateService, IPoiVariantLookup poiVariantLookup,
                                  IContractPoiPlatforms contractPoiPlatforms, IPoiSlotFiller poiSlotFiller, IPoiHintChooser poiHintChooser,
@@ -88,6 +92,10 @@ namespace Features.ContractModule.Scripts.Server {
         }
 
         public void ServerReset() {
+            foreach (ContractPoiGatedCard gated in _gatedCards)
+                gated.Release();
+
+            _gatedCards.Clear();
             _usedHints.Clear();
             _contractCards.ServerClear();
         }
@@ -110,10 +118,30 @@ namespace Features.ContractModule.Scripts.Server {
                 GameObject SpawnInSlot() =>
                     slot != null ? _contractPoiPlatforms.ServerSpawnObject(prefab, Above(slot.Pose, height), instance => Prepare(instance, pointIndex, hint, constellation)) : null;
 
+                if (hint != null && _contractPoiPlatforms.TryGetRewardGate(platform, out IPoiRewardGate gate)) {
+                    WaitForGate(gate, pointIndex, SpawnInSlot);
+                    continue;
+                }
+
                 GameObject spawned = SpawnInSlot();
-                if (hint != null && HasObservatories())
-                    _contractCards.ServerAdd(pointIndex, spawned, SpawnInSlot);
+                if (hint != null)
+                    AddCard(pointIndex, spawned, SpawnInSlot);
             }
+        }
+
+        // The card lies out only once the point's challenge has opened the gate over it.
+        private void WaitForGate(IPoiRewardGate gate, int pointIndex, Func<GameObject> spawnInSlot) {
+            void OnLaidOut(GameObject card) =>
+                AddCard(pointIndex, card, spawnInSlot);
+
+            ContractPoiGatedCard gated = new(gate, spawnInSlot, OnLaidOut);
+            _gatedCards.Add(gated);
+            gated.Watch();
+        }
+
+        private void AddCard(int pointIndex, GameObject card, Func<GameObject> layOutAgain) {
+            if (HasObservatories())
+                _contractCards.ServerAdd(pointIndex, card, layOutAgain);
         }
 
         private static Pose Above(Pose pose, float height) =>

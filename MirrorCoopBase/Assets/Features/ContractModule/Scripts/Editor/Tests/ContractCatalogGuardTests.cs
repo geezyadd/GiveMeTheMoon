@@ -178,6 +178,31 @@ namespace Features.ContractModule.Editor.Tests {
         }
 
         [Test]
+        public void AVariantForNoPlayersOrBeforeTheFirstFlightFails([Values("_minPlayers", "_minLoopIndex")] string field) {
+            ContractTestAssets.SetInt(_variant, field, field == "_minPlayers" ? 0 : -1);
+
+            AssertFails(Catalog(Contract("one"), Contract("two")));
+        }
+
+        [Test]
+        public void APoolWithNoVariantForOnePlayerOnTheFirstFlightFails([Values("_minPlayers", "_minLoopIndex")] string field) {
+            ContractTestAssets.SetInt(_variant, field, 2);
+
+            AssertFails(Catalog(Contract("one"), Contract("two")));
+        }
+
+        [Test]
+        public void APoolWithOneVariantForOnePlayerOnTheFirstFlightPasses() {
+            PoiVariantDefinition later = _assets.CreateVariant("later");
+            ContractTestAssets.SetInt(later, "_minPlayers", 2);
+            ContractTestAssets.SetInt(later, "_minLoopIndex", 1);
+            ContractDefinition contract = Contract("one");
+            ContractTestAssets.SetWeightedList(contract, "_poiVariants", new UnityEngine.Object[] { _variant, later }, new[] { 1f, 1f });
+
+            Assert.DoesNotThrow(CreateValidator(Catalog(contract, Contract("two"))).Initialize);
+        }
+
+        [Test]
         public void AHintObjectiveWithoutAPoolFails() {
             ContractTestAssets.SetReference(_variant.Objective, "_hintPool", null);
 

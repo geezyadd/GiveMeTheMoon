@@ -17,6 +17,8 @@ using Features.GrabModule.Scripts;
 using Features.InventoryModule.Scripts;
 using Features.LobbyModule.Scripts;
 using Features.PirateModule.Configuration;
+using Features.PoiChallengeModule;
+using Features.PoiPathModule;
 using Features.PlayerLifeModule.Scripts;
 using Features.PlayerProfileModule.Scripts;
 using Features.SavingSystemModule;
@@ -105,6 +107,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ContractTierCatalog>(Address.Configurations.ContractTierCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ContractBoardConfiguration>(Address.Configurations.ContractBoardConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ContractSkyConfiguration>(Address.Configurations.ContractSkyConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<PoiChallengeConfiguration>(Address.Configurations.PoiChallengeConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<PoiPathConfiguration>(Address.Configurations.PoiPathConfiguration_Default).AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                         Container.BindConfigurationFromAddressables<Features.ShipModule.Scripts.Debug.WeaponDebugTargetConfiguration>(Address.Configurations.WeaponDebugTargetConfiguration_Default).AsSingle();
 #endif

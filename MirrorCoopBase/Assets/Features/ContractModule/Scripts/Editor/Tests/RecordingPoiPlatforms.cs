@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Features.ContractModule.Scripts.Configurations;
 using Features.ContractModule.Scripts.Network;
 using Features.ContractModule.Scripts.Server;
+using Features.PoiChallengeModule;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -17,8 +18,12 @@ namespace Features.ContractModule.Editor.Tests {
         public IReadOnlyList<Vector3> Spawned => _spawned;
         public IReadOnlyList<GameObject> Objects => _objects;
         public int DespawnCount { get; private set; }
+        // The last object spawned on a platform; null: none yet.
+        public GameObject LastCreated { get; private set; }
         // The platform a spawn hands out; null: none.
         public ContractPoiPlatform Platform { get; set; }
+        // The gate a platform keeps its card under; null: none.
+        public IPoiRewardGate Gate { get; set; }
 
         public ContractPoiPlatform ServerSpawnPlatform(PoiVariantDefinition variant, Vector3 point) {
             _spawned.Add(point);
@@ -28,9 +33,15 @@ namespace Features.ContractModule.Editor.Tests {
         public GameObject ServerSpawnObject(GameObject prefab, Pose pose, Action<GameObject> prepare) {
             GameObject instance = Object.Instantiate(prefab, pose.position, pose.rotation);
             _created.Add(instance);
+            LastCreated = instance;
             prepare?.Invoke(instance);
             _objects.Add(prefab);
             return instance;
+        }
+
+        public bool TryGetRewardGate(ContractPoiPlatform platform, out IPoiRewardGate gate) {
+            gate = Gate;
+            return gate != null;
         }
 
         public void ServerDespawnAll() {
