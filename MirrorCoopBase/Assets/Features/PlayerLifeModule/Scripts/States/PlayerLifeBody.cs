@@ -114,6 +114,9 @@ namespace Features.PlayerLifeModule.Scripts {
                 return;
 
             _deadShown = dead;
+            // Temporary [BodySplit] diagnostics: deaths and revivals around a body that split from its capsule.
+            Debug.Log($"[BodySplit] {name} net {netId} {(isLocalPlayer ? "owner" : "copy")} f{Time.frameCount}"
+                      + $" t{Time.unscaledTime:F2}: life {(dead ? "dead" : "alive")} capsule {_body.position}", this);
             // The ragdoll sleeps (and hides) first, so the capsule set up below for the dead stays that way.
             if (_ragdollBody != null)
                 _ragdollBody.SetSuspended(dead);

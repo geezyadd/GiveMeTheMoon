@@ -48,6 +48,11 @@ namespace Features.PlayerReplicaModule {
         private bool _holdsBody;
         private bool _hasReconciled;
         private ushort _reconciledSequence;
+        // Temporary [BodySplit] diagnostics: since when the copy is driven but left alone (no correction), and when a
+        // left-alone copy or a snap was last reported, so a stuck copy shows in a build's player log.
+        private float _leftAloneSince = -1f;
+        private float _nextLeftAloneReportTime;
+        private float _nextSnapReportTime;
 
         [Inject]
         private void Construct(ReplicaConfiguration configuration) =>
@@ -99,14 +104,36 @@ namespace Features.PlayerReplicaModule {
             IMovableBody body = _movable.DrivenBody;
             if (body.IsKinematic) {
                 StopSimulating();
+                ReportLeftAlone("body kinematic (held by a seat?)", body);
                 return;
             }
 
             StartSimulating();
             SyncRider();
-            if (_carrierFrame.IsMissing == false)
+            if (_carrierFrame.IsMissing == false) {
+                _leftAloneSince = -1f;
                 Correct(body, showTime);
+            } else {
+                ReportLeftAlone($"carrier {_delayBuffer.Current.CarrierId} missing on this peer", body);
+            }
         }
+
+        // Temporary [BodySplit] diagnostics: a copy left alone for over a second, every two seconds while it lasts.
+        private void ReportLeftAlone(string reason, IMovableBody body) {
+            float now = Time.unscaledTime;
+            if (_leftAloneSince < 0f)
+                _leftAloneSince = now;
+            if (now - _leftAloneSince < 1f || now < _nextLeftAloneReportTime)
+                return;
+
+            _nextLeftAloneReportTime = now + 2f;
+            BodyStatePacket packet = _delayBuffer.Current;
+            LogCopy($"LEFT ALONE {now - _leftAloneSince:F1}s: {reason}; body {body.Position}"
+                    + $" packet carrier {packet.CarrierId} relative {packet.RelativePosition}");
+        }
+
+        private void LogCopy(string message) =>
+            Debug.Log($"[BodySplit] {name} net {_channel.netId} copy f{Time.frameCount} t{Time.unscaledTime:F2}: {message}", this);
 
         // The carrier of the current packet: the copy rides it, and its controls and look follow its heading this step.
         private void FollowCarrier() {
@@ -159,8 +186,10 @@ namespace Features.PlayerReplicaModule {
             _hasReconciled = false;
             _isDriving = true;
             _carrierFrame.Resolve(packet.CarrierId);
-            Snap(_movable.DrivenBody, _carrierFrame.ToWorldPoint(packet.RelativePosition),
-                _carrierFrame.ToWorldDirection(packet.RelativeVelocity), false);
+            Vector3 start = _carrierFrame.ToWorldPoint(packet.RelativePosition);
+            LogCopy($"take over: place {packet.PlaceCount} carrier {packet.CarrierId} missing {_carrierFrame.IsMissing}"
+                    + $" from {_movable.DrivenBody.Position} to {start}");
+            Snap(_movable.DrivenBody, start, _carrierFrame.ToWorldDirection(packet.RelativeVelocity), false);
         }
 
         // The server moved the body: it waits at the new place for the owner's packets from after the move.
@@ -169,6 +198,7 @@ namespace Features.PlayerReplicaModule {
                 return;
 
             _placementFence.Begin(placeCount, Time.timeAsDouble);
+            LogCopy($"placed by server: place {placeCount} body {_movable.DrivenBody.Position} wasDriving {_isDriving}");
             if (_isDriving == false)
                 return;
 
@@ -230,6 +260,10 @@ namespace Features.PlayerReplicaModule {
             _channel.ReceiveStats.RecordError(error.magnitude, Time.unscaledTimeAsDouble);
             PositionCorrectionStep step = PositionCorrection.Compute(error, ownerSteers, isStuck || isDrifting, settings);
             if (step.IsSnap) {
+                if (Time.unscaledTime >= _nextSnapReportTime) {
+                    _nextSnapReportTime = Time.unscaledTime + 1f;
+                    LogCopy($"snap {error.magnitude:F2} m from {body.Position} to {target} carrier {packet.CarrierId}");
+                }
                 Snap(body, target, ownerVelocity, true);
                 return;
             }

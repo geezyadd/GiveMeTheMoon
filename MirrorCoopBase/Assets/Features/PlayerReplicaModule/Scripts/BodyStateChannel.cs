@@ -158,6 +158,8 @@ namespace Features.PlayerReplicaModule {
         // the camera rides on it.
         private void ApplyPlace(Vector3 position, Quaternion rotation, byte placeCount) {
             Rigidbody body = _movable.Body;
+            LogPlacement($"place {placeCount} capsule {body.position} -> {position} driven {_movable.DrivenBody.Position}"
+                         + $" kinematic {body.isKinematic} held {_movable.IsHeld}");
             MoveBody(body, position, Quaternion.Euler(0f, rotation.eulerAngles.y, 0f));
             body.StopIfDynamic();
             _carrierRider?.DropCarrier();
@@ -170,9 +172,16 @@ namespace Features.PlayerReplicaModule {
 
         private void ApplyShift(Vector3 delta, byte placeCount) {
             Rigidbody body = _movable.Body;
+            LogPlacement($"shift {placeCount} by {delta} capsule {body.position} driven {_movable.DrivenBody.Position}");
             MoveBody(body, body.position + delta, body.rotation);
             OnShifted?.Invoke(delta);
             FinishPlace(placeCount);
+        }
+
+        // Temporary [BodySplit] diagnostics: every move of the body by the server, on every peer.
+        private void LogPlacement(string message) {
+            string role = isOwned ? "owner" : "copy";
+            Debug.Log($"[BodySplit] {name} net {netId} {role} f{Time.frameCount} t{Time.unscaledTime:F2}: {message}", this);
         }
 
         // An interpolated body would blend in from where it was until the next physics step, even with the transform

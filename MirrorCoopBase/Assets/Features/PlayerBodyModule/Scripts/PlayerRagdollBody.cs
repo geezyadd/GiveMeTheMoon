@@ -46,6 +46,10 @@ namespace Features.PlayerBodyModule {
         private Vector3 _homeLocalScale;
         private Vector3 _capsuleOffset;
         private Vector3 _lastPlacedCapsule;
+        // Temporary [BodySplit] diagnostics: the capsule-to-root distance in the rest pose, and when the split was last
+        // reported, so a capsule that walks apart from the visible body shows in a build's player log.
+        private float _restOffsetLength;
+        private float _nextSplitReportTime;
         private bool _isAwake;
         private bool _isSuspended;
         private bool _wasHeld;
@@ -68,6 +72,7 @@ namespace Features.PlayerBodyModule {
             _homeLocalPosition = ragdollTransform.localPosition;
             _homeLocalRotation = ragdollTransform.localRotation;
             _homeLocalScale = ragdollTransform.localScale;
+            _restOffsetLength = (_capsule.position - _ragdoll.Root.Rigidbody.position).magnitude;
             _parts.SetRunning(false);
             _ragdoll.SetKinematic(true);
             _ragdoll.SetCollisions(false);
@@ -163,8 +168,10 @@ namespace Features.PlayerBodyModule {
                 return;
             }
 
-            if (_wasHeld)
+            if (_wasHeld) {
+                LogSplit($"released from hold: capsule {_capsule.position} root {_ragdoll.Root.Rigidbody.position}");
                 _lastPlacedCapsule = _capsule.position;
+            }
             _wasHeld = false;
 
             FollowCapsuleTeleport();
@@ -172,6 +179,24 @@ namespace Features.PlayerBodyModule {
             _capsule.isKinematic = true;
             _lastPlacedCapsule = CarriedRootPosition() + _capsuleOffset;
             _capsule.MovePosition(_lastPlacedCapsule);
+            ReportSplit();
+        }
+
+        // Temporary [BodySplit] diagnostics: a wake-time offset far from the rest one keeps the capsule (the camera)
+        // apart from the visible body until the next sleep. Reported at most every two seconds while it lasts.
+        private void ReportSplit() {
+            float extra = Mathf.Abs(_capsuleOffset.magnitude - _restOffsetLength);
+            if (extra < 0.5f || Time.unscaledTime < _nextSplitReportTime)
+                return;
+
+            _nextSplitReportTime = Time.unscaledTime + 2f;
+            LogSplit($"SPLIT capsule-root offset {_capsuleOffset} (len {_capsuleOffset.magnitude:F2}, rest {_restOffsetLength:F2})"
+                     + $" capsule {_capsule.position} root {_ragdoll.Root.Rigidbody.position} knockedDown {_movable.IsKnockedDown}");
+        }
+
+        private void LogSplit(string message) {
+            string role = _movable.isLocalPlayer ? "owner" : "copy";
+            Debug.Log($"[BodySplit] {name} net {_movable.netId} {role} f{Time.frameCount} t{Time.unscaledTime:F2}: {message}", this);
         }
 
         // Where the carrier takes the root limb in this step. The ragdoll is carried by its velocity, so it gets there
@@ -233,6 +258,7 @@ namespace Features.PlayerBodyModule {
         // landing lets the seated players go and shifts the world in one frame): the ragdoll goes along right here.
         // Otherwise the next step sees the capsule's jump (FollowCapsuleTeleport).
         private void OnWorldShifted(Vector3 delta) {
+            LogSplit($"world shift {delta} awake {_isAwake} wasHeld {_wasHeld}");
             if (_isAwake && _wasHeld && _ragdoll != null)
                 _ragdoll.MoveAllBy(delta);
         }
@@ -242,6 +268,7 @@ namespace Features.PlayerBodyModule {
             if (moved.sqrMagnitude <= TeleportDistance * TeleportDistance)
                 return;
 
+            LogSplit($"ragdoll follows capsule jump {moved} (len {moved.magnitude:F2})");
             _ragdoll.MoveAllBy(moved);
             _ragdoll.StopAllMotion();
         }
@@ -268,6 +295,8 @@ namespace Features.PlayerBodyModule {
         private void WakeUp() {
             Vector3 velocity = _capsule.isKinematic ? Vector3.zero : _capsule.linearVelocity;
             _capsuleOffset = _capsule.position - _ragdoll.Root.Rigidbody.position;
+            LogSplit($"wake: offset {_capsuleOffset} (len {_capsuleOffset.magnitude:F2}, rest {_restOffsetLength:F2})"
+                     + $" capsule {_capsule.position} held {_movable.IsHeld} capsuleKinematic {_capsule.isKinematic}");
 
             _parts.Animator.enabled = true;
             _ragdoll.transform.SetParent(null, true);
@@ -305,7 +334,11 @@ namespace Features.PlayerBodyModule {
             ragdollTransform.localPosition = _homeLocalPosition;
             ragdollTransform.localRotation = _homeLocalRotation;
             ragdollTransform.localScale = _homeLocalScale;
+            bool animatorActive = _parts.Animator.isActiveAndEnabled;
             _parts.ResetPose();
+            LogSplit($"sleep: animatorActive {animatorActive} suspended {_isSuspended} held {_movable.IsHeld}"
+                     + $" root-to-capsule after reset {(_capsule.position - _ragdoll.Root.Rigidbody.position).magnitude:F2}"
+                     + $" (rest {_restOffsetLength:F2})");
 
             _capsuleColliders.Restore();
             _isAwake = false;
