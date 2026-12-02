@@ -10602,6 +10602,70 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 564370428}
   m_Mesh: {fileID: -5918248661747335646, guid: 2767b4c56e91d1e4695c7429b1d379b9, type: 3}
+--- !u!1001 &572289163
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 60144084871207708, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 60144084871207708, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 60144084871207708, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -5
+      objectReference: {fileID: 0}
+    - target: {fileID: 60144084871207708, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 60144084871207708, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 60144084871207708, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 60144084871207708, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 60144084871207708, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 60144084871207708, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 60144084871207708, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6253509997070006576, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: m_Name
+      value: PoiDance_Lobby
+      objectReference: {fileID: 0}
+    - target: {fileID: 7537185030734528128, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      propertyPath: sceneId
+      value: 2005879699
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7577024208406150797, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+  m_SourcePrefab: {fileID: 100100000, guid: 49d85ddda5d34904da406af4a9433a17, type: 3}
 --- !u!1 &583802437
 GameObject:
   m_ObjectHideFlags: 0
@@ -40047,3 +40111,4 @@ SceneRoots:
   - {fileID: 39415335}
   - {fileID: 1550920874}
   - {fileID: 250648100}
+  - {fileID: 572289163}

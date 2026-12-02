@@ -23,6 +23,8 @@ MonoBehaviour:
   _poiVariants:
   - _item: {fileID: 11400000, guid: 20e199c723806a44a83237545b8b0d61, type: 2}
     _weight: 1
+  - _item: {fileID: 11400000, guid: c6d30475963bc15479a53aa62d354851, type: 2}
+    _weight: 1
   _mixingRules:
     _isRepeatForbidden: 0
     _guaranteedVariants: []

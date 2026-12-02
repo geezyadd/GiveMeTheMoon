@@ -132,7 +132,7 @@ types.
   6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule).
   7. `Features.StagePresetModule`, `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
-     `Features.SonarModule`, `Features.ContractModule`.
+     `Features.SonarModule`, `Features.ContractModule`, `Features.PoiDanceModule`.
   8. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
   `NetworkModelModule.Editor.Tests`); its file says what they cover.
@@ -176,6 +176,7 @@ types.
 | [StagePresetModule](MirrorCoopBase/Assets/Features/StagePresetModule/AGENTS.md) | playtest stage presets |
 | [ContractModule](MirrorCoopBase/Assets/Features/ContractModule/AGENTS.md) | the crew's contract for a flight: contract data (tiers by run, contracts, POI variants, hints, objectives, delivery targets, parcel), the synced board and active contract, the station's contract board where one contract is taken or declined before takeoff (stage 1 of the contract loop) |
 | [PoiChallengeModule](MirrorCoopBase/Assets/Features/PoiChallengeModule/AGENTS.md) | the shared part of the mini-game points: the challenge a mini-game reports to (state, progress, who did it), the dome over the reward with its bulbs, the lobby's test challenge and test item |
+| [PoiDanceModule](MirrorCoopBase/Assets/Features/PoiDanceModule/AGENTS.md) | the "repeat the dance" point: a dummy dances, the crew repeats it from the emote wheel, three rounds open the dome |
 | [PoiPathModule](MirrorCoopBase/Assets/Features/PoiPathModule/AGENTS.md) | the walk check from the start of a point's path (strips of a bridge): which section a player stands on, the mark, the finish; what the server sees of a client's body |
 | [ShopModule](MirrorCoopBase/Assets/Features/ShopModule/AGENTS.md) | the station shop, the crew wallet, buying back a dead crewmate |
 | [GrabModule](MirrorCoopBase/Assets/Features/GrabModule/AGENTS.md) | interaction: aim, grab, use, hold to use |

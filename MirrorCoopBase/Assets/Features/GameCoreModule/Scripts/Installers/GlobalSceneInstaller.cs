@@ -19,6 +19,7 @@ using Features.InventoryModule.Scripts;
 using Features.PlayerLifeModule.Scripts.Installers;
 using Features.PirateModule.Installers;
 using Features.PoiChallengeModule;
+using Features.PoiDanceModule;
 using Features.PoiPathModule;
 using Features.PlayerProfileModule.Scripts;
 using Features.ShipDamageModule.Scripts;
@@ -84,6 +85,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             CrewInviteModuleInstaller.Install(Container);
             PirateModuleInstaller.Install(Container);
             PoiChallengeModuleInstaller.Install(Container);
+            PoiDanceModuleInstaller.Install(Container);
             PoiPathModuleInstaller.Install(Container);
             ConnectionModuleInstaller.Install(Container);
             WindowsModuleInstaller.Install(Container);
