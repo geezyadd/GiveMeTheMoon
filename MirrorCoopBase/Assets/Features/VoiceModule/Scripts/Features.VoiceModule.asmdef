@@ -1,0 +1,23 @@
+{
+    "name": "Features.VoiceModule",
+    "rootNamespace": "Features.VoiceModule",
+    "references": [
+        "Zenject",
+        "Mirror",
+        "FMODUnity",
+        "DissonanceVoip",
+        "NetworkModelModule",
+        "Features.GameCoreModule.Contracts",
+        "Features.AudioModule",
+        "Features.PlayerLifeModule"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

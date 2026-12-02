@@ -129,7 +129,7 @@ types.
      `Features.InventoryModule`, `Features.ConstellationSearchModule`, `Features.PoiChallengeModule`.
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
      explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`.
-  6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
+  6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule).
   7. `Features.StagePresetModule`, `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.PoiDanceModule`.
@@ -167,6 +167,7 @@ types.
 | [CoroutineRunnerModule](MirrorCoopBase/Assets/Features/CoroutineRunnerModule/AGENTS.md) | `ICoroutineRunner`: plain classes run coroutines from one object in GlobalScene |
 | [VfxModule](MirrorCoopBase/Assets/Features/VfxModule/AGENTS.md) | pooled visual effects: an effect as a `VfxDefinition`, particle systems now, VFX Graph when its package is in |
 | [AudioModule](MirrorCoopBase/Assets/Features/AudioModule/AGENTS.md) | sounds through FMOD: `IAudioService`, one-shots at a point or with no position; who plays what (being built) |
+| [VoiceModule](MirrorCoopBase/Assets/Features/VoiceModule/AGENTS.md) | voice chat: Dissonance's voices as streams anything can read, played through FMOD events (3D for the living, 2D among the dead), voice effects |
 | [AmbienceModule](MirrorCoopBase/Assets/Features/AmbienceModule/AGENTS.md) | the session's music: idle and tension by the danger near the player, the star finding music during a constellation search |
 | [DangerModule](MirrorCoopBase/Assets/Features/DangerModule/AGENTS.md) | how dangerous it is near the local player (0 to 1; always 0 for now) |
 | [ScreenShakeModule](MirrorCoopBase/Assets/Features/ScreenShakeModule/AGENTS.md) | screen shake through the Cinemachine noise, the strongest shake wins; explosions only for now |

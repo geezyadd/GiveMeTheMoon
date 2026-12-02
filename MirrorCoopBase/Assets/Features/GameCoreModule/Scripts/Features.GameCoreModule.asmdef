@@ -57,6 +57,7 @@
         "Features.VfxModule",
         "Features.ScreenShakeModule",
         "Features.AudioModule",
+        "Features.VoiceModule",
         "FMODUnity",
         "Features.EmoteModule",
         "Features.EmoteModule.Data",

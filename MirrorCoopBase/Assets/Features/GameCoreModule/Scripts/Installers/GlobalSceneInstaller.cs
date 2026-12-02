@@ -38,6 +38,7 @@ using Features.TelescopeModule;
 using Features.VignetteModule;
 using Features.SettingsModule;
 using Features.VfxModule;
+using Features.VoiceModule;
 using Features.StagePresetModule.Scripts.Installers;
 using Features.TooltipModule.Scripts.Installers;
 using Features.WeaponModule.Scripts;
@@ -69,6 +70,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             WeaponModuleInstaller.Install(Container);
             PlayerLifeModuleInstaller.Install(Container);
             PlayerProfileModuleInstaller.Install(Container);
+            VoiceModuleInstaller.Install(Container);
             ShopModuleInstaller.Install(Container);
             SonarModuleInstaller.Install(Container);
             ConstellationModuleInstaller.Install(Container);

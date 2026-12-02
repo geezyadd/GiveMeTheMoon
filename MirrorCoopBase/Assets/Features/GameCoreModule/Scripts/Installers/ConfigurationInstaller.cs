@@ -39,6 +39,7 @@ using Features.SettingsModule.UI;
 using Features.SettingsModule.Video;
 using Features.SpaceHazeModule.Scripts.Configurations;
 using Features.StagePresetModule.Scripts.Configurations;
+using Features.VoiceModule;
 using Features.WeaponModule.Scripts.Definitions;
 using Features.Zenject.Zenject.Addons.AddressablesConfigurationsLoader;
 using Game.Connection;
@@ -94,6 +95,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<WeaponHitRuleConfiguration>(Address.Configurations.WeaponHitRuleConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ExplosionConfiguration>(Address.Configurations.ExplosionConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<AmbienceConfiguration>(Address.Configurations.AmbienceConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<VoiceConfiguration>(Address.Configurations.VoiceConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<SettingsCatalog>(Address.Configurations.SettingsCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<VideoSettingsConfiguration>(Address.Configurations.VideoSettingsConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<SettingsWindowConfiguration>(Address.Configurations.SettingsWindowConfiguration_Default).AsSingle();
