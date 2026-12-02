@@ -3,6 +3,7 @@ using Features.CameraModule.Scripts.Shake;
 using Features.PlayerLifeModule.Scripts.Spectator;
 using Features.CharacterMovableModule.Scripts.Drift;
 using Features.CharacterMovableModule.Scripts.Models;
+using Features.AudioModule;
 using Features.ContractModule.Data;
 using Features.ContractModule.Data.Generated;
 using Features.CrewInviteModule.Data.Generated;
@@ -132,6 +133,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<ConstellationChartModel>().AsSingle();
             Container.Bind<ConstellationObservationModel>().AsSingle();
             Container.Bind<DangerModel>().AsSingle();
+            Container.Bind<MusicMuteModel>().AsSingle();
             Container.Bind<LocalTelescopeModel>().AsSingle();
             Container.Bind<TelescopeObserversModel>().AsSingle();
         }

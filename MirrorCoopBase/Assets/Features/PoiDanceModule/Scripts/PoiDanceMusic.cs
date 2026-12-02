@@ -6,7 +6,7 @@ using Zenject;
 
 namespace Features.PoiDanceModule {
     // Every peer: the dance music (2D) for a local player within the music radius of the floor. It starts with a round
-    // when nothing plays yet, goes on between the rounds and fades out once the dance stops or is over. A player who
+    // when nothing plays yet, goes on between the rounds and fades out once the dance stops or is over. While it plays the session music is muted. A player who
     // comes near during a round hears it from the next round on. No event set: silence.
     public sealed class PoiDanceMusic : MonoBehaviour {
         [SerializeField] private PoiDanceFloor _floor;
@@ -14,14 +14,17 @@ namespace Features.PoiDanceModule {
         private PoiDanceConfiguration _poiDanceConfiguration;
         private IAudioService _audioService;
         private IPlayerBodyRegistry _playerBodyRegistry;
+        private MusicMuteModel _musicMuteModel;
         private SoundInstance _music;
         private PoiDancePhase _lastPhase = PoiDancePhase.None;
 
         [Inject]
-        private void InjectDependencies(PoiDanceConfiguration poiDanceConfiguration, IAudioService audioService, IPlayerBodyRegistry playerBodyRegistry) {
+        private void InjectDependencies(PoiDanceConfiguration poiDanceConfiguration, IAudioService audioService, IPlayerBodyRegistry playerBodyRegistry,
+                                        MusicMuteModel musicMuteModel) {
             _poiDanceConfiguration = poiDanceConfiguration;
             _audioService = audioService;
             _playerBodyRegistry = playerBodyRegistry;
+            _musicMuteModel = musicMuteModel;
         }
 
         private void OnDisable() =>
@@ -54,6 +57,7 @@ namespace Features.PoiDanceModule {
 
             _music = _audioService.CreateInstance(_poiDanceConfiguration.Music);
             _music.Start();
+            _musicMuteModel.Hold(this);
         }
 
         private void StopMusic() {
@@ -62,6 +66,7 @@ namespace Features.PoiDanceModule {
 
             _music.Dispose();
             _music = null;
+            _musicMuteModel.Release(this);
         }
     }
 }
