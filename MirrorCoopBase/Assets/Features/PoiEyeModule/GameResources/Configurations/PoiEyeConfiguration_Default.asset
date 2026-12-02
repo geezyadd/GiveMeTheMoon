@@ -19,7 +19,7 @@ MonoBehaviour:
   _redMaxSeconds: 3
   _sleepAfterSeconds: 5
   _circleDelaySeconds: 0.3
-  _circleRadius: 1.25
+  _circleRadius: 0.1
   _aimSeconds: 1
   _flashSeconds: 0.25
   _shotSpeed: 200
