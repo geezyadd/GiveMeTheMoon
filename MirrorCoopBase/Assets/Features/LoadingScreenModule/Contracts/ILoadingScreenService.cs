@@ -13,5 +13,8 @@ namespace Features.LoadingScreenModule.Contracts {
         // its own times. A cover someone else asked for (a scene change), before or meanwhile, stays: then only the
         // action is called, and whoever covered the screen uncovers it.
         void CoverBriefly(float coverSeconds, float uncoverSeconds, Action whenCovered);
+        // The same, but the screen stays dark holdSeconds after the action before it uncovers: time for an answer the
+        // action waits for (a server's) to arrive in the dark. A brief cover asked for meanwhile ends the hold.
+        void CoverBriefly(float coverSeconds, float holdSeconds, float uncoverSeconds, Action whenCovered);
     }
 }

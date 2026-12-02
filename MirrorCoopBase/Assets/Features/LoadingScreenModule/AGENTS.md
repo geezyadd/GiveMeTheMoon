@@ -30,6 +30,7 @@ meanwhile (a map change), stays: then only the action is called.
 | Leave to the menu (lobby or game) | `LeaveSessionPresenter`: covers, stops the session, enters the menu state, uncovers |
 | Lobby ↔ game (every peer) | `ConnectionMapChange.HandleSceneChange` waits for the cover before the map loads; `FinishMapReady` uncovers after `MapReady` and the hold |
 | A telescope's view (in and out) | `TelescopeObservingSystem` (TelescopeModule): `CoverBriefly` |
+| The helm's ship view (sit down, stand up) | `ShipHelmStation` (ShipModule): `CoverBriefly` with `ShipFlightSettings.HelmViewCoverSeconds` / `HelmViewUncoverSeconds` (0.25 s / 0.4 s); pressing to sit or stand there covers first with a hold (`HelmSeatAnswerWaitSeconds`, 0.5 s) and sends the request in the dark, the seat's answer ends the hold |
 | A dropped session | `ConnectionNetworkManager.StopSessionAndReturnToMenu` uncovers once the menu is back, so a drop during a map change does not leave the menu covered |
 
 ## Known limits

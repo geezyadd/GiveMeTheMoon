@@ -1,3 +1,4 @@
+using System;
 using Features.GrabModule.Scripts;
 using Mirror;
 using UnityEngine;
@@ -15,6 +16,14 @@ namespace Features.ShipModule.Scripts {
                 return false;
 
             return _socket.HasOccupant == false || IsSeatedHere(user);
+        }
+
+        // A station that hides sitting down and standing up (the helm) sends the request itself.
+        public override void OwnerUse(Action send) {
+            if (_socket != null && _socket.Station is ISeatStationCoveredUse coveredUse)
+                coveredUse.OwnerUseCovered(send);
+            else
+                send();
         }
 
         public override void ServerUse(NetworkIdentity user, GrabController grab) {

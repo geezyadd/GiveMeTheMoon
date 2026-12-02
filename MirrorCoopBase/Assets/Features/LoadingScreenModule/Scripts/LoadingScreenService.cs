@@ -38,7 +38,10 @@ namespace Features.LoadingScreenModule {
             Fade(Uncovered, _view.FadeOutSeconds, delaySeconds, onComplete);
         }
 
-        public void CoverBriefly(float coverSeconds, float uncoverSeconds, Action whenCovered) {
+        public void CoverBriefly(float coverSeconds, float uncoverSeconds, Action whenCovered) =>
+            CoverBriefly(coverSeconds, 0f, uncoverSeconds, whenCovered);
+
+        public void CoverBriefly(float coverSeconds, float holdSeconds, float uncoverSeconds, Action whenCovered) {
             bool isCoveredByOthers = Mathf.Approximately(_target, Covered) && _isBrief == false;
             if (isCoveredByOthers) {
                 Fade(Covered, coverSeconds, 0f, whenCovered);
@@ -52,7 +55,7 @@ namespace Features.LoadingScreenModule {
                     return;
 
                 _isBrief = false;
-                Fade(Uncovered, uncoverSeconds, 0f, null);
+                Fade(Uncovered, uncoverSeconds, holdSeconds, null);
             });
         }
 

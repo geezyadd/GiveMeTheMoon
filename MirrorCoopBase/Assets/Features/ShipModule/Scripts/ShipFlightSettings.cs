@@ -18,6 +18,12 @@ namespace Features.ShipModule.Scripts {
         [SerializeField] private float _cargoCatchMaxHeight = 6f;
         [Tooltip("A pilot on a client sends its helm steer to the server at most this often (s).")]
         [SerializeField] private float _helmSteerSendSeconds = 0.03f;
+        [Tooltip("Sitting at the helm or standing up, the screen goes black this fast, the camera cuts in the dark (s).")]
+        [SerializeField, Min(0f)] private float _helmViewCoverSeconds = 0.25f;
+        [Tooltip("Pressing to sit at the helm or stand up, the request goes in the dark; the screen stays black up to this long for the seat's answer (s).")]
+        [SerializeField, Min(0f)] private float _helmSeatAnswerWaitSeconds = 0.5f;
+        [Tooltip("Then the screen comes back this fast (s).")]
+        [SerializeField, Min(0f)] private float _helmViewUncoverSeconds = 0.4f;
 
         public ShipFlightMode FlightMode =>
             _flightMode == ShipFlightMode.None ? ShipFlightMode.TravelInSpace : _flightMode;
@@ -32,5 +38,8 @@ namespace Features.ShipModule.Scripts {
         public float SwayDamping => Mathf.Clamp(_swayDamping, 0.05f, 0.95f);
         public float CargoCatchMaxHeight => _cargoCatchMaxHeight;
         public float HelmSteerSendSeconds => Mathf.Max(0f, _helmSteerSendSeconds);
+        public float HelmViewCoverSeconds => _helmViewCoverSeconds;
+        public float HelmViewUncoverSeconds => _helmViewUncoverSeconds;
+        public float HelmSeatAnswerWaitSeconds => _helmSeatAnswerWaitSeconds;
     }
 }
