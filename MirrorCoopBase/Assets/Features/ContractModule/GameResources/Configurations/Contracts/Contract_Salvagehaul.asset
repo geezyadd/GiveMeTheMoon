@@ -25,6 +25,8 @@ MonoBehaviour:
     _weight: 1
   - _item: {fileID: 11400000, guid: c6d30475963bc15479a53aa62d354851, type: 2}
     _weight: 1
+  - _item: {fileID: 11400000, guid: 0f0a42a09b656bd45b4ac87c1e2ec69d, type: 2}
+    _weight: 1
   _mixingRules:
     _isRepeatForbidden: 0
     _guaranteedVariants: []
