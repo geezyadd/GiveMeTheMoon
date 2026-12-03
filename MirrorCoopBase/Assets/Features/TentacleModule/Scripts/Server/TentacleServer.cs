@@ -21,11 +21,13 @@ namespace Features.TentacleModule.Scripts.Server {
 
         public TentacleAnchor Start(ShipBase ship, TentacleGrab grab, double now) {
             double holdTime = now + _configuration.HoldDelaySeconds;
-            TentacleAnchor anchor = new(_nextId++, ship, grab, _configuration.Health, holdTime, holdTime + NextJerkDelay());
+            float reach = _configuration.Prefab != null ? _configuration.Prefab.ReachMeters : float.MaxValue;
+            Vector3 gripFromPosition = Vector3.Scale(grab.GripLocal, ship.transform.lossyScale);
+            TentacleAnchor anchor = new(_nextId++, ship, grab, _configuration.Health, holdTime, holdTime + NextJerkDelay(), reach, gripFromPosition);
             _anchors.Add(anchor);
             NetworkServer.SendToAll(new TentacleSpawnMessage { Id = anchor.Id, GripLocal = grab.GripLocal, RootWorld = grab.RootWorld, RootRotation = grab.RootRotation });
-            float reach = Vector3.Distance(grab.RootWorld, ship.transform.TransformPoint(grab.GripLocal));
-            Debug.Log($"[Tentacle] {anchor.Id} grabs the ship's bow: cruise speed {ship.CruiseVelocity.magnitude:0.0} m/s, root {reach:0.0} m from the grip now");
+            float distance = Vector3.Distance(grab.RootWorld, ship.transform.TransformPoint(grab.GripLocal));
+            Debug.Log($"[Tentacle] {anchor.Id} grabs the ship's bow: cruise speed {ship.CruiseVelocity.magnitude:0.0} m/s, root {distance:0.0} m from the grip now, reach {reach:0.0} m");
             return anchor;
         }
 

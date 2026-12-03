@@ -25,8 +25,10 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   the ship runs into the hold instead of carrying the tentacle along. The card runs until the tentacle lets go.
 - **Hold** (server, `TentacleHoldSystem`, every physics step, from `HoldDelaySeconds` (0.6) after the spawn, when
   the tentacle has closed on the bow; before that the ship flies on): `ShipBase.Hold` (`IShipHold`, ShipModule): the
-  ship's own speed brakes to 0 at `BrakeAcceleration` (30 m/s²) whatever the throttle says; the helm still turns it, but at most `MaxTurnDegrees` (30) either way from the heading at
-  the grab (further the tentacle would tear).
+  ship's own speed brakes to 0 at `BrakeAcceleration` (30 m/s²) whatever the throttle says; the helm still turns it, but only as far as the tentacle gives
+  (`IShipTurnLimit` on `TentacleAnchor`, `TentacleReachRule`): a turn step that pulls the grip further from the root
+  is refused once the root-to-grip distance reaches 0.95 of the chain's length (`TentacleBody.ReachMeters`, read
+  from the prefab), so it does not tear; turning back is always allowed.
   It does not drag the ship anywhere: `DragSpeed` and `JerkSpeed` are 0 (off). Set above 0 they drag it back along
   the heading (`IShipKnockback.SustainKnockback`) and jerk it every 3-5 s (a push, a shake on every peer through
   `ShipImpactSync`, no damage, and the view's snap). The ship leaving cruise frees it.

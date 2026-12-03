@@ -70,6 +70,18 @@ namespace Features.TentacleModule.Scripts.View {
         private float _goneSeconds;
 
         public int Id { get; private set; }
+
+        // The chain's length from the pinned root segment to the tip, metres: as far as it reaches when pulled straight
+        // (read from the prefab too).
+        public float ReachMeters {
+            get {
+                float length = 0f;
+                for (int i = 1; i < _body.Limbs.Count; i++)
+                    length += Vector3.Distance(_body.Limbs[i - 1].transform.position, _body.Limbs[i].transform.position);
+
+                return length;
+            }
+        }
         public bool IsGone => _releaseAge >= _goneSeconds;
         public bool IsHolding => _releaseAge < 0f;
 

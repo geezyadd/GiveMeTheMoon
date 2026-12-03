@@ -99,11 +99,11 @@ namespace Features.ShipModule.Scripts {
 
         public bool IsHeld => _flight.IsHeld;
 
-        public void Hold(float brakeAcceleration, float maxTurnDegrees) =>
-            _flight.SetHold(true, brakeAcceleration, maxTurnDegrees);
+        public void Hold(float brakeAcceleration, IShipTurnLimit turnLimit) =>
+            _flight.SetHold(true, brakeAcceleration, turnLimit);
 
         public void Release() =>
-            _flight.SetHold(false, 0f, 0f);
+            _flight.SetHold(false, 0f, null);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public void SetDebugSteer(bool active, float steer) {

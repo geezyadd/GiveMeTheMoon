@@ -25,8 +25,6 @@ namespace Features.TentacleModule.Scripts.Configuration {
         [Header("Hold and drag")]
         [Tooltip("The ship's own speed brakes to 0 this fast when grabbed, m/s².")]
         [SerializeField, Min(0.1f)] private float _brakeAcceleration = 30f;
-        [Tooltip("While held the helm turns the ship at most this far either way from its heading at the grab, degrees (0: no limit): further, the tentacle would be torn.")]
-        [SerializeField, Min(0f)] private float _maxTurnDegrees = 30f;
         [Tooltip("The tentacle drags the ship back at least this fast, m/s. 0: it only holds the ship still.")]
         [SerializeField, Min(0f)] private float _dragSpeed;
         [Tooltip("Seconds between jerks (min, max).")]
@@ -53,7 +51,6 @@ namespace Features.TentacleModule.Scripts.Configuration {
         public float RootOutMeters => _rootOutMeters;
         public float RootDownMeters => _rootDownMeters;
         public float BrakeAcceleration => _brakeAcceleration;
-        public float MaxTurnDegrees => _maxTurnDegrees;
         public float DragSpeed => _dragSpeed;
         public float MinJerkIntervalSeconds => Mathf.Min(_jerkIntervalSeconds.x, _jerkIntervalSeconds.y);
         public float MaxJerkIntervalSeconds => Mathf.Max(_jerkIntervalSeconds.x, _jerkIntervalSeconds.y);
