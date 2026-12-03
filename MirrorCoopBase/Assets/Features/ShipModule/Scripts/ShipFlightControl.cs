@@ -30,6 +30,7 @@ namespace Features.ShipModule.Scripts {
         internal Vector3 Position => _flight.Position;
         internal Quaternion Rotation => _flight.Rotation;
         public Vector3 Velocity => _flight.Velocity;
+        public Vector3 CruiseVelocity => _flight.CruiseVelocity;
 
         internal ShipFlightControl(
             System.Func<ShipFlightSettings> flightSettings,

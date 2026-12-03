@@ -21,7 +21,7 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   `TentacleGrabRule`: the grip is the bow (ship space: the front of the box around the hull, in its middle) on the
   deck edge plus `GrabHeightMeters` (0.2). The root is fixed in the world: `RootOutMeters` (5) ahead of and
   `RootDownMeters` (5) below the grip as it will be when the ship stands (it flies on for `HoldDelaySeconds`, then
-  brakes: speed x delay + speed² / 2 x brake ahead along its travel, `ShipBase.FlightVelocity`), facing that grip. So
+  brakes: speed x delay + speed² / 2 x brake ahead along its travel, `ShipBase.CruiseVelocity`: the cruise speed along the heading, 0 when the ship stands), facing that grip. So
   the ship runs into the hold instead of carrying the tentacle along. The card runs until the tentacle lets go.
 - **Hold** (server, `TentacleHoldSystem`, every physics step, from `HoldDelaySeconds` (0.6) after the spawn, when
   the tentacle has closed on the bow; before that the ship flies on): `ShipBase.Hold` (`IShipHold`, ShipModule): the

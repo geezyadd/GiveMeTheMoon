@@ -58,6 +58,18 @@ namespace Features.ShipModule.Scripts {
 
         public Vector3 Position => _position;
         public Vector3 Velocity => _velocity;
+        // The ship's own travel in cruise: its cruise speed along the heading, without knockbacks, dodge or wobble
+        // (zero when it stands or flies in place).
+        public Vector3 CruiseVelocity {
+            get {
+                if (_phase != Phase.Cruise || _mode != ShipFlightMode.TravelInSpace)
+                    return Vector3.zero;
+
+                Vector3 forward = _restHeading * Vector3.forward;
+                forward.y = 0f;
+                return forward.sqrMagnitude < 0.0001f ? Vector3.zero : forward.normalized * _cruiseSpeed.Current;
+            }
+        }
         public Quaternion Rotation { get; private set; } = Quaternion.identity;
 
         public void BeginTakeoff(

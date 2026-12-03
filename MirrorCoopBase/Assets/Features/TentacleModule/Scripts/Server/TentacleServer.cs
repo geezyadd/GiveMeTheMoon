@@ -24,7 +24,8 @@ namespace Features.TentacleModule.Scripts.Server {
             TentacleAnchor anchor = new(_nextId++, ship, grab, _configuration.Health, holdTime, holdTime + NextJerkDelay());
             _anchors.Add(anchor);
             NetworkServer.SendToAll(new TentacleSpawnMessage { Id = anchor.Id, GripLocal = grab.GripLocal, RootWorld = grab.RootWorld, RootRotation = grab.RootRotation });
-            Debug.Log($"[Tentacle] {anchor.Id} grabs the ship's bow");
+            float reach = Vector3.Distance(grab.RootWorld, ship.transform.TransformPoint(grab.GripLocal));
+            Debug.Log($"[Tentacle] {anchor.Id} grabs the ship's bow: cruise speed {ship.CruiseVelocity.magnitude:0.0} m/s, root {reach:0.0} m from the grip now");
             return anchor;
         }
 

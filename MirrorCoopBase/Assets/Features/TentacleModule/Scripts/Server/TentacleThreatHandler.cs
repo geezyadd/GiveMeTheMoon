@@ -58,7 +58,7 @@ namespace Features.TentacleModule.Scripts.Server {
                 ? surfaceY
                 : hull.Center.y + hull.HalfExtents.y;
             Vector3 grip = TentacleGrabRule.BowGrip(hull.Center, hull.HalfExtents, deckTop, _configuration.GrabHeightMeters);
-            return TentacleGrabRule.Pick(grip, ship.transform.position, ship.transform.rotation, ship.FlightVelocity,
+            return TentacleGrabRule.Pick(grip, ship.transform.position, ship.transform.rotation, ship.CruiseVelocity,
                                          _configuration.HoldDelaySeconds, _configuration.BrakeAcceleration,
                                          _configuration.RootOutMeters, _configuration.RootDownMeters);
         }
