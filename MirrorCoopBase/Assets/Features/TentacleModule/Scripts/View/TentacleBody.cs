@@ -81,6 +81,7 @@ namespace Features.TentacleModule.Scripts.View {
         private Vector3 _anchorEffectScale = Vector3.one;
         private Renderer[] _renderers = Array.Empty<Renderer>();
         private MaterialPropertyBlock _portalBlock;
+        private Vector3 _carriedFrom;
         private float _reachMeters;
         private bool _isPinned;
 
@@ -156,6 +157,7 @@ namespace Features.TentacleModule.Scripts.View {
             _depthMeters = _reachMeters + 0.5f;
             ApplyDepth();
             PlaceSegments();
+            _carriedFrom = transform.position;
             IgnoreShipColliders(ship);
             _tipLimb.Rigidbody.isKinematic = false;
             foreach (TentacleHitbox hitbox in _hitboxes)
@@ -235,9 +237,13 @@ namespace Features.TentacleModule.Scripts.View {
                 _anchorEffect.localScale = _anchorEffectScale * Mathf.SmoothStep(0f, 1f, open);
             }
 
+            // Gone into the closed void: nothing of it shows any more.
+            bool isShown = IsHolding || open > 0f;
             _portalBlock.SetVector(PORTAL_PLANE, new Vector4(0f, 1f, 0f, -hole.y));
-            foreach (Renderer meshRenderer in _renderers)
+            foreach (Renderer meshRenderer in _renderers) {
                 meshRenderer.SetPropertyBlock(_portalBlock);
+                meshRenderer.enabled = isShown;
+            }
         }
 
         // Before the pose sampler and every force: the pinned segment stays on the root point, and while holding the tip
@@ -246,6 +252,7 @@ namespace Features.TentacleModule.Scripts.View {
             if (_rootLimb == null)
                 return;
 
+            CarryDown();
             PinRoot();
             if (!IsHolding || _ship == null)
                 return;
@@ -285,6 +292,20 @@ namespace Features.TentacleModule.Scripts.View {
         private void OnRigEvaluating(Vector3 animatedPoseShift) {
             if (_ship != null)
                 _ikTarget.position = _ship.TransformPoint(_gripLocal) + animatedPoseShift;
+        }
+
+        // Let go, it sinks as a whole: every segment moves down with the root, not only chasing it, so none is left
+        // hanging above the void when it closes.
+        private void CarryDown() {
+            Vector3 delta = transform.position - _carriedFrom;
+            _carriedFrom = transform.position;
+            if (IsHolding || delta.sqrMagnitude < 0.000001f)
+                return;
+
+            foreach (RagdollLimb limb in _body.Limbs) {
+                if (limb != _rootLimb && !limb.Rigidbody.isKinematic)
+                    limb.Rigidbody.position += delta;
+            }
         }
 
         private void PinRoot() {
