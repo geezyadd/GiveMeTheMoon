@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace Features.TentacleModule.Scripts.Server {
     // Server: the tentacles holding the ship. A grab, a jerk and a release go to every peer; the ship is held while
-    // any tentacle holds it.
+    // any tentacle holds it, from its HoldTime on (TentacleHoldSystem).
     public sealed class TentacleServer {
         private readonly TentacleConfiguration _configuration;
         private readonly List<TentacleAnchor> _anchors = new();
@@ -20,9 +20,9 @@ namespace Features.TentacleModule.Scripts.Server {
             _configuration = configuration;
 
         public TentacleAnchor Start(ShipBase ship, TentacleGrab grab, double now) {
-            TentacleAnchor anchor = new(_nextId++, ship, grab, _configuration.Health, now + _configuration.GrabSeconds + NextJerkDelay());
+            double holdTime = now + _configuration.HoldDelaySeconds;
+            TentacleAnchor anchor = new(_nextId++, ship, grab, _configuration.Health, holdTime, holdTime + NextJerkDelay());
             _anchors.Add(anchor);
-            ship.Hold.Hold(_configuration.BrakeAcceleration);
             NetworkServer.SendToAll(new TentacleSpawnMessage { Id = anchor.Id, GripLocal = grab.GripLocal, RootLocal = grab.RootLocal, Side = grab.Side });
             Debug.Log($"[Tentacle] {anchor.Id} grabbed the ship ({(grab.Side > 0f ? "starboard" : "port")})");
             return anchor;

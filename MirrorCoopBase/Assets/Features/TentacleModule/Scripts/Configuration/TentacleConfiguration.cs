@@ -9,6 +9,8 @@ namespace Features.TentacleModule.Scripts.Configuration {
         [SerializeField] private TentacleBody _prefab;
         [Tooltip("Seconds the tentacle takes to reach the hull and grab it.")]
         [SerializeField, Min(0.05f)] private float _grabSeconds = 0.8f;
+        [Tooltip("Seconds from the spawn before the ship is held: the tentacle grows and closes on the hull first (the body's reach delay plus the grab seconds and a little), so the ship stops when it is grabbed, not before.")]
+        [SerializeField, Min(0f)] private float _holdDelaySeconds = 1.3f;
         [Tooltip("Seconds the tentacle takes to let go and sink away after it dies.")]
         [SerializeField, Min(0f)] private float _goneSeconds = 1.5f;
 
@@ -49,6 +51,7 @@ namespace Features.TentacleModule.Scripts.Configuration {
 
         public TentacleBody Prefab => _prefab;
         public float GrabSeconds => _grabSeconds;
+        public float HoldDelaySeconds => _holdDelaySeconds;
         public float GoneSeconds => _goneSeconds;
         public float LengthShare => _lengthShare;
         public float GrabHeightMeters => _grabHeightMeters;

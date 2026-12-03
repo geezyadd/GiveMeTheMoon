@@ -21,7 +21,8 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   (`TentacleGrabRule`, ship space): a random side, along the hull within `LengthShare` (0.6) of its half length, on the
   deck edge plus `GrabHeightMeters` (0.2). The root grows `RootOutMeters` (6) out, `RootDownMeters` (5) down and
   `RootBackMeters` (2) back from it. The card runs until the tentacle lets go.
-- **Hold** (server, `TentacleHoldSystem`, every physics step): `ShipBase.Hold` (`IShipHold`, ShipModule): the ship's
+- **Hold** (server, `TentacleHoldSystem`, every physics step, from `HoldDelaySeconds` (1.3) after the spawn, when
+  the tentacle has closed on the hull; before that the ship flies on): `ShipBase.Hold` (`IShipHold`, ShipModule): the ship's
   own speed brakes to 0 at `BrakeAcceleration` (14 m/s²) whatever the throttle says; the helm still turns it. The
   tentacle drags it at least `DragSpeed` (2.5 m/s) back along the heading, `DragSideShare` (0.3) towards its side
   (`IShipKnockback.SustainKnockback`). Every 3-5 s a jerk: a push of `JerkSpeed` (6 m/s) along the drag, a shake on

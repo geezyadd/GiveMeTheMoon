@@ -54,6 +54,9 @@ namespace Features.TentacleModule.Scripts.Server {
         }
 
         private void Hold(TentacleAnchor anchor, double now) {
+            if (now < anchor.HoldTime)
+                return;
+
             ShipBase ship = anchor.Ship;
             ship.Hold.Hold(_configuration.BrakeAcceleration);
             Vector3 drag = DragDirection(ship.transform, anchor.Grab.Side);

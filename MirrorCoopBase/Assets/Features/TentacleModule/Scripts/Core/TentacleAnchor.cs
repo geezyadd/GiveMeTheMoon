@@ -8,12 +8,15 @@ namespace Features.TentacleModule.Scripts.Core {
         public TentacleGrab Grab { get; }
         public float Health { get; private set; }
         public double NextJerkTime { get; set; }
+        // Until then it is still reaching for the hull: the ship flies on.
+        public double HoldTime { get; }
 
-        public TentacleAnchor(int id, ShipBase ship, TentacleGrab grab, float health, double nextJerkTime) {
+        public TentacleAnchor(int id, ShipBase ship, TentacleGrab grab, float health, double holdTime, double nextJerkTime) {
             Id = id;
             Ship = ship;
             Grab = grab;
             Health = health;
+            HoldTime = holdTime;
             NextJerkTime = nextJerkTime;
         }
 
