@@ -59,7 +59,8 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
 - **Shipped cards** (`DirectorConfiguration_Default`): `ship_random_breach` (0.15, weight 1.5, cooldown 20 s, while
   `hull_share > 0.3` and `open_breaches < 1`) and `ship_random_breakdown` (0.15, weight 1.5, cooldown 25 s, while
   `broken_modules < 2`), handlers in ShipDamageModule; `ship_meteor_shower` (0.4, amount 8 meteors, weight 1, cooldown
-  60 s), handler in [MeteorModule](../MeteorModule/AGENTS.md).
+  60 s), handler in [MeteorModule](../MeteorModule/AGENTS.md); `ship_tentacle_anchor` (0.5, weight 1, cooldown 90 s;
+  runs until the tentacle dies), handler in [TentacleModule](../TentacleModule/AGENTS.md).
 - **A new card:** a handler class in its module (`IThreatHandler`, registered in `Initialize`) plus an entry in
   `DirectorConfiguration_Default`. **A new signal:** a sensor (`IDirectorSensor`, registered in `IDirectorSensorRegistry`)
   and an id; conditions and modifiers name it in the configuration. The director's code does not change.

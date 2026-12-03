@@ -1,0 +1,82 @@
+using System.Collections.Generic;
+using Features.ShipModule.Scripts;
+using Features.TentacleModule.Scripts.Configuration;
+using Features.TentacleModule.Scripts.Core;
+using Features.TentacleModule.Scripts.Network;
+using Mirror;
+using UnityEngine;
+
+namespace Features.TentacleModule.Scripts.Server {
+    // Server: the tentacles holding the ship. A grab, a jerk and a release go to every peer; the ship is held while
+    // any tentacle holds it.
+    public sealed class TentacleServer {
+        private readonly TentacleConfiguration _configuration;
+        private readonly List<TentacleAnchor> _anchors = new();
+        private int _nextId = 1;
+
+        public IReadOnlyList<TentacleAnchor> Anchors => _anchors;
+
+        public TentacleServer(TentacleConfiguration configuration) =>
+            _configuration = configuration;
+
+        public TentacleAnchor Start(ShipBase ship, TentacleGrab grab, double now) {
+            TentacleAnchor anchor = new(_nextId++, ship, grab, _configuration.Health, now + _configuration.GrabSeconds + NextJerkDelay());
+            _anchors.Add(anchor);
+            ship.Hold.Hold(_configuration.BrakeAcceleration);
+            NetworkServer.SendToAll(new TentacleSpawnMessage { Id = anchor.Id, GripLocal = grab.GripLocal, RootLocal = grab.RootLocal, Side = grab.Side });
+            Debug.Log($"[Tentacle] {anchor.Id} grabbed the ship ({(grab.Side > 0f ? "starboard" : "port")})");
+            return anchor;
+        }
+
+        public bool TryGet(int id, out TentacleAnchor anchor) {
+            foreach (TentacleAnchor candidate in _anchors) {
+                if (candidate.Id != id)
+                    continue;
+
+                anchor = candidate;
+                return true;
+            }
+
+            anchor = null;
+            return false;
+        }
+
+        // A weapon or a slap hurt it: at 0 health it lets go.
+        public void Damage(int id, float damage) {
+            if (TryGet(id, out TentacleAnchor anchor) && anchor.TakeDamage(damage))
+                End(anchor, true);
+        }
+
+        public void Jerk(TentacleAnchor anchor, double now) {
+            anchor.NextJerkTime = now + NextJerkDelay();
+            NetworkServer.SendToAll(new TentacleJerkMessage { Id = anchor.Id });
+        }
+
+        public void End(TentacleAnchor anchor, bool isKilled) {
+            if (!_anchors.Remove(anchor))
+                return;
+
+            if (anchor.Ship != null && !IsHolding(anchor.Ship))
+                anchor.Ship.Hold.Release();
+
+            NetworkServer.SendToAll(new TentacleEndMessage { Id = anchor.Id, IsKilled = isKilled });
+            Debug.Log($"[Tentacle] {anchor.Id} let go ({(isKilled ? "killed" : "the ship stopped flying")})");
+        }
+
+        // The server stopped: nothing to tell anyone.
+        public void Forget() =>
+            _anchors.Clear();
+
+        private bool IsHolding(ShipBase ship) {
+            foreach (TentacleAnchor anchor in _anchors) {
+                if (anchor.Ship == ship)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private double NextJerkDelay() =>
+            Random.Range(_configuration.MinJerkIntervalSeconds, _configuration.MaxJerkIntervalSeconds);
+    }
+}

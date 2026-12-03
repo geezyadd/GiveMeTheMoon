@@ -321,3 +321,11 @@ MonoBehaviour:
     _cooldownSeconds: 60
     _minLoop: 0
     _conditions: []
+  - _id: ship_tentacle_anchor
+    _displayName: Tentacle anchor
+    _tension: 0.5
+    _amount: 1
+    _weight: 1
+    _cooldownSeconds: 90
+    _minLoop: 0
+    _conditions: []

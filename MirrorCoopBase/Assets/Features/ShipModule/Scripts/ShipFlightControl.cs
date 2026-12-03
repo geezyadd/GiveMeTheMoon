@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace Features.ShipModule.Scripts {
-    internal sealed class ShipFlightControl : IShipFlightControl, IShipKnockback
+    internal sealed class ShipFlightControl : IShipFlightControl, IShipKnockback, IShipHold
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         , IShipFlightControlDebug
 #endif
@@ -95,6 +95,14 @@ namespace Features.ShipModule.Scripts {
 
         public void SustainKnockback(Vector3 direction, float minimumSpeed) =>
             _flight.SustainKnockback(direction, minimumSpeed);
+
+        public bool IsHeld => _flight.IsHeld;
+
+        public void Hold(float brakeAcceleration) =>
+            _flight.SetHold(true, brakeAcceleration);
+
+        public void Release() =>
+            _flight.SetHold(false, 0f);
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public void SetDebugSteer(bool active, float steer) {

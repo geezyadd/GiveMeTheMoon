@@ -205,6 +205,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c60857d31a3a9740ad570e7cca6a13b
+    m_Address: TentacleConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a0d881f442754f33867f61b267c2695b
     m_Address: ShipDamageConfiguration_Default
     m_ReadOnly: 0

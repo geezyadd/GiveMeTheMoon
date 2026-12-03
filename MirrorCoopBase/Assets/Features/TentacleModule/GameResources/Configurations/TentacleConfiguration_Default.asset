@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 915a6f0ce478fe047a52ad64dc4e158d, type: 3}
+  m_Name: TentacleConfiguration_Default
+  m_EditorClassIdentifier: 
+  _prefab: {fileID: 1036224017849037789, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+  _grabSeconds: 0.8
+  _goneSeconds: 1.5
+  _lengthShare: 0.6
+  _grabHeightMeters: 0.2
+  _rootOutMeters: 6
+  _rootDownMeters: 5
+  _rootBackMeters: 2
+  _brakeAcceleration: 14
+  _dragSpeed: 2.5
+  _dragSideShare: 0.3
+  _jerkIntervalSeconds: {x: 3, y: 5}
+  _jerkSpeed: 6
+  _jerkFadeSeconds: 0.8
+  _jerkMaxAcceleration: 20
+  _jerkShakeStrength: 0.3
+  _health: 100
+  _slapDamage: 20

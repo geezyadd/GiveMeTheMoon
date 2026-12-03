@@ -1,0 +1,25 @@
+{
+    "name": "Features.TentacleModule",
+    "rootNamespace": "Features.TentacleModule",
+    "references": [
+        "GUID:3b5eff428eda466ebde9ed0aa64229c5",
+        "GUID:b8d8948564f44a0095ad17b6f5b71bcd",
+        "GUID:ec7e8f1783e34cd7a6ba8441101f8f7e",
+        "GUID:a9338826aac34148b4c7fe27f13919d0",
+        "GUID:a637b2d2f1cb470a8bea9746a87397c0",
+        "GUID:7c3e1a9b4d2f4e6a8b0c1d2e3f4a5b6c",
+        "GUID:17165daca0228e743aa1f6386d3b5532",
+        "GUID:7f7d1af65c2641843945d409d28f2e20",
+        "GUID:30817c1a0e6d646d99c048fc403f5979",
+        "GUID:0d8beb7f090555447a6cf5ce9e54dbb4"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

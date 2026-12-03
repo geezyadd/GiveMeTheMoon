@@ -72,6 +72,7 @@ namespace Features.ShipModule.Scripts {
         public ShipHullVolume HullVolume => _hullVolume;
         internal ShipConditionSync ConditionSync => _conditionSync;
         public IShipKnockback Knockback => _flightControl;
+        public IShipHold Hold => _flightControl;
         internal ShipThrottleLever Throttle => _throttle;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         // Public for the loop tests: their pilot faces the ship to the destination, as a crew does by radar.
