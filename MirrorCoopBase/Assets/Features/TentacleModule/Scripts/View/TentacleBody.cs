@@ -85,6 +85,8 @@ namespace Features.TentacleModule.Scripts.View {
         private Renderer[] _renderers = Array.Empty<Renderer>();
         private MaterialPropertyBlock _portalBlock;
         private float _belowMeters;
+        private bool _isRising;
+        private Vector3[] _bindLocalPositions = Array.Empty<Vector3>();
         private float _carriedBelowMeters;
         private float _reachMeters;
         private bool _isPinned;
@@ -126,6 +128,9 @@ namespace Features.TentacleModule.Scripts.View {
                 limb.Rigidbody.useGravity = false;
 
             _rootLimb.Rigidbody.isKinematic = true;
+            _bindLocalPositions = new Vector3[_body.Limbs.Count];
+            for (int i = 0; i < _body.Limbs.Count; i++)
+                _bindLocalPositions[i] = _body.Limbs[i].transform.localPosition;
             if (_anchorEffect != null)
                 _anchorEffectScale = _anchorEffect.localScale;
 
@@ -163,7 +168,7 @@ namespace Features.TentacleModule.Scripts.View {
             PlaceSegments();
             _carriedBelowMeters = _belowMeters;
             IgnoreShipColliders(ship);
-            _tipLimb.Rigidbody.isKinematic = false;
+            StartRise();
             foreach (TentacleHitbox hitbox in _hitboxes)
                 hitbox.Arm(targetId);
 
@@ -187,6 +192,7 @@ namespace Features.TentacleModule.Scripts.View {
             if (!IsHolding)
                 return;
 
+            EndRise();
             _releaseAge = 0f;
             _releaseWeight = _rig.weight;
             if (_tipLimb != null)
@@ -214,6 +220,7 @@ namespace Features.TentacleModule.Scripts.View {
             _jerkAge += dt;
             ApplyDepth();
         }
+
 
         // The void sits on the root point (snapped back by a jerk); the tentacle stands as far below it as it has not
         // risen yet or has sunk again, and its material presses whatever is below the void flat onto it, so it grows
@@ -262,6 +269,15 @@ namespace Features.TentacleModule.Scripts.View {
 
             CarryWithDepth();
             PinRoot();
+            if (_isRising) {
+                if (_age < _riseSeconds) {
+                    PlaceOnPose();
+                    return;
+                }
+
+                EndRise();
+            }
+
             if (!IsHolding || _ship == null)
                 return;
 
@@ -318,6 +334,46 @@ namespace Features.TentacleModule.Scripts.View {
             foreach (RagdollLimb limb in _body.Limbs) {
                 if (limb != _rootLimb && !limb.Rigidbody.isKinematic)
                     limb.Rigidbody.position += delta;
+            }
+        }
+
+        // Rising out of the void the segments do not chase the animated pose (they lag behind the fast rise and the
+        // Appear twist, hit their joint limits and unwind for seconds after): they stand exactly in it, kinematic, each
+        // on its parent at its bind offset turned by the pose. Risen, physics takes them from there.
+        private void StartRise() {
+            _isRising = true;
+            foreach (RagdollLimb limb in _body.Limbs)
+                limb.Rigidbody.isKinematic = true;
+        }
+
+        private void EndRise() {
+            if (!_isRising)
+                return;
+
+            _isRising = false;
+            foreach (RagdollLimb limb in _body.Limbs) {
+                if (limb == _rootLimb)
+                    continue;
+
+                limb.Rigidbody.isKinematic = false;
+                limb.Rigidbody.linearVelocity = Vector3.zero;
+                limb.Rigidbody.angularVelocity = Vector3.zero;
+            }
+        }
+
+        private void PlaceOnPose() {
+            for (int i = 0; i < _body.Limbs.Count; i++) {
+                RagdollLimb limb = _body.Limbs[i];
+                RagdollLimb parent = limb.Parent;
+                if (limb == _rootLimb || parent == null)
+                    continue;
+
+                Quaternion inParent = limb.HasTarget ? limb.Target.RotationInParent : limb.BindRotationInParent;
+                Quaternion rotation = parent.Rigidbody.rotation * inParent;
+                Vector3 position = parent.Rigidbody.position + parent.Rigidbody.rotation * Vector3.Scale(_bindLocalPositions[i], parent.transform.lossyScale);
+                limb.Rigidbody.position = position;
+                limb.Rigidbody.rotation = rotation;
+                limb.transform.SetPositionAndRotation(position, rotation);
             }
         }
 
