@@ -5,6 +5,7 @@ using Features.CameraModule.Scripts;
 using Features.ConstellationModule.Scripts.Configurations;
 using Features.ContractModule.Scripts.Configurations;
 using Features.DirectorModule.Scripts.Configuration;
+using Features.MeteorModule.Scripts.Configuration;
 using Features.ConstellationModule.Scripts.Definitions;
 using Features.ConstellationSearchModule.Scripts.Configurations;
 using Features.TelescopeModule;
@@ -119,6 +120,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<PoiEyeConfiguration>(Address.Configurations.PoiEyeConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<PoiFakeCardsConfiguration>(Address.Configurations.PoiFakeCardsConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<DirectorConfiguration>(Address.Configurations.DirectorConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<MeteorShowerConfiguration>(Address.Configurations.MeteorShowerConfiguration_Default).AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
                         Container.BindConfigurationFromAddressables<Features.ShipModule.Scripts.Debug.WeaponDebugTargetConfiguration>(Address.Configurations.WeaponDebugTargetConfiguration_Default).AsSingle();
 #endif

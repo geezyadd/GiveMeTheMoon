@@ -313,3 +313,11 @@ MonoBehaviour:
     - _signalId: broken_modules
       _comparison: 0
       _value: 2
+  - _id: ship_meteor_shower
+    _displayName: Meteor shower
+    _tension: 0.4
+    _amount: 8
+    _weight: 1
+    _cooldownSeconds: 60
+    _minLoop: 0
+    _conditions: []

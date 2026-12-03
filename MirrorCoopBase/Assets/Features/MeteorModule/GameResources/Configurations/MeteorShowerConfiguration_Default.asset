@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f83ff78831754cd1b9a0d6de6d9339e3, type: 3}
+  m_Name: MeteorShowerConfiguration_Default
+  m_EditorClassIdentifier: 
+  _maxYawDegrees: 70
+  _pitchDegrees: {x: 5, y: 25}
+  _meteorJitterDegrees: 6
+  _warningSeconds: {x: 3, y: 5}
+  _showerSeconds: 12
+  _flightSeconds: 2.5
+  _flightAfterAimSeconds: 1.5
+  _speed: 110
+  _aimSpreadMeters: 4
+  _missChance: 0.3
+  _missOffsetMeters: {x: 18, y: 35}
+  _largeChance: 0.5
+  _small:
+    _prefab: {fileID: 0}
+    _radius: 1.5
+    _damage: 4
+    _impactStrength: 0.35
+    _health: 1
+  _large:
+    _prefab: {fileID: 0}
+    _radius: 4
+    _damage: 12
+    _impactStrength: 0.9
+    _health: 60
+  _warningPrefab: {fileID: 0}
+  _warningDistanceMeters: 260

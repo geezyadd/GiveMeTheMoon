@@ -56,6 +56,10 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
 - **Pressure holds** (`_holds`, `DirectorHoldRule`): while all of a hold's conditions hold, a relief hold sends the
   director to relief and keeps it there; a pause hold (`_isRelief: 0`) only stops new cards. Shipped: `open_breaches`
   (pause at `open_breaches >= 3`).
+- **Shipped cards** (`DirectorConfiguration_Default`): `ship_random_breach` (0.15, weight 1.5, cooldown 20 s, while
+  `hull_share > 0.3` and `open_breaches < 1`) and `ship_random_breakdown` (0.15, weight 1.5, cooldown 25 s, while
+  `broken_modules < 2`), handlers in ShipDamageModule; `ship_meteor_shower` (0.4, amount 8 meteors, weight 1, cooldown
+  60 s), handler in [MeteorModule](../MeteorModule/AGENTS.md).
 - **A new card:** a handler class in its module (`IThreatHandler`, registered in `Initialize`) plus an entry in
   `DirectorConfiguration_Default`. **A new signal:** a sensor (`IDirectorSensor`, registered in `IDirectorSensorRegistry`)
   and an id; conditions and modifiers name it in the configuration. The director's code does not change.
@@ -64,11 +68,10 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
 Debug window -> Director (host, `DirectorDebugSystem`): "Log state" (tension, phase, floor / ceiling, the phase's budget
 left, difficulty, active hold, in the log: the window has no read-only values), "Tension" (slider 0..1, opens at the
 current tension; in cruise), "Difficulty multiplier" (slider 0..3), "Force peak", "Force relief" (in cruise),
-"Start: <card>" per card (none yet). Every phase start and card start is logged with `[Director]`.
+"Start: <card>" per card (starts it now whatever the phase, the budget and the limits; the card's own checks still
+apply). Every phase start and card start is logged with `[Director]`.
 
 ## Known limits
-- **No threat cards yet** (`_threats` is empty): the phases, the tension and the budget run, but nothing starts. The
-  cards will be picked together with the user.
 - Not checked in Play mode or with two players; only the EditMode tests cover it.
 - No weapon sensors (turrets, hand weapons): `crew_damage_per_second` is always 0 and no modifier uses it.
 - The tension is server-only and not shown to players; POI content is not picked by tension yet.

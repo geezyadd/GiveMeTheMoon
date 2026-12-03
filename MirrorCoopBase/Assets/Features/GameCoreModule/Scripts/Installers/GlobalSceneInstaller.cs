@@ -37,6 +37,7 @@ using Features.AmbienceModule;
 using Features.AudioModule;
 using Features.DangerModule;
 using Features.DirectorModule.Scripts.Installers;
+using Features.MeteorModule.Scripts.Installers;
 using Features.TelescopeModule;
 using Features.VignetteModule;
 using Features.SettingsModule;
@@ -84,6 +85,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             AmbienceModuleInstaller.Install(Container);
             ContractModuleInstaller.Install(Container);
             DirectorModuleInstaller.Install(Container);
+            MeteorModuleInstaller.Install(Container);
             EmoteModuleInstaller.Install(Container);
             SpaceHazeModuleInstaller.Install(Container);
             StagePresetModuleInstaller.Install(Container);
@@ -104,6 +106,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindInterfacesTo<SessionDroppedMenuSystem>().AsSingle();
             Container.BindInterfacesTo<FieldNetworkedPrefabSystem>().AsSingle();
             Container.BindInterfacesTo<ExplosionNetworkChannelSystem>().AsSingle();
+            Container.BindInterfacesTo<MeteorNetworkChannelSystem>().AsSingle();
         }
     }
 }
