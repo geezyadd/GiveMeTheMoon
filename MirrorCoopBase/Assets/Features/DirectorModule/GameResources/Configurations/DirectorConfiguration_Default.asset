@@ -287,4 +287,29 @@ MonoBehaviour:
     - _signalId: open_breaches
       _comparison: 3
       _value: 3
-  _threats: []
+  _threats:
+  - _id: ship_random_breach
+    _displayName: Hull breach
+    _tension: 0.15
+    _amount: 1
+    _weight: 1.5
+    _cooldownSeconds: 20
+    _minLoop: 0
+    _conditions:
+    - _signalId: hull_share
+      _comparison: 4
+      _value: 0.3
+    - _signalId: open_breaches
+      _comparison: 0
+      _value: 1
+  - _id: ship_random_breakdown
+    _displayName: Module breakdown
+    _tension: 0.15
+    _amount: 1
+    _weight: 1.5
+    _cooldownSeconds: 25
+    _minLoop: 0
+    _conditions:
+    - _signalId: broken_modules
+      _comparison: 0
+      _value: 2
