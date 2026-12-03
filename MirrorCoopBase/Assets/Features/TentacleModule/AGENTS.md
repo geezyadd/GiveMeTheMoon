@@ -53,7 +53,9 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   players bump into them and push them; only the colliders of the ship's own `NetworkIdentity` (not under a
   `RagdollLimb`) are ignored, so the hull does not fight the grip and riders still collide. Appear plays on the animator's Appear layer, after `_reachDelaySeconds` (0.1) the IK reaches for the grip
   over `GrabSeconds` (0.4); on release Disappear plays, the segments stop colliding and the body is removed after `GoneSeconds` (1.5).
-  No sounds.
+  The root point carries `AnchorEffect`: Solodream's `BlackHole` effect (`Assets/Global/Packages/Solodream/
+  BlackHoleEffect`, a nested prefab, scale 8; the builder's `ANCHOR_EFFECT_PATH` / `ANCHOR_EFFECT_SCALE`), the void it
+  grows out of. No sounds.
 
 ## Debug
 Lobby: `TentacleTestStand` in `LobbyScene` at (2, 0, -17), a 6 x 6 deck off the south edge of the spawn island (its

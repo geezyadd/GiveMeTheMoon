@@ -24,6 +24,9 @@ namespace Features.TentacleModule.Editor {
         private const string CONFIGURATION_GROUP = "Configurations";
         private const string BONE_PREFIX = "spline_def_";
         private const string PROFILE_PATH = ROOT + "Placeholder/TentacleRagdollProfile.asset";
+        // The void it grows out of, on its root point (a third-party effect, placed as a nested prefab).
+        private const string ANCHOR_EFFECT_PATH = "Assets/Global/Packages/Solodream/BlackHoleEffect/Prefab/BlackHole.prefab";
+        private const float ANCHOR_EFFECT_SCALE = 8f;
         private const int BONE_COUNT = 16;
         private const float SEGMENT_ROOT_MASS = 40f;
         private const float SEGMENT_TIP_MASS = 8f;
@@ -141,6 +144,7 @@ namespace Features.TentacleModule.Editor {
                     list.GetArrayElementAtIndex(i).objectReferenceValue = hitboxes[i];
 
                 bodyObject.ApplyModifiedPropertiesWithoutUndo();
+                AddAnchorEffect(root.transform, bones[0].position);
                 GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PREFAB_PATH);
                 Debug.Log($"[Tentacle] Built {PREFAB_PATH} ({body.Limbs.Count} ragdoll segments, {hitboxes.Count} hitboxes).");
                 return saved.GetComponent<TentacleBody>();
@@ -151,6 +155,20 @@ namespace Features.TentacleModule.Editor {
 
         // One limb per spline bone, the first to the last: heavy so a player pushes it but cannot throw it, thick at the
         // root and thin at the tip like the mesh.
+        private static void AddAnchorEffect(Transform root, Vector3 rootPoint) {
+            GameObject effectAsset = AssetDatabase.LoadAssetAtPath<GameObject>(ANCHOR_EFFECT_PATH);
+            if (effectAsset == null) {
+                Debug.LogWarning($"[Tentacle] No anchor effect at {ANCHOR_EFFECT_PATH}: the tentacle is built without it.");
+                return;
+            }
+
+            GameObject effect = (GameObject)PrefabUtility.InstantiatePrefab(effectAsset, root);
+            effect.name = "AnchorEffect";
+            effect.transform.position = rootPoint;
+            effect.transform.localRotation = Quaternion.identity;
+            effect.transform.localScale = Vector3.one * ANCHOR_EFFECT_SCALE;
+        }
+
         // A profile that is already there with one limb per bone is kept as it is (tuned by hand), only its bone paths
         // are refreshed; a missing or mismatched one gets the defaults.
         private static RagdollBodyProfile BuildProfile(Transform root, List<Transform> bones) {
