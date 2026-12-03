@@ -24,6 +24,8 @@ namespace Features.ContractModule.Editor.Tests {
         public ContractPoiPlatform Platform { get; set; }
         // The gate a platform keeps its card under; null: none.
         public IPoiRewardGate Gate { get; set; }
+        // Called with each object as it is spawned, after its preparation; null: nothing.
+        public Action<GameObject> OnSpawned { get; set; }
 
         public ContractPoiPlatform ServerSpawnPlatform(PoiVariantDefinition variant, Vector3 point) {
             _spawned.Add(point);
@@ -36,6 +38,7 @@ namespace Features.ContractModule.Editor.Tests {
             LastCreated = instance;
             prepare?.Invoke(instance);
             _objects.Add(prefab);
+            OnSpawned?.Invoke(instance);
             return instance;
         }
 

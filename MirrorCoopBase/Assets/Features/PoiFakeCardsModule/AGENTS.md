@@ -18,7 +18,13 @@ Stage 2 (wrong answer), host, lobby: a wrong stand gives the presser the fake ca
 telescope turned to a new answer (a different one every time: gemini -> aquila -> ... -> gemini), the new set showed
 4 s after the press; the fake exploded after 2 s in the hand and knocked the presser off the plates; held Q threw it
 (14 m away, falling) and it went off where it was (checked with the fuse raised to 10 s in memory for the throw, then
-put back). **Not checked:** two players, a client, voice, a late joiner, real ping.
+put back).
+Stage 3 (flight): `PoiVariant_FakeCards` in all three contracts (ContractModule). Flown on a host: the courier contract
+planned it (planned constellation pisces, the others aquila and cetus), its platform spawned under the flight plane, the
+riddle ran (answer canis_minor, never one of the other points'), the right stand put the contract's card (`PoiHint`) in
+the hand naming canis_minor, the point was `Done` with canis_minor in its state. **Not checked:** two players, a client, voice, a late joiner, real ping; in flight: loading the card at the
+observatory and finding it there (covered by `ContractPoiGuessTests`), a lost card, a world shift during a fuse, landing
+or leaving the session while seated or while a fuse burns.
 
 ## Assembly
 `Features.PoiFakeCardsModule` (layer 7; references: Mirror, Zenject, NetworkModelModule, PoiChallengeModule,
