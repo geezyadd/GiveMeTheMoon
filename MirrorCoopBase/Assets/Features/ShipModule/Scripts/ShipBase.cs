@@ -73,6 +73,10 @@ namespace Features.ShipModule.Scripts {
         internal ShipConditionSync ConditionSync => _conditionSync;
         public IShipKnockback Knockback => _flightControl;
         public IShipHold Hold => _flightControl;
+
+        // Server: the throttle lever back to 0 (the ship stops and holds still until someone moves it).
+        public void ServerCutThrottle() =>
+            _throttle?.ServerMove(0f);
         internal ShipThrottleLever Throttle => _throttle;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         // Public for the loop tests: their pilot faces the ship to the destination, as a crew does by radar.

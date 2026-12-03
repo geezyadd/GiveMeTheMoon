@@ -10,7 +10,7 @@ any public build (see the README there).
 
 ## Assembly
 `Features.TentacleModule` (layer 6; references: Ship, ShipImpactModule, WeaponModule.Contracts, DirectorModule.Contracts,
-GameCoreModule.Contracts, NetworkModel, TargetModule, ActiveRagdollModule, Unity.Animation.Rigging, Mirror, Zenject). Installed by
+GameCoreModule.Contracts, DebugModule.Contracts, NetworkModel, TargetModule, ActiveRagdollModule, Unity.Animation.Rigging, Mirror, Zenject). Installed by
 `TentacleModuleInstaller` in `GlobalSceneInstaller`; `TentacleConfiguration_Default` in `ConfigurationInstaller`
 (Addressables `Configurations`); GameCore's `TentacleNetworkChannelSystem` registers the client handlers on every client
 start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tentacle Assets). Tests:
@@ -31,7 +31,8 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   has every segment's rigidbody as a part, so a hand touching any segment lands (also from a player drifting in
   space); the touched segment is knocked away by the hand's speed (share 0.6, at most 6 m/s) on the peer where it
   landed, and the host's copy of the slap hurts it by `SlapDamage` (20) on the server. At 0 it lets go: the ship is
-  released and flies on.
+  released and its throttle lever goes back to 0 (`ShipBase.ServerCutThrottle`), so it stays where it was freed until
+  the crew moves the lever.
 - **Network:** `TentacleSpawnMessage` (id, grip and root in ship space, side), `TentacleJerkMessage`,
   `TentacleEndMessage`. Joining is closed in flight.
 - **Body** (every peer, `TentacleShowSystem` / `TentacleBody`): an active ragdoll (ActiveRagdollModule), cosmetic per
@@ -40,14 +41,21 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   8 kg / 1500 / 0.18 m at the tip, joints within 60°, no gravity). `AnimatedPoseSampler` runs the animator with the
   chain IK (`ChainIKConstraint` spline_def_01 -> 16, its `RigBuilder` kept off) built into the graph,
   `AnimatedPoseFollower` pulls the segments to that pose. The prefab is parented to the ship; the first segment is
-  kinematic and pinned to the root point every step; while holding the tip is also pulled onto the grip. The
-  segments are solid: players bump into them and push them; the ship's fixed colliders are ignored so the hull does
-  not fight the grip. Appear plays on the animator's Appear layer, the IK reaches for the grip over `GrabSeconds`
+  kinematic and pinned to the root point every step; while holding the tip is pulled onto the grip, and once the IK
+  rig weight reaches `_pinAtReach` (0.95) the tip turns kinematic and sits exactly on the grip. The IK target gets the
+  sampler's animated pose shift (`RigEvaluating`) so the Appear motion does not move the grip. The segments are solid:
+  players bump into them and push them; only the colliders of the ship's own `NetworkIdentity` (not under a
+  `RagdollLimb`) are ignored, so the hull does not fight the grip and riders still collide. Appear plays on the animator's Appear layer, the IK reaches for the grip over `GrabSeconds`
   (0.8); on release Disappear plays, the segments stop colliding and the body is removed after `GoneSeconds` (1.5).
   No sounds.
 
 ## Debug
 Debug window -> Director -> "Start: Tentacle anchor" (host, in cruise).
+Debug window -> Director -> "Tentacle test stand: spawn" / "remove" (`TentacleTestStandDebugSystem`, editor and
+development builds, local only, anywhere incl. the lobby): a tentacle gripping a point 2.5 m in front of the camera,
+0.5 m below, with local health; slaps log `[Tentacle] Test stand slapped: health X`, at 0 it lets go. For tuning
+the profile and colliders: change `Placeholder/TentacleRagdollProfile`, run Tools -> Tentacle -> Build Tentacle
+Assets, spawn again.
 
 ## Known limits
 - The numbers are first guesses, not tuned in play. Not checked with two players.

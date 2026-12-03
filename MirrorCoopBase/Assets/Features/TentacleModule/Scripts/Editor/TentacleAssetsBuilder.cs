@@ -130,6 +130,7 @@ namespace Features.TentacleModule.Editor {
                 SerializedObject bodyObject = new(tentacle);
                 bodyObject.FindProperty("_animator").objectReferenceValue = animator;
                 bodyObject.FindProperty("_body").objectReferenceValue = body;
+                bodyObject.FindProperty("_sampler").objectReferenceValue = sampler;
                 bodyObject.FindProperty("_rig").objectReferenceValue = rig;
                 bodyObject.FindProperty("_ikTarget").objectReferenceValue = ikTarget;
                 bodyObject.FindProperty("_target").objectReferenceValue = target;

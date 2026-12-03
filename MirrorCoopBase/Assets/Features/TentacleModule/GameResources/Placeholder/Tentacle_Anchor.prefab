@@ -851,6 +851,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _animator: {fileID: 6092239060865218512}
   _body: {fileID: 7078012998969005471}
+  _sampler: {fileID: 8145867497316919280}
   _rig: {fileID: 4914393617272361029}
   _ikTarget: {fileID: 1410889287579536841}
   _hitboxes:
@@ -874,6 +875,7 @@ MonoBehaviour:
   _reachDelaySeconds: 0.4
   _jerkMeters: 1.2
   _jerkSeconds: 0.5
+  _pinAtReach: 0.95
   _gripPull: 80
   _gripDamping: 12
   _slapPushShare: 0.6

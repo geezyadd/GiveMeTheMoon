@@ -56,8 +56,12 @@ namespace Features.TentacleModule.Scripts.Server {
             if (!_anchors.Remove(anchor))
                 return;
 
-            if (anchor.Ship != null && !IsHolding(anchor.Ship))
+            if (anchor.Ship != null && !IsHolding(anchor.Ship)) {
                 anchor.Ship.Hold.Release();
+                // The crew fought it off: the ship stays where it is until someone moves the throttle.
+                if (isKilled)
+                    anchor.Ship.ServerCutThrottle();
+            }
 
             NetworkServer.SendToAll(new TentacleEndMessage { Id = anchor.Id, IsKilled = isKilled });
             Debug.Log($"[Tentacle] {anchor.Id} let go ({(isKilled ? "killed" : "the ship stopped flying")})");

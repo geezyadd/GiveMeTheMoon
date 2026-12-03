@@ -1,13 +1,15 @@
 using System;
 using Features.ActiveRagdollModule;
 using Features.TargetModule;
+using Mirror;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
 
 namespace Features.TentacleModule.Scripts.View {
     // One tentacle as a peer shows it (PLACEHOLDER art), an active ragdoll: a chain of physical segments that chase the
     // animated pose (Appear, then the chain IK reaching for the grip on the deck edge). Its first segment is pinned to
-    // the root point beside the ship, its tip is pulled onto the grip while it holds. The segments are solid (players
+    // the root point beside the ship; its tip is pulled onto the grip and, once it has reached it, pinned there exactly
+    // while it holds. The segments are solid (players
     // bump into them and push them), are the weapon targets and the parts of its slap Target: a slap anywhere on it
     // counts and knocks the touched segment away. A jerk snaps its root back for a moment; when it lets go it sinks
     // away with the Disappear animation and stops colliding. No gravity: it floats in the void.
@@ -20,6 +22,7 @@ namespace Features.TentacleModule.Scripts.View {
 
         [SerializeField] private Animator _animator;
         [SerializeField] private RagdollBody _body;
+        [SerializeField] private AnimatedPoseSampler _sampler;
         [Tooltip("The chain IK's weight (the rig is built into the animator's graph by the pose sampler).")]
         [SerializeField] private Rig _rig;
         [Tooltip("The chain IK's target: put on the grip point.")]
@@ -31,7 +34,9 @@ namespace Features.TentacleModule.Scripts.View {
         [Tooltip("How far a jerk snaps the root back, metres, and over how many seconds it eases back.")]
         [SerializeField, Min(0f)] private float _jerkMeters = 1.2f;
         [SerializeField, Min(0.05f)] private float _jerkSeconds = 0.5f;
-        [Tooltip("The pull of the tip onto the grip while holding (acceleration per metre) and its damping.")]
+        [Tooltip("The tip is pinned to the grip once the reach is this far done (the IK weight).")]
+        [SerializeField, Range(0f, 1f)] private float _pinAtReach = 0.95f;
+        [Tooltip("The pull of the tip onto the grip before it is pinned (acceleration per metre) and its damping.")]
         [SerializeField, Min(0f)] private float _gripPull = 80f;
         [SerializeField, Min(0f)] private float _gripDamping = 12f;
         [Tooltip("The velocity change a slap gives the touched segment, as a share of the hand's speed.")]
@@ -55,7 +60,7 @@ namespace Features.TentacleModule.Scripts.View {
 
         public int Id { get; private set; }
         public bool IsGone => _releaseAge >= _goneSeconds;
-        private bool IsHolding => _releaseAge < 0f;
+        public bool IsHolding => _releaseAge < 0f;
 
         // A slap landed on it on this peer.
         public event Action<TentacleBody> Slapped;
@@ -63,6 +68,9 @@ namespace Features.TentacleModule.Scripts.View {
         private void Awake() {
             if (_target != null)
                 _target.Hit += OnHit;
+
+            if (_sampler != null)
+                _sampler.RigEvaluating += OnRigEvaluating;
 
             if (_body.Limbs.Count == 0)
                 return;
@@ -80,6 +88,9 @@ namespace Features.TentacleModule.Scripts.View {
         private void OnDestroy() {
             if (_target != null)
                 _target.Hit -= OnHit;
+
+            if (_sampler != null)
+                _sampler.RigEvaluating -= OnRigEvaluating;
         }
 
         public void Show(int id, ulong targetId, Transform ship, Vector3 gripLocal, Vector3 rootLocal, float side, float grabSeconds) {
@@ -97,6 +108,7 @@ namespace Features.TentacleModule.Scripts.View {
             _rig.weight = 0f;
             PlaceSegments();
             IgnoreShipColliders(ship);
+            _tipLimb.Rigidbody.isKinematic = false;
             foreach (TentacleHitbox hitbox in _hitboxes)
                 hitbox.Arm(targetId);
 
@@ -116,6 +128,9 @@ namespace Features.TentacleModule.Scripts.View {
 
             _releaseAge = 0f;
             _releaseWeight = _rig.weight;
+            if (_tipLimb != null)
+                _tipLimb.Rigidbody.isKinematic = false;
+
             _goneSeconds = goneSeconds;
             foreach (TentacleHitbox hitbox in _hitboxes)
                 hitbox.Disarm();
@@ -139,9 +154,6 @@ namespace Features.TentacleModule.Scripts.View {
             _jerkAge += dt;
             float snap = _jerkAge < _jerkSeconds ? Mathf.Sin(Mathf.Clamp01(_jerkAge / _jerkSeconds) * Mathf.PI) : 0f;
             transform.localPosition = _rootLocal + _jerkAway * (_jerkMeters * snap);
-            // The grip stays on the hull while the root snaps.
-            if (transform.parent != null)
-                _ikTarget.position = transform.parent.TransformPoint(_gripLocal);
         }
 
         // Before the pose sampler and every force: the pinned segment moves with the root point (the ship carries it),
@@ -154,13 +166,36 @@ namespace Features.TentacleModule.Scripts.View {
             if (!IsHolding || transform.parent == null)
                 return;
 
-            float pull = _gripPull * Mathf.Clamp01(_rig.weight);
-            if (pull <= 0f)
-                return;
-
             Rigidbody tip = _tipLimb.Rigidbody;
-            Vector3 toGrip = transform.parent.TransformPoint(_gripLocal) - tip.position;
-            _tipLimb.AddAcceleration(toGrip * pull - tip.linearVelocity * _gripDamping);
+            Vector3 grip = transform.parent.TransformPoint(_gripLocal);
+            if (_rig.weight >= _pinAtReach) {
+                PinTip(tip, grip);
+                return;
+            }
+
+            float pull = _gripPull * Mathf.Clamp01(_rig.weight);
+            if (pull > 0f)
+                _tipLimb.AddAcceleration((grip - tip.position) * pull - tip.linearVelocity * _gripDamping);
+        }
+
+        // Point to point on the grip: the tip turns to keep pointing along the chain, its position does not move.
+        private void PinTip(Rigidbody tip, Vector3 grip) {
+            Vector3 along = _tipLimb.Parent != null ? tip.position - _tipLimb.Parent.Rigidbody.position : Vector3.zero;
+            Vector3 wanted = _tipLimb.Parent != null ? grip - _tipLimb.Parent.Rigidbody.position : Vector3.zero;
+            Quaternion rotation = along.sqrMagnitude > 0.0001f && wanted.sqrMagnitude > 0.0001f
+                ? Quaternion.FromToRotation(along, wanted) * tip.rotation
+                : tip.rotation;
+            tip.isKinematic = true;
+            tip.position = grip;
+            tip.rotation = rotation;
+            _tipLimb.transform.SetPositionAndRotation(grip, rotation);
+        }
+
+        // The animated pose stands shifted from the pinned root by this much (the Appear animation moves the root
+        // bone): the grip target moves with it, so the reach ends on the real grip, not above it.
+        private void OnRigEvaluating(Vector3 animatedPoseShift) {
+            if (transform.parent != null)
+                _ikTarget.position = transform.parent.TransformPoint(_gripLocal) + animatedPoseShift;
         }
 
         private void PinRoot() {
@@ -184,14 +219,15 @@ namespace Features.TentacleModule.Scripts.View {
             }
         }
 
-        // The hull, the deck and the ship's fixed parts would fight the grip: only moving bodies (players, items) bump.
+        // The hull, the deck and the ship's fixed parts would fight the grip. Only the ship's own colliders: players,
+        // items and anything else with its own network identity on board still bump into it.
         private void IgnoreShipColliders(Transform ship) {
+            NetworkIdentity shipIdentity = ship.GetComponentInParent<NetworkIdentity>();
             foreach (Collider shipCollider in ship.GetComponentsInChildren<Collider>(true)) {
                 if (shipCollider.isTrigger || shipCollider.transform.IsChildOf(transform))
                     continue;
 
-                Rigidbody attached = shipCollider.attachedRigidbody;
-                if (attached != null && !attached.isKinematic)
+                if (shipCollider.GetComponentInParent<NetworkIdentity>() != shipIdentity || shipCollider.GetComponentInParent<RagdollLimb>() != null)
                     continue;
 
                 _body.IgnoreCollisionsWith(shipCollider, true);
