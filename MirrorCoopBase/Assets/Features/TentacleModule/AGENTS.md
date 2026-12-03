@@ -59,14 +59,16 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   sampler's animated pose shift (`RigEvaluating`) so the Appear motion does not move the grip. The segments are solid:
   players bump into them and push them; only the colliders of the ship's own `NetworkIdentity` (not under a
   `RagdollLimb`) are ignored, so the hull does not fight the grip and riders still collide. Appear plays on the animator's Appear layer, after `_reachDelaySeconds` (0.1) the IK reaches for the grip
-  over `GrabSeconds` (0.4); on release Disappear plays, the segments stop colliding and the body is removed after `GoneSeconds` (1.5).
+  over `GrabSeconds` (0.4); on release (no Disappear animation) the segments stop colliding and the body is removed after `GoneSeconds` (1.5).
   **Out of the void and back:** the anchor effect (the void) opens over `_portalSeconds` (0.25) on the spawn; the
   tentacle starts its whole length (+0.5 m) below it and rises out over `_riseSeconds` (0.35, easing out); on release
-  it sinks back in over `_sinkSeconds` (0.8, easing in; every segment is carried down with the root, so none is
-  left hanging) and the void closes in the last `_portalSeconds`; once it is closed the renderers are off. The material
+  it first straightens up over the void (the IK weight to 0 over `_straightenSeconds`, 0.25), then sinks back in over
+  `_sinkSeconds` (0.5, easing in; every segment is carried down with the root, so none is left hanging), then the void
+  closes over `_portalSeconds`; all three squeezed to fit `GoneSeconds`; once it is closed the renderers are off. The material
   (`M_Tentacle_0`) uses `Tentacle/Portal Lit` (`GameResources/Shaders`): URP Lit whose vertex passes press everything
   below the plane `_PortalPlane` (set per renderer through a property block, horizontal through the void) flat onto
-  it, so only what has come out of the hole shows. Unset (zero) it changes nothing.
+  it and draws it in to within `_portalRadius` (1.5 m, `_PortalCenter`) of the void's centre, so only what has come
+  out of the hole shows and nothing goes flat outside the void. Unset (zero) it changes nothing.
   The root point carries `AnchorEffect`: Solodream's `BlackHole` effect (`Assets/Global/Packages/Solodream/
   BlackHoleEffect`, a nested prefab, scale 8; the builder's `ANCHOR_EFFECT_PATH` / `ANCHOR_EFFECT_SCALE`), the void it
   grows out of: laid flat (its planes lie in their local XZ: world rotation identity) at every spawn (`TentacleBody._anchorEffect`), its colliders removed by the builder

@@ -11,17 +11,17 @@ namespace Features.TentacleModule.Scripts.View {
     // root point, fixed in the world (only a floating-origin shift moves it); its tip is pulled onto the grip and, once
     // it has reached it, pinned there exactly while it holds. The segments are solid (players
     // bump into them and push them), are the weapon targets and the parts of its slap Target: a slap anywhere on it
-    // counts and knocks the touched segment away. A jerk snaps its root back for a moment; when it lets go it sinks
-    // away with the Disappear animation and stops colliding. No gravity: it floats in the void. It rises out of the
+    // counts and knocks the touched segment away. A jerk snaps its root back for a moment; when it lets go it
+    // straightens up over the void, sinks into it and stops colliding. No gravity: it floats in the void. It rises out of the
     // void on the root point and sinks back into it: its material (Tentacle/Portal Lit) presses whatever is below the
     // void flat onto it, and the void opens before it and closes after it.
     [DefaultExecutionOrder(-200)]
     public sealed class TentacleBody : MonoBehaviour {
         private const string APPEAR_LAYER = "Appear";
         private const string APPEAR_STATE = "Appear";
-        private const string DISAPPEAR_STATE = "Disappear";
         private const string SIDE_PARAMETER = "TentacleSide";
         private static readonly int PORTAL_PLANE = Shader.PropertyToID("_PortalPlane");
+        private static readonly int PORTAL_CENTER = Shader.PropertyToID("_PortalCenter");
         // The effect is built on planes lying in their local XZ, face up: unturned in the world, they lie flat.
         private static readonly Quaternion FLAT_EFFECT_ROTATION = Quaternion.identity;
 
@@ -40,8 +40,12 @@ namespace Features.TentacleModule.Scripts.View {
         [SerializeField, Min(0.01f)] private float _portalSeconds = 0.25f;
         [Tooltip("Seconds it takes to rise out of the void (from its whole length below the hole) after the spawn.")]
         [SerializeField, Min(0.01f)] private float _riseSeconds = 0.35f;
-        [Tooltip("Seconds it takes to sink back into the void when it lets go.")]
-        [SerializeField, Min(0.01f)] private float _sinkSeconds = 0.8f;
+        [Tooltip("Seconds it takes, when it lets go, to straighten up over the void (the reach let go) before it sinks.")]
+        [SerializeField, Min(0.01f)] private float _straightenSeconds = 0.25f;
+        [Tooltip("Seconds it takes to sink back into the void, straightened.")]
+        [SerializeField, Min(0.01f)] private float _sinkSeconds = 0.5f;
+        [Tooltip("How far from the void's centre, metres, whatever is below it is pressed: nothing goes flat outside the void.")]
+        [SerializeField, Min(0f)] private float _portalRadius = 1.5f;
         [Tooltip("Seconds after the start of Appear before the tip starts reaching for the grip.")]
         [SerializeField, Min(0f)] private float _reachDelaySeconds = 0.1f;
         [Tooltip("How far a jerk snaps the root back, metres, and over how many seconds it eases back.")]
@@ -195,7 +199,6 @@ namespace Features.TentacleModule.Scripts.View {
             if (_target != null)
                 _target.enabled = false;
 
-            PlayOnAppearLayer(DISAPPEAR_STATE);
         }
 
         private void Update() {
@@ -203,7 +206,7 @@ namespace Features.TentacleModule.Scripts.View {
             _age += dt;
             if (!IsHolding) {
                 _releaseAge += dt;
-                _rig.weight = _goneSeconds > 0f ? Mathf.Lerp(_releaseWeight, 0f, _releaseAge / Mathf.Min(_goneSeconds, 0.4f)) : 0f;
+                _rig.weight = _goneSeconds > 0f ? Mathf.Lerp(_releaseWeight, 0f, Mathf.SmoothStep(0f, 1f, _releaseAge / (_straightenSeconds * GoneShare))) : 0f;
             } else {
                 _rig.weight = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((_age - _reachDelaySeconds) / _grabSeconds));
             }
@@ -225,10 +228,13 @@ namespace Features.TentacleModule.Scripts.View {
                 below = 1f - (1f - (1f - rise) * (1f - rise));
                 open = Mathf.Clamp01(_age / _portalSeconds);
             } else {
-                float sink = _goneSeconds > 0f ? Mathf.Clamp01(_releaseAge / Mathf.Min(_sinkSeconds, _goneSeconds)) : 1f;
+                // Straighten, sink, close: squeezed to fit when it has less time than that.
+                float share = GoneShare;
+                float sinkStart = _straightenSeconds * share;
+                float closeStart = sinkStart + _sinkSeconds * share;
+                float sink = _goneSeconds > 0f ? Mathf.Clamp01((_releaseAge - sinkStart) / (_sinkSeconds * share)) : 1f;
                 below = sink * sink;
-                float closeStart = Mathf.Max(0f, Mathf.Min(_sinkSeconds, _goneSeconds - _portalSeconds));
-                open = _goneSeconds > 0f ? 1f - Mathf.Clamp01((_releaseAge - closeStart) / _portalSeconds) : 0f;
+                open = _goneSeconds > 0f ? 1f - Mathf.Clamp01((_releaseAge - closeStart) / (_portalSeconds * share)) : 0f;
             }
 
             transform.position = hole + Vector3.down * (_depthMeters * below);
@@ -240,6 +246,7 @@ namespace Features.TentacleModule.Scripts.View {
             // Gone into the closed void: nothing of it shows any more.
             bool isShown = IsHolding || open > 0f;
             _portalBlock.SetVector(PORTAL_PLANE, new Vector4(0f, 1f, 0f, -hole.y));
+            _portalBlock.SetVector(PORTAL_CENTER, new Vector4(hole.x, hole.y, hole.z, _portalRadius));
             foreach (Renderer meshRenderer in _renderers) {
                 meshRenderer.SetPropertyBlock(_portalBlock);
                 meshRenderer.enabled = isShown;
@@ -293,6 +300,10 @@ namespace Features.TentacleModule.Scripts.View {
             if (_ship != null)
                 _ikTarget.position = _ship.TransformPoint(_gripLocal) + animatedPoseShift;
         }
+
+        // The share of the straighten-sink-close times that fits in the time it has to be gone.
+        private float GoneShare =>
+            Mathf.Min(1f, _goneSeconds / (_straightenSeconds + _sinkSeconds + _portalSeconds));
 
         // Let go, it sinks as a whole: every segment moves down with the root, not only chasing it, so none is left
         // hanging above the void when it closes.
