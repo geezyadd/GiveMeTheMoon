@@ -19,10 +19,25 @@ other peer (until 2026-11-26 it had two poses: an offset in the holder's first-p
 arm for everyone else). `HandWeaponGrip` (on `DummyPlayer`; refs: the ragdoll model's `LimbReach` and its right upper
 arm, forearm, hand and middle finger bones) takes a `LimbReach` request for `RightHand` at priority -1 (a slap, priority
 0 and newer, still takes the hand) while a weapon is held, on every peer that simulates the body, and every physics step
-sets its goal to the shoulder + the aim × `Reach Share` (0.85) of the arm's length: the arm reaches along the aim.
+sets its goal so the palm is on the weapon's grip and the hand turned to hold it (since 2026-12-03; before, only the
+wrist went to the point): the upright grip at the shoulder + the aim × `Reach Share` (0.85) of the arm's length, moved
+round the barrel by the current roll (`HandWeaponPose.RolledGrip`), the hand turned by `Palm Facing On Weapon` (left)
+and `Fingers Along Weapon` (forward) in the weapon's frame (this rig's hand bone: up along the fingers, forward out of
+the palm), the palm's place in the hand measured on `Awake`; the grip runs before the ragdoll samples its pose (order
+-96), so the arm follows the goal the same physics step.
 `GripPoint` is the palm (`Palm Share` 0.5 between the wrist and the middle finger bone). `HandWeaponPoseDriver` places the
 model (`HandWeaponPose.AtGrip`) with the weapon's `HandWeaponDefinition.GripOffset` (the middle of its grip, in the
-model's frame) in the palm and the barrel along the aim, upright; on the holder's own peer right after the look is
+model's frame) in the palm and the barrel along the aim, upright; since 2026-12-03 it is then rolled round its
+barrel (the line through the muzzle along the aim, `HandWeaponItem.MuzzleOffset`), toward the
+body's up (`HandWeaponPose.RollToward` from the pose's `AnimatedPoseSampler.ShownRotation`, read through
+`LimbReach.Sampler`): an upright body gives no roll, a body drifting head first rolls the weapon with it, at most a quarter turn: past it the roll eases back,
+so a body upside down to the aim holds the weapon the usual way up; aimed near the
+body's up or down the body's facing gives the roll, so it does not spin there. The roll eases toward its target
+(`HandWeaponPoseDriver`, 6 per second) and is 0 in the holder's own first-person view (the camera does not roll);
+the grip always sits in the real palm, and the hand carrying the grip round the barrel keeps the barrel near where the
+upright weapon had it. Wherever the arm is drawn (every view but the holder's own first person) the weapon is turned as
+the real hand holds it (`HandWeaponGrip.HeldWeaponRotation`), so hand and weapon turn as one at once and the barrel may
+lag the aim a little while the arm catches up; in the holder's own first person it points exactly along the aim; on the holder's own peer right after the look is
 applied, elsewhere every frame. The shot leaves the muzzle where the model is shown. In first person the own body is
 still hidden (`OwnBodyHider`), so the holder sees the weapon at the hand's place without the arm.
 
@@ -39,4 +54,4 @@ lobby the four lie in a row along the X axis (x -3.8..-1.7, z 1.2).
 - A rejoining player's hand is empty (the item drops on leaving), as for every item.
 
 ## Tests
-- `Features.HandWeaponModule.Editor.Tests`: `HandWeaponPoseTests` (the grip lands in the palm, the barrel points along the aim and stays upright, an empty aim keeps it along the arm point), `CrosshairAimTests` (a far point is aimed at from the hand, a point at the barrel or behind the hand gives the view's direction, lowering the view onto the floor turns the aim without a jump), `HandWeaponAimSyncTests` (the aim goes out as it turns, not within the interval, not for a tiny turn; other peers turn toward it without snapping), `HandWeaponShopGuardTests` (every hand weapon item can be held, points back to its definition, has a feel, an injector and crosshair layers, fires a catalog weapon; the pistol: a press within its 1/3 s cooldown is blocked, after it it fires, one shot breaks any small rock and pops any balloon). The spawn prefab guard is in `ModuleCatalogGuardTests`. Play: `LoopSmokePistolCheck`, the pistol step of `CoopTwoProcessTest`.
+- `Features.HandWeaponModule.Editor.Tests`: `HandWeaponPoseTests` (the grip lands in the palm, the barrel points along the aim and stays upright, an empty aim keeps it along the arm point, rolled, it turns round its barrel, a hand on the rolled grip keeps the muzzle put, a weapon turned as the hand holds it keeps that turn with its grip in the palm; an upright body gives no roll, a tilted one rolls the top to its up, an upside-down one holds it the usual way up, aiming round a head-first body's up does not jump the roll), `CrosshairAimTests` (a far point is aimed at from the hand, a point at the barrel or behind the hand gives the view's direction, lowering the view onto the floor turns the aim without a jump), `HandWeaponAimSyncTests` (the aim goes out as it turns, not within the interval, not for a tiny turn; other peers turn toward it without snapping), `HandWeaponShopGuardTests` (every hand weapon item can be held, points back to its definition, has a feel, an injector and crosshair layers, fires a catalog weapon; the pistol: a press within its 1/3 s cooldown is blocked, after it it fires, one shot breaks any small rock and pops any balloon). The spawn prefab guard is in `ModuleCatalogGuardTests`. Play: `LoopSmokePistolCheck`, the pistol step of `CoopTwoProcessTest`.

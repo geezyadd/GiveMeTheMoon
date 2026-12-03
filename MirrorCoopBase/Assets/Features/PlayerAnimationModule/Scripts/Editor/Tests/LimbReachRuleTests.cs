@@ -85,6 +85,27 @@ namespace Features.PlayerAnimationModule.Editor.Tests {
             Assert.AreEqual(Vector3.forward, LimbReachRule.StepGoal(Vector3.zero, Vector3.forward, 0f, STEP_SECONDS));
         }
 
+        [Test]
+        public void WhenGoalRotationIsSmoothed_ThenItTurnsPartWay() {
+            Quaternion wanted = Quaternion.Euler(0f, 90f, 0f);
+
+            float angle = Quaternion.Angle(Quaternion.identity, LimbReachRule.StepGoalRotation(Quaternion.identity, wanted, 0.03f, STEP_SECONDS));
+
+            Assert.Greater(angle, 0f);
+            Assert.Less(angle, 90f);
+        }
+
+        [Test]
+        public void WhenAPlainGoalReplacesOneWithARotation_ThenTheRequestHasNoRotation() {
+            LimbReachRequest request = CreateRequest(LimbId.RightHand, 0, 0, 1f);
+            request.SetGoal(Vector3.one, Quaternion.Euler(0f, 90f, 0f));
+            Assert.IsTrue(request.TryGetGoalRotation(out _));
+
+            request.SetGoal(Vector3.zero);
+
+            Assert.IsFalse(request.TryGetGoalRotation(out _));
+        }
+
         private static LimbReachRequest CreateRequest(LimbId limb, int priority, int order, float weight) {
             LimbReachRequest request = new LimbReachRequest(limb, priority, order) { Weight = weight };
             request.SetGoal(Vector3.one);

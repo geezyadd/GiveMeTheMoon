@@ -18,6 +18,10 @@ namespace Features.HandWeaponModule.Scripts {
 
         private Transform _feelFrame;
 
+        // The muzzle in the weapon's own frame: the weapon rolls round the barrel through it. Taken at rest, so a
+        // recoil kick does not move the axis.
+        public Vector3 MuzzleOffset { get; private set; }
+
         public HandWeaponDefinition HandDefinition => _definition;
         public WeaponDefinition Definition => _definition.Weapon;
         public IWeaponFeelPresenter Feel { get; private set; }
@@ -27,6 +31,9 @@ namespace Features.HandWeaponModule.Scripts {
 
         private void Awake() {
             Feel = GetComponent<IWeaponFeelPresenter>();
+            MuzzleOffset = Feel.Muzzle != null
+                ? Quaternion.Inverse(_poseRoot.rotation) * (Feel.Muzzle.position - _poseRoot.position)
+                : Vector3.zero;
             _feelFrame = new GameObject(FEEL_FRAME_NAME).transform;
             SceneManager.MoveGameObjectToScene(_feelFrame.gameObject, gameObject.scene);
             Feel.Bind(_definition.Weapon.FeelProfile, new OpenAirFeelFloor(_feelFrame));

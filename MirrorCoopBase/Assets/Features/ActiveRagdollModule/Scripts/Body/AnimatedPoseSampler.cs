@@ -47,6 +47,11 @@ namespace Features.ActiveRagdollModule {
         private float _shownFacingYaw;
         private bool _hasShownFacing;
 
+        // How the pose stands now: the facing it was last sampled at, with the tilt over it (upright on foot, head
+        // first while drifting). Smooth, unlike the bones that follow it.
+        public Quaternion ShownRotation =>
+            Tilt * Quaternion.Euler(0f, _hasShownFacing ? _shownFacingYaw : _animator.transform.eulerAngles.y, 0f);
+
         private void Awake() {
             _body = GetComponent<RagdollBody>();
             if (_animator == null)

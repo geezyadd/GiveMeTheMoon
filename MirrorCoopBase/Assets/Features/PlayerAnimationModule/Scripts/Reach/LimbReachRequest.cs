@@ -10,6 +10,8 @@ namespace Features.PlayerAnimationModule.Reach {
         private Vector3 _goalOffset;
         private Vector3 _goalPoint;
         private bool _hasGoalPoint;
+        private Quaternion _goalRotation = Quaternion.identity;
+        private bool _hasGoalRotation;
         private float _weight;
 
         // Systems take requests from LimbReach.Request, which counts the orders.
@@ -37,6 +39,7 @@ namespace Features.PlayerAnimationModule.Reach {
             _goalTransform = goal;
             _goalOffset = localOffset;
             _hasGoalPoint = false;
+            _hasGoalRotation = false;
         }
 
         // A fixed point in the world.
@@ -44,10 +47,24 @@ namespace Features.PlayerAnimationModule.Reach {
             _goalTransform = null;
             _goalPoint = worldPoint;
             _hasGoalPoint = true;
+            _hasGoalRotation = false;
+        }
+
+        // A fixed point and the way the limb's end (a hand) is turned there, in the world. Only a limb whose constraint
+        // can turn its end (a two bone IK) follows the rotation.
+        public void SetGoal(Vector3 worldPoint, Quaternion worldRotation) {
+            SetGoal(worldPoint);
+            _goalRotation = worldRotation;
+            _hasGoalRotation = true;
         }
 
         public void Release() =>
             IsReleased = true;
+
+        public bool TryGetGoalRotation(out Quaternion worldRotation) {
+            worldRotation = _goalRotation;
+            return _hasGoalRotation;
+        }
 
         public bool TryGetGoal(out Vector3 worldPoint) {
             if (_goalTransform != null) {

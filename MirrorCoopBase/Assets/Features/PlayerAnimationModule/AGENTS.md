@@ -40,19 +40,20 @@ constants, to build the Emote layer from the emote catalog).
   any system point a limb at something over the animation (a slap's hand at a head; later a hand on an item, a hand
   dragged by something, the head looking at a thing), on any humanoid ragdoll that has the chains. A system takes a
   `LimbReachRequest` (`Request(LimbId, priority)`), sets its `Weight` (0..1) and goal (`SetGoal`: a transform with a
-  local offset, or a world point) every physics step and calls `Release` when done. On every sample
+  local offset, a world point, or a world point with a rotation for the limb's end) every physics step and calls `Release` when done. On every sample
   (`AnimatedPoseSampler.RigEvaluating`) each chain follows its winner (`LimbReachRule.PickWinner`: the highest priority
   among the requests for that limb with a weight above 0 and a goal, the latest on a tie; a waiting request at weight 0
   does not take the limb), its shown weight eased (`Blend Seconds` 0.08 for the whole 0 → 1) and its goal smoothed
   (`Goal Smoothing Seconds` 0.03; snapped when the weight was 0), the goal moved by the offset between the real and the
-  animated root limb. A release eases the limb back to the animation, keeping its last goal. One step after a request
+  animated root limb. A goal with a rotation also turns a two bone IK's hand to it (the constraint's target rotation
+  weight eased like the weight, the rotation smoothed like the goal; 0 for a goal without one). A release eases the limb back to the animation, keeping its last goal. One step after a request
   changes, unless its owner runs before the sampler (−95).
   - `Reach/LimbId`: `RightHand`, `LeftHand`, `Head`. A body reaches only with the limbs it has a chain for (a request
     for another is logged as an error and never shown); `DummyPlayer` has only `RightHand` so far.
   - `Reach/LimbReachChain` (serialized in `LimbReach`): a limb, its rig constraint (any `IRigConstraint`: a
     `TwoBoneIKConstraint` for a hand, a `MultiAimConstraint` for the head) and the constraint's target (not under the
     animated model). Only `LimbReach` moves the target and sets the weight.
-  - `Reach/LimbReachRule`: the pure winner pick, weight blend and goal smoothing.
+  - `Reach/LimbReachRule`: the pure winner pick, weight blend and goal and goal rotation smoothing.
   - Physically holding a limb (something dragging a player by the hand) is not here: it will be a joint on the ragdoll
     (ActiveRagdollModule), with a reach request so the pose matches.
 - `PlayerAnimationConfiguration` (Addressables `PlayerAnimationConfiguration_Default`, bound in
@@ -86,4 +87,4 @@ constants, to build the Emote layer from the emote catalog).
 - `Features.PlayerAnimationModule.Editor.Tests`: `AirborneDelayTests` (on the ground, a short lift, a long enough one,
   landing ends it at once, short lifts do not add up, zero delay).
   `LimbReachRuleTests` (no weight, another limb, no goal, priority, a waiting higher request, the latest on a tie, a
-  released request, the weight blend, the goal smoothing).
+  released request, the weight blend, the goal smoothing, the goal rotation smoothing, a plain goal dropping the rotation).

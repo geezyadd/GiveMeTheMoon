@@ -21,6 +21,8 @@ namespace Features.PlayerAnimationModule.Reach {
         private readonly List<LimbReachRequest> _requests = new();
         private int _nextOrder;
 
+        public AnimatedPoseSampler Sampler => _sampler;
+
         public LimbReachRequest Request(LimbId limb, int priority) {
             if (HasLimb(limb) == false)
                 Debug.LogError($"Reach: {name} has no chain for {limb}; the request is never shown.", this);

@@ -31,5 +31,11 @@ namespace Features.PlayerAnimationModule.Reach {
             smoothingSeconds > 0f
                 ? Vector3.Lerp(shown, wanted, 1f - Mathf.Exp(-deltaTime / smoothingSeconds))
                 : wanted;
+
+        // The shown rotation of the goal follows the wanted one like the goal itself.
+        public static Quaternion StepGoalRotation(Quaternion shown, Quaternion wanted, float smoothingSeconds, float deltaTime) =>
+            smoothingSeconds > 0f
+                ? Quaternion.Slerp(shown, wanted, 1f - Mathf.Exp(-deltaTime / smoothingSeconds))
+                : wanted;
     }
 }

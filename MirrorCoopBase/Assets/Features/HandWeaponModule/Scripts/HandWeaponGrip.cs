@@ -5,8 +5,12 @@ using UnityEngine;
 namespace Features.HandWeaponModule.Scripts {
     // The player's real right hand as the place a hand weapon sits, on every peer that simulates the body. While a
     // weapon is held the arm reaches along the aim (a LimbReach request below an attack's, so a slap still takes the
-    // hand), and the weapon is placed with its grip in the palm (GripPoint). The same pose on every peer and in both
-    // views, since it is the body's own hand.
+    // hand): the palm goes to where the weapon's grip is for its current roll (HandWeaponPose.RolledGrip), the hand
+    // turned to hold it, and the weapon is placed with its grip in the palm (GripPoint). The same pose on every peer
+    // and in both views, since it is the body's own hand.
+    // Sets the hand's goal before the ragdoll samples its pose (AnimatedPoseSampler, -95), so the arm follows it the same
+    // physics step.
+    [DefaultExecutionOrder(-96)]
     public sealed class HandWeaponGrip : MonoBehaviour {
         // An attack (the slap, priority 0 and newer) wins the hand over the weapon.
         private const int REACH_PRIORITY = -1;
@@ -21,25 +25,49 @@ namespace Features.HandWeaponModule.Scripts {
         [SerializeField, Range(0f, 1f)] private float _palmShare = 0.5f;
         [Tooltip("How far the hand reaches along the aim from the shoulder, as a share of the arm's length (1: straight).")]
         [SerializeField, Range(0.3f, 1f)] private float _reachShare = 0.85f;
+        [Tooltip("Where the palm faces on the weapon, in the weapon's frame (z: the barrel, y: up): the right hand on the grip's right side faces left. The hand bone's forward axis is the palm's normal.")]
+        [SerializeField] private Vector3 _palmFacingOnWeapon = Vector3.left;
+        [Tooltip("Where the fingers point on the weapon, in the weapon's frame (z: the barrel, y: up). The hand bone's up axis points along the fingers.")]
+        [SerializeField] private Vector3 _fingersAlongWeapon = Vector3.forward;
+
+        private readonly HandWeaponPose _pose = new HandWeaponPose();
 
         private LimbReachRequest _request;
         private IWeaponAim _aim;
+        private Vector3 _gripOffset;
+        private Vector3 _muzzleOffset;
         private float _armLength;
+        private Vector3 _palmInHand;
 
         public Vector3 GripPoint => Vector3.Lerp(_hand.position, _fingers.position, _palmShare);
+        // How the body's pose stands (tilted head first while drifting): the weapon rolls with it.
+        public Quaternion BodyRotation => _reach.Sampler.ShownRotation;
+        // The weapon turned as the real hand holds it: it turns with the hand at once, wherever physics has the hand.
+        public Quaternion HeldWeaponRotation => _hand.rotation * Quaternion.Inverse(HandOnWeapon);
+        // How far round its barrel the held weapon is turned now (HandWeaponPoseDriver eases it).
+        public float RollDegrees { get; set; }
         public bool IsValid => _reach != null && _upperArm != null && _lowerArm != null && _hand != null && _fingers != null;
 
+        // The hand's turn in the weapon's frame.
+        private Quaternion HandOnWeapon => Quaternion.LookRotation(_palmFacingOnWeapon, _fingersAlongWeapon);
+
         private void Awake() {
-            if (IsValid)
-                _armLength = Vector3.Distance(_upperArm.position, _lowerArm.position) + Vector3.Distance(_lowerArm.position, _hand.position);
+            if (IsValid == false)
+                return;
+
+            _armLength = Vector3.Distance(_upperArm.position, _lowerArm.position) + Vector3.Distance(_lowerArm.position, _hand.position);
+            _palmInHand = Quaternion.Inverse(_hand.rotation) * (GripPoint - _hand.position);
         }
 
         private void OnDisable() =>
             End();
 
-        public void Begin(IWeaponAim aim) {
+        public void Begin(IWeaponAim aim, Vector3 gripOffset, Vector3 muzzleOffset) {
             End();
             _aim = aim;
+            _gripOffset = gripOffset;
+            _muzzleOffset = muzzleOffset;
+            RollDegrees = 0f;
             if (IsValid)
                 _request = _reach.Request(LimbId.RightHand, REACH_PRIORITY);
         }
@@ -62,7 +90,10 @@ namespace Features.HandWeaponModule.Scripts {
             }
 
             _request.Weight = 1f;
-            _request.SetGoal(_upperArm.position + direction.normalized * (_armLength * _reachShare));
+            Vector3 uprightGrip = _upperArm.position + direction.normalized * (_armLength * _reachShare);
+            Vector3 grip = _pose.RolledGrip(uprightGrip, direction, _gripOffset, _muzzleOffset, RollDegrees);
+            Quaternion hand = _pose.Rotation(direction, RollDegrees) * HandOnWeapon;
+            _request.SetGoal(grip - hand * _palmInHand, hand);
         }
     }
 }
