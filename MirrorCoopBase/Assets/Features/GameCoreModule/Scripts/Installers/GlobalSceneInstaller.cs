@@ -36,6 +36,7 @@ using Features.ScreenShakeModule;
 using Features.AmbienceModule;
 using Features.AudioModule;
 using Features.DangerModule;
+using Features.DirectorModule.Scripts.Installers;
 using Features.TelescopeModule;
 using Features.VignetteModule;
 using Features.SettingsModule;
@@ -82,6 +83,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             DangerModuleInstaller.Install(Container);
             AmbienceModuleInstaller.Install(Container);
             ContractModuleInstaller.Install(Container);
+            DirectorModuleInstaller.Install(Container);
             EmoteModuleInstaller.Install(Container);
             SpaceHazeModuleInstaller.Install(Container);
             StagePresetModuleInstaller.Install(Container);

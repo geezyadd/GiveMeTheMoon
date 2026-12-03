@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0c0bdf34b8af4394993cf8882f210bbf
+    m_Address: DirectorConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1031f99418004324d91778747116c3c4
     m_Address: SonarConfiguration_Default
     m_ReadOnly: 0
