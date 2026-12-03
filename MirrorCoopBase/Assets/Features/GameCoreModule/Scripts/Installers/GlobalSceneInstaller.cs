@@ -18,6 +18,11 @@ using Features.InputModule.Realization.Scripts;
 using Features.InventoryModule.Scripts;
 using Features.PlayerLifeModule.Scripts.Installers;
 using Features.PirateModule.Installers;
+using Features.PoiChallengeModule;
+using Features.PoiDanceModule;
+using Features.PoiEyeModule;
+using Features.PoiFakeCardsModule;
+using Features.PoiPathModule;
 using Features.PlayerProfileModule.Scripts;
 using Features.ShipDamageModule.Scripts;
 using Features.ShipImpactModule.Scripts;
@@ -83,6 +88,11 @@ namespace Features.GameCoreModule.Scripts.Installers {
             TooltipModuleInstaller.Install(Container);
             CrewInviteModuleInstaller.Install(Container);
             PirateModuleInstaller.Install(Container);
+            PoiChallengeModuleInstaller.Install(Container);
+            PoiDanceModuleInstaller.Install(Container);
+            PoiPathModuleInstaller.Install(Container);
+            PoiEyeModuleInstaller.Install(Container);
+            PoiFakeCardsModuleInstaller.Install(Container);
             ConnectionModuleInstaller.Install(Container);
             WindowsModuleInstaller.Install(Container);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

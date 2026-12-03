@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01d96e4cee0a4beb815de099e260a78b, type: 3}
+  m_Name: PoiDanceConfiguration_Default
+  m_EditorClassIdentifier: 
+  _danceTriggers:
+  - EmoteDance1
+  - EmoteHipHop
+  - EmoteTwerk
+  - EmoteBreakdance
+  - EmoteFreezes
+  - EmoteFlair
+  _roundSeconds:
+  - 6
+  - 4.5
+  - 3.5
+  _passPauseSeconds: 2
+  _failPauseSeconds: 4
+  _chorusSeconds: 5
+  _judgeGraceSeconds: 0.3
+  _startLeadSeconds: 0.5
+  _failExplosion: {fileID: 11400000, guid: 970623d9690118f4c9b27b0b0d2bcc4e, type: 2}
+  _failExplosionOffset: {x: 0, y: -0.5, z: 0}
+  _music:
+    Guid:
+      Data1: 48596089
+      Data2: 1090959248
+      Data3: -1881157463
+      Data4: 1535776332
+    Path: event:/Music/dance_music
+  _musicRadius: 40
+  _dummySpotSpring: 20
+  _dummySpotDamping: 8

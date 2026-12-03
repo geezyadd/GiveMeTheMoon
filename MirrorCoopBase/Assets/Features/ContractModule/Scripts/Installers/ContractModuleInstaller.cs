@@ -11,6 +11,7 @@ namespace Features.ContractModule.Scripts.Installers {
             Container.Bind<IContractWeightedPicker>().To<ContractWeightedPicker>().AsSingle();
             Container.Bind<IContractTierSelector>().To<ContractTierSelector>().AsSingle();
             Container.Bind<IContractOfferService>().To<ContractOfferService>().AsSingle();
+            Container.Bind<IPoiVariantAvailabilityRule>().To<PoiVariantAvailabilityRule>().AsSingle();
             Container.Bind<IPoiVariantMixer>().To<PoiVariantMixer>().AsSingle();
             Container.Bind<IContractDefinitionLookup>().To<ContractDefinitionLookup>().AsSingle();
             Container.Bind<IContractRequestRule>().To<ContractRequestRule>().AsSingle();
@@ -19,7 +20,10 @@ namespace Features.ContractModule.Scripts.Installers {
             Container.Bind<ContractPoiDataValidator>().AsSingle();
             Container.BindInterfacesTo<ContractTierCatalogValidator>().AsSingle();
             Container.BindInterfacesTo<ContractBoardConfigurationValidator>().AsSingle();
+            Container.Bind<IContractCrewCount>().To<ContractCrewCount>().AsSingle();
             Container.Bind<IContractStateService>().To<ContractStateService>().AsSingle();
+            Container.Bind<IContractPoiReplanner>().To<ContractPoiReplanner>().AsSingle();
+            Container.BindInterfacesTo<ContractPoiReplanSystem>().AsSingle();
             Container.Bind<IContractArrivalHandler>().To<ContractArrivalHandler>().AsSingle();
             Container.Bind<IContractRunSeedSource>().To<ContractRunSeedSource>().AsSingle();
             Container.Bind<IContractBoardSystem>().To<ContractBoardSystem>().AsSingle();

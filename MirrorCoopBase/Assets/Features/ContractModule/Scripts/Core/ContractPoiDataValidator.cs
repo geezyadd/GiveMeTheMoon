@@ -23,6 +23,7 @@ namespace Features.ContractModule.Scripts.Core {
 
             ValidateGuaranteed(contract, owner);
             ValidateCapacity(contract, owner);
+            ValidateAlwaysAvailable(contract, owner);
         }
 
         public void ValidateVariant(PoiVariantDefinition variant, string owner, ContractAssetIds ids) {
@@ -35,6 +36,9 @@ namespace Features.ContractModule.Scripts.Core {
 
             if (variant.Objective == null)
                 throw new InvalidOperationException($"{variantOwner}: no objective.");
+
+            if (variant.MinPlayers < 1 || variant.MinLoopIndex < 0)
+                throw new InvalidOperationException($"{variantOwner}: the minimum players must be at least 1 and the first flight at least 0.");
 
             ValidatePlatform(variant, variantOwner);
             if (variant.SonarKind == null || variant.DoneSonarKind == null)
@@ -54,6 +58,10 @@ namespace Features.ContractModule.Scripts.Core {
 
             if (prefab.GetComponent<ContractPoiPlatform>().Area == null)
                 throw new InvalidOperationException($"{owner}: the platform's ContractPoiPlatform has no overboard area.");
+
+            ContractPoiPlatform platform = prefab.GetComponent<ContractPoiPlatform>();
+            if (platform.HasRewardGate && platform.RewardGate == null)
+                throw new InvalidOperationException($"{owner}: the platform's reward gate is not an IPoiRewardGate.");
         }
 
         private static void ValidateGuaranteed(ContractDefinition contract, string owner) {
@@ -70,6 +78,17 @@ namespace Features.ContractModule.Scripts.Core {
             int perVariant = rules.IsRepeatForbidden ? 1 : rules.MaxPerVariant;
             if (perVariant > 0 && distinct * perVariant < contract.RegularPoiCount.Max)
                 throw new InvalidOperationException($"{owner}: {distinct} variants at most {perVariant} times each cannot fill {contract.RegularPoiCount.Max} POIs.");
+        }
+
+        // One player on the first flight must always get a point, so the mixer never has nothing to pick from.
+        private static void ValidateAlwaysAvailable(ContractDefinition contract, string owner) {
+            for (int i = 0; i < contract.PoiVariants.Count; i++) {
+                PoiVariantDefinition variant = contract.PoiVariants[i].Item;
+                if (variant.MinPlayers == 1 && variant.MinLoopIndex == 0)
+                    return;
+            }
+
+            throw new InvalidOperationException($"{owner}: no POI variant of the pool is open to one player on the first flight.");
         }
 
         private static void ValidateSlotRule(PoiSlotFillRule rule, string owner, ContractAssetIds ids) {

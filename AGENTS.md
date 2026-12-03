@@ -126,13 +126,13 @@ types.
      `Features.PlayerAnimationModule`, `Features.AmbienceModule`, `Features.ConstellationModule`.
   4. `Features.ShipModule`, `Features.MenuModule` (GameFlow, Mvp, Connection), `Features.PlayerProfileModule`,
      `Features.MovingPlatformModule`, `Features.AttackModule`, `Features.ExplosionModule`, `Features.EmoteModule`,
-     `Features.InventoryModule`, `Features.ConstellationSearchModule`.
+     `Features.InventoryModule`, `Features.ConstellationSearchModule`, `Features.PoiChallengeModule`.
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
      explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`.
-  6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.VoiceModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
+  6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule).
   7. `Features.StagePresetModule`, `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
-     `Features.SonarModule`, `Features.ContractModule`.
+     `Features.SonarModule`, `Features.ContractModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
   8. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
   `NetworkModelModule.Editor.Tests`); its file says what they cover.
@@ -176,6 +176,11 @@ types.
 | [DebugModule](MirrorCoopBase/Assets/Features/DebugModule/AGENTS.md) | the in-game debug window and its action registry |
 | [StagePresetModule](MirrorCoopBase/Assets/Features/StagePresetModule/AGENTS.md) | playtest stage presets |
 | [ContractModule](MirrorCoopBase/Assets/Features/ContractModule/AGENTS.md) | the crew's contract for a flight: contract data (tiers by run, contracts, POI variants, hints, objectives, delivery targets, parcel), the synced board and active contract, the station's contract board where one contract is taken or declined before takeoff (stage 1 of the contract loop) |
+| [PoiChallengeModule](MirrorCoopBase/Assets/Features/PoiChallengeModule/AGENTS.md) | the shared part of the mini-game points: the challenge a mini-game reports to (state, progress, who did it), the dome over the reward with its bulbs, the lobby's test challenge and test item |
+| [PoiDanceModule](MirrorCoopBase/Assets/Features/PoiDanceModule/AGENTS.md) | the "repeat the dance" point: a dummy dances, the crew repeats it from the emote wheel, three rounds open the dome |
+| [PoiPathModule](MirrorCoopBase/Assets/Features/PoiPathModule/AGENTS.md) | the walk check from the start of a point's path (strips of a bridge): which section a player stands on, the mark, the finish; what the server sees of a client's body; the measured jump |
+| [PoiEyeModule](MirrorCoopBase/Assets/Features/PoiEyeModule/AGENTS.md) | the "eye" point: a bridge walked from its start under an eye's green / yellow / red signals, circles on red, the laser shot, the dome |
+| [PoiFakeCardsModule](MirrorCoopBase/Assets/Features/PoiFakeCardsModule/AGENTS.md) | the "fake cards" point: a fixed telescope lights a constellation for the seated player only, six plates with charts and card stands; the right card is the point's card, a wrong one a fake that explodes |
 | [ShopModule](MirrorCoopBase/Assets/Features/ShopModule/AGENTS.md) | the station shop, the crew wallet, buying back a dead crewmate |
 | [GrabModule](MirrorCoopBase/Assets/Features/GrabModule/AGENTS.md) | interaction: aim, grab, use, hold to use |
 | [InventoryModule](MirrorCoopBase/Assets/Features/InventoryModule/AGENTS.md) | the player's inventory: 4 slots for hand weapons and tools, the selected slot in the hand, keys 1–4 and the wheel, Q drop / throw, the HUD bar |

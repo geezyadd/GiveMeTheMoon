@@ -1,0 +1,94 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &52139201336742914
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 30558632996917022, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 30558632996917022, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 30558632996917022, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 30558632996917022, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 30558632996917022, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 30558632996917022, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 30558632996917022, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 30558632996917022, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 30558632996917022, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 30558632996917022, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6228991097175715122, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      propertyPath: m_Name
+      value: PoiDance_Lobby
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6228991097175715122, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7408269703538579690}
+  m_SourcePrefab: {fileID: 100100000, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+--- !u!114 &6103159046537253657 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6056209564177270555, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+  m_PrefabInstance: {fileID: 52139201336742914}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8be37caf26da1cc47812ce6afc5808b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!1 &6253509997070006576 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6228991097175715122, guid: 7764dae3c80d0ef45b98b83afc8668b3, type: 3}
+  m_PrefabInstance: {fileID: 52139201336742914}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7408269703538579690
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6253509997070006576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ee21df430c170c45a64907b574f9bf0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _dome: {fileID: 6103159046537253657}

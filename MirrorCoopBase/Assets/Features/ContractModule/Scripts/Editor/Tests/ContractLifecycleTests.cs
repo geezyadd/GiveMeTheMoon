@@ -3,6 +3,7 @@ using Features.ContractModule.Data;
 using Features.ContractModule.Scripts.Configurations;
 using Features.ContractModule.Scripts.Core;
 using Features.ContractModule.Scripts.Server;
+using Features.ContractModule.Scripts.Systems;
 using Features.FlightFieldModule.Contracts;
 using Features.ShipModule.Scripts;
 using Mirror;
@@ -38,6 +39,8 @@ namespace Features.ContractModule.Editor.Tests {
         private GameObject _player;
         private GameObject _boardObject;
         private ContractBoardRequester _requester;
+        private FakeCrewCount _crew;
+        private ContractPoiReplanSystem _replanSystem;
 
         [SetUp]
         public void SetUp() {
@@ -58,9 +61,11 @@ namespace Features.ContractModule.Editor.Tests {
             _fieldRequests = new FieldPoiRequestModel();
             _sky = new FakeConstellations();
             PoiVariantLookup variants = new(catalog);
+            _crew = new FakeCrewCount();
             ContractStateService state = new(_writers, new ContractOfferService(new ContractTierSelector(catalog), new ContractWeightedPicker()),
-                new ContractDefinitionLookup(catalog), new ContractPoiPlanner(new PoiVariantMixer(new ContractWeightedPicker()), _sky),
-                new ContractFieldRequestWriter(_fieldRequests, variants, _sky));
+                new ContractDefinitionLookup(catalog), new ContractPoiPlanner(new PoiVariantMixer(new ContractWeightedPicker(), new PoiVariantAvailabilityRule()), _sky),
+                new ContractFieldRequestWriter(_fieldRequests, variants, _sky), _crew);
+            _replanSystem = new ContractPoiReplanSystem(_writers, _crew, new ContractPoiReplanner(_shipRun, _active, state));
             _platforms = new RecordingPoiPlatforms();
             _stateService = state;
             _observatoryVariant = _assets.CreateVariant("observatory");
@@ -573,6 +578,113 @@ namespace Features.ContractModule.Editor.Tests {
             Object.DestroyImmediate(again);
             _cards.ServerRestoreLost();
             Assert.AreEqual(ContractPoiStatus.Loaded, _active.PoiStates[0].Status);
+        }
+
+        [Test]
+        public void MorePlayersInBuildPlanThePointsAndTheFieldRequestAgain() {
+            PoiVariantDefinition duo = WithDuoVariant();
+            Take(0);
+            _replanSystem.Tick();
+            Assert.IsFalse(HasVariant(duo));
+
+            _crew.ServerAlivePlayers = 2;
+            _replanSystem.Tick();
+
+            Assert.IsTrue(HasVariant(duo));
+            Assert.AreEqual(_active.PoiStates.Count, _fieldRequests.Requests.Count);
+            Assert.IsTrue(HasRequestFor(duo));
+            Assert.AreEqual(3, _active.RegularPoiCount);
+        }
+
+        [Test]
+        public void FewerPlayersInBuildDropAVariantTheyCannotPlay() {
+            PoiVariantDefinition duo = WithDuoVariant();
+            _crew.ServerAlivePlayers = 2;
+            Take(0);
+            Assert.IsTrue(HasVariant(duo));
+
+            _crew.ServerAlivePlayers = 1;
+            _replanSystem.Tick();
+
+            Assert.IsFalse(HasVariant(duo));
+            Assert.IsFalse(HasRequestFor(duo));
+            Assert.AreEqual(4, _active.PoiStates.Count);
+        }
+
+        [Test]
+        public void NothingIsPlannedAgainAfterTakeoff() {
+            PoiVariantDefinition duo = WithDuoVariant();
+            Take(0);
+            _replanSystem.Tick();
+            _shipRun.Set(ShipRunPhase.Takeoff, 0);
+
+            _crew.ServerAlivePlayers = 2;
+            _replanSystem.Tick();
+
+            Assert.IsFalse(HasVariant(duo));
+            Assert.IsFalse(HasRequestFor(duo));
+        }
+
+        [Test]
+        public void AContractWhoseParcelIsBeingDeliveredIsNotPlannedAgain() {
+            PoiVariantDefinition duo = WithDuoVariant();
+            Take(0);
+            _active.ServerSetParcelState(ContractParcelState.OnBoard);
+            Fly(1);
+            _replanSystem.Tick();
+            Assert.IsTrue(_active.HasContract);
+            List<ContractPoiState> before = new(_active.PoiStates);
+
+            _crew.ServerAlivePlayers = 2;
+            _replanSystem.Tick();
+
+            CollectionAssert.AreEqual(before, _active.PoiStates);
+            Assert.IsFalse(HasVariant(duo));
+        }
+
+        [Test]
+        public void TheSameContractAndCrewPlanTheSamePoints() {
+            WithDuoVariant();
+            _crew.ServerAlivePlayers = 2;
+            Take(0);
+            List<ContractPoiState> first = new(_active.PoiStates);
+
+            _crew.ServerAlivePlayers = 1;
+            _replanSystem.Tick();
+            _crew.ServerAlivePlayers = 2;
+            _replanSystem.Tick();
+
+            CollectionAssert.AreEqual(first, _active.PoiStates);
+        }
+
+        // A variant for two players at least, with its own zone, so its field request can be told apart; weighted so
+        // it always comes up when it may.
+        private PoiVariantDefinition WithDuoVariant() {
+            PoiVariantDefinition duo = _assets.CreateVariant("duo");
+            ContractTestAssets.SetInt(duo, "_minPlayers", 2);
+            ContractTestAssets.SetFloat(duo, "_zoneRadius", 99f);
+            foreach (ContractDefinition contract in _contracts)
+                ContractTestAssets.SetWeightedList(contract, "_poiVariants", new Object[] { _variant, duo }, new[] { 1f, 1000f });
+
+            return duo;
+        }
+
+        private bool HasVariant(PoiVariantDefinition variant) {
+            foreach (ContractPoiState point in _active.PoiStates) {
+                if (point.Role == ContractPoiRole.Regular && point.VariantId == variant.Id)
+                    return true;
+            }
+
+            return false;
+        }
+
+        private bool HasRequestFor(PoiVariantDefinition variant) {
+            foreach (FieldPoiRequest request in _fieldRequests.Requests) {
+                if (Mathf.Approximately(request.ClearRadiusMeters, variant.ClearRadius))
+                    return true;
+            }
+
+            return false;
         }
 
         private void WithObservatories() {

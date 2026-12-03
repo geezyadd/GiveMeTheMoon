@@ -22,6 +22,8 @@ namespace Features.TelescopeModule {
         [SerializeField, Min(0f)] private float _remoteAimSmoothingSeconds = 0.1f;
         [Tooltip("An observer further than this from the telescope (pushed away) loses it, meters.")]
         [SerializeField, Min(1f)] private float _leaveDistance = 4f;
+        [Tooltip("A locked observer (a point's riddle) holds the interact button this long to give up and get up, seconds.")]
+        [SerializeField, Min(0.1f)] private float _giveUpHoldSeconds = 2f;
 
         public float MinPitchDegrees => _minPitchDegrees;
         public float MaxPitchDegrees => _maxPitchDegrees;
@@ -32,5 +34,6 @@ namespace Features.TelescopeModule {
         public float AimSendIntervalSeconds => _aimSendIntervalSeconds;
         public float RemoteAimSmoothingSeconds => _remoteAimSmoothingSeconds;
         public float LeaveDistance => _leaveDistance;
+        public float GiveUpHoldSeconds => _giveUpHoldSeconds;
     }
 }

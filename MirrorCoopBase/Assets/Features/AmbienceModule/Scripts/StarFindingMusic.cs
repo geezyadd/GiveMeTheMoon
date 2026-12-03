@@ -17,8 +17,12 @@ namespace Features.AmbienceModule {
         }
 
         // Moves both intensities by at most this much.
-        public void Advance(bool isSearchOn, float maxDelta) {
-            Fade(_mute, isSearchOn, maxDelta);
+        public void Advance(bool isSearchOn, float maxDelta) =>
+            Advance(isSearchOn, isSearchOn, maxDelta);
+
+        // The same, with the mute also held by something else (other music of its own plays, the search's does not).
+        public void Advance(bool isSearchOn, bool isMuteOn, float maxDelta) {
+            Fade(_mute, isSearchOn || isMuteOn, maxDelta);
             Fade(_music, isSearchOn, maxDelta);
         }
 
