@@ -18,10 +18,6 @@ namespace Features.VoiceModule.Distance {
         private readonly VoiceConfiguration _voiceConfiguration;
         // The values last set on each player's speaker; a different speaker starts again from its target.
         private readonly Dictionary<PlayerKey, SpeakerValues> _setValues = new();
-        // TEMPORARY: the host's distance log for tuning the curves; remove after.
-        private const float DISTANCE_LOG_INTERVAL_SECONDS = 0.5f;
-        private float _distanceLogTimer;
-        private bool _logDistanceThisFrame;
 
         public VoiceDistanceSystem(
             VoiceBodiesModel voiceBodiesModel,
@@ -49,10 +45,6 @@ namespace Features.VoiceModule.Distance {
         public void LateTick() {
             IReadOnlyList<PlayerVoice> bodies = _voiceBodiesModel.Bodies;
             float deltaTime = Time.unscaledDeltaTime;
-            _distanceLogTimer -= deltaTime;
-            _logDistanceThisFrame = NetworkServer.active && _distanceLogTimer <= 0f;
-            if (_logDistanceThisFrame)
-                _distanceLogTimer = DISTANCE_LOG_INTERVAL_SECONDS;
             for (int i = 0; i < bodies.Count; i++)
                 UpdateSpeaker(bodies[i], deltaTime);
         }
@@ -65,7 +57,7 @@ namespace Features.VoiceModule.Distance {
 
             float distance = DistanceToListener(body.MouthPosition);
             VoiceDistanceValues target = DistanceSettings.Evaluate(distance);
-            if (_logDistanceThisFrame)
+            if (NetworkServer.active) // TEMPORARY: the host's distance log for tuning the curves; remove after.
                 LogDistance(player, distance, target);
             VoiceDistanceValues values = _setValues.TryGetValue(player, out SpeakerValues last) && last.Speaker == speaker
                 ? VoiceDistanceValues.Smooth(last.Values, target, deltaTime, DistanceSettings.SmoothingSeconds)
@@ -104,7 +96,7 @@ namespace Features.VoiceModule.Distance {
         private static float DistanceToListener(Vector3 mouth) =>
             StudioListener.ListenerCount > 0 ? StudioListener.DistanceToNearestListener(mouth) : 0f;
 
-        // TEMPORARY: see DISTANCE_LOG_INTERVAL_SECONDS.
+        // TEMPORARY: every frame, on the host.
         private void LogDistance(PlayerKey player, float distance, VoiceDistanceValues values) {
             float maxDistance = DistanceSettings.MaxDistance;
             Debug.LogError(
