@@ -68,8 +68,9 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   closes over `_portalSeconds`; all three squeezed to fit `GoneSeconds`; once it is closed the renderers are off. The material
   (`M_Tentacle_0`) uses `Tentacle/Portal Lit` (`GameResources/Shaders`): URP Lit whose vertex passes press everything
   below the plane `_PortalPlane` (set per renderer through a property block, horizontal through the void) flat onto
-  it and draws it in to within `_portalRadius` (1.5 m, `_PortalCenter`) of the void's centre, so only what has come
-  out of the hole shows and nothing goes flat outside the void. Unset (zero) it changes nothing.
+  it, so only what has come out of the hole shows. Risen out, the plane lies `_pressBelowMeters` (2) below the void,
+  so the thick base bending over it is not pressed flat (no squashed, stretched base); rising and sinking it is on
+  the void. Unset (zero) it changes nothing.
   The root point carries `AnchorEffect`: Solodream's `BlackHole` effect (`Assets/Global/Packages/Solodream/
   BlackHoleEffect`, a nested prefab, scale 8; the builder's `ANCHOR_EFFECT_PATH` / `ANCHOR_EFFECT_SCALE`), the void it
   grows out of: laid flat (its planes lie in their local XZ: world rotation identity) at every spawn (`TentacleBody._anchorEffect`), its colliders removed by the builder

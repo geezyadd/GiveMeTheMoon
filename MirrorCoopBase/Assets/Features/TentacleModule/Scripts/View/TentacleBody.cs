@@ -21,7 +21,6 @@ namespace Features.TentacleModule.Scripts.View {
         private const string APPEAR_STATE = "Appear";
         private const string SIDE_PARAMETER = "TentacleSide";
         private static readonly int PORTAL_PLANE = Shader.PropertyToID("_PortalPlane");
-        private static readonly int PORTAL_CENTER = Shader.PropertyToID("_PortalCenter");
         // The effect is built on planes lying in their local XZ, face up: unturned in the world, they lie flat.
         private static readonly Quaternion FLAT_EFFECT_ROTATION = Quaternion.identity;
 
@@ -44,8 +43,8 @@ namespace Features.TentacleModule.Scripts.View {
         [SerializeField, Min(0.01f)] private float _straightenSeconds = 0.25f;
         [Tooltip("Seconds it takes to sink back into the void, straightened.")]
         [SerializeField, Min(0.01f)] private float _sinkSeconds = 0.5f;
-        [Tooltip("How far from the void's centre, metres, whatever is below it is pressed: nothing goes flat outside the void.")]
-        [SerializeField, Min(0f)] private float _portalRadius = 1.5f;
+        [Tooltip("Risen out, how far below the void, metres, what is below is pressed flat: its thick base bending over the void stays round. Rising and sinking the press is on the void.")]
+        [SerializeField, Min(0f)] private float _pressBelowMeters = 2f;
         [Tooltip("Seconds after the start of Appear before the tip starts reaching for the grip.")]
         [SerializeField, Min(0f)] private float _reachDelaySeconds = 0.1f;
         [Tooltip("How far a jerk snaps the root back, metres, and over how many seconds it eases back.")]
@@ -247,8 +246,8 @@ namespace Features.TentacleModule.Scripts.View {
 
             // Gone into the closed void: nothing of it shows any more.
             bool isShown = IsHolding || open > 0f;
-            _portalBlock.SetVector(PORTAL_PLANE, new Vector4(0f, 1f, 0f, -hole.y));
-            _portalBlock.SetVector(PORTAL_CENTER, new Vector4(hole.x, hole.y, hole.z, _portalRadius));
+            float pressY = hole.y - _pressBelowMeters * Mathf.Clamp01(1f - below * 4f);
+            _portalBlock.SetVector(PORTAL_PLANE, new Vector4(0f, 1f, 0f, -pressY));
             foreach (Renderer meshRenderer in _renderers) {
                 meshRenderer.SetPropertyBlock(_portalBlock);
                 meshRenderer.enabled = isShown;
