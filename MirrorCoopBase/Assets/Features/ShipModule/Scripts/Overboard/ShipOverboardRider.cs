@@ -115,8 +115,14 @@ namespace Features.ShipModule.Scripts.Overboard {
             if (carrier == null || bodyRider == null || ReferenceEquals(bodyRider.Carrier, carrier))
                 return;
 
-            if (carrier.Holds(body.Position))
-                bodyRider.CatchInAir(carrier, _shipOverboardConfiguration.CatchKeptSpeedMeters);
+            if (carrier.Holds(body.Position) == false)
+                return;
+
+            bodyRider.CatchInAir(carrier, _shipOverboardConfiguration.CatchKeptSpeedMeters);
+            // The kept speed is braked softly once the body is on the deck, so it slides to a stop.
+            _drift.Movable.BeginCatchSlide(
+                _shipOverboardConfiguration.CatchSlideDeceleration,
+                _shipOverboardConfiguration.CatchSlideMaxSeconds);
         }
 
         private void ShowOverboard(bool isOverboard) {

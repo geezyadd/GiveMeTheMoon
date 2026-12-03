@@ -180,7 +180,12 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
     −1.5..8 m over the deck surface) drifts. Back: the owner's peer catches its drifting body over the deck after
     `MinDriftSecondsBeforeCapture` (1 s) when `ShipCarrier.Holds` it (`ICarrierRider.CatchInAir`: it rides the ship,
     keeping its speed relative to the ship up to `CatchKeptSpeedMeters`, 6 m/s since 2026-11-29 (was 0: it stopped dead),
-    `CarrierMotion.CaughtVelocity`), the owner's packets say it rides, and the server ends the drift. Past `MaxDistanceMeters` (400 m) or
+    `CarrierMotion.CaughtVelocity`), the owner's packets say it rides, and the server ends the drift. Since 2026-12-03
+    the catch also arms a slide (`CharacterMovableBase.BeginCatchSlide`): from the first step the movement drives the
+    body on the ground, for up to `CatchSlideMaxSeconds` (1 s), its speed above what the walk wants is braked at
+    `CatchSlideDeceleration` (8 m/s²) instead of the walk's brake (which stopped 6 m/s in under 0.1 s, an abrupt halt), so
+    from 6 m/s it slides about 0.75 s and 2 m. Only on the owner's peer: copies are not told about the catch, see
+    CharacterMovableModule in the root AGENTS.md. Past `MaxDistanceMeters` (400 m) or
     `MaxDriftSeconds` (240 s): `IShipOverboardEvents.OnDriftLimitReached`, PlayerLifeModule kills it
     (`DamageType.Drift`). Since 2026-11-29 any registered `OverboardArea` is safe in flight too, and a drift ends right
     over its floor after `MinDriftSecondsBeforeCapture`: a contract point's platform in the field (see ContractModule).

@@ -26,6 +26,7 @@ namespace Features.CharacterMovableModule.Scripts {
         private float _moveSpeed;
         private readonly JumpAndAirGravity _jump = new JumpAndAirGravity();
         private readonly JumpPush _jumpPush = new JumpPush();
+        private readonly CatchSlide _catchSlide = new CatchSlide();
         private IMovableBody _capsuleBody;
         private IMovableBody _drivenBody;
 
@@ -88,7 +89,15 @@ namespace Features.CharacterMovableModule.Scripts {
         public void SetDrifting(bool isDrifting) {
             IsDrifting = isDrifting;
             DrivenBody.SetWeightless(isDrifting);
+            if (isDrifting)
+                _catchSlide.Cancel();
         }
+
+        // The ship caught this drifting body in the air (on the peer that simulates it): once the movement drives it on
+        // the ground again, the speed it flew in with is braked at this deceleration for up to these seconds, so it
+        // slides on over the deck instead of stopping dead under the walk's brake.
+        public void BeginCatchSlide(float deceleration, float seconds) =>
+            _catchSlide.Arm(deceleration, seconds);
 
         // The body lies limp (a knockdown, e.g. an explosion): the movement neither walks nor jumps it until it is up.
         public bool IsKnockedDown { get; private set; }
@@ -223,14 +232,25 @@ namespace Features.CharacterMovableModule.Scripts {
                 desired = Vector3.zero;
             }
 
-            if (HasSupport() == false)
-                rate *= ReadStat(PlayerStatType.AirControl);
+            float airScale = HasSupport() ? 1f : ReadStat(PlayerStatType.AirControl);
+            rate *= airScale;
 
-            Vector3 next = Vector3.MoveTowards(planar, desired, rate * Time.fixedDeltaTime);
+            Vector3 next = NextPlanar(planar, desired, rate, airScale);
             Vector3 accel = (next - planar) / Time.fixedDeltaTime;
             accel.y = 0f;
             Vector3 drive = Vector3.ClampMagnitude(accel, forceCap);
             DrivenBody.AddAcceleration(drive);
+        }
+
+        // The planar velocity after this step: toward the wish at the walk's rate, or during a slide after a catch the
+        // speed above the wish braked softly (the walk's rate still reaches the wish; with no key it is not used).
+        private Vector3 NextPlanar(Vector3 planar, Vector3 desired, float rate, float airScale) {
+            bool isSliding = _catchSlide.Step(Time.fixedTime, HasSupport(), CatchSlideMotion.HasExcess(planar, desired));
+            if (isSliding == false)
+                return Vector3.MoveTowards(planar, desired, rate * Time.fixedDeltaTime);
+
+            float brakeStep = _catchSlide.Deceleration * airScale * Time.fixedDeltaTime;
+            return CatchSlideMotion.Step(planar, desired, rate * Time.fixedDeltaTime, brakeStep);
         }
 
         private void ApplyJumpAndAirGravity() {

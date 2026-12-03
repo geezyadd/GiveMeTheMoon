@@ -26,6 +26,8 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
         public bool IsDrifting => _movable.IsDrifting;
         // The body that drifts now: the one the movement drives.
         public IMovableBody Body => _movable.DrivenBody;
+        // The movement that drives that body.
+        public CharacterMovableBase Movable => _movable;
         public bool IsOwnBody => _movable.isOwned;
         // The numbers of the last drift (null before the first one).
         public CharacterDriftSettings Settings => _settings;

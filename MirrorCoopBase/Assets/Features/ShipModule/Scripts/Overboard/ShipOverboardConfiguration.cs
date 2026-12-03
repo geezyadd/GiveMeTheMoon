@@ -20,6 +20,10 @@ namespace Features.ShipModule.Scripts.Overboard {
         [SerializeField, Min(0f)] private float _minDriftSecondsBeforeCapture = 1f;
         [Tooltip("A drifting player the flying ship catches over its deck keeps its speed relative to the ship up to this, m/s, so it flies on onto the deck instead of stopping dead (0: stops on the spot, as before 2026-11-29).")]
         [SerializeField, Min(0f)] private float _catchKeptSpeedMeters = 6f;
+        [Tooltip("A caught player slides on over the deck once it is on it: its speed above what the walk wants is braked at this, m/s² (the walk's own brake stopped 6 m/s in under 0.1 s; at 8 it takes about 0.75 s and 2 m). Walking toward the keys is not slowed.")]
+        [SerializeField, Min(0f)] private float _catchSlideDeceleration = 8f;
+        [Tooltip("The slide after a catch lasts at most this long from the first step on the deck, seconds; then the walk's own brake takes over.")]
+        [SerializeField, Min(0f)] private float _catchSlideMaxSeconds = 1f;
 
         [Header("Limit")]
         [Tooltip("A drifting player farther than this from the ship dies, meters.")]
@@ -52,6 +56,8 @@ namespace Features.ShipModule.Scripts.Overboard {
         public float VolumeMaxHeightMeters => _volumeMaxHeightMeters;
         public float MinDriftSecondsBeforeCapture => _minDriftSecondsBeforeCapture;
         public float CatchKeptSpeedMeters => _catchKeptSpeedMeters;
+        public float CatchSlideDeceleration => _catchSlideDeceleration;
+        public float CatchSlideMaxSeconds => _catchSlideMaxSeconds;
         public float MaxDistanceMeters => _maxDistanceMeters;
         public float MaxDriftSeconds => _maxDriftSeconds;
     }

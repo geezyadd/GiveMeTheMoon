@@ -1,0 +1,47 @@
+namespace Features.CharacterMovableModule.Scripts {
+    // When a body the ship caught in the air brakes softly. The catch arms the slide; it starts on the first step the
+    // movement drives the body on the ground (the drift ends only when the server sees the body aboard, and the body
+    // may still fall onto the deck), so its time is spent on the deck, not in the air. It ends after its seconds, or
+    // once the body has no speed above what the walk wants, and then the walk's own brake is back.
+    public sealed class CatchSlide {
+        private bool _isArmed;
+        private bool _hasStarted;
+        private float _seconds;
+        private float _endTime;
+
+        // The soft brake of the slide, meters per second squared.
+        public float Deceleration { get; private set; }
+
+        public void Arm(float deceleration, float seconds) {
+            _isArmed = true;
+            _hasStarted = false;
+            _seconds = seconds;
+            Deceleration = deceleration;
+        }
+
+        // The body drifts again (or is gone): a slide armed by an older catch must not wait for some later landing.
+        public void Cancel() =>
+            _isArmed = false;
+
+        // One movement step at this time: whether its planar braking is the slide's. hasExcess: the body moves faster
+        // than the walk wants (CatchSlideMotion.HasExcess).
+        public bool Step(float time, bool isSupported, bool hasExcess) {
+            if (_isArmed == false)
+                return false;
+
+            if (_hasStarted == false) {
+                if (isSupported == false)
+                    return false;
+
+                _hasStarted = true;
+                _endTime = time + _seconds;
+            }
+
+            if (time < _endTime && hasExcess)
+                return true;
+
+            _isArmed = false;
+            return false;
+        }
+    }
+}

@@ -23,6 +23,8 @@ MonoBehaviour:
   _volumeMinHeightMeters: -1.5
   _volumeMaxHeightMeters: 8
   _minDriftSecondsBeforeCapture: 1
+  _catchSlideDeceleration: 8
+  _catchSlideMaxSeconds: 1
   _maxDistanceMeters: 400
   _maxDriftSeconds: 240
   _areaMaxDistanceMeters: 100
