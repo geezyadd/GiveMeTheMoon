@@ -50,6 +50,10 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   No sounds.
 
 ## Debug
+Lobby: `TentacleTestStand` in `LobbyScene` at (2, 0, -17), a 6 x 6 deck off the south edge of the spawn island (its
+`Deck` is a floor of the lobby's `OverboardArea`) with a post. `TentacleLobbyStand` (every peer alone, nothing over
+the network) makes a tentacle hold the post's `Grip`; `_slapsToLetGo` (1) slaps knock it off, `_regrabSeconds` (2)
+after it is gone a new one grabs again, round and round. The stand's own colliders are ignored like a ship's.
 Debug window -> Director -> "Start: Tentacle anchor" (host, in cruise).
 Debug window -> Director -> "Tentacle test stand: spawn" / "remove" (`TentacleTestStandDebugSystem`, editor and
 development builds, local only, anywhere incl. the lobby): a tentacle gripping a point 2.5 m in front of the camera,
