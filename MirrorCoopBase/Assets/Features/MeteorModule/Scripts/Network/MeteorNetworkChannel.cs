@@ -10,11 +10,15 @@ namespace Features.MeteorModule.Scripts.Network {
 
         public void RegisterForClient() {
             NetworkClient.ReplaceHandler<MeteorShowerMessage>(OnShower);
+            NetworkClient.ReplaceHandler<MeteorLaunchMessage>(OnLaunch);
             NetworkClient.ReplaceHandler<MeteorEndMessage>(OnEnd);
         }
 
         private void OnShower(MeteorShowerMessage message) =>
-            _meteorShowerView.Show(message.ShowerId, message.Direction, message.WarningTime, message.Meteors);
+            _meteorShowerView.Show(message.ShowerId, message.Count);
+
+        private void OnLaunch(MeteorLaunchMessage message) =>
+            _meteorShowerView.Launch(message.ShowerId, message.Index, message.Meteor);
 
         private void OnEnd(MeteorEndMessage message) =>
             _meteorShowerView.End(message.ShowerId, message.Index, message.Point);

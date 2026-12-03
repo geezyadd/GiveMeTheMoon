@@ -2,9 +2,10 @@ using Features.MeteorModule.Scripts.Configuration;
 using UnityEngine;
 
 namespace Features.MeteorModule.Scripts.Core {
-    // Plans a shower from the ship's pose and velocity now: one direction in front of the heading and a little above,
-    // a warning, then the meteors spread over the shower's seconds. Each meteor flies straight at where the ship will
-    // be when it arrives (if the ship keeps its velocity) plus a little spread; some miss on purpose. At most one is
+    // Plans a shower from the ship's heading now: one side in front of the heading and a little above, the meteors
+    // spread over the shower's seconds from now on, no warning. Each meteor is aimed only at its own launch (Aim):
+    // straight at where the ship will be when it arrives if the ship keeps its velocity then, plus a little spread;
+    // some miss on purpose. A crew that turns or changes speed after seeing a meteor makes it miss. At most one is
     // large.
     public sealed class MeteorShowerPlanner {
         private const float SPREAD_JITTER_SHARE = 0.35f;
@@ -17,34 +18,36 @@ namespace Features.MeteorModule.Scripts.Core {
             _random = random;
         }
 
-        public MeteorShowerPlan Plan(Pose ship, Vector3 shipVelocity, double now, int count) {
+        public MeteorShowerPlan Plan(Quaternion shipRotation, double now, int count) {
             count = Mathf.Max(1, count);
-            Vector3 direction = PickDirection(ReadHeading(ship.rotation));
-            double firstLaunch = now + _random.Range(_configuration.MinWarningSeconds, _configuration.MaxWarningSeconds);
+            Vector3 direction = PickDirection(ReadHeading(shipRotation));
             int largeIndex = _random.Value() < _configuration.LargeChance ? Mathf.Min(count - 1, (int)(_random.Value() * count)) : -1;
-            MeteorLaunch[] meteors = new MeteorLaunch[count];
+            MeteorShot[] shots = new MeteorShot[count];
             for (int i = 0; i < count; i++) {
-                double launch = firstLaunch + LaunchOffset(i, count);
-                meteors[i] = PlanMeteor(ship.position, shipVelocity, now, launch, direction, i == largeIndex ? MeteorSize.Large : MeteorSize.Small);
+                MeteorSize size = i == largeIndex ? MeteorSize.Large : MeteorSize.Small;
+                shots[i] = new MeteorShot(now + LaunchOffset(i, count), size, Jitter(direction, _configuration.MeteorJitterDegrees), PickAimOffset());
             }
 
-            return new MeteorShowerPlan(direction, now, meteors);
+            return new MeteorShowerPlan(direction, shots);
         }
 
-        private MeteorLaunch PlanMeteor(Vector3 shipPosition, Vector3 shipVelocity, double now, double launch, Vector3 direction, MeteorSize size) {
-            double arrival = launch + _configuration.FlightSeconds;
-            Vector3 predicted = shipPosition + shipVelocity * (float)(arrival - now);
+        // The meteor's line from the ship's pose and velocity at its launch: it reaches the predicted point after the
+        // flight seconds.
+        public MeteorLaunch Aim(MeteorShot shot, Vector3 shipPosition, Vector3 shipVelocity) {
+            Vector3 aim = shipPosition + shipVelocity * _configuration.FlightSeconds + shot.AimOffset;
+            Vector3 velocity = -shot.From * _configuration.Speed;
+            return new MeteorLaunch(aim - velocity * _configuration.FlightSeconds, velocity, shot.LaunchTime, shot.Size);
+        }
+
+        private Vector3 PickAimOffset() {
             bool isMiss = _random.Value() < _configuration.MissChance;
             float offset = isMiss
                 ? _random.Range(_configuration.MinMissOffsetMeters, _configuration.MaxMissOffsetMeters)
                 : _random.Range(0f, _configuration.AimSpreadMeters);
-            Vector3 aim = predicted + RandomUnit() * offset;
-            Vector3 from = Jitter(direction, _configuration.MeteorJitterDegrees);
-            Vector3 velocity = -from * _configuration.Speed;
-            return new MeteorLaunch(aim - velocity * _configuration.FlightSeconds, velocity, launch, size);
+            return RandomUnit() * offset;
         }
 
-        // Evenly over the shower's seconds with some jitter; the first comes right after the warning.
+        // Evenly over the shower's seconds with some jitter; the first comes at once.
         private double LaunchOffset(int index, int count) {
             if (count == 1 || index == 0)
                 return 0d;

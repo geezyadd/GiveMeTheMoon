@@ -1,9 +1,8 @@
 using Features.MeteorModule.Scripts.Core;
-using Features.MeteorModule.Scripts.View;
 using UnityEngine;
 
 namespace Features.MeteorModule.Scripts.Configuration {
-    // The meteor shower card's numbers: where a shower comes from, its warning, its stream of meteors and their aim.
+    // The meteor shower card's numbers: where a shower comes from, its stream of meteors and their aim.
     [CreateAssetMenu(fileName = nameof(MeteorShowerConfiguration) + "_Default", menuName = "Configurations/Meteor/" + nameof(MeteorShowerConfiguration))]
     public sealed class MeteorShowerConfiguration : ScriptableObject {
         [Header("Direction (from the ship's heading)")]
@@ -15,9 +14,7 @@ namespace Features.MeteorModule.Scripts.Configuration {
         [SerializeField, Min(0f)] private float _meteorJitterDegrees = 6f;
 
         [Header("Timing")]
-        [Tooltip("Seconds of warning before the first meteor (min, max).")]
-        [SerializeField] private Vector2 _warningSeconds = new(3f, 5f);
-        [Tooltip("The meteors come over this many seconds after the first.")]
+        [Tooltip("The meteors come over this many seconds; the first comes at once, with no warning.")]
         [SerializeField, Min(0f)] private float _showerSeconds = 12f;
         [Tooltip("A meteor is in the air this many seconds before it reaches its aim point.")]
         [SerializeField, Min(0.1f)] private float _flightSeconds = 2.5f;
@@ -26,7 +23,7 @@ namespace Features.MeteorModule.Scripts.Configuration {
         [Tooltip("Meteor speed, metres per second (with the flight seconds: how far away it appears).")]
         [SerializeField, Min(1f)] private float _speed = 110f;
 
-        [Header("Aim (at where the ship will be, by its velocity when the shower starts)")]
+        [Header("Aim (at where the ship will be, by its pose and velocity at each meteor's launch)")]
         [Tooltip("A meteor aimed at the ship lands within this many metres of the predicted point.")]
         [SerializeField, Min(0f)] private float _aimSpreadMeters = 4f;
         [Tooltip("The share of meteors that miss on purpose.")]
@@ -40,17 +37,10 @@ namespace Features.MeteorModule.Scripts.Configuration {
         [SerializeField] private MeteorSizeSettings _small = new();
         [SerializeField] private MeteorSizeSettings _large = new();
 
-        [Header("Warning look")]
-        [SerializeField] private MeteorWarningView _warningPrefab;
-        [Tooltip("How far from the ship the warning glow hangs, towards the shower, metres.")]
-        [SerializeField, Min(1f)] private float _warningDistanceMeters = 260f;
-
         public float MaxYawDegrees => _maxYawDegrees;
         public float MinPitchDegrees => Mathf.Min(_pitchDegrees.x, _pitchDegrees.y);
         public float MaxPitchDegrees => Mathf.Max(_pitchDegrees.x, _pitchDegrees.y);
         public float MeteorJitterDegrees => _meteorJitterDegrees;
-        public float MinWarningSeconds => Mathf.Min(_warningSeconds.x, _warningSeconds.y);
-        public float MaxWarningSeconds => Mathf.Max(_warningSeconds.x, _warningSeconds.y);
         public float ShowerSeconds => _showerSeconds;
         public float FlightSeconds => _flightSeconds;
         public float FlightAfterAimSeconds => _flightAfterAimSeconds;
@@ -60,11 +50,12 @@ namespace Features.MeteorModule.Scripts.Configuration {
         public float MinMissOffsetMeters => Mathf.Min(_missOffsetMeters.x, _missOffsetMeters.y);
         public float MaxMissOffsetMeters => Mathf.Max(_missOffsetMeters.x, _missOffsetMeters.y);
         public float LargeChance => _largeChance;
-        public MeteorWarningView WarningPrefab => _warningPrefab;
-        public float WarningDistanceMeters => _warningDistanceMeters;
 
         // The seconds from a meteor's launch to its end when nothing stopped it.
         public float LifeSeconds => _flightSeconds + _flightAfterAimSeconds;
+
+        // A meteor not launched this long after its shower started never will be (the ship stopped flying).
+        public float PendingSeconds => _showerSeconds + 1f;
 
         public MeteorSizeSettings GetSize(MeteorSize size) =>
             size == MeteorSize.Large ? _large : _small;

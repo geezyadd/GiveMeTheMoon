@@ -15,7 +15,6 @@ MonoBehaviour:
   _maxYawDegrees: 70
   _pitchDegrees: {x: 5, y: 25}
   _meteorJitterDegrees: 6
-  _warningSeconds: {x: 3, y: 5}
   _showerSeconds: 12
   _flightSeconds: 2.5
   _flightAfterAimSeconds: 1.5
@@ -36,5 +35,3 @@ MonoBehaviour:
     _damage: 12
     _impactStrength: 0.9
     _health: 60
-  _warningPrefab: {fileID: 6755613115067303658, guid: b4e8a7a43bf501848bb8a32600ef83b5, type: 3}
-  _warningDistanceMeters: 260

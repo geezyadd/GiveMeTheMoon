@@ -3,7 +3,6 @@ using Features.DirectorModule.Contracts;
 using Features.MeteorModule.Scripts.Core;
 using Features.ShipImpactModule.Scripts;
 using Mirror;
-using UnityEngine;
 using Zenject;
 
 namespace Features.MeteorModule.Scripts.Server {
@@ -15,16 +14,14 @@ namespace Features.MeteorModule.Scripts.Server {
         private readonly IShipHullStepSource _shipHullStepSource;
         private readonly MeteorShowerPlanner _meteorShowerPlanner;
         private readonly MeteorShowerServer _meteorShowerServer;
-        private readonly MeteorShipVelocity _meteorShipVelocity;
         private IDisposable _registration;
 
         public MeteorShowerThreatHandler(IThreatRegistry threatRegistry, IShipHullStepSource shipHullStepSource, MeteorShowerPlanner meteorShowerPlanner,
-                                         MeteorShowerServer meteorShowerServer, MeteorShipVelocity meteorShipVelocity) {
+                                         MeteorShowerServer meteorShowerServer) {
             _threatRegistry = threatRegistry;
             _shipHullStepSource = shipHullStepSource;
             _meteorShowerPlanner = meteorShowerPlanner;
             _meteorShowerServer = meteorShowerServer;
-            _meteorShipVelocity = meteorShipVelocity;
         }
 
         public void Initialize() =>
@@ -41,9 +38,8 @@ namespace Features.MeteorModule.Scripts.Server {
             if (!NetworkServer.active || !_shipHullStepSource.TryGetStep(out ShipHullStep step))
                 return FinishedThreatRun.Failed;
 
-            Transform ship = step.Ship.transform;
-            MeteorShowerPlan plan = _meteorShowerPlanner.Plan(new Pose(ship.position, ship.rotation), _meteorShipVelocity.Velocity, NetworkTime.time, context.Amount);
-            _meteorShowerServer.Start(plan);
+            double now = NetworkTime.time;
+            _meteorShowerServer.Start(_meteorShowerPlanner.Plan(step.Ship.transform.rotation, now, context.Amount), now);
             return FinishedThreatRun.Done;
         }
     }

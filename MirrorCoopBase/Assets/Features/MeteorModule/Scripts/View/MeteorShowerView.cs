@@ -3,39 +3,42 @@ using Features.FlightFieldModule.Scripts.Rocks;
 using Features.GameCoreModule.Contracts;
 using Features.MeteorModule.Scripts.Configuration;
 using Features.MeteorModule.Scripts.Core;
-using Features.ShipModule.Scripts;
 using Mirror;
 using UnityEngine;
 using Zenject;
 
 namespace Features.MeteorModule.Scripts.View {
-    // Every peer: shows the showers the server sent. The warning hangs on the shower's side of the ship from its start
-    // until the last meteor is launched; each meteor flies its line on the network clock from its launch until its
-    // life ends or the server ends it (then it breaks with the field rocks' break effect).
+    // Every peer: shows the showers the server sent, with no warning. Each meteor flies the line the server aimed at its
+    // launch, on the network clock, until its life ends or the server ends it (then it breaks with the field rocks'
+    // break effect).
     public sealed class MeteorShowerView : ITickable, IWorldShiftFollower {
         private const string ROOT_NAME = "MeteorShowers";
 
         private readonly MeteorShowerConfiguration _configuration;
-        private readonly IShipRunBindingModel _shipRunBindingModel;
         private readonly IFieldRockBreakEffectPool _fieldRockBreakEffectPool;
         private readonly List<ShownMeteorShower> _showers = new();
         private readonly MeteorViewPool<MeteorView> _smallPool = new();
         private readonly MeteorViewPool<MeteorView> _largePool = new();
-        private readonly MeteorViewPool<MeteorWarningView> _warningPool = new();
         private Transform _root;
 
-        public MeteorShowerView(MeteorShowerConfiguration configuration, IShipRunBindingModel shipRunBindingModel,
-                                IFieldRockBreakEffectPool fieldRockBreakEffectPool) {
+        public MeteorShowerView(MeteorShowerConfiguration configuration, IFieldRockBreakEffectPool fieldRockBreakEffectPool) {
             _configuration = configuration;
-            _shipRunBindingModel = shipRunBindingModel;
             _fieldRockBreakEffectPool = fieldRockBreakEffectPool;
         }
 
-        public void Show(int showerId, Vector3 direction, double warningTime, MeteorLaunch[] meteors) {
-            if (meteors == null || meteors.Length == 0)
+        public void Show(int showerId, int count) {
+            if (count <= 0 || Find(showerId) != null)
                 return;
 
-            _showers.Add(new ShownMeteorShower(new MeteorShower(showerId, direction, warningTime, meteors)));
+            _showers.Add(new ShownMeteorShower(new MeteorShower(showerId, count, NetworkTime.time + _configuration.PendingSeconds)));
+        }
+
+        public void Launch(int showerId, int index, MeteorLaunch meteor) {
+            ShownMeteorShower shown = Find(showerId);
+            if (shown == null || index < 0 || index >= shown.Shower.Count || shown.Shower.HasLaunch(index) || shown.Shower.IsOver(index))
+                return;
+
+            shown.Shower.Launch(index, meteor);
         }
 
         public void End(int showerId, int index, Vector3 point) {
@@ -62,9 +65,8 @@ namespace Features.MeteorModule.Scripts.View {
             double now = NetworkTime.time;
             for (int i = _showers.Count - 1; i >= 0; i--) {
                 ShownMeteorShower shown = _showers[i];
-                UpdateWarning(shown, now);
                 UpdateMeteors(shown, now);
-                if (shown.Warning == null && shown.Shower.IsDone(now, _configuration.LifeSeconds))
+                if (shown.Shower.IsDone(now, _configuration.LifeSeconds))
                     _showers.RemoveAt(i);
             }
         }
@@ -72,26 +74,6 @@ namespace Features.MeteorModule.Scripts.View {
         public void FollowWorldShift(Vector3 delta) {
             foreach (ShownMeteorShower shown in _showers)
                 shown.Shower.Shift(delta);
-        }
-
-        private void UpdateWarning(ShownMeteorShower shown, double now) {
-            ShipBase ship = _shipRunBindingModel.Ship;
-            bool isWarning = ship != null && _configuration.WarningPrefab != null && now >= shown.Shower.WarningTime && now <= shown.LastLaunchTime;
-            if (!isWarning) {
-                if (shown.Warning != null) {
-                    shown.Warning.Hide();
-                    _warningPool.Give(shown.Warning);
-                    shown.Warning = null;
-                }
-
-                return;
-            }
-
-            if (shown.Warning == null)
-                shown.Warning = _warningPool.Take(_configuration.WarningPrefab, EnsureRoot());
-
-            Vector3 center = ship.transform.position;
-            shown.Warning.Show(center + shown.Shower.Direction * _configuration.WarningDistanceMeters, center);
         }
 
         private void UpdateMeteors(ShownMeteorShower shown, double now) {
@@ -138,11 +120,6 @@ namespace Features.MeteorModule.Scripts.View {
             foreach (ShownMeteorShower shown in _showers) {
                 for (int index = 0; index < shown.Views.Length; index++)
                     Release(shown, index);
-
-                if (shown.Warning != null) {
-                    shown.Warning.Hide();
-                    _warningPool.Give(shown.Warning);
-                }
             }
 
             _showers.Clear();
@@ -167,7 +144,6 @@ namespace Features.MeteorModule.Scripts.View {
 
             _smallPool.Forget();
             _largePool.Forget();
-            _warningPool.Forget();
             _root = new GameObject(ROOT_NAME).transform;
             return _root;
         }

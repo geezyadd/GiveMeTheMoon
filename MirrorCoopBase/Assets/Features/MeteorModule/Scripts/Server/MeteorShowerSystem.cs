@@ -8,9 +8,10 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.MeteorModule.Scripts.Server {
-    // Server, every physics step: keeps the ship's velocity for the aim and moves every flying meteor along its line;
-    // a meteor whose path this step touched the hull hits the ship and is over. A meteor past its life is over without
-    // a message (every peer drops it at the same time).
+    // Server, every physics step: keeps the ship's velocity, launches the meteors whose time came (aimed at where the
+    // ship will be by its pose and velocity now) and moves every flying meteor along its line; a meteor whose path this
+    // step touched the hull hits the ship and is over. Meteors still to launch are dropped while the ship does not fly.
+    // A meteor past its life is over without a message (every peer drops it at the same time).
     public sealed class MeteorShowerSystem : IFixedTickable, IWorldShiftFollower {
         private readonly MeteorShowerServer _meteorShowerServer;
         private readonly MeteorShipVelocity _meteorShipVelocity;
@@ -36,6 +37,11 @@ namespace Features.MeteorModule.Scripts.Server {
             bool hasStep = _shipHullStepSource.TryGetStep(out ShipHullStep step);
             _meteorShipVelocity.Set(hasStep && Time.fixedDeltaTime > 0f ? (step.To.position - step.From.position) / Time.fixedDeltaTime : Vector3.zero);
             double now = NetworkTime.time;
+            if (hasStep)
+                _meteorShowerServer.LaunchDue(now, step.To.position, _meteorShipVelocity.Velocity);
+            else
+                _meteorShowerServer.DropPending();
+
             IReadOnlyList<MeteorShower> showers = _meteorShowerServer.Showers;
             for (int i = 0; i < showers.Count; i++)
                 MoveMeteors(showers[i], now, hasStep, step);

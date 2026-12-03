@@ -1,48 +1,45 @@
 using UnityEngine;
 
 namespace Features.MeteorModule.Scripts.Core {
-    // A shower in flight: its meteors and, per meteor, the health left, whether it is over (hit, shot down or flown
-    // past) and where it was at the last check. Every peer keeps one; only the server's decides hits and kills.
+    // A shower in flight: its meteors, each set when it launches, and per meteor the health left, whether it is over
+    // (hit, shot down, flown past or never launched) and where it was at the last check. Every peer keeps one; only
+    // the server's decides launches, hits and kills.
     public sealed class MeteorShower {
+        private readonly bool[] _isLaunched;
         private readonly float[] _health;
         private readonly bool[] _isOver;
         private readonly Vector3[] _lastPositions;
 
         public int Id { get; }
-        public Vector3 Direction { get; }
-        public double WarningTime { get; }
+        // A meteor not launched this many seconds after the shower started never will be (the server dropped it).
+        public double PendingUntil { get; }
         public MeteorLaunch[] Meteors { get; }
         public int Count => Meteors.Length;
 
-        public double LastLaunchTime {
-            get {
-                double last = WarningTime;
-                for (int i = 0; i < Meteors.Length; i++) {
-                    if (Meteors[i].LaunchTime > last)
-                        last = Meteors[i].LaunchTime;
-                }
-
-                return last;
-            }
-        }
-
-        public MeteorShower(int id, Vector3 direction, double warningTime, MeteorLaunch[] meteors) {
+        public MeteorShower(int id, int count, double pendingUntil) {
             Id = id;
-            Direction = direction;
-            WarningTime = warningTime;
-            Meteors = meteors;
-            _health = new float[meteors.Length];
-            _isOver = new bool[meteors.Length];
-            _lastPositions = new Vector3[meteors.Length];
-            for (int i = 0; i < meteors.Length; i++)
-                _lastPositions[i] = meteors[i].Start;
+            PendingUntil = pendingUntil;
+            Meteors = new MeteorLaunch[count];
+            _isLaunched = new bool[count];
+            _health = new float[count];
+            _isOver = new bool[count];
+            _lastPositions = new Vector3[count];
         }
+
+        public void Launch(int index, MeteorLaunch meteor) {
+            Meteors[index] = meteor;
+            _isLaunched[index] = true;
+            _lastPositions[index] = meteor.Start;
+        }
+
+        public bool HasLaunch(int index) =>
+            _isLaunched[index];
 
         public bool IsOver(int index) =>
             _isOver[index];
 
         public bool IsLaunched(int index, double now) =>
-            now >= Meteors[index].LaunchTime;
+            _isLaunched[index] && now >= Meteors[index].LaunchTime;
 
         // In the air now: launched, not over and not past its life.
         public bool IsFlying(int index, double now, float lifeSeconds) =>
@@ -50,7 +47,10 @@ namespace Features.MeteorModule.Scripts.Core {
 
         public bool IsDone(double now, float lifeSeconds) {
             for (int i = 0; i < Meteors.Length; i++) {
-                if (!_isOver[i] && now <= Meteors[i].LaunchTime + lifeSeconds)
+                if (_isOver[i])
+                    continue;
+
+                if (_isLaunched[i] ? now <= Meteors[i].LaunchTime + lifeSeconds : now <= PendingUntil)
                     return false;
             }
 
@@ -78,9 +78,12 @@ namespace Features.MeteorModule.Scripts.Core {
         public void SetLastPosition(int index, Vector3 position) =>
             _lastPositions[index] = position;
 
-        // A floating-origin shift: the meteors fly on along the same lines in the shifted world.
+        // A floating-origin shift: the launched meteors fly on along the same lines in the shifted world.
         public void Shift(Vector3 delta) {
             for (int i = 0; i < Meteors.Length; i++) {
+                if (!_isLaunched[i])
+                    continue;
+
                 Meteors[i].Start += delta;
                 _lastPositions[i] += delta;
             }
