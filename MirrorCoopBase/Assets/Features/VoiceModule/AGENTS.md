@@ -36,6 +36,12 @@ has a `VoiceStream`, a ring buffer anything can read:
   max distance (how far a player is heard: farther the volume is 0), a curve per parameter, 0..1 on both axes (X is
   the distance as a share of the max distance), and the smoothing time. See
   "Distance in FMOD Studio" below.
+- **Volume per player** (`Scripts/Volume`). The pause menu (lobby and flight) shows a slider (0..1) per other player
+  at its top right (`VoiceVolumesView` in `PauseMenuWindow`, rows from the `VoiceVolumeRow` prefab, names from the
+  profile registry). `VoiceVolumesModel` keeps the values on this peer only, for the session (not saved);
+  `VoiceVolumeSystem` sets them on the FMOD parameter `VoiceConfiguration` > Volume Parameter (`VoiceIntensity`, local,
+  0..1, wired in FMOD to the voice's volume and gain), default `DefaultVolume` 0.7, on a new speaker before it starts.
+  The parameter should be in both voice events (an event without it reports once per speaker).
 - **Whose voice it is**: `PlayerVoice` (the bridge of the per-player model `PlayerVoice`, on the player prefab) syncs
   each player's voice id, a new one each time the game starts. `IVoiceStreamService.TryGetStream(player, ...)` finds
   the stream by player. A player who joins or rejoins gets everyone's id with the model.

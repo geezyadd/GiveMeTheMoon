@@ -2,6 +2,7 @@ using Features.VoiceModule.Distance;
 using Features.VoiceModule.Effects;
 using Features.VoiceModule.Speakers;
 using Features.VoiceModule.Streams;
+using Features.VoiceModule.Volume;
 using Zenject;
 
 namespace Features.VoiceModule {
@@ -11,6 +12,7 @@ namespace Features.VoiceModule {
             Container.BindInterfacesTo<VoiceEffectService>().AsSingle();
             Container.BindInterfacesTo<VoiceSpeakerSystem>().AsSingle();
             Container.BindInterfacesTo<VoiceDistanceSystem>().AsSingle();
+            Container.BindInterfacesAndSelfTo<VoiceVolumeSystem>().AsSingle();
         }
     }
 }

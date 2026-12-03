@@ -46,6 +46,7 @@ using Features.VoiceModule.Effects;
 using Features.VoiceModule.Generated;
 using Features.VoiceModule.Speakers;
 using Features.VoiceModule.Streams;
+using Features.VoiceModule.Volume;
 using Features.WeaponModule.Scripts.Readiness;
 using Game.Connection;
 using Zenject;
@@ -95,6 +96,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<VoiceBodiesModel>().AsSingle();
             Container.Bind<VoiceSpeakersModel>().AsSingle();
             Container.Bind<VoiceEffectsModel>().AsSingle();
+            Container.Bind<VoiceVolumesModel>().AsSingle();
             ShipRunModelInstaller.Install(Container);
             ShipSocketsModelInstaller.Install(Container);
             ShipConditionModelInstaller.Install(Container);

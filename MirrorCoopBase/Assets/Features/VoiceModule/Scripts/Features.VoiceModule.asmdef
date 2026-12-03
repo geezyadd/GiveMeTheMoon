@@ -9,7 +9,10 @@
         "NetworkModelModule",
         "Features.GameCoreModule.Contracts",
         "Features.AudioModule",
-        "Features.PlayerLifeModule"
+        "Features.PlayerLifeModule",
+        "Features.PlayerProfileModule.Data",
+        "Features.MvpModule",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
