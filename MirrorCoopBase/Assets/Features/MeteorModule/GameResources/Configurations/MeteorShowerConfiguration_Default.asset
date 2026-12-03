@@ -25,16 +25,16 @@ MonoBehaviour:
   _missOffsetMeters: {x: 18, y: 35}
   _largeChance: 0.5
   _small:
-    _prefab: {fileID: 0}
+    _prefab: {fileID: 6781300842554297303, guid: 41729d629a86ebb41a4e761bcd44fdbd, type: 3}
     _radius: 1.5
     _damage: 4
     _impactStrength: 0.35
     _health: 1
   _large:
-    _prefab: {fileID: 0}
+    _prefab: {fileID: 4332783800940977142, guid: e5e4649fcf08bc54981c6afdaa82d005, type: 3}
     _radius: 4
     _damage: 12
     _impactStrength: 0.9
     _health: 60
-  _warningPrefab: {fileID: 0}
+  _warningPrefab: {fileID: 6755613115067303658, guid: b4e8a7a43bf501848bb8a32600ef83b5, type: 3}
   _warningDistanceMeters: 260
