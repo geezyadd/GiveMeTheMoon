@@ -12,5 +12,6 @@ namespace Features.DebugModule.Contracts {
         public const string CONSTELLATIONS = "Constellations";
         public const string HINT_CHART = "Hint chart";
         public const string DANGER = "Danger";
+        public const string DIRECTOR = "Director";
     }
 }
