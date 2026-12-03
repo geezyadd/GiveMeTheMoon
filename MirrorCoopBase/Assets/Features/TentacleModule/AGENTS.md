@@ -64,12 +64,13 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   tentacle starts its whole length (+0.5 m) below it and rises out over `_riseSeconds` (0.35, easing out; meanwhile the segments are kinematic and stand exactly in the
   animated pose, each on its parent at its bind offset, so the fast rise and the Appear twist do not wind the chain
   against its joint limits; risen, physics takes them); on release
-  it first straightens up over the void (the IK weight to 0 over `_straightenSeconds`, 0.25), then sinks back in over
-  `_sinkSeconds` (0.5, easing in; every segment is carried down with the root, so none is left hanging), then the void
-  closes over `_portalSeconds`; all three squeezed to fit `GoneSeconds`; once it is closed the renderers are off. The material
+  it is reeled back into the void along its own curve (`_sinkSeconds`, 0.6, speeding up): the segments turn
+  kinematic, the curve they stood on is kept, each slides back along it and down into the hole below the root, so
+  whatever its pose all of it goes in through the middle of the void; then the void closes over `_portalSeconds`;
+  both squeezed to fit `GoneSeconds`; once it is closed the renderers are off. The material
   (`M_Tentacle_0`) uses `Tentacle/Portal Lit` (`GameResources/Shaders`): URP Lit whose vertex passes press everything
   below the plane `_PortalPlane` (set per renderer through a property block, horizontal through the void) flat onto
-  it, so only what has come out of the hole shows. Risen out, the plane lies `_pressBelowMeters` (2) below the void,
+  it, so only what has come out of the hole shows. Risen out and holding, the plane lies `_pressBelowMeters` (2) below the void,
   so the thick base bending over it is not pressed flat (no squashed, stretched base); rising and sinking it is on
   the void. Unset (zero) it changes nothing.
   The root point carries `AnchorEffect`: Solodream's `BlackHole` effect (`Assets/Global/Packages/Solodream/

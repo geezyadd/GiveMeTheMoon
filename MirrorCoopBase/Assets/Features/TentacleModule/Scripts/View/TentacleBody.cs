@@ -11,8 +11,8 @@ namespace Features.TentacleModule.Scripts.View {
     // root point, fixed in the world (only a floating-origin shift moves it); its tip is pulled onto the grip and, once
     // it has reached it, pinned there exactly while it holds. The segments are solid (players
     // bump into them and push them), are the weapon targets and the parts of its slap Target: a slap anywhere on it
-    // counts and knocks the touched segment away. A jerk snaps its root back for a moment; when it lets go it
-    // straightens up over the void, sinks into it and stops colliding. No gravity: it floats in the void. It rises out of the
+    // counts and knocks the touched segment away. A jerk snaps its root back for a moment; when it lets go it is
+    // reeled back into the void along its own curve and stops colliding. No gravity: it floats in the void. It rises out of the
     // void on the root point and sinks back into it: its material (Tentacle/Portal Lit) presses whatever is below the
     // void flat onto it, and the void opens before it and closes after it.
     [DefaultExecutionOrder(-200)]
@@ -39,10 +39,8 @@ namespace Features.TentacleModule.Scripts.View {
         [SerializeField, Min(0.01f)] private float _portalSeconds = 0.25f;
         [Tooltip("Seconds it takes to rise out of the void (from its whole length below the hole) after the spawn.")]
         [SerializeField, Min(0.01f)] private float _riseSeconds = 0.35f;
-        [Tooltip("Seconds it takes, when it lets go, to straighten up over the void (the reach let go) before it sinks.")]
-        [SerializeField, Min(0.01f)] private float _straightenSeconds = 0.25f;
-        [Tooltip("Seconds it takes to sink back into the void, straightened.")]
-        [SerializeField, Min(0.01f)] private float _sinkSeconds = 0.5f;
+        [Tooltip("Seconds it takes, when it lets go, to be reeled back into the void along its own curve.")]
+        [SerializeField, Min(0.01f)] private float _sinkSeconds = 0.6f;
         [Tooltip("Risen out, how far below the void, metres, what is below is pressed flat: its thick base bending over the void stays round. Rising and sinking the press is on the void.")]
         [SerializeField, Min(0f)] private float _pressBelowMeters = 2f;
         [Tooltip("Seconds after the start of Appear before the tip starts reaching for the grip.")]
@@ -86,6 +84,10 @@ namespace Features.TentacleModule.Scripts.View {
         private MaterialPropertyBlock _portalBlock;
         private float _belowMeters;
         private bool _isRising;
+        private bool _isReeling;
+        private Vector3[] _reelPoints = Array.Empty<Vector3>();
+        private Quaternion[] _reelRotations = Array.Empty<Quaternion>();
+        private float[] _reelArc = Array.Empty<float>();
         private Vector3[] _bindLocalPositions = Array.Empty<Vector3>();
         private float _carriedBelowMeters;
         private float _reachMeters;
@@ -185,6 +187,9 @@ namespace Features.TentacleModule.Scripts.View {
         // A floating-origin shift: the root moves with the rest of the world.
         public void ShiftWorld(Vector3 delta) {
             _rootWorld += delta;
+            for (int i = 0; i < _reelPoints.Length; i++)
+                _reelPoints[i] += delta;
+
             transform.position += delta;
         }
 
@@ -195,8 +200,7 @@ namespace Features.TentacleModule.Scripts.View {
             EndRise();
             _releaseAge = 0f;
             _releaseWeight = _rig.weight;
-            if (_tipLimb != null)
-                _tipLimb.Rigidbody.isKinematic = false;
+            StartReel();
 
             _goneSeconds = goneSeconds;
             foreach (TentacleHitbox hitbox in _hitboxes)
@@ -212,7 +216,7 @@ namespace Features.TentacleModule.Scripts.View {
             _age += dt;
             if (!IsHolding) {
                 _releaseAge += dt;
-                _rig.weight = _goneSeconds > 0f ? Mathf.Lerp(_releaseWeight, 0f, Mathf.SmoothStep(0f, 1f, _releaseAge / (_straightenSeconds * GoneShare))) : 0f;
+                _rig.weight = _goneSeconds > 0f ? Mathf.Lerp(_releaseWeight, 0f, _releaseAge / (_sinkSeconds * GoneShare)) : 0f;
             } else {
                 _rig.weight = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((_age - _reachDelaySeconds) / _grabSeconds));
             }
@@ -235,12 +239,10 @@ namespace Features.TentacleModule.Scripts.View {
                 below = 1f - (1f - (1f - rise) * (1f - rise));
                 open = Mathf.Clamp01(_age / _portalSeconds);
             } else {
-                // Straighten, sink, close: squeezed to fit when it has less time than that.
+                // Reeled in (FixedUpdate), then the void closes: squeezed to fit when it has less time than that.
                 float share = GoneShare;
-                float sinkStart = _straightenSeconds * share;
-                float closeStart = sinkStart + _sinkSeconds * share;
-                float sink = _goneSeconds > 0f ? Mathf.Clamp01((_releaseAge - sinkStart) / (_sinkSeconds * share)) : 1f;
-                below = sink * sink;
+                float closeStart = _sinkSeconds * share;
+                below = 0f;
                 open = _goneSeconds > 0f ? 1f - Mathf.Clamp01((_releaseAge - closeStart) / (_portalSeconds * share)) : 0f;
             }
 
@@ -253,7 +255,7 @@ namespace Features.TentacleModule.Scripts.View {
 
             // Gone into the closed void: nothing of it shows any more.
             bool isShown = IsHolding || open > 0f;
-            float pressY = hole.y - _pressBelowMeters * Mathf.Clamp01(1f - below * 4f);
+            float pressY = IsHolding ? hole.y - _pressBelowMeters * Mathf.Clamp01(1f - below * 4f) : hole.y;
             _portalBlock.SetVector(PORTAL_PLANE, new Vector4(0f, 1f, 0f, -pressY));
             foreach (Renderer meshRenderer in _renderers) {
                 meshRenderer.SetPropertyBlock(_portalBlock);
@@ -266,6 +268,11 @@ namespace Features.TentacleModule.Scripts.View {
         private void FixedUpdate() {
             if (_rootLimb == null)
                 return;
+
+            if (_isReeling) {
+                PlaceOnReel();
+                return;
+            }
 
             CarryWithDepth();
             PinRoot();
@@ -320,7 +327,7 @@ namespace Features.TentacleModule.Scripts.View {
 
         // The share of the straighten-sink-close times that fits in the time it has to be gone.
         private float GoneShare =>
-            Mathf.Min(1f, _goneSeconds / (_straightenSeconds + _sinkSeconds + _portalSeconds));
+            Mathf.Min(1f, _goneSeconds / (_sinkSeconds + _portalSeconds));
 
         // It rises and sinks as a whole: every segment moves up or down with the root, not only chasing it, so the
         // fast rise does not whip and wind it up and none is left hanging above the void when it closes.
@@ -334,6 +341,55 @@ namespace Features.TentacleModule.Scripts.View {
             foreach (RagdollLimb limb in _body.Limbs) {
                 if (limb != _rootLimb && !limb.Rigidbody.isKinematic)
                     limb.Rigidbody.position += delta;
+            }
+        }
+
+        // Let go, it is reeled back into the void along its own curve, like a hose onto a reel: the segments turn
+        // kinematic, the curve they stand on is kept, and each slides back along it (the one before it went that way)
+        // and down into the hole below the root, faster and faster. Whatever its pose, all of it goes in through the
+        // middle of the void, where the material presses it away.
+        private void StartReel() {
+            int count = _body.Limbs.Count;
+            _reelPoints = new Vector3[count];
+            _reelRotations = new Quaternion[count];
+            _reelArc = new float[count];
+            for (int i = 0; i < count; i++) {
+                Rigidbody segment = _body.Limbs[i].Rigidbody;
+                segment.isKinematic = true;
+                _reelPoints[i] = segment.position;
+                _reelRotations[i] = segment.rotation;
+                _reelArc[i] = i == 0 ? 0f : _reelArc[i - 1] + Vector3.Distance(_reelPoints[i - 1], _reelPoints[i]);
+            }
+
+            _isReeling = count > 0;
+        }
+
+        private void PlaceOnReel() {
+            int last = _reelPoints.Length - 1;
+            float t = _goneSeconds > 0f ? Mathf.Clamp01(_releaseAge / (_sinkSeconds * GoneShare)) : 1f;
+            float reeled = t * t * (_reelArc[last] + 0.5f);
+            for (int i = 0; i <= last; i++) {
+                float along = _reelArc[i] - reeled;
+                Vector3 position;
+                Quaternion rotation;
+                if (along <= 0f) {
+                    position = _reelPoints[0] + Vector3.down * -along;
+                    rotation = _reelRotations[0];
+                } else {
+                    int k = 0;
+                    while (k < last - 1 && _reelArc[k + 1] < along)
+                        k++;
+
+                    float span = _reelArc[k + 1] - _reelArc[k];
+                    float share = span > 0.0001f ? Mathf.Clamp01((along - _reelArc[k]) / span) : 0f;
+                    position = Vector3.Lerp(_reelPoints[k], _reelPoints[k + 1], share);
+                    rotation = Quaternion.Slerp(_reelRotations[k], _reelRotations[k + 1], share);
+                }
+
+                Rigidbody segment = _body.Limbs[i].Rigidbody;
+                segment.position = position;
+                segment.rotation = rotation;
+                _body.Limbs[i].transform.SetPositionAndRotation(position, rotation);
             }
         }
 
