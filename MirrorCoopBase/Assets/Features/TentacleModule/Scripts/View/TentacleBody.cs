@@ -39,10 +39,16 @@ namespace Features.TentacleModule.Scripts.View {
         [Tooltip("The pull of the tip onto the grip before it is pinned (acceleration per metre) and its damping.")]
         [SerializeField, Min(0f)] private float _gripPull = 80f;
         [SerializeField, Min(0f)] private float _gripDamping = 12f;
-        [Tooltip("The velocity change a slap gives the touched segment, as a share of the hand's speed.")]
-        [SerializeField, Min(0f)] private float _slapPushShare = 0.6f;
-        [Tooltip("At most this velocity change from one slap, m/s.")]
-        [SerializeField, Min(0f)] private float _maxSlapPush = 6f;
+        [Tooltip("A slap's push, like a head's: the touched segment's velocity change is the hand's velocity times this.")]
+        [SerializeField, Min(0f)] private float _slapSpeedScale = 6f;
+        [Tooltip("The touched segment's velocity change is at least this, m/s, however slowly the hand moves.")]
+        [SerializeField, Min(0f)] private float _minSlapSpeed = 14f;
+        [Tooltip("The largest velocity change a slap gives the touched segment, m/s.")]
+        [SerializeField, Min(0f)] private float _maxSlapSpeed = 40f;
+        [Tooltip("Each next segment away from the touched one gets the previous one's push times this, so the slap bends the body around the hit instead of one segment alone.")]
+        [SerializeField, Range(0f, 1f)] private float _slapSpread = 0.6f;
+        [Tooltip("How many segments on each side of the touched one share the push.")]
+        [SerializeField, Min(0)] private int _slapSpreadSegments = 3;
 
         private RagdollLimb _rootLimb;
         private RagdollLimb _tipLimb;
@@ -240,26 +246,51 @@ namespace Features.TentacleModule.Scripts.View {
                 _animator.Play(state, layer, 0f);
         }
 
-        // The hand that slapped is near the aim point minus the offset; the segment nearest to it is knocked away.
+        // The hand that slapped is near the aim point minus the offset. The segment nearest to it is knocked away like a
+        // slapped head (the hand's velocity scaled, at least a minimum, at most a maximum), its neighbours get a fading
+        // share, so the body bends around the hit and the pose drive brings it back.
+        // Slapped goes first: a slap that makes it let go frees the pinned tip before the push.
         private void OnHit(TargetHit hit) {
+            Slapped?.Invoke(this);
             Vector3 hand = _target.AimPoint.position - hit.LimbToAimPoint;
-            RagdollLimb nearest = null;
+            int nearest = -1;
             float best = float.MaxValue;
-            foreach (RagdollLimb limb in _body.Limbs) {
-                if (limb.Rigidbody.isKinematic)
-                    continue;
-
-                float distance = (limb.Rigidbody.position - hand).sqrMagnitude;
+            for (int i = 0; i < _body.Limbs.Count; i++) {
+                float distance = (_body.Limbs[i].Rigidbody.position - hand).sqrMagnitude;
                 if (distance < best) {
                     best = distance;
-                    nearest = limb;
+                    nearest = i;
                 }
             }
 
-            if (nearest != null)
-                nearest.Rigidbody.AddForce(Vector3.ClampMagnitude(hit.LimbVelocity * _slapPushShare, _maxSlapPush), ForceMode.VelocityChange);
+            if (nearest >= 0) {
+                Vector3 push = Vector3.ClampMagnitude(SlapVelocity(hit.LimbVelocity, _body.Limbs[nearest].Rigidbody.position - hand), _maxSlapSpeed);
+                PushSegment(nearest, push);
+                float share = 1f;
+                for (int step = 1; step <= _slapSpreadSegments; step++) {
+                    share *= _slapSpread;
+                    PushSegment(nearest - step, push * share);
+                    PushSegment(nearest + step, push * share);
+                }
+            }
+        }
 
-            Slapped?.Invoke(this);
+        private Vector3 SlapVelocity(Vector3 handVelocity, Vector3 handToSegment) {
+            Vector3 velocity = handVelocity * _slapSpeedScale;
+            if (velocity.magnitude >= _minSlapSpeed)
+                return velocity;
+
+            Vector3 direction = velocity.sqrMagnitude > 0.0001f ? velocity : handToSegment;
+            return direction.sqrMagnitude > 0.0001f ? direction.normalized * _minSlapSpeed : Vector3.zero;
+        }
+
+        private void PushSegment(int index, Vector3 velocity) {
+            if (index < 0 || index >= _body.Limbs.Count)
+                return;
+
+            Rigidbody segment = _body.Limbs[index].Rigidbody;
+            if (!segment.isKinematic)
+                segment.AddForce(velocity, ForceMode.VelocityChange);
         }
     }
 }

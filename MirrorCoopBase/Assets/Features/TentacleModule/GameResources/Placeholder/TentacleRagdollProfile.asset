@@ -301,4 +301,4 @@ MonoBehaviour:
   _knockdownRecoverSeconds: 0.6
   _knockdownJointDamperShare: 0.5
   _knockdownJointLimitShare: 0.6
-  _radiusMultiplier: 1
+  _radiusMultiplier: 1.3

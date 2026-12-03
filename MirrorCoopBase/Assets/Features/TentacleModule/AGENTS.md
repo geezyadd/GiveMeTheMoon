@@ -29,7 +29,8 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
 - **Kill:** `Health` 100. Weapons: each segment's capsule on layer `FieldRock` (`TentacleHitbox`, id
   `TentacleTargetIds`, tag 0x7E), answered on the server by `TentacleWeaponTargetSystem`. Slaps: the prefab's `Target`
   has every segment's rigidbody as a part, so a hand touching any segment lands (also from a player drifting in
-  space); the touched segment is knocked away by the hand's speed (share 0.6, at most 6 m/s) on the peer where it
+  space); the touched segment is knocked away like a slapped head (hand velocity x6, at least 14, at most 40 m/s) and 3
+  segments on each side get x0.6 less per step, on the peer where it
   landed, and the host's copy of the slap hurts it by `SlapDamage` (20) on the server. At 0 it lets go: the ship is
   released and its throttle lever goes back to 0 (`ShipBase.ServerCutThrottle`), so it stays where it was freed until
   the crew moves the lever.
@@ -38,7 +39,8 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
 - **Body** (every peer, `TentacleShowSystem` / `TentacleBody`): an active ragdoll (ActiveRagdollModule), cosmetic per
   peer like the players' bodies: only the grip, the root, the jerks and the end go over the network. Profile
   `Placeholder/TentacleRagdollProfile` (one limb per spline bone, 40 kg / spring 6000 / radius 0.6 m at the root to
-  8 kg / 1500 / 0.18 m at the tip, joints within 60°, no gravity). `AnimatedPoseSampler` runs the animator with the
+  8 kg / 1500 / 0.18 m at the tip, radius multiplier 1.3, joints within 60°, no gravity; the builder keeps a profile
+  that is already there with one limb per bone, so hand tuning survives a rebuild). `AnimatedPoseSampler` runs the animator with the
   chain IK (`ChainIKConstraint` spline_def_01 -> 16, its `RigBuilder` kept off) built into the graph,
   `AnimatedPoseFollower` pulls the segments to that pose. The prefab is parented to the ship; the first segment is
   kinematic and pinned to the root point every step; while holding the tip is pulled onto the grip, and once the IK

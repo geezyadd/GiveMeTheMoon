@@ -31,6 +31,7 @@ namespace Features.TentacleModule.Editor {
         private const float SEGMENT_TIP_SPRING = 1500f;
         private const float SEGMENT_ROOT_RADIUS = 0.6f;
         private const float SEGMENT_TIP_RADIUS = 0.18f;
+        private const float RADIUS_MULTIPLIER = 1.3f;
         private const float JOINT_LIMIT_DEGREES = 60f;
         private const string AIM_BONE = "spline_def_14.x";
         private const string HIT_LAYER = "FieldRock";
@@ -150,11 +151,21 @@ namespace Features.TentacleModule.Editor {
 
         // One limb per spline bone, the first to the last: heavy so a player pushes it but cannot throw it, thick at the
         // root and thin at the tip like the mesh.
+        // A profile that is already there with one limb per bone is kept as it is (tuned by hand), only its bone paths
+        // are refreshed; a missing or mismatched one gets the defaults.
         private static RagdollBodyProfile BuildProfile(Transform root, List<Transform> bones) {
             RagdollBodyProfile profile = AssetDatabase.LoadAssetAtPath<RagdollBodyProfile>(PROFILE_PATH);
             if (profile == null) {
                 profile = ScriptableObject.CreateInstance<RagdollBodyProfile>();
                 AssetDatabase.CreateAsset(profile, PROFILE_PATH);
+            } else if (profile.Limbs.Count == bones.Count) {
+                for (int i = 0; i < bones.Count; i++) {
+                    profile.Limbs[i].BonePath = AnimationUtility.CalculateTransformPath(bones[i], root);
+                    profile.Limbs[i].EndBonePath = i + 1 < bones.Count ? AnimationUtility.CalculateTransformPath(bones[i + 1], root) : string.Empty;
+                }
+
+                EditorUtility.SetDirty(profile);
+                return profile;
             }
 
             profile.Limbs.Clear();
@@ -171,7 +182,7 @@ namespace Features.TentacleModule.Editor {
             }
 
             SerializedObject serialized = new(profile);
-            serialized.FindProperty("_radiusMultiplier").floatValue = 1f;
+            serialized.FindProperty("_radiusMultiplier").floatValue = RADIUS_MULTIPLIER;
             serialized.FindProperty("_angularLimit").floatValue = JOINT_LIMIT_DEGREES;
             serialized.FindProperty("_angularDamping").floatValue = 2f;
             serialized.FindProperty("_poseForce").floatValue = 120f;
