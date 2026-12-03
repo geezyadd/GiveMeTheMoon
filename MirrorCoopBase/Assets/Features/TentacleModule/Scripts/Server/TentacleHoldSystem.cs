@@ -12,13 +12,15 @@ using Zenject;
 namespace Features.TentacleModule.Scripts.Server {
     // Server, every physics step: each tentacle keeps the ship held (its engines push nothing); with a drag speed it
     // drags it back, with a jerk speed it now and then jerks it (a push, a shake on every peer). Both are 0 by
-    // default: it only holds the ship still. The ship leaving cruise frees it.
+    // default: it only holds the ship still. The ship leaving cruise frees it. When it is time to hold and the grip
+    // would stop beyond its taut length, it misses: it lets go without ever holding the ship.
     public sealed class TentacleHoldSystem : IFixedTickable {
         private readonly TentacleServer _tentacleServer;
         private readonly IReadOnlyShipRunModel _shipRunModel;
         private readonly IReadOnlyComponentRegistry<ShipImpactSync> _shipImpactSyncRegistry;
         private readonly TentacleConfiguration _configuration;
         private readonly List<TentacleAnchor> _ending = new();
+        private readonly HashSet<TentacleAnchor> _missing = new();
 
         public TentacleHoldSystem(TentacleServer tentacleServer, IReadOnlyShipRunModel shipRunModel,
                                   IReadOnlyComponentRegistry<ShipImpactSync> shipImpactSyncRegistry, TentacleConfiguration configuration) {
@@ -41,6 +43,7 @@ namespace Features.TentacleModule.Scripts.Server {
             bool isCruising = _shipRunModel.IsAvailable && _shipRunModel.Phase == ShipRunPhase.Cruise;
             double now = NetworkTime.time;
             _ending.Clear();
+            _missing.Clear();
             foreach (TentacleAnchor anchor in anchors) {
                 if (!isCruising || anchor.Ship == null || !anchor.Ship.IsFlying) {
                     _ending.Add(anchor);
@@ -50,8 +53,12 @@ namespace Features.TentacleModule.Scripts.Server {
                 Hold(anchor, now);
             }
 
-            foreach (TentacleAnchor anchor in _ending)
-                _tentacleServer.End(anchor, false);
+            foreach (TentacleAnchor anchor in _ending) {
+                if (_missing.Contains(anchor))
+                    _tentacleServer.Miss(anchor);
+                else
+                    _tentacleServer.End(anchor, false);
+            }
         }
 
         private void Hold(TentacleAnchor anchor, double now) {
@@ -59,6 +66,16 @@ namespace Features.TentacleModule.Scripts.Server {
                 return;
 
             ShipBase ship = anchor.Ship;
+            if (!anchor.IsHolding) {
+                if (!CanHold(anchor)) {
+                    _ending.Add(anchor);
+                    _missing.Add(anchor);
+                    return;
+                }
+
+                anchor.IsHolding = true;
+            }
+
             ship.Hold.Hold(_configuration.BrakeAcceleration, anchor);
             Vector3 drag = DragDirection(ship.transform);
             if (_configuration.DragSpeed > 0f)
@@ -73,6 +90,13 @@ namespace Features.TentacleModule.Scripts.Server {
                 sync.ServerBroadcast(shake);
 
             _tentacleServer.Jerk(anchor, now);
+        }
+
+        // The ship's grip, where the brake would stop it, is within the tentacle's taut length of the root.
+        private bool CanHold(TentacleAnchor anchor) {
+            ShipBase ship = anchor.Ship;
+            Vector3 grip = ship.transform.TransformPoint(anchor.Grab.GripLocal);
+            return TentacleReachRule.CanHold(anchor.Grab.RootWorld, grip, ship.CruiseVelocity, _configuration.BrakeAcceleration, anchor.TautMeters);
         }
 
         // Back along the heading.

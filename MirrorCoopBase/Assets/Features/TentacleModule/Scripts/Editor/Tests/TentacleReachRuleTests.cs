@@ -29,5 +29,19 @@ namespace Features.TentacleModule.Editor.Tests {
 
             Assert.That(allowed, Is.True);
         }
+
+        [Test]
+        public void AGripStoppingWithinTheTautLength_CanBeHeld() {
+            bool canHold = TentacleReachRule.CanHold(new Vector3(0f, -5f, 15f), _grip, new Vector3(0f, 0f, 10f), 30f, 9f);
+
+            Assert.That(canHold, Is.True);
+        }
+
+        [Test]
+        public void AGripStoppingBeyondTheTautLength_IsMissed() {
+            bool canHold = TentacleReachRule.CanHold(new Vector3(0f, -5f, 15f), _grip, new Vector3(0f, 0f, 30f), 30f, 9f);
+
+            Assert.That(canHold, Is.False);
+        }
     }
 }

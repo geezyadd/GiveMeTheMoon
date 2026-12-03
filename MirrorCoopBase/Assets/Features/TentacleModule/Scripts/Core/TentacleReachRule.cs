@@ -12,5 +12,12 @@ namespace Features.TentacleModule.Scripts.Core {
             float now = Vector3.Distance(root, position + from * gripFromPosition);
             return next <= now;
         }
+
+        // Whether it can hold a ship flying at velocity when it starts braking now at brakeAcceleration: where the grip
+        // comes to a stop must be within the tentacle's taut length of its root. Otherwise it reaches out and misses.
+        public static bool CanHold(Vector3 root, Vector3 grip, Vector3 velocity, float brakeAcceleration, float tautMeters) {
+            Vector3 stopGrip = brakeAcceleration > 0f ? grip + velocity * (velocity.magnitude / (2f * brakeAcceleration)) : grip;
+            return Vector3.Distance(root, stopGrip) <= tautMeters;
+        }
     }
 }

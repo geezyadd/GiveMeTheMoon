@@ -70,6 +70,15 @@ namespace Features.TentacleModule.Scripts.Server {
             Debug.Log($"[Tentacle] {anchor.Id} let go ({(isKilled ? "killed" : "the ship stopped flying")})");
         }
 
+        // It reached out but the grip was too far to hold: it goes away, the ship never stopped.
+        public void Miss(TentacleAnchor anchor) {
+            if (!_anchors.Remove(anchor))
+                return;
+
+            NetworkServer.SendToAll(new TentacleEndMessage { Id = anchor.Id, IsKilled = false });
+            Debug.Log($"[Tentacle] {anchor.Id} missed: the grip is beyond its reach");
+        }
+
         // The server stopped: nothing to tell anyone.
         public void Forget() =>
             _anchors.Clear();

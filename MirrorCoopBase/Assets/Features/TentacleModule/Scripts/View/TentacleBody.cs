@@ -68,6 +68,8 @@ namespace Features.TentacleModule.Scripts.View {
         private float _releaseAge = -1f;
         private float _releaseWeight;
         private float _goneSeconds;
+        private float _reachMeters;
+        private bool _isPinned;
 
         public int Id { get; private set; }
 
@@ -123,6 +125,7 @@ namespace Features.TentacleModule.Scripts.View {
             _ship = ship;
             _rootWorld = rootWorld;
             _gripLocal = gripLocal;
+            _isPinned = false;
             transform.SetPositionAndRotation(rootWorld, rootRotation);
             if (_anchorEffect != null)
                 _anchorEffect.rotation = FLAT_EFFECT_ROTATION;
@@ -131,6 +134,7 @@ namespace Features.TentacleModule.Scripts.View {
             _jerkAway = rootRotation * Vector3.back;
             _rig.weight = 0f;
             PlaceSegments();
+            _reachMeters = ReachMeters;
             IgnoreShipColliders(ship);
             _tipLimb.Rigidbody.isKinematic = false;
             foreach (TentacleHitbox hitbox in _hitboxes)
@@ -198,7 +202,12 @@ namespace Features.TentacleModule.Scripts.View {
 
             Rigidbody tip = _tipLimb.Rigidbody;
             Vector3 grip = _ship.TransformPoint(_gripLocal);
-            if (_rig.weight >= _pinAtReach) {
+            // Reached out, it takes hold once the grip comes within the chain's length and keeps it from then on; a
+            // grip that never comes that close it only reaches for, until the server says it missed.
+            if (!_isPinned && _rig.weight >= _pinAtReach && Vector3.Distance(_rootLimb.Rigidbody.position, grip) <= _reachMeters)
+                _isPinned = true;
+
+            if (_isPinned) {
                 PinTip(tip, grip);
                 return;
             }

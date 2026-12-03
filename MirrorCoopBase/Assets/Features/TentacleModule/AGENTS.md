@@ -27,8 +27,11 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   the tentacle has closed on the bow; before that the ship flies on): `ShipBase.Hold` (`IShipHold`, ShipModule): the
   ship's own speed brakes to 0 at `BrakeAcceleration` (30 m/s²) whatever the throttle says; the helm still turns it, but only as far as the tentacle gives
   (`IShipTurnLimit` on `TentacleAnchor`, `TentacleReachRule`): a turn step that pulls the grip further from the root
-  is refused once the root-to-grip distance reaches 0.8 of the chain's length (`TentacleBody.ReachMeters`, read
-  from the prefab), so it does not tear; turning back is always allowed.
+  is refused once the root-to-grip distance reaches 0.7 of the chain's length (`TentacleAnchor.TAUT_SHARE`,
+  `TentacleBody.ReachMeters`, read from the prefab), so it does not tear; turning back is always allowed.
+  **Miss:** at `HoldDelaySeconds`, if the grip would come to a stop (current cruise velocity braked at
+  `BrakeAcceleration`) beyond that taut length (`TentacleReachRule.CanHold`), it never holds: `TentacleServer.Miss`
+  sends the end, the ship flies on, and the tentacle that reached for it sinks away.
   It does not drag the ship anywhere: `DragSpeed` and `JerkSpeed` are 0 (off). Set above 0 they drag it back along
   the heading (`IShipKnockback.SustainKnockback`) and jerk it every 3-5 s (a push, a shake on every peer through
   `ShipImpactSync`, no damage, and the view's snap). The ship leaving cruise frees it.
@@ -51,7 +54,8 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   `AnimatedPoseFollower` pulls the segments to that pose. The prefab is not parented to the ship: its root stays at
   the world point (`TentacleShowSystem` is an `IWorldShiftFollower`, a floating-origin shift moves it); the first
   segment is kinematic and pinned to the root point every step; while holding the tip is pulled onto the grip, and once the IK
-  rig weight reaches `_pinAtReach` (0.95) the tip turns kinematic and sits exactly on the grip. The IK target gets the
+  rig weight reaches `_pinAtReach` (0.95) and the grip is within the chain's length the tip turns kinematic and sits
+  exactly on the grip from then on; a grip out of reach it only reaches for (no stretched pin) until the server's end. The IK target gets the
   sampler's animated pose shift (`RigEvaluating`) so the Appear motion does not move the grip. The segments are solid:
   players bump into them and push them; only the colliders of the ship's own `NetworkIdentity` (not under a
   `RagdollLimb`) are ignored, so the hull does not fight the grip and riders still collide. Appear plays on the animator's Appear layer, after `_reachDelaySeconds` (0.1) the IK reaches for the grip
