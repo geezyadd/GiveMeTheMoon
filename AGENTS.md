@@ -132,7 +132,7 @@ types.
   6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule).
   7. `Features.StagePresetModule`, `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
-     `Features.SonarModule`, `Features.ContractModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`.
+     `Features.SonarModule`, `Features.ContractModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
   8. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
   `NetworkModelModule.Editor.Tests`); its file says what they cover.
@@ -180,6 +180,7 @@ types.
 | [PoiDanceModule](MirrorCoopBase/Assets/Features/PoiDanceModule/AGENTS.md) | the "repeat the dance" point: a dummy dances, the crew repeats it from the emote wheel, three rounds open the dome |
 | [PoiPathModule](MirrorCoopBase/Assets/Features/PoiPathModule/AGENTS.md) | the walk check from the start of a point's path (strips of a bridge): which section a player stands on, the mark, the finish; what the server sees of a client's body; the measured jump |
 | [PoiEyeModule](MirrorCoopBase/Assets/Features/PoiEyeModule/AGENTS.md) | the "eye" point: a bridge walked from its start under an eye's green / yellow / red signals, circles on red, the laser shot, the dome |
+| [PoiFakeCardsModule](MirrorCoopBase/Assets/Features/PoiFakeCardsModule/AGENTS.md) | the "fake cards" point: a fixed telescope lights a constellation for the seated player only, six plates with charts and card stands; the right card is the point's card, a wrong one a fake that explodes |
 | [ShopModule](MirrorCoopBase/Assets/Features/ShopModule/AGENTS.md) | the station shop, the crew wallet, buying back a dead crewmate |
 | [GrabModule](MirrorCoopBase/Assets/Features/GrabModule/AGENTS.md) | interaction: aim, grab, use, hold to use |
 | [InventoryModule](MirrorCoopBase/Assets/Features/InventoryModule/AGENTS.md) | the player's inventory: 4 slots for hand weapons and tools, the selected slot in the hand, keys 1–4 and the wheel, Q drop / throw, the HUD bar |

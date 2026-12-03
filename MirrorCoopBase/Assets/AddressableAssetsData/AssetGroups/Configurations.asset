@@ -285,6 +285,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d075b79da68958349a525fb8c1fdbbba
+    m_Address: PoiFakeCardsConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d1e2f3a4b5c64755d6e7f8091a2b3c4d
     m_Address: ShipAccumulativeStatsConfiguration_Default
     m_ReadOnly: 0

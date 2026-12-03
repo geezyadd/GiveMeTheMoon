@@ -44322,6 +44322,70 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2146411693}
   m_Mesh: {fileID: 6929818673498667356, guid: 0e7903d1f997cc645bad3674ffab5d1b, type: 3}
+--- !u!1001 &1889731630
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 289637882356408681, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: sceneId
+      value: 3496376679
+      objectReference: {fileID: 0}
+    - target: {fileID: 943045710123524148, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 943045710123524148, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 943045710123524148, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 100
+      objectReference: {fileID: 0}
+    - target: {fileID: 943045710123524148, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 943045710123524148, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 943045710123524148, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 943045710123524148, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 943045710123524148, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 943045710123524148, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 943045710123524148, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4199223642483070047, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      propertyPath: m_Name
+      value: PoiFakeCards_Lobby
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7999377495652217083, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 0}
+  m_SourcePrefab: {fileID: 100100000, guid: 273655aa4d2c8464c80007a2c939ecb3, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -44357,3 +44421,4 @@ SceneRoots:
   - {fileID: 250648100}
   - {fileID: 572289163}
   - {fileID: 915588416}
+  - {fileID: 1889731630}

@@ -10,7 +10,8 @@ namespace Features.TelescopeModule.Network {
     // A telescope one player at a time looks through (E), at a seat that goes round with the tube. The server seats the
     // player and frees the telescope when they leave it, are thrown off, are moved away or are gone. The observer's own
     // peer turns the tube at once and sends the aim; the others follow it smoothly, and a late joiner sees the telescope
-    // and its observer as they are.
+    // and its observer as they are. A fixed telescope (a point's riddle) is pointed by the server instead: its observer
+    // cannot turn it, and every peer turns it to a new aim over the same time.
     public sealed class Telescope : InteractableBase {
         private const uint NOBODY = 0;
         private const float START_PITCH_DEGREES = 20f;
@@ -18,12 +19,17 @@ namespace Features.TelescopeModule.Network {
         [SerializeField] private TelescopeMount _mount;
         [Tooltip("Not solid while someone observes: they are swung round the telescope and must not bump into it.")]
         [SerializeField] private Collider _collider;
+        [Tooltip("Pointed by the server only (a point's riddle): the observer's mouse does not turn it and it takes no part in the shared search.")]
+        [SerializeField] private bool _isFixed;
 
         private LocalTelescopeModel _localTelescopeModel;
         private TelescopeObserversModel _telescopeObserversModel;
         private TelescopeConfiguration _telescopeConfiguration;
         private TelescopeAimSmoothing _remoteAim;
         private TelescopeSeat _seat;
+        private TelescopeAim _fixedAim;
+        private TelescopeSteering _fixedTurn;
+        private Vector2 _fixedTarget = new(0f, START_PITCH_DEGREES);
         private uint _serverObserverNetId;
         private double _nextAimSendTime;
         private bool _isLeaving;
@@ -37,6 +43,9 @@ namespace Features.TelescopeModule.Network {
         public TelescopeMount Mount => _mount;
         public Vector2 ShownAim => new(_remoteAim.Yaw, _remoteAim.Pitch);
         public Vector3 ObserverPosition => _observer != null ? _observer.transform.position : transform.position;
+        public bool IsFixed => _isFixed;
+        // Who looks through it now (null: nobody), as this peer knows it.
+        public NetworkIdentity Observer => _observer;
 
         [Inject]
         private void InjectDependencies(LocalTelescopeModel localTelescopeModel, TelescopeObserversModel telescopeObserversModel,
@@ -45,6 +54,9 @@ namespace Features.TelescopeModule.Network {
             _telescopeObserversModel = telescopeObserversModel;
             _telescopeConfiguration = telescopeConfiguration;
             _remoteAim = new TelescopeAimSmoothing(telescopeConfiguration.RemoteAimSmoothingSeconds);
+            _fixedAim = new TelescopeAim(telescopeConfiguration.MinPitchDegrees, telescopeConfiguration.MaxPitchDegrees);
+            _fixedAim.Set(_fixedTarget.x, _fixedTarget.y);
+            _fixedTurn = new TelescopeSteering(_fixedAim);
         }
 
         private void Awake() =>
@@ -53,8 +65,11 @@ namespace Features.TelescopeModule.Network {
         public override void OnStartServer() =>
             _isRunning = true;
 
-        public override void OnStartClient() =>
+        public override void OnStartClient() {
             _isRunning = true;
+            if (_isFixed)
+                SnapFixedAim();
+        }
 
         public override void OnStopServer() {
             ServerFree();
@@ -109,13 +124,20 @@ namespace Features.TelescopeModule.Network {
             if (isClient)
                 RefreshLocalObserver();
 
-            if (ReferenceEquals(_localTelescopeModel.Current, this) == false)
+            if (_isFixed)
+                AdvanceFixedTurn(Time.deltaTime);
+            else if (ReferenceEquals(_localTelescopeModel.Current, this) == false)
                 _remoteAim.Advance(_aim, Time.deltaTime);
 
             _mount.Show(_remoteAim.Yaw, _remoteAim.Pitch);
             _seat.Refresh(_observer);
             _collider.isTrigger = _seat.IsTaken;
         }
+
+        // A fixed telescope: every peer turns it to this yaw (x) and pitch (y), in the mount's frame, over the found turn's time.
+        [Server]
+        public void ServerPointAt(Vector2 aim) =>
+            _aim = aim;
 
         [Server]
         public void ServerFree() {
@@ -130,6 +152,22 @@ namespace Features.TelescopeModule.Network {
         private void StopSeating() {
             _isRunning = false;
             _seat.Refresh(null);
+        }
+
+        private void SnapFixedAim() {
+            _fixedTarget = _aim;
+            _fixedAim.Set(_aim.x, _aim.y);
+            _remoteAim.SnapTo(_aim);
+        }
+
+        private void AdvanceFixedTurn(float deltaTime) {
+            if (_fixedTarget != _aim) {
+                _fixedTarget = _aim;
+                _fixedTurn.Guide(_aim, _telescopeConfiguration.FoundTurnSeconds);
+            }
+
+            _fixedTurn.Advance(Vector2.zero, deltaTime);
+            _remoteAim.SnapTo(new Vector2(_fixedAim.Yaw, _fixedAim.Pitch));
         }
 
         // Looked at every frame: the observer's player object may spawn here after this telescope (a late join).
@@ -163,7 +201,7 @@ namespace Features.TelescopeModule.Network {
 
         [Command(requiresAuthority = false)]
         private void CmdSetAim(Vector2 aim, NetworkConnectionToClient sender = null) {
-            if (IsFromObserver(sender))
+            if (_isFixed == false && IsFromObserver(sender))
                 _aim = aim;
         }
 

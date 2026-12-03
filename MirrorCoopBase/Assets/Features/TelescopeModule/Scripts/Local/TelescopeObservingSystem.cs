@@ -17,7 +17,8 @@ namespace Features.TelescopeModule.Local {
     // out. Losing the telescope (thrown off, dead, its map gone) changes it back at once. Once anyone finds the
     // constellation, every used telescope turns exactly to it and stays on it (the finder's at once, the others' with the
     // server's answer), so all the observers see it light up, until the next search (or the end) gives them their
-    // telescope back.
+    // telescope back. A fixed telescope (a point's riddle) is only looked through: the mouse does not turn it and its
+    // observer takes no part in the search.
     public sealed class TelescopeObservingSystem : IInitializable, IDisposable, ITickable {
         private readonly LocalTelescopeModel _localTelescopeModel;
         private readonly TelescopeConfiguration _telescopeConfiguration;
@@ -83,6 +84,9 @@ namespace Features.TelescopeModule.Local {
                 return;
             }
 
+            if (_telescope.IsFixed)
+                return;
+
             RefreshGuide();
             _steering.Advance(_telescopeInput.ConsumeLookDegrees(), Time.deltaTime);
             _telescope.OwnerSetAim(_aim.Yaw, _aim.Pitch);
@@ -119,7 +123,8 @@ namespace Features.TelescopeModule.Local {
             _phase = TelescopeVisitPhase.Observing;
             _telescopeView.Open(_telescope.Mount.Eye);
             _telescopeInput.Listen();
-            _constellationObservationModel.SetObserving(true);
+            if (_telescope.IsFixed == false)
+                _constellationObservationModel.SetObserving(true);
         }
 
         private void Leave() {
