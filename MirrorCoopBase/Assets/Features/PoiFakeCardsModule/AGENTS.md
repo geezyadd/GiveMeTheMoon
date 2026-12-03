@@ -12,7 +12,13 @@ Stage 1 (lobby, right answer): built and played on a host in the lobby. `PoiFake
 with a real E key event): sitting down lights the riddle's constellation in the telescope's view only on the seated
 peer, E takes it away; the right stand completes the challenge, the test item goes into the presser's hand, the
 charts and cards go at once and "Card found by Player" shows. The lobby's normal telescopes still turn by the mouse and
-take part in the search. **Not checked:** two players, a client, voice, a late joiner, real ping.
+take part in the search; the fixed one does not turn by the mouse and does not set the search's observation.
+Stage 2 (wrong answer), host, lobby: a wrong stand gives the presser the fake card at once (not storable, no
+`PoiHintItem`); a second press on another stand right after it did nothing; the charts and cards went at once, the
+telescope turned to a new answer (a different one every time: gemini -> aquila -> ... -> gemini), the new set showed
+4 s after the press; the fake exploded after 2 s in the hand and knocked the presser off the plates; held Q threw it
+(14 m away, falling) and it went off where it was (checked with the fuse raised to 10 s in memory for the throw, then
+put back). **Not checked:** two players, a client, voice, a late joiner, real ping.
 
 ## Assembly
 `Features.PoiFakeCardsModule` (layer 7; references: Mirror, Zenject, NetworkModelModule, PoiChallengeModule,
