@@ -19,6 +19,8 @@ namespace Features.TentacleModule.Scripts.View {
         private const string APPEAR_STATE = "Appear";
         private const string DISAPPEAR_STATE = "Disappear";
         private const string SIDE_PARAMETER = "TentacleSide";
+        // The effect's quads face their local -Z: turned so they lie flat and face up.
+        private static readonly Quaternion FLAT_EFFECT_ROTATION = Quaternion.Euler(90f, 0f, 0f);
 
         [SerializeField] private Animator _animator;
         [SerializeField] private RagdollBody _body;
@@ -29,6 +31,8 @@ namespace Features.TentacleModule.Scripts.View {
         [SerializeField] private Transform _ikTarget;
         [SerializeField] private TentacleHitbox[] _hitboxes = Array.Empty<TentacleHitbox>();
         [SerializeField] private Target _target;
+        [Tooltip("The void it grows out of, on the root point: laid flat (horizontal, its face up) whichever way the tentacle faces.")]
+        [SerializeField] private Transform _anchorEffect;
         [Tooltip("Seconds after the start of Appear before the tip starts reaching for the grip.")]
         [SerializeField, Min(0f)] private float _reachDelaySeconds = 0.1f;
         [Tooltip("How far a jerk snaps the root back, metres, and over how many seconds it eases back.")]
@@ -108,6 +112,8 @@ namespace Features.TentacleModule.Scripts.View {
             _rootWorld = rootWorld;
             _gripLocal = gripLocal;
             transform.SetPositionAndRotation(rootWorld, rootRotation);
+            if (_anchorEffect != null)
+                _anchorEffect.rotation = FLAT_EFFECT_ROTATION;
             _ikTarget.position = ship.TransformPoint(gripLocal);
             _ikTarget.rotation = transform.rotation;
             _jerkAway = rootRotation * Vector3.back;

@@ -144,7 +144,8 @@ namespace Features.TentacleModule.Editor {
                     list.GetArrayElementAtIndex(i).objectReferenceValue = hitboxes[i];
 
                 bodyObject.ApplyModifiedPropertiesWithoutUndo();
-                AddAnchorEffect(root.transform, bones[0].position);
+                bodyObject.FindProperty("_anchorEffect").objectReferenceValue = AddAnchorEffect(root.transform, bones[0].position);
+                bodyObject.ApplyModifiedPropertiesWithoutUndo();
                 GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PREFAB_PATH);
                 Debug.Log($"[Tentacle] Built {PREFAB_PATH} ({body.Limbs.Count} ragdoll segments, {hitboxes.Count} hitboxes).");
                 return saved.GetComponent<TentacleBody>();
@@ -153,13 +154,12 @@ namespace Features.TentacleModule.Editor {
             }
         }
 
-        // One limb per spline bone, the first to the last: heavy so a player pushes it but cannot throw it, thick at the
-        // root and thin at the tip like the mesh.
-        private static void AddAnchorEffect(Transform root, Vector3 rootPoint) {
+        // The effect is only a look: its colliders are removed (overrides on the nested prefab, the pack stays as it is).
+        private static Transform AddAnchorEffect(Transform root, Vector3 rootPoint) {
             GameObject effectAsset = AssetDatabase.LoadAssetAtPath<GameObject>(ANCHOR_EFFECT_PATH);
             if (effectAsset == null) {
                 Debug.LogWarning($"[Tentacle] No anchor effect at {ANCHOR_EFFECT_PATH}: the tentacle is built without it.");
-                return;
+                return null;
             }
 
             GameObject effect = (GameObject)PrefabUtility.InstantiatePrefab(effectAsset, root);
@@ -167,8 +167,14 @@ namespace Features.TentacleModule.Editor {
             effect.transform.position = rootPoint;
             effect.transform.localRotation = Quaternion.identity;
             effect.transform.localScale = Vector3.one * ANCHOR_EFFECT_SCALE;
+            foreach (Collider collider in effect.GetComponentsInChildren<Collider>(true))
+                Object.DestroyImmediate(collider);
+
+            return effect.transform;
         }
 
+        // One limb per spline bone, the first to the last: heavy so a player pushes it but cannot throw it, thick at the
+        // root and thin at the tip like the mesh.
         // A profile that is already there with one limb per bone is kept as it is (tuned by hand), only its bone paths
         // are refreshed; a missing or mismatched one gets the defaults.
         private static RagdollBodyProfile BuildProfile(Transform root, List<Transform> bones) {

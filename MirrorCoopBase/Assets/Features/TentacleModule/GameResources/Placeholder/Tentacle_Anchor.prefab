@@ -873,6 +873,7 @@ MonoBehaviour:
   - {fileID: 1565267723430927608}
   - {fileID: 7569086001080413732}
   _target: {fileID: 4872957027088976074}
+  _anchorEffect: {fileID: 8389626770619628784}
   _reachDelaySeconds: 0.1
   _jerkMeters: 1.2
   _jerkSeconds: 0.5
@@ -4012,7 +4013,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 8006868824604792381, guid: 48399e95aef27d443acb3336c499be70, type: 3}
+    - {fileID: 6102321019981053671, guid: 48399e95aef27d443acb3336c499be70, type: 3}
+    - {fileID: 8006868824720465827, guid: 48399e95aef27d443acb3336c499be70, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
