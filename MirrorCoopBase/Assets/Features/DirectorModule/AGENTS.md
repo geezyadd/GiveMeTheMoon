@@ -1,58 +1,82 @@
 # DirectorModule — tension director
 
-The server paces threats in flight so the crew gets calm stretches and peaks that pull everyone off their posts. Read the
-[root AGENTS.md](../../../../AGENTS.md) first. Change this module's description here.
+The server paces threats in flight for the whole crew: calm stretches, a build-up, a peak that pulls everyone off their
+posts, then relief. Tension is a real threat to the ship (the shared hull) or the crew, not a mini-game's difficulty.
+Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's description here.
 
 ## Assembly
-- `Features.DirectorModule.Contracts` (layer 1, no references): what modules register. Sensors: `IDirectorSensor`
+- `Features.DirectorModule.Contracts` (layer 1, no references): what other modules register. Sensors: `IDirectorSensor`
   (`Sample(IDirectorSignalWriter)`: `Add(signalId, value)`, `AddWeapon(damagePerSecond)`), `IDirectorSensorRegistry`,
   `DirectorSignalIds`. Threat cards: `IThreatHandler` (`CanStart` / `Start(ThreatContext)` -> `IThreatRun`),
   `IThreatRegistry.Register(threatId, handler)`, `ThreatOutcome`, `FinishedThreatRun`, `RegistryHandle`.
-- `Features.DirectorModule` (layer 7; references: Contracts, Ship, StagePresetModule.Data, DebugModule.Contracts,
-  NetworkModel, Mirror, Zenject): the director. Installed by `DirectorModuleInstaller` in `GlobalSceneInstaller`;
-  `DirectorSignals` and `DirectorDifficultyModel` in `DataInstaller`; `DirectorConfiguration_Default` in
-  `ConfigurationInstaller` (Addressables `Configurations`).
+- `Features.DirectorModule.Data` (layer 1, no references): `TensionModel` and `TensionPhase`, so a lower module (the
+  contracts) can set the limits.
+- `Features.DirectorModule` (layer 7; references: Contracts, Data, GameCoreModule.Contracts, Ship, PlayerLife,
+  DebugModule.Contracts, NetworkModel, Mirror, Zenject): the director, its sensors and debug. Installed by
+  `DirectorModuleInstaller` in `GlobalSceneInstaller`; `TensionModel`, `DirectorSignals` and `DirectorDifficultyModel` in
+  `DataInstaller`; `DirectorConfiguration_Default` in `ConfigurationInstaller` (Addressables `Configurations`).
+- Tests: `Features.DirectorModule.Editor.Tests` (`Scripts/Editor/Tests`).
+
+## Tension model (server, not synced)
+`TensionModel`: `Tension` 0..1 for the whole crew, the director's `Phase`, and the active contract's `Floor` / `Ceiling`
+(0..1, a floor above the ceiling is lowered to it). Anything on the server may `Add` to it.
+- **Raised by:** a started card (its tension x `TensionOnCardStart`, 0.5); a hit on the hull while the ship cruises
+  (`HullDamageTensionSystem`: the damage after armor / `HullMax` x `TensionPerHullShare`, 2, so losing 10 % of the hull
+  is +0.2).
+- **Falls** (`TensionDecay`): `DecayPerSecond` (0.03) once `DecayDelaySeconds` (3 s) passed since it last rose, whoever
+  raised it.
+- **Reset** to 0 and calm when a cruise starts and when it ends; the limits stay.
+- **Limits** come from the contract: `ContractDefinition` `_tensionFloor` / `_tensionCeiling`, set by ContractModule's
+  `ContractTensionLimitsSystem` from the active contract; no contract = 0..1.
 
 ## How it works (server)
-- Only while the ship cruises and not on the introductory flight (`ITutorialFlightState`, the tutorial has its own waves).
-  The bugs' old random 60 s rolls are off (`BugConfiguration._isRandomSpawnEnabled: 0`).
-- **Sensors** (every `SampleIntervalSeconds`, 1 s): `ShipDirectorSensor` (loop, hull share, broken modules, open breaches,
-  speed), `CrewDirectorSensor` (living, overboard), `ParcelDirectorSensor` (loose parcels), `TurretDirectorSensor` (every
-  working turret as a weapon), `HandWeaponDirectorSensor` (every hand weapon as a weapon). `DirectorSampler` turns the
-  weapons into `crew_damage_per_second` with `CrewFirepowerRule`: the strongest weapons, only as many as there are living
-  players on board (one person fires one weapon; solo with a turret and a pistol counts the turret only).
-- **Phases** (`TensionPacing`, `DirectorConfiguration` phase settings; retuned 2026-11-08 for steady pressure): calm 8-12 s
-  (no threats) -> build-up 25-35 s (cards up to level 2, 60 % of the budget but at least 2 points, one every 8 s) -> peak
-  20-25 s (up to level 5, 120 % of the budget but at least 3 points, one every 3 s) -> relief 12-18 s -> calm...
-- **Budget** (`ThreatBudgetRule`): `BaseBudgetByLoop` (loop 0: 4, 1: 5, 2: 6, 3-5: 8, 6+: 11 threat level points) x every
-  `BudgetModifier` curve at its signal (crew dps 0 -> 0.85, 21 -> 1, 72 -> 1.4; living 1 -> 0.85 ... 4 -> 1.4; hull share
-  below 0.5 -> 0.5-0.6; broken modules 1 -> 0.85, 2 -> 0.7; speed 1.5 -> 1.1) x the difficulty multiplier
-  (`_difficultyMultiplier`, the debug window overrides it in play).
-- **Cards** (`ThreatSelector`): a card is a `ThreatDefinition` entry in the configuration (id, name, level 1-5, amount,
+- Runs only while the ship cruises (`ShipRunPhase.Cruise`) and the configuration is enabled (`DirectorSystem`).
+- **Sensors** (every `SampleIntervalSeconds`, 1 s; `Scripts/Sensors`): `ShipDirectorSensor` (loop, hull share, broken
+  modules, open breaches, speed), `CrewDirectorSensor` (living players from `IPlayerBodyRegistry.ServerBodies`, living
+  ones overboard through `IShipOverboardQuery`). `DirectorSampler` adds `shooters` (living on board, at least 1),
+  `crew_damage_per_second` (no weapon sensors yet, so 0) and `tension`.
+- **Phases** (`TensionPacing`): calm for its length (8-12 s, no cards) -> build-up until the tension reaches
+  `PeakTension` (0.7) or its max seconds pass (35 s: every round reaches a peak; its min seconds are not used; cards up
+  to 0.5, 60 % of the budget but at least 0.5, one every 8 s) -> peak for its length (20-25 s; cards up to 1, 120 % of
+  the budget but at least 0.75, one every 3 s) -> relief for at least its min (12 s) and until the tension falls to
+  `ReliefEndTension` (0.25), at most its max (30 s; no cards) -> calm...
+- **Rest by crew size** (`_restSecondsByLivingPlayers`): calm and relief last longer for a small crew (x1.6 alone, x1.3
+  for two, x1.1 for three, x1 for four).
+- **Budget** (`ThreatBudgetRule`), in card tension (a card of 0.3 costs 0.3): `BaseBudgetByLoop` (loop 0: 1 -> loop 6:
+  3, linear) x every `BudgetModifier` curve at its signal (living 1 -> 0.65 ... 4 -> 1.4; hull share below 0.5 -> 0.5-0.6;
+  broken modules 1 -> 0.85, 2 -> 0.7; speed 1.5 -> 1.1) x the difficulty multiplier (`_difficultyMultiplier`, the debug
+  window overrides it in play). A phase gets its share when it begins.
+- **Cards** (`ThreatSelector`): a card is a `ThreatDefinition` in the configuration (id, name, tension 0..1, amount,
   weight, cooldown, first loop, conditions over signals); its handler is registered by its module under the same id. A
-  pick: handler registered, level within the phase and the budget left, loop, cooldown, not the same card twice in a
-  row, conditions, `CanStart`; then by weight. A failed start (no hidden spawn point) keeps the budget.
-- **Fairness:** no new threat while the whole living crew drifts overboard.
-- **Rest by crew size** (`_restSecondsByLivingPlayers`): calm and relief last longer for a small crew (x1.6 alone,
-  x1.3 for two, x1.1 for three, x1 for four), since one player steers, shoots and patches alone.
-- **Pressure holds** (`DirectorConfiguration._holds`, `DirectorHoldRule`): while any hold's conditions all hold, the
-  director goes to relief and stays there (no phase steps, no threats); when it ends, relief runs out as usual. Shipped:
-  `parcel_off_board` (`parcels_off_board >= 1`: a parcel carried off by a thief, adrift or on a rope), so the crew can
-  turn round and chase it. Pause holds (`_isRelief: 0`: no new threats, the phase runs on): `too_many_bugs`
-  (`bugs_alive_per_shooter >= 3`), `open_breaches` (`open_breaches >= 3`). A new hold is a configuration entry over any
-  signal.
-- **Shipped cards:** `bug_swarm_small` (level 1, 3 bugs), `bug_swarm_large` (level 2, 5 bugs, from loop 1),
-  `bug_parcel_hunters` (level 2, 4 bugs, only with a loose parcel) — `BugSwarmThreatHandler` (BugModule);
-  `ship_random_breakdown` (level 1, while fewer than 2 modules are broken) — `RandomBreakdownThreatHandler`,
-  `ship_random_breach` (level 1, while the hull is above 30 % and no breach is open) — `RandomBreachThreatHandler` (ShipDamageModule).
+  pick: handler registered, tension within the phase's max **and the contract's ceiling** (`min` of both) and within the
+  budget left, loop, cooldown, not the same card twice in a row, conditions, `CanStart`; in a peak, cards at or above
+  the contract's floor first (lighter ones only when none of them can come); then by weight. A failed start keeps the
+  budget.
+- **Fairness:** no new card while the whole living crew drifts overboard.
+- **Pressure holds** (`_holds`, `DirectorHoldRule`): while all of a hold's conditions hold, a relief hold sends the
+  director to relief and keeps it there; a pause hold (`_isRelief: 0`) only stops new cards. Shipped: `open_breaches`
+  (pause at `open_breaches >= 3`).
 - **A new card:** a handler class in its module (`IThreatHandler`, registered in `Initialize`) plus an entry in
-  `DirectorConfiguration_Default`. **A new signal:** a sensor class in its module and an id; conditions and modifiers
-  name it in the configuration. The director's code does not change.
+  `DirectorConfiguration_Default`. **A new signal:** a sensor (`IDirectorSensor`, registered in `IDirectorSensorRegistry`)
+  and an id; conditions and modifiers name it in the configuration. The director's code does not change.
 
 ## Debug
-Debug window -> Director (host): "Difficulty multiplier" (slider value), "Force peak", "Force relief", "Start: <card>".
-Every phase start and card start is logged with `[Director]` (budget, loop, crew dps, living, hull, difficulty).
+Debug window -> Director (host, `DirectorDebugSystem`): "Log state" (tension, phase, floor / ceiling, the phase's budget
+left, difficulty, active hold, in the log: the window has no read-only values), "Tension" (slider 0..1, opens at the
+current tension; in cruise), "Difficulty multiplier" (slider 0..3), "Force peak", "Force relief" (in cruise),
+"Start: <card>" per card (none yet). Every phase start and card start is logged with `[Director]`.
 
 ## Known limits
-- Positive cards (gifts, help) and telegraphing are not there yet; the contracts allow them (a card is any handler).
-- No tests yet (the user checks in the editor).
+- **No threat cards yet** (`_threats` is empty): the phases, the tension and the budget run, but nothing starts. The
+  cards will be picked together with the user.
+- Not checked in Play mode or with two players; only the EditMode tests cover it.
+- No weapon sensors (turrets, hand weapons): `crew_damage_per_second` is always 0 and no modifier uses it.
+- The tension is server-only and not shown to players; POI content is not picked by tension yet.
+- `TensionDecay` starts the delay on the first tick that sees the rise, so the real delay is up to one frame longer.
+
+## Tests
+`Features.DirectorModule.Editor.Tests`: `TensionModelTests` (clamping, limits, reset, change events),
+`TensionPacingTests` (calm -> build-up, build-up -> peak by tension and by timeout, peak -> relief, relief's min, its
+wait for the tension, its max, the rest scale), `TensionDecayTests` (the delay, the fall, a new rise restarts the delay,
+never below 0), `ThreatSelectorTests` (max tension / ceiling, budget, floor preference and fallback, cooldown, no
+repeat, no handler, a refusing handler, reset).
