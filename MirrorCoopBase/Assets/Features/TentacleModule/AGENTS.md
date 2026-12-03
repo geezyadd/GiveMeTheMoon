@@ -61,9 +61,10 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   `RagdollLimb`) are ignored, so the hull does not fight the grip and riders still collide. Appear plays on the animator's Appear layer, after `_reachDelaySeconds` (0.1) the IK reaches for the grip
   over `GrabSeconds` (0.4); on release (no Disappear animation) the segments stop colliding and the body is removed after `GoneSeconds` (1.5).
   **Out of the void and back:** the anchor effect (the void) opens over `_portalSeconds` (0.25) on the spawn; the
-  tentacle starts its whole length (+0.5 m) below it and rises out over `_riseSeconds` (0.35, easing out; meanwhile the segments are kinematic and stand exactly in the
-  animated pose, each on its parent at its bind offset, so the fast rise and the Appear twist do not wind the chain
-  against its joint limits; risen, physics takes them); on release
+  tentacle unreels out of it over `_riseSeconds` (0.5, fast first): the segments are kinematic, the pose it reaches
+  the grip with (each on its parent at its bind offset, turned by the animated pose) is the curve, and the chain
+  slides out along it tip first from the hole below the root, so the fast coming out and the Appear twist do not
+  wind it against its joint limits; out, physics takes them; on release
   it is reeled back into the void along its own curve (`_sinkSeconds`, 0.6, speeding up): the segments turn
   kinematic, the curve they stood on is kept, each slides back along it and down into the hole below the root, so
   whatever its pose all of it goes in through the middle of the void; then the void closes over `_portalSeconds`;
