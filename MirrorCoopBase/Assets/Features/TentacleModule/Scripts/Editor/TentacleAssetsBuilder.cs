@@ -27,6 +27,7 @@ namespace Features.TentacleModule.Editor {
         // The void it grows out of, on its root point (a third-party effect, placed as a nested prefab).
         private const string ANCHOR_EFFECT_PATH = "Assets/Global/Packages/Solodream/BlackHoleEffect/Prefab/BlackHole.prefab";
         private const float ANCHOR_EFFECT_SCALE = 8f;
+        private const string ANCHOR_EFFECT_SWIRL = "Swirl";
         private const int BONE_COUNT = 16;
         private const float SEGMENT_ROOT_MASS = 40f;
         private const float SEGMENT_TIP_MASS = 8f;
@@ -154,7 +155,8 @@ namespace Features.TentacleModule.Editor {
             }
         }
 
-        // The effect is only a look: its colliders are removed (overrides on the nested prefab, the pack stays as it is).
+        // The effect is only a look: its colliders are removed and its swirl drawn last (overrides on the nested prefab,
+        // the pack stays as it is).
         private static Transform AddAnchorEffect(Transform root, Vector3 rootPoint) {
             GameObject effectAsset = AssetDatabase.LoadAssetAtPath<GameObject>(ANCHOR_EFFECT_PATH);
             if (effectAsset == null) {
@@ -169,6 +171,13 @@ namespace Features.TentacleModule.Editor {
             effect.transform.localScale = Vector3.one * ANCHOR_EFFECT_SCALE;
             foreach (Collider collider in effect.GetComponentsInChildren<Collider>(true))
                 Object.DestroyImmediate(collider);
+
+            // Its Distortion quad paints the opaque scene over whatever is behind it: the Swirl (the purple bands) has to
+            // be drawn after it, or it is wiped out. Both are transparent at the same spot, so their order is otherwise
+            // left to chance.
+            Transform swirl = effect.transform.Find(ANCHOR_EFFECT_SWIRL);
+            if (swirl != null && swirl.TryGetComponent(out Renderer swirlRenderer))
+                swirlRenderer.sortingOrder = 1;
 
             return effect.transform;
         }
