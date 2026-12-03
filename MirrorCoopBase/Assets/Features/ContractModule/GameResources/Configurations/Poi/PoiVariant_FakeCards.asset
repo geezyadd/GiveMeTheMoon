@@ -28,5 +28,5 @@ MonoBehaviour:
   _objective: {fileID: 11400000, guid: 684f876da0e96354a9b488bf16384bc3, type: 2}
   _zoneRadius: 30
   _rockClearance: 20
-  _minPlayers: 1
+  _minPlayers: 2
   _minLoopIndex: 0

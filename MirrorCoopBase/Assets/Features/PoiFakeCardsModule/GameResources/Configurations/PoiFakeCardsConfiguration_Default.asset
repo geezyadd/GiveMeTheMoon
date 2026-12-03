@@ -17,4 +17,9 @@ MonoBehaviour:
   _seatRevealDelaySeconds: 0.65
   _fakeCardPrefab: {fileID: 9160000000000000001, guid: 33db30d602c92f24fa81c6ac3e586909, type: 3}
   _explosion: {fileID: 11400000, guid: 970623d9690118f4c9b27b0b0d2bcc4e, type: 2}
+  _domeSeconds: 1
+  _domeKeepOutRadius: 6.5
+  _domePushOffset: 1
+  _domePushRepeatSeconds: 1.5
+  _domePushExplosion: {fileID: 11400000, guid: 970623d9690118f4c9b27b0b0d2bcc4e, type: 2}
   _chartPixels: 160

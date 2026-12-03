@@ -7,7 +7,8 @@ using Zenject;
 
 namespace Features.TelescopeModule.Network {
     // On the server, an explosion strong enough to knock the observer down frees the telescope, so the knockdown can
-    // throw their body (PlayerBodyModule's reaction waits for the seat to let go), as with a ship's seat.
+    // throw their body (PlayerBodyModule's reaction waits for the seat to let go), as with a ship's seat. A locked
+    // observer (a point's riddle) stays seated: the hit waits for the seat until it is dropped.
     public sealed class TelescopeExplosionEject : MonoBehaviour, IExplosionReceiver {
         [SerializeField] private Telescope _telescope;
 
@@ -30,7 +31,7 @@ namespace Features.TelescopeModule.Network {
             _registry?.Remove(this);
 
         public void ReceiveExplosion(ExplosionHit hit) {
-            if (NetworkServer.active && hit.KnocksDown)
+            if (NetworkServer.active && hit.KnocksDown && _telescope.IsLocked == false)
                 _telescope.ServerFree();
         }
     }

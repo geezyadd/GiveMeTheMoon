@@ -19,6 +19,18 @@ namespace Features.PoiFakeCardsModule {
         [SerializeField] private NetworkIdentity _fakeCardPrefab;
         [SerializeField] private ExplosionPreset _explosion;
 
+        [Header("Dome")]
+        [Tooltip("How long the dome over the telescope island takes to close or open, seconds.")]
+        [SerializeField, Min(0f)] private float _domeSeconds = 1f;
+        [Tooltip("A player other than the seated one this near the telescope island's middle (across and up), meters, is inside the dome and is pushed out.")]
+        [SerializeField, Min(1f)] private float _domeKeepOutRadius = 6.5f;
+        [Tooltip("A push goes off this far from the pushed player toward the island's middle, meters, so it throws them outward.")]
+        [SerializeField, Min(0f)] private float _domePushOffset = 1f;
+        [Tooltip("A player still inside the closed dome is pushed again this often, seconds; until they are out it is not solid.")]
+        [SerializeField, Min(0.1f)] private float _domePushRepeatSeconds = 1.5f;
+        [Tooltip("The push: an explosion's wave, no damage.")]
+        [SerializeField] private ExplosionPreset _domePushExplosion;
+
         [Header("Charts")]
         [Tooltip("The side of a plate's chart texture, pixels: the lines and stars keep their pixel size, so a smaller texture draws them thicker on the plate.")]
         [SerializeField, Min(16)] private int _chartPixels = 160;
@@ -37,6 +49,21 @@ namespace Features.PoiFakeCardsModule {
 
         public ExplosionPreset Explosion =>
             _explosion;
+
+        public float DomeSeconds =>
+            _domeSeconds;
+
+        public float DomeKeepOutRadius =>
+            _domeKeepOutRadius;
+
+        public float DomePushOffset =>
+            _domePushOffset;
+
+        public float DomePushRepeatSeconds =>
+            _domePushRepeatSeconds;
+
+        public ExplosionPreset DomePushExplosion =>
+            _domePushExplosion;
 
         public int ChartPixels =>
             _chartPixels;

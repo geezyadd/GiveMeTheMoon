@@ -77,6 +77,17 @@ namespace Features.PoiFakeCardsModule.Core {
             return PoiFakeCardsPress.Wrong;
         }
 
+        // The telescope player gave up: the set goes at once, as after a wrong press but with no fake, so the next set
+        // (made by the caller) shows after the new set delay. False when no set runs.
+        public bool TryGiveUp(double now) {
+            if (IsSolved || SetNumber == 0)
+                return false;
+
+            ShownAt = double.PositiveInfinity;
+            _nextShowAt = Math.Max(_nextShowAt, now + _times.NewSetDelaySeconds);
+            return true;
+        }
+
         private bool TryPickAnswer(IReadOnlyList<string> catalogIds, IReadOnlyCollection<string> excludedAnswers, out string answer) {
             _answers.Clear();
             foreach (string id in catalogIds) {

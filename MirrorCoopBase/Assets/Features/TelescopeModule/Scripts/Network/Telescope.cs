@@ -1,3 +1,4 @@
+using System;
 using Features.GrabModule.Scripts;
 using Features.TelescopeModule.Core;
 using Features.TelescopeModule.Models;
@@ -11,7 +12,8 @@ namespace Features.TelescopeModule.Network {
     // player and frees the telescope when they leave it, are thrown off, are moved away or are gone. The observer's own
     // peer turns the tube at once and sends the aim; the others follow it smoothly, and a late joiner sees the telescope
     // and its observer as they are. A fixed telescope (a point's riddle) is pointed by the server instead: its observer
-    // cannot turn it, and every peer turns it to a new aim over the same time.
+    // cannot turn it, and every peer turns it to a new aim over the same time. The server may lock a fixed telescope's
+    // observer in: then a plain leave and an explosion do not free it, and the observer may only ask to give up.
     public sealed class Telescope : InteractableBase {
         private const uint NOBODY = 0;
         private const float START_PITCH_DEGREES = 20f;
@@ -39,6 +41,8 @@ namespace Features.TelescopeModule.Network {
         [SyncVar] private NetworkIdentity _observer;
         // Yaw and pitch, degrees, in the mount's frame.
         [SyncVar] private Vector2 _aim = new(0f, START_PITCH_DEGREES);
+        // Only a fixed telescope is ever locked.
+        [SyncVar] private bool _isLocked;
 
         public TelescopeMount Mount => _mount;
         public Vector2 ShownAim => new(_remoteAim.Yaw, _remoteAim.Pitch);
@@ -46,6 +50,11 @@ namespace Features.TelescopeModule.Network {
         public bool IsFixed => _isFixed;
         // Who looks through it now (null: nobody), as this peer knows it.
         public NetworkIdentity Observer => _observer;
+        // The observer may not get up with a plain leave, only give up (a point's riddle), as this peer knows it.
+        public bool IsLocked => _isLocked;
+
+        // The server only: the observer of a locked telescope asks to give up; whoever locked it decides.
+        public event Action OnServerGiveUpRequested;
 
         [Inject]
         private void InjectDependencies(LocalTelescopeModel localTelescopeModel, TelescopeObserversModel telescopeObserversModel,
@@ -72,6 +81,7 @@ namespace Features.TelescopeModule.Network {
         }
 
         public override void OnStopServer() {
+            _isLocked = false;
             ServerFree();
             StopSeating();
         }
@@ -115,6 +125,13 @@ namespace Features.TelescopeModule.Network {
             _localTelescopeModel.Leave(this);
         }
 
+        // The local observer of a locked telescope gives up and gets up at once; the server frees it if it agrees.
+        public void OwnerGiveUp() {
+            _isLeaving = true;
+            CmdGiveUp();
+            _localTelescopeModel.Leave(this);
+        }
+
         private void Update() {
             if (_isRunning == false)
                 return;
@@ -138,6 +155,12 @@ namespace Features.TelescopeModule.Network {
         [Server]
         public void ServerPointAt(Vector2 aim) =>
             _aim = aim;
+
+        [Server]
+        public void ServerSetLocked(bool isLocked) {
+            if (_isFixed)
+                _isLocked = isLocked;
+        }
 
         [Server]
         public void ServerFree() {
@@ -207,7 +230,19 @@ namespace Features.TelescopeModule.Network {
 
         [Command(requiresAuthority = false)]
         private void CmdLeave(NetworkConnectionToClient sender = null) {
-            if (IsFromObserver(sender))
+            if (_isLocked == false && IsFromObserver(sender))
+                ServerFree();
+        }
+
+        // A request that comes after the lock is gone (the riddle solved meanwhile) is a plain leave.
+        [Command(requiresAuthority = false)]
+        private void CmdGiveUp(NetworkConnectionToClient sender = null) {
+            if (IsFromObserver(sender) == false)
+                return;
+
+            if (_isLocked)
+                OnServerGiveUpRequested?.Invoke();
+            else
                 ServerFree();
         }
     }

@@ -3,6 +3,7 @@ using Features.CharacterMovableModule.Scripts.Models;
 using Features.ConstellationSearchModule.Data;
 using Features.ConstellationSearchModule.Data.Generated;
 using Features.ConstellationSearchModule.Scripts.Core;
+using Features.GrabModule.Scripts.Hold;
 using Features.LoadingScreenModule.Contracts;
 using Features.PlayerLifeModule.Scripts;
 using Features.TelescopeModule.Core;
@@ -18,7 +19,8 @@ namespace Features.TelescopeModule.Local {
     // constellation, every used telescope turns exactly to it and stays on it (the finder's at once, the others' with the
     // server's answer), so all the observers see it light up, until the next search (or the end) gives them their
     // telescope back. A fixed telescope (a point's riddle) is only looked through: the mouse does not turn it and its
-    // observer takes no part in the search.
+    // observer takes no part in the search; while it is locked, a short press does nothing and holding the interact
+    // button gives up (the hold shows on the HUD's hold bar).
     public sealed class TelescopeObservingSystem : IInitializable, IDisposable, ITickable {
         private readonly LocalTelescopeModel _localTelescopeModel;
         private readonly TelescopeConfiguration _telescopeConfiguration;
@@ -31,6 +33,8 @@ namespace Features.TelescopeModule.Local {
         private readonly IConstellationAimService _constellationAimService;
         private readonly ILoadingScreenService _loadingScreenService;
         private readonly ConstellationSearchRequests _constellationSearchRequests;
+        private readonly HoldUseModel _holdUseModel;
+        private readonly TelescopeGiveUpHold _giveUpHold;
 
         private Telescope _telescope;
         private TelescopeAim _aim;
@@ -45,7 +49,8 @@ namespace Features.TelescopeModule.Local {
                                         TelescopeView telescopeView, PlayerControlBlockModel playerControlBlockModel, IPlayerLifeQuery playerLifeQuery,
                                         ConstellationObservationModel constellationObservationModel,
                                         IReadOnlyConstellationSearchModel constellationSearchModel, IConstellationAimService constellationAimService,
-                                        ILoadingScreenService loadingScreenService, ConstellationSearchRequests constellationSearchRequests) {
+                                        ILoadingScreenService loadingScreenService, ConstellationSearchRequests constellationSearchRequests,
+                                        HoldUseModel holdUseModel) {
             _localTelescopeModel = localTelescopeModel;
             _telescopeConfiguration = telescopeConfiguration;
             _telescopeInput = telescopeInput;
@@ -57,6 +62,8 @@ namespace Features.TelescopeModule.Local {
             _constellationAimService = constellationAimService;
             _loadingScreenService = loadingScreenService;
             _constellationSearchRequests = constellationSearchRequests;
+            _holdUseModel = holdUseModel;
+            _giveUpHold = new TelescopeGiveUpHold(telescopeConfiguration.GiveUpHoldSeconds);
         }
 
         private bool IsAtTelescope => _phase != TelescopeVisitPhase.None;
@@ -79,6 +86,12 @@ namespace Features.TelescopeModule.Local {
             if (_phase != TelescopeVisitPhase.Observing)
                 return;
 
+            if (_telescope.IsLocked) {
+                HoldToGiveUp();
+                return;
+            }
+
+            ClearGiveUpHold();
             if (_telescopeInput.ConsumeLeaveRequest()) {
                 Leave();
                 return;
@@ -132,7 +145,32 @@ namespace Features.TelescopeModule.Local {
             CoverFor(TelescopeVisitPhase.Leaving, () => _telescope.OwnerLeave());
         }
 
+        // A short press is dropped; only the held button counts.
+        private void HoldToGiveUp() {
+            _telescopeInput.ConsumeLeaveRequest();
+            bool isGivenUp = _giveUpHold.Advance(_telescopeInput.IsInteractHeld, Time.deltaTime);
+            _holdUseModel.SetProgress(_giveUpHold.Progress);
+            if (isGivenUp)
+                GiveUp();
+        }
+
+        private void GiveUp() {
+            ClearGiveUpHold();
+            _telescopeInput.StopListening();
+            CoverFor(TelescopeVisitPhase.Leaving, () => _telescope.OwnerGiveUp());
+        }
+
+        // The hold bar is shared with other holds: it is cleared only when this hold has filled it.
+        private void ClearGiveUpHold() {
+            if (_giveUpHold.Progress <= 0f)
+                return;
+
+            _giveUpHold.Reset();
+            _holdUseModel.SetProgress(0f);
+        }
+
         private void End() {
+            ClearGiveUpHold();
             _phase = TelescopeVisitPhase.None;
             _telescope = null;
             _aim = null;

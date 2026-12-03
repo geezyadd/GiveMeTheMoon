@@ -130,6 +130,13 @@ namespace Features.PoiFakeCardsModule {
                 Fail(stand, presser);
         }
 
+        // The telescope player gave up: the set goes and a new one comes, as after a wrong press but with no fake.
+        [Server]
+        public void ServerGiveUp() {
+            if (_riddle != null && _riddle.TryGiveUp(NetworkTime.time))
+                MakeSet();
+        }
+
         [Server]
         public void ServerHandOver(GameObject reward) {
             if (_guesser != null && _guesser.TryGetComponent(out GrabController grab) && reward.TryGetComponent(out Grabbable grabbable))
