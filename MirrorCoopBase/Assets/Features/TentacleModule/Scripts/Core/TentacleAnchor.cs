@@ -6,7 +6,7 @@ namespace Features.TentacleModule.Scripts.Core {
     // a turn that pulls the grip further from the root is refused once the tentacle is pulled taut (the root-to-grip
     // distance at TautShare of its reach), so the helm turns the held ship only as far as the tentacle gives.
     public sealed class TentacleAnchor : IShipTurnLimit {
-        public const float TAUT_SHARE = 0.95f;
+        public const float TAUT_SHARE = 0.8f;
 
         public int Id { get; }
         public ShipBase Ship { get; }

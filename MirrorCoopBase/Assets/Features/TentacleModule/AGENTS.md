@@ -27,7 +27,7 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   the tentacle has closed on the bow; before that the ship flies on): `ShipBase.Hold` (`IShipHold`, ShipModule): the
   ship's own speed brakes to 0 at `BrakeAcceleration` (30 m/s²) whatever the throttle says; the helm still turns it, but only as far as the tentacle gives
   (`IShipTurnLimit` on `TentacleAnchor`, `TentacleReachRule`): a turn step that pulls the grip further from the root
-  is refused once the root-to-grip distance reaches 0.95 of the chain's length (`TentacleBody.ReachMeters`, read
+  is refused once the root-to-grip distance reaches 0.8 of the chain's length (`TentacleBody.ReachMeters`, read
   from the prefab), so it does not tear; turning back is always allowed.
   It does not drag the ship anywhere: `DragSpeed` and `JerkSpeed` are 0 (off). Set above 0 they drag it back along
   the heading (`IShipKnockback.SustainKnockback`) and jerk it every 3-5 s (a push, a shake on every peer through
