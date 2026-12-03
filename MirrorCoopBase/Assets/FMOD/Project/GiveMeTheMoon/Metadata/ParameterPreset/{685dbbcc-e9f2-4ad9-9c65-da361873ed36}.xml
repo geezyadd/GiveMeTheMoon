@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{685dbbcc-e9f2-4ad9-9c65-da361873ed36}">
+		<property name="name">
+			<value>DistanceReverb</value>
+		</property>
+		<relationship name="folder">
+			<destination>{753123f4-00d9-4c44-b858-87df1d798a80}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{a75ff6c0-4d60-4583-924b-46a237e503b0}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{a75ff6c0-4d60-4583-924b-46a237e503b0}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>
