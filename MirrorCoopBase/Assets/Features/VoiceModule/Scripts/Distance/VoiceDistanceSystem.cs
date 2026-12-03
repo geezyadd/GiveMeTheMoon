@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using FMODUnity;
+using Mirror;
 using Features.NetworkModelModule.Scripts;
 using Features.VoiceModule.Network;
 using Features.VoiceModule.Speakers;
@@ -17,6 +18,10 @@ namespace Features.VoiceModule.Distance {
         private readonly VoiceConfiguration _voiceConfiguration;
         // The values last set on each player's speaker; a different speaker starts again from its target.
         private readonly Dictionary<PlayerKey, SpeakerValues> _setValues = new();
+        // TEMPORARY: the host's distance log for tuning the curves; remove after.
+        private const float DISTANCE_LOG_INTERVAL_SECONDS = 0.5f;
+        private float _distanceLogTimer;
+        private bool _logDistanceThisFrame;
 
         public VoiceDistanceSystem(
             VoiceBodiesModel voiceBodiesModel,
@@ -44,6 +49,10 @@ namespace Features.VoiceModule.Distance {
         public void LateTick() {
             IReadOnlyList<PlayerVoice> bodies = _voiceBodiesModel.Bodies;
             float deltaTime = Time.unscaledDeltaTime;
+            _distanceLogTimer -= deltaTime;
+            _logDistanceThisFrame = NetworkServer.active && _distanceLogTimer <= 0f;
+            if (_logDistanceThisFrame)
+                _distanceLogTimer = DISTANCE_LOG_INTERVAL_SECONDS;
             for (int i = 0; i < bodies.Count; i++)
                 UpdateSpeaker(bodies[i], deltaTime);
         }
@@ -54,7 +63,10 @@ namespace Features.VoiceModule.Distance {
                 || speaker.Kind != VoiceSpeakerKind.Spatial)
                 return;
 
-            VoiceDistanceValues target = DistanceSettings.Evaluate(DistanceToListener(body.MouthPosition));
+            float distance = DistanceToListener(body.MouthPosition);
+            VoiceDistanceValues target = DistanceSettings.Evaluate(distance);
+            if (_logDistanceThisFrame)
+                LogDistance(player, distance, target);
             VoiceDistanceValues values = _setValues.TryGetValue(player, out SpeakerValues last) && last.Speaker == speaker
                 ? VoiceDistanceValues.Smooth(last.Values, target, deltaTime, DistanceSettings.SmoothingSeconds)
                 : target;
@@ -91,6 +103,14 @@ namespace Features.VoiceModule.Distance {
         // listener a voice is treated as next to it.
         private static float DistanceToListener(Vector3 mouth) =>
             StudioListener.ListenerCount > 0 ? StudioListener.DistanceToNearestListener(mouth) : 0f;
+
+        // TEMPORARY: see DISTANCE_LOG_INTERVAL_SECONDS.
+        private void LogDistance(PlayerKey player, float distance, VoiceDistanceValues values) {
+            float maxDistance = DistanceSettings.MaxDistance;
+            Debug.LogError(
+                $"[VoiceDistance] {player}: {distance:F1} m of {maxDistance:F0} m, share {Mathf.Clamp01(distance / maxDistance):F2}"
+                + $" | attenuation {values.Attenuation:F2}, reverb {values.Reverb:F2}, delay {values.Delay:F2}");
+        }
 
         private bool TryGetBody(PlayerKey player, out PlayerVoice body) {
             IReadOnlyList<PlayerVoice> bodies = _voiceBodiesModel.Bodies;
