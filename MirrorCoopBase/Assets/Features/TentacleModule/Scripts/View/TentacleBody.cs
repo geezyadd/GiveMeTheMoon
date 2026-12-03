@@ -1,13 +1,17 @@
 using System;
+using Features.ActiveRagdollModule;
 using Features.TargetModule;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
 
 namespace Features.TentacleModule.Scripts.View {
-    // One tentacle as a peer shows it (PLACEHOLDER art): it grows out of the void beside the ship with the Appear
-    // animation, its chain IK reaches for the grip point on the deck edge and holds it, a jerk snaps its root back for
-    // a moment, and when it lets go it sinks away with the Disappear animation. Its bones carry the weapon triggers;
-    // its Target takes slaps (the aim point near the grip, where the crew can reach).
+    // One tentacle as a peer shows it (PLACEHOLDER art), an active ragdoll: a chain of physical segments that chase the
+    // animated pose (Appear, then the chain IK reaching for the grip on the deck edge). Its first segment is pinned to
+    // the root point beside the ship, its tip is pulled onto the grip while it holds. The segments are solid (players
+    // bump into them and push them), are the weapon targets and the parts of its slap Target: a slap anywhere on it
+    // counts and knocks the touched segment away. A jerk snaps its root back for a moment; when it lets go it sinks
+    // away with the Disappear animation and stops colliding. No gravity: it floats in the void.
+    [DefaultExecutionOrder(-200)]
     public sealed class TentacleBody : MonoBehaviour {
         private const string APPEAR_LAYER = "Appear";
         private const string APPEAR_STATE = "Appear";
@@ -15,6 +19,8 @@ namespace Features.TentacleModule.Scripts.View {
         private const string SIDE_PARAMETER = "TentacleSide";
 
         [SerializeField] private Animator _animator;
+        [SerializeField] private RagdollBody _body;
+        [Tooltip("The chain IK's weight (the rig is built into the animator's graph by the pose sampler).")]
         [SerializeField] private Rig _rig;
         [Tooltip("The chain IK's target: put on the grip point.")]
         [SerializeField] private Transform _ikTarget;
@@ -25,7 +31,18 @@ namespace Features.TentacleModule.Scripts.View {
         [Tooltip("How far a jerk snaps the root back, metres, and over how many seconds it eases back.")]
         [SerializeField, Min(0f)] private float _jerkMeters = 1.2f;
         [SerializeField, Min(0.05f)] private float _jerkSeconds = 0.5f;
+        [Tooltip("The pull of the tip onto the grip while holding (acceleration per metre) and its damping.")]
+        [SerializeField, Min(0f)] private float _gripPull = 80f;
+        [SerializeField, Min(0f)] private float _gripDamping = 12f;
+        [Tooltip("The velocity change a slap gives the touched segment, as a share of the hand's speed.")]
+        [SerializeField, Min(0f)] private float _slapPushShare = 0.6f;
+        [Tooltip("At most this velocity change from one slap, m/s.")]
+        [SerializeField, Min(0f)] private float _maxSlapPush = 6f;
 
+        private RagdollLimb _rootLimb;
+        private RagdollLimb _tipLimb;
+        private Vector3 _rootLimbLocalPosition;
+        private Quaternion _rootLimbLocalRotation;
         private Vector3 _rootLocal;
         private Vector3 _gripLocal;
         private Vector3 _jerkAway;
@@ -38,6 +55,7 @@ namespace Features.TentacleModule.Scripts.View {
 
         public int Id { get; private set; }
         public bool IsGone => _releaseAge >= _goneSeconds;
+        private bool IsHolding => _releaseAge < 0f;
 
         // A slap landed on it on this peer.
         public event Action<TentacleBody> Slapped;
@@ -45,6 +63,18 @@ namespace Features.TentacleModule.Scripts.View {
         private void Awake() {
             if (_target != null)
                 _target.Hit += OnHit;
+
+            if (_body.Limbs.Count == 0)
+                return;
+
+            _rootLimb = _body.Root;
+            _tipLimb = _body.Limbs[_body.Limbs.Count - 1];
+            _rootLimbLocalPosition = transform.InverseTransformPoint(_rootLimb.transform.position);
+            _rootLimbLocalRotation = Quaternion.Inverse(transform.rotation) * _rootLimb.transform.rotation;
+            foreach (RagdollLimb limb in _body.Limbs)
+                limb.Rigidbody.useGravity = false;
+
+            _rootLimb.Rigidbody.isKinematic = true;
         }
 
         private void OnDestroy() {
@@ -65,6 +95,8 @@ namespace Features.TentacleModule.Scripts.View {
             _ikTarget.rotation = transform.rotation;
             _jerkAway = -reach.normalized;
             _rig.weight = 0f;
+            PlaceSegments();
+            IgnoreShipColliders(ship);
             foreach (TentacleHitbox hitbox in _hitboxes)
                 hitbox.Arm(targetId);
 
@@ -73,14 +105,13 @@ namespace Features.TentacleModule.Scripts.View {
 
             _animator.SetFloat(SIDE_PARAMETER, side > 0f ? 1f : 0f);
             PlayOnAppearLayer(APPEAR_STATE);
-            gameObject.SetActive(true);
         }
 
         public void Jerk() =>
             _jerkAge = 0f;
 
         public void Release(float goneSeconds) {
-            if (_releaseAge >= 0f)
+            if (!IsHolding)
                 return;
 
             _releaseAge = 0f;
@@ -98,7 +129,7 @@ namespace Features.TentacleModule.Scripts.View {
         private void Update() {
             float dt = Time.deltaTime;
             _age += dt;
-            if (_releaseAge >= 0f) {
+            if (!IsHolding) {
                 _releaseAge += dt;
                 _rig.weight = _goneSeconds > 0f ? Mathf.Lerp(_releaseWeight, 0f, _releaseAge / Mathf.Min(_goneSeconds, 0.4f)) : 0f;
             } else {
@@ -113,13 +144,86 @@ namespace Features.TentacleModule.Scripts.View {
                 _ikTarget.position = transform.parent.TransformPoint(_gripLocal);
         }
 
+        // Before the pose sampler and every force: the pinned segment moves with the root point (the ship carries it),
+        // and while holding the tip is pulled onto the grip.
+        private void FixedUpdate() {
+            if (_rootLimb == null)
+                return;
+
+            PinRoot();
+            if (!IsHolding || transform.parent == null)
+                return;
+
+            float pull = _gripPull * Mathf.Clamp01(_rig.weight);
+            if (pull <= 0f)
+                return;
+
+            Rigidbody tip = _tipLimb.Rigidbody;
+            Vector3 toGrip = transform.parent.TransformPoint(_gripLocal) - tip.position;
+            _tipLimb.AddAcceleration(toGrip * pull - tip.linearVelocity * _gripDamping);
+        }
+
+        private void PinRoot() {
+            Rigidbody root = _rootLimb.Rigidbody;
+            Vector3 position = transform.TransformPoint(_rootLimbLocalPosition);
+            Quaternion rotation = transform.rotation * _rootLimbLocalRotation;
+            root.position = position;
+            root.rotation = rotation;
+            _rootLimb.transform.SetPositionAndRotation(position, rotation);
+        }
+
+        // Spawned in the bind pose at the root point: every segment starts where it hangs, still.
+        private void PlaceSegments() {
+            foreach (RagdollLimb limb in _body.Limbs) {
+                limb.Rigidbody.position = limb.transform.position;
+                limb.Rigidbody.rotation = limb.transform.rotation;
+                if (!limb.Rigidbody.isKinematic) {
+                    limb.Rigidbody.linearVelocity = Vector3.zero;
+                    limb.Rigidbody.angularVelocity = Vector3.zero;
+                }
+            }
+        }
+
+        // The hull, the deck and the ship's fixed parts would fight the grip: only moving bodies (players, items) bump.
+        private void IgnoreShipColliders(Transform ship) {
+            foreach (Collider shipCollider in ship.GetComponentsInChildren<Collider>(true)) {
+                if (shipCollider.isTrigger || shipCollider.transform.IsChildOf(transform))
+                    continue;
+
+                Rigidbody attached = shipCollider.attachedRigidbody;
+                if (attached != null && !attached.isKinematic)
+                    continue;
+
+                _body.IgnoreCollisionsWith(shipCollider, true);
+            }
+        }
+
         private void PlayOnAppearLayer(string state) {
             int layer = _animator.GetLayerIndex(APPEAR_LAYER);
             if (layer >= 0)
                 _animator.Play(state, layer, 0f);
         }
 
-        private void OnHit(TargetHit hit) =>
+        // The hand that slapped is near the aim point minus the offset; the segment nearest to it is knocked away.
+        private void OnHit(TargetHit hit) {
+            Vector3 hand = _target.AimPoint.position - hit.LimbToAimPoint;
+            RagdollLimb nearest = null;
+            float best = float.MaxValue;
+            foreach (RagdollLimb limb in _body.Limbs) {
+                if (limb.Rigidbody.isKinematic)
+                    continue;
+
+                float distance = (limb.Rigidbody.position - hand).sqrMagnitude;
+                if (distance < best) {
+                    best = distance;
+                    nearest = limb;
+                }
+            }
+
+            if (nearest != null)
+                nearest.Rigidbody.AddForce(Vector3.ClampMagnitude(hit.LimbVelocity * _slapPushShare, _maxSlapPush), ForceMode.VelocityChange);
+
             Slapped?.Invoke(this);
+        }
     }
 }

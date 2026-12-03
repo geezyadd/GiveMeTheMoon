@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using Features.ActiveRagdollModule;
+using Features.ActiveRagdollModule.Editor;
 using Features.TargetModule;
 using Features.TentacleModule.Scripts.Configuration;
 using Features.TentacleModule.Scripts.View;
@@ -8,9 +11,11 @@ using UnityEngine;
 using UnityEngine.Animations.Rigging;
 
 namespace Features.TentacleModule.Editor {
-    // Builds the anchor tentacle's assets from the PLACEHOLDER source prefab: the tentacle prefab (chain IK from the
-    // first spline bone to the last, a weapon trigger on every spline bone on layer FieldRock, a slap Target near the
-    // tip) and the configuration (Addressables Configurations) that points at it. Run again after the source changes.
+    // Builds the anchor tentacle's assets from the PLACEHOLDER source prefab: the tentacle prefab, an active ragdoll
+    // (a profile with one limb per spline bone, baked: rigidbodies, capsules and joints; the pose sampler with the chain
+    // IK built into the animator's graph and the pose follower; every segment solid on layer FieldRock, a weapon
+    // target and a part of the slap Target) and the configuration (Addressables Configurations) that points at it.
+    // Run again after the source changes.
     public static class TentacleAssetsBuilder {
         private const string ROOT = "Assets/Features/TentacleModule/GameResources/";
         private const string SOURCE_PATH = ROOT + "Placeholder/Tentacle_Source.prefab";
@@ -18,11 +23,17 @@ namespace Features.TentacleModule.Editor {
         private const string CONFIGURATION_PATH = ROOT + "Configurations/TentacleConfiguration_Default.asset";
         private const string CONFIGURATION_GROUP = "Configurations";
         private const string BONE_PREFIX = "spline_def_";
-        private const string FIRST_BONE = "spline_def_01.x";
-        private const string LAST_BONE = "spline_def_16.x";
+        private const string PROFILE_PATH = ROOT + "Placeholder/TentacleRagdollProfile.asset";
+        private const int BONE_COUNT = 16;
+        private const float SEGMENT_ROOT_MASS = 40f;
+        private const float SEGMENT_TIP_MASS = 8f;
+        private const float SEGMENT_ROOT_SPRING = 6000f;
+        private const float SEGMENT_TIP_SPRING = 1500f;
+        private const float SEGMENT_ROOT_RADIUS = 0.6f;
+        private const float SEGMENT_TIP_RADIUS = 0.18f;
+        private const float JOINT_LIMIT_DEGREES = 60f;
         private const string AIM_BONE = "spline_def_14.x";
         private const string HIT_LAYER = "FieldRock";
-        private const float HITBOX_RADIUS = 0.6f;
 
         [MenuItem("Tools/Tentacle/Build Tentacle Assets")]
         public static void Build() {
@@ -45,17 +56,16 @@ namespace Features.TentacleModule.Editor {
             root.name = "Tentacle_Anchor";
             try {
                 Animator animator = root.GetComponentInChildren<Animator>();
-                Transform first = Find(root.transform, FIRST_BONE);
-                Transform last = Find(root.transform, LAST_BONE);
                 Transform aim = Find(root.transform, AIM_BONE);
-                if (animator == null || first == null || last == null) {
+                List<Transform> bones = ChainBones(root.transform);
+                if (animator == null || bones.Count < 2) {
                     Debug.LogError("[Tentacle] The source has no Animator or no spline bones.");
                     return null;
                 }
 
                 Transform ikTarget = new GameObject("IKTarget").transform;
                 ikTarget.SetParent(root.transform, false);
-                ikTarget.position = last.position;
+                ikTarget.position = bones[bones.Count - 1].position;
 
                 GameObject rigObject = new("Rig");
                 rigObject.transform.SetParent(animator.transform, false);
@@ -63,45 +73,63 @@ namespace Features.TentacleModule.Editor {
                 GameObject chainObject = new("ChainIK");
                 chainObject.transform.SetParent(rigObject.transform, false);
                 ChainIKConstraint chain = chainObject.AddComponent<ChainIKConstraint>();
-                chain.data.root = first;
-                chain.data.tip = last;
+                chain.data.root = bones[0];
+                chain.data.tip = bones[bones.Count - 1];
                 chain.data.target = ikTarget;
                 chain.data.chainRotationWeight = 1f;
                 chain.data.tipRotationWeight = 0f;
                 chain.data.maxIterations = 15;
                 chain.data.tolerance = 0.001f;
 
-                RigBuilder builder = animator.gameObject.AddComponent<RigBuilder>();
-                builder.layers.Clear();
-                builder.layers.Add(new RigLayer(rig, true));
+                // The pose sampler builds the rig into the animator's graph: the builder itself stays off.
+                RigBuilder rigBuilder = animator.gameObject.AddComponent<RigBuilder>();
+                rigBuilder.layers.Clear();
+                rigBuilder.layers.Add(new RigLayer(rig, true));
+                rigBuilder.enabled = false;
+
+                RagdollBody body = root.AddComponent<RagdollBody>();
+                SetReference(body, "_profile", BuildProfile(root.transform, bones));
+                RagdollBodyBaker.Bake(body);
+                AnimatedPoseSampler sampler = root.AddComponent<AnimatedPoseSampler>();
+                SetReference(sampler, "_animator", animator);
+                SetReference(sampler, "_rig", rigBuilder);
+                root.AddComponent<AnimatedPoseFollower>();
 
                 int layer = LayerMask.NameToLayer(HIT_LAYER);
-                var hitboxes = new System.Collections.Generic.List<TentacleHitbox>();
-                foreach (Transform bone in root.GetComponentsInChildren<Transform>(true)) {
-                    if (!bone.name.StartsWith(BONE_PREFIX))
+                List<TentacleHitbox> hitboxes = new();
+                List<Rigidbody> parts = new();
+                foreach (RagdollLimb limb in body.Limbs) {
+                    limb.Rigidbody.useGravity = false;
+                    parts.Add(limb.Rigidbody);
+                    if (layer >= 0)
+                        limb.gameObject.layer = layer;
+
+                    CapsuleCollider capsule = limb.GetComponent<CapsuleCollider>();
+                    if (capsule == null)
                         continue;
 
-                    SphereCollider sphere = bone.gameObject.AddComponent<SphereCollider>();
-                    sphere.isTrigger = true;
-                    sphere.radius = HITBOX_RADIUS / Mathf.Max(0.0001f, bone.lossyScale.x);
-                    sphere.enabled = false;
-                    if (layer >= 0)
-                        bone.gameObject.layer = layer;
-
-                    TentacleHitbox hitbox = bone.gameObject.AddComponent<TentacleHitbox>();
-                    SetReference(hitbox, "_collider", sphere);
+                    TentacleHitbox hitbox = limb.gameObject.AddComponent<TentacleHitbox>();
+                    SetReference(hitbox, "_collider", capsule);
                     hitboxes.Add(hitbox);
                 }
 
+                body.Root.Rigidbody.isKinematic = true;
+
                 Target target = root.AddComponent<Target>();
-                SetReference(target, "_aimPoint", aim != null ? aim : last);
                 SerializedObject targetObject = new(target);
+                targetObject.FindProperty("_aimPoint").objectReferenceValue = aim != null ? aim : bones[bones.Count - 1];
                 targetObject.FindProperty("_onlyWhileSimulated").boolValue = false;
+                SerializedProperty partList = targetObject.FindProperty("_parts");
+                partList.arraySize = parts.Count;
+                for (int i = 0; i < parts.Count; i++)
+                    partList.GetArrayElementAtIndex(i).objectReferenceValue = parts[i];
+
                 targetObject.ApplyModifiedPropertiesWithoutUndo();
 
-                TentacleBody body = root.AddComponent<TentacleBody>();
-                SerializedObject bodyObject = new(body);
+                TentacleBody tentacle = root.AddComponent<TentacleBody>();
+                SerializedObject bodyObject = new(tentacle);
                 bodyObject.FindProperty("_animator").objectReferenceValue = animator;
+                bodyObject.FindProperty("_body").objectReferenceValue = body;
                 bodyObject.FindProperty("_rig").objectReferenceValue = rig;
                 bodyObject.FindProperty("_ikTarget").objectReferenceValue = ikTarget;
                 bodyObject.FindProperty("_target").objectReferenceValue = target;
@@ -112,11 +140,58 @@ namespace Features.TentacleModule.Editor {
 
                 bodyObject.ApplyModifiedPropertiesWithoutUndo();
                 GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PREFAB_PATH);
-                Debug.Log($"[Tentacle] Built {PREFAB_PATH} ({hitboxes.Count} hitboxes).");
+                Debug.Log($"[Tentacle] Built {PREFAB_PATH} ({body.Limbs.Count} ragdoll segments, {hitboxes.Count} hitboxes).");
                 return saved.GetComponent<TentacleBody>();
             } finally {
                 Object.DestroyImmediate(root);
             }
+        }
+
+        // One limb per spline bone, the first to the last: heavy so a player pushes it but cannot throw it, thick at the
+        // root and thin at the tip like the mesh.
+        private static RagdollBodyProfile BuildProfile(Transform root, List<Transform> bones) {
+            RagdollBodyProfile profile = AssetDatabase.LoadAssetAtPath<RagdollBodyProfile>(PROFILE_PATH);
+            if (profile == null) {
+                profile = ScriptableObject.CreateInstance<RagdollBodyProfile>();
+                AssetDatabase.CreateAsset(profile, PROFILE_PATH);
+            }
+
+            profile.Limbs.Clear();
+            for (int i = 0; i < bones.Count; i++) {
+                float t = bones.Count > 1 ? i / (float)(bones.Count - 1) : 0f;
+                profile.Limbs.Add(new RagdollLimbProfile {
+                    BonePath = AnimationUtility.CalculateTransformPath(bones[i], root),
+                    EndBonePath = i + 1 < bones.Count ? AnimationUtility.CalculateTransformPath(bones[i + 1], root) : string.Empty,
+                    Mass = Mathf.Lerp(SEGMENT_ROOT_MASS, SEGMENT_TIP_MASS, t),
+                    DriveSpring = Mathf.Lerp(SEGMENT_ROOT_SPRING, SEGMENT_TIP_SPRING, t),
+                    Radius = Mathf.Lerp(SEGMENT_ROOT_RADIUS, SEGMENT_TIP_RADIUS, t),
+                    FallbackLength = 0.6f
+                });
+            }
+
+            SerializedObject serialized = new(profile);
+            serialized.FindProperty("_radiusMultiplier").floatValue = 1f;
+            serialized.FindProperty("_angularLimit").floatValue = JOINT_LIMIT_DEGREES;
+            serialized.FindProperty("_angularDamping").floatValue = 2f;
+            serialized.FindProperty("_poseForce").floatValue = 120f;
+            serialized.FindProperty("_poseDamping").floatValue = 10f;
+            serialized.FindProperty("_poseTorque").floatValue = 20f;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(profile);
+            return profile;
+        }
+
+        private static List<Transform> ChainBones(Transform root) {
+            List<Transform> bones = new();
+            for (int i = 1; i <= BONE_COUNT; i++) {
+                Transform bone = Find(root, $"{BONE_PREFIX}{i:00}.x");
+                if (bone == null)
+                    break;
+
+                bones.Add(bone);
+            }
+
+            return bones;
         }
 
         private static void BuildConfiguration(TentacleBody prefab) {

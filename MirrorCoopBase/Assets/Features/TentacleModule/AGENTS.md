@@ -10,7 +10,7 @@ any public build (see the README there).
 
 ## Assembly
 `Features.TentacleModule` (layer 6; references: Ship, ShipImpactModule, WeaponModule.Contracts, DirectorModule.Contracts,
-GameCoreModule.Contracts, NetworkModel, TargetModule, Unity.Animation.Rigging, Mirror, Zenject). Installed by
+GameCoreModule.Contracts, NetworkModel, TargetModule, ActiveRagdollModule, Unity.Animation.Rigging, Mirror, Zenject). Installed by
 `TentacleModuleInstaller` in `GlobalSceneInstaller`; `TentacleConfiguration_Default` in `ConfigurationInstaller`
 (Addressables `Configurations`); GameCore's `TentacleNetworkChannelSystem` registers the client handlers on every client
 start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tentacle Assets). Tests:
@@ -26,22 +26,34 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   tentacle drags it at least `DragSpeed` (2.5 m/s) back along the heading, `DragSideShare` (0.3) towards its side
   (`IShipKnockback.SustainKnockback`). Every 3-5 s a jerk: a push of `JerkSpeed` (6 m/s) along the drag, a shake on
   every peer (`ShipImpactSync`, no damage) and the view's snap. The ship leaving cruise frees it.
-- **Kill:** `Health` 100. Weapons: the bone triggers on layer `FieldRock` (`TentacleHitbox`, id `TentacleTargetIds`,
-  tag 0x7E), answered on the server by `TentacleWeaponTargetSystem`. Slaps: the prefab's `Target` (aim point near the
-  tip, at the deck edge) takes slaps like a head; the host's copy of the slap hurts it by `SlapDamage` (20) on the
-  server. At 0 it lets go: the ship is released and flies on.
+- **Kill:** `Health` 100. Weapons: each segment's capsule on layer `FieldRock` (`TentacleHitbox`, id
+  `TentacleTargetIds`, tag 0x7E), answered on the server by `TentacleWeaponTargetSystem`. Slaps: the prefab's `Target`
+  has every segment's rigidbody as a part, so a hand touching any segment lands (also from a player drifting in
+  space); the touched segment is knocked away by the hand's speed (share 0.6, at most 6 m/s) on the peer where it
+  landed, and the host's copy of the slap hurts it by `SlapDamage` (20) on the server. At 0 it lets go: the ship is
+  released and flies on.
 - **Network:** `TentacleSpawnMessage` (id, grip and root in ship space, side), `TentacleJerkMessage`,
   `TentacleEndMessage`. Joining is closed in flight.
-- **Look** (every peer, `TentacleShowSystem` / `TentacleBody`): the prefab is parented to the ship; Appear plays on the
-  animator's Appear layer, the chain IK (`ChainIKConstraint` spline_def_01 -> 16) reaches for the grip over
-  `GrabSeconds` (0.8); on release Disappear plays and the body is removed after `GoneSeconds` (1.5). No sounds.
+- **Body** (every peer, `TentacleShowSystem` / `TentacleBody`): an active ragdoll (ActiveRagdollModule), cosmetic per
+  peer like the players' bodies: only the grip, the root, the jerks and the end go over the network. Profile
+  `Placeholder/TentacleRagdollProfile` (one limb per spline bone, 40 kg / spring 6000 / radius 0.6 m at the root to
+  8 kg / 1500 / 0.18 m at the tip, joints within 60°, no gravity). `AnimatedPoseSampler` runs the animator with the
+  chain IK (`ChainIKConstraint` spline_def_01 -> 16, its `RigBuilder` kept off) built into the graph,
+  `AnimatedPoseFollower` pulls the segments to that pose. The prefab is parented to the ship; the first segment is
+  kinematic and pinned to the root point every step; while holding the tip is also pulled onto the grip. The
+  segments are solid: players bump into them and push them; the ship's fixed colliders are ignored so the hull does
+  not fight the grip. Appear plays on the animator's Appear layer, the IK reaches for the grip over `GrabSeconds`
+  (0.8); on release Disappear plays, the segments stop colliding and the body is removed after `GoneSeconds` (1.5).
+  No sounds.
 
 ## Debug
 Debug window -> Director -> "Start: Tentacle anchor" (host, in cruise).
 
 ## Known limits
 - The numbers are first guesses, not tuned in play. Not checked with two players.
-- The slap counts on the host only (where every attacker's body is simulated).
+- The slap's damage counts on the host only (where every attacker's body is simulated); its push shows on every peer
+  that saw it.
+- The segments do not ride the ship as a carrier: while the ship is held it barely moves, a jerk makes them lag.
 
 ## Tests
 `TentacleTargetIdsTests` (round trip, other targets), `TentacleGrabRuleTests` (side and deck edge, root placement,

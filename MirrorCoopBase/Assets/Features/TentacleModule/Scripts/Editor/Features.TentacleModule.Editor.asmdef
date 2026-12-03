@@ -4,6 +4,8 @@
     "references": [
         "Features.TentacleModule",
         "Features.TargetModule",
+        "Features.ActiveRagdollModule",
+        "Features.ActiveRagdollModule.Editor",
         "Unity.Animation.Rigging",
         "Unity.Addressables",
         "Unity.Addressables.Editor"

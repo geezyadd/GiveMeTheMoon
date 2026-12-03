@@ -2,7 +2,8 @@ using Features.WeaponModule.Contracts;
 using UnityEngine;
 
 namespace Features.TentacleModule.Scripts.View {
-    // A trigger on one of the tentacle's bones (layer FieldRock, like the field rocks and meteors) a weapon ray strikes.
+    // One physical segment's collider as a weapon target (layer FieldRock, like the field rocks and meteors). The same
+    // collider is solid: players bump into it and push it. Disarmed when the tentacle lets go: it no longer collides.
     public sealed class TentacleHitbox : MonoBehaviour, IWeaponTargetCollider {
         [SerializeField] private Collider _collider;
 
