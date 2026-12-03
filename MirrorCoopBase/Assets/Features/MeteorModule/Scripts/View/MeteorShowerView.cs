@@ -26,11 +26,11 @@ namespace Features.MeteorModule.Scripts.View {
             _fieldRockBreakEffectPool = fieldRockBreakEffectPool;
         }
 
-        public void Show(int showerId, int count, int trailIndex) {
+        public void Show(int showerId, int count) {
             if (count <= 0 || Find(showerId) != null)
                 return;
 
-            _showers.Add(new ShownMeteorShower(new MeteorShower(showerId, count, NetworkTime.time + _configuration.PendingSeconds), trailIndex));
+            _showers.Add(new ShownMeteorShower(new MeteorShower(showerId, count, NetworkTime.time + _configuration.PendingSeconds)));
         }
 
         public void Launch(int showerId, int index, MeteorLaunch meteor) {
@@ -97,7 +97,6 @@ namespace Features.MeteorModule.Scripts.View {
                         continue;
 
                     view = GetPool(meteor.Size).Take(prefab, EnsureRoot());
-                    view.SetTrail(_configuration.GetTrail(shown.TrailIndex), _configuration.GetSize(meteor.Size).TrailWidthScale, _configuration.TrailTimeScale);
                     view.Launch(MeteorTargetIds.Pack(shower.Id, index), position, meteor.Velocity);
                     shown.Views[index] = view;
                     continue;

@@ -1,4 +1,3 @@
-using System;
 using Features.MeteorModule.Scripts.Core;
 using UnityEngine;
 
@@ -38,12 +37,6 @@ namespace Features.MeteorModule.Scripts.Configuration {
         [SerializeField] private MeteorSizeSettings _small = new();
         [SerializeField] private MeteorSizeSettings _large = new();
 
-        [Header("Trails")]
-        [Tooltip("The trail looks: each shower picks one at random, every meteor of it flies with that one.")]
-        [SerializeField] private GameObject[] _trails = Array.Empty<GameObject>();
-        [Tooltip("The trails' lengths in seconds are scaled by this (the meteors are fast: a long trail streaks across the sky).")]
-        [SerializeField, Min(0.01f)] private float _trailTimeScale = 0.5f;
-
         public float MaxYawDegrees => _maxYawDegrees;
         public float MinPitchDegrees => Mathf.Min(_pitchDegrees.x, _pitchDegrees.y);
         public float MaxPitchDegrees => Mathf.Max(_pitchDegrees.x, _pitchDegrees.y);
@@ -66,12 +59,5 @@ namespace Features.MeteorModule.Scripts.Configuration {
 
         public MeteorSizeSettings GetSize(MeteorSize size) =>
             size == MeteorSize.Large ? _large : _small;
-
-        public int TrailCount => _trails.Length;
-        public float TrailTimeScale => _trailTimeScale;
-
-        // The shower's trail look; null when there is none.
-        public GameObject GetTrail(int index) =>
-            index >= 0 && index < _trails.Length ? _trails[index] : null;
     }
 }
