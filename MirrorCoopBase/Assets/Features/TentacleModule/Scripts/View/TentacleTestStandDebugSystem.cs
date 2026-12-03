@@ -2,6 +2,7 @@
 using System;
 using Features.DebugModule.Contracts;
 using Features.TentacleModule.Scripts.Configuration;
+using Features.TentacleModule.Scripts.Core;
 using UnityEngine;
 using Zenject;
 
@@ -74,7 +75,7 @@ namespace Features.TentacleModule.Scripts.View {
             _stand = new GameObject("TentacleTestStand");
             _stand.transform.SetPositionAndRotation(grip, Quaternion.LookRotation(Vector3.Cross(Vector3.up, forward), Vector3.up));
             Vector3 rootWorld = _stand.transform.TransformPoint(new Vector3(_configuration.RootOutMeters, -_configuration.RootDownMeters, 0f));
-            Quaternion rootRotation = Quaternion.LookRotation(grip - rootWorld, Vector3.up);
+            Quaternion rootRotation = TentacleGrabRule.Upright(grip - rootWorld, Quaternion.identity);
             _body = _container.InstantiatePrefabForComponent<TentacleBody>(_configuration.Prefab, rootWorld, rootRotation, _stand.transform);
             _body.Slapped += OnSlapped;
             _body.Show(TEST_ID, 0, _stand.transform, Vector3.zero, rootWorld, rootRotation, _configuration.GrabSeconds);

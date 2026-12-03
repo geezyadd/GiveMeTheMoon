@@ -31,12 +31,13 @@ namespace Features.TentacleModule.Editor.Tests {
         }
 
         [Test]
-        public void TheRoot_FacesTheGripWhereTheShipStops() {
+        public void TheRoot_StandsUprightFacingTheGripWhereTheShipStops() {
             TentacleGrab grab = TentacleGrabRule.Pick(new Vector3(0f, 0f, 10f), Vector3.zero, Quaternion.identity, Vector3.zero, 0.5f, 25f, 5f, 5f);
             Vector3 facing = grab.RootRotation * Vector3.forward;
+            Vector3 up = grab.RootRotation * Vector3.up;
 
-            Assert.That(facing.z, Is.LessThan(0f));
-            Assert.That(facing.y, Is.GreaterThan(0f));
+            Assert.That(facing.z, Is.LessThan(-0.99f));
+            Assert.That(up.y, Is.GreaterThan(0.99f));
         }
     }
 }

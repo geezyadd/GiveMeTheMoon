@@ -26,9 +26,14 @@ namespace Features.TentacleModule.Scripts.Core {
             ahead.y = 0f;
             ahead = ahead.sqrMagnitude > 0.0001f ? ahead.normalized : Vector3.forward;
             Vector3 root = stopGrip + ahead * rootOut + Vector3.down * rootDown;
-            Vector3 reach = stopGrip - root;
-            Quaternion rotation = reach.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(reach, Vector3.up) : shipRotation;
-            return new TentacleGrab(gripLocal, root, rotation);
+            return new TentacleGrab(gripLocal, root, Upright(stopGrip - root, shipRotation));
+        }
+
+        // The root's turn: upright (the chain grows along its up, out of the flat anchor effect), turned only about
+        // the vertical to face the grip; the IK bends it over to the grip.
+        public static Quaternion Upright(Vector3 towardsGrip, Quaternion fallback) {
+            towardsGrip.y = 0f;
+            return towardsGrip.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(towardsGrip, Vector3.up) : fallback;
         }
     }
 }
