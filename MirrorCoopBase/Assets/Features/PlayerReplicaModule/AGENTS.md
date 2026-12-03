@@ -52,7 +52,9 @@ The body is the one the movement drives (`CharacterMovableBase.DrivenBody`): the
   stats). A drifting body (packet flag `Drifting`, set from `CharacterMovableBase.IsDrifting`) counts as steering: it
   does not brake, so the copy is led along its velocity and may gain speed, and the height dead zone (kept for jumps)
   is off since a drift has no gravity; without it a copy of a body pushed in open space (an AI pirate flying back,
-  a player pushing overboard) fell behind and snapped every few packets. A body a seat holds (kinematic, collisions off) is left alone until it is dynamic again. After a move by the
+  a player pushing overboard) fell behind and snapped every few packets. While the shown packet has `CatchSliding` (the owner
+  slides on over the deck after the ship caught it, `CharacterMovableBase.IsCatchSliding`), the copy brakes the same soft
+  way (`FollowCatchSlide`) instead of stopping dead and being pulled after its owner (since 2026-12-03). A body a seat holds (kinematic, collisions off) is left alone until it is dynamic again. After a move by the
   server (`BodyStateChannel.OnPlaced`) the copy stops, holds still at the new place and starts over from the first
   packet with the move's number (`PlacementFence`; at most `PlacementWaitSeconds`, 1 s). The server's copy pushes
   items by contact.

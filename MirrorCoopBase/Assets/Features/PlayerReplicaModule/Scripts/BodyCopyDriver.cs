@@ -100,6 +100,7 @@ namespace Features.PlayerReplicaModule {
                 ApplyCurrent();
 
             FollowCarrier();
+            FollowCatchSlide();
 
             IMovableBody body = _movable.DrivenBody;
             if (body.IsKinematic) {
@@ -149,6 +150,10 @@ namespace Features.PlayerReplicaModule {
             BodyStatePacket packet = _delayBuffer.Current;
             _input.Apply(packet);
         }
+
+        // Every step before the movement: a copy slides after a catch while the packet it shows says the owner does.
+        private void FollowCatchSlide() =>
+            _movable.FollowCatchSlide(_delayBuffer.Current.Has(BodyStateFlags.CatchSliding));
 
         private void OnPacketAccepted(BodyStatePacket packet) {
             if (_isDriving)

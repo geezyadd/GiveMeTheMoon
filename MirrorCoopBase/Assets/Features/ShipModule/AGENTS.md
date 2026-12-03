@@ -184,7 +184,7 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
     the catch also arms a slide (`CharacterMovableBase.BeginCatchSlide`): from the first step the movement drives the
     body on the ground, for up to `CatchSlideMaxSeconds` (1 s), its speed above what the walk wants is braked at
     `CatchSlideDeceleration` (8 m/s²) instead of the walk's brake (which stopped 6 m/s in under 0.1 s, an abrupt halt), so
-    from 6 m/s it slides about 0.75 s and 2 m. Only on the owner's peer: copies are not told about the catch, see
+    from 6 m/s it slides about 0.75 s and 2 m. The owner's packets carry the slide and copies slide with it, see
     CharacterMovableModule in the root AGENTS.md. Past `MaxDistanceMeters` (400 m) or
     `MaxDriftSeconds` (240 s): `IShipOverboardEvents.OnDriftLimitReached`, PlayerLifeModule kills it
     (`DamageType.Drift`). Since 2026-11-29 any registered `OverboardArea` is safe in flight too, and a drift ends right

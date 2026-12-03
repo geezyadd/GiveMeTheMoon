@@ -58,6 +58,42 @@ namespace Features.CharacterMovableModule.Editor.Tests {
             Assert.IsFalse(slide.Step(0f, true, true));
         }
 
+        [Test]
+        public void WhenTheOwnerSlides_ThenTheCopySlidesOnceOnTheGroundAndSaysSo() {
+            CatchSlide slide = new CatchSlide();
+
+            slide.Follow(true, DECELERATION, MAX_SECONDS);
+
+            Assert.IsFalse(slide.Step(0f, false, true));
+            Assert.IsFalse(slide.IsSliding);
+            Assert.IsTrue(slide.Step(0.1f, true, true));
+            Assert.IsTrue(slide.IsSliding);
+            Assert.AreEqual(DECELERATION, slide.Deceleration);
+        }
+
+        [Test]
+        public void WhenTheOwnerStopsSliding_ThenTheCopyStopsAtOnce() {
+            CatchSlide slide = new CatchSlide();
+            slide.Follow(true, DECELERATION, MAX_SECONDS);
+            Assert.IsTrue(slide.Step(0f, true, true));
+
+            slide.Follow(false, DECELERATION, MAX_SECONDS);
+
+            Assert.IsFalse(slide.IsSliding);
+            Assert.IsFalse(slide.Step(0.1f, true, true));
+        }
+
+        [Test]
+        public void WhenTheOwnerStillSlides_ThenFollowDoesNotRestartTheCopysTime() {
+            CatchSlide slide = new CatchSlide();
+            slide.Follow(true, DECELERATION, MAX_SECONDS);
+            Assert.IsTrue(slide.Step(0f, true, true));
+
+            slide.Follow(true, DECELERATION, MAX_SECONDS);
+
+            Assert.IsFalse(slide.Step(MAX_SECONDS, true, true));
+        }
+
         private static CatchSlide Armed() {
             CatchSlide slide = new CatchSlide();
             slide.Arm(DECELERATION, MAX_SECONDS);

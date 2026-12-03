@@ -27,6 +27,8 @@ namespace Features.CharacterMovableModule.Scripts {
         private readonly JumpAndAirGravity _jump = new JumpAndAirGravity();
         private readonly JumpPush _jumpPush = new JumpPush();
         private readonly CatchSlide _catchSlide = new CatchSlide();
+        private float _catchSlideDeceleration;
+        private float _catchSlideSeconds;
         private IMovableBody _capsuleBody;
         private IMovableBody _drivenBody;
 
@@ -93,11 +95,25 @@ namespace Features.CharacterMovableModule.Scripts {
                 _catchSlide.Cancel();
         }
 
+        // How the slide after a catch brakes: at this deceleration for up to these seconds. Set on every peer, so a
+        // copy slides like its owner.
+        public void ConfigureCatchSlide(float deceleration, float seconds) {
+            _catchSlideDeceleration = deceleration;
+            _catchSlideSeconds = seconds;
+        }
+
         // The ship caught this drifting body in the air (on the peer that simulates it): once the movement drives it on
-        // the ground again, the speed it flew in with is braked at this deceleration for up to these seconds, so it
-        // slides on over the deck instead of stopping dead under the walk's brake.
-        public void BeginCatchSlide(float deceleration, float seconds) =>
-            _catchSlide.Arm(deceleration, seconds);
+        // the ground again, the speed it flew in with is braked softly (ConfigureCatchSlide), so it slides on over the
+        // deck instead of stopping dead under the walk's brake.
+        public void BeginCatchSlide() =>
+            _catchSlide.Arm(_catchSlideDeceleration, _catchSlideSeconds);
+
+        // On a copy, every step: whether the owner's slide after a catch brakes in the packet the copy shows now.
+        public void FollowCatchSlide(bool ownerSlides) =>
+            _catchSlide.Follow(ownerSlides, _catchSlideDeceleration, _catchSlideSeconds);
+
+        // Whether the last movement step braked the body as a slide after a catch (the owner sends it to copies).
+        public bool IsCatchSliding => _catchSlide.IsSliding;
 
         // The body lies limp (a knockdown, e.g. an explosion): the movement neither walks nor jumps it until it is up.
         public bool IsKnockedDown { get; private set; }

@@ -75,6 +75,8 @@ namespace Features.PlayerReplicaModule.Sending {
                 flags |= BodyStateFlags.Emoting;
             if (_movable.IsDrifting)
                 flags |= BodyStateFlags.Drifting;
+            if (_movable.IsCatchSliding)
+                flags |= BodyStateFlags.CatchSliding;
 
             return flags;
         }

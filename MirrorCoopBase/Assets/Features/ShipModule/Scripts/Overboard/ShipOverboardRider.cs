@@ -49,6 +49,10 @@ namespace Features.ShipModule.Scripts.Overboard {
             _shipOverboardConfiguration = shipOverboardConfiguration;
             _registry = registry;
             _shipClientBindingModel = shipClientBindingModel;
+            // On every peer: a copy slides after a catch like its owner (the owner's packets say when).
+            _drift.Movable.ConfigureCatchSlide(
+                shipOverboardConfiguration.CatchSlideDeceleration,
+                shipOverboardConfiguration.CatchSlideMaxSeconds);
         }
 
         public override void OnStartServer() =>
@@ -120,9 +124,7 @@ namespace Features.ShipModule.Scripts.Overboard {
 
             bodyRider.CatchInAir(carrier, _shipOverboardConfiguration.CatchKeptSpeedMeters);
             // The kept speed is braked softly once the body is on the deck, so it slides to a stop.
-            _drift.Movable.BeginCatchSlide(
-                _shipOverboardConfiguration.CatchSlideDeceleration,
-                _shipOverboardConfiguration.CatchSlideMaxSeconds);
+            _drift.Movable.BeginCatchSlide();
         }
 
         private void ShowOverboard(bool isOverboard) {
