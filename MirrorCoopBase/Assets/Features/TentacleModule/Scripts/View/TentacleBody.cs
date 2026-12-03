@@ -85,7 +85,8 @@ namespace Features.TentacleModule.Scripts.View {
         private Vector3 _anchorEffectScale = Vector3.one;
         private Renderer[] _renderers = Array.Empty<Renderer>();
         private MaterialPropertyBlock _portalBlock;
-        private Vector3 _carriedFrom;
+        private float _belowMeters;
+        private float _carriedBelowMeters;
         private float _reachMeters;
         private bool _isPinned;
 
@@ -161,7 +162,7 @@ namespace Features.TentacleModule.Scripts.View {
             _depthMeters = _reachMeters + 0.5f;
             ApplyDepth();
             PlaceSegments();
-            _carriedFrom = transform.position;
+            _carriedBelowMeters = _belowMeters;
             IgnoreShipColliders(ship);
             _tipLimb.Rigidbody.isKinematic = false;
             foreach (TentacleHitbox hitbox in _hitboxes)
@@ -237,7 +238,8 @@ namespace Features.TentacleModule.Scripts.View {
                 open = _goneSeconds > 0f ? 1f - Mathf.Clamp01((_releaseAge - closeStart) / (_portalSeconds * share)) : 0f;
             }
 
-            transform.position = hole + Vector3.down * (_depthMeters * below);
+            _belowMeters = _depthMeters * below;
+            transform.position = hole + Vector3.down * _belowMeters;
             if (_anchorEffect != null) {
                 _anchorEffect.position = hole;
                 _anchorEffect.localScale = _anchorEffectScale * Mathf.SmoothStep(0f, 1f, open);
@@ -259,7 +261,7 @@ namespace Features.TentacleModule.Scripts.View {
             if (_rootLimb == null)
                 return;
 
-            CarryDown();
+            CarryWithDepth();
             PinRoot();
             if (!IsHolding || _ship == null)
                 return;
@@ -305,14 +307,15 @@ namespace Features.TentacleModule.Scripts.View {
         private float GoneShare =>
             Mathf.Min(1f, _goneSeconds / (_straightenSeconds + _sinkSeconds + _portalSeconds));
 
-        // Let go, it sinks as a whole: every segment moves down with the root, not only chasing it, so none is left
-        // hanging above the void when it closes.
-        private void CarryDown() {
-            Vector3 delta = transform.position - _carriedFrom;
-            _carriedFrom = transform.position;
-            if (IsHolding || delta.sqrMagnitude < 0.000001f)
+        // It rises and sinks as a whole: every segment moves up or down with the root, not only chasing it, so the
+        // fast rise does not whip and wind it up and none is left hanging above the void when it closes.
+        private void CarryWithDepth() {
+            float moved = _belowMeters - _carriedBelowMeters;
+            _carriedBelowMeters = _belowMeters;
+            if (Mathf.Abs(moved) < 0.0001f)
                 return;
 
+            Vector3 delta = Vector3.down * moved;
             foreach (RagdollLimb limb in _body.Limbs) {
                 if (limb != _rootLimb && !limb.Rigidbody.isKinematic)
                     limb.Rigidbody.position += delta;
