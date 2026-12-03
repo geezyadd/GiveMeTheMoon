@@ -145,6 +145,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<ConstellationObservationModel>().AsSingle();
             Container.Bind<DangerModel>().AsSingle();
             Container.Bind<MusicMuteModel>().AsSingle();
+            Container.Bind<HudVisibilityModel>().AsSingle();
             Container.Bind<LocalTelescopeModel>().AsSingle();
             Container.Bind<TelescopeObserversModel>().AsSingle();
         }

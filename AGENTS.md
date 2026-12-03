@@ -79,7 +79,9 @@ types.
   Addressables (`ConfigurationInstaller`).
 - UI: in-house MVP (`Assets/Features/MvpModule/`): `WindowBehaviour`, `ViewBehaviour`,
   `PresenterBehaviour<TView>`, windows are registered in `WindowsModuleInstaller`; the windows' canvas and the UI event system come from the prefabs in
-  `WindowsRootConfiguration` (`MvpModule/GameResources`), not from components added in code.
+  `WindowsRootConfiguration` (`MvpModule/GameResources`), not from components added in code. A HUD window (on the screen the whole session: the game HUD with the crosshair, the contract line)
+  derives from `HudWindowBehaviour` and goes off while `HudVisibilityModel` has a reason to hide the HUD (the
+  telescope's view, the debug window's "Hide UI").
 - Input: New Input System and the generated `IInputService` wrapper
   (`Assets/Features/InputModule/Realization/`). The code is generated; do not edit it by hand.
 - **Debug actions: never add a debug hotkey.** A debug / cheat action is registered in `IDebugActionRegistry`

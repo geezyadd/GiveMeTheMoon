@@ -16,6 +16,7 @@ namespace Features.DebugModule.Scripts.Installers {
             Container.Bind<IDebugActionRunService>().To<DebugActionRunService>().AsSingle();
             Container.BindInterfacesTo<DebugActionAvailabilitySystem>().AsSingle();
             Container.BindInterfacesTo<DebugWindowSystem>().AsSingle();
+            Container.BindInterfacesTo<HudHideDebugSystem>().AsSingle();
             Container.BindInterfacesAndSelfTo<DebugWindow>().AsSingle();
         }
     }
