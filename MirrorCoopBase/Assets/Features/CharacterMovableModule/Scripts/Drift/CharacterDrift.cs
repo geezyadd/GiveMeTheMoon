@@ -5,9 +5,13 @@ using Zenject;
 
 namespace Features.CharacterMovableModule.Scripts.Drift {
     // A player's body drifting in open space, on every peer that simulates it. The body the movement drives (the
-    // ragdoll, or the capsule) is weightless and the movement neither walks nor jumps; each physics step the velocity
-    // fades to a slow drift (CharacterDriftMotion). On the owner's peer the move keys also push it a little along the
-    // view (an AI body on the server: its controls' IDriftSteering), but not while the body lies limp in a knockdown: then it only drifts. A copy of someone else's body only drifts: the owner's push reaches it through the packets' velocity.
+    // ragdoll, or the capsule) is weightless and the movement neither walks nor jumps. On the peer that simulates the
+    // body for real (its owner; the server for an AI body) each physics step the velocity fades to a slow drift
+    // (CharacterDriftMotion) and the move keys push it a little along the view (an AI body: its controls'
+    // IDriftSteering), but not while the body lies limp in a knockdown: then it only drifts. A copy of someone else's
+    // body keeps its velocity: the packets bring the owner's, push and fade together. A copy that faded on its own
+    // between packets lost speed every step (at 26 m/s about 0.6 m/s a step) and got it back with each packet: a
+    // steady shake.
     // Who starts and ends a drift is the ship's overboard rule.
     public sealed class CharacterDrift : MonoBehaviour {
         [SerializeField] private CharacterMovableBase _movable;
@@ -42,6 +46,10 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
         private void FixedUpdate() {
             // Nobody simulates the body on this peer (a copy before its first packet) or something holds it.
             if (IsDrifting == false || _movable.ActiveControls == null)
+                return;
+
+            // A copy: weightless, at the packets' velocity (see above).
+            if (_movable.SimulatesSelf == false)
                 return;
 
             IMovableBody body = _movable.DrivenBody;

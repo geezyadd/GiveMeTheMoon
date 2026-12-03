@@ -199,7 +199,9 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
     the lobby (2026-11-27):** past the limit nothing happens when an area with a return point is found, so a player
     blown far away there keeps drifting; the stations' deck return still works (`ShipOverboardSystem.ReturnToArea`).
 - **The drift** (`CharacterDrift`, CharacterMovableModule): each peer drifts the body it simulates: weightless
-  (`IMovableBody.SetWeightless`), the movement neither walks nor jumps, the speed fades to a slow drift, the owner's
+  (`IMovableBody.SetWeightless`), the movement neither walks nor jumps; where the body is simulated for real (the
+  owner, the server for an AI body) the speed fades to a slow drift, while a copy keeps the velocity its packets
+  bring (since 2026-12-03: a copy fading on its own between packets shook in a fast flight), the owner's
   move keys push it along the view (not while it lies limp in a knockdown, since 2026-11-27: then it only drifts; 3 m/s² up to 4 m/s, times this peer's `DriftPushScaleModel.Scale`: the debug window's Player → "Drift speed"
   slider, x1..x10, starts at x10 since 2026-11-28, `Debug/ShipOverboardDebugSystem`); the ragdoll turns smoothly to fly head first (PlayerBodyModule). The fall kill
   skips a drifter (`IShipOverboardQuery`). Ends also on death (`ShipRunRiderService.ServerReleaseRider`). Not restored
