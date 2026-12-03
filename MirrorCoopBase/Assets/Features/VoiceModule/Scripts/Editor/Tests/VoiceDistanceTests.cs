@@ -20,6 +20,7 @@ namespace Features.VoiceModule.Editor.Tests {
         [TestCase(5f, -1f, -1f, 0f)]
         [TestCase(20f, 0.3f, -1f, -1f)]
         [TestCase(40f, 0f, 1f, 0.5f)]
+        // The defaults (max distance 40 m) at metres.
         public void TheDefaultCurvesPassTheirPoints(float distance, float attenuation, float reverb, float delay) {
             VoiceDistanceValues values = new VoiceDistanceSettings().Evaluate(distance);
 
@@ -68,14 +69,30 @@ namespace Features.VoiceModule.Editor.Tests {
         }
 
         [Test]
-        public void BeyondTheMaxDistanceAVoiceSoundsAsAtIt() {
+        public void AtAndBeyondTheMaxDistanceAVoiceIsSilent() {
+            VoiceDistanceSettings settings = new();
+
+            Assert.That(settings.Evaluate(settings.MaxDistance).Attenuation, Is.EqualTo(0f));
+            Assert.That(settings.Evaluate(settings.MaxDistance * 3f).Attenuation, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void BeyondTheMaxDistanceReverbAndDelayStayAsAtIt() {
             VoiceDistanceSettings settings = new();
             VoiceDistanceValues atMax = settings.Evaluate(settings.MaxDistance);
             VoiceDistanceValues beyond = settings.Evaluate(settings.MaxDistance * 3f);
 
-            Assert.That(beyond.Attenuation, Is.EqualTo(atMax.Attenuation).Within(TOLERANCE));
             Assert.That(beyond.Reverb, Is.EqualTo(atMax.Reverb).Within(TOLERANCE));
             Assert.That(beyond.Delay, Is.EqualTo(atMax.Delay).Within(TOLERANCE));
+        }
+
+        [Test]
+        public void TheCurvesAreReadByTheShareOfTheMaxDistance() {
+            VoiceDistanceParameter parameter = new("P", UnityEngine.AnimationCurve.Linear(0f, 0f, 1f, 1f));
+
+            Assert.That(parameter.Evaluate(0.25f), Is.EqualTo(0.25f).Within(TOLERANCE));
+            Assert.That(parameter.Evaluate(2f), Is.EqualTo(1f).Within(TOLERANCE));
+            Assert.That(parameter.Evaluate(-1f), Is.EqualTo(0f).Within(TOLERANCE));
         }
 
         [Test]
