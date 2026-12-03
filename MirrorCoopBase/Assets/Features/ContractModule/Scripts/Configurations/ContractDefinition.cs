@@ -28,6 +28,11 @@ namespace Features.ContractModule.Scripts.Configurations {
         [SerializeField] private Vector2 _hopMeters = new(400f, 700f);
         [Tooltip("A point found by its constellation shows on the sonar once the ship is this close, meters.")]
         [SerializeField, Min(1f)] private float _discoveryRadius = 300f;
+        [Header("Tension")]
+        [Tooltip("The lightest threat (its tension, 0..1) the director's peaks pick first in this contract's flights: lighter cards come only when no card this heavy can.")]
+        [SerializeField, Range(0f, 1f)] private float _tensionFloor;
+        [Tooltip("The heaviest threat (its tension, 0..1) the director may start in this contract's flights: a simple contract never gets heavy cards.")]
+        [SerializeField, Range(0f, 1f)] private float _tensionCeiling = 1f;
 
         public string Id =>
             _id;
@@ -76,5 +81,11 @@ namespace Features.ContractModule.Scripts.Configurations {
 
         public float DiscoveryRadius =>
             _discoveryRadius;
+
+        public float TensionFloor =>
+            _tensionFloor;
+
+        public float TensionCeiling =>
+            _tensionCeiling;
     }
 }
