@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{bc8948b1-1db0-4058-8491-b60d2637a1e6}">
+		<property name="name">
+			<value>VoiceIntensity</value>
+		</property>
+		<relationship name="folder">
+			<destination>{753123f4-00d9-4c44-b858-87df1d798a80}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{543c9d22-de42-4b48-969e-40283a50712a}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{543c9d22-de42-4b48-969e-40283a50712a}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>
