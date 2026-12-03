@@ -3,8 +3,8 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.TentacleModule.Scripts.View {
-    // A test stand in the lobby, on every peer alone (nothing over the network): a tentacle grows from below the
-    // stand's side (its right is "out", like a ship's side) and holds the grip point. Slaps knock it off: after
+    // A test stand in the lobby, on every peer alone (nothing over the network): a tentacle grows from below and
+    // beyond the stand's right side and holds the grip point. Slaps knock it off: after
     // `_slapsToLetGo` of them it lets go and sinks away, and `_regrabSeconds` later a new one grabs again, round and
     // round. Bump into it, push it, slap it in flight. Weapons do not hurt it (the server knows no such tentacle).
     public sealed class TentacleLobbyStand : MonoBehaviour {
@@ -52,10 +52,11 @@ namespace Features.TentacleModule.Scripts.View {
                 return;
 
             Vector3 gripLocal = transform.InverseTransformPoint(_grip.position);
-            Vector3 rootLocal = gripLocal + new Vector3(_configuration.RootOutMeters, -_configuration.RootDownMeters, -_configuration.RootBackMeters);
-            _body = _container.InstantiatePrefabForComponent<TentacleBody>(_configuration.Prefab, transform);
+            Vector3 rootWorld = transform.TransformPoint(gripLocal + new Vector3(_configuration.RootOutMeters, -_configuration.RootDownMeters, 0f));
+            Quaternion rootRotation = Quaternion.LookRotation(_grip.position - rootWorld, Vector3.up);
+            _body = _container.InstantiatePrefabForComponent<TentacleBody>(_configuration.Prefab, rootWorld, rootRotation, transform);
             _body.Slapped += OnSlapped;
-            _body.Show(STAND_ID, 0, transform, gripLocal, rootLocal, 1f, _configuration.GrabSeconds);
+            _body.Show(STAND_ID, 0, transform, gripLocal, rootWorld, rootRotation, _configuration.GrabSeconds);
             _slaps = 0;
         }
 

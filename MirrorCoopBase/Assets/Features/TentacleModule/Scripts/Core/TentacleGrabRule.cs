@@ -1,18 +1,34 @@
 using UnityEngine;
 
 namespace Features.TentacleModule.Scripts.Core {
-    // Picks where a tentacle grabs from the box around the hull (ship space): on one side, along the hull, at the deck
-    // edge; it grows out of the void beside, below and a bit behind that point.
+    // Where a tentacle grabs and grows from. The grip: the bow (the front of the box around the hull, in its middle)
+    // at the deck edge. The root: ahead of and below the grip as it will be when the ship has stopped, fixed in the
+    // world, so the ship runs into the tentacle's hold instead of the tentacle being carried along.
     public static class TentacleGrabRule {
-        // side: +1 or -1; along: -1..1 of the hull's half length (already scaled by the allowed share).
-        public static TentacleGrab Pick(Vector3 hullCenter, Vector3 hullHalfExtents, float deckTopY, float side, float along,
-                                        float grabHeight, float rootOut, float rootDown, float rootBack) {
-            float sign = side < 0f ? -1f : 1f;
-            Vector3 grip = new(hullCenter.x + sign * hullHalfExtents.x,
-                               deckTopY + grabHeight,
-                               hullCenter.z + Mathf.Clamp(along, -1f, 1f) * hullHalfExtents.z);
-            Vector3 root = grip + new Vector3(sign * rootOut, -rootDown, -rootBack);
-            return new TentacleGrab(grip, root, sign);
+        public static Vector3 BowGrip(Vector3 hullCenter, Vector3 hullHalfExtents, float deckTopY, float grabHeight) =>
+            new(hullCenter.x, deckTopY + grabHeight, hullCenter.z + hullHalfExtents.z);
+
+        // How far the ship goes from now until it stands: at its speed until the hold starts, then braking to 0.
+        public static float StopDistance(float speed, float holdDelaySeconds, float brakeAcceleration) {
+            speed = Mathf.Max(0f, speed);
+            return speed * Mathf.Max(0f, holdDelaySeconds) + speed * speed / (2f * Mathf.Max(0.1f, brakeAcceleration));
+        }
+
+        // shipPosition / shipRotation: the ship now; velocity: its horizontal travel.
+        public static TentacleGrab Pick(Vector3 gripLocal, Vector3 shipPosition, Quaternion shipRotation, Vector3 velocity,
+                                        float holdDelaySeconds, float brakeAcceleration, float rootOut, float rootDown) {
+            velocity.y = 0f;
+            Vector3 travel = velocity.sqrMagnitude > 0.0001f
+                ? velocity.normalized * StopDistance(velocity.magnitude, holdDelaySeconds, brakeAcceleration)
+                : Vector3.zero;
+            Vector3 stopGrip = shipPosition + travel + shipRotation * gripLocal;
+            Vector3 ahead = shipRotation * Vector3.forward;
+            ahead.y = 0f;
+            ahead = ahead.sqrMagnitude > 0.0001f ? ahead.normalized : Vector3.forward;
+            Vector3 root = stopGrip + ahead * rootOut + Vector3.down * rootDown;
+            Vector3 reach = stopGrip - root;
+            Quaternion rotation = reach.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(reach, Vector3.up) : shipRotation;
+            return new TentacleGrab(gripLocal, root, rotation);
         }
     }
 }

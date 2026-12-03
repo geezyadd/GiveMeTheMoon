@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.GameCoreModule.Contracts;
 using Features.ShipModule.Scripts;
 using Features.TentacleModule.Scripts.Configuration;
 using Features.TentacleModule.Scripts.Core;
@@ -10,7 +11,7 @@ using Zenject;
 namespace Features.TentacleModule.Scripts.View {
     // Every peer: shows the tentacles the server sent on the run's ship. A slap is decided where it lands; the host's
     // copy of it hurts the tentacle on the server (every attacker's body is simulated on the host).
-    public sealed class TentacleShowSystem : ITickable {
+    public sealed class TentacleShowSystem : ITickable, IWorldShiftFollower {
         private readonly TentacleConfiguration _configuration;
         private readonly IShipRunBindingModel _shipRunBindingModel;
         private readonly TentacleServer _tentacleServer;
@@ -25,15 +26,22 @@ namespace Features.TentacleModule.Scripts.View {
             _container = container;
         }
 
-        public void Show(int id, Vector3 gripLocal, Vector3 rootLocal, float side) {
+        public void Show(int id, Vector3 gripLocal, Vector3 rootWorld, Quaternion rootRotation) {
             ShipBase ship = _shipRunBindingModel.Ship;
             if (ship == null || _configuration.Prefab == null || Find(id) != null)
                 return;
 
-            TentacleBody body = _container.InstantiatePrefabForComponent<TentacleBody>(_configuration.Prefab, ship.transform);
+            TentacleBody body = _container.InstantiatePrefabForComponent<TentacleBody>(_configuration.Prefab, rootWorld, rootRotation, null);
             body.Slapped += OnSlapped;
-            body.Show(id, TentacleTargetIds.Pack(id), ship.transform, gripLocal, rootLocal, side, _configuration.GrabSeconds);
+            body.Show(id, TentacleTargetIds.Pack(id), ship.transform, gripLocal, rootWorld, rootRotation, _configuration.GrabSeconds);
             _bodies.Add(body);
+        }
+
+        public void FollowWorldShift(Vector3 delta) {
+            foreach (TentacleBody body in _bodies) {
+                if (body != null)
+                    body.ShiftWorld(delta);
+            }
         }
 
         public void Jerk(int id) =>

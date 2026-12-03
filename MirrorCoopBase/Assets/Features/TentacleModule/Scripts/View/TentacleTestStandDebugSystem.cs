@@ -73,10 +73,11 @@ namespace Features.TentacleModule.Scripts.View {
             // The stand faces away from the camera: its right is the tentacle's "out" side, like a ship's side.
             _stand = new GameObject("TentacleTestStand");
             _stand.transform.SetPositionAndRotation(grip, Quaternion.LookRotation(Vector3.Cross(Vector3.up, forward), Vector3.up));
-            Vector3 rootLocal = new(_configuration.RootOutMeters, -_configuration.RootDownMeters, -_configuration.RootBackMeters);
-            _body = _container.InstantiatePrefabForComponent<TentacleBody>(_configuration.Prefab, _stand.transform);
+            Vector3 rootWorld = _stand.transform.TransformPoint(new Vector3(_configuration.RootOutMeters, -_configuration.RootDownMeters, 0f));
+            Quaternion rootRotation = Quaternion.LookRotation(grip - rootWorld, Vector3.up);
+            _body = _container.InstantiatePrefabForComponent<TentacleBody>(_configuration.Prefab, rootWorld, rootRotation, _stand.transform);
             _body.Slapped += OnSlapped;
-            _body.Show(TEST_ID, 0, _stand.transform, Vector3.zero, rootLocal, 1f, _configuration.GrabSeconds);
+            _body.Show(TEST_ID, 0, _stand.transform, Vector3.zero, rootWorld, rootRotation, _configuration.GrabSeconds);
             _health = _configuration.Health;
             Debug.Log($"[Tentacle] Test stand spawned, health {_health}.");
         }

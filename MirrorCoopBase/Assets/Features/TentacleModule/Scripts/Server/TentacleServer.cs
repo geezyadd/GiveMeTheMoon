@@ -23,8 +23,8 @@ namespace Features.TentacleModule.Scripts.Server {
             double holdTime = now + _configuration.HoldDelaySeconds;
             TentacleAnchor anchor = new(_nextId++, ship, grab, _configuration.Health, holdTime, holdTime + NextJerkDelay());
             _anchors.Add(anchor);
-            NetworkServer.SendToAll(new TentacleSpawnMessage { Id = anchor.Id, GripLocal = grab.GripLocal, RootLocal = grab.RootLocal, Side = grab.Side });
-            Debug.Log($"[Tentacle] {anchor.Id} grabbed the ship ({(grab.Side > 0f ? "starboard" : "port")})");
+            NetworkServer.SendToAll(new TentacleSpawnMessage { Id = anchor.Id, GripLocal = grab.GripLocal, RootWorld = grab.RootWorld, RootRotation = grab.RootRotation });
+            Debug.Log($"[Tentacle] {anchor.Id} grabs the ship's bow");
             return anchor;
         }
 

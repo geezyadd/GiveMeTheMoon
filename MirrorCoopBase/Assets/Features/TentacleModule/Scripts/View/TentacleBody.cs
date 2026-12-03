@@ -7,9 +7,9 @@ using UnityEngine.Animations.Rigging;
 
 namespace Features.TentacleModule.Scripts.View {
     // One tentacle as a peer shows it (PLACEHOLDER art), an active ragdoll: a chain of physical segments that chase the
-    // animated pose (Appear, then the chain IK reaching for the grip on the deck edge). Its first segment is pinned to
-    // the root point beside the ship; its tip is pulled onto the grip and, once it has reached it, pinned there exactly
-    // while it holds. The segments are solid (players
+    // animated pose (Appear, then the chain IK reaching for the grip on the ship). Its first segment is pinned to the
+    // root point, fixed in the world (only a floating-origin shift moves it); its tip is pulled onto the grip and, once
+    // it has reached it, pinned there exactly while it holds. The segments are solid (players
     // bump into them and push them), are the weapon targets and the parts of its slap Target: a slap anywhere on it
     // counts and knocks the touched segment away. A jerk snaps its root back for a moment; when it lets go it sinks
     // away with the Disappear animation and stops colliding. No gravity: it floats in the void.
@@ -30,7 +30,7 @@ namespace Features.TentacleModule.Scripts.View {
         [SerializeField] private TentacleHitbox[] _hitboxes = Array.Empty<TentacleHitbox>();
         [SerializeField] private Target _target;
         [Tooltip("Seconds after the start of Appear before the tip starts reaching for the grip.")]
-        [SerializeField, Min(0f)] private float _reachDelaySeconds = 0.4f;
+        [SerializeField, Min(0f)] private float _reachDelaySeconds = 0.1f;
         [Tooltip("How far a jerk snaps the root back, metres, and over how many seconds it eases back.")]
         [SerializeField, Min(0f)] private float _jerkMeters = 1.2f;
         [SerializeField, Min(0.05f)] private float _jerkSeconds = 0.5f;
@@ -54,7 +54,8 @@ namespace Features.TentacleModule.Scripts.View {
         private RagdollLimb _tipLimb;
         private Vector3 _rootLimbLocalPosition;
         private Quaternion _rootLimbLocalRotation;
-        private Vector3 _rootLocal;
+        private Transform _ship;
+        private Vector3 _rootWorld;
         private Vector3 _gripLocal;
         private Vector3 _jerkAway;
         private float _age;
@@ -99,18 +100,17 @@ namespace Features.TentacleModule.Scripts.View {
                 _sampler.RigEvaluating -= OnRigEvaluating;
         }
 
-        public void Show(int id, ulong targetId, Transform ship, Vector3 gripLocal, Vector3 rootLocal, float side, float grabSeconds) {
+        // ship: what it grips (gripLocal in its space); the root stays at rootWorld, facing rootRotation.
+        public void Show(int id, ulong targetId, Transform ship, Vector3 gripLocal, Vector3 rootWorld, Quaternion rootRotation, float grabSeconds) {
             Id = id;
             _grabSeconds = Mathf.Max(0.05f, grabSeconds);
-            _rootLocal = rootLocal;
+            _ship = ship;
+            _rootWorld = rootWorld;
             _gripLocal = gripLocal;
-            transform.SetParent(ship, false);
-            Vector3 reach = gripLocal - rootLocal;
-            transform.localPosition = rootLocal;
-            transform.localRotation = reach.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(reach, Vector3.up) : Quaternion.identity;
+            transform.SetPositionAndRotation(rootWorld, rootRotation);
             _ikTarget.position = ship.TransformPoint(gripLocal);
             _ikTarget.rotation = transform.rotation;
-            _jerkAway = -reach.normalized;
+            _jerkAway = rootRotation * Vector3.back;
             _rig.weight = 0f;
             PlaceSegments();
             IgnoreShipColliders(ship);
@@ -121,12 +121,18 @@ namespace Features.TentacleModule.Scripts.View {
             if (_target != null)
                 _target.enabled = true;
 
-            _animator.SetFloat(SIDE_PARAMETER, side > 0f ? 1f : 0f);
+            _animator.SetFloat(SIDE_PARAMETER, 1f);
             PlayOnAppearLayer(APPEAR_STATE);
         }
 
         public void Jerk() =>
             _jerkAge = 0f;
+
+        // A floating-origin shift: the root moves with the rest of the world.
+        public void ShiftWorld(Vector3 delta) {
+            _rootWorld += delta;
+            transform.position += delta;
+        }
 
         public void Release(float goneSeconds) {
             if (!IsHolding)
@@ -159,21 +165,21 @@ namespace Features.TentacleModule.Scripts.View {
 
             _jerkAge += dt;
             float snap = _jerkAge < _jerkSeconds ? Mathf.Sin(Mathf.Clamp01(_jerkAge / _jerkSeconds) * Mathf.PI) : 0f;
-            transform.localPosition = _rootLocal + _jerkAway * (_jerkMeters * snap);
+            transform.position = _rootWorld + _jerkAway * (_jerkMeters * snap);
         }
 
-        // Before the pose sampler and every force: the pinned segment moves with the root point (the ship carries it),
-        // and while holding the tip is pulled onto the grip.
+        // Before the pose sampler and every force: the pinned segment stays on the root point, and while holding the tip
+        // is pulled onto the grip.
         private void FixedUpdate() {
             if (_rootLimb == null)
                 return;
 
             PinRoot();
-            if (!IsHolding || transform.parent == null)
+            if (!IsHolding || _ship == null)
                 return;
 
             Rigidbody tip = _tipLimb.Rigidbody;
-            Vector3 grip = transform.parent.TransformPoint(_gripLocal);
+            Vector3 grip = _ship.TransformPoint(_gripLocal);
             if (_rig.weight >= _pinAtReach) {
                 PinTip(tip, grip);
                 return;
@@ -200,8 +206,8 @@ namespace Features.TentacleModule.Scripts.View {
         // The animated pose stands shifted from the pinned root by this much (the Appear animation moves the root
         // bone): the grip target moves with it, so the reach ends on the real grip, not above it.
         private void OnRigEvaluating(Vector3 animatedPoseShift) {
-            if (transform.parent != null)
-                _ikTarget.position = transform.parent.TransformPoint(_gripLocal) + animatedPoseShift;
+            if (_ship != null)
+                _ikTarget.position = _ship.TransformPoint(_gripLocal) + animatedPoseShift;
         }
 
         private void PinRoot() {

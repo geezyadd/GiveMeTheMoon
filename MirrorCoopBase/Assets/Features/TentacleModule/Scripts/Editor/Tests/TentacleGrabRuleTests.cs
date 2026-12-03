@@ -4,34 +4,39 @@ using UnityEngine;
 
 namespace Features.TentacleModule.Editor.Tests {
     public sealed class TentacleGrabRuleTests {
-        private static readonly Vector3 _center = new(0f, 1f, 2f);
-        private static readonly Vector3 _half = new(3f, 1f, 8f);
+        [Test]
+        public void TheGrip_IsOnTheBow_AtTheDeckEdge() {
+            Vector3 grip = TentacleGrabRule.BowGrip(new Vector3(0.5f, 1f, 2f), new Vector3(3f, 1f, 8f), 2.5f, 0.2f);
 
-        [TestCase(1f)]
-        [TestCase(-1f)]
-        public void TheGrip_IsOnTheChosenSide_AtTheDeckEdge(float side) {
-            TentacleGrab grab = TentacleGrabRule.Pick(_center, _half, 2.5f, side, 0.5f, 0.2f, 6f, 5f, 2f);
-
-            Assert.That(grab.GripLocal.x, Is.EqualTo(side * 3f).Within(0.001f));
-            Assert.That(grab.GripLocal.y, Is.EqualTo(2.7f).Within(0.001f));
-            Assert.That(grab.GripLocal.z, Is.EqualTo(6f).Within(0.001f));
-            Assert.That(grab.Side, Is.EqualTo(side));
+            Assert.That(grip.x, Is.EqualTo(0.5f).Within(0.001f));
+            Assert.That(grip.y, Is.EqualTo(2.7f).Within(0.001f));
+            Assert.That(grip.z, Is.EqualTo(10f).Within(0.001f));
         }
 
         [Test]
-        public void TheRoot_IsOutsideBelowAndBehindTheGrip() {
-            TentacleGrab grab = TentacleGrabRule.Pick(_center, _half, 2f, -1f, 0f, 0f, 6f, 5f, 2f);
-
-            Assert.That(grab.RootLocal.x, Is.LessThan(grab.GripLocal.x));
-            Assert.That(grab.RootLocal.y, Is.EqualTo(grab.GripLocal.y - 5f).Within(0.001f));
-            Assert.That(grab.RootLocal.z, Is.EqualTo(grab.GripLocal.z - 2f).Within(0.001f));
+        public void StopDistance_IsTheRunUntilTheHoldPlusTheBraking() {
+            Assert.That(TentacleGrabRule.StopDistance(10f, 0.5f, 25f), Is.EqualTo(5f + 2f).Within(0.001f));
+            Assert.That(TentacleGrabRule.StopDistance(0f, 0.5f, 25f), Is.EqualTo(0f).Within(0.001f));
         }
 
         [Test]
-        public void Along_IsClampedToTheHull() {
-            TentacleGrab grab = TentacleGrabRule.Pick(_center, _half, 2f, 1f, 5f, 0f, 6f, 5f, 2f);
+        public void TheRoot_StandsAheadAndBelowTheGripWhereTheShipStops() {
+            Vector3 gripLocal = new(0f, 2f, 10f);
+            TentacleGrab grab = TentacleGrabRule.Pick(gripLocal, Vector3.zero, Quaternion.identity, new Vector3(0f, 0f, 10f), 0.5f, 25f, 5f, 4f);
 
-            Assert.That(grab.GripLocal.z, Is.EqualTo(10f).Within(0.001f));
+            Assert.That(grab.RootWorld.x, Is.EqualTo(0f).Within(0.001f));
+            Assert.That(grab.RootWorld.y, Is.EqualTo(2f - 4f).Within(0.001f));
+            Assert.That(grab.RootWorld.z, Is.EqualTo(7f + 10f + 5f).Within(0.001f));
+            Assert.That(grab.GripLocal, Is.EqualTo(gripLocal));
+        }
+
+        [Test]
+        public void TheRoot_FacesTheGripWhereTheShipStops() {
+            TentacleGrab grab = TentacleGrabRule.Pick(new Vector3(0f, 0f, 10f), Vector3.zero, Quaternion.identity, Vector3.zero, 0.5f, 25f, 5f, 5f);
+            Vector3 facing = grab.RootRotation * Vector3.forward;
+
+            Assert.That(facing.z, Is.LessThan(0f));
+            Assert.That(facing.y, Is.GreaterThan(0f));
         }
     }
 }

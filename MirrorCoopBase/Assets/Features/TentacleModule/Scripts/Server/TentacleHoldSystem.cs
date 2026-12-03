@@ -10,8 +10,9 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.TentacleModule.Scripts.Server {
-    // Server, every physics step: each tentacle keeps the ship held (its engines push nothing), drags it back towards
-    // its side and now and then jerks it (a push, a shake on every peer). The ship leaving cruise frees it.
+    // Server, every physics step: each tentacle keeps the ship held (its engines push nothing); with a drag speed it
+    // drags it back, with a jerk speed it now and then jerks it (a push, a shake on every peer). Both are 0 by
+    // default: it only holds the ship still. The ship leaving cruise frees it.
     public sealed class TentacleHoldSystem : IFixedTickable {
         private readonly TentacleServer _tentacleServer;
         private readonly IReadOnlyShipRunModel _shipRunModel;
@@ -59,9 +60,11 @@ namespace Features.TentacleModule.Scripts.Server {
 
             ShipBase ship = anchor.Ship;
             ship.Hold.Hold(_configuration.BrakeAcceleration);
-            Vector3 drag = DragDirection(ship.transform, anchor.Grab.Side);
-            ship.Knockback.SustainKnockback(drag, _configuration.DragSpeed);
-            if (now < anchor.NextJerkTime)
+            Vector3 drag = DragDirection(ship.transform);
+            if (_configuration.DragSpeed > 0f)
+                ship.Knockback.SustainKnockback(drag, _configuration.DragSpeed);
+
+            if (_configuration.JerkSpeed <= 0f || now < anchor.NextJerkTime)
                 return;
 
             ship.Knockback.ApplyKnockback(drag * _configuration.JerkSpeed, _configuration.JerkFadeSeconds, _configuration.JerkMaxAcceleration);
@@ -72,14 +75,11 @@ namespace Features.TentacleModule.Scripts.Server {
             _tentacleServer.Jerk(anchor, now);
         }
 
-        // Back along the heading, turned towards the tentacle's side by the configured share.
-        private Vector3 DragDirection(Transform ship, float side) {
+        // Back along the heading.
+        private static Vector3 DragDirection(Transform ship) {
             Vector3 back = -ship.forward;
             back.y = 0f;
-            Vector3 sideways = ship.right * side;
-            sideways.y = 0f;
-            Vector3 drag = back.normalized * (1f - _configuration.DragSideShare) + sideways.normalized * _configuration.DragSideShare;
-            return drag.sqrMagnitude < 0.0001f ? Vector3.zero : drag.normalized;
+            return back.sqrMagnitude < 0.0001f ? Vector3.zero : back.normalized;
         }
     }
 }

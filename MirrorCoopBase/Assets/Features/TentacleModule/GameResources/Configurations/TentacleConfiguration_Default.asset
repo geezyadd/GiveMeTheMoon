@@ -13,18 +13,16 @@ MonoBehaviour:
   m_Name: TentacleConfiguration_Default
   m_EditorClassIdentifier: 
   _prefab: {fileID: 1036224017849037789, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
-  _grabSeconds: 0.8
+  _grabSeconds: 0.4
+  _holdDelaySeconds: 0.6
   _goneSeconds: 1.5
-  _lengthShare: 0.6
   _grabHeightMeters: 0.2
-  _rootOutMeters: 6
+  _rootOutMeters: 5
   _rootDownMeters: 5
-  _rootBackMeters: 2
-  _brakeAcceleration: 14
-  _dragSpeed: 2.5
-  _dragSideShare: 0.3
+  _brakeAcceleration: 30
+  _dragSpeed: 0
   _jerkIntervalSeconds: {x: 3, y: 5}
-  _jerkSpeed: 6
+  _jerkSpeed: 0
   _jerkFadeSeconds: 0.8
   _jerkMaxAcceleration: 20
   _jerkShakeStrength: 0.3

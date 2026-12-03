@@ -15,7 +15,7 @@ namespace Features.TentacleModule.Scripts.Network {
         }
 
         private void OnSpawn(TentacleSpawnMessage message) =>
-            _tentacleShowSystem.Show(message.Id, message.GripLocal, message.RootLocal, message.Side);
+            _tentacleShowSystem.Show(message.Id, message.GripLocal, message.RootWorld, message.RootRotation);
 
         private void OnJerk(TentacleJerkMessage message) =>
             _tentacleShowSystem.Jerk(message.Id);

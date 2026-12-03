@@ -73,6 +73,8 @@ namespace Features.ShipModule.Scripts {
         internal ShipConditionSync ConditionSync => _conditionSync;
         public IShipKnockback Knockback => _flightControl;
         public IShipHold Hold => _flightControl;
+        // The ship's travel velocity, m/s (zero before the flight starts).
+        public Vector3 FlightVelocity => _flightControl != null ? _flightControl.Velocity : Vector3.zero;
 
         // Server: the throttle lever back to 0 (the ship stops and holds still until someone moves it).
         public void ServerCutThrottle() =>

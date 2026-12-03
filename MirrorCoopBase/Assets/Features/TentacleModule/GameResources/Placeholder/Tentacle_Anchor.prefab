@@ -872,7 +872,7 @@ MonoBehaviour:
   - {fileID: 1565267723430927608}
   - {fileID: 7569086001080413732}
   _target: {fileID: 4872957027088976074}
-  _reachDelaySeconds: 0.4
+  _reachDelaySeconds: 0.1
   _jerkMeters: 1.2
   _jerkSeconds: 0.5
   _pinAtReach: 0.95

@@ -1,7 +1,7 @@
 # TentacleModule — the anchor tentacle
 
-The director's card `ship_tentacle_anchor`: with no warning at all a tentacle comes out of the void beside the cruising
-ship, grabs the deck edge, stops the ship and drags it back with jerks until the crew kills it (guns or slaps). Later
+The director's card `ship_tentacle_anchor`: with no warning at all a tentacle comes out of the void ahead of the
+cruising ship, grabs its bow fast and holds it still until the crew kills it (guns or slaps). Later
 steps (not built): a grabber that throws a player off the ship, breakers that pull the ship apart. Read the
 [root AGENTS.md](../../../../AGENTS.md) first. Change this module's description here.
 
@@ -17,16 +17,18 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
 `Features.TentacleModule.Editor.Tests`.
 
 ## How it goes
-- **Start** (server, `TentacleThreatHandler`): only in cruise, with no tentacle holding the ship yet. The grip point
-  (`TentacleGrabRule`, ship space): a random side, along the hull within `LengthShare` (0.6) of its half length, on the
-  deck edge plus `GrabHeightMeters` (0.2). The root grows `RootOutMeters` (6) out, `RootDownMeters` (5) down and
-  `RootBackMeters` (2) back from it. The card runs until the tentacle lets go.
-- **Hold** (server, `TentacleHoldSystem`, every physics step, from `HoldDelaySeconds` (1.3) after the spawn, when
-  the tentacle has closed on the hull; before that the ship flies on): `ShipBase.Hold` (`IShipHold`, ShipModule): the ship's
-  own speed brakes to 0 at `BrakeAcceleration` (14 m/s²) whatever the throttle says; the helm still turns it. The
-  tentacle drags it at least `DragSpeed` (2.5 m/s) back along the heading, `DragSideShare` (0.3) towards its side
-  (`IShipKnockback.SustainKnockback`). Every 3-5 s a jerk: a push of `JerkSpeed` (6 m/s) along the drag, a shake on
-  every peer (`ShipImpactSync`, no damage) and the view's snap. The ship leaving cruise frees it.
+- **Start** (server, `TentacleThreatHandler`): only in cruise, with no tentacle holding the ship yet.
+  `TentacleGrabRule`: the grip is the bow (ship space: the front of the box around the hull, in its middle) on the
+  deck edge plus `GrabHeightMeters` (0.2). The root is fixed in the world: `RootOutMeters` (5) ahead of and
+  `RootDownMeters` (5) below the grip as it will be when the ship stands (it flies on for `HoldDelaySeconds`, then
+  brakes: speed x delay + speed² / 2 x brake ahead along its travel, `ShipBase.FlightVelocity`), facing that grip. So
+  the ship runs into the hold instead of carrying the tentacle along. The card runs until the tentacle lets go.
+- **Hold** (server, `TentacleHoldSystem`, every physics step, from `HoldDelaySeconds` (0.6) after the spawn, when
+  the tentacle has closed on the bow; before that the ship flies on): `ShipBase.Hold` (`IShipHold`, ShipModule): the
+  ship's own speed brakes to 0 at `BrakeAcceleration` (30 m/s²) whatever the throttle says; the helm still turns it.
+  It does not drag the ship anywhere: `DragSpeed` and `JerkSpeed` are 0 (off). Set above 0 they drag it back along
+  the heading (`IShipKnockback.SustainKnockback`) and jerk it every 3-5 s (a push, a shake on every peer through
+  `ShipImpactSync`, no damage, and the view's snap). The ship leaving cruise frees it.
 - **Kill:** `Health` 100. Weapons: each segment's capsule on layer `FieldRock` (`TentacleHitbox`, id
   `TentacleTargetIds`, tag 0x7E), answered on the server by `TentacleWeaponTargetSystem`. Slaps: the prefab's `Target`
   has every segment's rigidbody as a part, so a hand touching any segment lands (also from a player drifting in
@@ -35,21 +37,22 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   landed, and the host's copy of the slap hurts it by `SlapDamage` (20) on the server. At 0 it lets go: the ship is
   released and its throttle lever goes back to 0 (`ShipBase.ServerCutThrottle`), so it stays where it was freed until
   the crew moves the lever.
-- **Network:** `TentacleSpawnMessage` (id, grip and root in ship space, side), `TentacleJerkMessage`,
-  `TentacleEndMessage`. Joining is closed in flight.
+- **Network:** `TentacleSpawnMessage` (id, grip in ship space, root position and rotation in the world),
+  `TentacleJerkMessage`, `TentacleEndMessage`. Joining is closed in flight.
 - **Body** (every peer, `TentacleShowSystem` / `TentacleBody`): an active ragdoll (ActiveRagdollModule), cosmetic per
   peer like the players' bodies: only the grip, the root, the jerks and the end go over the network. Profile
   `Placeholder/TentacleRagdollProfile` (one limb per spline bone, 40 kg / spring 6000 / radius 0.6 m at the root to
   8 kg / 1500 / 0.18 m at the tip, radius multiplier 1.3, joints within 60°, no gravity; the builder keeps a profile
   that is already there with one limb per bone, so hand tuning survives a rebuild). `AnimatedPoseSampler` runs the animator with the
   chain IK (`ChainIKConstraint` spline_def_01 -> 16, its `RigBuilder` kept off) built into the graph,
-  `AnimatedPoseFollower` pulls the segments to that pose. The prefab is parented to the ship; the first segment is
-  kinematic and pinned to the root point every step; while holding the tip is pulled onto the grip, and once the IK
+  `AnimatedPoseFollower` pulls the segments to that pose. The prefab is not parented to the ship: its root stays at
+  the world point (`TentacleShowSystem` is an `IWorldShiftFollower`, a floating-origin shift moves it); the first
+  segment is kinematic and pinned to the root point every step; while holding the tip is pulled onto the grip, and once the IK
   rig weight reaches `_pinAtReach` (0.95) the tip turns kinematic and sits exactly on the grip. The IK target gets the
   sampler's animated pose shift (`RigEvaluating`) so the Appear motion does not move the grip. The segments are solid:
   players bump into them and push them; only the colliders of the ship's own `NetworkIdentity` (not under a
-  `RagdollLimb`) are ignored, so the hull does not fight the grip and riders still collide. Appear plays on the animator's Appear layer, the IK reaches for the grip over `GrabSeconds`
-  (0.8); on release Disappear plays, the segments stop colliding and the body is removed after `GoneSeconds` (1.5).
+  `RagdollLimb`) are ignored, so the hull does not fight the grip and riders still collide. Appear plays on the animator's Appear layer, after `_reachDelaySeconds` (0.1) the IK reaches for the grip
+  over `GrabSeconds` (0.4); on release Disappear plays, the segments stop colliding and the body is removed after `GoneSeconds` (1.5).
   No sounds.
 
 ## Debug

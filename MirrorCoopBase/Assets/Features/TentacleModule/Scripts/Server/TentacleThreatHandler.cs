@@ -53,14 +53,14 @@ namespace Features.TentacleModule.Scripts.Server {
 
         private TentacleGrab PickGrab(ShipBase ship, ShipHullStep step) {
             ShipHullBox hull = ShipHullBox.Enclose(step.Boxes);
-            float side = UnityEngine.Random.value < 0.5f ? -1f : 1f;
-            float along = UnityEngine.Random.Range(-_configuration.LengthShare, _configuration.LengthShare);
-            Vector3 edge = new(hull.Center.x + side * hull.HalfExtents.x * 0.9f, hull.Center.y, hull.Center.z + along * hull.HalfExtents.z);
+            Vector3 edge = new(hull.Center.x, hull.Center.y, hull.Center.z + hull.HalfExtents.z * 0.9f);
             float deckTop = ship.DeckGeometry != null && ship.DeckGeometry.TryGetDeckSurfaceY(edge, out float surfaceY)
                 ? surfaceY
                 : hull.Center.y + hull.HalfExtents.y;
-            return TentacleGrabRule.Pick(hull.Center, hull.HalfExtents, deckTop, side, along, _configuration.GrabHeightMeters,
-                                         _configuration.RootOutMeters, _configuration.RootDownMeters, _configuration.RootBackMeters);
+            Vector3 grip = TentacleGrabRule.BowGrip(hull.Center, hull.HalfExtents, deckTop, _configuration.GrabHeightMeters);
+            return TentacleGrabRule.Pick(grip, ship.transform.position, ship.transform.rotation, ship.FlightVelocity,
+                                         _configuration.HoldDelaySeconds, _configuration.BrakeAcceleration,
+                                         _configuration.RootOutMeters, _configuration.RootDownMeters);
         }
     }
 }
