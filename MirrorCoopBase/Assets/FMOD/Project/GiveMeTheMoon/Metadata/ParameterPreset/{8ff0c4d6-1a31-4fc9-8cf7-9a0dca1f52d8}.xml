@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{8ff0c4d6-1a31-4fc9-8cf7-9a0dca1f52d8}">
+		<property name="name">
+			<value>DistanceAttenuation</value>
+		</property>
+		<relationship name="folder">
+			<destination>{753123f4-00d9-4c44-b858-87df1d798a80}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{d591f577-0786-4867-9af1-8cd62b53a826}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{d591f577-0786-4867-9af1-8cd62b53a826}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="ParameterPreset" id="{38d448ec-6f9d-42b7-96de-8a8bcaf9a98e}">
+		<property name="name">
+			<value>DistanceDelay</value>
+		</property>
+		<relationship name="folder">
+			<destination>{753123f4-00d9-4c44-b858-87df1d798a80}</destination>
+		</relationship>
+		<relationship name="parameter">
+			<destination>{0fa0f0e6-c3e7-4aa5-90de-c7cf0dd89316}</destination>
+		</relationship>
+	</object>
+	<object class="GameParameter" id="{0fa0f0e6-c3e7-4aa5-90de-c7cf0dd89316}">
+		<property name="initialValue">
+			<value>0</value>
+		</property>
+	</object>
+</objects>

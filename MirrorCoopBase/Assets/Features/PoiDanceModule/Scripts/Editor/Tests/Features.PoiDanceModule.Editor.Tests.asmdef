@@ -1,0 +1,25 @@
+{
+    "name": "Features.PoiDanceModule.Editor.Tests",
+    "rootNamespace": "Features.PoiDanceModule.Editor.Tests",
+    "references": [
+        "GUID:27619889b8ba8c24980f49ee34dbb44a",
+        "GUID:0acc523941302664db1f4e527237feb3",
+        "GUID:64433dde569e334478c2ddc3d18c9bdb",
+        "GUID:dada31cb14d4411ab21a160c7afaf2bf"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

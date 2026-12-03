@@ -5,9 +5,10 @@ using Features.FlightFieldModule.Contracts;
 using UnityEngine;
 
 namespace Features.ContractModule.Scripts.Core {
-    // Mixes a contract's regular POI variants from its seed (the same contract offer plans the same points), adds its
-    // observatories (then every regular point gets its own constellation, from the seed too) and puts the parcel point
-    // last. A pool the rules run out of gives fewer regular points.
+    // Mixes a contract's regular POI variants from its seed and the mixing conditions (the same offer for the same live
+    // players and flight plans the same points), adds its observatories (then every regular point gets its own
+    // constellation, from the seed too) and puts the parcel point last. A pool with no available variant gives no
+    // regular points.
     public sealed class ContractPoiPlanner : IContractPoiPlanner {
         private const int CONSTELLATION_SEED_SALT = 0x2C6B1D;
 
@@ -19,8 +20,8 @@ namespace Features.ContractModule.Scripts.Core {
             _contractConstellations = contractConstellations;
         }
 
-        public List<ContractPoiState> Plan(ContractDefinition contract, int seed, int regularCount) {
-            List<PoiVariantDefinition> regular = _poiVariantMixer.Mix(contract.PoiVariants, contract.MixingRules, regularCount, new System.Random(seed));
+        public List<ContractPoiState> Plan(ContractDefinition contract, int seed, int regularCount, PoiMixingConditions conditions) {
+            List<PoiVariantDefinition> regular = _poiVariantMixer.Mix(contract.PoiVariants, contract.MixingRules, regularCount, conditions, new System.Random(seed));
             List<ContractPoiState> points = new(regular.Count + contract.ObservatoryCount + 1);
             foreach (PoiVariantDefinition variant in regular)
                 points.Add(Closed(variant, ContractPoiRole.Regular));

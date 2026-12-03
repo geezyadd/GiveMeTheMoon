@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10ca2fec8709f154e9f5866b4bd3bfa2, type: 3}
+  m_Name: PoiEyeConfiguration_Default
+  m_EditorClassIdentifier: 
+  _greenMinSeconds: 1.5
+  _greenMaxSeconds: 3
+  _yellowSeconds: 0.5
+  _redMinSeconds: 1.5
+  _redMaxSeconds: 2.5
+  _sleepAfterSeconds: 5
+  _circleDelaySeconds: 0
+  _circleRadius: 0.1
+  _aimSeconds: 1
+  _flashSeconds: 0.25
+  _shotSpeed: 200
+  _blastAheadDistance: 1
+  _explosion: {fileID: 11400000, guid: 970623d9690118f4c9b27b0b0d2bcc4e, type: 2}
+  _waveReachMargin: 1
+  _trailSeconds: 1.2
+  _boltLength: 4
+  _turnDegreesPerSecond: 540

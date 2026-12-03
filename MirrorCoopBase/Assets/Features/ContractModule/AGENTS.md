@@ -13,7 +13,7 @@ the crew takes one contract or declines it before takeoff. Read the [root AGENTS
   writers (`IContractBoardWriter`, `IActiveContractWriter`, bound in `ContractWritersBindingModel`), the local window
   model `ContractBoardWindowModel`, the local requests `ContractBoardRequests` and the server's `ContractBoardVisitModel`.
   Its own lower assembly so the later stages (the field step, the sonar source) can read the active contract.
-- `Features.ContractModule` (layer 7; references: ContractModule.Data, Ship, Grab, Mvp, PlayerLife, GameFlow, Camera,
+- `Features.ContractModule` (layer 7; references: ContractModule.Data, PoiChallengeModule, Ship, Grab, Mvp, PlayerLife, GameFlow, Camera,
   Input, UnityEngine.UI, GameCoreModule.Contracts, SonarModule.Contracts, NetworkModel, Mirror, Zenject): the data
   assets, the selection logic, the server service and systems, the board interactable and its window.
 
@@ -40,6 +40,18 @@ the crew takes one contract or declines it before takeoff. Read the [root AGENTS
 | Platform | `GameResources/Prefabs/PoiPlatform_Islands.prefab` (both variants use it): six of the station pad's islands as a group like the lobby's (`Island_NorthWest` in the middle, East, West, HighSouth, LowSouthEast, HighNorth 40-50 m around it within -7..+3 m of its top; 193 rocks with mesh colliders on `Ground`, about 115 x 110 m; 2 trap slots on each island and 4 on the middle one, and the only hint slot on top of `CardCube`, a solid 1.6 m cube in the middle: 15 slots; the parcel lies there too), root `NetworkIdentity` + `ContractPoiObject` + `OverboardArea` (all its colliders as floors, no return point) + `ContractPoiPlatform`; the crew drifts between the islands. `PoiPlatform_Island.prefab` is the single middle island (3 slots), kept as another look; the variants' zone 75 m + clearance 25 m keep the group clear of rocks. In flight the overboard rule counts any registered area as safe and ends a drift right over its floor (ShipModule, "Overboard"), so the crew can drop from the hovering ship onto it and walk |
 | Sonar | `ContractPoiSonarContactSource` (`ISonarContactSource`, ids `poi:<index>`): an `Open` point with its variant's `SonarKind`, a `Done` one with its `DoneSonarKind`, a `Closed` one not at all; kinds in `GameResources/Configurations/Sonar/` (`SonarKind_Poi` orange, `SonarKind_PoiDone` grey and not markable, `SonarKind_ParcelPoint` gold), all shown beyond the range and listed in `SonarConfiguration_Default.Kinds` |
 | Data | `PoiVariant_Placeholder` (the regular points) and `PoiVariant_ParcelPoint` (id `parcel_point`, every contract's parcel point), both on the island platform; the validator now requires the platform (prefab with `NetworkIdentity` and `ContractPoiPlatform` with its area) and both sonar kinds |
+
+## Mixing and the dome (spec 02, 2026-12-02; not checked in Play mode)
+| What | Where |
+|---|---|
+| Conditions | `PoiVariantDefinition.MinPlayers` (live players, at least 1) and `MinLoopIndex` (the flight of the run, 0 = the first). `PoiVariantAvailabilityRule` (pure) decides over `PoiMixingConditions` (live players, LoopIndex); no branch per point type |
+| Mixing | `PoiVariantMixer.Mix(pool, rules, count, conditions, random)`: only available variants (the guaranteed ones too), by weight, unused ones first, then repeats under the limit, then past the limit with a log warning only when the count cannot be filled otherwise: always `count` points while any variant is available. The same seed, live players and flight give the same points |
+| Data check | `ContractPoiDataValidator`: `MinPlayers >= 1`, `MinLoopIndex >= 0`, every contract's pool has a variant for one player on the first flight; a platform's reward gate must be an `IPoiRewardGate` |
+| Live players | `ContractCrewCount` (`IContractCrewCount`): the server's bodies that are `Alive` (as `PirateSenses`); a crew with nobody alive plans as one player |
+| Re-pick in Build | the points are planned on take with the live players; `ContractPoiReplanSystem` (server tick) notices a change of the live count and `ContractPoiReplanner` plans the points again (`ContractStateService.ServerPlanPoints`: `PoiStates` and the field request together) only in Build, for a contract whose `LoopIndex` is the run's and whose parcel is `NotTaken`. The field copies the request at launch, so `ShipRunService` is untouched; after takeoff and for a contract whose parcel is being delivered nothing changes |
+| Mini-game points | `PoiVariant_Dance` (id `poi_dance`, `PoiPlatform_Dance.prefab`, a variant of PoiDanceModule's `PoiDance.prefab`; one card slot under the dome, the dome as the reward gate, `ZenAutoInjecter`; zone 22 + clearance 20 m; MinPlayers 1, MinLoopIndex 0) is in all three contracts with weight 1 next to `PoiVariant_Placeholder`. Not flown yet. `PoiVariant_Eye` (id `poi_eye`, `PoiPlatform_Eye.prefab`, a variant of PoiEyeModule's `PoiEye.prefab` set up the same way; zone 40 + clearance 20 m; **its own height offset -20 m**: the eye's top with its halo stands ~16 m over the platform and the hovering ship's hull hangs ~1-2 m under the flight plane, so at -14 m they would touch; MinPlayers 1, MinLoopIndex 0) is in all three contracts with weight 1 too. Flown on a host (2026-12-03): planned, spawned 20 m under the ship, walked from its start in flight, the dome opened and the card lay under it |
+| Fake cards point | `PoiVariant_FakeCards` (id `poi_fake_cards`, `PoiPlatform_FakeCards.prefab`, a variant of PoiFakeCardsModule's `PoiFakeCards.prefab` + `ContractPoiPlatform` (its gate = the riddle `PoiFakeCards`, one `PoiTag_Hint` slot `CardSlot` that only names the card), `ContractPoiObject`, `ZenAutoInjecter`; zone 30 + clearance 20 m, height offset -14; MinPlayers 2 since 2026-12-03: one player sees the sky, the others the plates; MinLoopIndex 0) is in all three contracts with weight 1. Its gate is an `IPoiGuessRewardGate`: `ContractPoiOpener.WaitForGuess` writes the guessed constellation into the point's `ContractPoiState.ConstellationId` first, then lays the card out at the guessed stand (`RewardPose`) naming it, hands it to the guesser (`ServerHandOver`) and gives `ContractCards` a lay-out-again that keeps that stand and that constellation; nothing is added to `ContractCards` before the guess. The observatory reads the constellations from `PoiStates` when its search starts, so it searches the guessed one. Flown on a host (2026-12-03): planned with the courier contract, spawned 14 m under the flight plane, the right stand gave the hint (`PoiHint`) into the hand naming the guessed constellation, the point `Done` with that constellation in its state |
+| Dome | a platform with `ContractPoiPlatform._rewardGate` (PoiChallengeModule's `PoiDome`): `ContractPoiOpener` lays the point's card out in its slot only once the gate opens (`ContractPoiGatedCard`), then hands it to `ContractCards` as before (a lost card comes back while the dome stays open, no new challenge). Points without a gate (the pirate point, the observatory, the parcel point) lay their card out at once as before. The field's end (`ServerReset`) forgets a card still waiting |
 
 ## Observatories (2026-11-30, the loop every shipped contract uses)
 Contract -> every regular point and both observatories are on the sonar at once -> the crew collects the points' cards
@@ -107,6 +119,17 @@ per session: a rejoining player opens the board again.
 - The lost-card rule and the count shared by the observatories are defaults the user has not confirmed yet.
 
 ## Tests
+- Spec 07: `ContractPoiGuessTests` (no card with the planned constellation before the guess, the guess is written to the
+  point before the card is made, the card lies at the guessed stand and goes to the guesser, a lost card comes back with
+  the guessed constellation, the observatory searches it).
+- Spec 02: `PoiVariantMixerTests` (unavailable variants never come up, guaranteed ones only when available, too few
+  variants still give the full count with repeats of the available ones, past the limit with a warning, unused first,
+  the same seed, players and flight mix the same), `ContractLifecycleTests` (more or fewer live players in Build plan the
+  points and the field request again, nothing after takeoff, a contract whose parcel is being delivered is untouched, the
+  same crew plans the same points), `ContractCatalogGuardTests` (minimum players / first flight out of range, no variant
+  for one player on the first flight), `ContractPoiDomeTests` (no card and not done before the dome opens, exactly one
+  card when it opens, opening again adds none, the card finishes the point, a lost card comes back while the dome stays
+  open, a point without a dome as before, the field's end forgets a waiting card).
 - `ContractLifecycleTests` also covers the observatories: the plan and its constellations, everything but the parcel
   point open at once, loading (only a found card, once), the search with the cards' constellations and its end opening
   the parcel point, the field's end stopping it, a lost card laid out again. `ContractCatalogGuardTests`: every shipped

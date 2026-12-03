@@ -3,6 +3,7 @@ using Features.CameraModule.Scripts.Shake;
 using Features.PlayerLifeModule.Scripts.Spectator;
 using Features.CharacterMovableModule.Scripts.Drift;
 using Features.CharacterMovableModule.Scripts.Models;
+using Features.AudioModule;
 using Features.ContractModule.Data;
 using Features.ContractModule.Data.Generated;
 using Features.CrewInviteModule.Data.Generated;
@@ -46,6 +47,7 @@ using Features.VoiceModule.Effects;
 using Features.VoiceModule.Generated;
 using Features.VoiceModule.Speakers;
 using Features.VoiceModule.Streams;
+using Features.VoiceModule.Volume;
 using Features.WeaponModule.Scripts.Readiness;
 using Game.Connection;
 using Zenject;
@@ -95,6 +97,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<VoiceBodiesModel>().AsSingle();
             Container.Bind<VoiceSpeakersModel>().AsSingle();
             Container.Bind<VoiceEffectsModel>().AsSingle();
+            Container.Bind<VoiceVolumesModel>().AsSingle();
             ShipRunModelInstaller.Install(Container);
             ShipSocketsModelInstaller.Install(Container);
             ShipConditionModelInstaller.Install(Container);
@@ -141,6 +144,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<ConstellationChartModel>().AsSingle();
             Container.Bind<ConstellationObservationModel>().AsSingle();
             Container.Bind<DangerModel>().AsSingle();
+            Container.Bind<MusicMuteModel>().AsSingle();
             Container.Bind<LocalTelescopeModel>().AsSingle();
             Container.Bind<TelescopeObserversModel>().AsSingle();
         }

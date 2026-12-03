@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Features.ContractModule.Scripts.Configurations;
 using Features.ContractModule.Scripts.Network;
 using Features.GrabModule.Scripts;
+using Features.PoiChallengeModule;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -38,6 +39,11 @@ namespace Features.ContractModule.Scripts.Server {
 
         public GameObject ServerSpawnObject(GameObject prefab, Pose pose, Action<GameObject> prepare) =>
             Spawn(prefab, pose, prepare);
+
+        public bool TryGetRewardGate(ContractPoiPlatform platform, out IPoiRewardGate gate) {
+            gate = platform.RewardGate;
+            return gate != null;
+        }
 
         public void ServerDespawnAll() {
             foreach (GameObject spawned in _objects) {

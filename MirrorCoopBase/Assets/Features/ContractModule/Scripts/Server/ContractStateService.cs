@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Features.ContractModule.Data;
 using Features.ContractModule.Data.Generated;
@@ -5,23 +6,27 @@ using Features.ContractModule.Scripts.Configurations;
 using Features.ContractModule.Scripts.Core;
 
 namespace Features.ContractModule.Scripts.Server {
+    // A crew with nobody alive (all waiting to be bought back) plans as one player, so a contract always has its points.
     public sealed class ContractStateService : IContractStateService {
         private const int NO_LOOP = -1;
+        private const int FEWEST_PLANNED_PLAYERS = 1;
 
         private readonly ContractWritersBindingModel _contractWritersBindingModel;
         private readonly IContractOfferService _contractOfferService;
         private readonly IContractDefinitionLookup _contractDefinitionLookup;
         private readonly IContractPoiPlanner _contractPoiPlanner;
         private readonly IContractFieldRequestWriter _contractFieldRequestWriter;
+        private readonly IContractCrewCount _contractCrewCount;
 
         public ContractStateService(ContractWritersBindingModel contractWritersBindingModel, IContractOfferService contractOfferService,
                                     IContractDefinitionLookup contractDefinitionLookup, IContractPoiPlanner contractPoiPlanner,
-                                    IContractFieldRequestWriter contractFieldRequestWriter) {
+                                    IContractFieldRequestWriter contractFieldRequestWriter, IContractCrewCount contractCrewCount) {
             _contractWritersBindingModel = contractWritersBindingModel;
             _contractOfferService = contractOfferService;
             _contractDefinitionLookup = contractDefinitionLookup;
             _contractPoiPlanner = contractPoiPlanner;
             _contractFieldRequestWriter = contractFieldRequestWriter;
+            _contractCrewCount = contractCrewCount;
         }
 
         public void ServerMakeOffers(int runSeed, int loopIndex) {
@@ -52,8 +57,15 @@ namespace Features.ContractModule.Scripts.Server {
                 HintsFound = 0
             });
 
-            _contractDefinitionLookup.TryGetContract(offer.ContractId, out ContractDefinition contract);
-            List<ContractPoiState> points = PlanPoints(offer, contract);
+            ServerPlanPoints(offer.ContractId, offer.Seed, offer.RegularPoiCount, loopIndex, _contractCrewCount.ServerAlivePlayers);
+        }
+
+        public void ServerPlanPoints(string contractId, int seed, int regularPoiCount, int loopIndex, int alivePlayers) {
+            IActiveContractWriter writer = _contractWritersBindingModel.ActiveContractWriter;
+            _contractDefinitionLookup.TryGetContract(contractId, out ContractDefinition contract);
+            PoiMixingConditions conditions = new(Math.Max(alivePlayers, FEWEST_PLANNED_PLAYERS), loopIndex);
+            List<ContractPoiState> points = PlanPoints(contract, seed, regularPoiCount, conditions);
+            writer.ServerClearPoiStates();
             foreach (ContractPoiState point in points)
                 writer.ServerAddPoiStates(point);
 
@@ -64,7 +76,7 @@ namespace Features.ContractModule.Scripts.Server {
             IActiveContractWriter writer = _contractWritersBindingModel.ActiveContractWriter;
             writer.ServerClearPoiStates();
             writer.ServerSetState(default);
-            _contractFieldRequestWriter.Write(System.Array.Empty<ContractPoiState>(), null);
+            _contractFieldRequestWriter.Write(Array.Empty<ContractPoiState>(), null);
         }
 
         public void ServerSetPoiState(int index, ContractPoiState state) =>
@@ -80,7 +92,7 @@ namespace Features.ContractModule.Scripts.Server {
             _contractWritersBindingModel.ActiveContractWriter.ServerAnnounce(message);
 
         // A contract id the catalog does not know plans no points (the validator keeps the shipped catalog whole).
-        private List<ContractPoiState> PlanPoints(ContractOffer offer, ContractDefinition contract) =>
-            contract != null ? _contractPoiPlanner.Plan(contract, offer.Seed, offer.RegularPoiCount) : new List<ContractPoiState>();
+        private List<ContractPoiState> PlanPoints(ContractDefinition contract, int seed, int regularPoiCount, PoiMixingConditions conditions) =>
+            contract != null ? _contractPoiPlanner.Plan(contract, seed, regularPoiCount, conditions) : new List<ContractPoiState>();
     }
 }

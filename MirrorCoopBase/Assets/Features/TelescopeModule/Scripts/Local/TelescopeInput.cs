@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Features.TelescopeModule.Local {
     // The observer's controls: the mouse turns the telescope with the player's own look settings, the interact button
-    // leaves it. A window with a free cursor takes the mouse away.
+    // leaves it (or, at a locked telescope, is held to give up). A window with a free cursor takes the mouse away.
     public sealed class TelescopeInput {
         private readonly IInputService _inputService;
         private readonly CursorModel _cursorModel;
@@ -12,6 +12,11 @@ namespace Features.TelescopeModule.Local {
 
         private Vector2 _pendingLook;
         private bool _isLeaveRequested;
+        private bool _isInteractHeld;
+
+        // Whether the interact button is down now; only a press made while listening counts.
+        public bool IsInteractHeld =>
+            _isInteractHeld;
 
         public TelescopeInput(IInputService inputService, CursorModel cursorModel, CameraLookSettingsModel cameraLookSettingsModel) {
             _inputService = inputService;
@@ -22,13 +27,19 @@ namespace Features.TelescopeModule.Local {
         public void Listen() {
             _pendingLook = Vector2.zero;
             _isLeaveRequested = false;
+            _isInteractHeld = false;
             _inputService.Look.VectorChangedPerformed += OnLook;
             _inputService.Grab.Performed += OnInteract;
+            _inputService.Grab.Started += OnInteractStarted;
+            _inputService.Grab.Canceled += OnInteractCanceled;
         }
 
         public void StopListening() {
             _inputService.Look.VectorChangedPerformed -= OnLook;
             _inputService.Grab.Performed -= OnInteract;
+            _inputService.Grab.Started -= OnInteractStarted;
+            _inputService.Grab.Canceled -= OnInteractCanceled;
+            _isInteractHeld = false;
         }
 
         // The turn since the last call: yaw (x) and pitch up (y), degrees.
@@ -53,5 +64,11 @@ namespace Features.TelescopeModule.Local {
 
         private void OnInteract() =>
             _isLeaveRequested = true;
+
+        private void OnInteractStarted() =>
+            _isInteractHeld = true;
+
+        private void OnInteractCanceled() =>
+            _isInteractHeld = false;
     }
 }

@@ -11,13 +11,15 @@ using Zenject;
 namespace Features.AmbienceModule {
     // The music of the session (from the lobby until leaving to the menu). The idle and the tension music start together
     // and play all the time; the danger near the player moves their intensities smoothly from one to the other. During a
-    // constellation search StarFindingMusic mutes them and plays its own. Local on each peer, from its own game flow and
+    // constellation search StarFindingMusic mutes them and plays its own; the same mute is held
+    // while MusicMuteModel asks for it (a dance floor plays its music). Local on each peer, from its own game flow and
     // danger; the search is the synced one.
     public sealed class AmbienceSystem : IInitializable, IDisposable, ITickable {
         private readonly IGameFlowStateMachineService _gameFlow;
         private readonly AmbienceConfiguration _configuration;
         private readonly DangerModel _dangerModel;
         private readonly IReadOnlyConstellationSearchModel _constellationSearchModel;
+        private readonly MusicMuteModel _musicMuteModel;
         private readonly IntensityTrack _idle;
         private readonly IntensityTrack _tension;
         private readonly StarFindingMusic _starFinding;
@@ -25,11 +27,13 @@ namespace Features.AmbienceModule {
         private bool _isInSession;
 
         public AmbienceSystem(IGameFlowStateMachineService gameFlow, IAudioService audioService, AmbienceConfiguration configuration,
-                              DangerModel dangerModel, IReadOnlyConstellationSearchModel constellationSearchModel) {
+                              DangerModel dangerModel, IReadOnlyConstellationSearchModel constellationSearchModel,
+                              MusicMuteModel musicMuteModel) {
             _gameFlow = gameFlow;
             _configuration = configuration;
             _dangerModel = dangerModel;
             _constellationSearchModel = constellationSearchModel;
+            _musicMuteModel = musicMuteModel;
             _idle = new IntensityTrack(audioService.CreateInstance(configuration.IdleMusic));
             _tension = new IntensityTrack(audioService.CreateInstance(configuration.TensionMusic));
             _starFinding = new StarFindingMusic(
@@ -63,7 +67,9 @@ namespace Features.AmbienceModule {
             _idle.MoveIntensity(1f - danger, maxDelta);
             _tension.MoveIntensity(danger, maxDelta);
             bool isSearchOn = IsSearchOn;
-            _starFinding.Advance(isSearchOn, MaxDelta(isSearchOn ? _configuration.SearchFadeSeconds : _configuration.SearchEndFadeSeconds));
+            bool isMuteOn = isSearchOn || _musicMuteModel.IsMuted;
+            _starFinding.Advance(isSearchOn, isMuteOn,
+                MaxDelta(isMuteOn ? _configuration.SearchFadeSeconds : _configuration.SearchEndFadeSeconds));
         }
 
         // How far an intensity moves this frame when all the way takes these seconds.

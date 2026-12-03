@@ -7,6 +7,9 @@ namespace Features.ContractModule.Scripts.Server {
         public void ServerClearBoard(int runSeed);
         public void ServerActivate(ContractOffer offer, int loopIndex);
         public void ServerClearActive();
+        // Plans the active contract's points anew (all closed) for these live players and this flight of the run, and
+        // asks the field for them.
+        public void ServerPlanPoints(string contractId, int seed, int regularPoiCount, int loopIndex, int alivePlayers);
         // One point of the active contract changes (placed in the field, opened, done).
         public void ServerSetPoiState(int index, ContractPoiState state);
         public void ServerSetHintsFound(int hintsFound);
