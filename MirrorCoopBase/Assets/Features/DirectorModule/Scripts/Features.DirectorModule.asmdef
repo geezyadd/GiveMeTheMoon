@@ -3,8 +3,10 @@
     "rootNamespace": "Features.DirectorModule",
     "references": [
         "GUID:a9338826aac34148b4c7fe27f13919d0",
+        "GUID:c9eae71f6ad649c18941620159557d29",
+        "GUID:a637b2d2f1cb470a8bea9746a87397c0",
         "GUID:3b5eff428eda466ebde9ed0aa64229c5",
-        "GUID:848cd289a7c84ec09eca4391738db1bb",
+        "GUID:e4d63b71a7ca46d996e4627bd93b710b",
         "GUID:d3b0c1a2e4f54a6b9c8d7e6f5a4b3c21",
         "GUID:7c3e1a9b4d2f4e6a8b0c1d2e3f4a5b6c",
         "GUID:30817c1a0e6d646d99c048fc403f5979",

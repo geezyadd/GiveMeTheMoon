@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 namespace Features.DirectorModule.Scripts.Configuration {
-    // "signal <op> value", e.g. parcels_on_board >= 1 (ids in DirectorSignalIds).
+    // "signal <op> value", e.g. open_breaches >= 3 (ids in DirectorSignalIds).
     [Serializable]
     public sealed class DirectorCondition {
         [SerializeField] private string _signalId;
