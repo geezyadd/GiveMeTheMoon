@@ -51,7 +51,7 @@ start. Tests: `Features.MeteorModule.Editor.Tests`.
   under a `MeteorShowers` root that a scene change destroys and rebuilds. Trails: the server picks one of the
   configuration's `Trails` at random per shower (`MeteorShowerMessage.TrailIndex`), every meteor of that shower flies
   with it (`MeteorView.SetTrail`: each look a pooled meteor got is kept as a child, only the shower's one is on), its
-  widths times the size's `TrailWidthScale` (small 2, large 5), its lengths times `TrailTimeScale` (0.15: the pack's trails are made
+  widths times the size's `TrailWidthScale` (small 4, large 10), its lengths times `TrailTimeScale` (0.15: the pack's trails are made
   for a slow swing, at 110 m/s their full length would streak tens of metres as a thin line). The looks
   are `GameResources/Prefabs/Trails/MeteorTrail_Void|Fire|Electric`: variants of Vefects' trails
   (`Assets/Global/Packages/Vefects/Trails VFX URP`, only the VFX they use is in the repo) with their AudioSource removed. No sounds (the FMOD sound step comes later).
