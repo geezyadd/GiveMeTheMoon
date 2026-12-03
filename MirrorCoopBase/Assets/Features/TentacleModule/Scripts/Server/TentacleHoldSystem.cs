@@ -59,7 +59,7 @@ namespace Features.TentacleModule.Scripts.Server {
                 return;
 
             ShipBase ship = anchor.Ship;
-            ship.Hold.Hold(_configuration.BrakeAcceleration);
+            ship.Hold.Hold(_configuration.BrakeAcceleration, _configuration.MaxTurnDegrees);
             Vector3 drag = DragDirection(ship.transform);
             if (_configuration.DragSpeed > 0f)
                 ship.Knockback.SustainKnockback(drag, _configuration.DragSpeed);

@@ -40,6 +40,8 @@ namespace Features.ShipModule.Scripts {
         private float _travelSpeed;
         private bool _isHeld;
         private float _holdBrake;
+        private float _holdMaxTurn;
+        private Quaternion _holdHeading = Quaternion.identity;
         private float _takeoffAge;
         private float _takeoffSeconds = 9f;
         private float _landAge;
@@ -143,10 +145,15 @@ namespace Features.ShipModule.Scripts {
 
         public bool IsHeld => _isHeld;
 
-        // Held: the cruise speed brakes to 0 at this rate whatever the throttle asks for.
-        public void SetHold(bool isHeld, float brakeAcceleration) {
+        // Held: the cruise speed brakes to 0 at this rate whatever the throttle asks for, and the helm turns the ship at
+        // most maxTurnDegrees either way from the heading it had when the hold began (0: no limit).
+        public void SetHold(bool isHeld, float brakeAcceleration, float maxTurnDegrees) {
+            if (isHeld && !_isHeld)
+                _holdHeading = _restHeading;
+
             _isHeld = isHeld;
             _holdBrake = Mathf.Max(0f, brakeAcceleration);
+            _holdMaxTurn = Mathf.Max(0f, maxTurnDegrees);
         }
 
         // The ship as a whole moves along the direction at least this fast, whatever its own flight does.
@@ -210,12 +217,22 @@ namespace Features.ShipModule.Scripts {
                 float turnRate = _settings != null ? _settings.TurnRate : 80f;
                 _restHeading = Quaternion.AngleAxis(_turn * turnRate * dt, Vector3.up) * _restHeading;
                 _restHeading = FlattenHeading(_restHeading);
+                ClampHeldTurn();
             }
 
             if (_mode == ShipFlightMode.TravelInSpace)
                 AdvanceRoute(dt);
 
             CommitPose(CruiseAnchor() + CruiseDodge(), dt);
+        }
+
+        private void ClampHeldTurn() {
+            if (!_isHeld || _holdMaxTurn <= 0f)
+                return;
+
+            float angle = Vector3.SignedAngle(_holdHeading * Vector3.forward, _restHeading * Vector3.forward, Vector3.up);
+            if (Mathf.Abs(angle) > _holdMaxTurn)
+                _restHeading = FlattenHeading(Quaternion.AngleAxis(Mathf.Sign(angle) * _holdMaxTurn, Vector3.up) * _holdHeading);
         }
 
         private void AdvanceRoute(float dt) {
