@@ -1,0 +1,20 @@
+using Features.DirectorModule.Scripts.Core;
+using Features.DirectorModule.Scripts.Systems;
+using Zenject;
+
+namespace Features.DirectorModule.Scripts.Installers {
+    public sealed class DirectorModuleInstaller : Installer<DirectorModuleInstaller> {
+        public override void InstallBindings() {
+            Container.BindInterfacesAndSelfTo<DirectorSensorRegistry>().AsSingle();
+            Container.BindInterfacesAndSelfTo<ThreatRegistry>().AsSingle();
+            Container.Bind<DirectorSampler>().AsSingle();
+            Container.Bind<TensionPacing>().AsSingle();
+            Container.Bind<ThreatBudgetRule>().AsSingle();
+            Container.Bind<ThreatSelector>().AsSingle();
+            Container.BindInterfacesAndSelfTo<DirectorSystem>().AsSingle();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            Container.BindInterfacesTo<Diagnostics.DirectorDebugSystem>().AsSingle();
+#endif
+        }
+    }
+}
