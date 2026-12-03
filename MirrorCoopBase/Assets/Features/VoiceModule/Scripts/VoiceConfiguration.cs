@@ -1,4 +1,5 @@
 using FMODUnity;
+using Features.VoiceModule.Distance;
 using UnityEngine;
 
 namespace Features.VoiceModule {
@@ -13,10 +14,13 @@ namespace Features.VoiceModule {
         [SerializeField, Min(1f)] private float _bufferSeconds = 10f;
         [Tooltip("How far behind the received voice the speakers play, seconds. Smaller is less delay; too small cuts the voice up.")]
         [SerializeField, Range(0.03f, 0.5f)] private float _speakerDelaySeconds = 0.06f;
+        [Tooltip("The living players' 3D voices by the distance to the listener: three parameters of the 3D event.")]
+        [SerializeField] private VoiceDistanceSettings _distance = new();
 
         public EventReference SpatialVoice => _spatialVoice;
         public EventReference FlatVoice => _flatVoice;
         public float BufferSeconds => _bufferSeconds;
         public float SpeakerDelaySeconds => _speakerDelaySeconds;
+        public VoiceDistanceSettings Distance => _distance;
     }
 }

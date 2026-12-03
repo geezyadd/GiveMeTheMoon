@@ -1,3 +1,4 @@
+using Features.VoiceModule.Distance;
 using Features.VoiceModule.Effects;
 using Features.VoiceModule.Speakers;
 using Features.VoiceModule.Streams;
@@ -9,6 +10,7 @@ namespace Features.VoiceModule {
             Container.Bind<IVoiceStreamService>().To<VoiceStreamService>().AsSingle();
             Container.BindInterfacesTo<VoiceEffectService>().AsSingle();
             Container.BindInterfacesTo<VoiceSpeakerSystem>().AsSingle();
+            Container.BindInterfacesTo<VoiceDistanceSystem>().AsSingle();
         }
     }
 }

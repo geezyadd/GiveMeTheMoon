@@ -29,6 +29,12 @@ has a `VoiceStream`, a ring buffer anything can read:
   `VoiceEffect` asset is the name of an FMOD parameter and its neutral value. `VoiceEffectsModel` keeps what is on, so
   a new speaker (after a death or a revive) gets it before it starts; going to the menu clears all. Local to each
   peer: for everyone to hear an effect, each peer sets it from a synced cause.
+- **Distance** (`Scripts/Distance`). `VoiceDistanceSystem` sets three parameters of each living player's 3D voice by
+  the distance from the FMOD listener (`StudioListener` on `GameCameraRoot`, its attenuation object if it has one) to
+  their mouth, every frame, smoothed; a new speaker gets them before its event starts (no loud first frame). The 2D
+  voices of the dead are left alone. `VoiceDistanceSettings` (in `VoiceConfiguration` > Distance, pure, tested) holds a
+  curve per parameter from metres to 0..1, the max distance (farther sounds as at it) and the smoothing time. See
+  "Distance in FMOD Studio" below.
 - **Whose voice it is**: `PlayerVoice` (the bridge of the per-player model `PlayerVoice`, on the player prefab) syncs
   each player's voice id, a new one each time the game starts. `IVoiceStreamService.TryGetStream(player, ...)` finds
   the stream by player. A player who joins or rejoins gets everyone's id with the model.
@@ -53,6 +59,30 @@ records a phrase and plays it later copies it out of a reader into a buffer of i
 - `VoiceEffect_Pitch`: parameter `Pitch`, neutral 1. A parameter must not be global (each player's event has its own
   value) and must be in both events. A new effect: a parameter in both events and a `VoiceEffect` asset, no code.
 
+## Distance in FMOD Studio
+The whole falloff by distance is ours: the curves are in `VoiceConfiguration_Default` > Distance, the sound of each
+parameter is drawn in FMOD Studio. Three parameters, each **local** (not global), 0 to 1, must be in
+`event:/Voice/player_voice3d` (not in the 2D event):
+
+| Parameter | Default curve | Wire it to |
+| --- | --- | --- |
+| `DistanceAttenuation` | 1 up to 3 m, 0.3 at 20 m, 0 at 40 m | the voice's volume (1 full, 0 silence) |
+| `DistanceReverb` | 0 up to 3 m, rising to 1 at 40 m | a reverb send (or the wet of a reverb) |
+| `DistanceDelay` | 0 up to 5 m, rising to 0.5 at 40 m | a delay effect (its wet or its mix) |
+
+In FMOD Studio, on `player_voice3d`:
+1. The spatializer on the master track: turn its distance attenuation off (Distance Attenuation: Off / the "no
+   attenuation" curve), keep the panning (3D position). Otherwise the volume falls twice.
+2. Add the three parameters (Parameters > New: continuous, local, range 0 to 1; the initial value does not matter, it
+   is set before the event starts).
+3. Attenuation: automate the master track's (or the instrument's) volume on `DistanceAttenuation`: about -80 dB at 0,
+   0 dB at 1. Reverb: a send to a reverb return (or a reverb effect) with its level automated on `DistanceReverb`.
+   Delay: a delay effect with its wet automated on `DistanceDelay`.
+4. Build the banks.
+
+A parameter missing from the event is reported once per speaker and changes nothing (the voice plays at full volume
+until `DistanceAttenuation` exists). An empty parameter name in the configuration turns that parameter off.
+
 ## Limits
 - Unity's audio is off in this project (Project Settings > Audio), so the microphone goes through `FMODMicrophoneInput`
   and Dissonance's echo cancellation cannot work (it needs Unity's mixer): players without headphones are echoed.
@@ -62,6 +92,7 @@ records a phrase and plays it later copies it out of a reader into a buffer of i
   time, about 20 ms).
 - Dissonance needs Run In Background (Project Settings > Player), on since this module.
 - 2026-12-02 the user heard it work with the real events. Not checked yet: a build, Steam with two machines.
+- The distance system (2026-12-03) is not compiled or checked in Unity yet; its tests have not run.
 - The voice events have no effects yet (no `Pitch` parameter): `VoiceEffect_Pitch` reports once that the event
   lacks it and changes nothing.
 
@@ -75,7 +106,8 @@ it is only a component on `VoiceChat`.
 ## Tests
 - `Features.VoiceModule.Editor.Tests`: `VoiceStreamReaderTests` (the delay, order across the end of the buffer,
   independent readers, running out, skipping ahead), `VoiceLifeRuleTests` (every pair of life states; the rooms and the
-  speakers agree).
+  speakers agree), `VoiceDistanceTests` (the default curves' points, direction and range, beyond the max distance,
+  the smoothing).
 - 2026-12-01, a temporary Play mode test on a host (deleted): speech from a WAV file as the microphone opened the
   channel and reached the local stream; a 440 Hz tone sent as a bot's voice left the 3D and the 2D event at 439 Hz
   without gaps (an FMOD oscillator measured the same), at 879 Hz with `Pitch` 2, and at 439 Hz after clearing it; the
