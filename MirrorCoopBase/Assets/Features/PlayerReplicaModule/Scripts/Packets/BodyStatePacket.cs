@@ -28,7 +28,8 @@ namespace Features.PlayerReplicaModule.Packets {
         // The number of the server's last move of this body (BodyStateChannel.ServerPlace / ServerShift), so a copy can
         // tell packets sent before a move from those sent after it.
         public byte PlaceCount;
-        // Set by the server on arrival: its estimate of when the owner took this snapshot, in server time.
+        // When the owner took this snapshot, in server time: stamped by a client owner, checked and set by the server
+        // (BodyStateChannel, OwnerStamp).
         public double ServerTime;
 
         public bool Has(BodyStateFlags flag) =>

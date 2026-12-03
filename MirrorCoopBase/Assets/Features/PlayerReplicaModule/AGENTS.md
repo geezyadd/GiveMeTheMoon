@@ -6,7 +6,7 @@ here, not in the root file.
 ## The idea
 Every player's body is simulated on every peer. The owner simulates their own from the keyboard and about 30 times a
 second sends an unreliable, always complete state packet: position and velocity in the axes of the platform they
-stand on, walk input, look, flags, a jump counter, an attack counter and an emote counter with the emote's index. The server stamps when the owner took it and forwards it. Every
+stand on, walk input, look, flags, a jump counter, an attack counter and an emote counter with the emote's index. It is stamped with when the owner took it, on the server's clock, and the server forwards it. Every
 other peer runs a dynamic copy of that body with the same controller, driven by the input from the last packet, so
 the copy keeps moving between packets and never waits for one. A copy lives a little in the past (the copy delay,
 0.1 s): a packet's controls and position apply together when the show time reaches its stamp, so the copy stops where
@@ -69,8 +69,13 @@ The body is the one the movement drives (`CharacterMovableBase.DrivenBody`): the
 - `BodyStateChannel` (on `DummyPlayer`): the owner samples its body each physics step and sends a packet when
   `BodySendSchedule` says so (at once when a control changes: walk pressed or released, sprint, jump held, support, a
   jump, an attack, an emote; `PacketRate` while anything moves or the look turns; `RestingPacketRate` while it stands); the
-  command and the RPC go on the unreliable channel. The server stamps `ServerTime` = its time minus half the owner's
-  round trip, keeps the packet for its own copy and forwards it to everyone else (the host's own player goes out from
+  command and the RPC go on the unreliable channel. A client owner stamps `ServerTime` itself in the physics step it
+  sampled the body: Mirror's `NetworkTime.predictedTime` minus half the round trip (since 2026-12-03). The server keeps
+  that stamp unless it is more than 0.25 s from its own estimate (its time minus half the owner's round trip; the
+  owner's clock is not synced yet) and never lets it be later than its now (`OwnerStamp`). The server's estimate alone
+  carried the network's jitter and the server's frame time into every stamp; at drift speed (26 m/s with the debug
+  x10 push) that moved a copy's target by tens of centimetres from packet to packet, and the copy shook in flight.
+  The server's own player is stamped with the server's time. The server keeps the packet for its own copy and forwards it to everyone else (the host's own player goes out from
   the server directly). Each non-owner keeps the newest packet (`Latest`) through `PacketSequenceFilter` and counts
   what arrives in `BodyStateReceiveStats`. It is also the player's `IPlayerBodyPlacement` (contract in
   `GameCoreModule.Contracts`): `ServerPlace(pose)` (at rest, off any carrier: `ICarrierRider.DropCarrier`) and

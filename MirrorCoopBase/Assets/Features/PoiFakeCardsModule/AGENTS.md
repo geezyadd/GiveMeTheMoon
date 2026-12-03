@@ -10,7 +10,7 @@ and "no dome"): only they see the sky and must explain it by voice, nobody else 
 
 ## Status (2026-12-03)
 Stage 1 (lobby, right answer): built and played on a host in the lobby. `PoiFakeCards_Lobby` in `LobbyScene` at
-(0, 0, 100). Checked through the real paths (seat and stands through `UseController.RequestUse`, leaving the telescope
+(0, 0, 200) (moved from z 100 to clear the voice test platform). Checked through the real paths (seat and stands through `UseController.RequestUse`, leaving the telescope
 with a real E key event): sitting down lights the riddle's constellation in the telescope's view only on the seated
 peer, E takes it away; the right stand completes the challenge, the test item goes into the presser's hand, the
 charts and cards go at once and "Card found by Player" shows. The lobby's normal telescopes still turn by the mouse and

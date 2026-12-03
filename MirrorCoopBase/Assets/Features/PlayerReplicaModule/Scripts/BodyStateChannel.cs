@@ -13,14 +13,18 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.PlayerReplicaModule {
-    // Carries one player's state packets. The owner sends them unreliably to the server; the server stamps when the
-    // owner took each one (its time minus half the owner's round trip) and forwards it unreliably to everyone else.
+    // Carries one player's state packets. The owner sends them unreliably to the server, stamped with when it took each
+    // one on the server's clock (a client from Mirror's synced clock; see OwnerStamp for when the server falls back to
+    // its own estimate, its time minus half the owner's round trip), and the server forwards them unreliably to everyone else.
     // Every peer that does not own the body keeps the newest packet it got. Packets are always whole, so a lost one
     // only means the next one arrives a little later. A body nobody owns (an AI body) is simulated by the server, which
     // sends its packets the way the host sends its own player's.
     // The server also moves the body here on every peer (IPlayerBodyPlacement): each move has a number the owner puts
     // into its packets from then on, so a copy waits for the first packet sent after the move.
     public sealed class BodyStateChannel : NetworkBehaviour, IPlayerBodyPlacement {
+        // A client's own stamp farther than this from the server's estimate is not trusted (its clock is not synced yet).
+        private const double MAX_OWNER_STAMP_SKEW_SECONDS = 0.25d;
+
         [SerializeField] private CharacterMovableBase _movable;
 
         private readonly BodySendSchedule _schedule = new();
@@ -79,16 +83,24 @@ namespace Features.PlayerReplicaModule {
 
             _schedule.MarkSent(packet, now);
             _nextSequence = unchecked((ushort)(_nextSequence + 1));
-            if (isServer)
+            if (isServer) {
                 ServerForward(packet, NetworkTime.localTime);
-            else
+            } else {
+                packet.ServerTime = ReadOwnerServerNow();
                 CmdSend(packet);
+            }
         }
+
+        // The server's time now as this client sees it: Mirror's predicted time is when a message sent now reaches the
+        // server, so half the round trip comes off. Read in a physics step it is that step's time, like the sample.
+        private static double ReadOwnerServerNow() =>
+            NetworkTime.predictedTime - NetworkTime.rtt * 0.5d;
 
         [Command(channel = Channels.Unreliable)]
         private void CmdSend(BodyStatePacket packet) {
             double halfRoundTrip = connectionToClient != null ? connectionToClient.rtt * 0.5d : 0d;
-            ServerForward(packet, NetworkTime.localTime - halfRoundTrip);
+            double now = NetworkTime.localTime;
+            ServerForward(packet, OwnerStamp.Choose(packet.ServerTime, now - halfRoundTrip, now, MAX_OWNER_STAMP_SKEW_SECONDS));
         }
 
         [Server]
