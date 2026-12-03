@@ -55,7 +55,7 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   over `GrabSeconds` (0.4); on release Disappear plays, the segments stop colliding and the body is removed after `GoneSeconds` (1.5).
   The root point carries `AnchorEffect`: Solodream's `BlackHole` effect (`Assets/Global/Packages/Solodream/
   BlackHoleEffect`, a nested prefab, scale 8; the builder's `ANCHOR_EFFECT_PATH` / `ANCHOR_EFFECT_SCALE`), the void it
-  grows out of: laid flat, face up, at every spawn (`TentacleBody._anchorEffect`), its colliders removed by the builder
+  grows out of: laid flat (its planes lie in their local XZ: world rotation identity) at every spawn (`TentacleBody._anchorEffect`), its colliders removed by the builder
   and its `Swirl` drawn after its `Distortion` (sorting order 1: the distortion paints the opaque scene over what is
   behind it and would wipe the purple bands out), overrides on the nested prefab. No sounds.
 

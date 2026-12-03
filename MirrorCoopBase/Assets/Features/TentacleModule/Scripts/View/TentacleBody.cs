@@ -19,8 +19,8 @@ namespace Features.TentacleModule.Scripts.View {
         private const string APPEAR_STATE = "Appear";
         private const string DISAPPEAR_STATE = "Disappear";
         private const string SIDE_PARAMETER = "TentacleSide";
-        // The effect's quads face their local -Z: turned so they lie flat and face up.
-        private static readonly Quaternion FLAT_EFFECT_ROTATION = Quaternion.Euler(90f, 0f, 0f);
+        // The effect is built on planes lying in their local XZ, face up: unturned in the world, they lie flat.
+        private static readonly Quaternion FLAT_EFFECT_ROTATION = Quaternion.identity;
 
         [SerializeField] private Animator _animator;
         [SerializeField] private RagdollBody _body;
