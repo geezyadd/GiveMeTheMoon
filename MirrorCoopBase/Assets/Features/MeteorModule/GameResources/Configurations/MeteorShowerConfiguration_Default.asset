@@ -29,16 +29,16 @@ MonoBehaviour:
     _damage: 4
     _impactStrength: 0.35
     _health: 1
-    _trailWidthScale: 2
+    _trailWidthScale: 1
   _large:
     _prefab: {fileID: 4332783800940977142, guid: e5e4649fcf08bc54981c6afdaa82d005, type: 3}
     _radius: 4
     _damage: 12
     _impactStrength: 0.9
     _health: 60
-    _trailWidthScale: 5
+    _trailWidthScale: 2.5
   _trails:
   - {fileID: 1574658772611518294, guid: e878a2a3143b1244faad68d540b7f1bc, type: 3}
   - {fileID: 2029474370191853042, guid: 9886c39cdb14a154d994605f87692270, type: 3}
   - {fileID: 3034819086342893227, guid: ed53b0a767f006b4d955170fce4b1e12, type: 3}
-  _trailTimeScale: 0.15
+  _trailTimeScale: 0.5
