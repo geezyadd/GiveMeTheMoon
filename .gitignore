@@ -87,6 +87,11 @@ InitTestScene*.unity*
 /MirrorCoopBase/[Aa]ssets/Plugins/FMOD/Cache/
 /MirrorCoopBase/[Aa]ssets/Plugins/FMOD/Cache.meta
 
+# FMOD for Unity: banks copied into StreamingAssets from FMOD/Project/.../Build
+# (Import Type = StreamingAssets); the source banks are tracked, these are copies
+/MirrorCoopBase/[Aa]ssets/StreamingAssets/*.bank
+/MirrorCoopBase/[Aa]ssets/StreamingAssets/*.bank.meta
+
 # FMOD Studio project: local caches and per-user layout
 **/.cache/
 **/.user/
