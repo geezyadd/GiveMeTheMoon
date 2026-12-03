@@ -23,6 +23,7 @@ MonoBehaviour:
   _volumeMinHeightMeters: -1.5
   _volumeMaxHeightMeters: 8
   _minDriftSecondsBeforeCapture: 1
+  _boardLikePlatform: 1
   _catchSlideDeceleration: 8
   _catchSlideMaxSeconds: 1
   _maxDistanceMeters: 400

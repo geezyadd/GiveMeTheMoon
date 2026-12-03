@@ -185,7 +185,10 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
     body on the ground, for up to `CatchSlideMaxSeconds` (1 s), its speed above what the walk wants is braked at
     `CatchSlideDeceleration` (8 m/s²) instead of the walk's brake (which stopped 6 m/s in under 0.1 s, an abrupt halt), so
     from 6 m/s it slides about 0.75 s and 2 m. The owner's packets carry the slide and copies slide with it, see
-    CharacterMovableModule in the root AGENTS.md. Past `MaxDistanceMeters` (400 m) or
+    CharacterMovableModule in the root AGENTS.md. Since 2026-12-03 `BoardLikePlatform` (on by default, a test
+    toggle) replaces the catch: over the deck (`ShipCarrier.Holds`) the owner's peer ends the drift itself, the body falls
+    onto the deck with its own speed and boards the ship by standing on it like a lobby platform (`CarrierRider`), and
+    the server then ends the drift for everyone; a body that falls past the edge first drifts again. Off: the catch above. Past `MaxDistanceMeters` (400 m) or
     `MaxDriftSeconds` (240 s): `IShipOverboardEvents.OnDriftLimitReached`, PlayerLifeModule kills it
     (`DamageType.Drift`). Since 2026-11-29 any registered `OverboardArea` is safe in flight too, and a drift ends right
     over its floor after `MinDriftSecondsBeforeCapture`: a contract point's platform in the field (see ContractModule).

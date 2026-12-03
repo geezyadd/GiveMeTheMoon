@@ -107,7 +107,8 @@ namespace Features.ShipModule.Scripts.Overboard {
             placement.ServerPlace(pose);
         }
 
-        // The owner's drifting body over the flying ship's deck rides the ship from the next step.
+        // The owner's drifting body over the flying ship's deck rides the ship from the next step (or, boarding like a
+        // platform, falls onto it).
         private void TryCatchOnShip() {
             ShipBase ship = _shipClientBindingModel.Ship;
             if (ship == null || ship.IsFlying == false || DriftSeconds < _shipOverboardConfiguration.MinDriftSecondsBeforeCapture)
@@ -119,12 +120,30 @@ namespace Features.ShipModule.Scripts.Overboard {
             if (carrier == null || bodyRider == null || ReferenceEquals(bodyRider.Carrier, carrier))
                 return;
 
+            if (_shipOverboardConfiguration.BoardLikePlatform) {
+                FallOntoDeck(carrier.Holds(body.Position));
+                return;
+            }
+
             if (carrier.Holds(body.Position) == false)
                 return;
 
             bodyRider.CatchInAir(carrier, _shipOverboardConfiguration.CatchKeptSpeedMeters);
             // The kept speed is braked softly once the body is on the deck, so it slides to a stop.
             _drift.Movable.BeginCatchSlide();
+        }
+
+        // Boarding like a lobby platform: over the deck the drift ends on this peer, the body falls onto the deck with its
+        // own speed and boards the ship when it stands on it (CarrierRider); the owner's packets then say it rides and
+        // the server ends the drift for everyone. A body that falls past the deck's edge before it lands drifts again.
+        private void FallOntoDeck(bool isOverDeck) {
+            if (isOverDeck) {
+                _drift.End();
+                return;
+            }
+
+            if (_drift.IsDrifting == false && _drift.Movable.IsSupported == false)
+                _drift.Begin(_shipOverboardConfiguration.Drift);
         }
 
         private void ShowOverboard(bool isOverboard) {

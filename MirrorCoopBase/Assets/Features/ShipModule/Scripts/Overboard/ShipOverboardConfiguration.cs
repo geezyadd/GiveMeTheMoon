@@ -18,6 +18,8 @@ namespace Features.ShipModule.Scripts.Overboard {
         [SerializeField] private float _volumeMaxHeightMeters = 8f;
         [Tooltip("A player who just went overboard drifts at least this long before the ship can catch it over the deck, seconds.")]
         [SerializeField, Min(0f)] private float _minDriftSecondsBeforeCapture = 1f;
+        [Tooltip("On: a drifting player over the flying ship's deck gets gravity back on its own peer and falls onto the deck, boarding it like a moving platform in the lobby (no catch in the air, no kept speed, no slide). Off: the ship catches it in the air (the kept speed and the slide below).")]
+        [SerializeField] private bool _boardLikePlatform = true;
         [Tooltip("A drifting player the flying ship catches over its deck keeps its speed relative to the ship up to this, m/s, so it flies on onto the deck instead of stopping dead (0: stops on the spot, as before 2026-11-29).")]
         [SerializeField, Min(0f)] private float _catchKeptSpeedMeters = 6f;
         [Tooltip("A caught player slides on over the deck once it is on it: its speed above what the walk wants is braked at this, m/s² (the walk's own brake stopped 6 m/s in under 0.1 s; at 8 it takes about 0.75 s and 2 m). Walking toward the keys is not slowed.")]
@@ -55,6 +57,7 @@ namespace Features.ShipModule.Scripts.Overboard {
         public float VolumeMinHeightMeters => _volumeMinHeightMeters;
         public float VolumeMaxHeightMeters => _volumeMaxHeightMeters;
         public float MinDriftSecondsBeforeCapture => _minDriftSecondsBeforeCapture;
+        public bool BoardLikePlatform => _boardLikePlatform;
         public float CatchKeptSpeedMeters => _catchKeptSpeedMeters;
         public float CatchSlideDeceleration => _catchSlideDeceleration;
         public float CatchSlideMaxSeconds => _catchSlideMaxSeconds;
