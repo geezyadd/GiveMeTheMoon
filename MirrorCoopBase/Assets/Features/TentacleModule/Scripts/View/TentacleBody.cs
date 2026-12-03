@@ -12,13 +12,16 @@ namespace Features.TentacleModule.Scripts.View {
     // it has reached it, pinned there exactly while it holds. The segments are solid (players
     // bump into them and push them), are the weapon targets and the parts of its slap Target: a slap anywhere on it
     // counts and knocks the touched segment away. A jerk snaps its root back for a moment; when it lets go it sinks
-    // away with the Disappear animation and stops colliding. No gravity: it floats in the void.
+    // away with the Disappear animation and stops colliding. No gravity: it floats in the void. It rises out of the
+    // void on the root point and sinks back into it: its material (Tentacle/Portal Lit) presses whatever is below the
+    // void flat onto it, and the void opens before it and closes after it.
     [DefaultExecutionOrder(-200)]
     public sealed class TentacleBody : MonoBehaviour {
         private const string APPEAR_LAYER = "Appear";
         private const string APPEAR_STATE = "Appear";
         private const string DISAPPEAR_STATE = "Disappear";
         private const string SIDE_PARAMETER = "TentacleSide";
+        private static readonly int PORTAL_PLANE = Shader.PropertyToID("_PortalPlane");
         // The effect is built on planes lying in their local XZ, face up: unturned in the world, they lie flat.
         private static readonly Quaternion FLAT_EFFECT_ROTATION = Quaternion.identity;
 
@@ -33,6 +36,12 @@ namespace Features.TentacleModule.Scripts.View {
         [SerializeField] private Target _target;
         [Tooltip("The void it grows out of, on the root point: laid flat (horizontal, its face up) whichever way the tentacle faces.")]
         [SerializeField] private Transform _anchorEffect;
+        [Tooltip("Seconds the void takes to open from nothing on the spawn, and to close once it has sunk back in.")]
+        [SerializeField, Min(0.01f)] private float _portalSeconds = 0.25f;
+        [Tooltip("Seconds it takes to rise out of the void (from its whole length below the hole) after the spawn.")]
+        [SerializeField, Min(0.01f)] private float _riseSeconds = 0.35f;
+        [Tooltip("Seconds it takes to sink back into the void when it lets go.")]
+        [SerializeField, Min(0.01f)] private float _sinkSeconds = 0.8f;
         [Tooltip("Seconds after the start of Appear before the tip starts reaching for the grip.")]
         [SerializeField, Min(0f)] private float _reachDelaySeconds = 0.1f;
         [Tooltip("How far a jerk snaps the root back, metres, and over how many seconds it eases back.")]
@@ -68,6 +77,10 @@ namespace Features.TentacleModule.Scripts.View {
         private float _releaseAge = -1f;
         private float _releaseWeight;
         private float _goneSeconds;
+        private float _depthMeters;
+        private Vector3 _anchorEffectScale = Vector3.one;
+        private Renderer[] _renderers = Array.Empty<Renderer>();
+        private MaterialPropertyBlock _portalBlock;
         private float _reachMeters;
         private bool _isPinned;
 
@@ -108,6 +121,11 @@ namespace Features.TentacleModule.Scripts.View {
                 limb.Rigidbody.useGravity = false;
 
             _rootLimb.Rigidbody.isKinematic = true;
+            if (_anchorEffect != null)
+                _anchorEffectScale = _anchorEffect.localScale;
+
+            _renderers = GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            _portalBlock = new MaterialPropertyBlock();
         }
 
         private void OnDestroy() {
@@ -135,6 +153,9 @@ namespace Features.TentacleModule.Scripts.View {
             _rig.weight = 0f;
             PlaceSegments();
             _reachMeters = ReachMeters;
+            _depthMeters = _reachMeters + 0.5f;
+            ApplyDepth();
+            PlaceSegments();
             IgnoreShipColliders(ship);
             _tipLimb.Rigidbody.isKinematic = false;
             foreach (TentacleHitbox hitbox in _hitboxes)
@@ -186,8 +207,37 @@ namespace Features.TentacleModule.Scripts.View {
             }
 
             _jerkAge += dt;
+            ApplyDepth();
+        }
+
+        // The void sits on the root point (snapped back by a jerk); the tentacle stands as far below it as it has not
+        // risen yet or has sunk again, and its material presses whatever is below the void flat onto it, so it grows
+        // out of the hole and goes back into it. The void opens before it rises and closes after it has sunk.
+        private void ApplyDepth() {
             float snap = _jerkAge < _jerkSeconds ? Mathf.Sin(Mathf.Clamp01(_jerkAge / _jerkSeconds) * Mathf.PI) : 0f;
-            transform.position = _rootWorld + _jerkAway * (_jerkMeters * snap);
+            Vector3 hole = _rootWorld + _jerkAway * (_jerkMeters * snap);
+            float below;
+            float open;
+            if (IsHolding) {
+                float rise = Mathf.Clamp01(_age / _riseSeconds);
+                below = 1f - (1f - (1f - rise) * (1f - rise));
+                open = Mathf.Clamp01(_age / _portalSeconds);
+            } else {
+                float sink = _goneSeconds > 0f ? Mathf.Clamp01(_releaseAge / Mathf.Min(_sinkSeconds, _goneSeconds)) : 1f;
+                below = sink * sink;
+                float closeStart = Mathf.Max(0f, Mathf.Min(_sinkSeconds, _goneSeconds - _portalSeconds));
+                open = _goneSeconds > 0f ? 1f - Mathf.Clamp01((_releaseAge - closeStart) / _portalSeconds) : 0f;
+            }
+
+            transform.position = hole + Vector3.down * (_depthMeters * below);
+            if (_anchorEffect != null) {
+                _anchorEffect.position = hole;
+                _anchorEffect.localScale = _anchorEffectScale * Mathf.SmoothStep(0f, 1f, open);
+            }
+
+            _portalBlock.SetVector(PORTAL_PLANE, new Vector4(0f, 1f, 0f, -hole.y));
+            foreach (Renderer meshRenderer in _renderers)
+                meshRenderer.SetPropertyBlock(_portalBlock);
         }
 
         // Before the pose sampler and every force: the pinned segment stays on the root point, and while holding the tip
