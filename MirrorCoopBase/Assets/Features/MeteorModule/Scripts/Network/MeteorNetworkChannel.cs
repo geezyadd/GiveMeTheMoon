@@ -15,7 +15,7 @@ namespace Features.MeteorModule.Scripts.Network {
         }
 
         private void OnShower(MeteorShowerMessage message) =>
-            _meteorShowerView.Show(message.ShowerId, message.Count);
+            _meteorShowerView.Show(message.ShowerId, message.Count, message.TrailIndex);
 
         private void OnLaunch(MeteorLaunchMessage message) =>
             _meteorShowerView.Launch(message.ShowerId, message.Index, message.Meteor);

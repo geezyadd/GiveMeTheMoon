@@ -47,8 +47,13 @@ start. Tests: `Features.MeteorModule.Editor.Tests`.
   `MeteorWeaponTargetSystem` answers those ids on the server as one `IWeaponTargetSource`. A small meteor has 1 health
   (any hit breaks it), a large one 60 (a few pistol hits). A meteor shot down or a hit breaks on every peer with the
   field rocks' break effect.
-- **Look** (every peer, `MeteorShowerView`): no warning of any kind (the user's call). Meteors are pooled `MeteorView` prefabs (a field rock mesh with an emissive material, a trail, the trigger)
-  under a `MeteorShowers` root that a scene change destroys and rebuilds. No sounds (the FMOD sound step comes later).
+- **Look** (every peer, `MeteorShowerView`): no warning of any kind (the user's call). Meteors are pooled `MeteorView` prefabs (a field rock mesh with an emissive material, the trigger)
+  under a `MeteorShowers` root that a scene change destroys and rebuilds. Trails: the server picks one of the
+  configuration's `Trails` at random per shower (`MeteorShowerMessage.TrailIndex`), every meteor of that shower flies
+  with it (`MeteorView.SetTrail`: each look a pooled meteor got is kept as a child, only the shower's one is on), its
+  widths times the size's `TrailWidthScale` (small 1, large 2.5), its lengths times `TrailTimeScale` (0.5). The looks
+  are `GameResources/Prefabs/Trails/MeteorTrail_Void|Fire|Electric`: variants of Vefects' trails
+  (`Assets/Global/Packages/Vefects/Trails VFX URP`, only the VFX they use is in the repo) with their AudioSource removed. No sounds (the FMOD sound step comes later).
 - World shifts (none in flight now) move the lines on the server and every peer (`IWorldShiftFollower`).
 
 ## Debug

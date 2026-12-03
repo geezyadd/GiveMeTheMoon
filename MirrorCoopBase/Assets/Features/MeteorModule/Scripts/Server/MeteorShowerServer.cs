@@ -27,7 +27,9 @@ namespace Features.MeteorModule.Scripts.Server {
             MeteorShower shower = new(_nextId++, plan.Shots.Length, now + _configuration.PendingSeconds);
             _showers.Add(shower);
             _shots[shower.Id] = plan.Shots;
-            NetworkServer.SendToAll(new MeteorShowerMessage { ShowerId = shower.Id, Count = (ushort)shower.Count });
+            // One trail look per shower: every meteor of it flies with the same one.
+            sbyte trailIndex = _configuration.TrailCount > 0 ? (sbyte)Random.Range(0, Mathf.Min(_configuration.TrailCount, sbyte.MaxValue)) : (sbyte)-1;
+            NetworkServer.SendToAll(new MeteorShowerMessage { ShowerId = shower.Id, Count = (ushort)shower.Count, TrailIndex = trailIndex });
             return shower;
         }
 
