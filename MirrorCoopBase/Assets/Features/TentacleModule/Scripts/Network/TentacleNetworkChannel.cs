@@ -10,12 +10,16 @@ namespace Features.TentacleModule.Scripts.Network {
 
         public void RegisterForClient() {
             NetworkClient.ReplaceHandler<TentacleSpawnMessage>(OnSpawn);
+            NetworkClient.ReplaceHandler<TentacleGrabberSpawnMessage>(OnGrabberSpawn);
             NetworkClient.ReplaceHandler<TentacleJerkMessage>(OnJerk);
             NetworkClient.ReplaceHandler<TentacleEndMessage>(OnEnd);
         }
 
         private void OnSpawn(TentacleSpawnMessage message) =>
             _tentacleShowSystem.Show(message.Id, message.GripLocal, message.RootWorld, message.RootRotation);
+
+        private void OnGrabberSpawn(TentacleGrabberSpawnMessage message) =>
+            _tentacleShowSystem.ShowGrabber(message.Id, message.VictimNetId, message.RootWorld);
 
         private void OnJerk(TentacleJerkMessage message) =>
             _tentacleShowSystem.Jerk(message.Id);

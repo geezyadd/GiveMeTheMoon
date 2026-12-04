@@ -125,6 +125,10 @@ the nearest limb. A seated player and a sleeping ragdoll are left alone.
 `PlayerTentacleCatch` (on `DummyPlayer`, next to `PlayerExplosionReaction`, same references) is the player's
 `ITentacleCatchable` (TentacleModule.Contracts): parts = the ragdoll limbs, grip point = the root limb. Caught by a
 grabber, on the peer that simulates the real body (the owner; not a copy, not a sleeping ragdoll) the ragdoll stays limp
-(`Held Limp Seconds` 0.5, renewed every step) and its root limb is pulled onto the tentacle's tip and carried at its
-velocity (`Hold Pull` 25 per metre, at most `Max Hold Pull Speed` 15 m/s on top); thrown, every limb gets the throw
+(`Held Limp Seconds` 0.5, renewed every step) and only its root limb is pulled onto the grabber's carry point
+(`HoldAt`) and carried at its velocity (`Hold Pull` 50 per metre, at most `Max Hold Pull Speed` 80 m/s on top); the other
+limbs just hang on it, so the body stays a ragdoll. `GripVelocity` (the root limb's velocity) lets the tentacle's tip
+lead onto the player; thrown, every limb gets the throw
 velocity, dropped, nothing; either way it stays limp `Released Limp Seconds` (1.2). A seated player is not caught.
+Caught, the server's copy drops everything the player carries (`Grab`: the player's `GrabController`,
+`ServerDropEverything`, as on death).

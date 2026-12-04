@@ -923,10 +923,11 @@ MonoBehaviour:
   _ragdoll: {fileID: 334446075228949800}
   _knockdown: {fileID: 6423245533352839334}
   _movable: {fileID: 2109845104136634489}
+  _grab: {fileID: 7209845104136634493}
   _heldLimpSeconds: 0.5
   _releasedLimpSeconds: 1.2
-  _holdPull: 25
-  _maxHoldPullSpeed: 40
+  _holdPull: 50
+  _maxHoldPullSpeed: 80
 --- !u!1 &1653071117312433485
 GameObject:
   m_ObjectHideFlags: 0

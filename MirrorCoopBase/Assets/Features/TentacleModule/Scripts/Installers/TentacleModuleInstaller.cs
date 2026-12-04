@@ -9,6 +9,7 @@ namespace Features.TentacleModule.Scripts.Installers {
             Container.Bind<TentacleServer>().AsSingle();
             Container.BindInterfacesTo<TentacleHoldSystem>().AsSingle();
             Container.BindInterfacesTo<TentacleThreatHandler>().AsSingle();
+            Container.BindInterfacesTo<TentacleGrabberThreatHandler>().AsSingle();
             Container.Bind<TentacleWeaponTarget>().AsSingle();
             Container.BindInterfacesTo<TentacleWeaponTargetSystem>().AsSingle();
             Container.BindInterfacesAndSelfTo<TentacleShowSystem>().AsSingle();

@@ -2,8 +2,8 @@ using Features.TentacleModule.Scripts.View;
 using UnityEngine;
 
 namespace Features.TentacleModule.Scripts.Configuration {
-    // The tentacles' looks (prefab variants of the one base) and the anchor tentacle card's numbers: where it grabs, how
-    // it holds the ship, how hard it is to kill.
+    // The tentacles' looks (prefab variants of the one base) and the tentacle cards' numbers: where the anchor grabs,
+    // how it holds the ship, where the grabber comes out beside it, how hard they are to kill.
     [CreateAssetMenu(fileName = nameof(TentacleConfiguration) + "_Default", menuName = "Configurations/Tentacle/" + nameof(TentacleConfiguration))]
     public sealed class TentacleConfiguration : ScriptableObject {
         [Header("Look (PLACEHOLDER art, see GameResources/Placeholder/README.md)")]
@@ -25,6 +25,16 @@ namespace Features.TentacleModule.Scripts.Configuration {
         [SerializeField, Min(0f)] private float _rootOutMeters = 5f;
         [Tooltip("... and this far below the grab point, metres.")]
         [SerializeField, Min(0f)] private float _rootDownMeters = 5f;
+
+        [Header("Grabber (takes a player off the ship)")]
+        [Tooltip("The grabber's root stands this far out past the hull's side nearest the player, metres. It is fixed in the world: it snatches the player and keeps them there while the ship flies on.")]
+        [SerializeField] private float _grabberRootOutMeters = 0.5f;
+        [Tooltip("... and this far below the deck, metres.")]
+        [SerializeField, Min(0f)] private float _grabberRootDownMeters = 5f;
+        [Tooltip("The director picks the grabber only with at least this many players aboard: someone has to be left to knock it off (alone, nobody could). The debug window's Start ignores it.")]
+        [SerializeField, Min(1)] private int _grabberMinPlayersAboard = 2;
+        [Tooltip("The root is put this many seconds of the ship's cruise ahead of where the player is now, so the player rides into its reach while it comes out.")]
+        [SerializeField, Min(0f)] private float _grabberLeadSeconds = 0.8f;
 
         [Header("Hold and drag")]
         [Tooltip("The ship's own speed brakes to 0 this fast when grabbed, m/s².")]
@@ -57,6 +67,10 @@ namespace Features.TentacleModule.Scripts.Configuration {
         public float GrabHeightMeters => _grabHeightMeters;
         public float RootOutMeters => _rootOutMeters;
         public float RootDownMeters => _rootDownMeters;
+        public float GrabberRootOutMeters => _grabberRootOutMeters;
+        public float GrabberRootDownMeters => _grabberRootDownMeters;
+        public float GrabberLeadSeconds => _grabberLeadSeconds;
+        public int GrabberMinPlayersAboard => _grabberMinPlayersAboard;
         public float BrakeAcceleration => _brakeAcceleration;
         public float DragSpeed => _dragSpeed;
         public float MinJerkIntervalSeconds => Mathf.Min(_jerkIntervalSeconds.x, _jerkIntervalSeconds.y);

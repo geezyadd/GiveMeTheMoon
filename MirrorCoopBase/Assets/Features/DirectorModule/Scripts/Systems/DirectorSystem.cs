@@ -97,7 +97,7 @@ namespace Features.DirectorModule.Scripts.Systems {
         // Debug: start one card now, whatever the budget, the phase and the limits (its own checks still apply).
         public bool ForceThreat(ThreatDefinition threat) {
             _directorSampler.Sample();
-            return TryStart(threat);
+            return TryStart(threat, true);
         }
 
         private bool CanDirect() =>
@@ -198,11 +198,11 @@ namespace Features.DirectorModule.Scripts.Systems {
             return living > 0f && _directorSignals.Read(DirectorSignalIds.OVERBOARD_PLAYERS) >= living;
         }
 
-        private bool TryStart(ThreatDefinition threat) {
+        private bool TryStart(ThreatDefinition threat, bool isForced = false) {
             if (_threatRegistry.TryGet(threat.Id, out IThreatHandler handler) == false)
                 return false;
 
-            ThreatContext context = new(threat.Id, threat.Amount, _shipRunModel.LoopIndex, _directorSignals);
+            ThreatContext context = new(threat.Id, threat.Amount, _shipRunModel.LoopIndex, _directorSignals, isForced);
             if (handler.CanStart(context) == false)
                 return false;
 

@@ -61,6 +61,8 @@ namespace Features.TentacleModule.Scripts.View {
         [Tooltip("The pull of the tip onto the grip before it is pinned (acceleration per metre) and its damping.")]
         [SerializeField, Min(0f)] private float _gripPull = 80f;
         [SerializeField, Min(0f)] private float _gripDamping = 12f;
+        [Tooltip("Sticking the tip to a grip, its velocity is at most this, m/s.")]
+        [SerializeField, Min(1f)] private float _maxStickSpeed = 80f;
         [Tooltip("A slap's push, like a head's: the touched segment's velocity change is the hand's velocity times this.")]
         [SerializeField, Min(0f)] private float _slapSpeedScale = 6f;
         [Tooltip("The touched segment's velocity change is at least this, m/s, however slowly the hand moves.")]
@@ -126,6 +128,10 @@ namespace Features.TentacleModule.Scripts.View {
         public bool IsOut => IsHolding && !_isRising;
         // The tip sits exactly on the grip once it has reached it (the anchor); otherwise it is only pulled onto it.
         public bool PinsTipOnGrip { get; set; }
+        // The tip is driven onto the grip every step by its velocity (reaches it in one step unless the chain holds it
+        // back), not pinned: the joints keep their limits, so a fast moving grip does not wind the segments up (a
+        // carried player it sticks to).
+        public bool SticksTipToGrip { get; set; }
         // How much harder than usual the tip is pulled onto the grip (a grabber's swing: the tip keeps up with a fast
         // moving grip instead of trailing it).
         public float GripPullScale { get; set; } = 1f;
@@ -181,6 +187,10 @@ namespace Features.TentacleModule.Scripts.View {
                 _anchorEffectScale = _anchorEffect.localScale;
 
             _renderers = GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            // The skin's bounds follow the bones every frame: the stored ones are the bind pose around the root, so with
+            // the chain reached out and only its tip in view the camera culled the whole tentacle.
+            foreach (SkinnedMeshRenderer skin in _renderers)
+                skin.updateWhenOffscreen = true;
             _portalBlock = new MaterialPropertyBlock();
         }
 
@@ -238,6 +248,13 @@ namespace Features.TentacleModule.Scripts.View {
                 _tipLimb.Rigidbody.isKinematic = false;
 
             _isPinned = false;
+        }
+
+        // Moves a world grip without letting a pinned tip go: the tip follows it (a carried body it sticks to).
+        public void MoveGrip(Vector3 world) {
+            _gripSpace = null;
+            _gripLocal = world;
+            _hasGrip = true;
         }
 
         public Vector3 Grip =>
@@ -391,6 +408,11 @@ namespace Features.TentacleModule.Scripts.View {
 
             if (_isPinned) {
                 PinTip(tip, grip);
+                return;
+            }
+
+            if (SticksTipToGrip && _rig.weight >= _pinAtReach) {
+                tip.linearVelocity = Vector3.ClampMagnitude((grip - tip.position) / Time.fixedDeltaTime, _maxStickSpeed);
                 return;
             }
 

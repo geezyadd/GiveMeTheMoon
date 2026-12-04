@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Features.ExplosionModule.Contracts;
 using Features.GameCoreModule.Contracts;
 using Features.ShipModule.Scripts;
+using Features.TentacleModule.Contracts;
 using Features.TentacleModule.Scripts.Configuration;
 using Features.TentacleModule.Scripts.Core;
 using Features.TentacleModule.Scripts.Server;
@@ -10,15 +11,18 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.TentacleModule.Scripts.View {
-    // Every peer: shows the tentacles the server sent on the run's ship. A slap is decided where it lands; the host's
-    // copy of it hurts the tentacle on the server (every attacker's body is simulated on the host); so does the host's
-    // copy of an explosion's wave.
+    // Every peer: shows the tentacles the server sent on the run's ship: anchors holding it and grabbers snatching a
+    // player off it. A slap is decided where it lands; the host's copy of it hurts the tentacle on the server (every
+    // attacker's body is simulated on the host); so does the host's copy of an explosion's wave. A grabber's catch is
+    // each peer's own (its tip reaches that peer's copy of the player); the host's copy letting go without the server's
+    // word (it never reached them, the player is gone) ends it on the server.
     public sealed class TentacleShowSystem : ITickable, IWorldShiftFollower {
         private readonly TentacleConfiguration _configuration;
         private readonly IShipRunBindingModel _shipRunBindingModel;
         private readonly TentacleServer _tentacleServer;
         private readonly DiContainer _container;
         private readonly List<TentacleBody> _bodies = new();
+        private readonly List<TentacleGrabberHand> _grabbers = new();
 
         public TentacleShowSystem(TentacleConfiguration configuration, IShipRunBindingModel shipRunBindingModel, TentacleServer tentacleServer,
                                   DiContainer container) {
@@ -41,6 +45,30 @@ namespace Features.TentacleModule.Scripts.View {
             _bodies.Add(body);
         }
 
+        // A grabber out of the void at rootWorld for the player with this network id: it snatches them and holds them
+        // up there until the server says it lets go.
+        public void ShowGrabber(int id, uint victimNetId, Vector3 rootWorld) {
+            ShipBase ship = _shipRunBindingModel.Ship;
+            ITentacleCatchable victim = FindCatchable(victimNetId);
+            if (ship == null || victim == null || _configuration.GrabberPrefab == null || Find(id) != null) {
+                if (NetworkServer.active)
+                    _tentacleServer.EndGrabber(id, false);
+                return;
+            }
+
+            Quaternion rootRotation = TentacleGrabRule.Upright(victim.GripPoint - rootWorld, ship.transform.rotation);
+            TentacleGrabberHand hand = _container.InstantiatePrefabForComponent<TentacleGrabberHand>(_configuration.GrabberPrefab, rootWorld, rootRotation, null);
+            hand.Mode = TentacleGrabberMode.HoldUntilKnockedOff;
+            TentacleBody body = hand.Body;
+            body.Slapped += OnSlapped;
+            body.Exploded += OnExploded;
+            hand.LetGone += OnGrabberLetGone;
+            hand.Catch(id, TentacleTargetIds.Pack(id), victim, rootWorld, rootRotation, _configuration.GrabSeconds, _configuration.GoneSeconds, rootWorld);
+            body.IgnoreHolderColliders(ship.transform);
+            _bodies.Add(body);
+            _grabbers.Add(hand);
+        }
+
         public void FollowWorldShift(Vector3 delta) {
             foreach (TentacleBody body in _bodies) {
                 if (body != null)
@@ -51,8 +79,14 @@ namespace Features.TentacleModule.Scripts.View {
         public void Jerk(int id) =>
             Find(id)?.Jerk();
 
-        public void End(int id, bool isKilled) =>
-            Find(id)?.Release(_configuration.GoneSeconds);
+        // A grabber drops the player it holds as they are; an anchor lets go of the ship.
+        public void End(int id, bool isKilled) {
+            TentacleGrabberHand hand = FindGrabber(id);
+            if (hand != null)
+                hand.LetGo();
+            else
+                Find(id)?.Release(_configuration.GoneSeconds);
+        }
 
         public void Tick() {
             for (int i = _bodies.Count - 1; i >= 0; i--) {
@@ -70,6 +104,12 @@ namespace Features.TentacleModule.Scripts.View {
 
                 body.Slapped -= OnSlapped;
                 body.Exploded -= OnExploded;
+                TentacleGrabberHand hand = FindGrabber(body.Id);
+                if (hand != null) {
+                    hand.LetGone -= OnGrabberLetGone;
+                    _grabbers.Remove(hand);
+                }
+
                 Object.Destroy(body.gameObject);
                 _bodies.RemoveAt(i);
             }
@@ -84,6 +124,30 @@ namespace Features.TentacleModule.Scripts.View {
         private void OnExploded(TentacleBody body, ExplosionHit hit) {
             if (NetworkServer.active)
                 _tentacleServer.Damage(body.Id, _configuration.ExplosionDamage(hit.Speed));
+        }
+
+        private void OnGrabberLetGone(TentacleGrabberHand hand) {
+            if (NetworkServer.active)
+                _tentacleServer.EndGrabber(hand.Body.Id, false);
+        }
+
+        private static ITentacleCatchable FindCatchable(uint netId) {
+            NetworkIdentity identity = null;
+            if (NetworkServer.active)
+                NetworkServer.spawned.TryGetValue(netId, out identity);
+            if (identity == null && NetworkClient.active)
+                NetworkClient.spawned.TryGetValue(netId, out identity);
+
+            return identity != null ? identity.GetComponentInChildren<ITentacleCatchable>() : null;
+        }
+
+        private TentacleGrabberHand FindGrabber(int id) {
+            foreach (TentacleGrabberHand hand in _grabbers) {
+                if (hand != null && hand.Body.Id == id)
+                    return hand;
+            }
+
+            return null;
         }
 
         private TentacleBody Find(int id) {

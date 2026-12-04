@@ -7,7 +7,8 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
 ## Assembly
 - `Features.DirectorModule.Contracts` (layer 1, no references): what other modules register. Sensors: `IDirectorSensor`
   (`Sample(IDirectorSignalWriter)`: `Add(signalId, value)`, `AddWeapon(damagePerSecond)`), `IDirectorSensorRegistry`,
-  `DirectorSignalIds`. Threat cards: `IThreatHandler` (`CanStart` / `Start(ThreatContext)` -> `IThreatRun`),
+  `DirectorSignalIds`. Threat cards: `IThreatHandler` (`CanStart` / `Start(ThreatContext)` -> `IThreatRun`; the
+  context's `IsForced` is true for a debug start),
   `IThreatRegistry.Register(threatId, handler)`, `ThreatOutcome`, `FinishedThreatRun`, `RegistryHandle`.
 - `Features.DirectorModule.Data` (layer 1, no references): `TensionModel` and `TensionPhase`, so a lower module (the
   contracts) can set the limits.
@@ -70,7 +71,8 @@ Debug window -> Director (host, `DirectorDebugSystem`): "Log state" (tension, ph
 left, difficulty, active hold, in the log: the window has no read-only values), "Tension" (slider 0..1, opens at the
 current tension; in cruise), "Difficulty multiplier" (slider 0..3), "Force peak", "Force relief" (in cruise),
 "Start: <card>" per card (starts it now whatever the phase, the budget and the limits; the card's own checks still
-apply). Every phase start and card start is logged with `[Director]`.
+apply; it starts with `ThreatContext.IsForced`, so a card may drop a rule meant only for the director's own picks).
+Every phase start and card start is logged with `[Director]`.
 
 ## Known limits
 - Not checked in Play mode or with two players; only the EditMode tests cover it.

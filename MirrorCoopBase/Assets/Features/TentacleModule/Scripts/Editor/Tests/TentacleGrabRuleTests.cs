@@ -39,5 +39,20 @@ namespace Features.TentacleModule.Editor.Tests {
             Assert.That(facing.z, Is.LessThan(-0.99f));
             Assert.That(up.y, Is.GreaterThan(0.99f));
         }
+
+        [Test]
+        public void AGrabbersRoot_IsPastTheSideNearestThePlayer_BelowTheDeck_LevelWithThem() {
+            Vector3 center = new(0.5f, 1f, 2f);
+            Vector3 half = new(3f, 1f, 8f);
+
+            Vector3 right = TentacleGrabRule.SideRoot(new Vector3(2f, 2.5f, 4f), center, half, 2.5f, 0.5f, 5f);
+            Vector3 left = TentacleGrabRule.SideRoot(new Vector3(-1f, 2.5f, 30f), center, half, 2.5f, 0.5f, 5f);
+
+            Assert.That(right.x, Is.EqualTo(0.5f + 3f + 0.5f).Within(0.001f));
+            Assert.That(right.y, Is.EqualTo(2.5f - 5f).Within(0.001f));
+            Assert.That(right.z, Is.EqualTo(4f).Within(0.001f));
+            Assert.That(left.x, Is.EqualTo(0.5f - 3f - 0.5f).Within(0.001f));
+            Assert.That(left.z, Is.EqualTo(2f + 8f).Within(0.001f));
+        }
     }
 }

@@ -7,7 +7,7 @@ namespace Features.TentacleModule.Scripts.Server {
         private readonly TentacleServer _tentacleServer;
         private int _id;
 
-        public bool IsAlive => _tentacleServer.TryGet(_id, out _);
+        public bool IsAlive => _tentacleServer.IsAlive(_id);
 
         public TentacleWeaponTarget(TentacleServer tentacleServer) =>
             _tentacleServer = tentacleServer;

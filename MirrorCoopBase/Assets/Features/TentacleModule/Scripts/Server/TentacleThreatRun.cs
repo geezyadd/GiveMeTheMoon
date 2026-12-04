@@ -1,14 +1,13 @@
 using Features.DirectorModule.Contracts;
-using Features.TentacleModule.Scripts.Core;
 
 namespace Features.TentacleModule.Scripts.Server {
-    // The anchor card while its tentacle holds the ship; done once it lets go.
+    // A tentacle card (the anchor, the grabber) while its tentacle holds on; done once it lets go.
     public sealed class TentacleThreatRun : IThreatRun {
         private readonly TentacleServer _tentacleServer;
         private readonly int _id;
         private bool _isCancelled;
 
-        public bool IsFinished => !_tentacleServer.TryGet(_id, out _);
+        public bool IsFinished => !_tentacleServer.IsAlive(_id);
         public ThreatOutcome Outcome => !IsFinished ? ThreatOutcome.Running : _isCancelled ? ThreatOutcome.Cancelled : ThreatOutcome.Done;
 
         public TentacleThreatRun(TentacleServer tentacleServer, int id) {
@@ -17,11 +16,11 @@ namespace Features.TentacleModule.Scripts.Server {
         }
 
         public void Cancel() {
-            if (!_tentacleServer.TryGet(_id, out TentacleAnchor anchor))
+            if (!_tentacleServer.IsAlive(_id))
                 return;
 
             _isCancelled = true;
-            _tentacleServer.End(anchor, false);
+            _tentacleServer.Cancel(_id);
         }
     }
 }

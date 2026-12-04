@@ -7,14 +7,17 @@ using Mirror;
 using UnityEngine;
 
 namespace Features.TentacleModule.Scripts.Server {
-    // Server: the tentacles holding the ship. A grab, a jerk and a release go to every peer; the ship is held while
-    // any tentacle holds it, from its HoldTime on (TentacleHoldSystem).
+    // Server: the tentacles holding the ship and the grabbers that took a player off it. A grab, a jerk and a release
+    // go to every peer; the ship is held while any anchor holds it, from its HoldTime on (TentacleHoldSystem). Anchors
+    // and grabbers share one id range (a weapon's target id names either).
     public sealed class TentacleServer {
         private readonly TentacleConfiguration _configuration;
         private readonly List<TentacleAnchor> _anchors = new();
+        private readonly List<TentacleGrabber> _grabbers = new();
         private int _nextId = 1;
 
         public IReadOnlyList<TentacleAnchor> Anchors => _anchors;
+        public IReadOnlyList<TentacleGrabber> Grabbers => _grabbers;
 
         public TentacleServer(TentacleConfiguration configuration) =>
             _configuration = configuration;
@@ -31,6 +34,28 @@ namespace Features.TentacleModule.Scripts.Server {
             return anchor;
         }
 
+        // A grabber comes out beside the ship (its root fixed in the world) for a player on it; every peer shows it
+        // reaching for them, snatching them off and holding them up there until it is knocked off; the ship flies on.
+        public TentacleGrabber StartGrabber(ShipBase ship, uint victimNetId, Vector3 rootWorld) {
+            TentacleGrabber grabber = new(_nextId++, ship, victimNetId, _configuration.Health);
+            _grabbers.Add(grabber);
+            NetworkServer.SendToAll(new TentacleGrabberSpawnMessage { Id = grabber.Id, VictimNetId = victimNetId, RootWorld = rootWorld });
+            Debug.Log($"[Tentacle] {grabber.Id} grabber reaches for player {victimNetId} from the ship's side");
+            return grabber;
+        }
+
+        // Holding the ship or a player: not let go yet.
+        public bool IsAlive(int id) =>
+            TryGet(id, out _) || TryGetGrabber(id, out _);
+
+        // The card is cancelled: it lets go as if the ship stopped flying.
+        public void Cancel(int id) {
+            if (TryGet(id, out TentacleAnchor anchor))
+                End(anchor, false);
+            else
+                EndGrabber(id, false);
+        }
+
         public bool TryGet(int id, out TentacleAnchor anchor) {
             foreach (TentacleAnchor candidate in _anchors) {
                 if (candidate.Id != id)
@@ -44,10 +69,25 @@ namespace Features.TentacleModule.Scripts.Server {
             return false;
         }
 
-        // A weapon or a slap hurt it: at 0 health it lets go.
+        // A weapon, a slap or an explosion hurt it: at 0 health it lets go.
         public void Damage(int id, float damage) {
-            if (TryGet(id, out TentacleAnchor anchor) && anchor.TakeDamage(damage))
-                End(anchor, true);
+            if (TryGet(id, out TentacleAnchor anchor)) {
+                if (anchor.TakeDamage(damage))
+                    End(anchor, true);
+            } else if (TryGetGrabber(id, out TentacleGrabber grabber) && grabber.TakeDamage(damage)) {
+                EndGrabber(id, true);
+            }
+        }
+
+        // A grabber lets go: knocked off (every peer drops the player as they are), or it is over (the ship stopped
+        // flying, the player is gone, the host's copy never caught them).
+        public void EndGrabber(int id, bool isKilled) {
+            if (!TryGetGrabber(id, out TentacleGrabber grabber))
+                return;
+
+            _grabbers.Remove(grabber);
+            NetworkServer.SendToAll(new TentacleEndMessage { Id = id, IsKilled = isKilled });
+            Debug.Log($"[Tentacle] {id} grabber let go ({(isKilled ? "knocked off" : "over")})");
         }
 
         public void Jerk(TentacleAnchor anchor, double now) {
@@ -80,8 +120,23 @@ namespace Features.TentacleModule.Scripts.Server {
         }
 
         // The server stopped: nothing to tell anyone.
-        public void Forget() =>
+        public void Forget() {
             _anchors.Clear();
+            _grabbers.Clear();
+        }
+
+        private bool TryGetGrabber(int id, out TentacleGrabber grabber) {
+            foreach (TentacleGrabber candidate in _grabbers) {
+                if (candidate.Id != id)
+                    continue;
+
+                grabber = candidate;
+                return true;
+            }
+
+            grabber = null;
+            return false;
+        }
 
         private bool IsHolding(ShipBase ship) {
             foreach (TentacleAnchor anchor in _anchors) {

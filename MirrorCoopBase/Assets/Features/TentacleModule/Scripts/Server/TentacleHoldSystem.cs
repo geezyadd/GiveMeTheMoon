@@ -13,7 +13,8 @@ namespace Features.TentacleModule.Scripts.Server {
     // Server, every physics step: each tentacle keeps the ship held (its engines push nothing); with a drag speed it
     // drags it back, with a jerk speed it now and then jerks it (a push, a shake on every peer). Both are 0 by
     // default: it only holds the ship still. The ship leaving cruise frees it. When it is time to hold and the grip
-    // would stop beyond its taut length, it misses: it lets go without ever holding the ship.
+    // would stop beyond its taut length, it misses: it lets go without ever holding the ship. A grabber lets go of its
+    // player too when the ship leaves cruise.
     public sealed class TentacleHoldSystem : IFixedTickable {
         private readonly TentacleServer _tentacleServer;
         private readonly IReadOnlyShipRunModel _shipRunModel;
@@ -36,11 +37,12 @@ namespace Features.TentacleModule.Scripts.Server {
                 return;
             }
 
+            bool isCruising = _shipRunModel.IsAvailable && _shipRunModel.Phase == ShipRunPhase.Cruise;
+            EndGrabbers(isCruising);
             IReadOnlyList<TentacleAnchor> anchors = _tentacleServer.Anchors;
             if (anchors.Count == 0)
                 return;
 
-            bool isCruising = _shipRunModel.IsAvailable && _shipRunModel.Phase == ShipRunPhase.Cruise;
             double now = NetworkTime.time;
             _ending.Clear();
             _missing.Clear();
@@ -58,6 +60,16 @@ namespace Features.TentacleModule.Scripts.Server {
                     _tentacleServer.Miss(anchor);
                 else
                     _tentacleServer.End(anchor, false);
+            }
+        }
+
+        // A grabber lets go of its player once the ship stops flying.
+        private void EndGrabbers(bool isCruising) {
+            IReadOnlyList<TentacleGrabber> grabbers = _tentacleServer.Grabbers;
+            for (int i = grabbers.Count - 1; i >= 0; i--) {
+                TentacleGrabber grabber = grabbers[i];
+                if (!isCruising || grabber.Ship == null || !grabber.Ship.IsFlying)
+                    _tentacleServer.EndGrabber(grabber.Id, false);
             }
         }
 

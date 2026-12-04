@@ -3,7 +3,8 @@ using UnityEngine;
 namespace Features.TentacleModule.Scripts.Core {
     // Where a tentacle grabs and grows from. The grip: the bow (the front of the box around the hull, in its middle)
     // at the deck edge. The root: ahead of and below the grip as it will be when the ship has stopped, fixed in the
-    // world, so the ship runs into the tentacle's hold instead of the tentacle being carried along.
+    // world, so the ship runs into the tentacle's hold instead of the tentacle being carried along. A grabber's root
+    // (SideRoot) is beside the ship's side, fixed in the world too.
     public static class TentacleGrabRule {
         public static Vector3 BowGrip(Vector3 hullCenter, Vector3 hullHalfExtents, float deckTopY, float grabHeight) =>
             new(hullCenter.x, deckTopY + grabHeight, hullCenter.z + hullHalfExtents.z);
@@ -27,6 +28,15 @@ namespace Features.TentacleModule.Scripts.Core {
             ahead = ahead.sqrMagnitude > 0.0001f ? ahead.normalized : Vector3.forward;
             Vector3 root = stopGrip + ahead * rootOut + Vector3.down * rootDown;
             return new TentacleGrab(gripLocal, root, Upright(stopGrip - root, shipRotation));
+        }
+
+        // A grabber that takes a player off the flying ship (ship space): its root just past the hull's side nearest the
+        // player, rootDown below the deck, level with the player along the ship (within the hull), so it rises along the
+        // side and reaches in over the deck edge.
+        public static Vector3 SideRoot(Vector3 victimLocal, Vector3 hullCenter, Vector3 hullHalfExtents, float deckTopY, float rootOut, float rootDown) {
+            float side = victimLocal.x >= hullCenter.x ? 1f : -1f;
+            float along = Mathf.Clamp(victimLocal.z, hullCenter.z - hullHalfExtents.z, hullCenter.z + hullHalfExtents.z);
+            return new Vector3(hullCenter.x + side * (hullHalfExtents.x + rootOut), deckTopY - rootDown, along);
         }
 
         // The root's turn: upright (the chain grows along its up, out of the flat anchor effect), turned only about

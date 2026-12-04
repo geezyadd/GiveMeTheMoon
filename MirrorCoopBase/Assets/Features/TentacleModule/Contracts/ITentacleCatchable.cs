@@ -9,6 +9,8 @@ namespace Features.TentacleModule.Contracts {
         public IReadOnlyList<Rigidbody> Parts { get; }
         // Where the tip takes it (its middle).
         public Vector3 GripPoint { get; }
+        // How fast that middle moves (zero for a body this peer does not simulate).
+        public Vector3 GripVelocity { get; }
         // Free to be caught: awake, not seated, not held by another tentacle.
         public bool CanBeCaught { get; }
 
