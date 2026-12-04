@@ -120,6 +120,19 @@ one raised to the minimum along its motion, a still one toward the head).
   its 14 material slots are remapped to the URP Lit materials in `Materials/` (`Hero_FORM` and `Hero_SKIN` use the
   gradient atlas). Its head mesh is named `Head` like the head bone, which breaks the avatar, so the editor's
   `HeroModelPostprocessor` renames it to `HeadMesh` on import.
+- Suit and body colours (since 2026-12-04): `Hero_Gradient_Atlas_v04_1024` is a grayscale atlas of value ramps; the
+  artist put the UVs on the ramps for the light and shadow halftones, and the colour is the material's `_BaseColor`
+  (URP Lit: colour = `_BaseColor` x atlas grey). `Hero_FORM` is the suit (overalls: `Body` slot 0, `Legs` slot 0),
+  `Hero_SKIN` the body (`Hands` slot 0, `HeadMesh` slot 0, `Legs` slot 3); both keep the fbx's 0.8 linear
+  (0.906 sRGB) grey. `PlayerBodyColors` (on `DummyPlayer`; refs: the five model renderers, `Hero_FORM`, `Hero_SKIN`;
+  `Suit Color`, `Body Color`, default 0.906 grey = the authored look) tints them through `BodyColorPainter`: a
+  `MaterialPropertyBlock` per renderer and material slot (`Renderer.SetPropertyBlock(block, index)` on every slot
+  whose shared material is the suit or body one), so no material is instanced and the `.mat` assets stay as they
+  are. It paints in `Awake`, on `SetSuitColor` / `SetBodyColor` and, in Play mode, when the inspector changes a colour
+  (`OnValidate`). The same renderers serve the ragdoll, and `OwnBodyHider`'s shadow-only switch is untouched by the
+  blocks. Local only for now: no per-player model, save or sync (that comes with customization). Tests:
+  `BodyColorPainterTests` (the suit and body slots get their colours, another slot and the shared materials stay
+  untouched).
 
 ## Shots
 `PlayerWeaponImpactReaction` (on `DummyPlayer`, next to `PlayerExplosionReaction`, same ragdoll / knockdown / movable

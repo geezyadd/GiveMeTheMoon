@@ -87,6 +87,7 @@ GameObject:
   - component: {fileID: 6708356368849401247}
   - component: {fileID: 7921494826439287840}
   - component: {fileID: 1439202575391602072}
+  - component: {fileID: 7115678706844802926}
   m_Layer: 0
   m_Name: DummyPlayer
   m_TagString: Untagged
@@ -908,6 +909,28 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _mouth: {fileID: 3531564585735275323}
+--- !u!114 &7115678706844802926
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abec85187d879aa43a849c78c84f3f69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _renderers:
+  - {fileID: 6596800045732520885}
+  - {fileID: 6217389948288571493}
+  - {fileID: 3826645333494752155}
+  - {fileID: 6778084815320493494}
+  - {fileID: 7498109115096693281}
+  _suitMaterial: {fileID: 2100000, guid: 77096cf17d6b1f54dbbd1d57dfdbb20b, type: 2}
+  _bodyMaterial: {fileID: 2100000, guid: e715a6fc755a7ad4b89f2b9821b5ed3c, type: 2}
+  _suitColor: {r: 0.9063317, g: 0.9063317, b: 0.9063317, a: 1}
+  _bodyColor: {r: 0.9063317, g: 0.9063317, b: 0.9063317, a: 1}
 --- !u!1 &2299109828879288246
 GameObject:
   m_ObjectHideFlags: 0
