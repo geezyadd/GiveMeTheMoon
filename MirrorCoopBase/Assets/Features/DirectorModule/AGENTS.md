@@ -53,6 +53,13 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
   budget left, loop, cooldown, not the same card twice in a row, conditions, `CanStart`; in a peak, cards at or above
   the contract's floor first (lighter ones only when none of them can come); then by weight. A failed start keeps the
   budget.
+- **Positive cards** (`ThreatDefinition._isPositive`, since 2026-12-04): a reward for the crew, not a threat. Never
+  picked by `TryPick` (calm, build-up, peak); `PositiveCardPacing` rolls `_positiveCardChancePerRelief` (0.5) once when
+  a relief begins (`BeginPhase`, also a forced relief; not a hold's relief) and, while that roll holds, the director
+  tries `ThreatSelector.TryPickPositive` on every sample (1 s): weight, loop, cooldown, conditions and `CanStart` as for
+  a threat, no budget, no phase or contract limit, no floor, and the threats' no-repeat rule does not count it. The
+  first one that starts uses the relief's turn up (at most one per relief). It costs no budget and adds no tension. A
+  forced start (debug) adds no tension either.
 - **Fairness:** no new card while the whole living crew drifts overboard.
 - **Pressure holds** (`_holds`, `DirectorHoldRule`): while all of a hold's conditions hold, a relief hold sends the
   director to relief and keeps it there; a pause hold (`_isRelief: 0`) only stops new cards. Shipped: `open_breaches`
@@ -61,7 +68,8 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
   `hull_share > 0.3` and `open_breaches < 1`) and `ship_random_breakdown` (0.15, weight 1.5, cooldown 25 s, while
   `broken_modules < 2`), handlers in ShipDamageModule; `ship_meteor_shower` (0.4, amount 8 meteors, weight 1, cooldown
   60 s), handler in [MeteorModule](../MeteorModule/AGENTS.md); `ship_tentacle_anchor` (0.5, weight 1, cooldown 90 s;
-  runs until the tentacle dies), handler in [TentacleModule](../TentacleModule/AGENTS.md).
+  runs until the tentacle dies), handler in [TentacleModule](../TentacleModule/AGENTS.md); positive `rest_trader`
+  (weight 1, cooldown 180 s; runs while its island stands), handler in [TraderModule](../TraderModule/AGENTS.md).
 - **A new card:** a handler class in its module (`IThreatHandler`, registered in `Initialize`) plus an entry in
   `DirectorConfiguration_Default`. **A new signal:** a sensor (`IDirectorSensor`, registered in `IDirectorSensorRegistry`)
   and an id; conditions and modifiers name it in the configuration. The director's code does not change.
@@ -85,4 +93,7 @@ Every phase start and card start is logged with `[Director]`.
 `TensionPacingTests` (calm -> build-up, build-up -> peak by tension and by timeout, peak -> relief, relief's min, its
 wait for the tension, its max, the rest scale), `TensionDecayTests` (the delay, the fall, a new rise restarts the delay,
 never below 0), `ThreatSelectorTests` (max tension / ceiling, budget, floor preference and fallback, cooldown, no
-repeat, no handler, a refusing handler, reset).
+repeat, no handler, a refusing handler, reset; a positive card is never a threat pick, the positive pick takes only
+positive cards, needs no budget, waits for its cooldown and min loop, skips a refusing handler, does not count as the
+last threat), `PositiveCardPacingTests` (due only in a relief, by the chance, chance 0, one per relief, dropped when the
+relief ends, rolled again next relief).
