@@ -139,7 +139,7 @@ one raised to the minimum along its motion, a still one toward the head).
   whose shared material is the suit or body one), so no material is instanced and the `.mat` assets stay as they
   are. It paints in `Awake`, on `SetSuitColor` / `SetBodyColor` and, in Play mode, when the inspector changes a colour
   (`OnValidate`). The same renderers serve the ragdoll, and `OwnBodyHider`'s shadow-only switch is untouched by the
-  blocks. Local only for now: no per-player model, save or sync (that comes with customization). Tests:
+  blocks. Driven by [CustomizationModule](../CustomizationModule/AGENTS.md)'s `PlayerAppearance` (the player's pick, synced and saved). Tests:
   `BodyColorPainterTests` (the suit and body slots get their colours, another slot and the shared materials stay
   untouched).
 

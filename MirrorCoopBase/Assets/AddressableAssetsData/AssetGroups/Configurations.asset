@@ -185,6 +185,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9563ff054d2b54c4c99e75adb186beb1
+    m_Address: CustomizationPaletteConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9867d5f9705d2534cb5f77d5585f2cfe
     m_Address: ContractTierCatalog_Default
     m_ReadOnly: 0

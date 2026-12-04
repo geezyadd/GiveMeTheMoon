@@ -1,0 +1,30 @@
+{
+    "name": "Features.CustomizationModule.Editor.Tests",
+    "rootNamespace": "Features.CustomizationModule.Editor.Tests",
+    "references": [
+        "GUID:aeda2e9762ec4d24287731ad998f798d",
+        "GUID:ebd1b12787e761b4bbb51cf83906d71e",
+        "GUID:c1aa9a7adac44df790f3acf9fae3cdd0",
+        "GUID:52c61b7381cb49a88abf9c9471aef1b5",
+        "GUID:f51ebe6a0ceec4240a699833d6309b23",
+        "GUID:03a835aea0a645a7b43f5f0c61e8d191",
+        "GUID:5d6793be2d204514a9702ab824c001ed",
+        "GUID:27619889b8ba8c24980f49ee34dbb44a",
+        "GUID:0acc523941302664db1f4e527237feb3"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

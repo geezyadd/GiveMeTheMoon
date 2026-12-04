@@ -115,7 +115,7 @@ types.
      `Features.EmoteModule.Contracts`, `Features.EmoteModule.Data` (no references), `Features.CoroutineRunnerModule`,
      `Features.LoadingScreenModule.Contracts` (no references), `Features.SettingsModule.Data` (no references),
      `Features.SavingSystemModule.Contracts`,
-     `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.BehaviourTreeModule` (Zenject; its `.Network`
+     `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.CustomizationModule.Data` (NetworkModel), `Features.BehaviourTreeModule` (Zenject; its `.Network`
      (Mirror) and `.Editor` assemblies are in its file); third-party
      `QuickOutline` also has its own asmdef (the unused `Mini Mapa(Radar)` pack was deleted on 2026-10-25).
   2. `Features.CharacterMovableModule` (Contracts, FloatingController, Address, Stats, Input),
@@ -132,7 +132,7 @@ types.
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
      explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`.
   6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
-     WeaponModule).
+     WeaponModule), `Features.CustomizationModule`.
   7. `Features.StagePresetModule`, `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
   8. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
@@ -193,6 +193,7 @@ types.
 | [NetworkModelModule](MirrorCoopBase/Assets/Features/NetworkModelModule/AGENTS.md) | synced models: model + bridge + generator |
 | [PlayerProfileModule](MirrorCoopBase/Assets/Features/PlayerProfileModule/AGENTS.md) | player names and nameplates |
 | [TooltipModule](MirrorCoopBase/Assets/Features/TooltipModule/AGENTS.md) | interaction tooltips |
+| [CustomizationModule](MirrorCoopBase/Assets/Features/CustomizationModule/AGENTS.md) | the hero's skin and suit colours: the lobby mirror and its window (palette + custom colour), the per-player synced `PlayerAppearance` model, the local save of the pick |
 | [GameCoreModule](MirrorCoopBase/Assets/Features/GameCoreModule/AGENTS.md) | composition root (installers), shared contracts, scenes |
 | [BehaviourTreeModule](MirrorCoopBase/Assets/Features/BehaviourTreeModule/AGENTS.md) | code-built behaviour trees for future enemies: the tree, its nodes and fluent builder, a single-player and a server-only Mirror runner, the BT Inspector editor window |
 | [PirateModule](MirrorCoopBase/Assets/Features/PirateModule/AGENTS.md) | lobby pirates: server-owned player-like bodies on their own island with a behaviour-tree brain (walk, rest, drift back; spawn, explosion reaction) |

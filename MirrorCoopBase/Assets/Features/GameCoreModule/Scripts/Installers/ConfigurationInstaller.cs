@@ -1,3 +1,4 @@
+using Features.CustomizationModule.Scripts.Configurations;
 using Features.MvpModule;
 using Features.AddressablesConstantsGenerator.Generated;
 using Features.PlayerReplicaModule.Configuration;
@@ -78,6 +79,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<GrabConfiguration>(Address.Configurations.GrabConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<InventoryConfiguration>(Address.Configurations.InventoryConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<PlayerNameplateConfiguration>(Address.Configurations.PlayerNameplateConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<CustomizationPaletteConfiguration>(Address.Configurations.CustomizationPaletteConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ModuleCatalog>(Address.Configurations.ModuleCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ShipStationCatalog>(Address.Configurations.ShipStationCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<SonarConfiguration>(Address.Configurations.SonarConfiguration_Default).AsSingle();
