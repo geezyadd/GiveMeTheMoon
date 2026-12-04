@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 4798921954446194242}
   - component: {fileID: 2214594819278741019}
   - component: {fileID: 4577094381712678402}
+  - component: {fileID: 4392281607052511586}
   m_Layer: 0
   m_Name: VoiceChat
   m_TagString: Untagged
@@ -162,3 +163,16 @@ MonoBehaviour:
   _comms: {fileID: 8693353370557183169}
   _broadcastTrigger: {fileID: 8499022396170762708}
   _session: {fileID: 4798921954446194242}
+--- !u!114 &4392281607052511586
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1132678123505479582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 258aa278a74e7484fb18bed3a92834db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _comms: {fileID: 8693353370557183169}
