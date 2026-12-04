@@ -308,13 +308,13 @@ MonoBehaviour:
     _displayName: Module breakdown
     _tension: 0.15
     _amount: 1
-    _weight: 1.5
-    _cooldownSeconds: 25
+    _weight: 0.15
+    _cooldownSeconds: 240
     _minLoop: 0
     _conditions:
     - _signalId: broken_modules
       _comparison: 0
-      _value: 2
+      _value: 1
     _isPositive: 0
   - _id: ship_meteor_shower
     _displayName: Meteor shower

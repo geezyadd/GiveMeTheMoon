@@ -65,8 +65,8 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
   director to relief and keeps it there; a pause hold (`_isRelief: 0`) only stops new cards. Shipped: `open_breaches`
   (pause at `open_breaches >= 3`).
 - **Shipped cards** (`DirectorConfiguration_Default`): `ship_random_breach` (0.15, weight 1.5, cooldown 20 s, while
-  `hull_share > 0.3` and `open_breaches < 1`) and `ship_random_breakdown` (0.15, weight 1.5, cooldown 25 s, while
-  `broken_modules < 2`), handlers in ShipDamageModule; `ship_meteor_shower` (0.4, amount 8 meteors, weight 1, cooldown
+  `hull_share > 0.3` and `open_breaches < 1`) and `ship_random_breakdown` (0.15, weight 0.15: rare, cooldown 240 s, while
+  `broken_modules < 1`), handlers in ShipDamageModule; `ship_meteor_shower` (0.4, amount 8 meteors, weight 1, cooldown
   60 s), handler in [MeteorModule](../MeteorModule/AGENTS.md); `ship_tentacle_anchor` (0.5, weight 1, cooldown 90 s;
   runs until the tentacle dies), handler in [TentacleModule](../TentacleModule/AGENTS.md); positive `rest_trader`
   (weight 1, cooldown 180 s; runs while its island stands), handler in [TraderModule](../TraderModule/AGENTS.md).
