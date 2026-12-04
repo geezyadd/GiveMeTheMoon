@@ -103,15 +103,23 @@ one raised to the minimum along its motion, a still one toward the head).
   sensor's stand pause after a jump, `MoveBy` shifts every limb, `SetVelocity` shifts every limb's velocity by the same
   amount, the ride as `Rider`).
 - `OwnBodyHider` (on `DummyPlayer`): on the local player, while the active camera is the first-person one
-  (`IGameCameraService.ActiveId == FPCamera`), every renderer of the model (the body mesh, the face parts) only casts
-  shadows; in the third-person view and for other players the whole body is drawn.
+  (`IGameCameraService.ActiveId == FPCamera`), every renderer of the model (Hero's `Body`, `Hands`, `HeadMesh`, `Legs`
+  and `Courier Cap` meshes) only casts shadows; in the third-person view and for other players the whole body is drawn.
 - `RagdollBodyParts`: the ragdoll components switched together, the hand-over of locomotion, the pose reset.
 - Editor: `PlayerRagdollBaker` (Tools > Ragdoll > Bake Ragdoll Into Player): on the humanoid in `DummyPlayer` adds
   the ragdoll components, fills `GameResources/PlayerRagdollProfile` from the avatar, bakes the limbs, puts every limb
   collider's object on the `PlayerRagdoll` layer (not in the interaction aim's blocker mask, so aiming and grabbing
   pass through the player's own body), leaves it asleep, gives the animator the player's controller (`PlayerAnimatorBuilder.LoadOrBuild`) and wires `PlayerRagdollBody` (with the player's `BodyCopyDriver` and `CharacterDrift`) and `PlayerAnimationDriver`. It also points every component's `_bodyRenderer` field (the nameplate) at the model's skinned mesh, sets the
   animator to always animate (the pose is needed while the owner's model is not drawn) and wires
-  `OwnBodyHider` with every renderer of the model. Running it again rebuilds it.
+  `OwnBodyHider` with every renderer of the model. Running it again rebuilds it. It does not rewire the references
+  other components hold to the limbs it rebuilds: after a bake set `Target._parts` (the `Head` rigidbody),
+  `AttackHitDetector._limb` (`RightHand`) and `PlayerHitPush._head` / `_chest` (`Head` / `Spine2`) again by hand.
+- The player's model (since 2026-12-04): `Hero_v1` in `PlayerModule/GameResources/Models/Hero/` (the artist's
+  character on the old `humanoid demo` rig: same bones and proportions, plus eye bones), a nested prefab named `Hero`
+  under `DummyPlayer`'s `Visual`. Humanoid avatar created from the model, import settings copied from the old dummy;
+  its 14 material slots are remapped to the URP Lit materials in `Materials/` (`Hero_FORM` and `Hero_SKIN` use the
+  gradient atlas). Its head mesh is named `Head` like the head bone, which breaks the avatar, so the editor's
+  `HeroModelPostprocessor` renames it to `HeadMesh` on import.
 
 ## Shots
 `PlayerWeaponImpactReaction` (on `DummyPlayer`, next to `PlayerExplosionReaction`, same ragdoll / knockdown / movable
