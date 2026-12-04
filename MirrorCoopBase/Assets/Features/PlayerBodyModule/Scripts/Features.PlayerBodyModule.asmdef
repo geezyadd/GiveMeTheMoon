@@ -21,7 +21,8 @@
         "InputModuleRalization",
         "Features.ExplosionModule.Contracts",
         "Features.WeaponModule.Contracts",
-        "Features.TentacleModule.Contracts"
+        "Features.TentacleModule.Contracts",
+        "Features.EmoteModule.Contracts"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

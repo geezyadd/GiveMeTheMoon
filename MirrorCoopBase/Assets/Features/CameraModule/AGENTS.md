@@ -27,6 +27,12 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   moves the eye, the FP / TP key does nothing, and `LocalPlayerInteraction` aims at nothing (the pilot stands up with
   the jump). A camera chosen meanwhile (a dead player's) is left alone at the end.
 
+- **Third-person lock:** `IGameCameraService.SetThirdPersonLock(bool)`: while locked the view is TP and the FP / TP key
+  does nothing; a FP view it left comes back on unlock (not after a retarget, e.g. a dead player's spectator view). A
+  station's view and the ship view are left alone. `ThirdPersonLock` (PlayerBodyModule, on the player prefab) locks it
+  on the local player while the body is knocked down (and getting up), emoting or drifting weightless (a jump
+  or a fall under gravity does not lock it).
+
 - **Look lock:** while any owner holds `CameraLookLockModel` (bound in `CameraModuleInstaller`) the mouse does not turn
   the view (`CameraLookDriver` drops the look input; the cursor stays locked). The Grab module takes it while a held
   control (the throttle lever) is moved by the mouse.

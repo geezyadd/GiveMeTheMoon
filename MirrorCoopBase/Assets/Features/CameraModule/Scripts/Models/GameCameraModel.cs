@@ -23,6 +23,10 @@ namespace Features.CameraModule.Scripts.Models {
         // Where the ship camera stands: behind the pivot and turned with it.
         public Transform ShipViewEye { get; internal set; }
         public string CameraIdBeforeShipView { get; internal set; }
+        // The local player's body is out of the player's hands (a ragdoll, an emote, a flight): the view stays third
+        // person and the camera switch does nothing. The first-person camera it left, if any, comes back after it.
+        public bool IsThirdPersonLocked { get; internal set; }
+        public bool ReturnsToFirstPersonAfterLock { get; internal set; }
 
         public bool IsShipView => ShipViewAnchor != null;
 
@@ -76,6 +80,8 @@ namespace Features.CameraModule.Scripts.Models {
             ShipViewPivot = null;
             ShipViewEye = null;
             CameraIdBeforeShipView = null;
+            IsThirdPersonLocked = false;
+            ReturnsToFirstPersonAfterLock = false;
         }
     }
 }

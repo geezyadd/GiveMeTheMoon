@@ -114,6 +114,7 @@ namespace Features.CameraModule.Scripts.Services {
         // the pivot down with it and the cameras fall back to a new pivot at the world origin.
         public void RetargetOrbit(Transform follow) {
             ReturnLookPivotToRoot();
+            _model.ReturnsToFirstPersonAfterLock = false;
             _model.Follow = follow;
             _model.LookAt = follow;
             _model.Eye = follow;
@@ -138,6 +139,7 @@ namespace Features.CameraModule.Scripts.Services {
 
         public void ClearLocalPlayer() {
             ReturnLookPivotToRoot();
+            _model.ReturnsToFirstPersonAfterLock = false;
             _model.Follow = null;
             _model.LookAt = null;
             _model.Eye = null;
@@ -167,11 +169,30 @@ namespace Features.CameraModule.Scripts.Services {
         }
 
         public void ToggleFpAndTp() {
-            if (IsShipView)
+            if (IsShipView || _model.IsThirdPersonLocked)
                 return;
 
             string next = ActiveId == CameraIds.FPCamera ? CameraIds.TPCamera : CameraIds.FPCamera;
             BlendTo(next);
+        }
+
+        public void SetThirdPersonLock(bool isLocked) {
+            if (_model.IsThirdPersonLocked == isLocked)
+                return;
+
+            _model.IsThirdPersonLocked = isLocked;
+            bool isOwnView = IsShipView == false && ReferenceEquals(_model.FixedViewEye, null);
+            if (isLocked) {
+                _model.ReturnsToFirstPersonAfterLock = isOwnView && ActiveId == CameraIds.FPCamera;
+                if (_model.ReturnsToFirstPersonAfterLock)
+                    BlendTo(CameraIds.TPCamera);
+                return;
+            }
+
+            bool returns = _model.ReturnsToFirstPersonAfterLock;
+            _model.ReturnsToFirstPersonAfterLock = false;
+            if (returns && isOwnView && ActiveId == CameraIds.TPCamera)
+                BlendTo(CameraIds.FPCamera);
         }
 
         public void BeginFixedView(Transform eye) {

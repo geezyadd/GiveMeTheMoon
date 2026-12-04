@@ -20,6 +20,9 @@ namespace Features.CameraModule.Scripts.Services {
         void ClearLocalPlayer();
         void BlendTo(string id, float duration = -1f);
         void ToggleFpAndTp();
+        // While locked the view is third person and ToggleFpAndTp does nothing; unlocked, a first-person view it left
+        // comes back. A station's or the pilot's view is left alone.
+        void SetThirdPersonLock(bool isLocked);
         void BeginFixedView(Transform eye);
         void EndFixedView();
         // The far view around the anchor (the pilot's, of the whole ship), and back to the camera before it.
