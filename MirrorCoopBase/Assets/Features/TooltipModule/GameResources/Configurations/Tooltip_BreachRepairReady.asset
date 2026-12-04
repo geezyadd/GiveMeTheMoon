@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _title: Patch breach
   _description: Hold to patch the breach with the hammer.
-  _actionHint: Hold to repair
+  _actionHint: "[LMB] Hold to repair"

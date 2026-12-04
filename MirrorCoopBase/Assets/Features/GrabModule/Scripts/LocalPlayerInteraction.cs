@@ -12,8 +12,8 @@ namespace Features.GrabModule.Scripts {
     // The local player's side of interaction: one aim per frame (right after the camera has moved, so it looks from where
     // this frame is drawn: before that, the camera still stands where the last frame left it and on the flying ship
     // everything else has already moved on), one highlight, and one handler for the interact
-    // button, so a press either uses an interactable or grabs an item, never both. A hold target is held until the
-    // button is released or the crosshair leaves it. A held control is moved by the mouse, with the view locked, until
+    // button, so a press either uses an interactable or grabs an item, never both. A hold target (a repair) is used with
+    // the fire button instead: held until it is released or the crosshair leaves it; the interact button skips it. A held control is moved by the mouse, with the view locked, until
     // the button is released, the player is blocked or the server gives the control away. The release button (drop or
     // throw) is the inventory's: it calls ReleaseHeld for a drop.
     public sealed class LocalPlayerInteraction : NetworkBehaviour {
@@ -57,6 +57,8 @@ namespace Features.GrabModule.Scripts {
         public override void OnStartLocalPlayer() {
             _input.Grab.Performed += Interact;
             _input.Grab.Canceled += EndInteract;
+            _input.Fire.Started += BeginHoldUse;
+            _input.Fire.Canceled += EndHoldUse;
             _input.Look.VectorChangedPerformed += MoveHeldControl;
             _use.OnHoldProgressChanged += OnHoldProgressChanged;
             _cameras.CameraMoved += OnCameraMoved;
@@ -65,6 +67,8 @@ namespace Features.GrabModule.Scripts {
         public override void OnStopLocalPlayer() {
             _input.Grab.Performed -= Interact;
             _input.Grab.Canceled -= EndInteract;
+            _input.Fire.Started -= BeginHoldUse;
+            _input.Fire.Canceled -= EndHoldUse;
             _input.Look.VectorChangedPerformed -= MoveHeldControl;
             _use.OnHoldProgressChanged -= OnHoldProgressChanged;
             _cameras.CameraMoved -= OnCameraMoved;
@@ -79,6 +83,9 @@ namespace Features.GrabModule.Scripts {
             if (_controlBlock.IsBlocked)
                 return;
 
+            if (IsHoldTarget(_target.Usable))
+                return;
+
             if (_target.Usable is IHeldControlDriver heldControl)
                 BeginHeldControl(heldControl, _target.Usable);
             else if (_target.Usable != null)
@@ -87,10 +94,20 @@ namespace Features.GrabModule.Scripts {
                 _grab.RequestGrab(_target.Grabbable);
         }
 
-        public void EndInteract() {
-            _use.RequestEndHold();
+        public void EndInteract() =>
             EndHeldControl();
+
+        // The fire button on a hold target starts holding it (the server runs the progress).
+        private void BeginHoldUse() {
+            if (_controlBlock.IsBlocked == false && IsHoldTarget(_target.Usable))
+                _use.RequestUse(_target.Usable);
         }
+
+        private void EndHoldUse() =>
+            _use.RequestEndHold();
+
+        private bool IsHoldTarget(InteractableBase usable) =>
+            usable != null && usable.TryGetHoldSeconds(_grab, out _);
 
         // The mouse's look input; while a control is held it moves the control instead of the view.
         public void MoveHeldControl(Vector2 look) {

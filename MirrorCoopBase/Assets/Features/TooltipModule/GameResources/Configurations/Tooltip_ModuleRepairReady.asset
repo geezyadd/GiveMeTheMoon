@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _title: Repair module
   _description: Hold to repair the broken module with the wrench.
-  _actionHint: Hold to repair
+  _actionHint: "[LMB] Hold to repair"
