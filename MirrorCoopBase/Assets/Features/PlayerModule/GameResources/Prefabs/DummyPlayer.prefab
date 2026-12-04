@@ -2145,10 +2145,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 2
-  m_Radius: 0.04467271
+  m_Radius: 0.06
   m_Height: 0.28978786
   m_Direction: 1
-  m_Center: {x: 0.000000016763808, y: 0.14489393, z: 0.00000005960465}
+  m_Center: {x: -0.000000031664964, y: 0.14489393, z: 0.000000022351742}
 --- !u!153 &8426008350043817673
 ConfigurableJoint:
   m_ObjectHideFlags: 0
@@ -2343,10 +2343,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 2
-  m_Radius: 0.044672724
-  m_Height: 0.2897483
+  m_Radius: 0.06
+  m_Height: 0.2897482
   m_Direction: 1
-  m_Center: {x: -0.000000009313227, y: 0.14487416, z: 0.000000011175874}
+  m_Center: {x: -0.0000000018626449, y: 0.1448741, z: 0.000000078231096}
 --- !u!153 &932139044019955569
 ConfigurableJoint:
   m_ObjectHideFlags: 0
@@ -2576,10 +2576,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 2
-  m_Radius: 0.09827997
-  m_Height: 0.19655994
+  m_Radius: 0.22
+  m_Height: 0.19655982
   m_Direction: 1
-  m_Center: {x: 0, y: 0.0754296, z: -0.005074141}
+  m_Center: {x: 0, y: 0.14, z: -0.0050741197}
 --- !u!153 &4984742565761904769
 ConfigurableJoint:
   m_ObjectHideFlags: 0
@@ -4294,10 +4294,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 2
-  m_Radius: 0.040205445
-  m_Height: 0.2380412
+  m_Radius: 0.08
+  m_Height: 0.23804116
   m_Direction: 1
-  m_Center: {x: -0.000000011175873, y: 0.1190206, z: -0.0000000032014214}
+  m_Center: {x: -0.000000018626451, y: 0.11902058, z: 0.00000006321352}
 --- !u!153 &1149189379738400176
 ConfigurableJoint:
   m_ObjectHideFlags: 0
@@ -4482,10 +4482,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 2
-  m_Radius: 0.03573818
-  m_Height: 0.18370467
+  m_Radius: 0.07
+  m_Height: 0.32719845
   m_Direction: 1
-  m_Center: {x: 0.005734471, y: 0.09163732, z: -0.0025631317}
+  m_Center: {x: -0.0058953757, y: 0.16330093, z: -0.0046004704}
 --- !u!153 &6184773920185512533
 ConfigurableJoint:
   m_ObjectHideFlags: 0
@@ -4853,10 +4853,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 2
-  m_Radius: 0.035738163
-  m_Height: 0.18780455
+  m_Radius: 0.05
+  m_Height: 0.32719845
   m_Direction: 1
-  m_Center: {x: -0.005895312, y: 0.09360405, z: -0.0046004797}
+  m_Center: {x: -0.0058953757, y: 0.16330093, z: -0.0046004704}
 --- !u!153 &8365789289593721908
 ConfigurableJoint:
   m_ObjectHideFlags: 0
@@ -5041,10 +5041,10 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 0
   serializedVersion: 2
-  m_Radius: 0.040205434
-  m_Height: 0.23814818
+  m_Radius: 0.08
+  m_Height: 0.23814824
   m_Direction: 1
-  m_Center: {x: 0.000000014901158, y: 0.11907409, z: -0.000000020139852}
+  m_Center: {x: -0.000000018626451, y: 0.11907412, z: -0.000000079453464}
 --- !u!153 &4314425924730406492
 ConfigurableJoint:
   m_ObjectHideFlags: 0

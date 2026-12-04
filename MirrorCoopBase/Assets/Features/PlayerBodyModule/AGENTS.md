@@ -114,6 +114,15 @@ one raised to the minimum along its motion, a still one toward the head).
   `OwnBodyHider` with every renderer of the model. Running it again rebuilds it. It does not rewire the references
   other components hold to the limbs it rebuilds: after a bake set `Target._parts` (the `Head` rigidbody),
   `AttackHitDetector._limb` (`RightHand`) and `PlayerHitPush._head` / `_chest` (`Head` / `Spine2`) again by hand.
+  A re-bake also gives every limb collider its auto size again and loses the sizes tuned by hand on `DummyPlayer`
+  after the first bake; set these back after a bake (local units, the model is scaled 1.76; all capsules along Y):
+  `Head` radius 0.22, height 0.19656, centre (0, 0.14, -0.00507) (auto 0.098 / centre y 0.075: the head is a ball
+  0.39 m round that slaps aim at); `LeftArm` / `RightArm` radius 0.06 (auto 0.045); `LeftForeArm` / `RightForeArm`
+  radius 0.08 (auto 0.040); `LeftHand` radius 0.07, `RightHand` radius 0.05, both height 0.3272 and centre
+  (-0.0059, 0.1633, -0.0046) (auto 0.036, height 0.18-0.19, centre y 0.09: covers the fingers). With the auto sizes
+  the hands and arms were thin enough to pass through the legs (lost in the Hero re-bake, restored 2026-12-04). The
+  rigidbodies, joints, layers and limb fields come out of a re-bake the same; the dummy's face spheres (off) and the
+  eye bones get no colliders.
 - The player's model (since 2026-12-04): `Hero_v1` in `PlayerModule/GameResources/Models/Hero/` (the artist's
   character on the old `humanoid demo` rig: same bones and proportions, plus eye bones), a nested prefab named `Hero`
   under `DummyPlayer`'s `Visual`. Humanoid avatar created from the model, import settings copied from the old dummy;
