@@ -10,7 +10,8 @@ module map). Change this module's description here, not in the root file.
   `Scope = PerPlayer`; fields `SkinColor`, `SuitColor`, `IsChosen`), installed by `DataInstaller`.
 - `Features.CustomizationModule` (layer 6; Data, NetworkModel, Mirror, Zenject, PlayerBodyModule, GrabModule,
   MvpModule, SettingsModule (window navigation), SavingSystemModule.Contracts, UniTask, InputModuleRalization,
-  InputModule, Unity.InputSystem, CameraModule, GameFlowStateMachineModule, UnityEngine.UI). Installer
+  InputModule, Unity.InputSystem, CameraModule, GameFlowStateMachineModule, UnityEngine.UI, Steamworks.NET,
+  Game.Connection (the Steam id in a player key)). Installer
   `CustomizationModuleInstaller` (GlobalScene); the local models are bound in `DataInstaller`, the palette in
   `ConfigurationInstaller`, the window in `WindowsModuleInstaller`.
 - Tests: `Features.CustomizationModule.Editor.Tests`.
@@ -33,6 +34,15 @@ module map). Change this module's description here, not in the root file.
   rejoin gets the colours the server kept until the client sends its own again. A model never chosen
   (`IsChosen == false`) leaves the authored look. The owner never paints from the synced model, so a server echo of an
   older drag step cannot pull its preview back.
+- **Steam avatar on the chest** (`PlayerSteamPortrait` on `DummyPlayer`, called by `PlayerAppearance` on client start /
+  stop): every peer reads the player's Steam id from the synced player key (`ConnectionPlayerIdentityService
+  .TryGetSteamId`: `steam:<id>`, also with a duplicate suffix) and loads the large avatar from its own Steam client
+  (`SteamAvatarService`, GlobalScene: cache per Steam id, `AvatarImageLoaded_t` for one not downloaded yet). Nothing
+  is sent over the network. The avatar replaces `Hero_PICTURE`'s base map on the `Body` slot through a property
+  block, stretched over the plate's UV rect (0.008, 0.069, 0.985 × 0.87). Without Steam on this peer, or for a
+  direct-IP key (`client:`), the authored picture stays. `ChestPicturePainter` does the swap for both the player and
+  the window's preview: `CustomizationPresenter` requests this peer's own avatar (`TryGetLocalSteamId`) and the view
+  puts it on the preview hero's chest.
 - **Mirror** (`GameResources/Prefabs/CustomizationMirror`, placeholder frame + glass, `Interactable` layer, outline,
   `Tooltip_CustomizationMirror`; one in `LobbyScene` on the main island at (1.5, -0.04, 5.2), facing the spawn):
   `CustomizationMirror` opens `CustomizationWindowModel` in `OwnerUse` (nothing is sent to the server) and closes it
@@ -42,7 +52,14 @@ module map). Change this module's description here, not in the root file.
   (`CloseWindow`), the close button and the end of the session close it (`PauseMenuEscapeSystem` lets Esc close it
   first). `CustomizationPresenter` shows both palettes (`ColorPickerSection` spawns a `ColorSwatchButton` per colour),
   marks the current swatch (`PaletteSwatchService`; none for a custom colour) and turns swatch clicks and the hue /
-  saturation / value sliders into `LocalAppearanceModel` changes. The sliders and the close button carry
+  saturation / value sliders into `LocalAppearanceModel` changes.
+- **Hero preview** (`GameResources/Prefabs/CustomizationPreviewRig`, `CustomizationPreview`): a bare `Hero_v1` (no
+  ragdoll, network or physics; `PlayerAnimator` idle), its own camera (solid transparent clear, far clip 10 m, no
+  post-processing) and point light. `CustomizationView` spawns it at (0, -5000, 0) when the window is shown and
+  destroys it when hidden; the rig makes a 512×768 render texture in `Awake` and releases it on destroy. The window's
+  `HeroPreview` RawImage (between the two sections) shows it; the view paints it with `BodyColorPainter` from the shown
+  skin / suit choice, and a horizontal drag on the image (`PreviewDragArea`) turns the hero. The rig stays on the
+  Default layer: nothing else is within 10 m of it. The sliders and the close button carry
   `SelectableFocusableElement` (the skin hue slider is the default one); the spawned swatches keep uGUI's automatic
   navigation.
 
@@ -57,8 +74,8 @@ module map). Change this module's description here, not in the root file.
   empty palette fails.
 
 ## Known limits
-- The hue slider has a plain track (no colour gradient); the window has no preview of the hero itself, the hero in
-  the world changes at once behind it.
+- The hue slider has a plain track (no colour gradient).
+- The preview's renderer list is set by hand from `Hero_v1`; refill it if the model gets new meshes.
 - Checked in Play mode on a host only (window, palette, custom colour, Esc, save and restore after a restart); the
   remote paint path (another peer, late join, rejoin) is covered by code review and the existing two-player test's
   join / rejoin, not by a colour check in it.

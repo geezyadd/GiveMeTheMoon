@@ -26,6 +26,26 @@ namespace Game.Connection.Editor.Tests {
         }
 
         [Test]
+        public void WhenKeyIsSteamKey_ThenSteamIdIsRead() {
+            Assert.That(ConnectionPlayerIdentityService.TryGetSteamId(new PlayerKey(SHARED_STEAM_KEY), out ulong id), Is.True);
+            Assert.That(id, Is.EqualTo(SHARED_STEAM_ID));
+        }
+
+        [Test]
+        public void WhenSteamKeyHasDuplicateSuffix_ThenSteamIdIsRead() {
+            Assert.That(ConnectionPlayerIdentityService.TryGetSteamId(new PlayerKey(SHARED_STEAM_KEY + "#2"), out ulong id), Is.True);
+            Assert.That(id, Is.EqualTo(SHARED_STEAM_ID));
+        }
+
+        [TestCase("client:0123456789abcdef")]
+        [TestCase("steam:")]
+        [TestCase("steam:abc")]
+        [TestCase("steam:0")]
+        [TestCase("")]
+        public void WhenKeyIsNotSteamKey_ThenNoSteamId(string key) =>
+            Assert.That(ConnectionPlayerIdentityService.TryGetSteamId(new PlayerKey(key), out _), Is.False);
+
+        [Test]
         public void WhenOnlyOneConnectionHasSteamId_ThenKeyIsPlainSteamId() {
             NetworkConnectionToClient host = AddConnection(HOST_CONNECTION_ID, SHARED_STEAM_ID);
 

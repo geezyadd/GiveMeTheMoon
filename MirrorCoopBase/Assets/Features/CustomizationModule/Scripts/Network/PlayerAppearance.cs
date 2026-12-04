@@ -1,6 +1,7 @@
 using Features.CustomizationModule.Data.Generated;
 using Features.CustomizationModule.Scripts.Configurations;
 using Features.CustomizationModule.Scripts.Core;
+using Features.NetworkModelModule.Scripts;
 using Features.PlayerBodyModule;
 using Mirror;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace Features.CustomizationModule.Scripts.Network {
     // from the synced model, so a late joiner and a rejoin see the colours the server keeps for the player's key.
     public sealed class PlayerAppearance : PlayerAppearanceBridge, IPlayerAppearanceWriter {
         [SerializeField] private PlayerBodyColors _playerBodyColors;
+        [SerializeField] private PlayerSteamPortrait _playerSteamPortrait;
 
         private LocalAppearanceModel _localAppearanceModel;
         private IPlayerAppearanceService _playerAppearanceService;
@@ -41,6 +43,7 @@ namespace Features.CustomizationModule.Scripts.Network {
 
         public override void OnStartClient() {
             base.OnStartClient();
+            _playerSteamPortrait.Show(new PlayerKey(PlayerKeyId));
             _clientModel = Bound;
             if (_clientModel == null)
                 return;
@@ -63,6 +66,7 @@ namespace Features.CustomizationModule.Scripts.Network {
             if (_isOwnedHere)
                 _localAppearanceModel.OnChanged -= OnLocalAppearanceChanged;
 
+            _playerSteamPortrait.Hide();
             _clientModel = null;
             _isOwnedHere = false;
             _isSendPending = false;

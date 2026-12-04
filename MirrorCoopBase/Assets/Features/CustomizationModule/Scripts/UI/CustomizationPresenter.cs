@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Features.CustomizationModule.Scripts.Configurations;
 using Features.CustomizationModule.Scripts.Core;
+using Features.CustomizationModule.Scripts.Steam;
 using Features.MvpModule;
 using UnityEngine;
 
@@ -11,16 +12,21 @@ namespace Features.CustomizationModule.Scripts.UI {
         private readonly IPaletteSwatchService _paletteSwatchService;
         private readonly LocalAppearanceModel _localAppearanceModel;
         private readonly CustomizationWindowModel _customizationWindowModel;
+        private readonly ISteamAvatarService _steamAvatarService;
+
+        private ulong _portraitSteamId;
 
         public CustomizationPresenter(
             CustomizationPaletteConfiguration customizationPaletteConfiguration,
             IPaletteSwatchService paletteSwatchService,
             LocalAppearanceModel localAppearanceModel,
-            CustomizationWindowModel customizationWindowModel) {
+            CustomizationWindowModel customizationWindowModel,
+            ISteamAvatarService steamAvatarService) {
             _customizationPaletteConfiguration = customizationPaletteConfiguration;
             _paletteSwatchService = paletteSwatchService;
             _localAppearanceModel = localAppearanceModel;
             _customizationWindowModel = customizationWindowModel;
+            _steamAvatarService = steamAvatarService;
         }
 
         protected override void OnViewSet() {
@@ -33,6 +39,7 @@ namespace Features.CustomizationModule.Scripts.UI {
             View.OnCloseClicked += OnCloseClicked;
             _localAppearanceModel.OnChanged += OnAppearanceChanged;
             OnAppearanceChanged();
+            RequestPortrait();
         }
 
         protected override void OnDisposed() {
@@ -42,6 +49,15 @@ namespace Features.CustomizationModule.Scripts.UI {
             View.OnSuitCustomColorChanged -= OnSuitCustomColorChanged;
             View.OnCloseClicked -= OnCloseClicked;
             _localAppearanceModel.OnChanged -= OnAppearanceChanged;
+            if (_portraitSteamId != 0)
+                _steamAvatarService.Cancel(_portraitSteamId, View.ShowPortrait);
+        }
+
+        // The player's own Steam avatar on the preview's chest, as the other players see it; none without Steam.
+        private void RequestPortrait() {
+            if (_steamAvatarService.TryGetLocalSteamId(out ulong steamId)
+                && _steamAvatarService.Request(steamId, View.ShowPortrait))
+                _portraitSteamId = steamId;
         }
 
         private int FindSwatchIndex(IReadOnlyList<Color> palette, Color color) =>

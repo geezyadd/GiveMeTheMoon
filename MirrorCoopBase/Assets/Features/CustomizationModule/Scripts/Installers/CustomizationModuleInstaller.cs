@@ -1,5 +1,6 @@
 using Features.CustomizationModule.Scripts.Core;
 using Features.CustomizationModule.Scripts.Saving;
+using Features.CustomizationModule.Scripts.Steam;
 using Features.CustomizationModule.Scripts.Systems;
 using Zenject;
 
@@ -15,6 +16,7 @@ namespace Features.CustomizationModule.Scripts.Installers {
             Container.Bind<IAppearanceSaveService>().To<AppearanceSaveService>().AsSingle();
             Container.BindInterfacesTo<AppearanceSaveSystem>().AsSingle();
             Container.BindInterfacesTo<CustomizationWindowSystem>().AsSingle();
+            Container.BindInterfacesTo<SteamAvatarService>().AsSingle();
         }
     }
 }
