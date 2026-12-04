@@ -46,6 +46,18 @@ has a `VoiceStream`, a ring buffer anything can read:
   each player's voice id, a new one each time the game starts. `IVoiceStreamService.TryGetStream(player, ...)` finds
   the stream by player. A player who joins or rejoins gets everyone's id with the model.
 
+## Microphone choice (`Scripts/Microphone`)
+The settings window's Audio tab has a "Microphone" row (`audio.microphone`, applies instantly, saved with the other
+settings). `MicrophoneSettingDefinition` (a `ChoiceSettingDefinitionBase` of this module; the asset
+`Setting_Microphone` is in SettingsModule's `Definitions/` and catalog) lists "System default" (the empty id) and the
+connected recording devices from `FMODMicrophoneInput.GetDevices`, the same FMOD record drivers the capture opens
+(not `UnityEngine.Microphone`: Unity's audio is off). The value is the device name. `MicrophoneSettingApplier` (on
+`VoiceChat` beside `DissonanceComms`) sets `DissonanceComms.MicrophoneName` on enable and on every change; Dissonance
+restarts the capture on that device. `MicrophoneDeviceChoice.Resolve` (pure, tested): empty, or a device that is not
+connected now, is null = the system default; the saved name stays, so the device is used again after a restart once
+it is back. The list is read when the settings window opens; a device plugged in while the game runs is applied on
+the next change of the setting or the next start.
+
 ## Using a voice elsewhere (a radio, a mimic)
 `IVoiceStreamService.TryGetStream(player, out stream)`, `stream.CreateReader(delaySeconds)` (up to half of
 `BufferSeconds` late), then `IAudioService.CreatePcmInstance(event, reader)`: its `SetPosition`, `Start`, `Dispose`.
@@ -94,8 +106,8 @@ until `DistanceAttenuation` exists). An empty parameter name in the configuratio
 ## Limits
 - Unity's audio is off in this project (Project Settings > Audio), so the microphone goes through `FMODMicrophoneInput`
   and Dissonance's echo cancellation cannot work (it needs Unity's mixer): players without headphones are echoed.
-- Speaking is by voice activation (the `VoiceBroadcastTrigger` on `VoiceChat`). There is no push to talk, microphone
-  choice, mute or voice volume setting yet.
+- Speaking is by voice activation (the `VoiceBroadcastTrigger` on `VoiceChat`). There is no push to talk, mute or voice
+  volume setting yet.
 - The speakers add to Dissonance's own delay: `SpeakerDelaySeconds` (0.06) and FMOD's stream buffer (1024 samples at a
   time, about 20 ms).
 - Dissonance needs Run In Background (Project Settings > Player), on since this module.
@@ -106,13 +118,14 @@ until `DistanceAttenuation` exists). An empty parameter name in the configuratio
 
 ## Assembly
 `Features.VoiceModule` (layer 6; references: AudioModule, PlayerLifeModule, NetworkModelModule,
-GameCoreModule.Contracts, DissonanceVoip, Mirror, FMODUnity, Zenject). `VoiceModuleInstaller` is called from
+GameCoreModule.Contracts, SettingsModule.Data, DissonanceVoip, DissonanceFMOD_Recording, Mirror, FMODUnity, Zenject). `VoiceModuleInstaller` is called from
 `GlobalSceneInstaller`; the models are bound in `DataInstaller`. Dissonance is in `Assets/Plugins/Dissonance` and
 `Assets/Dissonance`, where it expects to be. Its Mirror integration has no asmdef, so the code does not reference it:
 it is only a component on `VoiceChat`.
 
 ## Tests
-- `Features.VoiceModule.Editor.Tests`: `VoiceStreamReaderTests` (the delay, order across the end of the buffer,
+- `Features.VoiceModule.Editor.Tests`: `MicrophoneDeviceChoiceTests` (default, connected device, case, a device that is
+  gone), `VoiceStreamReaderTests` (the delay, order across the end of the buffer,
   independent readers, running out, skipping ahead), `VoiceLifeRuleTests` (every pair of life states; the rooms and the
   speakers agree), `VoiceDistanceTests` (the default curves' points, direction and range, silence at and beyond the max distance, the share,
   the smoothing).

@@ -17,6 +17,8 @@ The player's settings of this machine (local, not networked): video, controls, g
   - `ChoiceSettingDefinition`: a fixed list of `SettingChoiceOption` (id + label), the value is the option id;
   - `ResolutionSettingDefinition`: a choice whose options are the display's resolutions, built at runtime; the id is
     `<width>x<height>`, empty (the default) keeps the resolution the game started with.
+  - A module may add its own kind by subclassing `ChoiceSettingDefinitionBase` when its options come from that module
+    (VoiceModule's `MicrophoneSettingDefinition`: the recording devices).
 - `SettingsCatalog` (`SettingsCatalog_Default`, Configurations group, bound in `ConfigurationInstaller`) lists every
   setting; the assets are in `GameResources/Configurations/Definitions/`.
 - `SettingsModel` (plain class, bound in `DataInstaller`) holds the current value of every setting, starting from the
@@ -49,6 +51,7 @@ The player's settings of this machine (local, not networked): video, controls, g
 | `audio.master_volume` | slider 0–100 %, step 5, applies instantly | 100 |
 | `audio.music_volume` | slider 0–100 %, step 5, applies instantly | 100 |
 | `audio.sfx_volume` | slider 0–100 %, step 5, applies instantly | 100 |
+| `audio.microphone` | microphone (VoiceModule): "System default" + the connected recording devices, applies instantly | empty (system default) |
 
 The defaults are what the game had before the settings, so with the defaults it looks and plays the same.
 
@@ -65,6 +68,7 @@ module they change:
 | screen shake (explosions) | `ScreenShakeStrengthSettingApplier` | ScreenShakeModule |
 | player names | `NameplateSettingApplier` | PlayerProfileModule |
 | volumes | `AudioVolumeSettingsApplier`: each slider is the volume of an FMOD bus | AudioModule (see its file) |
+| microphone | `MicrophoneSettingApplier`: `DissonanceComms.MicrophoneName` | VoiceModule (see its file) |
 
 `VideoSettingsConfiguration` (`VideoSettingsConfiguration_Default`, bound in `ConfigurationInstaller`) says what the
 video options mean: window modes, MSAA samples, shadow levels (off: distance 0; low: 1024, 30 m, 2 cascades; medium =
@@ -92,7 +96,7 @@ The screen shake slider is a multiple of its default: `SliderSettingDefinition.S
   < value >, `SettingHeader`, `SettingsTabButton`); each setting is a prefab variant in `Prefabs/Settings` that only
   sets its definition, dropped into its tab's container in the window. A row's presenter shows the draft value and
   writes the player's change into the draft. The window finds a tab's settings (for Reset tab) from the rows under
-  the tab's container. The Audio tab has the three volume rows.
+  the tab's container. The Audio tab has the three volume rows and the microphone row.
 - New setting in the window: a variant of the base row with the definition, dropped into the tab's container.
 
 ## Keyboard / gamepad navigation (`Scripts/UI/Focus`)

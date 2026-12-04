@@ -6,11 +6,13 @@
         "Mirror",
         "FMODUnity",
         "DissonanceVoip",
+        "DissonanceFMOD_Recording",
         "NetworkModelModule",
         "Features.GameCoreModule.Contracts",
         "Features.AudioModule",
         "Features.PlayerLifeModule",
         "Features.PlayerProfileModule.Data",
+        "Features.SettingsModule.Data",
         "Features.MvpModule",
         "UnityEngine.UI"
     ],
