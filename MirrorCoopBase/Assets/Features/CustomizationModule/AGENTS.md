@@ -10,7 +10,8 @@ module map). Change this module's description here, not in the root file.
   `Scope = PerPlayer`; fields `SkinColor`, `SuitColor`, `IsChosen`), installed by `DataInstaller`.
 - `Features.CustomizationModule` (layer 6; Data, NetworkModel, Mirror, Zenject, PlayerBodyModule, GrabModule,
   MvpModule, SettingsModule (window navigation), SavingSystemModule.Contracts, UniTask, InputModuleRalization,
-  InputModule, Unity.InputSystem, CameraModule, GameFlowStateMachineModule, UnityEngine.UI). Installer
+  InputModule, Unity.InputSystem, CameraModule, GameFlowStateMachineModule, UnityEngine.UI, Steamworks.NET,
+  Game.Connection (the Steam id in a player key)). Installer
   `CustomizationModuleInstaller` (GlobalScene); the local models are bound in `DataInstaller`, the palette in
   `ConfigurationInstaller`, the window in `WindowsModuleInstaller`.
 - Tests: `Features.CustomizationModule.Editor.Tests`.
@@ -33,6 +34,13 @@ module map). Change this module's description here, not in the root file.
   rejoin gets the colours the server kept until the client sends its own again. A model never chosen
   (`IsChosen == false`) leaves the authored look. The owner never paints from the synced model, so a server echo of an
   older drag step cannot pull its preview back.
+- **Steam avatar on the chest** (`PlayerSteamPortrait` on `DummyPlayer`, called by `PlayerAppearance` on client start /
+  stop): every peer reads the player's Steam id from the synced player key (`ConnectionPlayerIdentityService
+  .TryGetSteamId`: `steam:<id>`, also with a duplicate suffix) and loads the large avatar from its own Steam client
+  (`SteamAvatarService`, GlobalScene: cache per Steam id, `AvatarImageLoaded_t` for one not downloaded yet). Nothing
+  is sent over the network. The avatar replaces `Hero_PICTURE`'s base map on the `Body` slot through a property
+  block, stretched over the plate's UV rect (0.008, 0.069, 0.985 × 0.87). Without Steam on this peer, or for a
+  direct-IP key (`client:`), the authored picture stays.
 - **Mirror** (`GameResources/Prefabs/CustomizationMirror`, placeholder frame + glass, `Interactable` layer, outline,
   `Tooltip_CustomizationMirror`; one in `LobbyScene` on the main island at (1.5, -0.04, 5.2), facing the spawn):
   `CustomizationMirror` opens `CustomizationWindowModel` in `OwnerUse` (nothing is sent to the server) and closes it

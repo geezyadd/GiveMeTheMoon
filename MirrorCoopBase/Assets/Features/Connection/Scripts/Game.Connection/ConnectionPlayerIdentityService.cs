@@ -24,6 +24,21 @@ namespace Game.Connection {
             return id;
         }
 
+        // The Steam id a player key was made from ("steam:<id>", also with a duplicate suffix); false for a direct
+        // connection's client key. Lets every peer read another player's Steam id from the synced key.
+        public static bool TryGetSteamId(PlayerKey key, out ulong steamId) {
+            steamId = 0;
+            string id = key.Id;
+            if (id.StartsWith(STEAM_KEY_PREFIX, StringComparison.Ordinal) == false)
+                return false;
+
+            int end = id.IndexOf(DUPLICATE_KEY_SEPARATOR, StringComparison.Ordinal);
+            string number = end < 0
+                ? id.Substring(STEAM_KEY_PREFIX.Length)
+                : id.Substring(STEAM_KEY_PREFIX.Length, end - STEAM_KEY_PREFIX.Length);
+            return ulong.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out steamId) && steamId != 0;
+        }
+
         private readonly Dictionary<NetworkConnectionToClient, PlayerKey> _keyByConnection =
             new Dictionary<NetworkConnectionToClient, PlayerKey>();
         private readonly List<NetworkConnectionToClient> _closedConnections = new List<NetworkConnectionToClient>();

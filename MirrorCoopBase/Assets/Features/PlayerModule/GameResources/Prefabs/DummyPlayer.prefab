@@ -90,6 +90,7 @@ GameObject:
   - component: {fileID: 2522171852457383713}
   - component: {fileID: 7115678706844802926}
   - component: {fileID: 9172991761443930306}
+  - component: {fileID: 4819332668987338285}
   m_Layer: 0
   m_Name: DummyPlayer
   m_TagString: Untagged
@@ -969,6 +970,27 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _playerBodyColors: {fileID: 7115678706844802926}
+  _playerSteamPortrait: {fileID: 4819332668987338285}
+--- !u!114 &4819332668987338285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff307f1dea2141ffbfb8a30a5dea579e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _renderer: {fileID: 6596800045732520885}
+  _pictureMaterial: {fileID: 2100000, guid: 500d5f9372a4b3849b60adbd257261f2, type: 2}
+  _pictureUvRect:
+    serializedVersion: 2
+    x: 0.008
+    y: 0.069
+    width: 0.985
+    height: 0.87
 --- !u!1 &2299109828879288246
 GameObject:
   m_ObjectHideFlags: 0
