@@ -38,6 +38,9 @@ namespace Features.ShipModule.Scripts {
         private float _dodgeVel;
         private float _dodgeRangeScale = 1f;
         private float _travelSpeed;
+        private bool _isHeld;
+        private float _holdBrake;
+        private IShipTurnLimit _holdTurnLimit;
         private float _takeoffAge;
         private float _takeoffSeconds = 9f;
         private float _landAge;
@@ -54,6 +57,18 @@ namespace Features.ShipModule.Scripts {
 
         public Vector3 Position => _position;
         public Vector3 Velocity => _velocity;
+        // The ship's own travel in cruise: its cruise speed along the heading, without knockbacks, dodge or wobble
+        // (zero when it stands or flies in place).
+        public Vector3 CruiseVelocity {
+            get {
+                if (_phase != Phase.Cruise || _mode != ShipFlightMode.TravelInSpace)
+                    return Vector3.zero;
+
+                Vector3 forward = _restHeading * Vector3.forward;
+                forward.y = 0f;
+                return forward.sqrMagnitude < 0.0001f ? Vector3.zero : forward.normalized * _cruiseSpeed.Current;
+            }
+        }
         public Quaternion Rotation { get; private set; } = Quaternion.identity;
 
         public void BeginTakeoff(
@@ -84,6 +99,7 @@ namespace Features.ShipModule.Scripts {
             _bank = 0f;
             _bankVel = 0f;
             _travelSpeed = 0f;
+            _isHeld = false;
             _cruiseSpeed.Reset();
             _takeoffAge = 0f;
             _takeoffSeconds = Mathf.Max(0.2f, takeoffSeconds);
@@ -138,6 +154,16 @@ namespace Features.ShipModule.Scripts {
         public void ApplyKnockback(Vector3 velocity, float fadeSeconds, float maxAcceleration) =>
             _knockback.Apply(velocity, fadeSeconds, maxAcceleration);
 
+        public bool IsHeld => _isHeld;
+
+        // Held: the cruise speed brakes to 0 at this rate whatever the throttle asks for, and the helm turns the ship only
+        // where the holder's turn limit lets it (null: anywhere).
+        public void SetHold(bool isHeld, float brakeAcceleration, IShipTurnLimit turnLimit) {
+            _isHeld = isHeld;
+            _holdBrake = Mathf.Max(0f, brakeAcceleration);
+            _holdTurnLimit = isHeld ? turnLimit : null;
+        }
+
         // The ship as a whole moves along the direction at least this fast, whatever its own flight does.
         public void SustainKnockback(Vector3 direction, float minimumSpeed) {
             Vector3 ownVelocity = _velocity - _knockback.Velocity;
@@ -164,6 +190,8 @@ namespace Features.ShipModule.Scripts {
         }
 
         public void Stop() {
+            _isHeld = false;
+            _holdTurnLimit = null;
             _phase = Phase.Idle;
             _velocity = Vector3.zero;
             _landVelocity = Vector3.zero;
@@ -196,8 +224,9 @@ namespace Features.ShipModule.Scripts {
             ApplyAttitude(dt, true);
             if (Mathf.Abs(_turn) > 0.001f) {
                 float turnRate = _settings != null ? _settings.TurnRate : 80f;
-                _restHeading = Quaternion.AngleAxis(_turn * turnRate * dt, Vector3.up) * _restHeading;
-                _restHeading = FlattenHeading(_restHeading);
+                Quaternion next = FlattenHeading(Quaternion.AngleAxis(_turn * turnRate * dt, Vector3.up) * _restHeading);
+                if (!_isHeld || _holdTurnLimit == null || _holdTurnLimit.AllowsTurn(CruiseAnchor(), _restHeading, next))
+                    _restHeading = next;
             }
 
             if (_mode == ShipFlightMode.TravelInSpace)
@@ -208,7 +237,9 @@ namespace Features.ShipModule.Scripts {
 
         private void AdvanceRoute(float dt) {
             float maxAcceleration = _settings != null ? _settings.CruiseAcceleration : 0f;
-            float speed = _cruiseSpeed.Step(_travelSpeed, maxAcceleration, dt);
+            float speed = _isHeld
+                ? _cruiseSpeed.Step(0f, _holdBrake, dt)
+                : _cruiseSpeed.Step(_travelSpeed, maxAcceleration, dt);
             Vector3 forward = _restHeading * Vector3.forward;
             forward.y = 0f;
             if (forward.sqrMagnitude < 0.0001f)

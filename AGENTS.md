@@ -115,7 +115,7 @@ types.
      `Features.EmoteModule.Contracts`, `Features.EmoteModule.Data` (no references), `Features.CoroutineRunnerModule`,
      `Features.LoadingScreenModule.Contracts` (no references), `Features.SettingsModule.Data` (no references),
      `Features.SavingSystemModule.Contracts`,
-     `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.BehaviourTreeModule` (Zenject; its `.Network`
+     `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.DirectorModule.Contracts` (no references), `Features.DirectorModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.BehaviourTreeModule` (Zenject; its `.Network`
      (Mirror) and `.Editor` assemblies are in its file); third-party
      `QuickOutline` also has its own asmdef (the unused `Mini Mapa(Radar)` pack was deleted on 2026-10-25).
   2. `Features.CharacterMovableModule` (Contracts, FloatingController, Address, Stats, Input),
@@ -131,10 +131,10 @@ types.
      `Features.InventoryModule`, `Features.ConstellationSearchModule`, `Features.PoiChallengeModule`.
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
      explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`.
-  6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
+  6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule).
   7. `Features.StagePresetModule`, `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
-     `Features.SonarModule`, `Features.ContractModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
+     `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
   8. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
   `NetworkModelModule.Editor.Tests`); its file says what they cover.
@@ -172,6 +172,9 @@ types.
 | [VoiceModule](MirrorCoopBase/Assets/Features/VoiceModule/AGENTS.md) | voice chat: Dissonance's voices as streams anything can read, played through FMOD events (3D for the living, 2D among the dead), voice effects |
 | [AmbienceModule](MirrorCoopBase/Assets/Features/AmbienceModule/AGENTS.md) | the session's music: idle and tension by the danger near the player, the star finding music during a constellation search |
 | [DangerModule](MirrorCoopBase/Assets/Features/DangerModule/AGENTS.md) | how dangerous it is near the local player (0 to 1; always 0 for now) |
+| [DirectorModule](MirrorCoopBase/Assets/Features/DirectorModule/AGENTS.md) | the server's tension director in flight: the crew's tension 0..1 and its phase (calm, build-up, peak, relief), the contract's floor and ceiling, threat cards by tension and budget, sensors |
+| [MeteorModule](MirrorCoopBase/Assets/Features/MeteorModule/AGENTS.md) | the director's meteor shower: with no warning, a stream of meteors from one side in front of the ship, each aimed at its launch where the ship will be; they hit the hull (damage, breaks, push, shake) or are shot down |
+| [TentacleModule](MirrorCoopBase/Assets/Features/TentacleModule/AGENTS.md) | the director's anchor tentacle (PLACEHOLDER art): with no warning it grabs the cruising ship's deck edge, stops it, drags it back with jerks; guns and slaps kill it |
 | [ScreenShakeModule](MirrorCoopBase/Assets/Features/ScreenShakeModule/AGENTS.md) | screen shake through the Cinemachine noise, the strongest shake wins; explosions only for now |
 | [ExplosionModule](MirrorCoopBase/Assets/Features/ExplosionModule/AGENTS.md) | explosions as presets (small, medium, large): a wave spreading from the centre throws items and knocks ragdolls down for a while; the service, the receivers, the lobby test mine |
 | [MovingPlatformModule](MirrorCoopBase/Assets/Features/MovingPlatformModule/AGENTS.md) | riding moving carriers (`CarrierRider`, used by the ship's deck too) and the lobby's test platform flying around a circle, its start / stop button |

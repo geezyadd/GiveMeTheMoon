@@ -25,6 +25,7 @@ namespace Features.ShipModule.Scripts {
             Container.BindInterfacesTo<ShipHullStatSource>().AsSingle();
             Container.BindInterfacesTo<ShipHullDamageRule>().AsSingle();
             Container.BindInterfacesTo<ShipHullEventBus>().AsSingle();
+            Container.Bind<ShipHullImmortality>().AsSingle();
             Container.BindInterfacesTo<ShipHullService>().AsSingle();
             Container.BindInterfacesTo<ShipConditionWriter>().AsSingle();
             Container.BindInterfacesTo<ShipModuleWorkingState>().AsSingle();

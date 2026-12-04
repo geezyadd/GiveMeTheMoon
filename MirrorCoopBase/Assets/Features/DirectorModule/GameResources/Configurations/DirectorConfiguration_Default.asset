@@ -1,0 +1,339 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 74a7f07f420b4c75b276fca6a0e019b1, type: 3}
+  m_Name: DirectorConfiguration_Default
+  m_EditorClassIdentifier: 
+  _isEnabled: 1
+  _difficultyMultiplier: 1
+  _sampleIntervalSeconds: 1
+  _peakTension: 0.7
+  _reliefEndTension: 0.25
+  _tensionOnCardStart: 0.5
+  _tensionPerHullShare: 2
+  _decayDelaySeconds: 3
+  _decayPerSecond: 0.03
+  _calm:
+    _minSeconds: 8
+    _maxSeconds: 12
+    _maxCardTension: 0
+    _budgetShare: 0
+    _minBudget: 0
+    _startIntervalSeconds: 5
+  _buildUp:
+    _minSeconds: 25
+    _maxSeconds: 35
+    _maxCardTension: 0.5
+    _budgetShare: 0.6
+    _minBudget: 0.5
+    _startIntervalSeconds: 8
+  _peak:
+    _minSeconds: 20
+    _maxSeconds: 25
+    _maxCardTension: 1
+    _budgetShare: 1.2
+    _minBudget: 0.75
+    _startIntervalSeconds: 3
+  _relief:
+    _minSeconds: 12
+    _maxSeconds: 30
+    _maxCardTension: 0
+    _budgetShare: 0
+    _minBudget: 0
+    _startIntervalSeconds: 5
+  _restSecondsByLivingPlayers:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 1
+      value: 1.6
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 2
+      value: 1.3
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 3
+      value: 1.1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 4
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _baseBudgetByLoop:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0.33333334
+      outSlope: 0.33333334
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 6
+      value: 3
+      inSlope: 0.33333334
+      outSlope: 0.33333334
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _modifiers:
+  - _signalId: living_players
+    _multiplier:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 1
+        value: 0.65
+        inSlope: 0.15
+        outSlope: 0.15
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 2
+        value: 1
+        inSlope: 0.15
+        outSlope: 0.2
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 3
+        value: 1.2
+        inSlope: 0.2
+        outSlope: 0.2
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 4
+        value: 1.4
+        inSlope: 0.2
+        outSlope: 0.2
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  - _signalId: hull_share
+    _multiplier:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0.5
+        inSlope: 0.2
+        outSlope: 0.2
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.5
+        value: 0.6
+        inSlope: 0.2
+        outSlope: 2
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.7
+        value: 1
+        inSlope: 2
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  - _signalId: broken_modules
+    _multiplier:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: -0.15
+        outSlope: -0.15
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1
+        value: 0.85
+        inSlope: -0.15
+        outSlope: -0.15
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 2
+        value: 0.7
+        inSlope: -0.15
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 5
+        value: 0.7
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  - _signalId: ship_speed
+    _multiplier:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0.2
+        outSlope: 0.2
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 1.5
+        value: 1.1
+        inSlope: 0.2
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 3
+        value: 1.1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  _holds:
+  - _id: open_breaches
+    _displayName: Too many open breaches
+    _isRelief: 0
+    _conditions:
+    - _signalId: open_breaches
+      _comparison: 3
+      _value: 3
+  _threats:
+  - _id: ship_random_breach
+    _displayName: Hull breach
+    _tension: 0.15
+    _amount: 1
+    _weight: 1.5
+    _cooldownSeconds: 20
+    _minLoop: 0
+    _conditions:
+    - _signalId: hull_share
+      _comparison: 4
+      _value: 0.3
+    - _signalId: open_breaches
+      _comparison: 0
+      _value: 1
+  - _id: ship_random_breakdown
+    _displayName: Module breakdown
+    _tension: 0.15
+    _amount: 1
+    _weight: 1.5
+    _cooldownSeconds: 25
+    _minLoop: 0
+    _conditions:
+    - _signalId: broken_modules
+      _comparison: 0
+      _value: 2
+  - _id: ship_meteor_shower
+    _displayName: Meteor shower
+    _tension: 0.4
+    _amount: 8
+    _weight: 1
+    _cooldownSeconds: 60
+    _minLoop: 0
+    _conditions: []
+  - _id: ship_tentacle_anchor
+    _displayName: Tentacle anchor
+    _tension: 0.5
+    _amount: 1
+    _weight: 1
+    _cooldownSeconds: 90
+    _minLoop: 0
+    _conditions: []
+  - _id: ship_tentacle_grabber
+    _displayName: Tentacle grabber
+    _tension: 0.4
+    _amount: 1
+    _weight: 1
+    _cooldownSeconds: 60
+    _minLoop: 0
+    _conditions: []

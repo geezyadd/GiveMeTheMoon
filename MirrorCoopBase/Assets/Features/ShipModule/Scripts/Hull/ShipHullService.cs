@@ -8,16 +8,19 @@ namespace Features.ShipModule.Scripts.Hull {
         private readonly IShipHullDamageRule _shipHullDamageRule;
         private readonly IShipHullEventPublisher _shipHullEventPublisher;
         private readonly ShipHullConfiguration _shipHullConfiguration;
+        private readonly ShipHullImmortality _shipHullImmortality;
 
         public ShipHullService(
             IShipHullStatSource shipHullStatSource,
             IShipHullDamageRule shipHullDamageRule,
             IShipHullEventPublisher shipHullEventPublisher,
-            ShipHullConfiguration shipHullConfiguration) {
+            ShipHullConfiguration shipHullConfiguration,
+            ShipHullImmortality shipHullImmortality) {
             _shipHullStatSource = shipHullStatSource;
             _shipHullDamageRule = shipHullDamageRule;
             _shipHullEventPublisher = shipHullEventPublisher;
             _shipHullConfiguration = shipHullConfiguration;
+            _shipHullImmortality = shipHullImmortality;
         }
 
         // A destroyed hull takes no more hits until it is repaired, so OnDestroyed fires once per loss.
@@ -25,7 +28,9 @@ namespace Features.ShipModule.Scripts.Hull {
             if (_shipHullStatSource.TryGetHull(out IShipHullStat hull) == false || hull.Current <= 0f)
                 return;
 
-            hull.ServerSubtract(_shipHullDamageRule.CalculateDealtDamage(damage.Amount, hull.Armor));
+            bool isSpared = _shipHullImmortality.IsOn && damage.Cause != ShipDamageCause.Debug;
+            if (!isSpared)
+                hull.ServerSubtract(_shipHullDamageRule.CalculateDealtDamage(damage.Amount, hull.Armor));
             _shipHullEventPublisher.PublishDamaged(damage, hull.Current);
             if (hull.Current <= 0f)
                 _shipHullEventPublisher.PublishDestroyed();

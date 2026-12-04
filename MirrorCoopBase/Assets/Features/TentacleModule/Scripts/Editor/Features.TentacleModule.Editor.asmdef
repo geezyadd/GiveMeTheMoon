@@ -1,0 +1,24 @@
+{
+    "name": "Features.TentacleModule.Editor",
+    "rootNamespace": "Features.TentacleModule.Editor",
+    "references": [
+        "Features.TentacleModule",
+        "Features.TargetModule",
+        "Features.ActiveRagdollModule",
+        "Features.ActiveRagdollModule.Editor",
+        "Unity.Animation.Rigging",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
