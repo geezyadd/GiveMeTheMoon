@@ -1,0 +1,304 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 036200ab5c79d5e41a94ddf2557b9835, type: 3}
+  m_Name: TentacleRagdollProfile
+  m_EditorClassIdentifier: 
+  _limbs:
+  - BonePath: root/spline_def_01.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x
+    Mass: 40
+    DriveSpring: 6000
+    Radius: 0.6
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x
+    Mass: 37.866665
+    DriveSpring: 5700
+    Radius: 0.572
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x
+    Mass: 35.733334
+    DriveSpring: 5400
+    Radius: 0.544
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x
+    Mass: 33.6
+    DriveSpring: 5100
+    Radius: 0.51600003
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x
+    Mass: 31.466667
+    DriveSpring: 4800
+    Radius: 0.488
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x
+    Mass: 29.333332
+    DriveSpring: 4500
+    Radius: 0.46
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x
+    Mass: 27.2
+    DriveSpring: 4200
+    Radius: 0.432
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x
+    Mass: 25.066666
+    DriveSpring: 3900
+    Radius: 0.404
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x
+    Mass: 22.933332
+    DriveSpring: 3599.9998
+    Radius: 0.37600002
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x
+    Mass: 20.8
+    DriveSpring: 3300
+    Radius: 0.348
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x/spline_def_12.x
+    Mass: 18.666666
+    DriveSpring: 3000
+    Radius: 0.32
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x/spline_def_12.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x/spline_def_12.x/spline_def_13.x
+    Mass: 16.533333
+    DriveSpring: 2700
+    Radius: 0.292
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x/spline_def_12.x/spline_def_13.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x/spline_def_12.x/spline_def_13.x/spline_def_14.x
+    Mass: 14.4
+    DriveSpring: 2400
+    Radius: 0.264
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x/spline_def_12.x/spline_def_13.x/spline_def_14.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x/spline_def_12.x/spline_def_13.x/spline_def_14.x/spline_def_15.x
+    Mass: 12.266666
+    DriveSpring: 2100
+    Radius: 0.236
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x/spline_def_12.x/spline_def_13.x/spline_def_14.x/spline_def_15.x
+    EndBonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x/spline_def_12.x/spline_def_13.x/spline_def_14.x/spline_def_15.x/spline_def_16.x
+    Mass: 10.133333
+    DriveSpring: 1800
+    Radius: 0.208
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  - BonePath: root/spline_def_01.x/spline_def_02.x/spline_def_03.x/spline_def_04.x/spline_def_05.x/spline_def_06.x/spline_def_07.x/spline_def_08.x/spline_def_09.x/spline_def_10.x/spline_def_11.x/spline_def_12.x/spline_def_13.x/spline_def_14.x/spline_def_15.x/spline_def_16.x
+    EndBonePath: 
+    Mass: 8
+    DriveSpring: 1500
+    Radius: 0.18
+    FallbackLength: 0.6
+    Hovered: 0
+    HeightReference: 0
+    Limits:
+      BendAxis: {x: 0, y: 0, z: 0}
+      MinBend: -45
+      MaxBend: 45
+      Twist: 20
+      Swing: 20
+  _massMultiplier: 1
+  _damperToSpringRatio: 0.1
+  _angularLimit: 60
+  _angularDamping: 2
+  _maxAngularVelocity: 50
+  _ignoreNearbyLimbCollisions: 1
+  _poseForce: 120
+  _poseDamping: 10
+  _poseTorque: 20
+  _rootSwingDamping: 0
+  _maxFacingTurnDegreesPerSecond: 0
+  _stand:
+    GroundMask:
+      serializedVersion: 2
+      m_Bits: 4294967295
+    MaxStandSlope: 50
+    MinSupportMass: 500
+    ProbeRadius: 0.15
+    ProbeExtraLength: 0.3
+    StandPauseAfterJump: 0.3
+    HeldSpotSpring: 4
+    HeldSpotDamping: 4
+    HeldSpotTolerance: 0.05
+    StandForce: 100
+    StandSmoothing: 0.25
+    LegReachTolerance: 0.05
+    LegReachSmoothing: 0.1
+    LegReachRiseSpeed: 0.5
+    MaxLegReachDrop: 0.6
+    LandingSagPerSpeed: 0.03
+    MaxLandingSag: 0.3
+    LandingSagSeconds: 0.35
+    LandingSagSinkShare: 0.3
+    AirGravityRamp:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    AirGravityRampSpeed: 1
+    MaxAirGravity: -500
+    UnityGravityBelowControl: 0.9
+    VelocityKeptPer60th: 0.85
+  _knockdownRecoverSeconds: 0.6
+  _knockdownJointDamperShare: 0.5
+  _knockdownJointLimitShare: 0.6
+  _radiusMultiplier: 1.3

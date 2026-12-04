@@ -19,7 +19,7 @@ stay capsules; the feel numbers are not tuned. The animator and its parameters a
 `Features.PlayerBodyModule` (layer 5; references Mirror, Zenject, `CharacterMovableModule`, `ActiveRagdollModule`,
 `FloatingControllerModule`, `CameraModule`, `PlayerReplicaModule`, `PlayerAnimationModule`, `GameCoreModule.Contracts`,
 `Unity.Animation.Rigging`, `AttackModule`, `AttackModule.Contracts`, `GrabModule`, `TargetModule`, `InputModule`,
-`InputModuleRalization`). No installer: nothing is bound. Editor code in `Features.PlayerBodyModule.Editor`; tests in
+`InputModuleRalization`, `ExplosionModule.Contracts`, `WeaponModule.Contracts`, `TentacleModule.Contracts`). No installer: nothing is bound. Editor code in `Features.PlayerBodyModule.Editor`; tests in
 `Features.PlayerBodyModule.Editor.Tests` (`PlayerAttackPressRuleTests`: a free press counts, an item in the hand, a
 seat, a control block, a free cursor or a running attack refuse it; `HitPushRuleTests`: a fast limb scaled, a slow
 one raised to the minimum along its motion, a still one toward the head).
@@ -150,3 +150,15 @@ on every peer a shot pushes the struck limb by the weapon's push speed at the st
 (`Body Share` 0.25, `Knockdown Body Share` 0.6 for a shot that knocks down) and a knockdown shot makes the ragdoll limp
 for its time (`RagdollKnockdown`; `PlayerExplosionReaction` keeps the walk off meanwhile). A shot on the capsule pushes
 the nearest limb. A seated player and a sleeping ragdoll are left alone.
+
+## Tentacle grabs
+`PlayerTentacleCatch` (on `DummyPlayer`, next to `PlayerExplosionReaction`, same references) is the player's
+`ITentacleCatchable` (TentacleModule.Contracts): parts = the ragdoll limbs, grip point = the root limb. Caught by a
+grabber, on the peer that simulates the real body (the owner; not a copy, not a sleeping ragdoll) the ragdoll stays limp
+(`Held Limp Seconds` 0.5, renewed every step) and only its root limb is pulled onto the grabber's carry point
+(`HoldAt`) and carried at its velocity (`Hold Pull` 50 per metre, at most `Max Hold Pull Speed` 80 m/s on top); the other
+limbs just hang on it, so the body stays a ragdoll. `GripVelocity` (the root limb's velocity) lets the tentacle's tip
+lead onto the player; thrown, every limb gets the throw
+velocity, dropped, nothing; either way it stays limp `Released Limp Seconds` (1.2). A seated player is not caught.
+Caught, the server's copy drops everything the player carries (`Grab`: the player's `GrabController`,
+`ServerDropEverything`, as on death).

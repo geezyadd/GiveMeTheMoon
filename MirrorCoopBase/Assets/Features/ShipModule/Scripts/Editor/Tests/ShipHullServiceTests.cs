@@ -82,7 +82,7 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
 
         [Test]
         public void WhenNoShipIsBound_ThenHitDoesNothing() {
-            new ShipHullService(new FakeShipHullStatSource(null), new ShipHullDamageRule(_configuration), _events, _configuration)
+            new ShipHullService(new FakeShipHullStatSource(null), new ShipHullDamageRule(_configuration), _events, _configuration, new ShipHullImmortality())
                 .ServerApplyDamage(Hit(LETHAL_HIT));
 
             Assert.AreEqual(0, _damagedCount);
@@ -139,7 +139,7 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
         }
 
         private ShipHullService CreateService(IShipHullStat hull) =>
-            new ShipHullService(new FakeShipHullStatSource(hull), new ShipHullDamageRule(_configuration), _events, _configuration);
+            new ShipHullService(new FakeShipHullStatSource(hull), new ShipHullDamageRule(_configuration), _events, _configuration, new ShipHullImmortality());
 
         private static ShipDamage Hit(float amount) =>
             new ShipDamage(amount, ShipDamageCause.Debug, Vector3.zero);

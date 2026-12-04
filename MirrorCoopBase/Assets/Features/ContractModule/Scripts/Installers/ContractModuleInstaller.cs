@@ -32,6 +32,7 @@ namespace Features.ContractModule.Scripts.Installers {
             Container.BindInterfacesTo<ContractBoardWindowSystem>().AsSingle();
             Container.BindInterfacesTo<ContractBoardRangeSystem>().AsSingle();
             Container.BindInterfacesTo<ContractHudWindowSystem>().AsSingle();
+            Container.BindInterfacesTo<ContractTensionLimitsSystem>().AsSingle();
             InstallPointsOfInterest();
         }
 

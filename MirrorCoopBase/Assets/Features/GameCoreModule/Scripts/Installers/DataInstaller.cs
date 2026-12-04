@@ -42,6 +42,8 @@ using Features.ConstellationModule.Data.Generated;
 using Features.ConstellationSearchModule.Data;
 using Features.ConstellationSearchModule.Data.Generated;
 using Features.DangerModule.Data;
+using Features.DirectorModule.Data;
+using Features.DirectorModule.Scripts.Core;
 using Features.TelescopeModule.Models;
 using Features.StagePresetModule.Data;
 using Features.StagePresetModule.Data.Generated;
@@ -149,6 +151,9 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<ConstellationChartModel>().AsSingle();
             Container.Bind<ConstellationObservationModel>().AsSingle();
             Container.Bind<DangerModel>().AsSingle();
+            Container.Bind<TensionModel>().AsSingle();
+            Container.Bind<DirectorSignals>().AsSingle();
+            Container.Bind<DirectorDifficultyModel>().AsSingle();
             Container.Bind<MusicMuteModel>().AsSingle();
             Container.Bind<HudVisibilityModel>().AsSingle();
             Container.Bind<LocalTelescopeModel>().AsSingle();

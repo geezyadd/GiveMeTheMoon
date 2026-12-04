@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0c0bdf34b8af4394993cf8882f210bbf
+    m_Address: DirectorConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1031f99418004324d91778747116c3c4
     m_Address: SonarConfiguration_Default
     m_ReadOnly: 0
@@ -205,6 +210,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c60857d31a3a9740ad570e7cca6a13b
+    m_Address: TentacleConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a0d881f442754f33867f61b267c2695b
     m_Address: ShipDamageConfiguration_Default
     m_ReadOnly: 0
@@ -327,6 +337,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f3722ec860cc0114b924667a63265318
     m_Address: ContractSkyConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f8bd174ae5c84dd3bbff46d47c76ad44
+    m_Address: MeteorShowerConfiguration_Default
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

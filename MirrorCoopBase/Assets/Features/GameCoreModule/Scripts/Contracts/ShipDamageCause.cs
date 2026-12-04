@@ -4,6 +4,8 @@ namespace Features.GameCoreModule.Contracts {
         Debug = 1,
         Collision = 2,
         // An open hull breach slowly losing HP.
-        HullLeak = 3
+        HullLeak = 3,
+        // A meteor of the director's meteor shower.
+        Meteor = 4
     }
 }
