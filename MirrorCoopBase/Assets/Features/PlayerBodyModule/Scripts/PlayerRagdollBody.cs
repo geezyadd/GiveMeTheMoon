@@ -67,6 +67,11 @@ namespace Features.PlayerBodyModule {
             _movableBody = new RagdollMovableBody(_ragdoll, _parts.Ground, _parts.Ride);
             _capsuleColliders = new CapsuleColliders(_capsule.transform, _ragdoll.transform);
             _modelRenderers = _ragdoll.GetComponentsInChildren<Renderer>(true);
+            // The skins recompute their bounds from the bones every frame: the imported bind-pose bounds sit around the
+            // hips, so an arm raised into a first-person view looking up (or a limb flung far off) was culled whole.
+            foreach (Renderer modelRenderer in _modelRenderers)
+                if (modelRenderer is SkinnedMeshRenderer skin)
+                    skin.updateWhenOffscreen = true;
             Transform ragdollTransform = _ragdoll.transform;
             _home = ragdollTransform.parent;
             _homeLocalPosition = ragdollTransform.localPosition;
