@@ -37,6 +37,6 @@ namespace Features.ShopModule.Scripts.Systems {
         private bool TryGetReachableVisit(IShopBuyer buyer, out ShopKioskVisit visit) =>
             _shopVisitModel.TryGetVisit(buyer.Identity, out visit)
             && visit.Kiosk != null
-            && _shopAccessService.Evaluate(buyer.Position, buyer.IsAlive, visit.Kiosk.position, ShopAccessRange.Purchase) == ShopAccessStatus.Allowed;
+            && _shopAccessService.Evaluate(buyer.Position, buyer.IsAlive, visit.Kiosk.position, visit.WorksInFlight, ShopAccessRange.Purchase) == ShopAccessStatus.Allowed;
     }
 }

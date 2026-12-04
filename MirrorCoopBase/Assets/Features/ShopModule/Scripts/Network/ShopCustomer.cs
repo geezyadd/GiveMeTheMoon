@@ -36,15 +36,15 @@ namespace Features.ShopModule.Scripts.Network {
             base.OnStopServer();
         }
 
-        public bool CanOpenShopAt(Transform kiosk) =>
-            _shopAccessService.Evaluate(Position, IsAlive, kiosk.position, ShopAccessRange.Open) == ShopAccessStatus.Allowed;
+        public bool CanOpenShopAt(ShopKioskInteractable kiosk) =>
+            _shopAccessService.Evaluate(Position, IsAlive, kiosk.transform.position, kiosk.WorksInFlight, ShopAccessRange.Open) == ShopAccessStatus.Allowed;
 
         [Server]
         public void ServerOpenShop(ShopKioskInteractable kiosk) {
-            if (CanOpenShopAt(kiosk.transform) == false)
+            if (CanOpenShopAt(kiosk) == false)
                 return;
 
-            _shopVisitModel.SetVisit(netIdentity, new ShopKioskVisit(kiosk.transform, kiosk.DeliveryPoint));
+            _shopVisitModel.SetVisit(netIdentity, new ShopKioskVisit(kiosk.transform, kiosk.DeliveryPoint, kiosk.WorksInFlight));
             TargetOpenShop(kiosk);
         }
 
@@ -52,7 +52,7 @@ namespace Features.ShopModule.Scripts.Network {
         [TargetRpc]
         private void TargetOpenShop(ShopKioskInteractable kiosk) {
             if (kiosk != null)
-                _shopModel.Open(kiosk.transform);
+                _shopModel.Open(kiosk.transform, kiosk.WorksInFlight);
         }
     }
 }

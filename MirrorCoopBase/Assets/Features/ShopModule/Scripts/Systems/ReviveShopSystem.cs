@@ -38,7 +38,7 @@ namespace Features.ShopModule.Scripts.Systems {
 
             long price = _reviveConfiguration.RevivePrice;
             ReviveRequest request = new(
-                _shopAccessService.Evaluate(buyer.Position, buyer.IsAlive, visit.Kiosk.position, ShopAccessRange.Purchase),
+                _shopAccessService.Evaluate(buyer.Position, buyer.IsAlive, visit.Kiosk.position, visit.WorksInFlight, ShopAccessRange.Purchase),
                 _deadCrewService.IsOnline(target),
                 _deadCrewService.IsDead(target),
                 wallet.Balance,

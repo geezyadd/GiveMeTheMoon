@@ -61,7 +61,7 @@ namespace Features.ShopModule.Scripts.Systems {
         }
 
         private void OpenShop() =>
-            _shopModel.Open(null);
+            _shopModel.Open(null, false);
     }
 }
 #endif

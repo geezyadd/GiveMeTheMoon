@@ -21,9 +21,10 @@ namespace Features.ShopModule.Scripts.Core {
             _shopAccessRule = shopAccessRule;
         }
 
-        public ShopAccessStatus Evaluate(Vector3 playerPosition, bool isAlive, Vector3 kioskPosition, ShopAccessRange range) =>
+        public ShopAccessStatus Evaluate(Vector3 playerPosition, bool isAlive, Vector3 kioskPosition, bool worksInFlight, ShopAccessRange range) =>
             _shopAccessRule.Evaluate(
                 _shipRunModel.Phase == ShipRunPhase.Build,
+                worksInFlight,
                 isAlive,
                 Vector3.Distance(playerPosition, kioskPosition),
                 ReadMaxDistance(range));
