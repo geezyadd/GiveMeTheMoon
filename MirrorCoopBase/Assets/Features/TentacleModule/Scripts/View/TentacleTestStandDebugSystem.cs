@@ -56,7 +56,7 @@ namespace Features.TentacleModule.Scripts.View {
         }
 
         private string ReadSpawnReason() =>
-            Camera.main == null ? "no camera" : _configuration.Prefab == null ? "no tentacle prefab in the configuration" : null;
+            Camera.main == null ? "no camera" : _configuration.AnchorPrefab == null ? "no anchor tentacle prefab in the configuration" : null;
 
         private string ReadRemoveReason() =>
             _stand == null ? "no test tentacle" : null;
@@ -64,7 +64,7 @@ namespace Features.TentacleModule.Scripts.View {
         private void Spawn() {
             Remove();
             Camera camera = Camera.main;
-            if (camera == null || _configuration.Prefab == null)
+            if (camera == null || _configuration.AnchorPrefab == null)
                 return;
 
             Vector3 forward = camera.transform.forward;
@@ -76,9 +76,10 @@ namespace Features.TentacleModule.Scripts.View {
             _stand.transform.SetPositionAndRotation(grip, Quaternion.LookRotation(Vector3.Cross(Vector3.up, forward), Vector3.up));
             Vector3 rootWorld = _stand.transform.TransformPoint(new Vector3(_configuration.RootOutMeters, -_configuration.RootDownMeters, 0f));
             Quaternion rootRotation = TentacleGrabRule.Upright(grip - rootWorld, Quaternion.identity);
-            _body = _container.InstantiatePrefabForComponent<TentacleBody>(_configuration.Prefab, rootWorld, rootRotation, _stand.transform);
+            TentacleAnchorGrip anchor = _container.InstantiatePrefabForComponent<TentacleAnchorGrip>(_configuration.AnchorPrefab, rootWorld, rootRotation, _stand.transform);
+            _body = anchor.Body;
             _body.Slapped += OnSlapped;
-            _body.Show(TEST_ID, 0, _stand.transform, Vector3.zero, rootWorld, rootRotation, _configuration.GrabSeconds);
+            anchor.Hold(TEST_ID, 0, _stand.transform, Vector3.zero, rootWorld, rootRotation, _configuration.GrabSeconds);
             _health = _configuration.Health;
             Debug.Log($"[Tentacle] Test stand spawned, health {_health}.");
         }

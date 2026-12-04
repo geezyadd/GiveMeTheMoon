@@ -21,7 +21,7 @@ namespace Features.TentacleModule.Scripts.Server {
 
         public TentacleAnchor Start(ShipBase ship, TentacleGrab grab, double now) {
             double holdTime = now + _configuration.HoldDelaySeconds;
-            float reach = _configuration.Prefab != null ? _configuration.Prefab.ReachMeters : float.MaxValue;
+            float reach = _configuration.AnchorPrefab != null ? _configuration.AnchorPrefab.Body.ReachMeters : float.MaxValue;
             Vector3 gripFromPosition = Vector3.Scale(grab.GripLocal, ship.transform.lossyScale);
             TentacleAnchor anchor = new(_nextId++, ship, grab, _configuration.Health, holdTime, holdTime + NextJerkDelay(), reach, gripFromPosition);
             _anchors.Add(anchor);

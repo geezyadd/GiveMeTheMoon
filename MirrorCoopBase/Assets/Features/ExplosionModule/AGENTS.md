@@ -14,12 +14,13 @@ Built on `demo/explosion` (2026-11-26). Since 2026-11-27 an explosion looks like
 explosion (VfxModule) and shakes the screen (ScreenShakeModule); the see-through stand-in sphere is gone. Since 2026-11-27 it plays the preset's
 FMOD sound through AudioModule (all three presets on `event:/Weapon/explosion_mid` for now). No
 damage, no cover behind walls. Known limits: the centre is a world point, so an
-explosion during the flight's world shift is not moved with the world; a wave reaches a receiver by its centre only.
+explosion during the flight's world shift is not moved with the world; a wave reaches a receiver by its centre only (unless it is an `IExplosionReachPoint`).
 
 ## Assemblies
 - `Features.ExplosionModule.Contracts` (layer 1, no references): `ExplosionHit` (centre, speed at the receiver,
   upward share, knockdown seconds, `VelocityAt(point)`), `IExplosionReceiver` (centre, parts, `ReceiveExplosion`),
-  `IExplosionReceiverRegistry`. Receivers in other modules reference only this.
+  `IExplosionReceiverRegistry`, `IExplosionReachPoint` (a long receiver, a tentacle: the wave measures to its point
+  nearest the explosion instead of its centre). Receivers in other modules reference only this.
 - `Features.ExplosionModule` (layer 4; references Mirror, Zenject, Contracts, `DebugModule.Contracts`, `CameraModule`,
   `TargetModule`, `VfxModule`, `ScreenShakeModule`, `AudioModule`, `FMODUnity`). Bindings: `ExplosionModuleInstaller`, called from GameCore's
   `GlobalSceneInstaller`; the configuration is bound in `ConfigurationInstaller`

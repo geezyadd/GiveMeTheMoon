@@ -40,7 +40,7 @@ namespace Features.TentacleModule.Scripts.Server {
 
         // Only in cruise, on the server, with no tentacle holding the ship yet.
         public bool CanStart(in ThreatContext context) =>
-            NetworkServer.active && _configuration.Prefab != null && _shipRunModel.IsAvailable && _shipRunModel.Phase == ShipRunPhase.Cruise
+            NetworkServer.active && _configuration.AnchorPrefab != null && _shipRunModel.IsAvailable && _shipRunModel.Phase == ShipRunPhase.Cruise
             && _tentacleServer.Anchors.Count == 0 && _shipHullStepSource.TryGetStep(out _);
 
         public IThreatRun Start(in ThreatContext context) {

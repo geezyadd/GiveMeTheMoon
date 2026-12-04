@@ -2,11 +2,15 @@ using Features.TentacleModule.Scripts.View;
 using UnityEngine;
 
 namespace Features.TentacleModule.Scripts.Configuration {
-    // The anchor tentacle card's numbers: where it grabs, how it holds the ship, how hard it is to kill.
+    // The tentacles' looks (prefab variants of the one base) and the anchor tentacle card's numbers: where it grabs, how
+    // it holds the ship, how hard it is to kill.
     [CreateAssetMenu(fileName = nameof(TentacleConfiguration) + "_Default", menuName = "Configurations/Tentacle/" + nameof(TentacleConfiguration))]
     public sealed class TentacleConfiguration : ScriptableObject {
         [Header("Look (PLACEHOLDER art, see GameResources/Placeholder/README.md)")]
-        [SerializeField] private TentacleBody _prefab;
+        [Tooltip("The anchor: holds the ship's bow (Tentacle_Anchor, a variant of Tentacle_Base).")]
+        [SerializeField] private TentacleAnchorGrip _anchorPrefab;
+        [Tooltip("The grabber: catches a player (Tentacle_Grabber, a variant of Tentacle_Base).")]
+        [SerializeField] private TentacleGrabberHand _grabberPrefab;
         [Tooltip("Seconds the tentacle takes to reach the hull and grab it.")]
         [SerializeField, Min(0.05f)] private float _grabSeconds = 0.4f;
         [Tooltip("Seconds from the spawn before the ship is held: the tentacle grows and closes on the hull first (the body's reach delay plus the grab seconds and a little), so the ship stops when it is grabbed, not before.")]
@@ -42,8 +46,11 @@ namespace Features.TentacleModule.Scripts.Configuration {
         [SerializeField, Min(1f)] private float _health = 100f;
         [Tooltip("Damage of one slap.")]
         [SerializeField, Min(0f)] private float _slapDamage = 20f;
+        [Tooltip("An explosion's damage per m/s of its wave's speed where it reaches the tentacle (Small 15, Medium 22, Large 32 m/s at the centre, less farther out).")]
+        [SerializeField, Min(0f)] private float _explosionDamagePerSpeed = 8f;
 
-        public TentacleBody Prefab => _prefab;
+        public TentacleAnchorGrip AnchorPrefab => _anchorPrefab;
+        public TentacleGrabberHand GrabberPrefab => _grabberPrefab;
         public float GrabSeconds => _grabSeconds;
         public float HoldDelaySeconds => _holdDelaySeconds;
         public float GoneSeconds => _goneSeconds;
@@ -60,5 +67,6 @@ namespace Features.TentacleModule.Scripts.Configuration {
         public float JerkShakeStrength => _jerkShakeStrength;
         public float Health => _health;
         public float SlapDamage => _slapDamage;
+        public float ExplosionDamage(float waveSpeed) => waveSpeed * _explosionDamagePerSpeed;
     }
 }

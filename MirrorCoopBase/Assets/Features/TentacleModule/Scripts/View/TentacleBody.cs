@@ -1,22 +1,30 @@
 using System;
+using System.Collections.Generic;
 using Features.ActiveRagdollModule;
+using Features.ExplosionModule.Contracts;
 using Features.TargetModule;
 using Mirror;
 using UnityEngine;
 using UnityEngine.Animations.Rigging;
+using Zenject;
 
 namespace Features.TentacleModule.Scripts.View {
-    // One tentacle as a peer shows it (PLACEHOLDER art), an active ragdoll: a chain of physical segments that chase the
-    // animated pose (Appear, then the chain IK reaching for the grip on the ship). Its first segment is pinned to the
-    // root point, fixed in the world (only a floating-origin shift moves it); its tip is pulled onto the grip and, once
-    // it has reached it, pinned there exactly while it holds. The segments are solid (players
-    // bump into them and push them), are the weapon targets and the parts of its slap Target: a slap anywhere on it
-    // counts and knocks the touched segment away. A jerk snaps its root back for a moment; when it lets go it is
+    // The base of every tentacle kind (PLACEHOLDER art), as a peer shows it: an active ragdoll, a chain of physical
+    // segments that chase the animated pose (Appear, then the chain IK reaching for the grip). What it reaches for and
+    // what it does with it is the kind's own component next to it (TentacleAnchorGrip holds a point on the ship,
+    // TentacleGrabberHand catches a player); a new kind is a prefab variant of the base with its own component. Its first
+    // segment is pinned to the root point, fixed in the world (only a floating-origin shift moves it); its tip is pulled
+    // onto the grip and, when the kind asks for it (PinsTipOnGrip), pinned there exactly once it has reached it. The
+    // segments are solid (players
+    // bump into them and push them), are the weapon targets (a shot striking one is told on every peer that fires or
+    // replays it: Shot) and the parts of its slap Target: a slap anywhere on it counts and knocks the touched segment away.
+    // An explosion's wave reaches it at its segment nearest the blast, on every peer (an explosion receiver while it
+    // holds): its segments are thrown by a share of the wave and Exploded tells how hard the wave hit it there. A jerk snaps its root back for a moment; when it lets go it is
     // reeled back into the void along its own curve and stops colliding. No gravity: it floats in the void. It unreels out of the
     // void on the root point, tip first, and is reeled back into it; its material (Tentacle/Portal Lit) presses
     // whatever is below the void flat onto it, and the void opens as it comes out and closes after it has gone in.
     [DefaultExecutionOrder(-200)]
-    public sealed class TentacleBody : MonoBehaviour {
+    public sealed class TentacleBody : MonoBehaviour, IExplosionReceiver, IExplosionReachPoint {
         private const string APPEAR_LAYER = "Appear";
         private const string APPEAR_STATE = "Appear";
         private const string SIDE_PARAMETER = "TentacleSide";
@@ -63,12 +71,15 @@ namespace Features.TentacleModule.Scripts.View {
         [SerializeField, Range(0f, 1f)] private float _slapSpread = 0.6f;
         [Tooltip("How many segments on each side of the touched one share the push.")]
         [SerializeField, Min(0)] private int _slapSpreadSegments = 3;
+        [Tooltip("An explosion throws every segment by this share of the wave's velocity change at it.")]
+        [SerializeField, Range(0f, 1f)] private float _explosionPushShare = 0.5f;
 
         private RagdollLimb _rootLimb;
         private RagdollLimb _tipLimb;
         private Vector3 _rootLimbLocalPosition;
         private Quaternion _rootLimbLocalRotation;
-        private Transform _ship;
+        private Transform _gripSpace;
+        private bool _hasGrip;
         private Vector3 _rootWorld;
         private Vector3 _gripLocal;
         private Vector3 _jerkAway;
@@ -92,6 +103,9 @@ namespace Features.TentacleModule.Scripts.View {
         private Vector3[] _bindLocalPositions = Array.Empty<Vector3>();
         private float _reachMeters;
         private bool _isPinned;
+        private IExplosionReceiverRegistry _explosionRegistry;
+        private bool _isExplosionReceiver;
+        private Rigidbody[] _parts = Array.Empty<Rigidbody>();
 
         public int Id { get; private set; }
 
@@ -108,9 +122,32 @@ namespace Features.TentacleModule.Scripts.View {
         }
         public bool IsGone => _releaseAge >= _goneSeconds;
         public bool IsHolding => _releaseAge < 0f;
+        // Out of the void (unreeled) and holding: physics has the segments.
+        public bool IsOut => IsHolding && !_isRising;
+        // The tip sits exactly on the grip once it has reached it (the anchor); otherwise it is only pulled onto it.
+        public bool PinsTipOnGrip { get; set; }
+        // How much harder than usual the tip is pulled onto the grip (a grabber's swing: the tip keeps up with a fast
+        // moving grip instead of trailing it).
+        public float GripPullScale { get; set; } = 1f;
+        public Vector3 TipPosition => _tipLimb != null ? _tipLimb.Rigidbody.position : transform.position;
+        public Vector3 TipVelocity => _tipLimb != null && !_tipLimb.Rigidbody.isKinematic ? _tipLimb.Rigidbody.linearVelocity : Vector3.zero;
+        public Vector3 RootPosition => _rootWorld;
+        // The IK's reach toward the grip, 0..1.
+        public float Reach => _rig.weight;
 
         // A slap landed on it on this peer.
         public event Action<TentacleBody> Slapped;
+        // A weapon's shot struck it on this peer (the shooter's own or a replayed one).
+        public event Action<TentacleBody> Shot;
+        // An explosion's wave reached it on this peer.
+        public event Action<TentacleBody, ExplosionHit> Exploded;
+
+        public Vector3 Center => TipPosition;
+        public IReadOnlyList<Rigidbody> Parts => _parts;
+
+        [Inject]
+        private void Construct(IExplosionReceiverRegistry explosionRegistry) =>
+            _explosionRegistry = explosionRegistry;
 
         private void Awake() {
             if (_target != null)
@@ -118,6 +155,9 @@ namespace Features.TentacleModule.Scripts.View {
 
             if (_sampler != null)
                 _sampler.RigEvaluating += OnRigEvaluating;
+
+            foreach (TentacleHitbox hitbox in _hitboxes)
+                hitbox.Struck += OnStruck;
 
             if (_body.Limbs.Count == 0)
                 return;
@@ -130,6 +170,10 @@ namespace Features.TentacleModule.Scripts.View {
                 limb.Rigidbody.useGravity = false;
 
             _rootLimb.Rigidbody.isKinematic = true;
+            _parts = new Rigidbody[_body.Limbs.Count];
+            for (int i = 0; i < _parts.Length; i++)
+                _parts[i] = _body.Limbs[i].Rigidbody;
+
             _bindLocalPositions = new Vector3[_body.Limbs.Count];
             for (int i = 0; i < _body.Limbs.Count; i++)
                 _bindLocalPositions[i] = _body.Limbs[i].transform.localPosition;
@@ -146,26 +190,29 @@ namespace Features.TentacleModule.Scripts.View {
 
             if (_sampler != null)
                 _sampler.RigEvaluating -= OnRigEvaluating;
+
+            foreach (TentacleHitbox hitbox in _hitboxes)
+                hitbox.Struck -= OnStruck;
+
+            SetExplosionReceiver(false);
         }
 
-        // ship: what it grips (gripLocal in its space); the root stays at rootWorld, facing rootRotation.
-        public void Show(int id, ulong targetId, Transform ship, Vector3 gripLocal, Vector3 rootWorld, Quaternion rootRotation, float grabSeconds) {
+        // Comes out of the void at rootWorld, facing rootRotation, and reaches for the grip: gripLocal in gripSpace's
+        // space, or a world point when gripSpace is null.
+        public void Show(int id, ulong targetId, Transform gripSpace, Vector3 gripLocal, Vector3 rootWorld, Quaternion rootRotation, float grabSeconds) {
             Id = id;
             _grabSeconds = Mathf.Max(0.05f, grabSeconds);
-            _ship = ship;
             _rootWorld = rootWorld;
-            _gripLocal = gripLocal;
-            _isPinned = false;
+            SetGrip(gripSpace, gripLocal);
             transform.SetPositionAndRotation(rootWorld, rootRotation);
             if (_anchorEffect != null)
                 _anchorEffect.rotation = FLAT_EFFECT_ROTATION;
-            _ikTarget.position = ship.TransformPoint(gripLocal);
+            _ikTarget.position = Grip;
             _ikTarget.rotation = transform.rotation;
             _jerkAway = rootRotation * Vector3.back;
             _rig.weight = 0f;
             PlaceSegments();
             _reachMeters = ReachMeters;
-            IgnoreShipColliders(ship);
             StartRise();
             PinRoot();
             PlaceUnreeling();
@@ -176,9 +223,25 @@ namespace Features.TentacleModule.Scripts.View {
             if (_target != null)
                 _target.enabled = true;
 
+            SetExplosionReceiver(true);
             _animator.SetFloat(SIDE_PARAMETER, 1f);
             PlayOnAppearLayer(APPEAR_STATE);
         }
+
+        // A new grip to reach for: gripLocal in gripSpace's space, or a world point when gripSpace is null. A pinned tip
+        // lets go of the old one and takes the new one once it has reached it.
+        public void SetGrip(Transform gripSpace, Vector3 gripLocal) {
+            _gripSpace = gripSpace;
+            _gripLocal = gripLocal;
+            _hasGrip = true;
+            if (_isPinned && _tipLimb != null && IsOut)
+                _tipLimb.Rigidbody.isKinematic = false;
+
+            _isPinned = false;
+        }
+
+        public Vector3 Grip =>
+            _gripSpace != null ? _gripSpace.TransformPoint(_gripLocal) : _gripLocal;
 
         public void Jerk() =>
             _jerkAge = 0f;
@@ -208,6 +271,44 @@ namespace Features.TentacleModule.Scripts.View {
             if (_target != null)
                 _target.enabled = false;
 
+            SetExplosionReceiver(false);
+        }
+
+        public Vector3 NearestPointTo(Vector3 center) {
+            Vector3 nearest = transform.position;
+            float best = float.MaxValue;
+            foreach (Rigidbody part in _parts) {
+                float distance = (part.position - center).sqrMagnitude;
+                if (distance < best) {
+                    best = distance;
+                    nearest = part.position;
+                }
+            }
+
+            return nearest;
+        }
+
+        public void ReceiveExplosion(ExplosionHit hit) {
+            if (!IsHolding)
+                return;
+
+            foreach (Rigidbody part in _parts) {
+                if (!part.isKinematic)
+                    part.AddForce(hit.VelocityAt(part.worldCenterOfMass) * _explosionPushShare, ForceMode.VelocityChange);
+            }
+
+            Exploded?.Invoke(this, hit);
+        }
+
+        private void SetExplosionReceiver(bool isReceiver) {
+            if (_explosionRegistry == null || _isExplosionReceiver == isReceiver)
+                return;
+
+            _isExplosionReceiver = isReceiver;
+            if (isReceiver)
+                _explosionRegistry.Add(this);
+            else
+                _explosionRegistry.Remove(this);
         }
 
         private void Update() {
@@ -278,14 +379,14 @@ namespace Features.TentacleModule.Scripts.View {
                 EndRise();
             }
 
-            if (!IsHolding || _ship == null)
+            if (!IsHolding || !_hasGrip)
                 return;
 
             Rigidbody tip = _tipLimb.Rigidbody;
-            Vector3 grip = _ship.TransformPoint(_gripLocal);
+            Vector3 grip = Grip;
             // Reached out, it takes hold once the grip comes within the chain's length and keeps it from then on; a
             // grip that never comes that close it only reaches for, until the server says it missed.
-            if (!_isPinned && _rig.weight >= _pinAtReach && Vector3.Distance(_rootLimb.Rigidbody.position, grip) <= _reachMeters)
+            if (PinsTipOnGrip && !_isPinned && _rig.weight >= _pinAtReach && Vector3.Distance(_rootLimb.Rigidbody.position, grip) <= _reachMeters)
                 _isPinned = true;
 
             if (_isPinned) {
@@ -293,9 +394,9 @@ namespace Features.TentacleModule.Scripts.View {
                 return;
             }
 
-            float pull = _gripPull * Mathf.Clamp01(_rig.weight);
+            float pull = _gripPull * GripPullScale * Mathf.Clamp01(_rig.weight);
             if (pull > 0f)
-                _tipLimb.AddAcceleration((grip - tip.position) * pull - tip.linearVelocity * _gripDamping);
+                _tipLimb.AddAcceleration((grip - tip.position) * pull - tip.linearVelocity * (_gripDamping * Mathf.Sqrt(GripPullScale)));
         }
 
         // Point to point on the grip: the tip turns to keep pointing along the chain, its position does not move.
@@ -314,8 +415,8 @@ namespace Features.TentacleModule.Scripts.View {
         // The animated pose stands shifted from the pinned root by this much (the Appear animation moves the root
         // bone): the grip target moves with it, so the reach ends on the real grip, not above it.
         private void OnRigEvaluating(Vector3 animatedPoseShift) {
-            if (_ship != null)
-                _ikTarget.position = _ship.TransformPoint(_gripLocal) + animatedPoseShift;
+            if (_hasGrip)
+                _ikTarget.position = Grip + animatedPoseShift;
         }
 
         // The share of the straighten-sink-close times that fits in the time it has to be gone.
@@ -463,20 +564,37 @@ namespace Features.TentacleModule.Scripts.View {
             }
         }
 
-        // The hull, the deck and the ship's fixed parts would fight the grip. Only the ship's own colliders: players,
-        // items and anything else with its own network identity on board still bump into it.
-        private void IgnoreShipColliders(Transform ship) {
-            NetworkIdentity shipIdentity = ship.GetComponentInParent<NetworkIdentity>();
-            foreach (Collider shipCollider in ship.GetComponentsInChildren<Collider>(true)) {
-                if (shipCollider.isTrigger || shipCollider.transform.IsChildOf(transform))
+        // What it holds on to (the ship's hull, deck and fixed parts) would fight the grip. Only the holder's own colliders:
+        // players, items and anything else with its own network identity on it still bump into it.
+        public void IgnoreHolderColliders(Transform holder) {
+            NetworkIdentity holderIdentity = holder.GetComponentInParent<NetworkIdentity>();
+            foreach (Collider holderCollider in holder.GetComponentsInChildren<Collider>(true)) {
+                if (holderCollider.isTrigger || holderCollider.transform.IsChildOf(transform))
                     continue;
 
-                if (shipCollider.GetComponentInParent<NetworkIdentity>() != shipIdentity || shipCollider.GetComponentInParent<RagdollLimb>() != null)
+                if (holderCollider.GetComponentInParent<NetworkIdentity>() != holderIdentity || holderCollider.GetComponentInParent<RagdollLimb>() != null)
                     continue;
 
-                _body.IgnoreCollisionsWith(shipCollider, true);
+                _body.IgnoreCollisionsWith(holderCollider, true);
             }
         }
+
+        // A body it carries (a caught player): their colliders stop fighting each other while it holds, and collide
+        // again once let go.
+        public void IgnoreParts(IReadOnlyList<Rigidbody> parts, bool ignore) {
+            foreach (Rigidbody part in parts) {
+                if (part == null)
+                    continue;
+
+                foreach (Collider partCollider in part.GetComponents<Collider>()) {
+                    if (!partCollider.isTrigger)
+                        _body.IgnoreCollisionsWith(partCollider, ignore);
+                }
+            }
+        }
+
+        private void OnStruck() =>
+            Shot?.Invoke(this);
 
         private void PlayOnAppearLayer(string state) {
             int layer = _animator.GetLayerIndex(APPEAR_LAYER);

@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 915a6f0ce478fe047a52ad64dc4e158d, type: 3}
   m_Name: TentacleConfiguration_Default
   m_EditorClassIdentifier: 
-  _prefab: {fileID: 1036224017849037789, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+  _anchorPrefab: {fileID: 7530755898328300197, guid: 228445329498f56429845e52c0edb44e, type: 3}
+  _grabberPrefab: {fileID: 3982306315097461404, guid: 377bdc72439c3ca478c20f7205633eb3, type: 3}
   _grabSeconds: 0.4
   _holdDelaySeconds: 0.6
   _goneSeconds: 1.5
@@ -28,3 +29,4 @@ MonoBehaviour:
   _jerkShakeStrength: 0.3
   _health: 100
   _slapDamage: 20
+  _explosionDamagePerSpeed: 8

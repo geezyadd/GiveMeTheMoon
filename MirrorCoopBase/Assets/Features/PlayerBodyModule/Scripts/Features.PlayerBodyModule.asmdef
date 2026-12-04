@@ -19,7 +19,8 @@
         "InputModule",
         "InputModuleRalization",
         "Features.ExplosionModule.Contracts",
-        "Features.WeaponModule.Contracts"
+        "Features.WeaponModule.Contracts",
+        "Features.TentacleModule.Contracts"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

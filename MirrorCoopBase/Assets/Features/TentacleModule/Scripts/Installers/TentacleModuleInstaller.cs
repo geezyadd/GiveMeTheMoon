@@ -12,6 +12,7 @@ namespace Features.TentacleModule.Scripts.Installers {
             Container.Bind<TentacleWeaponTarget>().AsSingle();
             Container.BindInterfacesTo<TentacleWeaponTargetSystem>().AsSingle();
             Container.BindInterfacesAndSelfTo<TentacleShowSystem>().AsSingle();
+            Container.BindInterfacesAndSelfTo<TentacleCatchableRegistry>().AsSingle();
             Container.Bind<ITentacleNetworkChannel>().To<TentacleNetworkChannel>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Container.BindInterfacesTo<TentacleTestStandDebugSystem>().AsSingle();

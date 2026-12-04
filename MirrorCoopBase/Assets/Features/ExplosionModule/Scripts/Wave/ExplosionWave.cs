@@ -38,7 +38,8 @@ namespace Features.ExplosionModule.Wave {
                     continue;
 
                 IExplosionReceiver receiver = receivers[i];
-                float distance = Vector3.Distance(receiver.Center, _center);
+                Vector3 reached = receiver is IExplosionReachPoint reachPoint ? reachPoint.NearestPointTo(_center) : receiver.Center;
+                float distance = Vector3.Distance(reached, _center);
                 if (distance > radius || _reachedReceivers.Add(receiver) == false)
                     continue;
 

@@ -1,19 +1,33 @@
-# TentacleModule — the anchor tentacle
+# TentacleModule — the tentacles
 
 The director's card `ship_tentacle_anchor`: with no warning at all a tentacle comes out of the void ahead of the
-cruising ship, grabs its bow fast and holds it still until the crew kills it (guns or slaps). Later
-steps (not built): a grabber that throws a player off the ship, breakers that pull the ship apart. Read the
+cruising ship, grabs its bow fast and holds it still until the crew kills it (guns or slaps). The grabber (catches a
+player) is built and stands in the lobby; its game card (catch and hold until knocked off) is not built yet, nor are
+the breakers that pull the ship apart. Read the
 [root AGENTS.md](../../../../AGENTS.md) first. Change this module's description here.
 
 **PLACEHOLDER ART:** everything in `GameResources/Placeholder/` is placeholder and must be remade by the artist before
 any public build (see the README there).
 
+## One base, a variant per kind
+Every tentacle is the prefab `Placeholder/Tentacle_Base` (`TentacleBody`: the ragdoll chain, the void, unreeling and
+reeling, the IK reach to a grip, slaps, the hitboxes) plus its kind's own component on a prefab variant:
+`Tentacle_Anchor` (`TentacleAnchorGrip`: holds a point on its holder, tip pinned) and `Tentacle_Grabber`
+(`TentacleGrabberHand`: catches a player). A new kind is a new variant of the base with its own component; tune the
+look, the void and the timing on the base. `TentacleConfiguration` points at the variants (`AnchorPrefab`,
+`GrabberPrefab`). The grip is a point in a transform's space or in the world (`TentacleBody.SetGrip`, any time);
+`PinsTipOnGrip` pins the tip on it once reached; `Shot` tells a weapon's shot striking it on every peer that fires or
+replays it (`TentacleHitbox` is an `IWeaponImpactFeedback`), so a tentacle the server does not know counts its hits.
+
 ## Assembly
-`Features.TentacleModule` (layer 6; references: Ship, ShipImpactModule, WeaponModule.Contracts, DirectorModule.Contracts,
+`Features.TentacleModule.Contracts` (no references): `ITentacleCatchable` (a body a grabber can catch: a player's
+ragdoll, PlayerBodyModule's `PlayerTentacleCatch`) and `ITentacleCatchableRegistry` (bound to
+`TentacleCatchableRegistry` in the installer).
+`Features.TentacleModule` (layer 6; references: Ship, TentacleModule.Contracts, ExplosionModule.Contracts, ShipImpactModule, WeaponModule.Contracts, DirectorModule.Contracts,
 GameCoreModule.Contracts, DebugModule.Contracts, NetworkModel, TargetModule, ActiveRagdollModule, Unity.Animation.Rigging, Mirror, Zenject). Installed by
 `TentacleModuleInstaller` in `GlobalSceneInstaller`; `TentacleConfiguration_Default` in `ConfigurationInstaller`
 (Addressables `Configurations`); GameCore's `TentacleNetworkChannelSystem` registers the client handlers on every client
-start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tentacle Assets). Tests:
+start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tentacle Assets: rebuilds the base and its variants; Build Tentacle Variants: keeps the base, makes the missing variants). Tests:
 `Features.TentacleModule.Editor.Tests`.
 
 ## How it goes
@@ -80,10 +94,46 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   and its `Swirl` drawn after its `Distortion` (sorting order 1: the distortion paints the opaque scene over what is
   behind it and would wipe the purple bands out), overrides on the nested prefab. No sounds.
 
+## Explosions
+`TentacleBody` is an explosion receiver (ExplosionModule.Contracts) while it holds, on every peer: an
+`IExplosionReachPoint`, so the wave reaches it at its segment nearest the blast, not at one centre point. Its segments
+are thrown by `_explosionPushShare` (0.5) of the wave's velocity change and `Exploded` tells the wave's speed there.
+Damage: the configuration's `ExplosionDamagePerSpeed` (8) x that speed (Medium, 22 m/s at the centre: about 160 two
+metres off, one blast knocks it off; Small, 15: 120 point blank, less farther). The lobby stands count it on their peer;
+in flight the host's copy of the wave hurts the tentacle on the server (`TentacleShowSystem`), like a slap.
+
+## Grabber
+`TentacleGrabberHand`, every peer: comes out of the void, its tip chases the player's middle
+(`ITentacleCatchable.GripPoint`); within `_catchMeters` (0.9) of it, out of the void, it catches them (not one already
+caught or seated; given up after `_giveUpSeconds`, 2.5). Caught, the player goes limp and their root limb is pulled onto
+the tip every physics step (`PlayerTentacleCatch`, only on the peer that simulates the real body; the others see it
+through the body's sync), and the tentacle stops colliding with their limbs. It lifts them `_liftMeters` (4) above the
+void (`_liftMeters`: 7 on the Tentacle_Grabber variant) and `_liftOutMeters` (1.5) out toward where they were caught over `_liftSeconds` (0.6). Then the mode
+(`TentacleGrabberMode`):
+- `Throw` (the lobby stand): holds `_holdBeforeThrowSeconds` (0.4), then swings on an arc around the root in the
+  upright plane through the throw point (radius: the root to the lift point; angles from straight up, positive toward
+  the throw): a slow wind-up back over the void to `_windUpDegrees` (35) over `_windUpSeconds` (0.6), then a whip
+  forward to `_swingEndDegrees` (75) over `_swingSeconds` (0.4) that speeds up all the way (ease-in); while it winds up
+  and swings the tip is pulled `_swingPullScale` (3) times harder onto the grip (`TentacleBody.GripPullScale`), or it
+  trails the arc. The player is let go when the swing passes `_releaseDegrees` (35: over the deck, where gravity holds),
+  as a lob onto the throw point topping out `_throwApexMeters` (2) above the higher end (`TentacleThrowRule`); they stay
+  limp 1.2 s. It follows through at the swing's end for `_followThroughSeconds` (0.3), then sinks away.
+- `HoldUntilKnockedOff` (for the game card, not built): keeps them up until `LetGo` (a slap, guns: whoever runs it
+  decides).
+`LetGo` drops the player as they are and sinks it away. No animation clips of its own yet: the IK moves the tip.
+
 ## Debug
-Lobby: `TentacleTestStand` in `LobbyScene` at (2, 0, -17), a 6 x 6 deck off the south edge of the spawn island (its
+Lobby, grabber: `TentacleGrabberStand` in `LobbyScene` at (-6, 0, -18), a 7 x 7 deck west of the anchor's stand (its
+`Deck` a floor of `OverboardArea`) with a marked 3 x 3 zone (`Zone`, a trigger on Ignore Raycast; a player's middle
+inside it counts). Every peer alone: a player in the zone is caught by a grabber out of the void on `Root` (beyond the
+deck's south edge, 4 m below it: it reaches up over the edge) and thrown
+onto `ThrowTo` ((-6, 0.46, -5), on the spawn island). One slap (`_slapsToLetGo`), guns (`_shotDamage` 25 per shot of
+the configuration's `Health` 100) or explosions (below) knock it off first and drop the player; `_cooldownSeconds` (3) after it is gone the zone
+catches again.
+Lobby, anchor: `TentacleTestStand` in `LobbyScene` at (2, 0, -17), a 6 x 6 deck off the south edge of the spawn island (its
 `Deck` is a floor of the lobby's `OverboardArea`) with a post. `TentacleLobbyStand` (every peer alone, nothing over
-the network) makes a tentacle hold the post's `Grip`; `_slapsToLetGo` (1) slaps knock it off, `_regrabSeconds` (2)
+the network) makes a tentacle hold the post's `Grip`; `_slapsToLetGo` (1) slaps or guns (`_shotDamage` 25 per shot of the
+configuration's `Health`, counted on this peer from `TentacleBody.Shot`) knock it off, `_regrabSeconds` (2)
 after it is gone a new one grabs again, round and round. The stand's own colliders are ignored like a ship's.
 Debug window -> Director -> "Start: Tentacle anchor" (host, in cruise).
 Debug window -> Director -> "Tentacle test stand: spawn" / "remove" (`TentacleTestStandDebugSystem`, editor and
@@ -94,10 +144,12 @@ Assets, spawn again.
 
 ## Known limits
 - The numbers are first guesses, not tuned in play. Not checked with two players.
+- The grabber stand: each peer decides alone who walks in, so two peers can see it catch at slightly different
+  moments; only the caught player's own peer moves their body.
 - The slap's damage counts on the host only (where every attacker's body is simulated); its push shows on every peer
   that saw it.
 - The segments do not ride the ship as a carrier: while the ship is held it barely moves, a jerk makes them lag.
 
 ## Tests
 `TentacleTargetIdsTests` (round trip, other targets), `TentacleGrabRuleTests` (side and deck edge, root placement,
-clamped along).
+clamped along), `TentacleThrowRuleTests` (the lob lands on the throw point, tops out at the apex).

@@ -11,15 +11,19 @@ using UnityEngine;
 using UnityEngine.Animations.Rigging;
 
 namespace Features.TentacleModule.Editor {
-    // Builds the anchor tentacle's assets from the PLACEHOLDER source prefab: the tentacle prefab, an active ragdoll
+    // Builds the tentacles' assets from the PLACEHOLDER source prefab: the base prefab every kind shares, an active ragdoll
     // (a profile with one limb per spline bone, baked: rigidbodies, capsules and joints; the pose sampler with the chain
     // IK built into the animator's graph and the pose follower; every segment solid on layer FieldRock, a weapon
-    // target and a part of the slap Target) and the configuration (Addressables Configurations) that points at it.
-    // Run again after the source changes.
+    // target and a part of the slap Target); its variants, one per kind with the kind's own component (Tentacle_Anchor:
+    // TentacleAnchorGrip, Tentacle_Grabber: TentacleGrabberHand), and the configuration (Addressables Configurations)
+    // that points at them. Run again after the source changes. "Build Tentacle Variants" keeps the base as it is (tuned
+    // by hand) and only makes the missing variants and points the configuration at them.
     public static class TentacleAssetsBuilder {
         private const string ROOT = "Assets/Features/TentacleModule/GameResources/";
         private const string SOURCE_PATH = ROOT + "Placeholder/Tentacle_Source.prefab";
-        private const string PREFAB_PATH = ROOT + "Placeholder/Tentacle_Anchor.prefab";
+        private const string BASE_PATH = ROOT + "Placeholder/Tentacle_Base.prefab";
+        private const string ANCHOR_PATH = ROOT + "Placeholder/Tentacle_Anchor.prefab";
+        private const string GRABBER_PATH = ROOT + "Placeholder/Tentacle_Grabber.prefab";
         private const string CONFIGURATION_PATH = ROOT + "Configurations/TentacleConfiguration_Default.asset";
         private const string CONFIGURATION_GROUP = "Configurations";
         private const string BONE_PREFIX = "spline_def_";
@@ -50,15 +54,55 @@ namespace Features.TentacleModule.Editor {
 
             TentacleBody prefab = BuildPrefab(source);
             if (prefab != null)
-                BuildConfiguration(prefab);
+                BuildVariantsOf(prefab.gameObject, true);
 
             AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Tools/Tentacle/Build Tentacle Variants")]
+        public static void BuildVariants() {
+            GameObject basePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BASE_PATH);
+            if (basePrefab == null) {
+                Debug.LogError($"[Tentacle] No base prefab at {BASE_PATH}: run Build Tentacle Assets.");
+                return;
+            }
+
+            BuildVariantsOf(basePrefab, false);
+            AssetDatabase.SaveAssets();
+        }
+
+        // A rebuilt base gets new variants (the old ones may point at objects that are gone); otherwise a variant that
+        // is already there is kept with its overrides.
+        private static void BuildVariantsOf(GameObject basePrefab, bool isRebuilt) {
+            TentacleAnchorGrip anchor = BuildVariant<TentacleAnchorGrip>(basePrefab, ANCHOR_PATH, isRebuilt);
+            TentacleGrabberHand grabber = BuildVariant<TentacleGrabberHand>(basePrefab, GRABBER_PATH, isRebuilt);
+            if (anchor != null && grabber != null)
+                BuildConfiguration(anchor, grabber);
+        }
+
+        private static T BuildVariant<T>(GameObject basePrefab, string path, bool isRebuilt) where T : MonoBehaviour {
+            GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (!isRebuilt && existing != null && PrefabUtility.GetCorrespondingObjectFromSource(existing) == basePrefab
+                && existing.TryGetComponent(out T kept))
+                return kept;
+
+            GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(basePrefab);
+            instance.name = System.IO.Path.GetFileNameWithoutExtension(path);
+            try {
+                T part = instance.AddComponent<T>();
+                SetReference(part, "_body", instance.GetComponent<TentacleBody>());
+                GameObject saved = PrefabUtility.SaveAsPrefabAsset(instance, path);
+                Debug.Log($"[Tentacle] Built the variant {path} of {basePrefab.name}.");
+                return saved.GetComponent<T>();
+            } finally {
+                Object.DestroyImmediate(instance);
+            }
         }
 
         private static TentacleBody BuildPrefab(GameObject source) {
             GameObject root = (GameObject)PrefabUtility.InstantiatePrefab(source);
             PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
-            root.name = "Tentacle_Anchor";
+            root.name = "Tentacle_Base";
             try {
                 Animator animator = root.GetComponentInChildren<Animator>();
                 Transform aim = Find(root.transform, AIM_BONE);
@@ -147,8 +191,8 @@ namespace Features.TentacleModule.Editor {
                 bodyObject.ApplyModifiedPropertiesWithoutUndo();
                 bodyObject.FindProperty("_anchorEffect").objectReferenceValue = AddAnchorEffect(root.transform, bones[0].position);
                 bodyObject.ApplyModifiedPropertiesWithoutUndo();
-                GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, PREFAB_PATH);
-                Debug.Log($"[Tentacle] Built {PREFAB_PATH} ({body.Limbs.Count} ragdoll segments, {hitboxes.Count} hitboxes).");
+                GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, BASE_PATH);
+                Debug.Log($"[Tentacle] Built {BASE_PATH} ({body.Limbs.Count} ragdoll segments, {hitboxes.Count} hitboxes).");
                 return saved.GetComponent<TentacleBody>();
             } finally {
                 Object.DestroyImmediate(root);
@@ -239,7 +283,7 @@ namespace Features.TentacleModule.Editor {
             return bones;
         }
 
-        private static void BuildConfiguration(TentacleBody prefab) {
+        private static void BuildConfiguration(TentacleAnchorGrip anchor, TentacleGrabberHand grabber) {
             TentacleConfiguration configuration = AssetDatabase.LoadAssetAtPath<TentacleConfiguration>(CONFIGURATION_PATH);
             if (configuration == null) {
                 System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(CONFIGURATION_PATH));
@@ -247,7 +291,8 @@ namespace Features.TentacleModule.Editor {
                 AssetDatabase.CreateAsset(configuration, CONFIGURATION_PATH);
             }
 
-            SetReference(configuration, "_prefab", prefab);
+            SetReference(configuration, "_anchorPrefab", anchor);
+            SetReference(configuration, "_grabberPrefab", grabber);
             EditorUtility.SetDirty(configuration);
 
             AddressableAssetSettings settings = AddressableAssetSettingsDefaultObject.Settings;
