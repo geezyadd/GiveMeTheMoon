@@ -1,5 +1,7 @@
 using Features.CameraModule.Scripts.Models;
 using Features.CameraModule.Scripts.Shake;
+using Features.CustomizationModule.Data.Generated;
+using Features.CustomizationModule.Scripts.Core;
 using Features.PlayerLifeModule.Scripts.Spectator;
 using Features.CharacterMovableModule.Scripts.Drift;
 using Features.CharacterMovableModule.Scripts.Models;
@@ -72,6 +74,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<CameraLookSettingsModel>().AsSingle();
             Container.Bind<CameraFieldOfViewModel>().AsSingle();
             Container.Bind<PlayerNameplateVisibilityModel>().AsSingle();
+            Container.Bind<LocalAppearanceModel>().AsSingle();
+            Container.Bind<CustomizationWindowModel>().AsSingle();
             Container.Bind<Features.ScreenShakeModule.ScreenShakeModel>().AsSingle();
             Container.Bind<IShipRunBindingModel>().To<ShipRunBindingModel>().AsSingle();
             Container.Bind<IShipClientBindingModel>().To<ShipClientBindingModel>().AsSingle();
@@ -95,6 +99,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             PlayerInventoryModelInstaller.Install(Container);
             PlayerProfileModelInstaller.Install(Container);
             PlayerVoiceModelInstaller.Install(Container);
+            PlayerAppearanceModelInstaller.Install(Container);
             Container.Bind<VoiceStreamsModel>().AsSingle();
             Container.Bind<VoiceBodiesModel>().AsSingle();
             Container.Bind<VoiceSpeakersModel>().AsSingle();

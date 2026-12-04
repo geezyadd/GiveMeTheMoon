@@ -1,5 +1,6 @@
 using Features.ConstellationSearchModule.Scripts.UI;
 using Features.ContractModule.Scripts.UI;
+using Features.CustomizationModule.Scripts.UI;
 using Features.EmoteModule.UI;
 using Features.LobbyModule.Scripts;
 using Features.LobbyModule.Scripts.Pause;
@@ -24,6 +25,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindInterfacesAndSelfTo<ContractHudWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<ConstellationChartWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<EmoteWheelWindow>().AsSingle();
+            Container.BindInterfacesAndSelfTo<CustomizationWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<SettingsWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<PauseMenuWindow>().AsSingle();
             Container.Bind<IPauseMenuService>().To<PauseMenuService>().AsSingle();

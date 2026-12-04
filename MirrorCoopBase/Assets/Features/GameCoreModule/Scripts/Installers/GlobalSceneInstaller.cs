@@ -1,3 +1,4 @@
+using Features.CustomizationModule.Scripts.Installers;
 using Features.PlayerReplicaModule.Installers;
 using Features.CameraModule.Scripts;
 using Features.CharacterMovableModule.Scripts;
@@ -93,6 +94,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             StagePresetModuleInstaller.Install(Container);
             TooltipModuleInstaller.Install(Container);
             CrewInviteModuleInstaller.Install(Container);
+            CustomizationModuleInstaller.Install(Container);
             PirateModuleInstaller.Install(Container);
             PoiChallengeModuleInstaller.Install(Container);
             PoiDanceModuleInstaller.Install(Container);
