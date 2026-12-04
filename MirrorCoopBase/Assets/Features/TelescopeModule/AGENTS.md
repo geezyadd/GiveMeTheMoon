@@ -14,7 +14,11 @@ on a host (removed) checked the seat, the cover and the vignette: the view switc
 clear at 0.65 s; the same on the way out), the capsule stays exactly on the seat point and faces along the tube, leaving
 leaves the body standing, the server freeing the telescope (also while the screen goes dark) puts everything back.
 After a fast turn (200 degrees in 2.5 s) the body trails the seat by up to 1.2 m and is 0.2 m from it 1.2 s later: the
-ragdoll is only pulled by its soft held spring (PlayerBodyModule, `Held Spot Spring`), as at a turret. **Not checked:**
+ragdoll is only pulled by its soft held spring (PlayerBodyModule, `Held Spot Spring`), as at a turret. The seat names
+a carrier among the seat point's parents to `SetHeld` (none at a point of interest or in the lobby); with no floor under
+the observer (the telescope's collider is a trigger while taken) the ragdoll is held up at the spot's height, and the
+overboard rule leaves a held observer alone (since 2026-12-04: before, the body could sink away during a hold and the
+player drifted off after it). **Not checked:**
 leaving to the menu or starting the game straight from a telescope (the test's "leave" step no longer finds the Leave
 button, which moved into the pause menu), a real explosion, two players, a build.
 

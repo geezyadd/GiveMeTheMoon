@@ -42,13 +42,22 @@ one raised to the minimum along its motion, a still one toward the head).
     shift while held or in the same frame as the release (a landing) moves the ragdoll at once
     (`BodyStateChannel.OnShifted`); without it the player stayed behind in the old place and fell.
   - Held (`CharacterMovableBase.IsHeld`: a seat or a ride places the capsule): the capsule leads. When the hold
-    starts, the ragdoll is put on the capsule's spot once, horizontally (the seat places the capsule once a frame on
-    the carrier as drawn, `ICarrier.DrawnPosition` / `DrawnRotation`, so the spot is read in the drawn pose and put in
-    the step's `PoseBefore`); then it stands there, carried by the ship like anyone standing on the deck, at its own
-    height (no sitting), and a soft damped spring in the carrier's plane pulls it back so it never drifts off
-    (profile `Stand`: `Held Spot Spring` 4, `Held Spot Damping` 4, `Held Spot Tolerance` 0.05 m; speed relative to the
-    carrier). It does not walk while held, the walk animation stays idle, and no carrier turn is added
-    to the camera (the held capsule already turns the view).
+    starts, the ragdoll is put on the capsule's spot once, horizontally, and up to it if it is below it (the seat
+    places the capsule once a frame on the carrier as drawn, `ICarrier.DrawnPosition` / `DrawnRotation`, so the spot
+    is read in the drawn pose and put in the step's `PoseBefore`), at rest on what the seat stands on. The seat names
+    that carrier (`CharacterMovableBase.SetHeld(true, carrier)`: the ship for a ship seat, a carrier among a
+    telescope's parents, none on still ground), and the ragdoll rides it for the whole hold whatever it stands on
+    (`RagdollCarrierRide.HoldOn`; a copy still rides what its owner's packets name). Then it stands there, carried
+    like anyone standing on the deck, at its own height (no sitting; a seated body may stand above the spot, which is
+    left alone), and a soft damped spring in the carrier's plane pulls it back so it never drifts off (profile
+    `Stand`: `Held Spot Spring` 4, `Held Spot Damping` 4, `Held Spot Tolerance` 0.05 m; speed relative to the
+    carrier). With nothing to stand on (a seat over a gap, a telescope's trigger collider) a body sunk more than `Held
+    Floor Tolerance` (0.15 m) below the spot is held up like on a floor: gravity cancelled plus `Held Floor Spring` 40
+    and `Held Floor Damping` 10. Farther than `Held Spot Snap Distance` (1 m) off or below the spot it is put back at
+    once. Before 2026-12-04 a seated body that was not on the deck when it sat down (back from a drift, knocked
+    down) lost the ship and fell for minutes under a working helm, and the player died the moment they stood up. It
+    does not walk while held, the walk animation stays idle, and no carrier turn is added to the camera (the held
+    capsule already turns the view).
   - Each frame: the sampled animation is turned to the shown look and, while the player drifts overboard, smoothly
     tilted to fly head first (`AnimatedPoseSampler.Tilt`, `CharacterDriftHeadFirstTurn`); the local player's camera
     turns with the carrier the ragdoll rides (`CameraCarryTurnModel`). The animator's parameters are set by

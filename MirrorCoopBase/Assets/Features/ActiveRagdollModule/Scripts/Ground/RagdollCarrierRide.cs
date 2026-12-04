@@ -25,6 +25,7 @@ namespace Features.ActiveRagdollModule {
         private ICarrier _copyCarrier;
         private ICarrier _caughtBy;
         private float _caughtKeptSpeed;
+        private ICarrier _heldOn;
 
         // The carrier the body moves with now, or null on still ground.
         public ICarrier Carrier { get; private set; }
@@ -49,6 +50,11 @@ namespace Features.ActiveRagdollModule {
             _caughtBy = carrier;
             _caughtKeptSpeed = keptSpeed;
         }
+
+        // A seat holds the body on this carrier (null: no hold, or a seat on still ground): the body rides it whatever it
+        // stands on, so a seat on a flying ship never loses it. A copy still rides what its owner's packets name.
+        public void HoldOn(ICarrier carrier) =>
+            _heldOn = carrier;
 
         private void Awake() {
             _body = GetComponent<RagdollBody>();
@@ -134,6 +140,10 @@ namespace Features.ActiveRagdollModule {
         private ICarrier PickCarrier() {
             if (_isCopy)
                 return _copyCarrier;
+
+            // Through the interface a destroyed carrier (its scene unloaded) is not null.
+            if (_heldOn is UnityEngine.Object heldObject && heldObject != null)
+                return _heldOn;
 
             if (_ground.Carrier != null)
                 return _ground.Carrier;

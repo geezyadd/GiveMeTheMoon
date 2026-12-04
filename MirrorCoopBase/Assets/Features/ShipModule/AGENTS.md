@@ -175,6 +175,8 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
 - **The server decides** (`ShipOverboardSystem`, every tick, asks the pure `ShipOverboardRule.Decide` about every
   player's `ShipOverboardRider`; synced: overboard and since when). A takeoff or a landing starts the safe space over
   (`ShipOverboardRider.WasFlying`), so a player left at a station does not go overboard when the ship leaves.
+  A player held by a station (`ShipOverboardRider.IsHeld`: a seat, a telescope on a point of interest) is safe in
+  flight (counts as aboard, so a drift ends) and on the ground (counts as inside) since 2026-12-04.
   - **In flight:** a player who rode the ship in this flight (`IShipRiders.IsAboard`) and is out of the ship's volume
     (the deck's walk area widened by `VolumeEdgeMeters` 2.5 m, `VolumeMinHeightMeters`..`VolumeMaxHeightMeters`
     −1.5..8 m over the deck surface) drifts. Back: the owner's peer catches its drifting body over the deck after

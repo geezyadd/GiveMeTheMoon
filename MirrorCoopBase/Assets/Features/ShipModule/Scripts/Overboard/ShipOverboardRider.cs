@@ -71,6 +71,9 @@ namespace Features.ShipModule.Scripts.Overboard {
             ShowOverboard(false);
         }
 
+        // A seat or a station (a helm, a telescope) holds the player: they are safe wherever it stands.
+        internal bool IsHeld => _drift.Movable.IsHeld;
+
         private void FixedUpdate() {
             if (_isOverboard && _drift.IsOwnBody)
                 TryCatchOnShip();

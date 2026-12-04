@@ -82,8 +82,14 @@ namespace Features.CharacterMovableModule.Scripts {
         // body, and a body other than the capsule follows the capsule instead of leading it.
         public bool IsHeld { get; private set; }
 
-        public void SetHeld(bool isHeld) =>
+        // What the holder stands on and moves with (the ship under a seat), or null on still ground. A body other than
+        // the capsule rides it for the whole hold, so it stays with its seat even with nothing under its feet.
+        public ICarrier HeldCarrier { get; private set; }
+
+        public void SetHeld(bool isHeld, ICarrier carrier = null) {
             IsHeld = isHeld;
+            HeldCarrier = isHeld ? carrier : null;
+        }
 
         // The body drifts in open space (CharacterDrift moves it): weightless, and the movement neither walks nor jumps.
         public bool IsDrifting { get; private set; }

@@ -7,6 +7,7 @@ using Zenject;
 
 namespace Features.ShipModule.Scripts.Overboard {
     // Server, every tick: asks the overboard rule about every player and carries the answer out.
+    // - A player held by a station (a seat, a telescope) is safe in flight and on the ground alike.
     // - In flight, against the run's ship: a player is aboard when a seat binds it or the ship carries its body
     //   (IShipRiders.IsAboard; for a client's player that is the server's copy, which rides the carrier its owner's
     //   packets name); an overboard area in the field (a point of interest's platform) is safe too, and a drift ends
@@ -90,7 +91,8 @@ namespace Features.ShipModule.Scripts.Overboard {
             Vector3 position = overboardRider.Position;
             bool isInShipVolume = _shipOverboardRule.IsInShipVolume(ship.DeckGeometry, ship.ToShipLocal(position));
             float distance = Vector3.Distance(position, ship.transform.position);
-            bool isAboard = ship.Riders.IsAboard(overboardRider.Rider);
+            // Held by a station (a seat, a telescope on a point of interest), the player counts as aboard: a drift ends.
+            bool isAboard = ship.Riders.IsAboard(overboardRider.Rider) || overboardRider.IsHeld;
             // An overboard area in the field (a point of interest's platform) is safe in flight too.
             bool isInArea = _overboardAreas.Contains(position);
             return new ShipOverboardState(true, overboardRider.IsOverboard, overboardRider.HasBeenInside, isAboard,
@@ -101,7 +103,7 @@ namespace Features.ShipModule.Scripts.Overboard {
         private ShipOverboardState ReadGroundState(ShipBase ship, ShipOverboardRider overboardRider) {
             Vector3 position = overboardRider.Position;
             bool isInShipVolume = ship != null && _shipOverboardRule.IsInShipVolume(ship.DeckGeometry, ship.ToShipLocal(position));
-            bool isInside = isInShipVolume || _overboardAreas.Contains(position);
+            bool isInside = isInShipVolume || _overboardAreas.Contains(position) || overboardRider.IsHeld;
             bool isOverFloor = (ship != null && _shipOverboardRule.IsOverShipDeck(ship.DeckGeometry, ship.ToShipLocal(position)))
                 || _overboardAreas.IsOverFloor(position);
             float distance = _overboardAreas.TryFindNearest(position, false, out _, out float areaDistance) ? areaDistance : 0f;

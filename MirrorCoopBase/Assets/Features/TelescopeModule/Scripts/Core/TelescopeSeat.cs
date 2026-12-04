@@ -38,7 +38,8 @@ namespace Features.TelescopeModule.Core {
             _offset = Vector3.up * floating.StandHeight;
             _body = new ShipRideBody(observer.transform, _movable.Body, floating);
             _body.Attach(_seatPoint, _offset);
-            _movable.SetHeld(true);
+            // A telescope on something that moves (a carrier among its parents) takes its observer along.
+            _movable.SetHeld(true, _seatPoint.GetComponentInParent<ICarrier>());
         }
 
         private void Release() {

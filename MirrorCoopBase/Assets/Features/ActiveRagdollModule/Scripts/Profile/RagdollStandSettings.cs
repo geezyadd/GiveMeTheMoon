@@ -28,6 +28,15 @@ namespace Features.ActiveRagdollModule {
         public float HeldSpotDamping = 4f;
         [Tooltip("Closer than this to the held spot, metres, the body is left alone.")]
         public float HeldSpotTolerance = 0.05f;
+        [Tooltip("Farther than this from the held spot, metres, in any direction, the body is put back on it at once.")]
+        public float HeldSpotSnapDistance = 1f;
+        [Tooltip("With nothing to stand on (a seat over a gap), the body sunk this far below the held spot, metres, is " +
+                 "held up like on a floor; on the floor it is left to the hover.")]
+        public float HeldFloorTolerance = 0.15f;
+        [Tooltip("Upward pull of that floor on top of cancelling gravity, acceleration per metre below it.")]
+        public float HeldFloorSpring = 40f;
+        [Tooltip("Damping of the body's vertical speed relative to its carrier while held up by that floor, per second.")]
+        public float HeldFloorDamping = 10f;
 
         [Header("Hover")]
         [Tooltip("Up / down acceleration on the hovered limbs when the height limb is a full smoothing band off.")]

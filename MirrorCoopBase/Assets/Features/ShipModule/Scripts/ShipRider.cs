@@ -121,7 +121,7 @@ namespace Features.ShipModule.Scripts {
             _bound = true;
             _body.Attach(_platform, _localOffset);
             if (_movable != null)
-                _movable.SetHeld(true);
+                _movable.SetHeld(true, ship.Carrier);
         }
 
         private void BindRemote(ShipBase ship) {

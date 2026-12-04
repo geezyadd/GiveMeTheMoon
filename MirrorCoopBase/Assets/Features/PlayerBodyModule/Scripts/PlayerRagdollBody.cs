@@ -161,10 +161,12 @@ namespace Features.PlayerBodyModule {
             }
 
             _capsuleColliders.KeepOff();
-            // A seat or a ride holds the player: the ragdoll is put on the seat's spot once, then stands there carried
-            // by the ship like anyone on the deck (it does not walk while held), gently pulled back so it never drifts
-            // off.
+            // A seat or a ride holds the player: the ragdoll is put on the seat's spot once, at rest on what the seat
+            // stands on, then stands there carried by it like anyone on the deck (it does not walk while held), gently
+            // pulled back so it never drifts off. It rides the seat's carrier for the whole hold, even with nothing under
+            // its feet; with no floor under it, it is held up at the spot's height; far off, it is put back at once.
             if (_movable.IsHeld) {
+                _parts.Ride.HoldOn(LiveHeldCarrier());
                 if (_wasHeld == false)
                     StepOntoHeldSpot();
                 else
@@ -176,6 +178,7 @@ namespace Features.PlayerBodyModule {
             if (_wasHeld) {
                 LogSplit($"released from hold: capsule {_capsule.position} root {_ragdoll.Root.Rigidbody.position}");
                 _lastPlacedCapsule = _capsule.position;
+                _parts.Ride.HoldOn(null);
             }
             _wasHeld = false;
 
@@ -221,42 +224,86 @@ namespace Features.PlayerBodyModule {
         }
 
         // The seat places the capsule once a frame on the carrier as drawn, the ragdoll is carried once a physics step:
-        // the spot is read in the drawn pose and put in the step's pose the ragdoll stands in now. Only horizontally:
-        // the ragdoll stands at its own height (no sitting).
-        private void StepOntoHeldSpot() =>
-            _ragdoll.MoveAllBy(HeldSpotOffset(out _, out _));
+        // the spot is read in the drawn pose and put in the step's pose the ragdoll stands in now. Horizontally always;
+        // vertically only up, out of a fall below the spot: otherwise the ragdoll stands at its own height (no
+        // sitting). It stops at rest on the seat's carrier, so the carrier takes it along from this step.
+        private void StepOntoHeldSpot() {
+            Vector3 offset = HeldSpotOffset(out ICarrier carrier, out Vector3 up, out float sunk);
+            if (sunk > 0f)
+                offset += up * sunk;
+            _ragdoll.MoveAllBy(offset);
+            PutAtRestOn(carrier);
+        }
+
+        // Every limb moves with the carrier (or stands still on still ground), its spin stopped.
+        private void PutAtRestOn(ICarrier carrier) {
+            _ragdoll.StopAllMotion();
+            if (carrier == null)
+                return;
+
+            foreach (RagdollLimb limb in _ragdoll.Limbs) {
+                Rigidbody limbBody = limb.Rigidbody;
+                if (limbBody.isKinematic == false)
+                    limbBody.linearVelocity = CarrierMotion.PointVelocity(carrier.PoseBefore, carrier.PoseNow,
+                        limbBody.position, Time.fixedDeltaTime);
+            }
+        }
 
         // A soft spring with damping toward the held spot, in the carrier's plane, as a push for this step: the body
-        // may sway a little but keeps coming back. Its speed is taken relative to the carrier it rides.
+        // may sway a little but keeps coming back. Its speed is taken relative to the carrier it rides. Sunk below the
+        // spot with nothing under its feet, it is held up like on a floor (gravity cancelled, a spring and damping
+        // upward). Too far from the spot it is put back at once.
         private void PullTowardHeldSpot() {
             RagdollStandSettings settings = _ragdoll.Profile.Stand;
-            Vector3 offset = HeldSpotOffset(out ICarrier carrier, out Vector3 up);
+            Vector3 offset = HeldSpotOffset(out ICarrier carrier, out Vector3 up, out float sunk);
+            if (offset.magnitude > settings.HeldSpotSnapDistance || sunk > settings.HeldSpotSnapDistance) {
+                LogSplit($"held body put back on its spot: off {offset.magnitude:F2} m, sunk {sunk:F2} m");
+                StepOntoHeldSpot();
+                return;
+            }
+
             Vector3 velocity = _ragdoll.AverageVelocity;
             if (carrier != null)
                 velocity -= CarrierMotion.PointVelocity(carrier.PoseBefore, carrier.PoseNow,
                     _ragdoll.Root.Rigidbody.position, Time.fixedDeltaTime);
-            velocity = Vector3.ProjectOnPlane(velocity, up);
+            Vector3 planarVelocity = Vector3.ProjectOnPlane(velocity, up);
 
             Vector3 pull = offset.magnitude > settings.HeldSpotTolerance
                 ? offset * settings.HeldSpotSpring
                 : Vector3.zero;
-            _ragdoll.AddAccelerationToAll(pull - velocity * settings.HeldSpotDamping);
+            Vector3 acceleration = pull - planarVelocity * settings.HeldSpotDamping;
+            if (sunk > settings.HeldFloorTolerance && _parts.Ground.IsGrounded == false) {
+                float lift = Physics.gravity.magnitude + (sunk - settings.HeldFloorTolerance) * settings.HeldFloorSpring;
+                acceleration += up * (lift - Vector3.Dot(velocity, up) * settings.HeldFloorDamping);
+            }
+
+            _ragdoll.AddAccelerationToAll(acceleration);
         }
 
-        // From the root limb to the held spot, in the carrier's plane. The seat places the capsule once a frame on
-        // the carrier as drawn, while the ragdoll is carried once a physics step: the spot is read in the drawn pose
-        // and put in the step's pose the ragdoll stands in now.
-        private Vector3 HeldSpotOffset(out ICarrier carrier, out Vector3 up) {
+        // From the root limb to the held spot, in the carrier's plane, and how far the root limb is below the spot
+        // (negative above it). The seat places the capsule once a frame on the carrier as drawn, while the ragdoll is
+        // carried once a physics step: the spot is read in the drawn pose and put in the step's pose the ragdoll stands
+        // in now. A seated body may stand higher than the spot (a seat's capsule sits lower than a standing one): that
+        // is left alone, only a body below it has lost its floor.
+        private Vector3 HeldSpotOffset(out ICarrier carrier, out Vector3 up, out float sunk) {
             Vector3 spot = _capsule.position - _capsuleOffset;
             up = Vector3.up;
-            carrier = _parts.Ride != null ? _parts.Ride.Carrier : null;
+            carrier = LiveHeldCarrier() ?? LiveCarrier();
             if (carrier != null) {
                 Pose drawn = new(carrier.DrawnPosition, carrier.DrawnRotation);
                 spot = CarrierMotion.ToWorldPoint(carrier.PoseBefore, CarrierMotion.ToLocalPoint(drawn, spot));
                 up = carrier.PoseBefore.rotation * Vector3.up;
             }
 
-            return Vector3.ProjectOnPlane(spot - _ragdoll.Root.Rigidbody.position, up);
+            Vector3 toSpot = spot - _ragdoll.Root.Rigidbody.position;
+            sunk = Vector3.Dot(toSpot, up);
+            return Vector3.ProjectOnPlane(toSpot, up);
+        }
+
+        // What the seat holding the player stands on. A carrier destroyed under the hold counts as none.
+        private ICarrier LiveHeldCarrier() {
+            ICarrier carrier = _movable.HeldCarrier;
+            return carrier is Object carrierObject && carrierObject == null ? null : carrier;
         }
 
         // Held, or let go since the last step, the capsule's place is taken as it is, so its jump would be missed (a
@@ -327,6 +374,7 @@ namespace Features.PlayerBodyModule {
         private void FallAsleep() {
             Vector3 velocity = _ragdoll.AverageVelocity;
             _movable.SetDrivenBody(null);
+            _parts.Ride.HoldOn(null);
             _headFirstTurn.Reset();
             _parts.Sampler.Tilt = Quaternion.identity;
             _parts.SetRunning(false);
