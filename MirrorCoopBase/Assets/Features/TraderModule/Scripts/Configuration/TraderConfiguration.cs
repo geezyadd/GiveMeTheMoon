@@ -14,10 +14,10 @@ namespace Features.TraderModule.Scripts.Configuration {
         [SerializeField, Min(0f)] private float _maxAheadMeters = 350f;
         [Tooltip("The island's height from the flight plane (the ship's height), meters: below it, so the ship passes over it like over a contract point.")]
         [SerializeField] private float _heightOffsetMeters = -14f;
-        [Tooltip("No field rock may be this close to the island's middle, meters.")]
-        [SerializeField, Min(0f)] private float _rockClearanceMeters = 30f;
+        [Tooltip("No field rock may reach this close to the island's middle, meters (the island is about 21 x 20 m; debris floats everywhere in a field, so keep it near the island's own radius).")]
+        [SerializeField, Min(0f)] private float _rockClearanceMeters = 15f;
         [Tooltip("How many distances along the heading are tried for a place clear of rocks before the card gives up.")]
-        [SerializeField, Min(1)] private int _placementAttempts = 6;
+        [SerializeField, Min(1)] private int _placementAttempts = 8;
         [Tooltip("The island goes away once it lies behind the ship and farther than this on the ground plane, meters.")]
         [SerializeField, Min(0f)] private float _despawnDistanceMeters = 300f;
 

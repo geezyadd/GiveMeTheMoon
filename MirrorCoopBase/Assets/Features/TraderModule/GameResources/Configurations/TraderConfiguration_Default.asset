@@ -16,6 +16,6 @@ MonoBehaviour:
   _minAheadMeters: 250
   _maxAheadMeters: 350
   _heightOffsetMeters: -14
-  _rockClearanceMeters: 30
-  _placementAttempts: 6
+  _rockClearanceMeters: 15
+  _placementAttempts: 8
   _despawnDistanceMeters: 300
