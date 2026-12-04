@@ -314,6 +314,14 @@ MonoBehaviour:
   - {fileID: 5442381457655478374}
   _suitMaterial: {fileID: 2100000, guid: 77096cf17d6b1f54dbbd1d57dfdbb20b, type: 2}
   _bodyMaterial: {fileID: 2100000, guid: e715a6fc755a7ad4b89f2b9821b5ed3c, type: 2}
+  _pictureRenderer: {fileID: 8648337531720704498}
+  _pictureMaterial: {fileID: 2100000, guid: 500d5f9372a4b3849b60adbd257261f2, type: 2}
+  _pictureUvRect:
+    serializedVersion: 2
+    x: 0.008
+    y: 0.069
+    width: 0.985
+    height: 0.87
   _textureSize: {x: 512, y: 768}
   _degreesPerPixel: 0.5
 --- !u!1001 &7972688869530467488

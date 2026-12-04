@@ -40,7 +40,9 @@ module map). Change this module's description here, not in the root file.
   (`SteamAvatarService`, GlobalScene: cache per Steam id, `AvatarImageLoaded_t` for one not downloaded yet). Nothing
   is sent over the network. The avatar replaces `Hero_PICTURE`'s base map on the `Body` slot through a property
   block, stretched over the plate's UV rect (0.008, 0.069, 0.985 × 0.87). Without Steam on this peer, or for a
-  direct-IP key (`client:`), the authored picture stays.
+  direct-IP key (`client:`), the authored picture stays. `ChestPicturePainter` does the swap for both the player and
+  the window's preview: `CustomizationPresenter` requests this peer's own avatar (`TryGetLocalSteamId`) and the view
+  puts it on the preview hero's chest.
 - **Mirror** (`GameResources/Prefabs/CustomizationMirror`, placeholder frame + glass, `Interactable` layer, outline,
   `Tooltip_CustomizationMirror`; one in `LobbyScene` on the main island at (1.5, -0.04, 5.2), facing the spawn):
   `CustomizationMirror` opens `CustomizationWindowModel` in `OwnerUse` (nothing is sent to the server) and closes it

@@ -19,6 +19,7 @@ namespace Features.CustomizationModule.Scripts.UI {
         private CustomizationPreview _preview;
         private Color _skinColor = _authoredGrey;
         private Color _suitColor = _authoredGrey;
+        private Texture2D _portrait;
 
         protected override void OnEnable() {
             base.OnEnable();
@@ -60,6 +61,12 @@ namespace Features.CustomizationModule.Scripts.UI {
             PaintPreview();
         }
 
+        public override void ShowPortrait(Texture2D portrait) {
+            _portrait = portrait;
+            if (_preview != null)
+                _preview.ShowPortrait(portrait);
+        }
+
         private void SpawnPreview() {
             if (_preview != null)
                 return;
@@ -67,6 +74,8 @@ namespace Features.CustomizationModule.Scripts.UI {
             _preview = Instantiate(_previewPrefab, _previewPosition, Quaternion.identity);
             _previewImage.texture = _preview.Texture;
             PaintPreview();
+            if (_portrait != null)
+                _preview.ShowPortrait(_portrait);
         }
 
         private void DespawnPreview() {

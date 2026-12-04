@@ -1,3 +1,4 @@
+using Features.CustomizationModule.Scripts.Steam;
 using Features.PlayerBodyModule;
 using UnityEngine;
 
@@ -10,16 +11,21 @@ namespace Features.CustomizationModule.Scripts.UI {
         [SerializeField] private Renderer[] _renderers = new Renderer[0];
         [SerializeField] private Material _suitMaterial;
         [SerializeField] private Material _bodyMaterial;
+        [SerializeField] private Renderer _pictureRenderer;
+        [SerializeField] private Material _pictureMaterial;
+        [SerializeField] private Rect _pictureUvRect = ChestPicturePainter.HeroPictureUvRect;
         [SerializeField] private Vector2Int _textureSize = new(512, 768);
         [SerializeField] private float _degreesPerPixel = 0.5f;
 
         private BodyColorPainter _painter;
+        private ChestPicturePainter _picturePainter;
         private RenderTexture _texture;
 
         public RenderTexture Texture => _texture;
 
         private void Awake() {
             _painter = new BodyColorPainter(_renderers, _suitMaterial, _bodyMaterial);
+            _picturePainter = new ChestPicturePainter(_pictureRenderer, _pictureMaterial, _pictureUvRect);
             _texture = new RenderTexture(_textureSize.x, _textureSize.y, 24, RenderTextureFormat.ARGB32) {
                 name = "CustomizationPreview",
                 antiAliasing = 4
@@ -35,6 +41,9 @@ namespace Features.CustomizationModule.Scripts.UI {
 
         public void Paint(Color skinColor, Color suitColor) =>
             _painter.Paint(suitColor, skinColor);
+
+        public void ShowPortrait(Texture2D portrait) =>
+            _picturePainter.Paint(portrait);
 
         // A horizontal drag in screen pixels turns the hero around its vertical axis.
         public void Turn(float dragPixels) =>

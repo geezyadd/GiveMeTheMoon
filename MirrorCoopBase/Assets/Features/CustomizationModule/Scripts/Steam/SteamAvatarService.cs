@@ -43,6 +43,11 @@ namespace Features.CustomizationModule.Scripts.Steam {
                 callbacks.Remove(onLoaded);
         }
 
+        public bool TryGetLocalSteamId(out ulong steamId) {
+            steamId = IsSteamReady() ? SteamUser.GetSteamID().m_SteamID : 0;
+            return steamId != 0;
+        }
+
         public void Dispose() {
             _avatarLoaded?.Dispose();
             _avatarLoaded = null;

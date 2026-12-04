@@ -16,6 +16,8 @@ namespace Features.CustomizationModule.Scripts.UI {
         // swatchIndex < 0: the colour is a custom one, no swatch is marked.
         public abstract void ShowSkinChoice(Color color, int swatchIndex);
         public abstract void ShowSuitChoice(Color color, int swatchIndex);
+        // The picture the preview hero wears on the chest (the player's Steam avatar).
+        public abstract void ShowPortrait(Texture2D portrait);
 
         protected void InvokeSkinSwatchClicked(int index) =>
             OnSkinSwatchClicked?.Invoke(index);

@@ -8,5 +8,8 @@ namespace Features.CustomizationModule.Scripts.Steam {
         public bool Request(ulong steamId, Action<Texture2D> onLoaded);
 
         public void Cancel(ulong steamId, Action<Texture2D> onLoaded);
+
+        // This peer's own Steam id; false when Steam is not running here.
+        public bool TryGetLocalSteamId(out ulong steamId);
     }
 }
