@@ -61,6 +61,11 @@ namespace Features.PlayerReplicaModule {
         // Whether this peer simulates the body as a copy right now (the body is dynamic and driven by packets).
         public bool IsSimulating => _isSimulating;
 
+        // Something on this peer moves the copy itself (a grabber tentacle holding it: every peer's tentacle carries its
+        // own copy alike), so the packets do not correct it meanwhile: pulled both ways, toward the tip and toward the
+        // owner's spot a ping in the past, it jerked. Once it is let go the packets take over again.
+        public bool IsMovedLocally { get; set; }
+
         // The owner's attack count in the packet the copy shows now (see IAttackPresses); 0 while not driving.
         public byte ShownAttackCount => _isDriving ? _delayBuffer.Current.AttackCount : (byte)0;
 
@@ -111,6 +116,12 @@ namespace Features.PlayerReplicaModule {
 
             StartSimulating();
             SyncRider();
+            if (IsMovedLocally) {
+                _leftAloneSince = -1f;
+                _hasReconciled = false;
+                return;
+            }
+
             if (_carrierFrame.IsMissing == false) {
                 _leftAloneSince = -1f;
                 Correct(body, showTime);

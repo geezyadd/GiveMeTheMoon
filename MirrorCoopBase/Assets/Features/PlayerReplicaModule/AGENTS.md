@@ -41,6 +41,8 @@ The body is the one the movement drives (`CharacterMovableBase.DrivenBody`): the
 `Features.PlayerReplicaModule` (layer 3; references Mirror, Mirror.Components, Zenject, `CharacterMovableModule`,
 `FloatingControllerModule`, `GameCoreModule.Contracts`, `DebugModule.Contracts`, `AttackModule.Contracts`,
 `EmoteModule.Contracts`).
+- `BodyCopyDriver.IsMovedLocally`: something on this peer moves the copy itself (a grabber tentacle holding it,
+  PlayerBodyModule's `PlayerTentacleCatch`): the copy keeps simulating but is not corrected until it is cleared.
 - `BodyCopyDriver` (on `DummyPlayer`, runs after the float probe and before the movement, so a packet's controls
   and the reconciled velocity apply on the step they are due): on a non-owner it holds the body still (kinematic)
   until the first packet, then makes it dynamic, turns on `FloatingController.SimulatesCopy` and gives

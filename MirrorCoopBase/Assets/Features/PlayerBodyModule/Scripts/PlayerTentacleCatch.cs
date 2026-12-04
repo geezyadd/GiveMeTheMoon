@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Features.ActiveRagdollModule;
 using Features.CharacterMovableModule.Scripts;
 using Features.GrabModule.Scripts;
+using Features.PlayerReplicaModule;
 using Features.TentacleModule.Contracts;
 using Mirror;
 using UnityEngine;
@@ -31,6 +32,7 @@ namespace Features.PlayerBodyModule {
 
         private readonly List<Rigidbody> _parts = new();
         private ITentacleCatchableRegistry _registry;
+        private BodyCopyDriver _copyDriver;
         private bool _isCaught;
 
         public IReadOnlyList<Rigidbody> Parts => _parts;
@@ -53,6 +55,7 @@ namespace Features.PlayerBodyModule {
         }
 
         private void Awake() {
+            _copyDriver = _movable.GetComponent<BodyCopyDriver>();
             if (_ragdoll == null)
                 return;
 
@@ -65,11 +68,11 @@ namespace Features.PlayerBodyModule {
 
         private void OnDisable() {
             _registry?.Remove(this);
-            _isCaught = false;
+            SetCaught(false);
         }
 
         public void Catch() {
-            _isCaught = true;
+            SetCaught(true);
             if (NetworkServer.active && _grab != null)
                 _grab.ServerDropEverything();
 
@@ -91,7 +94,7 @@ namespace Features.PlayerBodyModule {
             if (!_isCaught)
                 return;
 
-            _isCaught = false;
+            SetCaught(false);
             if (!SimulatesHere)
                 return;
 
@@ -104,9 +107,16 @@ namespace Features.PlayerBodyModule {
             if (!_isCaught)
                 return;
 
-            _isCaught = false;
+            SetCaught(false);
             if (SimulatesHere)
                 _knockdown.KnockDown(_releasedLimpSeconds);
+        }
+
+        // While held, this peer's tentacle carries its copy of the player: the owner's packets stop correcting it.
+        private void SetCaught(bool isCaught) {
+            _isCaught = isCaught;
+            if (_copyDriver != null)
+                _copyDriver.IsMovedLocally = isCaught && !_movable.SimulatesSelf;
         }
 
         // An awake ragdoll on this peer (the real body or a copy simulated from the owner's packets): a sleeping one

@@ -119,7 +119,9 @@ in flight the host's copy of the wave hurts the tentacle on the server (`Tentacl
 caught or seated; given up after `_giveUpSeconds`, 2.5). Caught, the player goes limp and their root limb is pulled onto
 the carry point every physics step (see below) (`PlayerTentacleCatch`, on every peer with an awake ragdoll of that player: the owner's
 real body and the others' copies alike, as with an explosion's wave; the ragdoll is cosmetic per peer, so a copy left to
-the sync hung upright under the tip), and the tentacle stops colliding with their limbs. It lifts them over `_liftSeconds` (0.6) to
+the sync hung upright under the tip; while a copy is held its `BodyCopyDriver.IsMovedLocally` stops the owner's packets
+from correcting it, or the tip and the correction toward the owner's spot a ping in the past pulled it both ways and it
+jerked; let go, the packets take over again), and the tentacle stops colliding with their limbs. It lifts them over `_liftSeconds` (0.6) to
 `_liftOutDegrees` (12) from straight up above the void, toward where they were caught. The player is held and swung
 `_holdReachShare` (0.85) of the chain's length from the root: much closer and the chain has more length than it needs,
 so the chain IK folds it into sharp kinks (joints bent and twisted 60-90 degrees) and the skin looks flattened. Then the mode
