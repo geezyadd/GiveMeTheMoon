@@ -275,6 +275,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ba2fd1b367fae5247a155225b52ed66a
+    m_Address: TraderConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: bef941c9262fc454ebfc129ea8b28ba7
     m_Address: VoiceConfiguration_Default
     m_ReadOnly: 0

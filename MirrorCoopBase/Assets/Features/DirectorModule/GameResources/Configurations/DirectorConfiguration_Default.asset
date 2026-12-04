@@ -287,6 +287,7 @@ MonoBehaviour:
     - _signalId: open_breaches
       _comparison: 3
       _value: 3
+  _positiveCardChancePerRelief: 0.5
   _threats:
   - _id: ship_random_breach
     _displayName: Hull breach
@@ -302,6 +303,7 @@ MonoBehaviour:
     - _signalId: open_breaches
       _comparison: 0
       _value: 1
+    _isPositive: 0
   - _id: ship_random_breakdown
     _displayName: Module breakdown
     _tension: 0.15
@@ -313,6 +315,7 @@ MonoBehaviour:
     - _signalId: broken_modules
       _comparison: 0
       _value: 2
+    _isPositive: 0
   - _id: ship_meteor_shower
     _displayName: Meteor shower
     _tension: 0.4
@@ -321,6 +324,7 @@ MonoBehaviour:
     _cooldownSeconds: 60
     _minLoop: 0
     _conditions: []
+    _isPositive: 0
   - _id: ship_tentacle_anchor
     _displayName: Tentacle anchor
     _tension: 0.5
@@ -329,6 +333,7 @@ MonoBehaviour:
     _cooldownSeconds: 90
     _minLoop: 0
     _conditions: []
+    _isPositive: 0
   - _id: ship_tentacle_grabber
     _displayName: Tentacle grabber
     _tension: 0.4
@@ -337,3 +342,13 @@ MonoBehaviour:
     _cooldownSeconds: 60
     _minLoop: 0
     _conditions: []
+    _isPositive: 0
+  - _id: rest_trader
+    _displayName: Trader
+    _tension: 0
+    _amount: 1
+    _weight: 1
+    _cooldownSeconds: 180
+    _minLoop: 0
+    _conditions: []
+    _isPositive: 1

@@ -2,6 +2,7 @@
     "name": "Features.GameCoreModule",
     "rootNamespace": "Features.GameCoreModule",
     "references": [
+        "GUID:5d2e7a1c9b4f4e3a8c6d0b1f2e3a4c5d",
         "GUID:dada31cb14d4411ab21a160c7afaf2bf",
         "GUID:ba198b075101407988e64702ef91bba3",
         "GUID:fef3fba294254e1684fcc2c9624fb621",
