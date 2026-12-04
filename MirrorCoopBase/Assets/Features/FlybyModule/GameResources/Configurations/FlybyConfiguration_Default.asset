@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ab0d1246c7a42baacc36a54f2652055, type: 3}
+  m_Name: FlybyConfiguration_Default
+  m_EditorClassIdentifier: 
+  _shipPrefabs:
+  - {fileID: 4030945785587206133, guid: b447b28814b5d624bbfc35c031106f30, type: 3}
+  - {fileID: 1834943177795283714, guid: 97b05ed89fd639f4db1873e85c9fdd28, type: 3}
+  - {fileID: 6964134607174723906, guid: a563f404ddf614847a4a617dad3db284, type: 3}
+  - {fileID: 482027128378298221, guid: dde993ef683ac5d44a7a47354896daaf, type: 3}
+  _minCrossingGapMeters: 22
+  _maxCrossingGapMeters: 45
+  _passHalfLengthMeters: 250
+  _relativeSpeed: 45
+  _aboveChance: 0.5

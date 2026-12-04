@@ -73,7 +73,8 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
   `broken_modules < 1`), handlers in ShipDamageModule; `ship_meteor_shower` (0.4, amount 8 meteors, weight 1, cooldown
   60 s), handler in [MeteorModule](../MeteorModule/AGENTS.md); `ship_tentacle_anchor` (0.5, weight 1, cooldown 90 s;
   runs until the tentacle dies), handler in [TentacleModule](../TentacleModule/AGENTS.md); positive `rest_trader`
-  (weight 1, cooldown 180 s; runs while its island stands), handler in [TraderModule](../TraderModule/AGENTS.md).
+  (weight 1, cooldown 180 s; runs while its island stands), handler in [TraderModule](../TraderModule/AGENTS.md); positive `rest_flyby` (weight 1, cooldown 120 s; runs while the corvette
+  passes), handler in [FlybyModule](../FlybyModule/AGENTS.md).
 - **A new card:** a handler class in its module (`IThreatHandler`, registered in `Initialize`) plus an entry in
   `DirectorConfiguration_Default`. **A new signal:** a sensor (`IDirectorSensor`, registered in `IDirectorSensorRegistry`)
   and an id; conditions and modifiers name it in the configuration. The director's code does not change.

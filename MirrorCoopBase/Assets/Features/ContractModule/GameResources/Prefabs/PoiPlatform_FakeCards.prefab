@@ -57,6 +57,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: PoiPlatform_FakeCards
       objectReference: {fileID: 0}
+    - target: {fileID: 3728206134492620083, guid: 3c61f51bdab51c14795195e5e75271b3, type: 3}
+      propertyPath: _assetId
+      value: 4194401175
+      objectReference: {fileID: 0}
     - target: {fileID: 4228423429752792174, guid: 3c61f51bdab51c14795195e5e75271b3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

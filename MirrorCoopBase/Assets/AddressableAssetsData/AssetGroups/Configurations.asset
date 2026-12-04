@@ -290,6 +290,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c6d469f8c67b3cf40aa078b7c12f043a
+    m_Address: FlybyConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c8420b790ea249c68e65fc2377d76aa8
     m_Address: PlayerNameplateConfiguration_Default
     m_ReadOnly: 0

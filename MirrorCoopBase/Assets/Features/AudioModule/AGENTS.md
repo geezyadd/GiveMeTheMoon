@@ -40,7 +40,7 @@ GameCore's `GlobalSceneInstaller`.
   `PlayOneShot2D(sound)` (no position: the event should have no spatializer in FMOD Studio). An empty reference plays
   nothing.
 - `SoundInstance` (`IAudioService.CreateInstance(sound)`): a long sound (music, ambience, loops) around one FMOD
-  `EventInstance`: `Start`, `Stop(fadeOut)`, `IsPlaying`, `SetIntensity` (the event's own FMOD parameter `Intensity`, 0 to 1; an event without it is reported once and plays on; a snapshot fades with it too, its volume does not change its strength). The music uses it (AmbienceModule). Its owner must `Dispose` it: that stops it with its fade and
+  `EventInstance`: `Start`, `Stop(fadeOut)`, `IsPlaying`, `SetPosition` (a 3D event's source, before `Start` and as it moves), `SetIntensity` (the event's own FMOD parameter `Intensity`, 0 to 1; an event without it is reported once and plays on; a snapshot fades with it too, its volume does not change its strength). The music uses it (AmbienceModule). Its owner must `Dispose` it: that stops it with its fade and
   releases the instance. An empty reference gives an instance that does nothing.
 - `PcmSoundInstance` (`IAudioService.CreatePcmInstance(sound, source)`, `Scripts/Streaming`): an event whose programmer
   instrument plays live mono samples from an `IPcmSource`, read on FMOD's threads: `SetPosition`, `Start`,

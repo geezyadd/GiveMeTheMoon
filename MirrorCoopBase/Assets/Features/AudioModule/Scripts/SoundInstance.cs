@@ -36,6 +36,12 @@ namespace Features.AudioModule {
                 _instance.start();
         }
 
+        // Where a 3D event sounds from; call it before Start and whenever its source moves. A 2D event ignores it.
+        public void SetPosition(Vector3 position) {
+            if (_isDisposed == false && _instance.isValid())
+                _instance.set3DAttributes(position.To3DAttributes());
+        }
+
         // fadeOut: lets the event's own fade (AHDSR release) play out; false cuts it at once.
         public void Stop(bool fadeOut = true) {
             if (_instance.isValid())

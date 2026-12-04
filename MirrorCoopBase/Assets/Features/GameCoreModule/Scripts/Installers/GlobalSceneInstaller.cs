@@ -40,6 +40,7 @@ using Features.DangerModule;
 using Features.DirectorModule.Scripts.Installers;
 using Features.MeteorModule.Scripts.Installers;
 using Features.TentacleModule.Scripts.Installers;
+using Features.FlybyModule.Scripts.Installers;
 using Features.TraderModule.Scripts.Installers;
 using Features.TelescopeModule;
 using Features.VignetteModule;
@@ -91,6 +92,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             MeteorModuleInstaller.Install(Container);
             TentacleModuleInstaller.Install(Container);
             TraderModuleInstaller.Install(Container);
+            FlybyModuleInstaller.Install(Container);
             EmoteModuleInstaller.Install(Container);
             SpaceHazeModuleInstaller.Install(Container);
             StagePresetModuleInstaller.Install(Container);
