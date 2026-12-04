@@ -1,8 +1,9 @@
 namespace Features.ShopModule.Scripts.Core {
-    // Whether a player may use the shop kiosk: only at a station, only alive, only close to the kiosk.
+    // Whether a player may use the shop kiosk: only at a station (a kiosk that works in flight, the trader's, in any
+    // phase), only alive, only close to the kiosk.
     public sealed class ShopAccessRule : IShopAccessRule {
-        public ShopAccessStatus Evaluate(bool isBuildPhase, bool isAlive, float distance, float maxDistance) {
-            if (isBuildPhase == false)
+        public ShopAccessStatus Evaluate(bool isBuildPhase, bool worksInFlight, bool isAlive, float distance, float maxDistance) {
+            if (isBuildPhase == false && worksInFlight == false)
                 return ShopAccessStatus.NotBuildPhase;
 
             if (isAlive == false)

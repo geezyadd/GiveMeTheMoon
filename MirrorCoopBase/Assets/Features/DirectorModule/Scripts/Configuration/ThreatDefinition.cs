@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 namespace Features.DirectorModule.Scripts.Configuration {
-    // One threat card: its numbers are data, its code is the handler a module registered under the same id.
+    // One card, a threat or a positive one: its numbers are data, its code is the handler a module registered under the same id.
     [Serializable]
     public sealed class ThreatDefinition {
         [SerializeField] private string _id;
@@ -16,6 +16,8 @@ namespace Features.DirectorModule.Scripts.Configuration {
         [Tooltip("The first loop (station) the card may come at.")]
         [SerializeField, Min(0)] private int _minLoop;
         [SerializeField] private DirectorCondition[] _conditions = Array.Empty<DirectorCondition>();
+        [Tooltip("A reward for the crew (a trader...), not a threat: it comes only in the relief, by its own chance per relief, and uses no budget and adds no tension.")]
+        [SerializeField] private bool _isPositive;
 
         public string Id => _id;
         public string DisplayName => string.IsNullOrEmpty(_displayName) ? _id : _displayName;
@@ -25,5 +27,6 @@ namespace Features.DirectorModule.Scripts.Configuration {
         public float CooldownSeconds => _cooldownSeconds;
         public int MinLoop => _minLoop;
         public DirectorCondition[] Conditions => _conditions;
+        public bool IsPositive => _isPositive;
     }
 }

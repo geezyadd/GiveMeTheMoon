@@ -130,7 +130,7 @@ types.
      `Features.MovingPlatformModule`, `Features.AttackModule`, `Features.ExplosionModule`, `Features.EmoteModule`,
      `Features.InventoryModule`, `Features.ConstellationSearchModule`, `Features.PoiChallengeModule`.
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
-     explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`.
+     explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`, `Features.TraderModule`.
   6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule), `Features.CustomizationModule`.
   7. `Features.StagePresetModule`, `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
@@ -175,6 +175,7 @@ types.
 | [DirectorModule](MirrorCoopBase/Assets/Features/DirectorModule/AGENTS.md) | the server's tension director in flight: the crew's tension 0..1 and its phase (calm, build-up, peak, relief), the contract's floor and ceiling, threat cards by tension and budget, sensors |
 | [MeteorModule](MirrorCoopBase/Assets/Features/MeteorModule/AGENTS.md) | the director's meteor shower: with no warning, a stream of meteors from one side in front of the ship, each aimed at its launch where the ship will be; they hit the hull (damage, breaks, push, shake) or are shot down |
 | [TentacleModule](MirrorCoopBase/Assets/Features/TentacleModule/AGENTS.md) | the director's anchor tentacle (PLACEHOLDER art): with no warning it grabs the cruising ship's deck edge, stops it, drags it back with jerks; guns and slaps kill it |
+| [TraderModule](MirrorCoopBase/Assets/Features/TraderModule/AGENTS.md) | the director's positive card `rest_trader`: in flight an island with a working shop kiosk (the normal catalog), a static shopkeeper dummy and neon appears ahead of and below the ship; gone once left 300 m behind or with the flight field |
 | [ScreenShakeModule](MirrorCoopBase/Assets/Features/ScreenShakeModule/AGENTS.md) | screen shake through the Cinemachine noise, the strongest shake wins; explosions only for now |
 | [ExplosionModule](MirrorCoopBase/Assets/Features/ExplosionModule/AGENTS.md) | explosions as presets (small, medium, large): a wave spreading from the centre throws items and knocks ragdolls down for a while; the service, the receivers, the lobby test mine |
 | [MovingPlatformModule](MirrorCoopBase/Assets/Features/MovingPlatformModule/AGENTS.md) | riding moving carriers (`CarrierRider`, used by the ship's deck too) and the lobby's test platform flying around a circle, its start / stop button |

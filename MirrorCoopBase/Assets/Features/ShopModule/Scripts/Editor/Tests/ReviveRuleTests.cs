@@ -80,7 +80,7 @@ namespace Features.ShopModule.Editor.Tests {
             bool isTargetDead = true,
             long balance = RICH) =>
             _rule.Evaluate(new ReviveRequest(
-                _shopAccessRule.Evaluate(isBuildPhase, isBuyerAlive, distance, MAX_DISTANCE),
+                _shopAccessRule.Evaluate(isBuildPhase, false, isBuyerAlive, distance, MAX_DISTANCE),
                 isTargetOnline,
                 isTargetDead,
                 balance,

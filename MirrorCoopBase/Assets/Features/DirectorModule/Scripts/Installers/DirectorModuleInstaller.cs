@@ -13,6 +13,7 @@ namespace Features.DirectorModule.Scripts.Installers {
             Container.Bind<TensionDecay>().AsSingle();
             Container.Bind<ThreatBudgetRule>().AsSingle();
             Container.Bind<ThreatSelector>().AsSingle();
+            Container.Bind<PositiveCardPacing>().AsSingle();
             Container.BindInterfacesAndSelfTo<DirectorSystem>().AsSingle();
             Container.BindInterfacesTo<HullDamageTensionSystem>().AsSingle();
             Container.BindInterfacesTo<ShipDirectorSensor>().AsSingle();

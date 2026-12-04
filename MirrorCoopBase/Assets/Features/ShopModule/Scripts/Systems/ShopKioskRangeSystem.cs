@@ -37,6 +37,7 @@ namespace Features.ShopModule.Scripts.Systems {
                 position,
                 _playerLifeQuery.LocalState == PlayerLifeState.Alive,
                 ReadKioskPosition(position),
+                _shopModel.KioskWorksInFlight,
                 ShopAccessRange.KeepOpen);
             if (status != ShopAccessStatus.Allowed)
                 _shopModel.Close();

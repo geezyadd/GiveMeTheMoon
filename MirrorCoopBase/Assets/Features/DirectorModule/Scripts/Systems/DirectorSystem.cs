@@ -12,7 +12,8 @@ using Zenject;
 namespace Features.DirectorModule.Scripts.Systems {
     // Server, every frame while the ship cruises: samples the sensors, lets the tension fall, steps the phases, gives a
     // phase its share of the run's budget and spends it on threat cards at the phase's pace, never above the phase's
-    // and the contract's ceiling; a peak picks cards at the contract's floor first.
+    // and the contract's ceiling; a peak picks cards at the contract's floor first. A relief may bring one positive
+    // card (its chance rolled when the relief begins), tried on every sample, apart from the budget and the tension.
     public sealed class DirectorSystem : ITickable {
         private const string LOG_PREFIX = "[Director] ";
 
@@ -26,6 +27,7 @@ namespace Features.DirectorModule.Scripts.Systems {
         private readonly ThreatBudgetRule _threatBudgetRule;
         private readonly ThreatSelector _threatSelector;
         private readonly ThreatRegistry _threatRegistry;
+        private readonly PositiveCardPacing _positiveCardPacing;
         private readonly List<IThreatRun> _runs = new();
         private bool _isCruising;
         private float _sampleLeft;
@@ -47,7 +49,8 @@ namespace Features.DirectorModule.Scripts.Systems {
             TensionDecay tensionDecay,
             ThreatBudgetRule threatBudgetRule,
             ThreatSelector threatSelector,
-            ThreatRegistry threatRegistry) {
+            ThreatRegistry threatRegistry,
+            PositiveCardPacing positiveCardPacing) {
             _directorConfiguration = directorConfiguration;
             _shipRunModel = shipRunModel;
             _directorSampler = directorSampler;
@@ -58,6 +61,7 @@ namespace Features.DirectorModule.Scripts.Systems {
             _threatBudgetRule = threatBudgetRule;
             _threatSelector = threatSelector;
             _threatRegistry = threatRegistry;
+            _positiveCardPacing = positiveCardPacing;
         }
 
         public void Tick() {
@@ -73,7 +77,7 @@ namespace Features.DirectorModule.Scripts.Systems {
 
             float deltaTime = Time.deltaTime;
             _tensionDecay.Tick(deltaTime);
-            SampleWhenDue(deltaTime);
+            bool isSampled = SampleWhenDue(deltaTime);
             if (UpdateHold())
                 return;
 
@@ -81,8 +85,12 @@ namespace Features.DirectorModule.Scripts.Systems {
                 BeginPhase();
 
             _runs.RemoveAll(run => run.IsFinished);
-            if (_activeHold == null)
-                StartThreatsWhenDue(deltaTime);
+            if (_activeHold != null)
+                return;
+
+            StartThreatsWhenDue(deltaTime);
+            if (isSampled)
+                StartPositiveWhenDue();
         }
 
         // Debug: start the phase now (its budget is worked out again).
@@ -147,14 +155,15 @@ namespace Features.DirectorModule.Scripts.Systems {
             Debug.Log($"{LOG_PREFIX}cruise over");
         }
 
-        private void SampleWhenDue(float deltaTime) {
+        private bool SampleWhenDue(float deltaTime) {
             _sampleLeft -= deltaTime;
             if (_sampleLeft > 0f)
-                return;
+                return false;
 
             _sampleLeft = _directorConfiguration.SampleIntervalSeconds;
             _directorSampler.Sample();
             UpdateRestScale();
+            return true;
         }
 
         private void UpdateRestScale() {
@@ -167,6 +176,7 @@ namespace Features.DirectorModule.Scripts.Systems {
             float budget = _threatBudgetRule.Calculate(_shipRunModel.LoopIndex, _directorSignals);
             _phaseBudget = settings.MaxCardTension > 0f ? Mathf.Max(budget * settings.BudgetShare, settings.MinBudget) : 0f;
             _startLeft = settings.StartIntervalSeconds * 0.5f;
+            _positiveCardPacing.BeginPhase(_tensionModel.Phase, Random.value);
             Debug.Log($"{LOG_PREFIX}{_tensionModel.Phase}, tension {_tensionModel.Tension:0.00}, budget {_phaseBudget:0.00} of {budget:0.00}, " +
                       $"cards up to {MaxCardTension(settings):0.00} (contract floor {_tensionModel.Floor:0.00}, ceiling {_tensionModel.Ceiling:0.00}) " +
                       $"(loop {_shipRunModel.LoopIndex}, living {_directorSignals.Read(DirectorSignalIds.LIVING_PLAYERS):0}, rest x{_tensionPacing.RestScale:0.00}, " +
@@ -187,6 +197,14 @@ namespace Features.DirectorModule.Scripts.Systems {
             if (_threatSelector.TryPick(_phaseBudget, MaxCardTension(settings), floor, _shipRunModel.LoopIndex, Time.time, out ThreatDefinition threat)
                 && TryStart(threat))
                 _phaseBudget -= threat.Tension;
+        }
+
+        private void StartPositiveWhenDue() {
+            if (_positiveCardPacing.IsDue == false || IsWholeCrewOverboard())
+                return;
+
+            if (_threatSelector.TryPickPositive(_shipRunModel.LoopIndex, Time.time, out ThreatDefinition card) && TryStart(card))
+                _positiveCardPacing.MarkStarted();
         }
 
         private float MaxCardTension(DirectorPhaseSettings settings) =>
@@ -211,12 +229,17 @@ namespace Features.DirectorModule.Scripts.Systems {
             if (isStarted) {
                 _threatSelector.MarkStarted(threat, Time.time);
                 _runs.Add(run);
-                _tensionModel.Add(threat.Tension * _directorConfiguration.TensionOnCardStart);
+                AddStartTension(threat);
             }
 
             Debug.Log($"{LOG_PREFIX}{threat.DisplayName} (tension {threat.Tension:0.00}, amount {threat.Amount}): {(isStarted ? "started" : "failed")}, " +
                       $"run tension {_tensionModel.Tension:0.00}, budget left {_phaseBudget:0.00}");
             return isStarted;
+        }
+
+        private void AddStartTension(ThreatDefinition card) {
+            if (card.IsPositive == false)
+                _tensionModel.Add(card.Tension * _directorConfiguration.TensionOnCardStart);
         }
     }
 }
