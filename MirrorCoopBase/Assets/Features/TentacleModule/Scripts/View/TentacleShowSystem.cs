@@ -19,21 +19,23 @@ namespace Features.TentacleModule.Scripts.View {
     public sealed class TentacleShowSystem : ITickable, IWorldShiftFollower {
         private readonly TentacleConfiguration _configuration;
         private readonly IShipRunBindingModel _shipRunBindingModel;
+        private readonly IShipClientBindingModel _shipClientBindingModel;
         private readonly TentacleServer _tentacleServer;
         private readonly DiContainer _container;
         private readonly List<TentacleBody> _bodies = new();
         private readonly List<TentacleGrabberHand> _grabbers = new();
 
-        public TentacleShowSystem(TentacleConfiguration configuration, IShipRunBindingModel shipRunBindingModel, TentacleServer tentacleServer,
-                                  DiContainer container) {
+        public TentacleShowSystem(TentacleConfiguration configuration, IShipRunBindingModel shipRunBindingModel,
+                                  IShipClientBindingModel shipClientBindingModel, TentacleServer tentacleServer, DiContainer container) {
             _configuration = configuration;
             _shipRunBindingModel = shipRunBindingModel;
+            _shipClientBindingModel = shipClientBindingModel;
             _tentacleServer = tentacleServer;
             _container = container;
         }
 
         public void Show(int id, Vector3 gripLocal, Vector3 rootWorld, Quaternion rootRotation) {
-            ShipBase ship = _shipRunBindingModel.Ship;
+            ShipBase ship = Ship;
             if (ship == null || _configuration.AnchorPrefab == null || Find(id) != null)
                 return;
 
@@ -48,7 +50,7 @@ namespace Features.TentacleModule.Scripts.View {
         // A grabber out of the void at rootWorld for the player with this network id: it snatches them and holds them
         // up there until the server says it lets go.
         public void ShowGrabber(int id, uint victimNetId, Vector3 rootWorld) {
-            ShipBase ship = _shipRunBindingModel.Ship;
+            ShipBase ship = Ship;
             ITentacleCatchable victim = FindCatchable(victimNetId);
             if (ship == null || victim == null || _configuration.GrabberPrefab == null || Find(id) != null) {
                 if (NetworkServer.active)
@@ -68,6 +70,10 @@ namespace Features.TentacleModule.Scripts.View {
             _bodies.Add(body);
             _grabbers.Add(hand);
         }
+
+        // The server binds the run's ship only on its own side; a remote client knows it from its client binding.
+        private ShipBase Ship =>
+            _shipRunBindingModel.Ship != null ? _shipRunBindingModel.Ship : _shipClientBindingModel.Ship;
 
         public void FollowWorldShift(Vector3 delta) {
             foreach (TentacleBody body in _bodies) {

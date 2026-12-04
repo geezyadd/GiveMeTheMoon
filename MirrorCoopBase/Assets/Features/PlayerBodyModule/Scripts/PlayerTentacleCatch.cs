@@ -8,11 +8,12 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.PlayerBodyModule {
-    // A player as a body a grabber tentacle catches, on every peer. Every peer's tentacle reaches for it and holds it;
-    // only the peer that simulates the real body (its owner, or the server for a body nobody owns) moves it: limp while
-    // held, its root limb pulled onto the tentacle's tip and carried along with it, then thrown or dropped. The other
-    // peers see that through the body's own sync. A seated player is not caught. Caught, everything they carry drops
-    // (the server's copy of the catch, as on death).
+    // A player as a body a grabber tentacle catches, on every peer. Every peer's tentacle reaches for it and holds it,
+    // and every peer that simulates a ragdoll of this player (the owner its real body, the others their copies, as with
+    // an explosion's wave) moves it alike: limp while held, its root limb pulled onto the tentacle's tip and carried
+    // along with it, then thrown or dropped. The ragdoll is cosmetic per peer (only the root is synced), so a copy left
+    // to the sync alone would hang upright under the tip. A seated player is not caught. Caught, everything they carry
+    // drops (the server's copy of the catch, as on death).
     public sealed class PlayerTentacleCatch : MonoBehaviour, ITentacleCatchable {
         [SerializeField] private RagdollBody _ragdoll;
         [SerializeField] private RagdollKnockdown _knockdown;
@@ -108,8 +109,9 @@ namespace Features.PlayerBodyModule {
                 _knockdown.KnockDown(_releasedLimpSeconds);
         }
 
-        // The real body on this peer, awake: a copy or a sleeping ragdoll is left to the body's own sync.
+        // An awake ragdoll on this peer (the real body or a copy simulated from the owner's packets): a sleeping one
+        // (a dead player, the old network body) is left to the body's own sync.
         private bool SimulatesHere =>
-            _ragdoll != null && _ragdoll.Root != null && _knockdown != null && _movable.SimulatesSelf && !_ragdoll.Root.Rigidbody.isKinematic;
+            _ragdoll != null && _ragdoll.Root != null && _knockdown != null && !_ragdoll.Root.Rigidbody.isKinematic;
     }
 }

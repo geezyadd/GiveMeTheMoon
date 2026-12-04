@@ -67,7 +67,8 @@ start. Editor: `Features.TentacleModule.Editor` (Tools -> Tentacle -> Build Tent
   the crew moves the lever.
 - **Network:** `TentacleSpawnMessage` (id, grip in ship space, root position and rotation in the world),
   `TentacleJerkMessage`, `TentacleEndMessage`. Joining is closed in flight.
-- **Body** (every peer, `TentacleShowSystem` / `TentacleBody`): an active ragdoll (ActiveRagdollModule), cosmetic per
+- **Body** (every peer, `TentacleShowSystem` / `TentacleBody`; the ship it grips is the run's ship on the server and
+  the client binding's ship (`IShipClientBindingModel`) on a remote client, where the run binding stays empty): an active ragdoll (ActiveRagdollModule), cosmetic per
   peer like the players' bodies: only the grip, the root, the jerks and the end go over the network. Profile
   `Placeholder/TentacleRagdollProfile` (one limb per spline bone, 40 kg / spring 6000 / radius 0.6 m at the root to
   8 kg / 1500 / 0.18 m at the tip, radius multiplier 1.3, joints within 60°, no gravity; the builder keeps a profile
@@ -116,8 +117,9 @@ in flight the host's copy of the wave hurts the tentacle on the server (`Tentacl
 `TentacleGrabberHand`, every peer: comes out of the void, its tip chases the player's middle
 (`ITentacleCatchable.GripPoint`); within `_catchMeters` (0.9) of it, out of the void, it catches them (not one already
 caught or seated; given up after `_giveUpSeconds`, 2.5). Caught, the player goes limp and their root limb is pulled onto
-the carry point every physics step (see below) (`PlayerTentacleCatch`, only on the peer that simulates the real body; the others see it
-through the body's sync), and the tentacle stops colliding with their limbs. It lifts them over `_liftSeconds` (0.6) to
+the carry point every physics step (see below) (`PlayerTentacleCatch`, on every peer with an awake ragdoll of that player: the owner's
+real body and the others' copies alike, as with an explosion's wave; the ragdoll is cosmetic per peer, so a copy left to
+the sync hung upright under the tip), and the tentacle stops colliding with their limbs. It lifts them over `_liftSeconds` (0.6) to
 `_liftOutDegrees` (12) from straight up above the void, toward where they were caught. The player is held and swung
 `_holdReachShare` (0.85) of the chain's length from the root: much closer and the chain has more length than it needs,
 so the chain IK folds it into sharp kinks (joints bent and twisted 60-90 degrees) and the skin looks flattened. Then the mode
