@@ -22,8 +22,8 @@ MonoBehaviour:
   _decayDelaySeconds: 3
   _decayPerSecond: 0.03
   _calm:
-    _minSeconds: 8
-    _maxSeconds: 12
+    _minSeconds: 30
+    _maxSeconds: 40
     _maxCardTension: 0
     _budgetShare: 0
     _minBudget: 0
@@ -34,17 +34,17 @@ MonoBehaviour:
     _maxCardTension: 0.5
     _budgetShare: 0.6
     _minBudget: 0.5
-    _startIntervalSeconds: 8
+    _startIntervalSeconds: 15
   _peak:
     _minSeconds: 20
     _maxSeconds: 25
     _maxCardTension: 1
     _budgetShare: 1.2
     _minBudget: 0.75
-    _startIntervalSeconds: 3
+    _startIntervalSeconds: 8
   _relief:
-    _minSeconds: 12
-    _maxSeconds: 30
+    _minSeconds: 30
+    _maxSeconds: 50
     _maxCardTension: 0
     _budgetShare: 0
     _minBudget: 0

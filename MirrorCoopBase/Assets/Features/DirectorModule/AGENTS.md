@@ -36,11 +36,11 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
   modules, open breaches, speed), `CrewDirectorSensor` (living players from `IPlayerBodyRegistry.ServerBodies`, living
   ones overboard through `IShipOverboardQuery`). `DirectorSampler` adds `shooters` (living on board, at least 1),
   `crew_damage_per_second` (no weapon sensors yet, so 0) and `tension`.
-- **Phases** (`TensionPacing`): calm for its length (8-12 s, no cards) -> build-up until the tension reaches
+- **Phases** (`TensionPacing`): calm for its length (30-40 s, no cards) -> build-up until the tension reaches
   `PeakTension` (0.7) or its max seconds pass (35 s: every round reaches a peak; its min seconds are not used; cards up
-  to 0.5, 60 % of the budget but at least 0.5, one every 8 s) -> peak for its length (20-25 s; cards up to 1, 120 % of
-  the budget but at least 0.75, one every 3 s) -> relief for at least its min (12 s) and until the tension falls to
-  `ReliefEndTension` (0.25), at most its max (30 s; no cards) -> calm...
+  to 0.5, 60 % of the budget but at least 0.5, one every 15 s) -> peak for its length (20-25 s; cards up to 1, 120 % of
+  the budget but at least 0.75, one every 8 s) -> relief for at least its min (30 s) and until the tension falls to
+  `ReliefEndTension` (0.25), at most its max (50 s; no cards) -> calm...
 - **Rest by crew size** (`_restSecondsByLivingPlayers`): calm and relief last longer for a small crew (x1.6 alone, x1.3
   for two, x1.1 for three, x1 for four).
 - **Budget** (`ThreatBudgetRule`), in card tension (a card of 0.3 costs 0.3): `BaseBudgetByLoop` (loop 0: 1 -> loop 6:
