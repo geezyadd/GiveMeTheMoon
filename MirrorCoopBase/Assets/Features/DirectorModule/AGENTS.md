@@ -61,6 +61,10 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
   first one that starts uses the relief's turn up (at most one per relief). It costs no budget and adds no tension. A
   forced start (debug) adds no tension either.
 - **Fairness:** no new card while the whole living crew drifts overboard.
+- **One card at a time** (`CardOverlapRule`): no new threat while a threat still runs or a positive card stands (the
+  trader's island, until the ship leaves it), and no positive card while either runs. Cards that do everything at once
+  (breach, breakdown) never block; the meteor shower runs while its meteors fly, a tentacle while it holds on. A debug
+  start ignores the rule.
 - **Pressure holds** (`_holds`, `DirectorHoldRule`): while all of a hold's conditions hold, a relief hold sends the
   director to relief and keeps it there; a pause hold (`_isRelief: 0`) only stops new cards. Shipped: `open_breaches`
   (pause at `open_breaches >= 3`).

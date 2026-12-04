@@ -6,7 +6,8 @@ using Mirror;
 using Zenject;
 
 namespace Features.MeteorModule.Scripts.Server {
-    // Server, the director's card "ship_meteor_shower": a shower of Amount meteors from in front of the flying ship.
+    // Server, the director's card "ship_meteor_shower": a shower of Amount meteors from in front of the flying ship; the
+    // card runs while its meteors fly.
     public sealed class MeteorShowerThreatHandler : IThreatHandler, IInitializable, IDisposable {
         public const string THREAT_ID = "ship_meteor_shower";
 
@@ -39,8 +40,8 @@ namespace Features.MeteorModule.Scripts.Server {
                 return FinishedThreatRun.Failed;
 
             double now = NetworkTime.time;
-            _meteorShowerServer.Start(_meteorShowerPlanner.Plan(step.Ship.transform.rotation, now, context.Amount), now);
-            return FinishedThreatRun.Done;
+            MeteorShower shower = _meteorShowerServer.Start(_meteorShowerPlanner.Plan(step.Ship.transform.rotation, now, context.Amount), now);
+            return new MeteorShowerThreatRun(_meteorShowerServer, shower);
         }
     }
 }

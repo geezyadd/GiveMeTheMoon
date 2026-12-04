@@ -14,6 +14,7 @@ namespace Features.DirectorModule.Scripts.Systems {
     // phase its share of the run's budget and spends it on threat cards at the phase's pace, never above the phase's
     // and the contract's ceiling; a peak picks cards at the contract's floor first. A relief may bring one positive
     // card (its chance rolled when the relief begins), tried on every sample, apart from the budget and the tension.
+    // One card at a time (CardOverlapRule): nothing new starts while a threat runs or a positive card stands.
     public sealed class DirectorSystem : ITickable {
         private const string LOG_PREFIX = "[Director] ";
 
@@ -28,7 +29,8 @@ namespace Features.DirectorModule.Scripts.Systems {
         private readonly ThreatSelector _threatSelector;
         private readonly ThreatRegistry _threatRegistry;
         private readonly PositiveCardPacing _positiveCardPacing;
-        private readonly List<IThreatRun> _runs = new();
+        private readonly List<IThreatRun> _threatRuns = new();
+        private readonly List<IThreatRun> _positiveRuns = new();
         private bool _isCruising;
         private float _sampleLeft;
         private float _startLeft;
@@ -84,7 +86,8 @@ namespace Features.DirectorModule.Scripts.Systems {
             if (_tensionPacing.Tick(deltaTime))
                 BeginPhase();
 
-            _runs.RemoveAll(run => run.IsFinished);
+            _threatRuns.RemoveAll(run => run.IsFinished);
+            _positiveRuns.RemoveAll(run => run.IsFinished);
             if (_activeHold != null)
                 return;
 
@@ -136,7 +139,8 @@ namespace Features.DirectorModule.Scripts.Systems {
         private void BeginCruise() {
             _isCruising = true;
             _activeHold = null;
-            _runs.Clear();
+            _threatRuns.Clear();
+            _positiveRuns.Clear();
             _threatSelector.Reset();
             _tensionPacing.Reset();
             _tensionDecay.Reset();
@@ -185,7 +189,8 @@ namespace Features.DirectorModule.Scripts.Systems {
 
         private void StartThreatsWhenDue(float deltaTime) {
             DirectorPhaseSettings settings = _directorConfiguration.GetPhase(_tensionModel.Phase);
-            if (settings.MaxCardTension <= 0f || _phaseBudget <= 0f || IsWholeCrewOverboard())
+            if (settings.MaxCardTension <= 0f || _phaseBudget <= 0f || IsWholeCrewOverboard()
+                || CardOverlapRule.CanStartThreat(_threatRuns.Count, _positiveRuns.Count) == false)
                 return;
 
             _startLeft -= deltaTime;
@@ -200,7 +205,8 @@ namespace Features.DirectorModule.Scripts.Systems {
         }
 
         private void StartPositiveWhenDue() {
-            if (_positiveCardPacing.IsDue == false || IsWholeCrewOverboard())
+            if (_positiveCardPacing.IsDue == false || IsWholeCrewOverboard()
+                || CardOverlapRule.CanStartPositive(_threatRuns.Count, _positiveRuns.Count) == false)
                 return;
 
             if (_threatSelector.TryPickPositive(_shipRunModel.LoopIndex, Time.time, out ThreatDefinition card) && TryStart(card))
@@ -228,7 +234,7 @@ namespace Features.DirectorModule.Scripts.Systems {
             bool isStarted = run.Outcome != ThreatOutcome.Failed;
             if (isStarted) {
                 _threatSelector.MarkStarted(threat, Time.time);
-                _runs.Add(run);
+                (threat.IsPositive ? _positiveRuns : _threatRuns).Add(run);
                 AddStartTension(threat);
             }
 
