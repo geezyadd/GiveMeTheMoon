@@ -103,15 +103,45 @@ one raised to the minimum along its motion, a still one toward the head).
   sensor's stand pause after a jump, `MoveBy` shifts every limb, `SetVelocity` shifts every limb's velocity by the same
   amount, the ride as `Rider`).
 - `OwnBodyHider` (on `DummyPlayer`): on the local player, while the active camera is the first-person one
-  (`IGameCameraService.ActiveId == FPCamera`), every renderer of the model (the body mesh, the face parts) only casts
-  shadows; in the third-person view and for other players the whole body is drawn.
+  (`IGameCameraService.ActiveId == FPCamera`), every renderer of the model (Hero's `Body`, `Hands`, `HeadMesh`, `Legs`
+  and `Courier Cap` meshes) only casts shadows; in the third-person view and for other players the whole body is drawn.
 - `RagdollBodyParts`: the ragdoll components switched together, the hand-over of locomotion, the pose reset.
 - Editor: `PlayerRagdollBaker` (Tools > Ragdoll > Bake Ragdoll Into Player): on the humanoid in `DummyPlayer` adds
   the ragdoll components, fills `GameResources/PlayerRagdollProfile` from the avatar, bakes the limbs, puts every limb
   collider's object on the `PlayerRagdoll` layer (not in the interaction aim's blocker mask, so aiming and grabbing
   pass through the player's own body), leaves it asleep, gives the animator the player's controller (`PlayerAnimatorBuilder.LoadOrBuild`) and wires `PlayerRagdollBody` (with the player's `BodyCopyDriver` and `CharacterDrift`) and `PlayerAnimationDriver`. It also points every component's `_bodyRenderer` field (the nameplate) at the model's skinned mesh, sets the
   animator to always animate (the pose is needed while the owner's model is not drawn) and wires
-  `OwnBodyHider` with every renderer of the model. Running it again rebuilds it.
+  `OwnBodyHider` with every renderer of the model. Running it again rebuilds it. It does not rewire the references
+  other components hold to the limbs it rebuilds: after a bake set `Target._parts` (the `Head` rigidbody),
+  `AttackHitDetector._limb` (`RightHand`) and `PlayerHitPush._head` / `_chest` (`Head` / `Spine2`) again by hand.
+  A re-bake also gives every limb collider its auto size again and loses the sizes tuned by hand on `DummyPlayer`
+  after the first bake; set these back after a bake (local units, the model is scaled 1.76; all capsules along Y):
+  `Head` radius 0.22, height 0.19656, centre (0, 0.14, -0.00507) (auto 0.098 / centre y 0.075: the head is a ball
+  0.39 m round that slaps aim at); `LeftArm` / `RightArm` radius 0.06 (auto 0.045); `LeftForeArm` / `RightForeArm`
+  radius 0.08 (auto 0.040); `LeftHand` radius 0.07, `RightHand` radius 0.05, both height 0.3272 and centre
+  (-0.0059, 0.1633, -0.0046) (auto 0.036, height 0.18-0.19, centre y 0.09: covers the fingers). With the auto sizes
+  the hands and arms were thin enough to pass through the legs (lost in the Hero re-bake, restored 2026-12-04). The
+  rigidbodies, joints, layers and limb fields come out of a re-bake the same; the dummy's face spheres (off) and the
+  eye bones get no colliders.
+- The player's model (since 2026-12-04): `Hero_v1` in `PlayerModule/GameResources/Models/Hero/` (the artist's
+  character on the old `humanoid demo` rig: same bones and proportions, plus eye bones), a nested prefab named `Hero`
+  under `DummyPlayer`'s `Visual`. Humanoid avatar created from the model, import settings copied from the old dummy;
+  its 14 material slots are remapped to the URP Lit materials in `Materials/` (`Hero_FORM` and `Hero_SKIN` use the
+  gradient atlas). Its head mesh is named `Head` like the head bone, which breaks the avatar, so the editor's
+  `HeroModelPostprocessor` renames it to `HeadMesh` on import.
+- Suit and body colours (since 2026-12-04): `Hero_Gradient_Atlas_v04_1024` is a grayscale atlas of value ramps; the
+  artist put the UVs on the ramps for the light and shadow halftones, and the colour is the material's `_BaseColor`
+  (URP Lit: colour = `_BaseColor` x atlas grey). `Hero_FORM` is the suit (overalls: `Body` slot 0, `Legs` slot 0),
+  `Hero_SKIN` the body (`Hands` slot 0, `HeadMesh` slot 0, `Legs` slot 3); both keep the fbx's 0.8 linear
+  (0.906 sRGB) grey. `PlayerBodyColors` (on `DummyPlayer`; refs: the five model renderers, `Hero_FORM`, `Hero_SKIN`;
+  `Suit Color`, `Body Color`, default 0.906 grey = the authored look) tints them through `BodyColorPainter`: a
+  `MaterialPropertyBlock` per renderer and material slot (`Renderer.SetPropertyBlock(block, index)` on every slot
+  whose shared material is the suit or body one), so no material is instanced and the `.mat` assets stay as they
+  are. It paints in `Awake`, on `SetSuitColor` / `SetBodyColor` and, in Play mode, when the inspector changes a colour
+  (`OnValidate`). The same renderers serve the ragdoll, and `OwnBodyHider`'s shadow-only switch is untouched by the
+  blocks. Local only for now: no per-player model, save or sync (that comes with customization). Tests:
+  `BodyColorPainterTests` (the suit and body slots get their colours, another slot and the shared materials stay
+  untouched).
 
 ## Shots
 `PlayerWeaponImpactReaction` (on `DummyPlayer`, next to `PlayerExplosionReaction`, same ragdoll / knockdown / movable
