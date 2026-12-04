@@ -77,7 +77,8 @@ namespace Tests.PlayMode.LoopSmoke {
         [LoopSmokeStep(LoopSmokePhase.InCruise, 2, 2, 40)]
         public IEnumerator StandUpCoroutine() {
             ShipTurretStation station = FindSeatedStation(_session.Ship);
-            Player.GetComponent<UseController>().RequestUse(Socket.GetComponentInChildren<ShipSitInteractable>());
+            // The seat's leave button (Q) does the same: the seat itself only sits a player down.
+            Player.GetComponent<ShipRider>().OwnerRequestStand();
             yield return _session.WaitForCoroutine(() => Socket.HasOccupant == false && station.IsOccupiedByLocalPlayer == false, SEAT_TIMEOUT_SECONDS, "Turret: the host stood up from the minigun");
             Assert.IsTrue(SessionQueries.IsAboard(_session.Ship, Player), "Turret: the host is not aboard the ship after standing up in cruise.");
         }

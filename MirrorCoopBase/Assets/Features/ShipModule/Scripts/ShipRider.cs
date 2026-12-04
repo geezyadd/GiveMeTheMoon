@@ -46,7 +46,7 @@ namespace Features.ShipModule.Scripts {
         private readonly ShipSeatRide _seatRide = new ShipSeatRide();
 
         private bool _bound;
-        private bool _jumpHeldBefore;
+        private bool _leaveHeldBefore;
         private Vector3 _localOffset;
         private ShipBase _ship;
         private Transform _platform;
@@ -116,8 +116,8 @@ namespace Features.ShipModule.Scripts {
             _ship = ship;
             _platform = ship.transform;
             _localOffset = localOffset;
-            // The jump that sat the rider down (or is still held) must not stand it up at once.
-            _jumpHeldBefore = _input != null && _input.JumpHeld;
+            // The leave press that is still held must not stand the rider up at once.
+            _leaveHeldBefore = _input != null && _input.LeaveHeld;
             _bound = true;
             _body.Attach(_platform, _localOffset);
             if (_movable != null)
@@ -238,7 +238,7 @@ namespace Features.ShipModule.Scripts {
                 return;
 
             if (isOwned)
-                StandUpOnJumpPress();
+                StandUpOnLeavePress();
 
             if (IsFollowingSeatPoint)
                 _localOffset = _seatRide.SeatPointOffset(_platform);
@@ -249,11 +249,11 @@ namespace Features.ShipModule.Scripts {
             TrackRideVelocity(previousWorld, dt);
         }
 
-        // The owner's frame: a jump press stands a seated rider up.
-        private void StandUpOnJumpPress() {
-            bool jumpHeld = _input != null && _input.JumpHeld;
-            bool pressed = jumpHeld && _jumpHeldBefore == false;
-            _jumpHeldBefore = jumpHeld;
+        // The owner's frame: a press of the leave button (Q) stands a seated rider up, at every seat alike.
+        private void StandUpOnLeavePress() {
+            bool leaveHeld = _input != null && _input.LeaveHeld;
+            bool pressed = leaveHeld && _leaveHeldBefore == false;
+            _leaveHeldBefore = leaveHeld;
             if (pressed && _seated)
                 CmdStand();
         }

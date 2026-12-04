@@ -176,14 +176,15 @@ namespace Tests.Coop.Client {
             Report(CoopFlightObserver.CaptureFlight(CoopFlightSteps.POSE));
         }
 
-        // The jump stands a seated rider up.
+        // The leave button (Q) stands a seated rider up.
         private IEnumerator StandUpCoroutine() {
             yield return WaitForCommandCoroutine(CoopFlightSteps.COMMAND_STAND_UP);
-            Input.SetScripted(Vector2.zero, true, false);
+            Input.SetScripted(Vector2.zero, false, false);
+            Input.SetScriptedLeave(true);
             for (int frame = 0; frame < JUMP_FRAMES; frame++)
                 yield return null;
 
-            Input.SetScripted(Vector2.zero, false, false);
+            Input.SetScriptedLeave(false);
             yield return WaitForCoroutine(() => CoopHelm.FindStation(Ship).IsSteeredByLocalPlayer == false, "the local player off the helm");
             Input.EndScripted();
             yield return Settle;

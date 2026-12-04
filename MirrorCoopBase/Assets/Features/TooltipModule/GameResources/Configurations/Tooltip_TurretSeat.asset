@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _title: Minigun
   _description: 'Sit at the gun: the mouse aims, hold the left mouse button to fire.
-    Jump or use it again to stand up.'
+    Press Q to stand up.'
   _actionHint: Sit

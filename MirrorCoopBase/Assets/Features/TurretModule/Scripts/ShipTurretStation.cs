@@ -61,12 +61,11 @@ namespace Features.TurretModule.Scripts {
         private void InjectDependencies(
             IInputService inputService,
             CursorModel cursorModel,
-            HoveredInteractableModel hoveredInteractableModel,
             IGameCameraService gameCameraService,
             IShipModuleCondition shipModuleCondition) {
             _gameCameraService = gameCameraService;
             _shipModuleCondition = shipModuleCondition;
-            _ownerInput = new TurretOwnerInput(inputService, cursorModel, hoveredInteractableModel);
+            _ownerInput = new TurretOwnerInput(inputService, cursorModel);
         }
 
         private void Awake() {
@@ -187,8 +186,6 @@ namespace Features.TurretModule.Scripts {
             _remoteAim.SnapTo(_aim.Yaw, _aim.Pitch);
             _occupantWeapon.OwnerSetAim(_aim.Direction);
             SendAimIfDue(_occupantWeapon.OwnerIsTriggerHeld);
-            if (_ownerInput.ConsumeStandRequest() && _occupantRider != null)
-                _occupantRider.OwnerRequestStand();
         }
 
         private void SendAimIfDue(bool isTriggerHeld) {

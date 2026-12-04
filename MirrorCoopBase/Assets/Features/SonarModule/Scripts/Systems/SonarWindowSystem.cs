@@ -42,7 +42,7 @@ namespace Features.SonarModule.Scripts.Systems {
             _sonarScopeModel.OnOpenChanged += OnScopeOpenChanged;
             _sonarConsoleRequests.OnCloseRequested += OnCloseRequested;
             _inputService.CloseWindow.Performed += OnCloseKeyPressed;
-            _inputService.Grab.Performed += OnInteractKeyPressed;
+            _inputService.Release.Performed += OnLeaveKeyPressed;
             _inputService.Jump.Performed += OnPingKeyPressed;
         }
 
@@ -50,7 +50,7 @@ namespace Features.SonarModule.Scripts.Systems {
             _sonarScopeModel.OnOpenChanged -= OnScopeOpenChanged;
             _sonarConsoleRequests.OnCloseRequested -= OnCloseRequested;
             _inputService.CloseWindow.Performed -= OnCloseKeyPressed;
-            _inputService.Grab.Performed -= OnInteractKeyPressed;
+            _inputService.Release.Performed -= OnLeaveKeyPressed;
             _inputService.Jump.Performed -= OnPingKeyPressed;
             _sonarScopeModel.Close();
             HideWindow();
@@ -98,10 +98,9 @@ namespace Features.SonarModule.Scripts.Systems {
         private void OnCloseKeyPressed() =>
             _sonarScopeModel.Close();
 
-        // On the host the server seats the player within the same E press that asked for the console: that press
-        // must not close it again.
-        private void OnInteractKeyPressed() {
-            if (_sonarScopeModel.IsOpen && _sonarScopeModel.OpenedFrame != Time.frameCount)
+        // The leave button (Q), as at every station.
+        private void OnLeaveKeyPressed() {
+            if (_sonarScopeModel.IsOpen)
                 _sonarScopeModel.Close();
         }
 

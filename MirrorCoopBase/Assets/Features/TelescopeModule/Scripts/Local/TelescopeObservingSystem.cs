@@ -148,7 +148,7 @@ namespace Features.TelescopeModule.Local {
         // A short press is dropped; only the held button counts.
         private void HoldToGiveUp() {
             _telescopeInput.ConsumeLeaveRequest();
-            bool isGivenUp = _giveUpHold.Advance(_telescopeInput.IsInteractHeld, Time.deltaTime);
+            bool isGivenUp = _giveUpHold.Advance(_telescopeInput.IsLeaveHeld, Time.deltaTime);
             _holdUseModel.SetProgress(_giveUpHold.Progress);
             if (isGivenUp)
                 GiveUp();

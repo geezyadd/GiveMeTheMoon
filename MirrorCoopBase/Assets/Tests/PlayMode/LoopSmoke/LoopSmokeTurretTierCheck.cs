@@ -127,7 +127,7 @@ namespace Tests.PlayMode.LoopSmoke {
             station.DebugHoldTrigger(false);
             targets.DebugDespawnTarget();
 
-            use.RequestUse(seat);
+            rider.OwnerRequestStand();
             yield return _session.WaitForCoroutine(() => station.IsOccupiedByLocalPlayer == false, COMMAND_TIMEOUT_SECONDS, $"Turret tier: the host stood up from {moduleId}");
             Assert.AreEqual(moduleId, socket.InstalledModuleId, $"Turret tier: {moduleId} left the socket in cruise.");
         }

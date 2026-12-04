@@ -15,7 +15,8 @@ namespace Features.ShipModule.Scripts {
             if (grab != null && grab.IsHolding)
                 return false;
 
-            return _socket.HasOccupant == false || IsSeatedHere(user);
+            // Standing up is the leave button (Q, ShipRider), at every seat alike; the seat only sits a player down.
+            return _socket.HasOccupant == false;
         }
 
         // A station that hides sitting down and standing up (the helm) sends the request itself.
@@ -34,13 +35,8 @@ namespace Features.ShipModule.Scripts {
             if (rider == null)
                 return;
 
-            if (_socket.IsHeldBy(rider.Key))
-                _ship.Seats.ServerStand(rider);
-            else
+            if (_socket.IsHeldBy(rider.Key) == false)
                 _ship.Seats.ServerTrySit(rider, _socket);
         }
-
-        private bool IsSeatedHere(NetworkIdentity user) =>
-            user != null && user.TryGetComponent(out ShipRider rider) && _socket.IsHeldBy(rider.Key);
     }
 }

@@ -19,6 +19,8 @@ namespace Features.CharacterMovableModule.Scripts {
         public Vector2 MoveStick { get; private set; }
         public bool JumpHeld { get; private set; }
         public bool SprintHeld { get; private set; }
+        // The leave button (Q, the Release action) held: a seated player stands up on its press.
+        public bool LeaveHeld { get; private set; }
         public bool IsBlocked => _controlBlock.IsBlocked;
 
         public void BeginScripted() {
@@ -37,6 +39,9 @@ namespace Features.CharacterMovableModule.Scripts {
             SprintHeld = sprint;
         }
 
+        public void SetScriptedLeave(bool leave) =>
+            LeaveHeld = leave;
+
         public CharacterInputBuffer(
             IInputService inputService,
             CharacterMovableModel model,
@@ -53,6 +58,8 @@ namespace Features.CharacterMovableModule.Scripts {
             _inputService.Jump.Canceled += OnJumpCanceled;
             _inputService.Sprint.Started += OnSprintStarted;
             _inputService.Sprint.Canceled += OnSprintCanceled;
+            _inputService.Release.Started += OnLeaveStarted;
+            _inputService.Release.Canceled += OnLeaveCanceled;
             _controlBlock.OnChanged += OnControlBlockChanged;
         }
 
@@ -63,6 +70,8 @@ namespace Features.CharacterMovableModule.Scripts {
             _inputService.Jump.Canceled -= OnJumpCanceled;
             _inputService.Sprint.Started -= OnSprintStarted;
             _inputService.Sprint.Canceled -= OnSprintCanceled;
+            _inputService.Release.Started -= OnLeaveStarted;
+            _inputService.Release.Canceled -= OnLeaveCanceled;
             _controlBlock.OnChanged -= OnControlBlockChanged;
         }
 
@@ -81,6 +90,7 @@ namespace Features.CharacterMovableModule.Scripts {
             MoveStick = Vector2.zero;
             JumpHeld = false;
             SprintHeld = false;
+            LeaveHeld = false;
         }
 
         private void RestoreHeldInput() {
@@ -118,6 +128,20 @@ namespace Features.CharacterMovableModule.Scripts {
                 return;
 
             JumpHeld = false;
+        }
+
+        private void OnLeaveStarted() {
+            if (_scripted || _controlBlock.IsBlocked)
+                return;
+
+            LeaveHeld = true;
+        }
+
+        private void OnLeaveCanceled() {
+            if (_scripted)
+                return;
+
+            LeaveHeld = false;
         }
 
         private void OnSprintStarted() {

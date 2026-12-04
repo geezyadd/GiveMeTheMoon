@@ -81,7 +81,7 @@ Test Runner run** (`-Filter CoopClientThrottleAndHelmTest`, ...): the fast-timin
   holds D then A in the cruise (the ship turns right, then back left), tries the throttle from the seat (the aim does
   not offer it, E with the mouse forward takes nothing, the server never gives it the handle), reports the flying ship's
   pose (it must lie on the host's recorded track, `CoopShipPoseTrack`: a client shows the ship a moment behind the
-  server) and stands up with a jump (the helm is free). The lever position is compared at every step.
+  server) and stands up with the leave button, scripted (the helm is free). The lever position is compared at every step.
 - `CoopClientDeckItemsTest` (`deck-items`, `CoopDeckItemsClient`): the host drops an item on the deck by hand, the
   client drops a station item on the deck and carries another aboard (`Tests.Shared.ShipDeckItemHandling`: the real
   aim, interact, release), lets it go in the cruise and walks on; after a hard turn (they rode along on the host) and

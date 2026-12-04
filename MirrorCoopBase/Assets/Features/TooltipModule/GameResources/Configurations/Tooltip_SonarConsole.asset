@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _title: Sonar console
   _description: Ping the space around the ship, then click a contact to mark it for
-    the whole crew. Use it again, Esc or walk away to leave.
+    the whole crew. Q, Esc or walk away to leave.
   _actionHint: Navigate

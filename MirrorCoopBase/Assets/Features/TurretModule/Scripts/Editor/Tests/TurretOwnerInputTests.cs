@@ -1,17 +1,14 @@
 using Features.CameraModule.Scripts.Models;
-using Features.GrabModule.Scripts;
 using Features.InputModule.Realization.Scripts.Generated;
 using NUnit.Framework;
 using UnityEngine;
 
 namespace Features.TurretModule.Scripts.Editor.Tests {
-    // The seated owner's buttons: interact stands up unless the interaction already takes the press; a window with a
-    // free cursor keeps the mouse off the turret.
+    // The seated owner's buttons: a window with a free cursor keeps the mouse off the turret.
     public sealed class TurretOwnerInputTests {
         private InputActions _inputActions;
         private InputService _inputService;
         private CursorModel _cursorModel;
-        private HoveredInteractableModel _hoveredInteractableModel;
         private TurretOwnerInput _ownerInput;
 
         [SetUp]
@@ -19,8 +16,7 @@ namespace Features.TurretModule.Scripts.Editor.Tests {
             _inputActions = new InputActions();
             _inputService = new InputService(_inputActions);
             _cursorModel = new CursorModel();
-            _hoveredInteractableModel = new HoveredInteractableModel();
-            _ownerInput = new TurretOwnerInput(_inputService, _cursorModel, _hoveredInteractableModel);
+            _ownerInput = new TurretOwnerInput(_inputService, _cursorModel);
             _ownerInput.Listen();
         }
 
@@ -28,23 +24,6 @@ namespace Features.TurretModule.Scripts.Editor.Tests {
         public void TearDown() {
             _ownerInput.StopListening();
             Object.DestroyImmediate(_inputActions.asset);
-        }
-
-        [Test]
-        public void WhenInteractIsPressed_ThenOneStandUpIsRequested() {
-            _inputService.Grab.Performed.Invoke();
-
-            Assert.IsTrue(_ownerInput.ConsumeStandRequest());
-            Assert.IsFalse(_ownerInput.ConsumeStandRequest());
-        }
-
-        [Test]
-        public void WhenOwnerStopsListening_AndInteractIsPressed_ThenNothingIsRequested() {
-            _ownerInput.StopListening();
-
-            _inputService.Grab.Performed?.Invoke();
-
-            Assert.IsFalse(_ownerInput.ConsumeStandRequest());
         }
 
         [Test]

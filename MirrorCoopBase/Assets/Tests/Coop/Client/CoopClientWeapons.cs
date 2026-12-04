@@ -129,9 +129,9 @@ namespace Tests.Coop.Client {
             Report(CoopWeaponsEconomySteps.SEATED_AT_TURRET, socket.InstalledModuleId);
         }
 
+        // The seat's leave button (Q) does the same: the seat itself only sits a player down.
         public IEnumerator StandUpCoroutine() {
-            ShipSocket socket = FindTurretSocket();
-            SessionQueries.LocalPlayer.GetComponent<UseController>().RequestUse(socket.GetComponentInChildren<ShipSitInteractable>());
+            SessionQueries.LocalPlayer.GetComponent<ShipRider>().OwnerRequestStand();
             yield return _client.WaitForCoroutine(() => FindTurretStation().IsOccupiedByLocalPlayer == false, "the client stood up from the turret");
             yield return _seatSettle;
             Report(CoopWeaponsEconomySteps.STOOD_UP, string.Empty);
