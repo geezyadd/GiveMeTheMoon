@@ -31,10 +31,10 @@ namespace Features.TentacleModule.Scripts.View {
         [SerializeField, Min(0.05f)] private float _catchMeters = 0.9f;
         [Tooltip("Seconds from the spawn before a player it has not caught is given up.")]
         [SerializeField, Min(0.1f)] private float _giveUpSeconds = 2.5f;
-        [Tooltip("Caught, the player is lifted this high above the void, metres...")]
-        [SerializeField, Min(0f)] private float _liftMeters = 4f;
-        [Tooltip("... and this far out from it toward where they were caught, metres.")]
-        [SerializeField, Min(0f)] private float _liftOutMeters = 1.5f;
+        [Tooltip("Caught, the player is held and swung this far from the root, as a share of the chain's length. Much closer and the chain has more length than it needs: the reach folds it into sharp kinks and its skin flattens at them.")]
+        [SerializeField, Range(0.5f, 1f)] private float _holdReachShare = 0.85f;
+        [Tooltip("Caught, the player is lifted to this angle from straight up above the void, degrees, toward where they were caught.")]
+        [SerializeField, Range(0f, 90f)] private float _liftOutDegrees = 12f;
         [SerializeField, Min(0.05f)] private float _liftSeconds = 0.6f;
         [Tooltip("Throw: seconds it holds the player up before it winds up.")]
         [SerializeField, Min(0f)] private float _holdBeforeThrowSeconds = 0.4f;
@@ -44,7 +44,7 @@ namespace Features.TentacleModule.Scripts.View {
         [Tooltip("Throw: the swing ends this far forward, degrees from straight up toward the throw, and takes this many seconds (speeding up all the way).")]
         [SerializeField, Range(0f, 120f)] private float _swingEndDegrees = 75f;
         [SerializeField, Min(0.05f)] private float _swingSeconds = 0.4f;
-        [Tooltip("Throw: the player is let go when the swing passes this angle, degrees from straight up toward the throw.")]
+        [Tooltip("Throw: the player is let go once they (not the tip: they trail it) pass this angle on the swing, degrees from straight up toward the throw.")]
         [SerializeField, Range(-60f, 120f)] private float _releaseDegrees = 35f;
         [Tooltip("Throw: seconds it stays at the swing's end after it, before it sinks away.")]
         [SerializeField, Min(0f)] private float _followThroughSeconds = 0.3f;
@@ -66,6 +66,7 @@ namespace Features.TentacleModule.Scripts.View {
         private Vector3 _arcSide;
         private float _arcRadius;
         private float _liftAngle;
+        private float _holdRadius;
 
         public TentacleBody Body => _body;
         public TentacleGrabberMode Mode => _mode;
@@ -86,6 +87,8 @@ namespace Features.TentacleModule.Scripts.View {
             _age = 0f;
             _phaseAge = 0f;
             _body.PinsTipOnGrip = false;
+            // Measured in the bind pose, before it comes out: out, the segments are pulled apart a little.
+            _holdRadius = Mathf.Max(1f, _body.ReachMeters * _holdReachShare);
             _body.Show(id, targetId, null, victim.GripPoint, rootWorld, rootRotation, grabSeconds);
         }
 
@@ -144,6 +147,9 @@ namespace Features.TentacleModule.Scripts.View {
                     break;
                 case Phase.FollowingThrough:
                     _body.SetGrip(null, ArcPoint(_swingEndDegrees));
+                    if (IsCarrying && (VictimAngle() >= _releaseDegrees || _phaseAge >= _followThroughSeconds))
+                        Throw();
+
                     if (_phaseAge >= _followThroughSeconds) {
                         Finish();
                         return;
@@ -173,7 +179,8 @@ namespace Features.TentacleModule.Scripts.View {
                 Vector3 outward = Vector3.ProjectOnPlane(grip - root, Vector3.up);
                 outward = outward.sqrMagnitude > 0.0001f ? outward.normalized : Vector3.zero;
                 _from = _body.TipPosition;
-                _liftPoint = root + Vector3.up * _liftMeters + outward * _liftOutMeters;
+                float radians = _liftOutDegrees * Mathf.Deg2Rad;
+                _liftPoint = root + (Vector3.up * Mathf.Cos(radians) + outward * Mathf.Sin(radians)) * _holdRadius;
                 Enter(Phase.Lifting);
                 return;
             }
@@ -194,7 +201,7 @@ namespace Features.TentacleModule.Scripts.View {
             Vector3 lift = _liftPoint - root;
             _arcSide = lift - Vector3.Project(lift, _arcForward) - Vector3.Project(lift, Vector3.up);
             Vector3 inPlane = lift - _arcSide;
-            _arcRadius = Mathf.Max(1f, inPlane.magnitude);
+            _arcRadius = _holdRadius;
             _liftAngle = Mathf.Atan2(Vector3.Dot(inPlane, _arcForward), Vector3.Dot(inPlane, Vector3.up)) * Mathf.Rad2Deg;
             _body.GripPullScale = _swingPullScale;
             Enter(Phase.WindingUp);
@@ -212,16 +219,20 @@ namespace Features.TentacleModule.Scripts.View {
             float t = Mathf.Clamp01(_phaseAge / _swingSeconds);
             float angle = Mathf.Lerp(-_windUpDegrees, _swingEndDegrees, t * t);
             _body.SetGrip(null, ArcPoint(angle));
-            if (IsCarrying && angle >= _releaseDegrees)
+            if (IsCarrying && VictimAngle() >= _releaseDegrees)
                 Throw();
 
             if (t >= 1f) {
-                if (IsCarrying)
-                    Throw();
-
                 _body.GripPullScale = 1f;
                 Enter(Phase.FollowingThrough);
             }
+        }
+
+        // Where the player really is on the arc (they trail the tip on a fast swing): they are let go once they, not
+        // the tip, pass the release angle, so they leave over the deck, where gravity brings the lob down.
+        private float VictimAngle() {
+            Vector3 fromRoot = _victim.GripPoint - _body.RootPosition;
+            return Mathf.Atan2(Vector3.Dot(fromRoot, _arcForward), Vector3.Dot(fromRoot, Vector3.up)) * Mathf.Rad2Deg;
         }
 
         private Vector3 ArcPoint(float degrees) {

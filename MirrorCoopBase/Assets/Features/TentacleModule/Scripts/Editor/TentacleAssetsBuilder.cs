@@ -28,6 +28,10 @@ namespace Features.TentacleModule.Editor {
         private const string CONFIGURATION_GROUP = "Configurations";
         private const string BONE_PREFIX = "spline_def_";
         private const string PROFILE_PATH = ROOT + "Placeholder/TentacleRagdollProfile.asset";
+        private const string GRABBER_PROFILE_PATH = ROOT + "Placeholder/TentacleGrabberRagdollProfile.asset";
+        // The grabber whips a player around fast: a segment may roll this little about its bone against the one before
+        // it, or the segments wind up and the skin flattens into a ribbon.
+        private const float GRABBER_TWIST_LIMIT_DEGREES = 8f;
         // The void it grows out of, on its root point (a third-party effect, placed as a nested prefab).
         private const string ANCHOR_EFFECT_PATH = "Assets/Global/Packages/Solodream/BlackHoleEffect/Prefab/BlackHole.prefab";
         private const float ANCHOR_EFFECT_SCALE = 8f;
@@ -91,6 +95,9 @@ namespace Features.TentacleModule.Editor {
             try {
                 T part = instance.AddComponent<T>();
                 SetReference(part, "_body", instance.GetComponent<TentacleBody>());
+                if (part is TentacleGrabberHand)
+                    TuneGrabber(instance);
+
                 GameObject saved = PrefabUtility.SaveAsPrefabAsset(instance, path);
                 Debug.Log($"[Tentacle] Built the variant {path} of {basePrefab.name}.");
                 return saved.GetComponent<T>();
@@ -268,6 +275,40 @@ namespace Features.TentacleModule.Editor {
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(profile);
             return profile;
+        }
+
+        // The grabber's body: its own profile (the base one without the pose torque) and its joints' twist limited.
+        // The pose torque turns every segment toward its animated world axes; the animated chain is rolled against the
+        // physical one (the base stays rolled about 37 degrees) and, while the chain IK swings the tip around, kinked,
+        // so the torque winds the segments up past their joint limits and the skin flattens. Without it the joint drives
+        // still bend the chain into the pose.
+        public static void TuneGrabber(GameObject grabber) {
+            RagdollBody body = grabber.GetComponentInChildren<RagdollBody>(true);
+            RagdollBodyProfile baseProfile = AssetDatabase.LoadAssetAtPath<RagdollBodyProfile>(PROFILE_PATH);
+            if (body == null || baseProfile == null) {
+                Debug.LogError($"[Tentacle] No ragdoll body on {grabber.name} or no profile at {PROFILE_PATH}.");
+                return;
+            }
+
+            RagdollBodyProfile profile = AssetDatabase.LoadAssetAtPath<RagdollBodyProfile>(GRABBER_PROFILE_PATH);
+            if (profile == null) {
+                profile = Object.Instantiate(baseProfile);
+                AssetDatabase.CreateAsset(profile, GRABBER_PROFILE_PATH);
+            } else {
+                EditorUtility.CopySerialized(baseProfile, profile);
+                profile.name = System.IO.Path.GetFileNameWithoutExtension(GRABBER_PROFILE_PATH);
+            }
+
+            SerializedObject serializedProfile = new(profile);
+            serializedProfile.FindProperty("_poseTorque").floatValue = 0f;
+            serializedProfile.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(profile);
+            SetReference(body, "_profile", profile);
+
+            foreach (ConfigurableJoint joint in grabber.GetComponentsInChildren<ConfigurableJoint>(true)) {
+                joint.angularYLimit = new SoftJointLimit { limit = GRABBER_TWIST_LIMIT_DEGREES };
+                EditorUtility.SetDirty(joint);
+            }
         }
 
         private static List<Transform> ChainBones(Transform root) {

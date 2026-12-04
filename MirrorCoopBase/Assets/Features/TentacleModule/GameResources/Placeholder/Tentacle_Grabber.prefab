@@ -8,9 +8,73 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 313402798651402063, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1617283030763589084, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 1756254039949010249, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
       propertyPath: m_Name
       value: Tentacle_Grabber
+      objectReference: {fileID: 0}
+    - target: {fileID: 2949709390329581912, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 3335763565166709776, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5540773780315499233, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5719018846877568553, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6544753685850249689, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 6835695102387527583, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7004926205162857306, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7078012998969005471, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: _profile
+      value: 
+      objectReference: {fileID: 11400000, guid: 24a68ed174a4c8d48b4b9b02c5778c1e, type: 2}
+    - target: {fileID: 7512984058644305847, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7623319352750771681, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 7690736850305871001, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8438446548833204971, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8491118277739169940, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8878309665746183057, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
+      propertyPath: m_AngularYLimit.limit
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 9106310462152808701, guid: e8182630a5d062542b6e1b0f85b2d65c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -92,8 +156,8 @@ MonoBehaviour:
   _mode: 0
   _catchMeters: 0.9
   _giveUpSeconds: 2.5
-  _liftMeters: 7
-  _liftOutMeters: 1.5
+  _holdReachShare: 0.85
+  _liftOutDegrees: 12
   _liftSeconds: 0.6
   _holdBeforeThrowSeconds: 0.4
   _windUpDegrees: 35

@@ -18,6 +18,13 @@ look, the void and the timing on the base. `TentacleConfiguration` points at the
 `GrabberPrefab`). The grip is a point in a transform's space or in the world (`TentacleBody.SetGrip`, any time);
 `PinsTipOnGrip` pins the tip on it once reached; `Shot` tells a weapon's shot striking it on every peer that fires or
 replays it (`TentacleHitbox` is an `IWeaponImpactFeedback`), so a tentacle the server does not know counts its hits.
+The grabber's body differs from the base in two ways (`TentacleAssetsBuilder.TuneGrabber`, applied when its variant is
+built): its own profile `Placeholder/TentacleGrabberRagdollProfile` (a copy of the base one with no pose torque) and its
+joints' twist (`angularYLimit`, the roll about the bone) limited to 8 degrees. The pose torque turns every segment toward
+its animated world axes; the animated chain is rolled against the physical one (the base about 37 degrees) and, while
+the chain IK swings the tip around fast, kinked (single joints at 120-160 degrees), so the torque wound the segments up
+far past their joint limits (60-90 degrees of roll a joint) and the skin flattened into a ribbon. The joint drives
+still bend it into the pose and the pose force still pulls it there. The anchor has the same roll at its base.
 
 ## Assembly
 `Features.TentacleModule.Contracts` (no references): `ITentacleCatchable` (a body a grabber can catch: a player's
@@ -107,15 +114,17 @@ in flight the host's copy of the wave hurts the tentacle on the server (`Tentacl
 (`ITentacleCatchable.GripPoint`); within `_catchMeters` (0.9) of it, out of the void, it catches them (not one already
 caught or seated; given up after `_giveUpSeconds`, 2.5). Caught, the player goes limp and their root limb is pulled onto
 the tip every physics step (`PlayerTentacleCatch`, only on the peer that simulates the real body; the others see it
-through the body's sync), and the tentacle stops colliding with their limbs. It lifts them `_liftMeters` (4) above the
-void (`_liftMeters`: 7 on the Tentacle_Grabber variant) and `_liftOutMeters` (1.5) out toward where they were caught over `_liftSeconds` (0.6). Then the mode
+through the body's sync), and the tentacle stops colliding with their limbs. It lifts them over `_liftSeconds` (0.6) to
+`_liftOutDegrees` (12) from straight up above the void, toward where they were caught. The player is held and swung
+`_holdReachShare` (0.85) of the chain's length from the root: much closer and the chain has more length than it needs,
+so the chain IK folds it into sharp kinks (joints bent and twisted 60-90 degrees) and the skin looks flattened. Then the mode
 (`TentacleGrabberMode`):
 - `Throw` (the lobby stand): holds `_holdBeforeThrowSeconds` (0.4), then swings on an arc around the root in the
-  upright plane through the throw point (radius: the root to the lift point; angles from straight up, positive toward
+  upright plane through the throw point (radius: the same hold distance; angles from straight up, positive toward
   the throw): a slow wind-up back over the void to `_windUpDegrees` (35) over `_windUpSeconds` (0.6), then a whip
   forward to `_swingEndDegrees` (75) over `_swingSeconds` (0.4) that speeds up all the way (ease-in); while it winds up
   and swings the tip is pulled `_swingPullScale` (3) times harder onto the grip (`TentacleBody.GripPullScale`), or it
-  trails the arc. The player is let go when the swing passes `_releaseDegrees` (35: over the deck, where gravity holds),
+  trails the arc. The player is let go once they (not the tip, which they trail on the swing) pass `_releaseDegrees` (35: over the deck, where gravity holds),
   as a lob onto the throw point topping out `_throwApexMeters` (2) above the higher end (`TentacleThrowRule`); they stay
   limp 1.2 s. It follows through at the swing's end for `_followThroughSeconds` (0.3), then sinks away.
 - `HoldUntilKnockedOff` (for the game card, not built): keeps them up until `LetGo` (a slap, guns: whoever runs it
@@ -125,8 +134,9 @@ void (`_liftMeters`: 7 on the Tentacle_Grabber variant) and `_liftOutMeters` (1.
 ## Debug
 Lobby, grabber: `TentacleGrabberStand` in `LobbyScene` at (-6, 0, -18), a 7 x 7 deck west of the anchor's stand (its
 `Deck` a floor of `OverboardArea`) with a marked 3 x 3 zone (`Zone`, a trigger on Ignore Raycast; a player's middle
-inside it counts). Every peer alone: a player in the zone is caught by a grabber out of the void on `Root` (beyond the
-deck's south edge, 4 m below it: it reaches up over the edge) and thrown
+inside it counts). Every peer alone: a player in the zone is caught by a grabber out of the void on `Root` (local
+(0, -5, -8): beyond the deck's south edge, 5 m below it, so the zone is about 0.85 of the chain's length away and the
+reach does not fold it; it reaches up over the edge) and thrown
 onto `ThrowTo` ((-6, 0.46, -5), on the spawn island). One slap (`_slapsToLetGo`), guns (`_shotDamage` 25 per shot of
 the configuration's `Health` 100) or explosions (below) knock it off first and drop the player; `_cooldownSeconds` (3) after it is gone the zone
 catches again.
