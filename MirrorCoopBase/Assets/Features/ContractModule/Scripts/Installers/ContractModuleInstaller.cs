@@ -45,6 +45,7 @@ namespace Features.ContractModule.Scripts.Installers {
             Container.BindInterfacesTo<ContractSkyGuideSystem>().AsSingle();
             Container.BindInterfacesTo<ContractParcelService>().AsSingle();
             Container.BindInterfacesTo<ContractPoiDiscoverySystem>().AsSingle();
+            Container.BindInterfacesTo<ContractPoiDirectorSensor>().AsSingle();
             Container.Bind<IContractPoiPlanner>().To<ContractPoiPlanner>().AsSingle();
             Container.Bind<IContractFieldRequestWriter>().To<ContractFieldRequestWriter>().AsSingle();
             Container.Bind<IContractPoiPlatforms>().To<ContractPoiPlatforms>().AsSingle();

@@ -287,6 +287,13 @@ MonoBehaviour:
     - _signalId: open_breaches
       _comparison: 3
       _value: 3
+  - _id: players_at_poi
+    _displayName: Crew at a point of interest
+    _isRelief: 1
+    _conditions:
+    - _signalId: players_at_poi
+      _comparison: 3
+      _value: 1
   _positiveCardChancePerRelief: 0.5
   _threats:
   - _id: ship_random_breach

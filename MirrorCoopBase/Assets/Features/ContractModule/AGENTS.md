@@ -13,7 +13,7 @@ the crew takes one contract or declines it before takeoff. Read the [root AGENTS
   writers (`IContractBoardWriter`, `IActiveContractWriter`, bound in `ContractWritersBindingModel`), the local window
   model `ContractBoardWindowModel`, the local requests `ContractBoardRequests` and the server's `ContractBoardVisitModel`.
   Its own lower assembly so the later stages (the field step, the sonar source) can read the active contract.
-- `Features.ContractModule` (layer 7; references: ContractModule.Data, PoiChallengeModule, Ship, Grab, Mvp, PlayerLife, GameFlow, Camera,
+- `Features.ContractModule` (layer 7; references: ContractModule.Data, DirectorModule.Contracts, PoiChallengeModule, Ship, Grab, Mvp, PlayerLife, GameFlow, Camera,
   Input, UnityEngine.UI, GameCoreModule.Contracts, SonarModule.Contracts, DirectorModule.Data, NetworkModel, Mirror, Zenject): the data
   assets, the selection logic, the server service and systems, the board interactable and its window.
 
@@ -77,6 +77,7 @@ The chain and the sky guide below only run for a contract with `IsConstellationC
 | Data | `ContractDefinition`: `IsConstellationChain` (default on; off: every regular point opens at once, as in stage 3), `HopMeters` (400-700), `DiscoveryRadius` (300 m) |
 | Field | `ContractFieldRequestWriter` sends a `FieldPoiChain`: every catalog constellation as a world direction (`ContractConstellations`: the mean of its stars' directions turned by `CelestialSkyFrameConfiguration`; the sky is at infinity, so it is the same from anywhere) and the hop; the field puts the first point as before and each next one a hop from the one before toward one of the constellations (see FlightFieldModule) and answers the constellation id per point (`ContractPoiState.ConstellationId`) |
 | Order | `ContractPoiFieldListener` opens only the first point (`Open`, on the sonar). A picked hint (`ContractPoiProgress`) puts the next point into the field `Hinted` (platform and content, not on the sonar), lights its constellation on everyone's sky (`ContractSky`: `IConstellationService` only while the sky's bridge is up, so a server stop that ends the run after the bridge is gone does not throw) and announces "fly toward <name>, about N m" (the parcel point: "the parcel lies toward ..."); `ContractPoiDiscoverySystem` (server tick) opens a `Hinted` point once the ship is within `DiscoveryRadius` on the ground plane; the field's end hides the sky. The HUD shows "fly toward <name>" while a point is `Hinted` |
+| Director | `ContractPoiDirectorSensor` (server) reports `players_at_poi`: living players within a point's clear radius on the ground plane, for every point whose platform stands; the director's `players_at_poi` hold keeps it in relief meanwhile (see [DirectorModule](../DirectorModule/AGENTS.md)) |
 | Sky in the game | the constellation module is installed for the whole session (`GlobalSceneInstaller`, was the lobby's scene context); `GameScene` gets its sky bridge `ConstellationSkySync` and the `ConstellationHighlight` view (copied from the lobby) on the `ContractSync` prefab; both scenes use the same skybox, so the directions match |
 
 ## Parcel and delivery (stage 4)

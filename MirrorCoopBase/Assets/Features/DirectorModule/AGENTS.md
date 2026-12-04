@@ -67,7 +67,9 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
   start ignores the rule.
 - **Pressure holds** (`_holds`, `DirectorHoldRule`): while all of a hold's conditions hold, a relief hold sends the
   director to relief and keeps it there; a pause hold (`_isRelief: 0`) only stops new cards. Shipped: `open_breaches`
-  (pause at `open_breaches >= 3`).
+  (pause at `open_breaches >= 3`) and `players_at_poi` (relief while `players_at_poi >= 1`: a living player within a
+  contract point's clear radius, on its islands or on the ship over it; ContractModule's `ContractPoiDirectorSensor`).
+  A card already running when a hold begins runs on to its end.
 - **Shipped cards** (`DirectorConfiguration_Default`): `ship_random_breach` (0.15, weight 0.15: rare, cooldown 240 s, while
   `hull_share > 0.3` and `open_breaches < 1`) and `ship_random_breakdown` (0.15, weight 0.15: rare, cooldown 240 s, while
   `broken_modules < 1`), handlers in ShipDamageModule; `ship_meteor_shower` (0.4, amount 8 meteors, weight 1, cooldown
