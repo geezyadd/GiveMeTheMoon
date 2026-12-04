@@ -293,8 +293,8 @@ MonoBehaviour:
     _displayName: Hull breach
     _tension: 0.15
     _amount: 1
-    _weight: 1.5
-    _cooldownSeconds: 20
+    _weight: 0.15
+    _cooldownSeconds: 240
     _minLoop: 0
     _conditions:
     - _signalId: hull_share
