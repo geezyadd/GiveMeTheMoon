@@ -42,7 +42,14 @@ module map). Change this module's description here, not in the root file.
   (`CloseWindow`), the close button and the end of the session close it (`PauseMenuEscapeSystem` lets Esc close it
   first). `CustomizationPresenter` shows both palettes (`ColorPickerSection` spawns a `ColorSwatchButton` per colour),
   marks the current swatch (`PaletteSwatchService`; none for a custom colour) and turns swatch clicks and the hue /
-  saturation / value sliders into `LocalAppearanceModel` changes. The sliders and the close button carry
+  saturation / value sliders into `LocalAppearanceModel` changes.
+- **Hero preview** (`GameResources/Prefabs/CustomizationPreviewRig`, `CustomizationPreview`): a bare `Hero_v1` (no
+  ragdoll, network or physics; `PlayerAnimator` idle), its own camera (solid transparent clear, far clip 10 m, no
+  post-processing) and point light. `CustomizationView` spawns it at (0, -5000, 0) when the window is shown and
+  destroys it when hidden; the rig makes a 512×768 render texture in `Awake` and releases it on destroy. The window's
+  `HeroPreview` RawImage (between the two sections) shows it; the view paints it with `BodyColorPainter` from the shown
+  skin / suit choice, and a horizontal drag on the image (`PreviewDragArea`) turns the hero. The rig stays on the
+  Default layer: nothing else is within 10 m of it. The sliders and the close button carry
   `SelectableFocusableElement` (the skin hue slider is the default one); the spawned swatches keep uGUI's automatic
   navigation.
 
@@ -57,8 +64,8 @@ module map). Change this module's description here, not in the root file.
   empty palette fails.
 
 ## Known limits
-- The hue slider has a plain track (no colour gradient); the window has no preview of the hero itself, the hero in
-  the world changes at once behind it.
+- The hue slider has a plain track (no colour gradient).
+- The preview's renderer list is set by hand from `Hero_v1`; refill it if the model gets new meshes.
 - Checked in Play mode on a host only (window, palette, custom colour, Esc, save and restore after a restart); the
   remote paint path (another peer, late join, rejoin) is covered by code review and the existing two-player test's
   join / rejoin, not by a colour check in it.
