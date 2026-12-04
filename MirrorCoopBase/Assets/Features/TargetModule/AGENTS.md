@@ -5,7 +5,7 @@ here, not in the root file.
 
 ## The idea
 A target is something other systems can find and act on, by kind (`TargetKind`, flags): `Hittable` (an attack goes
-for it and lands on it) and `LookAt` (eyes that notice things; nothing uses it yet). What a hit does is up to
+for it and lands on it) and `LookAt` (eyes that notice things: PlayerAnimationModule's `EyeLook` turns a character's eyes to the nearest one). What a hit does is up to
 reaction components on the target that listen to its `Hit` event (the player's push; later a mob catching fire or
 running away, a particle). Nothing here goes over the network: every peer lists its own targets.
 

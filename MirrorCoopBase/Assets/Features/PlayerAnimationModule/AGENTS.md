@@ -16,7 +16,7 @@ own `PlayerSlap`; no jump, sprint or seated clips yet; the emotes are KevinIgles
 and every emote: their counts ride the replica packets (AttackModule, EmoteModule).
 
 ## Assembly
-`Features.PlayerAnimationModule` (layer 3; references Zenject, `CharacterMovableModule`, `ActiveRagdollModule`, `Unity.Animation.Rigging`).
+`Features.PlayerAnimationModule` (layer 3; references Zenject, `CharacterMovableModule`, `ActiveRagdollModule`, `Unity.Animation.Rigging`, `TargetModule`).
 Editor code in `Features.PlayerAnimationModule.Editor` (also references `EmoteModule.Data` and the Addressables
 constants, to build the Emote layer from the emote catalog).
 - `PlayerAnimatorParameters`: every parameter's name (what the controller is built with) and hash (what the driver
@@ -56,6 +56,24 @@ constants, to build the Emote layer from the emote catalog).
   - `Reach/LimbReachRule`: the pure winner pick, weight blend and goal and goal rotation smoothing.
   - Physically holding a limb (something dragging a player by the hand) is not here: it will be a joint on the ragdoll
     (ActiveRagdollModule), with a reach request so the pose matches.
+- `Eyes/EyeLook` (on `DummyPlayer`; refs: the eye bones `LeftEye` / `RightEye`, the facing = the humanoid's root,
+  its own `Target`; injected with TargetModule's `TargetRegistry`): late in each frame (execution order 100, after the
+  animation and the ragdoll placed the head) turns the eyes toward the nearest available `LookAt` target in front of the
+  head (`TargetRegistry.PickNearest`: within `Max Distance` 8 m and `Notice Angle` 75 degrees, never its own); with
+  none, back to rest. Each eye aims on its own (they converge on a near point), held within `Max Yaw` 45, `Max Pitch Up` 5 and
+  `Max Pitch Down` 30 degrees (up is small: the top lids cover half the eye at rest, so pupils turned up hid under them
+  and the eyes looked shut), eased by `Smoothing Seconds` 0.08. The rest turns and the rest look (the facing's forward and up in the
+  head's space) are taken in `Awake` from the saved pose, and each frame the eye is set from its rest turn, so what the
+  animation left on the bone is replaced. Only the look: nothing over the network, every peer turns the eyes of every
+  body it shows. `LookedAt` is the target the eyes are on. `Eyes/EyeAimRule` (pure): the clamped yaw and pitch toward a
+  direction, the turn without roll, the easing.
+- `Eyes/EyelidExpressions` (on `DummyPlayer`; refs: the top and bottom lid bones, the facing = the humanoid's root):
+  late in each frame the lids hold a pose (`EyelidPose`: top lid turn, + closes; bottom lid turn, + raises) for `Min/Max Hold Seconds` 3–7, then ease to another (`EyelidRule.PickNext`, never the
+  same) in `Change Seconds` 0.25. Poses: wide open, squint, top lids to the pupil, bottom lids up (an angry pose was tried and removed). The top lids
+  blink every `Min/Max Blink Interval` 2–6 s (shut in 0.06, held 0.04, open in 0.1; `Shut Top` 50 degrees). Turns are
+  about the facing's right in the head's space, set from the saved rest turn each frame.
+  **Hero's lid bones are named the other way round**: `*LowerEyelid` moves the lid over the top of the eye, and
+  `*UpperEyelid` the one under it. Only the look, picked by every peer on its own (not synced).
 - `PlayerAnimationConfiguration` (Addressables `PlayerAnimationConfiguration_Default`, bound in
   `ConfigurationInstaller`): `ForwardDampingSeconds` 0.125, `ForwardIdleCutoff` 0.125, `FlyDelaySeconds` 0.3.
 - `GameResources/PlayerAnimator.controller`: built from code, never edited by hand. Four layers: `Base Layer` with
@@ -88,3 +106,6 @@ constants, to build the Emote layer from the emote catalog).
   landing ends it at once, short lifts do not add up, zero delay).
   `LimbReachRuleTests` (no weight, another limb, no goal, priority, a waiting higher request, the latest on a tie, a
   released request, the weight blend, the goal smoothing, the goal rotation smoothing, a plain goal dropping the rotation).
+  `EyeAimRuleTests` (straight ahead and no direction at rest, right and up positive, the limits, own up and down limits, the turn points the
+  rest look at the aim in any basis, the easing).
+  `EyelidRuleTests` (one pose, the first pick, the next never the current, the blink shut-hold-open, its end).

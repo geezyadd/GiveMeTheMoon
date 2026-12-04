@@ -5,7 +5,8 @@
         "Zenject",
         "Features.CharacterMovableModule",
         "Features.ActiveRagdollModule",
-        "Unity.Animation.Rigging"
+        "Unity.Animation.Rigging",
+        "Features.TargetModule"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
