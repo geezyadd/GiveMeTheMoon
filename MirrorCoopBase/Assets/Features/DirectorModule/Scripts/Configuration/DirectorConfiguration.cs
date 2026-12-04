@@ -45,6 +45,10 @@ namespace Features.DirectorModule.Scripts.Configuration {
         [Header("Pressure holds: any of them active = relief, no new threats")]
         [SerializeField] private DirectorHold[] _holds = Array.Empty<DirectorHold>();
 
+        [Header("Positive cards: only in the relief, at most one per relief")]
+        [Tooltip("The chance, rolled once when a relief begins, that this relief brings a positive card.")]
+        [SerializeField, Range(0f, 1f)] private float _positiveCardChancePerRelief = 0.5f;
+
         [Header("Threat cards")]
         [SerializeField] private ThreatDefinition[] _threats = Array.Empty<ThreatDefinition>();
 
@@ -60,6 +64,7 @@ namespace Features.DirectorModule.Scripts.Configuration {
         public AnimationCurve BaseBudgetByLoop => _baseBudgetByLoop;
         public AnimationCurve RestSecondsByLivingPlayers => _restSecondsByLivingPlayers;
         public IReadOnlyList<BudgetModifier> Modifiers => _modifiers;
+        public float PositiveCardChancePerRelief => _positiveCardChancePerRelief;
         public IReadOnlyList<ThreatDefinition> Threats => _threats;
         public IReadOnlyList<DirectorHold> Holds => _holds;
 

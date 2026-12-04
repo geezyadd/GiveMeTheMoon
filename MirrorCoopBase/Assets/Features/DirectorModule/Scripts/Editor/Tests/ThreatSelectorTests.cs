@@ -114,6 +114,66 @@ namespace Features.DirectorModule.Editor.Tests {
             Assert.That(Pick(now: 1f), Is.EqualTo("only"));
         }
 
+        [Test]
+        public void TryPick_NeverPicksAPositiveCard() {
+            UseThreats(DirectorTestData.CreateThreat("trader", 0f, isPositive: true));
+
+            Assert.That(Pick(), Is.Null);
+        }
+
+        [Test]
+        public void TryPickPositive_PicksOnlyPositiveCards() {
+            UseThreats(DirectorTestData.CreateThreat("threat", 0.2f), DirectorTestData.CreateThreat("trader", 0.2f, isPositive: true));
+
+            for (int i = 0; i < ROLLS; i++)
+                Assert.That(PickPositive(), Is.EqualTo("trader"));
+        }
+
+        [Test]
+        public void TryPickPositive_NeedsNoBudget() {
+            UseThreats(DirectorTestData.CreateThreat("trader", 1f, isPositive: true));
+
+            Assert.That(PickPositive(), Is.EqualTo("trader"));
+        }
+
+        [Test]
+        public void TryPickPositive_WaitsForTheCooldown() {
+            ThreatDefinition trader = DirectorTestData.CreateThreat("trader", 0f, cooldownSeconds: 10f, isPositive: true);
+            UseThreats(trader);
+            _selector.MarkStarted(trader, 0f);
+
+            Assert.That(PickPositive(now: 5f), Is.Null);
+            Assert.That(PickPositive(now: 11f), Is.EqualTo("trader"));
+        }
+
+        [Test]
+        public void TryPickPositive_WaitsForTheMinLoop() {
+            UseThreats(DirectorTestData.CreateThreat("trader", 0f, minLoop: 2, isPositive: true));
+
+            Assert.That(_selector.TryPickPositive(1, 0f, out _), Is.False);
+            Assert.That(_selector.TryPickPositive(2, 0f, out _), Is.True);
+        }
+
+        [Test]
+        public void TryPickPositive_SkipsACardTheHandlerRefuses() {
+            UseThreats(DirectorTestData.CreateThreat("trader", 0f, isPositive: true));
+            _registry.Register("trader", new FakeThreatHandler { CanStartResult = false });
+
+            Assert.That(PickPositive(), Is.Null);
+        }
+
+        [Test]
+        public void MarkStarted_APositiveCardDoesNotBlockTheLastThreatRule() {
+            ThreatDefinition first = DirectorTestData.CreateThreat("first", 0.2f);
+            ThreatDefinition trader = DirectorTestData.CreateThreat("trader", 0f, isPositive: true);
+            UseThreats(first, DirectorTestData.CreateThreat("second", 0.2f), trader);
+            _selector.MarkStarted(first, 0f);
+            _selector.MarkStarted(trader, 0f);
+
+            for (int i = 0; i < ROLLS; i++)
+                Assert.That(Pick(), Is.EqualTo("second"));
+        }
+
         // Every given card gets a handler that accepts.
         private void UseThreats(params ThreatDefinition[] threats) {
             DirectorTestData.Set(_configuration, "_threats", threats);
@@ -123,5 +183,8 @@ namespace Features.DirectorModule.Editor.Tests {
 
         private string Pick(float budget = FULL_BUDGET, float maxTension = 1f, float floor = 0f, float now = 0f) =>
             _selector.TryPick(budget, maxTension, floor, 0, now, out ThreatDefinition threat) ? threat.Id : null;
+
+        private string PickPositive(float now = 0f) =>
+            _selector.TryPickPositive(0, now, out ThreatDefinition card) ? card.Id : null;
     }
 }

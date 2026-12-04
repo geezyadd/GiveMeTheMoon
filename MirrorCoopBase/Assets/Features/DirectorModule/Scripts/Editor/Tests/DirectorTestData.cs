@@ -19,12 +19,13 @@ namespace Features.DirectorModule.Editor.Tests {
             Set(configuration, phaseField, settings);
         }
 
-        public static ThreatDefinition CreateThreat(string id, float tension, float cooldownSeconds = 0f, int minLoop = 0) {
+        public static ThreatDefinition CreateThreat(string id, float tension, float cooldownSeconds = 0f, int minLoop = 0, bool isPositive = false) {
             ThreatDefinition threat = new();
             Set(threat, "_id", id);
             Set(threat, "_tension", tension);
             Set(threat, "_cooldownSeconds", cooldownSeconds);
             Set(threat, "_minLoop", minLoop);
+            Set(threat, "_isPositive", isPositive);
             return threat;
         }
 
