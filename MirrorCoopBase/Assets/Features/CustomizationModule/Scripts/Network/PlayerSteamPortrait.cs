@@ -20,13 +20,17 @@ namespace Features.CustomizationModule.Scripts.Network {
         // The part of the picture texture the chest plate's UVs cover: the avatar is stretched over it.
         [SerializeField] private Rect _pictureUvRect = new(0.008f, 0.069f, 0.985f, 0.87f);
 
-        private readonly MaterialPropertyBlock _block = new();
+        private MaterialPropertyBlock _block;
         private ISteamAvatarService _steamAvatarService;
         private ulong _steamId;
 
         [Inject]
         private void InjectDependencies(ISteamAvatarService steamAvatarService) =>
             _steamAvatarService = steamAvatarService;
+
+        // Unity refuses a property block made in a field initializer (the component's constructor).
+        private void Awake() =>
+            _block = new MaterialPropertyBlock();
 
         private void OnDestroy() =>
             Hide();
