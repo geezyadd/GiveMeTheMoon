@@ -189,15 +189,22 @@ namespace Tests.Coop.Client {
             throw new KeyNotFoundException($"The shop does not sell {entryId}.");
         }
 
+        // Opens the shop tabs one by one, as a player would, until the entry's row is listed.
         private static Button FindBuyButton(int entry) {
-            List<ShopItemRow> active = new List<ShopItemRow>();
-            foreach (ShopItemRow row in Object.FindObjectsByType<ShopItemRow>(FindObjectsSortMode.None)) {
-                if (row.isActiveAndEnabled)
-                    active.Add(row);
+            List<ShopTabButton> tabs = new List<ShopTabButton>();
+            foreach (ShopTabButton tab in Object.FindObjectsByType<ShopTabButton>(FindObjectsSortMode.None))
+                if (tab.isActiveAndEnabled)
+                    tabs.Add(tab);
+
+            tabs.Sort((left, right) => left.transform.GetSiblingIndex().CompareTo(right.transform.GetSiblingIndex()));
+            foreach (ShopTabButton tab in tabs) {
+                tab.GetComponent<Button>().onClick.Invoke();
+                foreach (ShopItemRow row in Object.FindObjectsByType<ShopItemRow>(FindObjectsSortMode.None))
+                    if (row.isActiveAndEnabled && row.EntryIndex == entry)
+                        return row.GetComponentInChildren<Button>();
             }
 
-            active.Sort((left, right) => left.transform.GetSiblingIndex().CompareTo(right.transform.GetSiblingIndex()));
-            return active[entry].GetComponentInChildren<Button>();
+            throw new KeyNotFoundException($"No shop tab lists the entry {entry}.");
         }
 
         private static bool IsInsideViewport(RectTransform row, RectTransform viewport) {

@@ -1,8 +1,6 @@
 using System;
 using Features.NetworkModelModule.Scripts;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Features.ShopModule.Scripts.Configurations;
-#endif
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.ShopModule.Scripts.Generated;
@@ -11,14 +9,13 @@ using Zenject;
 
 namespace Features.ShopModule.Scripts.Network {
     public sealed class CrewWallet : WalletBridge, ICrewWallet {
-        private IWalletStartingBalanceSource _walletStartingBalanceSource;
+        private WalletConfiguration _walletConfiguration;
         private ShopPurchaseRequestEventClass _shopPurchaseRequestEventClass;
         private IShopPurchaseSystem _shopPurchaseSystem;
         private ShopReviveRequestEventClass _shopReviveRequestEventClass;
         private IReviveShopSystem _reviveShopSystem;
         private ICrewWalletBindingModel _crewWalletBindingModel;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private WalletConfiguration _walletConfiguration;
         private ShopDebugMoneyRequestEventClass _shopDebugMoneyRequestEventClass;
 #endif
 
@@ -27,31 +24,29 @@ namespace Features.ShopModule.Scripts.Network {
 
         [Inject]
         private void InjectDependencies(
-            IWalletStartingBalanceSource walletStartingBalanceSource,
+            WalletConfiguration walletConfiguration,
             ShopPurchaseRequestEventClass shopPurchaseRequestEventClass,
             IShopPurchaseSystem shopPurchaseSystem,
             ShopReviveRequestEventClass shopReviveRequestEventClass,
             IReviveShopSystem reviveShopSystem,
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            WalletConfiguration walletConfiguration,
             ShopDebugMoneyRequestEventClass shopDebugMoneyRequestEventClass,
 #endif
             ICrewWalletBindingModel crewWalletBindingModel) {
-            _walletStartingBalanceSource = walletStartingBalanceSource;
+            _walletConfiguration = walletConfiguration;
             _shopPurchaseRequestEventClass = shopPurchaseRequestEventClass;
             _shopPurchaseSystem = shopPurchaseSystem;
             _shopReviveRequestEventClass = shopReviveRequestEventClass;
             _reviveShopSystem = reviveShopSystem;
             _crewWalletBindingModel = crewWalletBindingModel;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _walletConfiguration = walletConfiguration;
             _shopDebugMoneyRequestEventClass = shopDebugMoneyRequestEventClass;
 #endif
         }
 
         public override void OnStartServer() {
             base.OnStartServer();
-            ServerSetBalance(_walletStartingBalanceSource.StartingBalance);
+            ServerSetBalance(_walletConfiguration.StartingBalance);
             _crewWalletBindingModel.Bind(this);
         }
 

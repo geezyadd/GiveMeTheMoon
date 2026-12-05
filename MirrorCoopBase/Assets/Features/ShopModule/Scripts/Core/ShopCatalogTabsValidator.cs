@@ -1,0 +1,28 @@
+using Features.ShipModule.Scripts;
+using Features.ShopModule.Scripts.Configurations;
+using UnityEngine;
+using Zenject;
+
+namespace Features.ShopModule.Scripts.Core {
+    // Logs an error at startup for a catalog entry no shop tab takes: it would not be shown in the shop window.
+    public sealed class ShopCatalogTabsValidator : IInitializable {
+        private const string NO_TAB_ERROR = "{0}: no shop tab takes '{1}', it is not shown in the shop window.";
+
+        private readonly ShopCatalog _shopCatalog;
+
+        public ShopCatalogTabsValidator(ShopCatalog shopCatalog) =>
+            _shopCatalog = shopCatalog;
+
+        public void Initialize() {
+            foreach (ModuleDefinition module in _shopCatalog.Modules)
+                if (_shopCatalog.TabOfModule(module.SlotType) < 0)
+                    Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, module.DisplayName);
+
+            if (_shopCatalog.Tools.Count > 0 && _shopCatalog.TabOfRepairTools() < 0)
+                Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, "repair tools");
+
+            if (_shopCatalog.HandWeapons.Count > 0 && _shopCatalog.TabOfHandWeapons() < 0)
+                Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, "hand weapons");
+        }
+    }
+}

@@ -1,12 +1,13 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+using Features.ConfirmDialogModule;
 using Features.LobbyModule.Scripts;
 using Features.MenuModule.Scripts;
 using Game.Connection;
 using Mirror;
+using TMPro;
 using Tests.Shared;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 namespace Tests.Coop.Shared {
     // The menu and HUD steps a player takes to join and leave a direct-IP session, with the port and name the
@@ -22,12 +23,15 @@ namespace Tests.Coop.Shared {
 
         public static void JoinThroughMenu(string address) {
             MenuSessionViewBase menu = Object.FindAnyObjectByType<MenuSessionViewBase>();
-            menu.GetComponentInChildren<InputField>(true).text = address;
+            menu.GetComponentInChildren<TMP_InputField>(true).text = address;
             menu.OnJoinClicked.Invoke();
         }
 
-        public static void LeaveThroughHud() =>
+        // Leave, then Yes in the "Are you sure?" dialog.
+        public static void LeaveThroughHud() {
             Object.FindAnyObjectByType<LeaveSessionViewBase>().OnLeaveClicked.Invoke();
+            SessionQueries.Resolve<IConfirmDialogService>().Answer(true);
+        }
 
         public static bool IsClientInLobby() {
             if (NetworkClient.isConnected == false || NetworkClient.ready == false || NetworkClient.connection.isAuthenticated == false)
@@ -43,7 +47,7 @@ namespace Tests.Coop.Shared {
 
         public static bool IsRejectTextShown(ConnectionRejectReason reason) {
             string expected = SessionQueries.Resolve<IConnectionRejectMessages>().Describe(reason);
-            foreach (Text text in Object.FindAnyObjectByType<MenuSessionViewBase>().GetComponentsInChildren<Text>()) {
+            foreach (TMP_Text text in Object.FindAnyObjectByType<MenuSessionViewBase>().GetComponentsInChildren<TMP_Text>()) {
                 if (text.isActiveAndEnabled && text.text == expected)
                     return true;
             }

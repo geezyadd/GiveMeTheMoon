@@ -198,10 +198,37 @@ namespace Tests.PlayMode.LoopSmoke {
             yield return new WaitForSeconds(STAND_SETTLE_SECONDS);
         }
 
+        // Opens the shop tabs one by one, as a player would, until the entry's row is listed.
         internal static Button FindBuyButton(int entry) {
-            List<ShopItemRow> active = FindActiveRows();
-            Assert.Greater(active.Count, entry, "The shop window shows too few rows.");
-            return active[entry].GetComponentInChildren<Button>();
+            foreach (ShopTabButton tab in FindTabs()) {
+                tab.GetComponent<Button>().onClick.Invoke();
+                foreach (ShopItemRow row in Object.FindObjectsByType<ShopItemRow>(FindObjectsSortMode.None))
+                    if (row.isActiveAndEnabled && row.EntryIndex == entry)
+                        return row.GetComponentInChildren<Button>();
+            }
+
+            Assert.Fail($"No shop tab lists the entry {entry}.");
+            return null;
+        }
+
+        internal static void OpenTab(string title) {
+            foreach (ShopTabButton tab in FindTabs())
+                if (tab.Title == title) {
+                    tab.GetComponent<Button>().onClick.Invoke();
+                    return;
+                }
+
+            Assert.Fail($"The shop window has no tab '{title}'.");
+        }
+
+        private static List<ShopTabButton> FindTabs() {
+            List<ShopTabButton> tabs = new List<ShopTabButton>();
+            foreach (ShopTabButton tab in Object.FindObjectsByType<ShopTabButton>(FindObjectsSortMode.None))
+                if (tab.isActiveAndEnabled)
+                    tabs.Add(tab);
+
+            tabs.Sort((left, right) => left.transform.GetSiblingIndex().CompareTo(right.transform.GetSiblingIndex()));
+            return tabs;
         }
 
         private static List<ShopItemRow> FindActiveRows() {

@@ -1,5 +1,6 @@
 using System;
 using Features.SettingsModule.Data;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,8 +20,8 @@ namespace Features.SettingsModule.UI {
     // A choice row: label and "< value >".
     public sealed class SettingChoiceView : SettingChoiceViewBase {
         [SerializeField] private ChoiceSettingDefinitionBase _definition;
-        [SerializeField] private Text _label;
-        [SerializeField] private Text _valueText;
+        [SerializeField] private TMP_Text _label;
+        [SerializeField] private TMP_Text _valueText;
         [SerializeField] private Button _previousButton;
         [SerializeField] private Button _nextButton;
 

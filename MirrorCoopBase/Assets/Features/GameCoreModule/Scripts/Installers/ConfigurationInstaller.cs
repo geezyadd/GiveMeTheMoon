@@ -46,7 +46,6 @@ using Features.SettingsModule.Data;
 using Features.SettingsModule.UI;
 using Features.SettingsModule.Video;
 using Features.SpaceHazeModule.Scripts.Configurations;
-using Features.StagePresetModule.Scripts.Configurations;
 using Features.VoiceModule;
 using Features.WeaponModule.Scripts.Definitions;
 using Features.Zenject.Zenject.Addons.AddressablesConfigurationsLoader;
@@ -99,7 +98,6 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<FieldRockDurabilityConfiguration>(Address.Configurations.FieldRockDurabilityConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<FieldTargetCatalog>(Address.Configurations.FieldTargetCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<FieldTargetConfiguration>(Address.Configurations.FieldTargetConfiguration_Default).AsSingle();
-            Container.BindConfigurationFromAddressables<StagePresetCatalog>(Address.Configurations.StagePresetCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<WeaponCatalog>(Address.Configurations.WeaponCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<WeaponHitRuleConfiguration>(Address.Configurations.WeaponHitRuleConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ExplosionConfiguration>(Address.Configurations.ExplosionConfiguration_Default).AsSingle();

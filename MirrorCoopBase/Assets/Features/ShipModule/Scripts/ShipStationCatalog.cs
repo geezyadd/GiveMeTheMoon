@@ -17,10 +17,13 @@ namespace Features.ShipModule.Scripts {
 
         [SerializeField] private GameObject _padPrefab;
         [SerializeField] private GameObject _wreckPrefab;
+        // Free modules on every station's pad; off since 2026-10-26: the crew starts with money and buys its modules.
+        [SerializeField] private bool _areDropsEnabled;
         [SerializeField] private DropEntry[] _drops;
 
         public GameObject PadPrefab => _padPrefab;
         public GameObject WreckPrefab => _wreckPrefab;
+        public bool AreDropsEnabled => _areDropsEnabled;
         public DropEntry[] Drops => _drops;
     }
 }

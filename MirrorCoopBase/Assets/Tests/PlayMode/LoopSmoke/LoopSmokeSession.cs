@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Features.ConfirmDialogModule;
 using Features.GameCoreModule.Contracts;
 using Features.LobbyModule.Scripts;
 using Features.MenuModule.Scripts;
@@ -50,11 +51,12 @@ namespace Tests.PlayMode.LoopSmoke {
             prepareHost?.Invoke();
             Object.FindAnyObjectByType<MenuSessionViewBase>().OnHostClicked.Invoke();
 
-            yield return WaitForCoroutine(IsLobbyReady, LOBBY_TIMEOUT_SECONDS, "the lobby with an authenticated host client and a bound Start button");
+            yield return WaitForCoroutine(IsLobbyReady, LOBBY_TIMEOUT_SECONDS, "the lobby with an authenticated host client and a usable start console");
         }
 
         public IEnumerator StartGameCoroutine() {
-            Object.FindAnyObjectByType<StartGameViewBase>().OnStartClicked.Invoke();
+            // The host presses the interact key at the lobby's start console.
+            Object.FindAnyObjectByType<StartRunConsole>().ServerUse(SessionQueries.LocalPlayer, null);
             yield return WaitForCoroutine(IsGameReady, GAME_TIMEOUT_SECONDS, "GameScene with the ship, the local player and the Build phase");
         }
 
@@ -76,6 +78,8 @@ namespace Tests.PlayMode.LoopSmoke {
 
         public IEnumerator LeaveToMenuCoroutine() {
             Object.FindAnyObjectByType<LeaveSessionViewBase>().OnLeaveClicked.Invoke();
+            Assert.IsTrue(SessionQueries.Resolve<IConfirmDialogService>().IsOpen, "Leave did not ask \"Are you sure?\".");
+            SessionQueries.Resolve<IConfirmDialogService>().Answer(true);
             yield return WaitForCoroutine(SessionQueries.IsBackInMenu, LEAVE_TIMEOUT_SECONDS, "the menu after Leave");
         }
 
@@ -108,9 +112,9 @@ namespace Tests.PlayMode.LoopSmoke {
 
         // Start sends a scene change to every client; the host's own client drops it until it is authenticated.
         private static bool IsLobbyReady() {
-            StartGameViewBase start = Object.FindAnyObjectByType<StartGameViewBase>();
+            StartRunConsole console = Object.FindAnyObjectByType<StartRunConsole>();
             bool isHostClientReady = NetworkServer.active && NetworkClient.ready && NetworkClient.connection.isAuthenticated;
-            return isHostClientReady && start != null && start.OnStartClicked != null;
+            return isHostClientReady && SessionQueries.LocalPlayer != null && console != null && console.CanUse(SessionQueries.LocalPlayer, null);
         }
 
         private bool IsGameReady() {

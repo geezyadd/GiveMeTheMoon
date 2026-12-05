@@ -2,6 +2,7 @@
     "name": "Features.SettingsModule",
     "rootNamespace": "Features.SettingsModule",
     "references": [
+        "Unity.TextMeshPro",
         "Zenject",
         "Unity.RenderPipelines.Universal.Runtime",
         "Unity.RenderPipelines.Core.Runtime",

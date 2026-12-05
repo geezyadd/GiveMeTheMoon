@@ -16,8 +16,7 @@ namespace Tests.PlayMode.LoopSmoke {
             // Five flights in a row: the field pool and the Mirror field objects must not grow. The sixth is lost in
             // its cruise (LoopSmokeHullLossCheck).
             new LoopSmokeRun(6, true, LoopSmokeRunEnd.HullLossInCruise),
-            // The Late stage preset (LoopSmokeStagePresetCheck) brings its own engines.
-            new LoopSmokeRun(1, false, LoopSmokeRunEnd.AllDead)
+            new LoopSmokeRun(1, true, LoopSmokeRunEnd.AllDead)
         };
 
         private LoopSmokeErrorLog _errorLog;

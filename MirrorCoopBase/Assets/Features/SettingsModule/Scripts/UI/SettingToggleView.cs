@@ -1,5 +1,6 @@
 using System;
 using Features.SettingsModule.Data;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,7 +19,7 @@ namespace Features.SettingsModule.UI {
     // An on / off row: label and toggle.
     public sealed class SettingToggleView : SettingToggleViewBase {
         [SerializeField] private ToggleSettingDefinition _definition;
-        [SerializeField] private Text _label;
+        [SerializeField] private TMP_Text _label;
         [SerializeField] private Toggle _toggle;
 
         public override ToggleSettingDefinition ToggleDefinition => _definition;

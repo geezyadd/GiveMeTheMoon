@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,7 +7,7 @@ namespace Features.ShopModule.Scripts.UI {
     public sealed class BalanceView : BalanceViewBase {
         private const string BALANCE_FORMAT = "Balance: {0:N0}";
 
-        [SerializeField] private Text _label;
+        [SerializeField] private TMP_Text _label;
 
         private Color _baseColor;
         private Color _flashColor;

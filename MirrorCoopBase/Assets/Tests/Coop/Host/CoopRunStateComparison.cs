@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Tests.Coop.Host {
     // What the connection tests compare beyond CoopObservationComparison: the hull, its broken modules and open
-    // breaches, the stage preset, the crew's sonar marks and which loose items lie on the deck.
+    // breaches, the crew's sonar marks and which loose items lie on the deck.
     public static class CoopRunStateComparison {
         // The hull travels as a float over the network.
         private const float HULL_TOLERANCE = 0.01f;
@@ -18,7 +18,6 @@ namespace Tests.Coop.Host {
             if (Mathf.Abs(hostState.Hull - clientState.Hull) > HULL_TOLERANCE || Mathf.Abs(hostState.HullMax - clientState.HullMax) > HULL_TOLERANCE)
                 mismatches.Add($"hull: host {hostState.Hull}/{hostState.HullMax}, client {clientState.Hull}/{clientState.HullMax}");
 
-            AddIfDifferent(mismatches, "stage preset", hostState.PresetId ?? string.Empty, clientState.PresetId ?? string.Empty);
             AddIfDifferent(mismatches, "broken modules", hostState.BrokenSockets, clientState.BrokenSockets);
             AddIfDifferent(mismatches, "open breaches", hostState.OpenBreaches, clientState.OpenBreaches);
             AddIfDifferent(mismatches, "sonar marks", host.SonarMarks, client.SonarMarks);

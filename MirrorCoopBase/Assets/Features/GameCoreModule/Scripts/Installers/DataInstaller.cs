@@ -45,8 +45,6 @@ using Features.DangerModule.Data;
 using Features.DirectorModule.Data;
 using Features.DirectorModule.Scripts.Core;
 using Features.TelescopeModule.Models;
-using Features.StagePresetModule.Data;
-using Features.StagePresetModule.Data.Generated;
 using Features.VoiceModule.Effects;
 using Features.VoiceModule.Generated;
 using Features.VoiceModule.Speakers;
@@ -111,8 +109,6 @@ namespace Features.GameCoreModule.Scripts.Installers {
             ShipStatsModelInstaller.Install(Container);
             ShipThrottleModelInstaller.Install(Container);
             CrewRosterModelInstaller.Install(Container);
-            RunStagePresetModelInstaller.Install(Container);
-            Container.BindInterfacesAndSelfTo<StagePresetSelectionModel>().AsSingle();
             LiveFieldModelInstaller.Install(Container);
             Container.Bind<IFlightFieldSyncBindingModel>().To<FlightFieldSyncBindingModel>().AsSingle();
             Container.BindInterfacesAndSelfTo<FlightFieldServerModel>().AsSingle();

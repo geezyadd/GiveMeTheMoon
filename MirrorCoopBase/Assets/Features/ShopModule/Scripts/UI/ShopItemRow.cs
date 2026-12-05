@@ -1,14 +1,15 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.ShopModule.Scripts.UI {
     public sealed class ShopItemRow : MonoBehaviour {
-        [SerializeField] private Text _nameLabel;
-        [SerializeField] private Text _typeLabel;
-        [SerializeField] private Text _statsLabel;
-        [SerializeField] private Text _descriptionLabel;
-        [SerializeField] private Text _priceLabel;
+        [SerializeField] private TMP_Text _nameLabel;
+        [SerializeField] private TMP_Text _typeLabel;
+        [SerializeField] private TMP_Text _statsLabel;
+        [SerializeField] private TMP_Text _descriptionLabel;
+        [SerializeField] private TMP_Text _priceLabel;
         [SerializeField] private Image _icon;
         [SerializeField] private Button _buyButton;
         [SerializeField] private Color _affordablePriceColor = Color.white;
@@ -17,6 +18,9 @@ namespace Features.ShopModule.Scripts.UI {
         private int _index;
 
         public event Action<int> OnBuyClicked;
+
+        // The catalog entry the row sells (ShopCatalog's entry index).
+        public int EntryIndex => _index;
 
         private void Awake() =>
             _buyButton.onClick.AddListener(OnBuyButtonClicked);

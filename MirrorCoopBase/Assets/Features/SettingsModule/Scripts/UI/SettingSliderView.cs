@@ -1,5 +1,6 @@
 using System;
 using Features.SettingsModule.Data;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,9 +20,9 @@ namespace Features.SettingsModule.UI {
     // A number row: label, slider and the value as text.
     public sealed class SettingSliderView : SettingSliderViewBase {
         [SerializeField] private SliderSettingDefinition _definition;
-        [SerializeField] private Text _label;
+        [SerializeField] private TMP_Text _label;
         [SerializeField] private Slider _slider;
-        [SerializeField] private Text _valueText;
+        [SerializeField] private TMP_Text _valueText;
 
         public override SliderSettingDefinition SliderDefinition => _definition;
 

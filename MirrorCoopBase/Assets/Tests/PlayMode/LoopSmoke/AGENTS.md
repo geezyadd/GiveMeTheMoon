@@ -9,7 +9,7 @@ to a seat and is only checked for seats and for the release after a run ends.
 
 ## Loop autotest
 The PlayMode test `LoopSmokeTest` (`Assets/Tests/PlayMode/LoopSmoke/`) plays the M1 loop on a host by itself:
-menu → Host → lobby → Start → `GameScene`, installs 2 engines, takes the radar off, drops, picks up and reinstalls it by hand through the real third-person
+menu → Host → lobby → the start console (`StartRunConsole`, used as the host) → `GameScene`, installs 2 engines, takes the radar off, drops, picks up and reinstalls it by hand through the real third-person
 aim (`LoopSmokeHandCheck`), then plays the mechanic by hand (`LoopSmokeRepairCheck`: the debug break entry (`IShipDamageDebug`) breaks the left engine, the
 synced speed drops and the condition shows it; the wrench from the deck rack is grabbed through the real aim, a hold on
 the engine released early repairs nothing, a full hold repairs it and the speed is back; after a small hull hit the
@@ -62,10 +62,7 @@ impact, stays whole, the ship never gets within the contact radius and moves bac
 deck (in ship space); then the ship goes back and faces the destination. Every
 takeoff logs its longest frame (`[LoopSmoke] loop N takeoff`). The test shortens flight timings with its own copy of
 `ShipRunConfig` and adds the debug networked beacon to its own copy of `FieldStructureCatalog` and, as a giant class of its own, to its own copies of the field configuration's difficulty profiles (weight 2 against about 1 of the game's classes, so nearly every short test field has a networked
-placement); assets are not changed. After the shop check the crew returns to the lobby and `LoopSmokeStagePresetCheck` plays a third run with the
-`Late` stage preset: the host clicks Late in the lobby picker, the run starts on loop 9 with the preset's modules,
-balance and "Preset: Late" label, the first flight's field comes from loop 9's table entry, the first station drops
-nothing, and back in the lobby the preset is gone. In run 2 the minigun goes into `turret-front` at the station after loop 1 and the
+placement); assets are not changed. After the shop check the crew returns to the lobby and plays a third, one-flight run with the test's engines. In run 2 the minigun goes into `turret-front` at the station after loop 1 and the
 host stands by it; in the cruise of loop 2 `LoopSmokeTurretCheck` spawns the debug dummy, sits the host at the turret
 through the seat's use command, aims it with the station's test hook (`ShipTurretStation.DebugAimAt` /
 `DebugHoldTrigger`, editor / development only) until the server has accepted 5 hits on the dummy, then
@@ -109,7 +106,7 @@ the gap between the item box's lowest corner and the deck surface under it in sh
 within 5 cm. `LoopSmokeStationMarkerCheck` (run 2 cruise 5): the debug window's "Show station: off" clicked as a
 player does turns the own station marker on, the level camera turned toward the station through the look input shows
 it over the station with its distance, turned away on the screen's edge, and "Show station: on" takes it off again. The test timeout is 240 s (a run takes about 170 s). The shared steps live in helpers both loop tests use:
-`LoopSmokeSession` (menu, Host, lobby, Start, all dead -> lobby, Leave; waits record the run phases),
+`LoopSmokeSession` (menu, Host, lobby, the start console, all dead -> lobby, Leave; waits record the run phases),
 `LoopSmokeFlight` (engines, boarding, the launch (the throttle lever at Full through the debug window's "Throttle = N",
 `IShipThrottleDebug`; a check can launch the next flight its own way with `LaunchNextFlightBy`), the phases of a loop with the field checks and the checks after
 landing, messages start with "Loop N:"; at the cruise start its pilot faces the ship to the destination once through
@@ -117,7 +114,7 @@ landing, messages start with "Loop N:"; at the cruise start its pilot faces the 
 config copies) and `LoopSmokeSpawnCounts`.
 
 **Adding a check to the loop test.** `LoopSmokeTest.cs` only plays the runs (its `_runs` list: flights per run, the
-test's rocket engines or a preset's modules, how the run ends) and does not change per feature. The checks register
+test's rocket engines or not, how the run ends) and does not change per feature. The checks register
 themselves: `LoopSmokeCheckRegistry` reads every method with `[LoopSmokeStep(phase, run, flight, order)]` in the
 assembly and runs it at its slot. A new check is a new class in `Assets/Tests/PlayMode/LoopSmoke/` with one attribute
 line per step, nothing else:

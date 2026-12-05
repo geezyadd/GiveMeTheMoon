@@ -9,7 +9,6 @@ namespace Tests.Coop.Shared {
     public sealed class CoopRunState {
         public string Scene;
         public bool IsHosting;
-        public string PresetId;
         public float Hull;
         public float HullMax;
         public string[] BrokenSockets;
@@ -32,7 +31,7 @@ namespace Tests.Coop.Shared {
         public int PlayerCount;
 
         public string Describe() =>
-            $"scene {Scene}, hosting {IsHosting}, preset '{PresetId}', hull {Hull:0.0}/{HullMax:0.0}, "
+            $"scene {Scene}, hosting {IsHosting}, hull {Hull:0.0}/{HullMax:0.0}, "
             + $"broken [{string.Join(CoopObservation.LIST_SEPARATOR, BrokenSockets ?? Array.Empty<string>())}], "
             + $"breaches [{string.Join(CoopObservation.LIST_SEPARATOR, OpenBreaches ?? Array.Empty<string>())}], "
             + $"players {PlayerCount}, local player {HasLocalPlayer} at {PlayerPosition}: held #{HeldItemNetId}, riding {IsRiding}, aboard {IsAboard}, seated {IsSeated}, "

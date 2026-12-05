@@ -1,0 +1,20 @@
+{
+    "name": "Features.UiThemeModule.Editor",
+    "rootNamespace": "Features.UiThemeModule.Editor",
+    "references": [
+        "Features.UiThemeModule",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

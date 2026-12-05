@@ -39,15 +39,19 @@ namespace Features.ShopModule.Scripts.UI {
         }
 
         protected override void OnViewSet() {
+            View.SetTabs(CreateTabTitles());
             View.SetItems(CreateDisplays());
             View.OnBuyClicked += OnBuyClicked;
+            View.OnTabClicked += OnTabClicked;
             View.OnCloseClicked += OnCloseClicked;
             _walletModel.OnBalanceChanged += OnBalanceChanged;
             OnBalanceChanged();
+            OnTabClicked(0);
         }
 
         protected override void OnDisposed() {
             View.OnBuyClicked -= OnBuyClicked;
+            View.OnTabClicked -= OnTabClicked;
             View.OnCloseClicked -= OnCloseClicked;
             _walletModel.OnBalanceChanged -= OnBalanceChanged;
         }
@@ -61,7 +65,8 @@ namespace Features.ShopModule.Scripts.UI {
                     _shopItemStatsService.FormatStats(module),
                     module.Description,
                     string.Format(PRICE_FORMAT, module.Price),
-                    module.Icon));
+                    module.Icon,
+                    _shopCatalog.TabOfModule(module.SlotType)));
 
             foreach (RepairToolDefinition tool in _shopCatalog.Tools)
                 displays.Add(new ShopItemDisplay(
@@ -70,7 +75,8 @@ namespace Features.ShopModule.Scripts.UI {
                     string.Empty,
                     tool.Description,
                     string.Format(PRICE_FORMAT, tool.Price),
-                    tool.Icon));
+                    tool.Icon,
+                    _shopCatalog.TabOfRepairTools()));
 
             foreach (HandWeaponDefinition handWeapon in _shopCatalog.HandWeapons)
                 displays.Add(new ShopItemDisplay(
@@ -79,9 +85,24 @@ namespace Features.ShopModule.Scripts.UI {
                     string.Format(HAND_WEAPON_STATS_FORMAT, handWeapon.Weapon.DamagePerHit, 1f / handWeapon.Weapon.ShotsPerSecond, handWeapon.Weapon.RangeMeters),
                     handWeapon.Description,
                     string.Format(PRICE_FORMAT, handWeapon.Price),
-                    handWeapon.Icon));
+                    handWeapon.Icon,
+                    _shopCatalog.TabOfHandWeapons()));
 
             return displays;
+        }
+
+        private IReadOnlyList<string> CreateTabTitles() {
+            List<string> titles = new(_shopCatalog.Tabs.Count);
+            foreach (ShopTabDefinition tab in _shopCatalog.Tabs)
+                titles.Add(tab.Title);
+            return titles;
+        }
+
+        private void OnTabClicked(int index) {
+            if (index < 0 || index >= _shopCatalog.Tabs.Count)
+                return;
+
+            View.ShowTab(index, _shopCatalog.Tabs[index].ShowsCrew);
         }
 
         private void OnBalanceChanged() {

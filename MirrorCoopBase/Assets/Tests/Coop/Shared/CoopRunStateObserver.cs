@@ -6,7 +6,6 @@ using Features.FloatingControllerModule;
 using Features.GrabModule.Scripts;
 using Features.ShipModule.Scripts;
 using Features.ShipModule.Scripts.Generated;
-using Features.StagePresetModule.Data.Generated;
 using Features.TurretModule.Scripts;
 using Mirror;
 using Tests.Shared;
@@ -41,7 +40,6 @@ namespace Tests.Coop.Shared {
         }
 
         private static void CaptureShip(CoopRunState state) {
-            state.PresetId = SessionQueries.Resolve<IReadOnlyRunStagePresetModel>().PresetId;
             IReadOnlyShipStatsModel stats = SessionQueries.Resolve<IReadOnlyShipStatsModel>();
             state.Hull = stats.Hull;
             state.HullMax = stats.HullMax;

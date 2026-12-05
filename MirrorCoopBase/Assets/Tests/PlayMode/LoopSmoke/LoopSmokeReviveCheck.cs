@@ -17,6 +17,7 @@ using Features.ShopModule.Scripts.Network;
 using Features.ShopModule.Scripts.UI;
 using Mirror;
 using NUnit.Framework;
+using TMPro;
 using Tests.Shared;
 using UnityEngine;
 using UnityEngine.UI;
@@ -38,6 +39,7 @@ namespace Tests.PlayMode.LoopSmoke {
         private const float MIN_SPAWN_SPACING = 1f;
         private const string SCREENSHOT_FOLDER = "Temp/LoopSmoke";
         private const string CREW_SCREENSHOT = "revive-crew-section.png";
+        private const string CREW_TAB_TITLE = "Crew";
         private const string DECK_SCREENSHOT = "revive-host-on-deck.png";
 
         private readonly ShipBase _ship;
@@ -179,7 +181,9 @@ namespace Tests.PlayMode.LoopSmoke {
             body.transform.position = position;
         }
 
+        // Opens the shop's crew tab first: its rows are listed only there.
         internal static List<CrewReviveRow> FindCrewRows() {
+            LoopSmokeShopCheck.OpenTab(CREW_TAB_TITLE);
             List<CrewReviveRow> active = new List<CrewReviveRow>();
             foreach (CrewReviveRow row in Object.FindObjectsByType<CrewReviveRow>(FindObjectsSortMode.None)) {
                 if (row.isActiveAndEnabled)
@@ -190,7 +194,7 @@ namespace Tests.PlayMode.LoopSmoke {
         }
 
         internal static bool HasLabel(CrewReviveRow row, string text) {
-            foreach (Text label in row.GetComponentsInChildren<Text>()) {
+            foreach (TMP_Text label in row.GetComponentsInChildren<TMP_Text>()) {
                 if (label.text == text)
                     return true;
             }
