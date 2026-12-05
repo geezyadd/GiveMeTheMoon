@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HandHoldConfiguration_Default
   m_EditorClassIdentifier: 
   _pairRange: 1.5
-  _breakDistance: 3
+  _breakDistance: 1000
   _minRestDistance: 0.7
   _maxRestDistance: 1.2
   _limitSpring: 4000
