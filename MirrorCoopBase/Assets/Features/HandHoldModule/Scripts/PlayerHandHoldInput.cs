@@ -8,7 +8,8 @@ using Zenject;
 
 namespace Features.HandHoldModule {
     // On the owner's peer: the hand-hold button, held and allowed by HandHoldWishRule, is the player's wish to grip.
-    // Checked every frame, so taking an item or sitting down while holding the button lets go too.
+    // Checked every frame. An item, a seat, a control block or a free cursor refuse a new grip; a grip is kept
+    // for as long as the button is held.
     public sealed class PlayerHandHoldInput : MonoBehaviour {
         [SerializeField] private PlayerHandHold _handHold;
         [SerializeField] private CharacterMovableBase _movable;
@@ -48,7 +49,9 @@ namespace Features.HandHoldModule {
                 isSeated: _movable.IsHeld,
                 isControlBlocked: _playerControlBlockModel.IsBlocked,
                 isCursorFree: _cursorModel.IsFreeCursorRequested);
-            _handHold.SetOwnerWish(_wishRule.Allows(state));
+            // Once gripped, only letting go of the button lets go; the gating only refuses a new grip.
+            bool keepsGrip = _isButtonHeld && _handHold.IsPaired;
+            _handHold.SetOwnerWish(keepsGrip || _wishRule.Allows(state));
         }
 
         private void OnHandHoldStarted() =>

@@ -29,7 +29,10 @@ namespace Features.HandHoldModule {
         public bool IsBodyAwake => _ragdollBody.IsAwake;
         public bool IsPairLead => _partnerId != HandHoldPairing.NO_PARTNER && netId < _partnerId;
         public Vector3 ServerPosition => _movable.transform.position;
-        public bool ServerCanHold => _serverWish && _life.LifeState == PlayerLifeState.Alive && _movable.IsHeld == false;
+        // Only the button keeps a grip: death or a seat refuse a new grip but never break one.
+        public bool ServerCanHold =>
+            _serverWish && (IsPaired || (_life.LifeState == PlayerLifeState.Alive && _movable.IsHeld == false));
+        public bool IsPaired => _partnerId != HandHoldPairing.NO_PARTNER;
 
         [Inject]
         private void InjectDependencies(HandHoldRegistry handHoldRegistry) =>

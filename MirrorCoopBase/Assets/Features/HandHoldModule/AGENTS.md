@@ -24,10 +24,11 @@ Installed by `HandHoldModuleInstaller` in `GlobalSceneInstaller`: `HandHoldRegis
   pairs at once. Of a pair, the player with the lower net id leads: it owns the joint and the line on every peer.
 - `PlayerHandHoldInput` (on `DummyPlayer`; refs: `PlayerHandHold`, the movement, `GrabController`): on the owner's peer,
   every frame, the wish is the button held and allowed by `HandHoldWishRule`: the slap's gating (no item in the hand,
-  not seated, the controls not blocked, the cursor not free), so taking an item or sitting down lets go too.
+  not seated, the controls not blocked, the cursor not free) for a new grip; once gripped, only the button counts, so
+  only letting go of it lets go.
 - `HandHoldPairingSystem` (server, each physics step) + `HandHoldPairing` (pure): a pair breaks when either side can
-  no longer hold (wish off, dead, seated), the partner is gone or paired elsewhere, or the bodies (the player objects)
-  are farther apart than `Break Distance`; then every player that can hold and is unpaired grips the nearest other
+  no longer hold (the wish off; death or a seat only refuse a new grip), the partner is gone or paired elsewhere, or the bodies (the player objects)
+  are farther apart than `Break Distance` (1000 m in the default config for the test: in practice no break); then every player that can hold and is unpaired grips the nearest other
   such player within `Pair Range`.
 - `HandHoldJoint` (on `DummyPlayer`): on every peer where both bodies are simulated (both ragdolls awake:
   `PlayerRagdollBody.IsAwake`) the leader's chest limb gets a `ConfigurableJoint` to the partner's chest limb: linear
