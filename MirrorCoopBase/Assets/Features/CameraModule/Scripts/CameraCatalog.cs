@@ -22,6 +22,20 @@ namespace Features.CameraModule.Scripts {
         [SerializeField] private GameObject _cameraRootPrefab;
         [Tooltip("The look pivot the cameras follow; it rides on the player's eye.")]
         [SerializeField] private CameraLookRig _lookPivotPrefab;
+        [Header("Free camera (filming)")]
+        [Tooltip("The free camera's flying speed it starts at, meters per second.")]
+        [SerializeField, Min(0.01f)] private float _freeCameraSpeed = 6f;
+        [SerializeField, Min(0.01f)] private float _freeCameraMinSpeed = 0.5f;
+        [SerializeField, Min(0.01f)] private float _freeCameraMaxSpeed = 60f;
+        [Tooltip("One wheel notch multiplies (up) or divides (down) the speed by this.")]
+        [SerializeField, Min(1.01f)] private float _freeCameraScrollStep = 1.25f;
+        [Tooltip("Shift multiplies the speed by this.")]
+        [SerializeField, Min(1f)] private float _freeCameraBoost = 3f;
+        [Tooltip("How fast the flying speed follows the keys: higher is snappier, lower is smoother.")]
+        [SerializeField, Min(0.1f)] private float _freeCameraMoveSharpness = 4f;
+        [Tooltip("How fast the view follows the mouse: higher is snappier, lower is smoother.")]
+        [SerializeField, Min(0.1f)] private float _freeCameraTurnSharpness = 8f;
+        [SerializeField, Range(1f, 89.9f)] private float _freeCameraPitchLimit = 89f;
 
         public string StartupCameraId =>
             string.IsNullOrEmpty(_startupCameraId) ? CameraIds.TPCamera : _startupCameraId;
@@ -37,5 +51,13 @@ namespace Features.CameraModule.Scripts {
         public float ShipViewStartPitch => _shipViewStartPitch;
         public GameObject CameraRootPrefab => _cameraRootPrefab;
         public CameraLookRig LookPivotPrefab => _lookPivotPrefab;
+        public float FreeCameraSpeed => _freeCameraSpeed;
+        public float FreeCameraMinSpeed => _freeCameraMinSpeed;
+        public float FreeCameraMaxSpeed => _freeCameraMaxSpeed;
+        public float FreeCameraScrollStep => _freeCameraScrollStep;
+        public float FreeCameraBoost => _freeCameraBoost;
+        public float FreeCameraMoveSharpness => _freeCameraMoveSharpness;
+        public float FreeCameraTurnSharpness => _freeCameraTurnSharpness;
+        public float FreeCameraPitchLimit => _freeCameraPitchLimit;
     }
 }

@@ -20,6 +20,7 @@ namespace Features.CameraModule.Scripts.Services {
         private readonly GameCameraModel _model;
         private readonly CameraCatalog _catalog;
         private readonly ScreenShakeModel _screenShakeModel;
+        private readonly FreeCameraModel _freeCameraModel;
 
         private Transform _root;
         private Camera _output;
@@ -32,10 +33,15 @@ namespace Features.CameraModule.Scripts.Services {
         public event Action LookApplied;
         public event Action CameraMoved;
 
-        public GameCameraService(GameCameraModel model, CameraCatalog catalog, ScreenShakeModel screenShakeModel) {
+        public GameCameraService(
+            GameCameraModel model,
+            CameraCatalog catalog,
+            ScreenShakeModel screenShakeModel,
+            FreeCameraModel freeCameraModel) {
             _model = model;
             _catalog = catalog;
             _screenShakeModel = screenShakeModel;
+            _freeCameraModel = freeCameraModel;
         }
 
         public string ActiveId => _model.ActiveId;
@@ -482,6 +488,10 @@ namespace Features.CameraModule.Scripts.Services {
             EnsureBrain();
             if (_brain != null)
                 _brain.ManualUpdate();
+
+            // The free camera (FreeCameraSystem) wins over the brain's pose while it flies.
+            if (_freeCameraModel.IsActive && _output != null)
+                _output.transform.SetPositionAndRotation(_freeCameraModel.Position, _freeCameraModel.Rotation);
 
             CameraMoved?.Invoke();
             Action after = AfterPresent;

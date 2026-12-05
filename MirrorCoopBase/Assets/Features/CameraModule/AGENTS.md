@@ -3,7 +3,7 @@
 The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map). Change this module's description here, not in the root file.
 
 ## Assembly
-- `Features.CameraModule` (layer 3; references: CharacterMovable, Contracts, CameraModule.Contracts, Input).
+- `Features.CameraModule` (layer 3; references: CharacterMovable, Contracts, CameraModule.Contracts, Input, ScreenShake, SettingsModule.Data, Mvp for the free camera's HUD hiding).
 - `Features.CameraModule.Contracts` (layer 1; no references): `CameraModule/Contracts/`: `ICameraShakeService`, `ICameraShakeHandle`, `CameraShakeProfile`, so the weapons and the ship shake the camera without referencing the camera module.
 
 ## Rules
@@ -36,6 +36,15 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
 - **Look lock:** while any owner holds `CameraLookLockModel` (bound in `CameraModuleInstaller`) the mouse does not turn
   the view (`CameraLookDriver` drops the look input; the cursor stays locked). The Grab module takes it while a held
   control (the throttle lever) is moved by the mouse.
+
+- **Free camera (filming):** while the debug window's View → "Free camera: off / on" (`FreeCameraDebugSystem` in
+  DebugModule, so editor / development builds only; off on every launch) sets `FreeCameraModel.IsEnabled` (bound in
+  `DataInstaller`) and a local player exists, `FreeCameraSystem` flies the output camera on its own, local only: it
+  starts where the view was, WASD along the view, E (Grab) up, Q (Release) down, Shift faster, the wheel changes the
+  speed, the mouse turns it (the player's sensitivity and invert Y); moving and turning are smoothed (`CameraCatalog`
+  free camera fields). Meanwhile it holds `PlayerControlBlockModel`, `CameraLookLockModel` and hides the HUD
+  (`HudVisibilityModel`); `GameCameraService.PresentNow` puts the output camera on the model's pose after the brain
+  update; `OwnBodyHider` draws the own body. A free cursor (the debug panel, a window, Tab) stops it.
 
 ## Key places
 | What | Where |

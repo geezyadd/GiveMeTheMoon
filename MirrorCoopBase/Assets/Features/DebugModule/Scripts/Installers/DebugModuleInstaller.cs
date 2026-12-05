@@ -17,6 +17,7 @@ namespace Features.DebugModule.Scripts.Installers {
             Container.BindInterfacesTo<DebugActionAvailabilitySystem>().AsSingle();
             Container.BindInterfacesTo<DebugWindowSystem>().AsSingle();
             Container.BindInterfacesTo<HudHideDebugSystem>().AsSingle();
+            Container.BindInterfacesTo<FreeCameraDebugSystem>().AsSingle();
             Container.BindInterfacesAndSelfTo<DebugWindow>().AsSingle();
         }
     }

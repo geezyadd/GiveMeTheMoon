@@ -71,6 +71,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<CameraShakeModel>().AsSingle();
             Container.Bind<CameraLookSettingsModel>().AsSingle();
             Container.Bind<CameraFieldOfViewModel>().AsSingle();
+            Container.Bind<FreeCameraModel>().AsSingle();
             Container.Bind<PlayerNameplateVisibilityModel>().AsSingle();
             Container.Bind<LocalAppearanceModel>().AsSingle();
             Container.Bind<CustomizationWindowModel>().AsSingle();

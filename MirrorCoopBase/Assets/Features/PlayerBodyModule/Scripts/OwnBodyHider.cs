@@ -1,4 +1,5 @@
 using Features.CameraModule.Scripts;
+using Features.CameraModule.Scripts.Models;
 using Features.CameraModule.Scripts.Services;
 using Features.CharacterMovableModule.Scripts;
 using UnityEngine;
@@ -7,22 +8,25 @@ using Zenject;
 
 namespace Features.PlayerBodyModule {
     // Hides the player's own model (the body mesh and the face parts) while the player looks through the first-person
-    // camera: those renderers then only cast shadows. In the third-person view, and for everyone else, the whole
-    // body is drawn.
+    // camera: those renderers then only cast shadows. In the third-person view, the free camera, and for everyone else,
+    // the whole body is drawn.
     public sealed class OwnBodyHider : MonoBehaviour {
         [SerializeField] private CharacterMovableBase _movable;
         [SerializeField] private Renderer[] _renderers = new Renderer[0];
 
         private IGameCameraService _cameras;
+        private FreeCameraModel _freeCamera;
         private bool _isHidden;
 
         [Inject]
-        private void Construct(IGameCameraService cameras) =>
+        private void Construct(IGameCameraService cameras, FreeCameraModel freeCamera) {
             _cameras = cameras;
+            _freeCamera = freeCamera;
+        }
 
         private void LateUpdate() {
             bool hide = _movable != null && _movable.isLocalPlayer && _cameras != null
-                        && _cameras.ActiveId == CameraIds.FPCamera;
+                        && _cameras.ActiveId == CameraIds.FPCamera && _freeCamera.IsActive == false;
             if (hide == _isHidden)
                 return;
 
