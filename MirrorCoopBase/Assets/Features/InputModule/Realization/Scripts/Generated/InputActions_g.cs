@@ -156,6 +156,15 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
+                    ""name"": ""HandHold"",
+                    ""type"": ""Button"",
+                    ""id"": ""0681ea6d-80dc-481b-881b-354fc78ad31d"",
+                    ""expectedControlType"": ""Button"",
+                    ""processors"": """",
+                    ""interactions"": """",
+                    ""initialStateCheck"": false
+                },
+                {
                     ""name"": ""Release"",
                     ""type"": ""Button"",
                     ""id"": ""293a4b5c-6d7e-8f90-1a2b-3c4d5e6f7082"",
@@ -405,6 +414,17 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                 },
                 {
                     ""name"": """",
+                    ""id"": ""b16af2c7-69ca-4875-9d0d-dcfd35fdfd18"",
+                    ""path"": ""<Mouse>/rightButton"",
+                    ""interactions"": """",
+                    ""processors"": """",
+                    ""groups"": ""Keyboard and Mouse"",
+                    ""action"": ""HandHold"",
+                    ""isComposite"": false,
+                    ""isPartOfComposite"": false
+                },
+                {
+                    ""name"": """",
                     ""id"": ""7e8f901a-2b3c-4d4e-8f50-8192a3b4c5e7"",
                     ""path"": ""<Gamepad>/rightTrigger"",
                     ""interactions"": """",
@@ -614,6 +634,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         m_MovementMap_Look = m_MovementMap.FindAction("Look", throwIfNotFound: true);
         m_MovementMap_Grab = m_MovementMap.FindAction("Grab", throwIfNotFound: true);
         m_MovementMap_Fire = m_MovementMap.FindAction("Fire", throwIfNotFound: true);
+        m_MovementMap_HandHold = m_MovementMap.FindAction("HandHold", throwIfNotFound: true);
         m_MovementMap_Release = m_MovementMap.FindAction("Release", throwIfNotFound: true);
         m_MovementMap_Reload = m_MovementMap.FindAction("Reload", throwIfNotFound: true);
         m_MovementMap_ToggleCursor = m_MovementMap.FindAction("ToggleCursor", throwIfNotFound: true);
@@ -719,6 +740,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_MovementMap_Look;
     private readonly InputAction m_MovementMap_Grab;
     private readonly InputAction m_MovementMap_Fire;
+    private readonly InputAction m_MovementMap_HandHold;
     private readonly InputAction m_MovementMap_Release;
     private readonly InputAction m_MovementMap_Reload;
     private readonly InputAction m_MovementMap_ToggleCursor;
@@ -767,6 +789,10 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// Provides access to the underlying input action "MovementMap/Fire".
         /// </summary>
         public InputAction @Fire => m_Wrapper.m_MovementMap_Fire;
+        /// <summary>
+        /// Provides access to the underlying input action "MovementMap/HandHold".
+        /// </summary>
+        public InputAction @HandHold => m_Wrapper.m_MovementMap_HandHold;
         /// <summary>
         /// Provides access to the underlying input action "MovementMap/Release".
         /// </summary>
@@ -850,6 +876,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @Fire.started += instance.OnFire;
             @Fire.performed += instance.OnFire;
             @Fire.canceled += instance.OnFire;
+            @HandHold.started += instance.OnHandHold;
+            @HandHold.performed += instance.OnHandHold;
+            @HandHold.canceled += instance.OnHandHold;
             @Release.started += instance.OnRelease;
             @Release.performed += instance.OnRelease;
             @Release.canceled += instance.OnRelease;
@@ -909,6 +938,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @Fire.started -= instance.OnFire;
             @Fire.performed -= instance.OnFire;
             @Fire.canceled -= instance.OnFire;
+            @HandHold.started -= instance.OnHandHold;
+            @HandHold.performed -= instance.OnHandHold;
+            @HandHold.canceled -= instance.OnHandHold;
             @Release.started -= instance.OnRelease;
             @Release.performed -= instance.OnRelease;
             @Release.canceled -= instance.OnRelease;
@@ -1254,6 +1286,13 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnFire(InputAction.CallbackContext context);
+        /// <summary>
+        /// Method invoked when associated input action "HandHold" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// </summary>
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
+        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
+        void OnHandHold(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Release" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
