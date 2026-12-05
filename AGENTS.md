@@ -133,7 +133,7 @@ types.
      `Features.InventoryModule`, `Features.ConstellationSearchModule`, `Features.PoiChallengeModule`.
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
      explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`, `Features.TraderModule`, `Features.FlybyModule`.
-  6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
+  6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.HandHoldModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule), `Features.CustomizationModule`.
   7. `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
@@ -163,6 +163,7 @@ types.
 | [PlayerAnimationModule](MirrorCoopBase/Assets/Features/PlayerAnimationModule/AGENTS.md) | the player's animator: its controller built from code, the driver that sets its parameters (`Forward`, `Fly`) and plays actions' triggers (`Slap`), and `LimbReach` (a limb pointed at something over the animation) |
 | [TargetModule](MirrorCoopBase/Assets/Features/TargetModule/AGENTS.md) | targets any system can find and act on (`Hittable`, `LookAt`), their registry and the hit event reactions listen to |
 | [AttackModule](MirrorCoopBase/Assets/Features/AttackModule/AGENTS.md) | attacks of any ragdoll body (the slap): the attack as data, its timing, presses, aim, the limb's reach and where it lands |
+| [HandHoldModule](MirrorCoopBase/Assets/Features/HandHoldModule/AGENTS.md) | prototype: two players holding the right mouse button near each other grip; a soft joint between their chests on every peer and a line show it; either one lets go and both are free |
 | [EmoteModule](MirrorCoopBase/Assets/Features/EmoteModule/AGENTS.md) | the emote wheel (hold G, pick with the mouse, release) and the player's emotes, played through the animator on every peer from the replica packets |
 | [LoadingScreenModule](MirrorCoopBase/Assets/Features/LoadingScreenModule/AGENTS.md) | the screen that covers scene changes: fade in / fade out with an action after, on host / join, lobby ↔ game, leave to the menu |
 | [SavingSystemModule](MirrorCoopBase/Assets/Features/SavingSystemModule/AGENTS.md) | local save files by ID: commit to encrypted `.sav` files per Steam user, load, delete; Steam Auto-Cloud (PC only) |

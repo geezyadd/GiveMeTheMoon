@@ -70,6 +70,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "HandHold",
+                    "type": "Button",
+                    "id": "0681ea6d-80dc-481b-881b-354fc78ad31d",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Release",
                     "type": "Button",
                     "id": "293a4b5c-6d7e-8f90-1a2b-3c4d5e6f7082",
@@ -314,6 +323,17 @@
                     "processors": "",
                     "groups": "Keyboard and Mouse",
                     "action": "Fire",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b16af2c7-69ca-4875-9d0d-dcfd35fdfd18",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard and Mouse",
+                    "action": "HandHold",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

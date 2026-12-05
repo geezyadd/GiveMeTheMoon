@@ -25,7 +25,7 @@ seat, a control block, a free cursor or a running attack refuse it; `HitPushRule
 one raised to the minimum along its motion, a still one toward the head).
 - `PlayerRagdollBody` (on `DummyPlayer`, execution order −190: after the carriers take their step pose, before what
   reads the body): wakes the ragdoll while the player is owned here or its `BodyCopyDriver` simulates it as a copy,
-  and it is not suspended; keeps it asleep otherwise.
+  and it is not suspended; keeps it asleep otherwise (`IsAwake`, read by HandHoldModule's joint).
   - Asleep: the ragdoll's components are off, its limbs kinematic without collisions, its animator off, the model
     sits in the capsule.
   - Awake: the model leaves the capsule (a scene root, since physical limbs cannot live inside a moving rigidbody)

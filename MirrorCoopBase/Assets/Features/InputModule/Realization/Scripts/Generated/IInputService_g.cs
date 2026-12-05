@@ -11,6 +11,7 @@ namespace Features.InputModule.Realization.Scripts.Generated {
         public InputVector2Actions Look { get; set; }
         public InputDefaultActions Grab { get; set; }
         public InputDefaultActions Fire { get; set; }
+        public InputDefaultActions HandHold { get; set; }
         public InputDefaultActions Release { get; set; }
         public InputDefaultActions Reload { get; set; }
         public InputDefaultActions ToggleCursor { get; set; }
