@@ -1,0 +1,23 @@
+{
+    "name": "Features.ConfirmDialogModule",
+    "rootNamespace": "Features.ConfirmDialogModule",
+    "references": [
+        "Zenject",
+        "Features.MvpModule",
+        "Features.SettingsModule",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "InputModuleRalization",
+        "InputModule",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

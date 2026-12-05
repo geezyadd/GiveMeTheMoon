@@ -78,7 +78,7 @@ namespace Features.FlightFieldModule.Scripts.Editor.Tests {
         }
 
         [Test]
-        public void WhenTheStagePresetScalesTheCount_ThenAFieldGetsFewerOrMoreBalloons() {
+        public void WhenTheCountScaleChanges_ThenAFieldGetsFewerOrMoreBalloons() {
             int fewer = 0;
             int normal = 0;
             int more = 0;

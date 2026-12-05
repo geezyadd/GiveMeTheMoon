@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Features.MvpModule;
 using Features.SettingsModule.Data;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -41,7 +42,7 @@ namespace Features.SettingsModule.UI {
         [SerializeField] private Button _unsavedDiscardButton;
         [Header("Keep display settings popup")]
         [SerializeField] private GameObject _confirmPopup;
-        [SerializeField] private Text _confirmText;
+        [SerializeField] private TMP_Text _confirmText;
         [SerializeField] private Button _confirmKeepButton;
         [SerializeField] private Button _confirmRevertButton;
 

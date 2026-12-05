@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace Features.ShopModule.Editor.Tests {
     // The shipped shop window lists its items in a scroll view: a list longer than the panel stacks its rows without
     // overlap, scrolls with the mouse wheel and the scrollbar, and the panel fits the windows canvas (1920 x 1080 for
-    // every 16:9 screen, 1280 x 720 included).
+    // every 16:9 screen, 1280 x 720 included); a tab lists only its own items.
     public sealed class ShopWindowScrollTests {
         // ShopWindow.prefab.
         private const string SHOP_WINDOW_PREFAB_GUID = "005f48e17a7e79141aec3adc7c6019b1";
@@ -21,7 +21,10 @@ namespace Features.ShopModule.Editor.Tests {
         private const float TOLERANCE = 0.5f;
         private const string PANEL_NAME = "ShopPanel";
 
+        private const int OTHER_TAB_ITEM_COUNT = 3;
+
         private GameObject _canvas;
+        private ShopView _view;
         private ScrollRect _scroll;
         private List<ShopItemRow> _rows;
 
@@ -32,14 +35,30 @@ namespace Features.ShopModule.Editor.Tests {
             _canvas = new GameObject(nameof(ShopWindowScrollTests), typeof(RectTransform), typeof(Canvas));
             ((RectTransform)_canvas.transform).sizeDelta = new Vector2(CANVAS_WIDTH, CANVAS_HEIGHT);
             GameObject window = Object.Instantiate(prefab, _canvas.transform, false);
-            ShopView view = window.GetComponentInChildren<ShopView>(true);
-            view.SetItems(CreateItems());
+            _view = window.GetComponentInChildren<ShopView>(true);
+            _view.SetTabs(new[] { "Weapons", "Engines" });
+            _view.SetItems(CreateItems());
+            _view.ShowTab(0, false);
             _scroll = window.GetComponentInChildren<ScrollRect>(true);
             Assert.IsNotNull(_scroll, "The shop window has no scroll view.");
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)window.transform);
             Canvas.ForceUpdateCanvases();
             _rows = FindActiveRows(_scroll.content);
+        }
+
+        [Test]
+        public void WhenAnotherTabIsOpened_ThenOnlyItsItemsAreListed() {
+            _view.ShowTab(1, false);
+
+            Assert.AreEqual(OTHER_TAB_ITEM_COUNT, FindActiveRows(_scroll.content).Count, "The open tab lists other tabs' items.");
+        }
+
+        [Test]
+        public void WhenTheCrewTabIsOpened_ThenTheItemListIsHidden() {
+            _view.ShowTab(1, true);
+
+            Assert.IsFalse(_scroll.gameObject.activeInHierarchy, "The crew tab still shows the item list.");
         }
 
         [TearDown]
@@ -85,9 +104,11 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         private static IReadOnlyList<ShopItemDisplay> CreateItems() {
-            List<ShopItemDisplay> items = new(ITEM_COUNT);
+            List<ShopItemDisplay> items = new(ITEM_COUNT + OTHER_TAB_ITEM_COUNT);
             for (int i = 0; i < ITEM_COUNT; i++)
-                items.Add(new ShopItemDisplay($"Item {i}", "Module: Engine", "Flight speed +10%", "A test item with a description.", "100", null));
+                items.Add(new ShopItemDisplay($"Item {i}", "Module: Engine", "Flight speed +10%", "A test item with a description.", "100", null, 0));
+            for (int i = 0; i < OTHER_TAB_ITEM_COUNT; i++)
+                items.Add(new ShopItemDisplay($"Other {i}", "Hand weapon", "Damage 10", "An item of the second tab.", "50", null, 1));
 
             return items;
         }

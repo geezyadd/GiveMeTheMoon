@@ -2,6 +2,8 @@
     "name": "Features.MenuModule",
     "rootNamespace": "Features.MenuModule",
     "references": [
+        "Unity.TextMeshPro",
+        "Features.ConfirmDialogModule",
         "GUID:e48356b2e0ec4f3abf4c45b99a61c2fb",
         "GUID:4078e9c51fa046bbb162e2b7ca614207",
         "GUID:379df4dc8d1082248b970ee14b4725f2",

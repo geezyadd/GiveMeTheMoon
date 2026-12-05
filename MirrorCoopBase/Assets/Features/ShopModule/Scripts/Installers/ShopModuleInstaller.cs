@@ -18,6 +18,7 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.Bind<IShopPurchaseSystem>().To<ShopPurchaseSystem>().AsSingle();
             Container.Bind<IReviveRule>().To<ReviveRule>().AsSingle();
             Container.BindInterfacesTo<ReviveConfigurationValidator>().AsSingle();
+            Container.BindInterfacesTo<ShopCatalogTabsValidator>().AsSingle();
             Container.Bind<IDeadCrewService>().To<DeadCrewService>().AsSingle();
             Container.Bind<IReviveShopSystem>().To<ReviveShopSystem>().AsSingle();
             Container.BindInterfacesTo<ShopWindowSystem>().AsSingle();

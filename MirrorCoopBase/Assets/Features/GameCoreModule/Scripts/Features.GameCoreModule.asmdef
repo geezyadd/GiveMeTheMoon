@@ -2,6 +2,7 @@
     "name": "Features.GameCoreModule",
     "rootNamespace": "Features.GameCoreModule",
     "references": [
+        "Features.ConfirmDialogModule",
         "GUID:5d2e7a1c9b4f4e3a8c6d0b1f2e3a4c5d",
         "GUID:5853779ed06e48d395c7a12994ba4ccf",
         "GUID:dada31cb14d4411ab21a160c7afaf2bf",
@@ -43,8 +44,6 @@
         "GUID:30817c1a0e6d646d99c048fc403f5979",
         "GUID:0d8beb7f090555447a6cf5ce9e54dbb4",
         "GUID:de3859a8001533e4785d57768b0ba05c",
-        "GUID:548b718f37a34847858ed40db217808d",
-        "GUID:848cd289a7c84ec09eca4391738db1bb",
         "GUID:e596d38ca81247398483edaf270c2ed8",
         "GUID:8d4f3e0b6ac17b54d9ebf7a513246ace",
         "GUID:6b2d1c8f4eaf5f32b7c9d5e3f1024680",

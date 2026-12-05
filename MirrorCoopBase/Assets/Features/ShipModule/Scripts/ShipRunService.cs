@@ -21,7 +21,6 @@ namespace Features.ShipModule.Scripts {
         private readonly IShipWorldShiftService _worldShift;
         private readonly ConnectionSpawnModel _spawn;
         private readonly IFlightRouteListener _flightRouteListener;
-        private readonly IShipRunStage _runStage;
         private readonly IShipLandingRepair _shipLandingRepair;
         private readonly IShipRunStartListener _shipRunStartListener;
 
@@ -42,7 +41,6 @@ namespace Features.ShipModule.Scripts {
             IShipRoute route,
             IShipWorldShiftService worldShift,
             IFlightRouteListener flightRouteListener,
-            IShipRunStage runStage,
             IShipLandingRepair shipLandingRepair,
             IShipRunStartListener shipRunStartListener) {
             _model = model;
@@ -55,7 +53,6 @@ namespace Features.ShipModule.Scripts {
             _route = route;
             _worldShift = worldShift;
             _flightRouteListener = flightRouteListener;
-            _runStage = runStage;
             _shipLandingRepair = shipLandingRepair;
             _shipRunStartListener = shipRunStartListener;
         }
@@ -71,10 +68,9 @@ namespace Features.ShipModule.Scripts {
         public void Bind(ShipRunDirector director, ShipBase ship, ShipLandingPad startPad) {
             _binding.Bind(director, ship);
             _pads.Reset(startPad);
-            director.ServerSetState(StartState(_runStage.StartLoopIndex));
+            director.ServerSetState(StartState(FIRST_LOOP_INDEX));
             if (ship != null && startPad != null) {
                 ship.ServerResetForBuild(startPad.BuildBerth.position, startPad.BuildBerth.rotation);
-                _runStage.ServerPrepareShip(ship);
                 _shipRunStartListener.ServerOnRunStarted();
             }
 
@@ -96,7 +92,6 @@ namespace Features.ShipModule.Scripts {
                 Director.ServerSetState(StartState(FIRST_LOOP_INDEX));
 
             _flightRouteListener.ServerOnFlightEnded();
-            _runStage.OnRunEnded();
             _binding.Clear();
             _pads.Reset(null);
             _wreckUntil = 0f;

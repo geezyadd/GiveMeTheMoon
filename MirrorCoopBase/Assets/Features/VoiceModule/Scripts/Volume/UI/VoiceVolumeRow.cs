@@ -1,13 +1,14 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.VoiceModule.Volume.UI {
     // One row of the pause menu's voice volumes: the player's name, a slider (0 to 1) and the value in percent.
     public sealed class VoiceVolumeRow : MonoBehaviour {
-        [SerializeField] private Text _label;
+        [SerializeField] private TMP_Text _label;
         [SerializeField] private Slider _slider;
-        [SerializeField] private Text _valueText;
+        [SerializeField] private TMP_Text _valueText;
 
         public event Action<float> OnValueChanged;
 

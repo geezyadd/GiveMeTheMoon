@@ -1,5 +1,6 @@
 using System;
 using Features.MvpModule;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,12 +17,12 @@ namespace Features.MenuModule.Scripts {
     }
 
     public sealed class MenuSessionView : MenuSessionViewBase {
-        [UnityEngine.SerializeField] InputField _addressInput;
+        [UnityEngine.SerializeField] TMP_InputField _addressInput;
         [UnityEngine.SerializeField] Button _hostButton;
         [UnityEngine.SerializeField] Button _joinButton;
         [UnityEngine.SerializeField] Button _hostSteamButton;
         [UnityEngine.SerializeField] Button _joinSteamButton;
-        [UnityEngine.SerializeField] UnityEngine.UI.Text _statusText;
+        [UnityEngine.SerializeField] TMP_Text _statusText;
 
         public override string Address =>
             _addressInput != null ? _addressInput.text : "localhost";

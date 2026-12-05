@@ -127,7 +127,7 @@ Short tests of joining, leaving, crashing and quitting, each its own class in `H
   `wait-menu`, `wait-lobby`, `wait-station`, `walk`, `host-and-leave`, `report`, `screenshot:<name>`, `quit`), runs
   each through the menu, the HUD or the player's real commands (`CoopClientPlayerActions`) and answers it with a report
   whose step is the command. Every report carries `CoopObservation` (when in game) plus `CoopRunState`
-  (`Shared/CoopRunStateObserver`: hull and its broken modules / open breaches, the stage preset, the local player's
+  (`Shared/CoopRunStateObserver`: hull and its broken modules / open breaches, the local player's
   hand, seat, gunner, body (kinematic, collisions, hover), blocked controls, standing on ground, walked distance,
   players seen, scene, hosting) and the errors the client logged so far. A wait times out after 80 s (under the host's
   90 s) with the session state (network, scenes, game flow) in the message; a failure also saves `client-failure.png`.

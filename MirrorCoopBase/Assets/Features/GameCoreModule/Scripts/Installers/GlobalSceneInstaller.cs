@@ -1,3 +1,4 @@
+using Features.ConfirmDialogModule;
 using Features.CustomizationModule.Scripts.Installers;
 using Features.PlayerReplicaModule.Installers;
 using Features.CameraModule.Scripts;
@@ -47,7 +48,6 @@ using Features.VignetteModule;
 using Features.SettingsModule;
 using Features.VfxModule;
 using Features.VoiceModule;
-using Features.StagePresetModule.Scripts.Installers;
 using Features.TooltipModule.Scripts.Installers;
 using Features.WeaponModule.Scripts;
 using Game.Connection;
@@ -67,6 +67,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             ScreenShakeModuleInstaller.Install(Container);
             AudioModuleInstaller.Install(Container);
             SettingsModuleInstaller.Install(Container);
+            ConfirmDialogModuleInstaller.Install(Container);
             ExplosionModuleInstaller.Install(Container);
             CameraModuleInstaller.Install(Container);
             GrabModuleInstaller.Install(Container);
@@ -95,7 +96,6 @@ namespace Features.GameCoreModule.Scripts.Installers {
             FlybyModuleInstaller.Install(Container);
             EmoteModuleInstaller.Install(Container);
             SpaceHazeModuleInstaller.Install(Container);
-            StagePresetModuleInstaller.Install(Container);
             TooltipModuleInstaller.Install(Container);
             CrewInviteModuleInstaller.Install(Container);
             CustomizationModuleInstaller.Install(Container);

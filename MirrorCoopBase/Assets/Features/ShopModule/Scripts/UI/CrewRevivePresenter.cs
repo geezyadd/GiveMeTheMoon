@@ -50,14 +50,7 @@ namespace Features.ShopModule.Scripts.UI {
         }
 
         private void OnCrewChanged() {
-            IReadOnlyList<PlayerKey> deadCrew = _deadCrewModel.Entries;
-            if (deadCrew.Count == 0) {
-                HideView();
-                return;
-            }
-
-            View.SetCrew(CreateDisplays(deadCrew));
-            ShowView();
+            View.SetCrew(CreateDisplays(_deadCrewModel.Entries));
         }
 
         private IReadOnlyList<CrewReviveDisplay> CreateDisplays(IReadOnlyList<PlayerKey> deadCrew) {

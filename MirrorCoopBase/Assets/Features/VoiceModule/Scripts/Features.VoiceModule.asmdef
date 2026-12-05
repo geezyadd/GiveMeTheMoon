@@ -2,6 +2,7 @@
     "name": "Features.VoiceModule",
     "rootNamespace": "Features.VoiceModule",
     "references": [
+        "Unity.TextMeshPro",
         "Zenject",
         "Mirror",
         "FMODUnity",

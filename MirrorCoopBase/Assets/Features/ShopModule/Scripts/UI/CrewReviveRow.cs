@@ -1,12 +1,13 @@
 using System;
 using Features.NetworkModelModule.Scripts;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.ShopModule.Scripts.UI {
     public sealed class CrewReviveRow : MonoBehaviour {
-        [SerializeField] private Text _nameLabel;
-        [SerializeField] private Text _priceLabel;
+        [SerializeField] private TMP_Text _nameLabel;
+        [SerializeField] private TMP_Text _priceLabel;
         [SerializeField] private Button _reviveButton;
         [SerializeField] private Color _affordablePriceColor = Color.white;
         [SerializeField] private Color _unaffordablePriceColor = Color.red;

@@ -1,3 +1,4 @@
+using Features.ConfirmDialogModule;
 using Features.ConstellationSearchModule.Scripts.UI;
 using Features.ContractModule.Scripts.UI;
 using Features.CustomizationModule.Scripts.UI;
@@ -28,6 +29,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindInterfacesAndSelfTo<CustomizationWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<SettingsWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<PauseMenuWindow>().AsSingle();
+            Container.BindInterfacesAndSelfTo<ConfirmDialogWindow>().AsSingle();
             Container.Bind<IPauseMenuService>().To<PauseMenuService>().AsSingle();
             Container.BindInterfacesTo<PauseMenuEscapeSystem>().AsSingle();
             Container.BindInterfacesTo<GameFlowWindowsSystem>().AsSingle();

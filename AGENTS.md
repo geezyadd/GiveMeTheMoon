@@ -107,13 +107,14 @@ types.
   without their own file; the references and contents of the others are in their module's file):
   1. `Features.GameCoreModule.Contracts`, `Features.AddressablesConstantGeneratorModule`, `Features.MvpModule`
      (AssetLoader), `Features.FloatingControllerModule`, `Features.MatrixModule`, `Features.PlayerProfileModule.Data`,
-     `Features.CrewInviteModule.Data`, `Features.StagePresetModule.Data`, `Features.FlightFieldModule.Contracts`,
+     `Features.CrewInviteModule.Data`, `Features.FlightFieldModule.Contracts`,
      `Features.WeaponModule.Contracts`, `Features.CameraModule.Contracts`, `Features.EffectPoolModule` (no references),
      `Features.DebugModule.Contracts`, `Features.SonarModule.Contracts`, `Features.SonarModule.Data`,
      `Features.PoolModule` (no references),
      `Features.SpaceHazeModule.Data`, `Features.VignetteModule` (Zenject), `Features.AttackModule.Contracts`, `Features.ExplosionModule.Contracts`,
      `Features.EmoteModule.Contracts`, `Features.EmoteModule.Data` (no references), `Features.CoroutineRunnerModule`,
      `Features.LoadingScreenModule.Contracts` (no references), `Features.SettingsModule.Data` (no references),
+     `Features.UiThemeModule` (UGUI, TextMeshPro; its `.Editor` assembly is in its file),
      `Features.SavingSystemModule.Contracts`,
      `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.DirectorModule.Contracts` (no references), `Features.DirectorModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.CustomizationModule.Data` (NetworkModel), `Features.BehaviourTreeModule` (Zenject; its `.Network`
      (Mirror) and `.Editor` assemblies are in its file); third-party
@@ -125,7 +126,8 @@ types.
      `Features.SavingSystemModule`, `Features.ScreenShakeModule` (SettingsModule.Data), `Features.AudioModule`, `Features.SettingsModule` (the video
      settings and the settings window; see its file), `Features.DangerModule`.
   3. `Features.CameraModule`, `Features.GrabModule`, `Features.DebugModule`, `Features.PlayerReplicaModule`,
-     `Features.PlayerAnimationModule`, `Features.AmbienceModule`, `Features.ConstellationModule`.
+     `Features.PlayerAnimationModule`, `Features.AmbienceModule`, `Features.ConstellationModule`,
+     `Features.ConfirmDialogModule` (Mvp, SettingsModule for focus, Input).
   4. `Features.ShipModule`, `Features.MenuModule` (GameFlow, Mvp, Connection), `Features.PlayerProfileModule`,
      `Features.MovingPlatformModule`, `Features.AttackModule`, `Features.ExplosionModule`, `Features.EmoteModule`,
      `Features.InventoryModule`, `Features.ConstellationSearchModule`, `Features.PoiChallengeModule`.
@@ -133,7 +135,7 @@ types.
      explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`, `Features.TraderModule`, `Features.FlybyModule`.
   6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule), `Features.CustomizationModule`.
-  7. `Features.StagePresetModule`, `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
+  7. `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
   8. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
@@ -164,8 +166,11 @@ types.
 | [EmoteModule](MirrorCoopBase/Assets/Features/EmoteModule/AGENTS.md) | the emote wheel (hold G, pick with the mouse, release) and the player's emotes, played through the animator on every peer from the replica packets |
 | [LoadingScreenModule](MirrorCoopBase/Assets/Features/LoadingScreenModule/AGENTS.md) | the screen that covers scene changes: fade in / fade out with an action after, on host / join, lobby ↔ game, leave to the menu |
 | [SavingSystemModule](MirrorCoopBase/Assets/Features/SavingSystemModule/AGENTS.md) | local save files by ID: commit to encrypted `.sav` files per Steam user, load, delete; Steam Auto-Cloud (PC only) |
+| [UiThemeModule](MirrorCoopBase/Assets/Features/UiThemeModule/AGENTS.md) | the menus' look: the purple `UiTheme` asset (colours, fonts, button colours), `ThemedGraphic` marks on prefab pieces, the editor kit that builds themed buttons / panels and the Tools/UI/Apply UI theme menu; sprites and fonts from `Assets/Global/Packages/SlimUI` |
+| [ConfirmDialogModule](MirrorCoopBase/Assets/Features/ConfirmDialogModule/AGENTS.md) | the "Are you sure?" popup for any action: `IConfirmDialogService.Show(new ConfirmDialogRequest(message, onYes, onNo))`, No / Yes / Esc answer; used by the menu's Exit and the pause menu's Leave |
 | [SettingsModule](MirrorCoopBase/Assets/Features/SettingsModule/AGENTS.md) | the player's local settings: a definition asset per setting, their catalog, `SettingsModel` with change events, the appliers (each in the module it changes), the settings window with tabs, keyboard / gamepad navigation of windows |
-| Pause menu (LobbyModule, `Scripts/Pause`) | Esc in the lobby and the game: Continue, Settings, Leave (the `LeaveSessionView` moved here from the HUD); the game goes on, the local player's movement and look are off and the cursor is free while it is open; Esc closes an open shop / sonar / emote wheel / settings window first (`PauseMenuEscapeSystem`; windows that stay open the whole session implement `IBackgroundWindow`: the HUD, the debug overlay) |
+| Start console (LobbyModule, `StartRunConsole`) | the run starts at a console with a red button on the lobby island, next to the crew terminal: the host aims at it and presses E (`IConnectionSessionService.StartGame`); others see "Only the host starts the run." The HUD has no start button, balance or flight time since 2026-12-05 (the balance is in the shop window) |
+| Pause menu (LobbyModule, `Scripts/Pause`) | Esc in the lobby and the game: Continue, Settings, Leave (the `LeaveSessionView` moved here from the HUD; Leave asks "Leave the session?" through ConfirmDialogModule first); the game goes on, the local player's movement and look are off and the cursor is free while it is open; Esc closes an open shop / sonar / emote wheel / settings window first (`PauseMenuEscapeSystem`; windows that stay open the whole session implement `IBackgroundWindow`: the HUD, the debug overlay) |
 | [CoroutineRunnerModule](MirrorCoopBase/Assets/Features/CoroutineRunnerModule/AGENTS.md) | `ICoroutineRunner`: plain classes run coroutines from one object in GlobalScene |
 | [VfxModule](MirrorCoopBase/Assets/Features/VfxModule/AGENTS.md) | pooled visual effects: an effect as a `VfxDefinition`, particle systems now, VFX Graph when its package is in |
 | [AudioModule](MirrorCoopBase/Assets/Features/AudioModule/AGENTS.md) | sounds through FMOD: `IAudioService`, one-shots at a point or with no position; who plays what (being built) |
@@ -181,7 +186,6 @@ types.
 | [ExplosionModule](MirrorCoopBase/Assets/Features/ExplosionModule/AGENTS.md) | explosions as presets (small, medium, large): a wave spreading from the centre throws items and knocks ragdolls down for a while; the service, the receivers, the lobby test mine |
 | [MovingPlatformModule](MirrorCoopBase/Assets/Features/MovingPlatformModule/AGENTS.md) | riding moving carriers (`CarrierRider`, used by the ship's deck too) and the lobby's test platform flying around a circle, its start / stop button |
 | [DebugModule](MirrorCoopBase/Assets/Features/DebugModule/AGENTS.md) | the in-game debug window and its action registry |
-| [StagePresetModule](MirrorCoopBase/Assets/Features/StagePresetModule/AGENTS.md) | playtest stage presets |
 | [ContractModule](MirrorCoopBase/Assets/Features/ContractModule/AGENTS.md) | the crew's contract for a flight: contract data (tiers by run, contracts, POI variants, hints, objectives, delivery targets, parcel), the synced board and active contract, the station's contract board where one contract is taken or declined before takeoff (stage 1 of the contract loop) |
 | [PoiChallengeModule](MirrorCoopBase/Assets/Features/PoiChallengeModule/AGENTS.md) | the shared part of the mini-game points: the challenge a mini-game reports to (state, progress, who did it), the dome over the reward with its bulbs, the lobby's test challenge and test item |
 | [PoiDanceModule](MirrorCoopBase/Assets/Features/PoiDanceModule/AGENTS.md) | the "repeat the dance" point: a dummy dances, the crew repeats it from the emote wheel, three rounds open the dome |

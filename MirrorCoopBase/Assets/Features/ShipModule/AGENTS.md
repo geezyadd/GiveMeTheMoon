@@ -49,7 +49,7 @@ Module pages: [ShipImpactModule](../ShipImpactModule/AGENTS.md), [ShipDamageModu
   guard; normal play never gets there;
 - arrival is by distance: the ship is within `ApproachDistance` (70 m) of the destination (`ShipRoute.HasArrived`).
   In this mode `ShipTransit` only gives the HUD estimate, live from the current position: distance / cruise speed;
-  while the nose points away from the destination the HUD shows the distance instead (`FlightTimePresenter`);
+  the HUD does not show it since 2026-12-05;
 - on landing the ship eases onto the pad's landing point (`LandingSeconds` = 11 s, was 9 s) and the phase becomes `Build`;
 - after a landing farther than 800 m from the world origin the world is shifted back to it
   (`ShipWorldShiftService.RecenterIfFar`, `WorldShift`; clients get it through `ShipRunDirector`);
@@ -264,8 +264,8 @@ by `ShipBase.LateUpdate` on every peer):
   removed on 2026-10-25);
 - modules are installed and removed only in the `Build` phase (`ShipSocketRule`);
 - free module drops at stations (`ShipStationCatalog.Drops`, `ShipStationDropService.SpawnDrops`) are off: the crew
-  buys its modules in the shop. A normal run reads the switch `StagePresetCatalog._areNormalRunStationDropsEnabled`
-  (off), a stage preset its own (see [StagePresetModule](../StagePresetModule/AGENTS.md));
+  buys its modules in the shop. The switch is `ShipStationCatalog._areDropsEnabled` (off); a run always starts on
+  loop 0 (the playtest stage presets were removed on 2026-12-05);
 - the final ship stats are synced to clients (`ShipStats` model) and gameplay reads every one of them: `FlightSpeed`
   (cruise speed, base 1 (the starter ship without engines); per engine socket, two sockets: the large engine +3.5
   (1 000), the rocket engine +1.5 (400), the propeller +0.5 (150), so a pair flies 64 / 32 / 16 m/s, each kind's pair twice the one before; until 2026-11-30 +0.5 / +0.25 / +0.1),

@@ -35,6 +35,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 40994b6a62bc1c5428ece08238b4fbc2
+    m_Address: ConfirmDialogWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 55007e02f6402db459aa990c9e068eac
     m_Address: SettingsWindow
     m_ReadOnly: 0
