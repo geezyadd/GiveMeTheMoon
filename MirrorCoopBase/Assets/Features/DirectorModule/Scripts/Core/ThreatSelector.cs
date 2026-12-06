@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Features.DirectorModule.Scripts.Core {
     // From every card: registered handler -> tension within the limit and the budget left -> loop -> cooldown -> not the
     // last one again -> conditions -> the handler's own check; then, when a floor is given and some cards reach it, only
-    // those; then a pick by weight. Positive cards are picked apart from the threats (TryPickPositive): no budget, no
+    // those; then a pick by weight (the card's weight scaled by its weight modifiers at the last sample). Positive cards are picked apart from the threats (TryPickPositive): no budget, no
     // tension limit, no floor; loop, cooldown, conditions and the handler's check as for a threat.
     public sealed class ThreatSelector {
         private const float EPSILON = 0.0001f;
@@ -16,6 +16,7 @@ namespace Features.DirectorModule.Scripts.Core {
         private readonly DirectorSignals _directorSignals;
         private readonly Dictionary<string, float> _readyAt = new();
         private readonly List<ThreatDefinition> _candidates = new();
+        private readonly List<float> _candidateWeights = new();
         private string _lastId;
 
         public ThreatSelector(DirectorConfiguration directorConfiguration, ThreatRegistry threatRegistry, DirectorSignals directorSignals) {
@@ -75,14 +76,14 @@ namespace Features.DirectorModule.Scripts.Core {
 
         private bool CanPick(ThreatDefinition threat, float budgetLeft, float maxTension, int loopIndex, float now) =>
             threat.IsPositive == false
-            && threat.Weight > 0f
+            && ThreatWeightRule.Calculate(threat, _directorSignals) > 0f
             && threat.Tension <= maxTension + EPSILON
             && threat.Tension <= budgetLeft + EPSILON
             && threat.Id != _lastId
             && ReadBlockReason(threat, loopIndex, now) == null;
 
         private bool CanPickPositive(ThreatDefinition card, int loopIndex, float now) =>
-            card.IsPositive && card.Weight > 0f && ReadBlockReason(card, loopIndex, now) == null;
+            card.IsPositive && ThreatWeightRule.Calculate(card, _directorSignals) > 0f && ReadBlockReason(card, loopIndex, now) == null;
 
         // The peak's floor: heavy enough cards first; lighter ones only when none of them can come.
         private void KeepFloor(float floor) {
@@ -101,13 +102,17 @@ namespace Features.DirectorModule.Scripts.Core {
             if (_candidates.Count == 0)
                 return null;
 
+            _candidateWeights.Clear();
             float totalWeight = 0f;
-            for (int i = 0; i < _candidates.Count; i++)
-                totalWeight += _candidates[i].Weight;
+            for (int i = 0; i < _candidates.Count; i++) {
+                float weight = ThreatWeightRule.Calculate(_candidates[i], _directorSignals);
+                _candidateWeights.Add(weight);
+                totalWeight += weight;
+            }
 
             float roll = Random.value * totalWeight;
             for (int i = 0; i < _candidates.Count; i++) {
-                roll -= _candidates[i].Weight;
+                roll -= _candidateWeights[i];
                 if (roll <= 0f)
                     return _candidates[i];
             }

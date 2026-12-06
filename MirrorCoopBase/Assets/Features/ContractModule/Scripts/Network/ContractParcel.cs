@@ -21,6 +21,8 @@ namespace Features.ContractModule.Scripts.Network {
         private bool _isTaken;
         private bool _isSettled;
 
+        public Grabbable Grabbable => _grabbable;
+
         // Delivered or taken away by the contract: its going away is no loss.
         [Server]
         public void ServerMarkSettled() =>

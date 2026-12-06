@@ -1,0 +1,29 @@
+{
+    "name": "Features.WatcherModule.Editor",
+    "rootNamespace": "Features.WatcherModule.Editor",
+    "references": [
+        "GUID:a22920b6c8c44f80986100a05295d86d",
+        "GUID:c4db0c7b754c6294089118f8d1ca134d",
+        "GUID:d6f238c36fd0c0843a978a152e3e80c4",
+        "GUID:72872094b21c16e48b631b2224833d49",
+        "GUID:17165daca0228e743aa1f6386d3b5532",
+        "GUID:30817c1a0e6d646d99c048fc403f5979",
+        "GUID:0d8beb7f090555447a6cf5ce9e54dbb4",
+        "GUID:7f7d1af65c2641843945d409d28f2e20",
+        "GUID:9e24947de15b9834991c9d8411ea37cf",
+        "GUID:69448af7b92c7f342b298e06a37122aa",
+        "GUID:b7c4fe6cbf62bb14b9f8a36ebb2952a3",
+        "GUID:5d8de797785e9cc4290d1be18fbda7eb"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -338,6 +338,41 @@ MonoBehaviour:
     _minLoop: 0
     _conditions: []
     _isPositive: 0
+  - _id: ship_watcher_thieves
+    _displayName: Watcher thieves
+    _tension: 0.45
+    _amount: 1
+    _weight: 0.6
+    _weightModifiers:
+    - _signalId: parcel_on_board
+      _multiplier:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 4
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+    _cooldownSeconds: 90
+    _minLoop: 0
+    _conditions: []
+    _isPositive: 0
   - _id: rest_trader
     _displayName: Trader
     _tension: 0

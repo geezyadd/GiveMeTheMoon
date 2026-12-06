@@ -105,6 +105,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 57736520f123ae049a41624ad673a514
+    m_Address: WatcherConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5c9f56af9582e7f4e8692a007a56fa1b
     m_Address: ExplosionConfiguration_Default
     m_ReadOnly: 0
