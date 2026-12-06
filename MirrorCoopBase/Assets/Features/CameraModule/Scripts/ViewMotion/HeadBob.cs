@@ -9,6 +9,8 @@ namespace Features.CameraModule.Scripts.ViewMotion {
         private float _phase;
         private float _weight;
         private float _weightSpeed;
+        private float _speed;
+        private float _speedVelocity;
 
         public HeadBob(FirstPersonViewMotionConfiguration configuration) =>
             _configuration = configuration;
@@ -18,6 +20,11 @@ namespace Features.CameraModule.Scripts.ViewMotion {
 
         // planarSpeed: the body's speed along the ground; isSupported: it stands on something (no bob in the air).
         public CameraViewMotionPose Advance(float planarSpeed, bool isSupported, float deltaTime) {
+            // The body's speed shakes from frame to frame; the step rate follows a smoothed speed so the bob does not jerk.
+            _speed = Mathf.SmoothDamp(_speed, planarSpeed, ref _speedVelocity, _configuration.BobSmoothSeconds,
+                Mathf.Infinity, deltaTime);
+            planarSpeed = _speed;
+
             float run = Mathf.InverseLerp(_configuration.WalkSpeed, _configuration.RunSpeed, planarSpeed);
             float stepLength = Mathf.Lerp(_configuration.WalkStepLength, _configuration.RunStepLength, run);
             float height = Mathf.Lerp(_configuration.WalkBobHeight, _configuration.RunBobHeight, run);
@@ -39,6 +46,8 @@ namespace Features.CameraModule.Scripts.ViewMotion {
             _phase = 0f;
             _weight = 0f;
             _weightSpeed = 0f;
+            _speed = 0f;
+            _speedVelocity = 0f;
         }
     }
 }

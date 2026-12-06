@@ -35,13 +35,13 @@ namespace Features.CameraModule.Scripts.ViewMotion {
         [Tooltip("Walking: how far the view sways sideways (once per two steps), meters.")]
         [SerializeField, Min(0f)] private float _walkBobSway = 0.015f;
         [Tooltip("Walking: the length of one step, meters.")]
-        [SerializeField, Min(0.1f)] private float _walkStepLength = 1.4f;
+        [SerializeField, Min(0.1f)] private float _walkStepLength = 2.4f;
         [Tooltip("Running: how far the view rises and sinks on every step, meters.")]
         [SerializeField, Min(0f)] private float _runBobHeight = 0.04f;
         [Tooltip("Running: how far the view sways sideways (once per two steps), meters.")]
         [SerializeField, Min(0f)] private float _runBobSway = 0.025f;
         [Tooltip("Running: the length of one step, meters.")]
-        [SerializeField, Min(0.1f)] private float _runStepLength = 1.8f;
+        [SerializeField, Min(0.1f)] private float _runStepLength = 3.2f;
         [Tooltip("How long the bob takes to grow when the walk begins and to settle when it stops, seconds.")]
         [SerializeField, Min(0.01f)] private float _bobSmoothSeconds = 0.15f;
 
@@ -50,6 +50,14 @@ namespace Features.CameraModule.Scripts.ViewMotion {
         [SerializeField, Min(0.001f)] private float _lookLagSeconds = 0.04f;
         [Tooltip("The most the view lags behind the mouse, degrees.")]
         [SerializeField, Min(0f)] private float _lookMaxLag = 2f;
+
+        [Header("Turn roll")]
+        [Tooltip("The roll into a mouse turn at the full turn speed and above, degrees. 0 turns it off.")]
+        [SerializeField, Range(0f, 10f)] private float _turnRollMax = 2f;
+        [Tooltip("The turn speed that gives the full roll, degrees per second.")]
+        [SerializeField, Min(1f)] private float _turnRollFullSpeed = 180f;
+        [Tooltip("How long the roll takes to follow the turn and to level out after it, seconds.")]
+        [SerializeField, Min(0.01f)] private float _turnRollSmoothSeconds = 0.12f;
 
         public float ViewFadeSeconds => _viewFadeSeconds;
         public float WalkSpeed => _walkSpeed;
@@ -69,5 +77,8 @@ namespace Features.CameraModule.Scripts.ViewMotion {
         public float BobSmoothSeconds => _bobSmoothSeconds;
         public float LookLagSeconds => _lookLagSeconds;
         public float LookMaxLag => _lookMaxLag;
+        public float TurnRollMax => _turnRollMax;
+        public float TurnRollFullSpeed => _turnRollFullSpeed;
+        public float TurnRollSmoothSeconds => _turnRollSmoothSeconds;
     }
 }

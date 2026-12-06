@@ -15,18 +15,21 @@ MonoBehaviour:
   _viewFadeSeconds: 0.2
   _walkSpeed: 5
   _runSpeed: 8
-  _strafeMaxTilt: 2
-  _strafeSmoothSeconds: 0.15
+  _strafeMaxTilt: 3
+  _strafeSmoothSeconds: 0.3
   _breathHeight: 0.004
   _breathPeriod: 4
-  _breathPitch: 0.3
-  _breathPitchPeriod: 5.3
-  _walkBobHeight: 0.025
-  _walkBobSway: 0.015
-  _walkStepLength: 1.4
-  _runBobHeight: 0.04
-  _runBobSway: 0.025
-  _runStepLength: 1.8
-  _bobSmoothSeconds: 0.15
+  _breathPitch: 0.6
+  _breathPitchPeriod: 4
+  _walkBobHeight: 0.1
+  _walkBobSway: 0.06
+  _walkStepLength: 2.4
+  _runBobHeight: 0.15
+  _runBobSway: 0.09
+  _runStepLength: 3.2
+  _bobSmoothSeconds: 0.3
   _lookLagSeconds: 0.04
   _lookMaxLag: 2
+  _turnRollMax: 2
+  _turnRollFullSpeed: 180
+  _turnRollSmoothSeconds: 0.12
