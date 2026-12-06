@@ -37,6 +37,17 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   the view (`CameraLookDriver` drops the look input; the cursor stays locked). The Grab module takes it while a held
   control (the throttle lever) is moved by the mouse.
 
+- **First-person view motion:** `CameraViewMotion` (`Scripts/ViewMotion/`) works out a small pose each frame from four
+  layers, each its own class: `StrafeTilt` (roll toward a sideways step, walk left → lean left), `IdleBreathing` (a slow
+  rise and nod on two periods; it fades as the bob grows), `HeadBob` (a rise and sink per step and a sway per two steps;
+  the step phase moves with the distance walked, only on the ground; longer steps and a larger bob toward the run speed)
+  and `LookInertia` (the view catches up with a sharp mouse turn, with a lag limit). There is no other place that moves
+  the camera for it: `GameCameraService.ApplyLookRig` asks for the pose and `CameraLookRig.Apply(pose)` composes it on
+  top of the look (turn after the look's, offset in the look's level frame), so the yaw / pitch, the body and the
+  network never see it; the shake still goes on top. It is on only in the local player's own FP view (not TP, a
+  station's fixed view, the ship view or the free camera) and fades in and out with it. The numbers are in
+  `FirstPersonViewMotionConfiguration` (`FirstPersonViewMotionConfiguration_Default`); no crouch yet, so no crouch bob.
+
 - **Free camera (filming):** while the debug window's View → "Free camera: off / on" (`FreeCameraDebugSystem` in
   DebugModule, so editor / development builds only; off on every launch) sets `FreeCameraModel.IsEnabled` (bound in
   `DataInstaller`) and a local player exists, `FreeCameraSystem` flies the output camera on its own, local only: it

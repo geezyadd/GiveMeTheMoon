@@ -3,6 +3,7 @@ using Features.MvpModule;
 using Features.AddressablesConstantsGenerator.Generated;
 using Features.PlayerReplicaModule.Configuration;
 using Features.CameraModule.Scripts;
+using Features.CameraModule.Scripts.ViewMotion;
 using Features.ConstellationModule.Scripts.Configurations;
 using Features.ContractModule.Scripts.Configurations;
 using Features.DirectorModule.Scripts.Configuration;
@@ -92,6 +93,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ReplicaConfiguration>(Address.Configurations.ReplicaConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<HandHoldConfiguration>(Address.Configurations.HandHoldConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CameraCatalog>(Address.Configurations.CameraCatalog_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<FirstPersonViewMotionConfiguration>(Address.Configurations.FirstPersonViewMotionConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<WindowsRootConfiguration>(
                 Address.Configurations.WindowsRootConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<FlightFieldConfiguration>(Address.Configurations.FlightFieldConfiguration_Default).AsSingle();
