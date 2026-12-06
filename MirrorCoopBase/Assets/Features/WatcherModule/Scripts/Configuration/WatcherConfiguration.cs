@@ -113,6 +113,12 @@ namespace Features.WatcherModule.Configuration {
         [SerializeField, Min(0f)] private float _runClipSpeed = 7f;
         [Tooltip("The cross-fade between clips, seconds.")]
         [SerializeField, Min(0f)] private float _crossFadeSeconds = 0.2f;
+        [Tooltip("The tail's spring: how hard its tip is pulled back to its rest place on the body, 1/s².")]
+        [SerializeField, Min(0f)] private float _tailStiffness = 60f;
+        [Tooltip("The tail's spring damping, 1/s: lower swings longer.")]
+        [SerializeField, Min(0f)] private float _tailDamping = 7f;
+        [Tooltip("The tail's tip trails its rest place by at most this, meters.")]
+        [SerializeField, Min(0f)] private float _tailMaxLag = 0.45f;
 
         public NetworkIdentity Prefab => _prefab;
         public int SwarmSizeMin => _swarmSizeMin;
@@ -159,5 +165,8 @@ namespace Features.WatcherModule.Configuration {
         public float WalkClipSpeed => _walkClipSpeed;
         public float RunClipSpeed => _runClipSpeed;
         public float CrossFadeSeconds => _crossFadeSeconds;
+        public float TailStiffness => _tailStiffness;
+        public float TailDamping => _tailDamping;
+        public float TailMaxLag => _tailMaxLag;
     }
 }

@@ -29,8 +29,14 @@ DirectorModule.Contracts, GameCoreModule.Contracts, Connection, NetworkModel, Mi
   pack's albedo, normal and metallic maps: the pack's own material is the built-in Standard shader and draws magenta
   under URP), scaled to a 1.6 m longest side (x1.77) with its middle on the root, both measured in the idle clip's
   pose (bind-pose bounds left the body floating 1.9 m above its root), its `Animator` (our controller, no root motion),
-  `RigBuilder` + `TailRig` (`Rig`: a `DampedTransform` per tail bone `BN_Tail_01..03`, each following the bone before
-  it (the first its parent), damp position 0, rotation 0.6, keep aim) and `WatcherAnimator`.
+  `RigBuilder` + `TailRig` (`Rig` with `TailIK`: a `ChainIKConstraint` from `BN_Tail_01` to `BN_Tail_03` reaching for
+  the root's `TailTarget`), `WatcherTailLag` (moves `TailTarget` on a damped spring toward `TailRest`, the tip's idle
+  place on the pelvis; the spring runs in the watcher's parent's space, i.e. the ship's: `TailStiffness` 60,
+  `TailDamping` 7, at most `TailMaxLag` 0.45 m behind, `WatcherTailSpringRule`) and `WatcherAnimator`. **Not a
+  `DampedTransform` chain:** that constraint keeps each bone's last pose in world space and chases it at a finite rate
+  even at damp position 0, so on a ship flying 32 m/s the tail bones fell behind the body and the skin stretched into a
+  long spike (measured: tail segments 0.03-0.07 instead of 0.198); the IK only turns the bones, so they keep their
+  lengths (measured in flight: 0.200 / 0.198 / 0.188, the pack's own).
 - `Animations/Watcher.controller`: one state per `WatcherClip` (Idle, BattleIdle, Walk, Run, Attack1, Attack2, Hit,
   Stun, Die), no transitions, no parameters. The pack's clips do not loop, so idle, battle idle, walk, run and the stun
   (`sturn`) are looping copies `Watcher_<clip>.anim`; the others are the pack's clips.
@@ -128,7 +134,7 @@ removes it and ContractModule marks the parcel `Lost`. The parcel crate comes fr
 in ship space (`WatcherClipRule`: below `WalkClipSpeed` 1 m/s idle, from `RunClipSpeed` 7 m/s run, walk between, each
 kept down to 0.8 of its threshold; gnawing the battle idle; stunned `Stun`; dead `Die`); a new hit plays `Hit`, a new
 bite `Attack1` / `Attack2`, over the loop until 0.85 of the clip; all by `CrossFadeInFixedTime` (0.2 s) on the
-controller's states. The tail's damped chain (Animation Rigging) swings with every turn on each peer; nothing of the
+controller's states. The tail (Animation Rigging ChainIK on a ship-space spring) swings with the watcher's own turns and dashes on each peer; nothing of the
 look is synced. No sounds, no labels.
 
 ## Known limits
@@ -161,5 +167,7 @@ throws away from it; the spawn arc), `WatcherTargetRuleTests` (nearest free spot
 the nearest, none; stealing only a free parcel on board and on the deck, not claimed, after the delay),
 `WatcherFlightRuleTests` (turn rate and acceleration limits, settles on a goal, weaves to both sides, turns gradually,
 banks into a turn), `WatcherClipRuleTests` (by speed, kept just below the run speed, by activity),
-`WatcherDamageRuleTests` (one pistol shot does not kill, four do, never below 0, negative damage does nothing).
+`WatcherDamageRuleTests` (one pistol shot does not kill, four do, never below 0, negative damage does nothing),
+`WatcherTailSpringRuleTests` (a fast-moving rest never leaves the tip farther than the max lag, it settles on a still
+rest, it swings past the rest after a dash).
 The card's weight boost: DirectorModule's `ThreatWeightRuleTests`.

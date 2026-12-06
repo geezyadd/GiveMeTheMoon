@@ -57,3 +57,6 @@ MonoBehaviour:
   _walkClipSpeed: 1
   _runClipSpeed: 7
   _crossFadeSeconds: 0.2
+  _tailStiffness: 60
+  _tailDamping: 7
+  _tailMaxLag: 0.45

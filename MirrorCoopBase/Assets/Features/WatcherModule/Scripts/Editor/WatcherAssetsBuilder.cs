@@ -24,7 +24,7 @@ namespace Features.WatcherModule.Editor {
     // Address_g.cs regenerated) that points at it. The prefab: the root (layer FieldRock) with the network identity and transform (ship space),
     // the kinematic body and trigger sphere the weapons and the slap strike, the slap Target, the brain and the body's
     // components; under it the pack's model scaled to the body size, with its animator, WatcherAnimator and the tail's
-    // Animation Rigging (a damped chain on the three tail bones). Run again after the pack or the numbers change.
+    // Animation Rigging (a ChainIK on the three tail bones toward a target on a ship-space spring, WatcherTailLag). Run again after the pack or the numbers change.
     public static class WatcherAssetsBuilder {
         private const string ROOT = "Assets/Features/WatcherModule/GameResources/";
         private const string PREFAB_PATH = ROOT + "Prefabs/Watcher.prefab";
@@ -56,9 +56,11 @@ namespace Features.WatcherModule.Editor {
         private const float AIM_ABOVE_SHARE = 0.4f;
         // The carried parcel hangs this far below the body's middle, as a share of the body size.
         private const float CARRY_BELOW_SHARE = 0.55f;
-        // The tail's damped chain: the bones keep their place on the parent (no stretch) and trail its turns.
-        private const float TAIL_DAMP_POSITION = 0f;
-        private const float TAIL_DAMP_ROTATION = 0.6f;
+        private const string TAIL_REST_NAME = "TailRest";
+        private const string TAIL_TARGET_NAME = "TailTarget";
+        private const string TAIL_IK_NAME = "TailIK";
+        private const int TAIL_IK_ITERATIONS = 10;
+        private const float TAIL_IK_TOLERANCE = 0.001f;
 
         private static readonly string[] _tailBones = { "BN_Tail_01", "BN_Tail_02", "BN_Tail_03" };
 
@@ -210,7 +212,7 @@ namespace Features.WatcherModule.Editor {
             animator.runtimeAnimatorController = controller;
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
-            AddTailRig(model);
+            AddTailRig(root.transform, model);
             WatcherAnimator watcherAnimator = model.gameObject.AddComponent<WatcherAnimator>();
             Set(watcherAnimator, ("_animator", animator), ("_body", root.transform), ("_stateSync", root.GetComponent<WatcherStateSync>()),
                 ("_health", root.GetComponent<WatcherHealth>()));
@@ -226,29 +228,38 @@ namespace Features.WatcherModule.Editor {
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        // Each tail bone trails the one before it (the first one the body): the chain swings with every turn and dash.
-        private static void AddTailRig(Transform model) {
+        // The tail: a ChainIK constraint from its first to its last bone reaching for TailTarget, which WatcherTailLag moves
+        // on a spring in ship space toward TailRest (the tip's place in the idle pose, on the pelvis). The IK only turns
+        // the bones, so the tail bends and swings but never stretches.
+        private static void AddTailRig(Transform root, Transform model) {
+            Transform first = FindChild(model, _tailBones[0]);
+            Transform tip = FindChild(model, _tailBones[_tailBones.Length - 1]);
+            Transform rest = new GameObject(TAIL_REST_NAME).transform;
+            rest.SetParent(first.parent, false);
+            rest.position = tip.position;
+            Transform target = AddPoint(root, TAIL_TARGET_NAME, root.InverseTransformPoint(tip.position));
+
             Transform rigObject = new GameObject(TAIL_RIG_NAME).transform;
             rigObject.SetParent(model, false);
             Rig rig = rigObject.gameObject.AddComponent<Rig>();
-            Transform previous = null;
-            foreach (string boneName in _tailBones) {
-                Transform bone = FindChild(model, boneName);
-                Transform source = previous != null ? previous : bone.parent;
-                DampedTransform damped = new GameObject("Damp_" + boneName).AddComponent<DampedTransform>();
-                damped.transform.SetParent(rigObject, false);
-                DampedTransformData data = damped.data;
-                data.constrainedObject = bone;
-                data.sourceObject = source;
-                data.dampPosition = TAIL_DAMP_POSITION;
-                data.dampRotation = TAIL_DAMP_ROTATION;
-                data.maintainAim = true;
-                damped.data = data;
-                previous = bone;
-            }
+            ChainIKConstraint chain = new GameObject(TAIL_IK_NAME).AddComponent<ChainIKConstraint>();
+            chain.transform.SetParent(rigObject, false);
+            ChainIKConstraintData data = chain.data;
+            data.root = first;
+            data.tip = tip;
+            data.target = target;
+            data.chainRotationWeight = 1f;
+            data.tipRotationWeight = 0f;
+            data.maxIterations = TAIL_IK_ITERATIONS;
+            data.tolerance = TAIL_IK_TOLERANCE;
+            data.maintainTargetPositionOffset = false;
+            data.maintainTargetRotationOffset = false;
+            chain.data = data;
 
             RigBuilder rigBuilder = model.gameObject.AddComponent<RigBuilder>();
             rigBuilder.layers.Add(new RigLayer(rig, true));
+            WatcherTailLag lag = model.gameObject.AddComponent<WatcherTailLag>();
+            Set(lag, ("_rest", rest), ("_target", target), ("_body", root));
         }
 
         private static void BuildConfiguration(NetworkIdentity prefab) {

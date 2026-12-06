@@ -12,6 +12,7 @@ namespace Features.WatcherModule.Installers {
             Container.BindInterfacesTo<WatcherFlightRule>().AsSingle();
             Container.BindInterfacesTo<WatcherClipRule>().AsSingle();
             Container.BindInterfacesTo<WatcherDamageRule>().AsSingle();
+            Container.BindInterfacesTo<WatcherTailSpringRule>().AsSingle();
             Container.BindInterfacesTo<WatcherShipSenses>().AsSingle();
             Container.BindInterfacesTo<WatcherBiteService>().AsSingle();
             Container.BindInterfacesTo<WatcherSpawnService>().AsSingle();
