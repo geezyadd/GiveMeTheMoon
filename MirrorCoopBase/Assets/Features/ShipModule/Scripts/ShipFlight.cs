@@ -34,6 +34,7 @@ namespace Features.ShipModule.Scripts {
         private float _steer;
         private float _turn;
         private float _turnVel;
+        private float _turnRateMultiplier = 1f;
         private float _dodge;
         private float _dodgeVel;
         private float _dodgeRangeScale = 1f;
@@ -137,6 +138,10 @@ namespace Features.ShipModule.Scripts {
             _phase = Phase.Landing;
         }
 
+        // The installed helm's share of the turn rate: a cheaper helm turns the ship slower.
+        public void SetTurnRateMultiplier(float multiplier) =>
+            _turnRateMultiplier = Mathf.Max(0.05f, multiplier);
+
         public void SetSteer(float lateral) {
             float clamped = Mathf.Clamp(lateral, -1f, 1f);
             _steer = Mathf.Abs(clamped) < 0.08f ? 0f : clamped;
@@ -223,7 +228,7 @@ namespace Features.ShipModule.Scripts {
         private void SimulateCruise(float dt) {
             ApplyAttitude(dt, true);
             if (Mathf.Abs(_turn) > 0.001f) {
-                float turnRate = _settings != null ? _settings.TurnRate : 80f;
+                float turnRate = (_settings != null ? _settings.TurnRate : 80f) * _turnRateMultiplier;
                 Quaternion next = FlattenHeading(Quaternion.AngleAxis(_turn * turnRate * dt, Vector3.up) * _restHeading);
                 if (!_isHeld || _holdTurnLimit == null || _holdTurnLimit.AllowsTurn(CruiseAnchor(), _restHeading, next))
                     _restHeading = next;

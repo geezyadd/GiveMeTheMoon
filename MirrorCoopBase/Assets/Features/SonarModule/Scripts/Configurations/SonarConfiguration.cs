@@ -19,6 +19,21 @@ namespace Features.SonarModule.Scripts.Configurations {
         [Tooltip("How long a contact the wave lit stays on the scope while it fades.")]
         [SerializeField] private float _echoFadeSeconds = 4f;
 
+        [Header("Radar tiers")]
+        [Tooltip("The scope of a radar module without a profile of its own (the plain radar).")]
+        [SerializeField] private SonarRadarProfile _defaultProfile = new SonarRadarProfile();
+        [SerializeField] private SonarRadarProfile[] _radarProfiles = Array.Empty<SonarRadarProfile>();
+        [Tooltip("A remembered echo (KeepsEchoes) never fades below this alpha.")]
+        [SerializeField, Range(0f, 1f)] private float _echoMemoryAlpha = 0.3f;
+        [Tooltip("The course line reaches where the ship will be in this many seconds at its speed now.")]
+        [SerializeField, Min(1f)] private float _courseSeconds = 20f;
+
+        [Header("Beeper module")]
+        [Tooltip("The beeper's lamp blinks this often off course (x) and this often on course (y), per second.")]
+        [SerializeField] private Vector2 _beeperBlinksPerSecond = new Vector2(0.4f, 8f);
+        [Tooltip("On course: the ship's heading within x degrees of the target. Off course: beyond y degrees. In between the rate falls from fast to slow.")]
+        [SerializeField] private Vector2 _beeperCourseDegrees = new Vector2(4f, 12f);
+
         [Header("Marks")]
         [Tooltip("Marks the crew may have at once; one more takes the oldest one's place.")]
         [SerializeField] private int _markLimit = 3;
@@ -56,6 +71,12 @@ namespace Features.SonarModule.Scripts.Configurations {
         public float PingCooldownSeconds => _pingCooldownSeconds;
         public float PingWaveSeconds => _pingWaveSeconds;
         public float EchoFadeSeconds => _echoFadeSeconds;
+        public SonarRadarProfile DefaultProfile => _defaultProfile;
+        public IReadOnlyList<SonarRadarProfile> RadarProfiles => _radarProfiles;
+        public float EchoMemoryAlpha => _echoMemoryAlpha;
+        public float CourseSeconds => _courseSeconds;
+        public Vector2 BeeperBlinksPerSecond => _beeperBlinksPerSecond;
+        public Vector2 BeeperCourseDegrees => _beeperCourseDegrees;
         public int MarkLimit => _markLimit;
         public float MarkEdgeReachMeters => _markEdgeReachMeters;
         public float ServerCheckSeconds => _serverCheckSeconds;

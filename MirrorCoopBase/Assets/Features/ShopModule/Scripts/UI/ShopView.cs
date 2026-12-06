@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.ShopModule.Scripts.UI {
-    // Tabs on the left, the open tab's items (or the crew buy-back) on the right.
+    // Tabs on the left, the open tab's items (or the crew buy-back, or the ship's modules for sale) on the right.
     public sealed class ShopView : ShopViewBase {
         [SerializeField] private ShopTabButton _tabTemplate;
         [SerializeField] private RectTransform _tabParent;
@@ -12,10 +12,18 @@ namespace Features.ShopModule.Scripts.UI {
         [SerializeField] private ScrollRect _itemsScroll;
         [SerializeField] private GameObject _crewSection;
         [SerializeField] private Button _closeButton;
+        [Header("Sale tab")]
+        [Tooltip("Shown on the sale tab when the ship has no module to sell.")]
+        [SerializeField] private GameObject _saleEmptyNote;
+
+        private const string SELL_LABEL = "Sell";
 
         private readonly List<ShopTabButton> _tabs = new();
         private readonly List<ShopItemRow> _rows = new();
         private readonly List<int> _rowTabs = new();
+        private readonly List<ShopItemRow> _saleRows = new();
+        private readonly List<string> _saleSocketIds = new();
+        private ShopTabSection _section;
 
         protected override void OnEnable() {
             base.OnEnable();
@@ -32,6 +40,7 @@ namespace Features.ShopModule.Scripts.UI {
                 row.OnBuyClicked -= OnRowBuyClicked;
             foreach (ShopTabButton tab in _tabs)
                 tab.OnClicked -= OnTabButtonClicked;
+            ClearSaleRows();
 
             base.DisposeView();
         }
@@ -47,6 +56,7 @@ namespace Features.ShopModule.Scripts.UI {
             }
         }
 
+        // Rows keep their catalog entry index for the purchase, but stand in the list from the cheapest up.
         public override void SetItems(IReadOnlyList<ShopItemDisplay> items) {
             _rowTemplate.gameObject.SetActive(false);
             for (int i = 0; i < items.Count; i++) {
@@ -56,21 +66,68 @@ namespace Features.ShopModule.Scripts.UI {
                 _rows.Add(row);
                 _rowTabs.Add(items[i].TabIndex);
             }
+
+            List<int> order = new(items.Count);
+            for (int i = 0; i < items.Count; i++)
+                order.Add(i);
+            order.Sort((a, b) => items[a].PriceValue != items[b].PriceValue ? items[a].PriceValue.CompareTo(items[b].PriceValue) : a.CompareTo(b));
+            foreach (int index in order)
+                _rows[index].transform.SetAsLastSibling();
         }
 
         public override void SetItemAffordable(int index, bool isAffordable) =>
             _rows[index].SetAffordable(isAffordable);
 
-        public override void ShowTab(int tabIndex, bool showsCrew) {
+        public override void ShowTab(int tabIndex, ShopTabSection section) {
+            _section = section;
             for (int i = 0; i < _tabs.Count; i++)
                 _tabs[i].SetSelected(i == tabIndex);
 
             for (int i = 0; i < _rows.Count; i++)
-                _rows[i].gameObject.SetActive(showsCrew == false && _rowTabs[i] == tabIndex);
+                _rows[i].gameObject.SetActive(section == ShopTabSection.Items && _rowTabs[i] == tabIndex);
 
-            _itemsScroll.gameObject.SetActive(showsCrew == false);
-            _crewSection.SetActive(showsCrew);
+            ShowSaleRows();
+            _itemsScroll.gameObject.SetActive(section != ShopTabSection.Crew);
+            _crewSection.SetActive(section == ShopTabSection.Crew);
             _itemsScroll.verticalNormalizedPosition = 1f;
+        }
+
+        // Rebuilt whenever the offers change (a module installed, removed, sold, or someone sat down at one).
+        public override void SetSaleOffers(IReadOnlyList<ShopSaleDisplay> offers) {
+            ClearSaleRows();
+            for (int i = 0; i < offers.Count; i++) {
+                ShopItemRow row = Instantiate(_rowTemplate, _content);
+                row.Bind(i, offers[i].Item);
+                row.SetActionLabel(SELL_LABEL);
+                row.SetAffordable(true);
+                row.OnBuyClicked += OnSaleRowClicked;
+                _saleRows.Add(row);
+                _saleSocketIds.Add(offers[i].SocketId);
+            }
+
+            ShowSaleRows();
+        }
+
+        private void ShowSaleRows() {
+            bool isSale = _section == ShopTabSection.Sale;
+            foreach (ShopItemRow row in _saleRows)
+                row.gameObject.SetActive(isSale);
+            _saleEmptyNote.SetActive(isSale && _saleRows.Count == 0);
+        }
+
+        private void ClearSaleRows() {
+            foreach (ShopItemRow row in _saleRows) {
+                row.OnBuyClicked -= OnSaleRowClicked;
+                Destroy(row.gameObject);
+            }
+
+            _saleRows.Clear();
+            _saleSocketIds.Clear();
+        }
+
+        private void OnSaleRowClicked(int index) {
+            if (index >= 0 && index < _saleSocketIds.Count)
+                InvokeSellClicked(_saleSocketIds[index]);
         }
 
         private void OnTabButtonClicked(int index) =>

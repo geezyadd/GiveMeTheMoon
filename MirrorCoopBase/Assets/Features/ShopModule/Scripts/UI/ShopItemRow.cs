@@ -39,6 +39,13 @@ namespace Features.ShopModule.Scripts.UI {
             _icon.enabled = display.Icon != null;
         }
 
+        // The action button's caption ("Buy" in the prefab; the sale tab says "Sell").
+        public void SetActionLabel(string label) {
+            TMP_Text caption = _buyButton.GetComponentInChildren<TMP_Text>(true);
+            if (caption != null)
+                caption.text = label;
+        }
+
         public void SetAffordable(bool isAffordable) {
             _buyButton.interactable = isAffordable;
             _priceLabel.color = isAffordable ? _affordablePriceColor : _unaffordablePriceColor;

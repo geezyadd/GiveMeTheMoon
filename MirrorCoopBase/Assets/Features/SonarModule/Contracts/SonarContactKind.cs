@@ -19,6 +19,10 @@ namespace Features.SonarModule.Contracts {
         [SerializeField] private bool _isMarkable = true;
         [Tooltip("Shown on the scope's edge when it lies beyond the sonar range (the station), instead of not at all.")]
         [SerializeField] private bool _isShownBeyondRange;
+        [Tooltip("A place to fly to (the station, a contract point): the only kinds a landmarks-only radar (the rusty sonar) and the handheld beeper find.")]
+        [SerializeField] private bool _isLandmark;
+        [Tooltip("Moves fast (a meteor): only a radar that shows threats (the tactical radar) sees it, and its echo always fades.")]
+        [SerializeField] private bool _isMovingThreat;
 
         public string Id => _id;
         public string DisplayName => _displayName;
@@ -29,5 +33,7 @@ namespace Features.SonarModule.Contracts {
         public float MarkReachMeters => _markReachMeters;
         public bool IsMarkable => _isMarkable;
         public bool IsShownBeyondRange => _isShownBeyondRange;
+        public bool IsLandmark => _isLandmark;
+        public bool IsMovingThreat => _isMovingThreat;
     }
 }

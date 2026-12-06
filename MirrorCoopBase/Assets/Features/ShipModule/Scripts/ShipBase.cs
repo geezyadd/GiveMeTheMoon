@@ -75,6 +75,9 @@ namespace Features.ShipModule.Scripts {
         public IShipHold Hold => _flightControl;
         // The ship's own cruise travel, m/s: its cruise speed along the heading (zero when it stands, before the flight
         // and in landing; knockbacks, dodge and wobble left out).
+        // The installed helm's turn rate share (1 = full; no helm counts as 1).
+        public float TurnRateMultiplier => _modules != null ? _modules.GetTurnRateMultiplier() : 1f;
+
         public Vector3 CruiseVelocity => _flightControl != null ? _flightControl.CruiseVelocity : Vector3.zero;
 
         // Server: the throttle lever back to 0 (the ship stops and holds still until someone moves it).

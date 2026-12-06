@@ -53,6 +53,22 @@ namespace Features.MeteorModule.Editor.Tests {
         }
 
         [Test]
+        public void ASlowHelm_GetsALongerFlight_StillAimedAtTheShip() {
+            Set("_missChance", 0f);
+            Set("_aimSpreadMeters", 0f);
+            MeteorShowerPlanner planner = Planner(5);
+            MeteorShot shot = planner.Plan(_ship.rotation, NOW, 1).Shots[0];
+
+            MeteorLaunch full = planner.Aim(shot, _ship.position, _shipVelocity, 1f);
+            MeteorLaunch slow = planner.Aim(shot, _ship.position, _shipVelocity, 0.45f);
+            Vector3 predicted = _ship.position + _shipVelocity * slow.FlightSeconds;
+
+            Assert.That(full.FlightSeconds, Is.EqualTo(_configuration.FlightSeconds).Within(TOLERANCE));
+            Assert.That(slow.FlightSeconds, Is.GreaterThan(full.FlightSeconds * 1.4f));
+            Assert.That(Vector3.Distance(slow.PositionAt(slow.LaunchTime + slow.FlightSeconds), predicted), Is.LessThan(TOLERANCE));
+        }
+
+        [Test]
         public void AnAimedMeteor_ReachesWhereTheShipWillBe_ByItsVelocityAtLaunch() {
             Set("_missChance", 0f);
             Set("_aimSpreadMeters", 0f);

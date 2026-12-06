@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 509f3383bc3377540bf979f60c974604, type: 3}
+  m_Name: HelmModule_Rusty
+  m_EditorClassIdentifier: 
+  _id: helm_rusty
+  _slotType: 1
+  _itemPrefab: {fileID: 7712997269722155902, guid: cb29b5c8e54ab4c4aa082cf35fdafa3a, type: 3}
+  _slotViewPrefab: {fileID: 8129054716116993446, guid: dce38eb82fff8874f91deb55359eb1f4, type: 3}
+  _displayName: Rusty Helm
+  _icon: {fileID: 0}
+  _description: 'Old ship controls: the ship turns slowly.'
+  _price: 100
+  _statModifiers: []
+  _isRemovable: 1
+  _isControlModule: 1
+  _turnRateMultiplier: 0.45
+  _canBreak: 0
+  _breakChanceMultiplier: 1

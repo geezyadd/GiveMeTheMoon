@@ -41,21 +41,24 @@ namespace Features.MeteorModule.Scripts.Core {
         public bool IsLaunched(int index, double now) =>
             _isLaunched[index] && now >= Meteors[index].LaunchTime;
 
-        // In the air now: launched, not over and not past its life.
-        public bool IsFlying(int index, double now, float lifeSeconds) =>
-            !_isOver[index] && IsLaunched(index, now) && now <= Meteors[index].LaunchTime + lifeSeconds;
+        // In the air now: launched, not over and not past its aim point by more than the seconds after it.
+        public bool IsFlying(int index, double now, float afterAimSeconds) =>
+            !_isOver[index] && IsLaunched(index, now) && now <= EndTime(index, afterAimSeconds);
 
-        public bool IsDone(double now, float lifeSeconds) {
+        public bool IsDone(double now, float afterAimSeconds) {
             for (int i = 0; i < Meteors.Length; i++) {
                 if (_isOver[i])
                     continue;
 
-                if (_isLaunched[i] ? now <= Meteors[i].LaunchTime + lifeSeconds : now <= PendingUntil)
+                if (_isLaunched[i] ? now <= EndTime(i, afterAimSeconds) : now <= PendingUntil)
                     return false;
             }
 
             return true;
         }
+
+        private double EndTime(int index, float afterAimSeconds) =>
+            Meteors[index].LaunchTime + Meteors[index].FlightSeconds + afterAimSeconds;
 
         public void SetHealth(int index, float health) =>
             _health[index] = health;

@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Tooltip_TurretSocket
   m_EditorClassIdentifier: 
   _title: Turret socket
-  _description: Empty turret socket. Hold a turret and use it here.
+  _description: Empty turret socket. Buy a turret in the shop and install it here.
   _actionHint: 

@@ -66,8 +66,19 @@ namespace Features.MeteorModule.Scripts.View {
             for (int i = _showers.Count - 1; i >= 0; i--) {
                 ShownMeteorShower shown = _showers[i];
                 UpdateMeteors(shown, now);
-                if (shown.Shower.IsDone(now, _configuration.LifeSeconds))
+                if (shown.Shower.IsDone(now, _configuration.FlightAfterAimSeconds))
                     _showers.RemoveAt(i);
+            }
+        }
+
+        // Every meteor shown in flight now, for the tactical radar: target id, position and radius.
+        public void CollectFlying(List<(ulong Id, Vector3 Position, float Radius)> results) {
+            foreach (ShownMeteorShower shown in _showers) {
+                for (int index = 0; index < shown.Views.Length; index++) {
+                    MeteorView view = shown.Views[index];
+                    if (view != null && view.gameObject.activeSelf)
+                        results.Add((view.TargetId, view.transform.position, _configuration.GetSize(shown.Shower.Meteors[index].Size).Radius));
+                }
             }
         }
 
@@ -83,7 +94,7 @@ namespace Features.MeteorModule.Scripts.View {
                     continue;
 
                 MeteorLaunch meteor = shower.Meteors[index];
-                if (!shower.IsFlying(index, now, _configuration.LifeSeconds)) {
+                if (!shower.IsFlying(index, now, _configuration.FlightAfterAimSeconds)) {
                     shower.End(index);
                     Release(shown, index);
                     continue;

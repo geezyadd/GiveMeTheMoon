@@ -10,10 +10,11 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3982b34d09725fd4ebf2d4245558f466, type: 3}
-  m_Name: ShopTab_Navigation
+  m_Name: ShopTab_Sell
   m_EditorClassIdentifier: 
-  _title: Navigation
-  _moduleSlotTypes: 0400000001000000
+  _title: Sell
+  _moduleSlotTypes: 
   _includesRepairTools: 0
   _includesHandWeapons: 0
   _showsCrew: 0
+  _showsSale: 1

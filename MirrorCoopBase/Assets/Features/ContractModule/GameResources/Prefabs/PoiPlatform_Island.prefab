@@ -2407,6 +2407,7 @@ MonoBehaviour:
   - {fileID: 6134543181676059092}
   - {fileID: 6360700167547121528}
   - {fileID: 7314505776898945613}
+  _rewardGate: {fileID: 0}
 --- !u!114 &5257661493658249727
 MonoBehaviour:
   m_ObjectHideFlags: 0

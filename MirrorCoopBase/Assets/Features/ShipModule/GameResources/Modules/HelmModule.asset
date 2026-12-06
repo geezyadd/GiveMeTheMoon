@@ -16,12 +16,13 @@ MonoBehaviour:
   _slotType: 1
   _itemPrefab: {fileID: 8434903783980145932, guid: 224c26326f73b4e4e8a12a383d1cfc82, type: 3}
   _slotViewPrefab: {fileID: 8129054716116993446, guid: dce38eb82fff8874f91deb55359eb1f4, type: 3}
-  _displayName: Helm
+  _displayName: Pro Helm
   _icon: {fileID: 0}
-  _description: Ship controls. Required to launch the ship.
+  _description: 'Ship controls: the ship turns at full speed.'
   _price: 500
   _statModifiers: []
-  _isRemovable: 0
+  _isRemovable: 1
   _isControlModule: 1
+  _turnRateMultiplier: 1
   _canBreak: 0
   _breakChanceMultiplier: 1

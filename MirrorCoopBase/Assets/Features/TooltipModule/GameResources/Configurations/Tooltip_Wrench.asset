@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _title: Wrench
   _description: Repairs broken modules. Hold it, look at a broken module and hold
-    the use key.
+    the left mouse button.
   _actionHint: Grab

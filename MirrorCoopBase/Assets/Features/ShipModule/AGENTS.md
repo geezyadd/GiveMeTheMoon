@@ -42,10 +42,15 @@ Module pages: [ShipImpactModule](../ShipImpactModule/AGENTS.md), [ShipDamageModu
   seat turns the heading and sways the ship sideways. The destination lies up to 85° off the takeoff heading, so the
   crew finds it **by the navigator's sonar**: the station is a contact on the radar module's sonar console (see
   [SonarModule](../SonarModule/AGENTS.md)); without a navigator the crew finds it by eye (there is no minimap any more);
-- the helm is **mandatory**: the ship's `control` socket has `HelmModule` as its starting module
-  (`ShipSocket._startingModule`, data on `ShipPlatform.prefab`), every `ServerResetForBuild` installs it again and the
-  module is not removable (`ModuleDefinition._isRemovable` = false, `ShipSocketRule.CanUninstall`). It is not sold in
-  the shop and does not drop at stations. The branch "no control module" in `ShipFlightControl.ServerStep` stays as a
+- the helm is **bought** (since 2026-12-06): the ship's `control` socket has no starting module
+  (`ShipSocket._startingModule` empty on `ShipPlatform.prefab`) and no helm lies at the station, so the crew buys one
+  (the starting balance covers two propellers and the cheapest helm). Without a helm the ship still launches but does
+  not steer. **Helm tiers** (2026-12-06): three control modules differ only by turn speed,
+  `ModuleDefinition._turnRateMultiplier` times `TurnRate` (`ShipModules.GetTurnRateMultiplier` ->
+  `ShipFlight.SetTurnRateMultiplier` every server step): `HelmModule_Rusty` (`helm_rusty`, x0.45, $100),
+  `HelmModule_Steady` (`helm_steady`, x0.7, $250) and `HelmModule` (`helm`, "Pro Helm", x1, $500).
+  All three are removable and sold in the shop's Navigation tab; each has its own item prefab (`HelmItem`,
+  `HelmItem_Rusty`, `HelmItem_Steady`, in the NetworkManager's spawn prefabs in `GlobalScene`). The branch "no control module" in `ShipFlightControl.ServerStep` stays as a
   guard; normal play never gets there;
 - arrival is by distance: the ship is within `ApproachDistance` (70 m) of the destination (`ShipRoute.HasArrived`).
   In this mode `ShipTransit` only gives the HUD estimate, live from the current position: distance / cruise speed;
@@ -262,7 +267,13 @@ by `ShipBase.LateUpdate` on every peer):
   (the helm) or to empty only at the
   start and end of a run and on a wreck (`ShipRunService.FinishAtCurrentPose`, only when the next pad is missing; the unused `ServerAbort` was
   removed on 2026-10-25);
-- modules are installed and removed only in the `Build` phase (`ShipSocketRule`);
+- modules are installed and removed only in the `Build` phase (`ShipSocketRule`); a module comes out by aiming at it
+  (or its socket) with a free hand and holding Q for `ShipUninstallInteractable._holdSeconds` (1 s, the shared hold
+  bar shows it); every socket has the uninstall interactable, the helm's too. Engine and turret slot views carry a
+  trigger `AimCollider` (layer Interactable) so the aim finds the module itself, not only the socket's box;
+  `ShipSocket.ServerClearInstall` (taken out by hand, or sold in the shop's Sell tab) stands up whoever sits at the
+  module first; the loose `HelmItem` carries only the helm's look (no `ShipSeat` / `ShipHelmStation`: an uninjected
+  station on a spawned item threw in `Update`);
 - free module drops at stations (`ShipStationCatalog.Drops`, `ShipStationDropService.SpawnDrops`) are off: the crew
   buys its modules in the shop. The switch is `ShipStationCatalog._areDropsEnabled` (off); a run always starts on
   loop 0 (the playtest stage presets were removed on 2026-12-05);
@@ -311,7 +322,7 @@ ride it was written for).
 | World shift | `WorldShift` (count and total of the shifts), `ShipWorldShiftService`, `ShipPoseSync`; content outside the ship module follows a shift through `IWorldShiftFollower` (server: `ShipWorldShiftService.ApplyWorldShift`, remote clients: `ShipRunDirector.RpcShiftWorld`) |
 | Cargo on the deck | `ShipDeckCargo` (+ `DeckCargoItem`, `DeckCargoFall`, `DeckCargoLowestPoint`, synced `DeckCargoEntry` list in `ShipPoseSync`), see "Cargo on the deck" above |
 | Seats and the helm | Seats: `ShipSitInteractable` seats a player (`ShipSeats`); what the seated player does lives in the slot view's `ISeatStation` (a turret: `ShipTurretStation`; the helm: `ShipHelmStation`): a new seat role is a new station, not a branch in the rider or the seats. There is no seat role enum any more (`ShipSeatRole` is gone): `ShipSeat` is only the sit point. **Occupancy** is keyed by the player's stable `PlayerKey` (rule "Player data and rejoin" in the [root AGENTS.md](../../../../AGENTS.md)): `ShipSocketState.OccupantKey` in the synced `ShipSockets` model, written by the server through `ShipSeatRule` (one occupant, only the occupant stands up); every `ShipRider` carries its key in a SyncVar the server writes at spawn (`ShipRider.Key`), and any peer finds the player of a key with `IShipRiders.TryFindByKey` (a lookup in `ShipRiderKeyModel`, where every rider registers itself while spawned on that peer, riding or not). A disconnecting player frees its seat (`ShipRider.OnStopServer` -> `ShipBase.ServerRemoveRider`), so a player who comes back with the same key stands on the deck at a spawn point and the seat is free. **The helm** (`HelmItemView` with `ShipHelmStation`, `ShipModule/Scripts/Helm/`): on the seated owner's peer the move stick's sideways axis (A / D) steers; the host's flight reads its own stick at once, a client pilot sends it at most every `ShipFlightSettings.HelmSteerSendSeconds` (0.03 s) through its rider's generic seat input (`ShipRider.OwnerSendSeatInput` -> `ShipSeats.ServerReceiveSeatInput`, which hands it only to the station of the seat the sender holds, `ISeatStationOwnerInput`); `HelmSteer` keeps that steer for the current pilot only, so a pilot who leaves or stands up steers nothing. The flight asks `IShipSteering` (`ShipSteering`: the first slot view implementing `IShipSteeringStation` with a pilot) for the steer, and the client pose sync asks it whether the local player steers (no interpolation delay then). While seated, that peer also sees the whole ship: `ShipHelmStation` begins CameraModule's ship view around `ShipViewAnchor`, cut in and out behind a brief black screen (`ILoadingScreenService.CoverBriefly`, `ShipFlightSettings.HelmViewCoverSeconds` / `HelmViewUncoverSeconds`); pressing to sit or stand there goes through `ISeatStationCoveredUse` (`ShipSitInteractable.OwnerUse`): the screen covers first and the request is sent in the dark, so the jump to the seat is hidden too (Jump to stand up is not covered that way), (a child of `ShipPlatform` at the ship's middle that follows only the ship's heading, so the view stays level) and ends it on standing up; the anchor is looked up only then, as a helm view can be built without a ship. Jump stands up from any seat (`ShipRider`) |
-| Deck debugging | `ShipModule/Scripts/Debug/` (editor / development builds only): `DeckFeelHarness` (deck feel measurements), `ShipStatsDebugOverlay` (also the hull), `ShipHullDebugSystem`, `WeaponDebugTargetSystem`, and, in their own modules, `ShipImpactModule/Scripts/Debug/ShipRockImpactDebugSystem` (see [ShipImpactModule](../ShipImpactModule/AGENTS.md)) and `ShipDamageModule/Scripts/Debug/ShipDamageDebugSystem`: each registers its actions in the debug window (see [DebugModule](../DebugModule/AGENTS.md)); `ShipDebugActionConditions` holds their availability checks (host, a ship, in flight). There are no debug keys any more |
+| Deck debugging | `ShipModule/Scripts/Debug/` (editor / development builds only): `DeckFeelHarness` (deck feel measurements), `ShipHullDebugSystem` (the on-screen ship stats line was removed on 2026-12-06), `WeaponDebugTargetSystem`, and, in their own modules, `ShipImpactModule/Scripts/Debug/ShipRockImpactDebugSystem` (see [ShipImpactModule](../ShipImpactModule/AGENTS.md)) and `ShipDamageModule/Scripts/Debug/ShipDamageDebugSystem`: each registers its actions in the debug window (see [DebugModule](../DebugModule/AGENTS.md)); `ShipDebugActionConditions` holds their availability checks (host, a ship, in flight). There are no debug keys any more |
 
 ## Tests
 - `Features.ShipModule.Editor.Tests`

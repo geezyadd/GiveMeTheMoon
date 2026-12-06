@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33578d5ba1a8825418825dba0f7bda97, type: 3}
   m_Name: Tooltip_HelmSeat
   m_EditorClassIdentifier: 
-  _title: 'Helm seat'
-  _description: 'Sit here to steer the ship. Press Q to stand up.'
-  _actionHint: 'Sit'
+  _title: Helm seat
+  _description: 'Sit here to steer the ship: A / D turn it. Press Q to stand up.'
+  _actionHint: Sit

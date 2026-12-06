@@ -16,6 +16,12 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.Bind<IShopItemStatsService>().To<ShopItemStatsService>().AsSingle();
             Container.Bind<IShopItemSpawnService>().To<ShopItemSpawnService>().AsSingle();
             Container.Bind<IShopPurchaseSystem>().To<ShopPurchaseSystem>().AsSingle();
+            Container.Bind<ShopSaleRequestEventClass>().AsSingle();
+            Container.Bind<ShopBoughtHereModel>().AsSingle();
+            Container.Bind<ShopSaleOfferModel>().AsSingle();
+            Container.Bind<IShopSaleRule>().To<ShopSaleRule>().AsSingle();
+            Container.Bind<IShopSaleSystem>().To<ShopSaleSystem>().AsSingle();
+            Container.BindInterfacesTo<ShopSaleOfferSystem>().AsSingle();
             Container.Bind<IReviveRule>().To<ReviveRule>().AsSingle();
             Container.BindInterfacesTo<ReviveConfigurationValidator>().AsSingle();
             Container.BindInterfacesTo<ShopCatalogTabsValidator>().AsSingle();

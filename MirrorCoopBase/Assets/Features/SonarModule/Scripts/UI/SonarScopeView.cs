@@ -8,7 +8,7 @@ namespace Features.SonarModule.Scripts.UI {
     // The round scope: range rings with their distances, the ship's nose up in the middle, north and the station's
     // bearing on the edge, the ping wave as a growing ring, the echoes as buttons from a pool (an echo is as big as
     // its contact, never smaller than its kind's icon), the legend of the kinds, the hint, the ping button with its
-    // cooldown fill and the status line.
+    // cooldown fill and the status line; a tactical radar adds the course line ahead of the nose.
     public sealed class SonarScopeView : SonarScopeViewBase {
         private const float HALF = 0.5f;
 
@@ -30,9 +30,12 @@ namespace Features.SonarModule.Scripts.UI {
         [SerializeField] private Button _closeButton;
         [SerializeField] private Text _status;
         [SerializeField] private GameObject _noise;
+        [Tooltip("A thin line from the scope's middle up (the nose), pivot at its bottom; its height is the course's share of the scope's radius.")]
+        [SerializeField] private RectTransform _courseLine;
 
         private readonly List<SonarBlipButton> _blips = new();
         private readonly List<Text> _ringLabels = new();
+        private readonly List<SonarLegendRow> _legendRows = new();
 
         private float ScopeRadiusPixels => _scope.rect.width * HALF;
 
@@ -79,10 +82,25 @@ namespace Features.SonarModule.Scripts.UI {
         public override void ShowRingLabel(int ringIndex, string text) =>
             _ringLabels[ringIndex].text = text;
 
+        // Called again when another radar tier stands in the socket: the old rows go.
         public override void ShowLegend(IReadOnlyList<SonarContactKind> kinds) {
             _legendRowTemplate.gameObject.SetActive(false);
-            foreach (SonarContactKind kind in kinds)
-                Instantiate(_legendRowTemplate, _legendRowTemplate.transform.parent).Show(kind);
+            foreach (SonarLegendRow row in _legendRows)
+                Destroy(row.gameObject);
+            _legendRows.Clear();
+            foreach (SonarContactKind kind in kinds) {
+                SonarLegendRow row = Instantiate(_legendRowTemplate, _legendRowTemplate.transform.parent);
+                row.gameObject.SetActive(true);
+                row.Show(kind);
+                _legendRows.Add(row);
+            }
+        }
+
+        public override void ShowCourse(float share) {
+            bool isShown = share > 0f;
+            _courseLine.gameObject.SetActive(isShown);
+            if (isShown)
+                _courseLine.sizeDelta = new Vector2(_courseLine.sizeDelta.x, share * ScopeRadiusPixels);
         }
 
         public override void ShowHint(string text) =>

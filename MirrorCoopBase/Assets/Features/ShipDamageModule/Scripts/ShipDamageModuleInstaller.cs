@@ -19,7 +19,6 @@ namespace Features.ShipDamageModule.Scripts {
             Container.BindInterfacesTo<ShipHullLeakRule>().AsSingle();
             Container.BindInterfacesTo<ShipHullLeakSystem>().AsSingle();
             Container.BindInterfacesTo<Threats.RandomBreachThreatHandler>().AsSingle();
-            Container.BindInterfacesTo<Threats.RandomBreakdownThreatHandler>().AsSingle();
             Container.BindInterfacesTo<ComponentRegistry<ShipToolRack>>().AsSingle();
             Container.BindInterfacesTo<ShipToolRackStockService>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

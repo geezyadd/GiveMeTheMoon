@@ -21,3 +21,5 @@ MonoBehaviour:
   _markReachMeters: 40
   _isMarkable: 1
   _isShownBeyondRange: 1
+  _isLandmark: 1
+  _isMovingThreat: 0

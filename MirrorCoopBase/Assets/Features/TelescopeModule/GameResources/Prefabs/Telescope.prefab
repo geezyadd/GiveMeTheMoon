@@ -193,7 +193,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sceneId: 0
-  _assetId: 0
+  _assetId: 3409979435
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
@@ -249,6 +249,7 @@ MonoBehaviour:
   _outline: {fileID: 6870620854015073169}
   _mount: {fileID: 3646747411473085208}
   _collider: {fileID: 5435856234148157086}
+  _isFixed: 0
 --- !u!114 &2871542870054136703
 MonoBehaviour:
   m_ObjectHideFlags: 0

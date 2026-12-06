@@ -2,6 +2,8 @@ using Features.ContractModule.Scripts.Core;
 using Features.ContractModule.Scripts.Server;
 using Features.ContractModule.Scripts.Sources;
 using Features.ContractModule.Scripts.Systems;
+using Features.ContractModule.Scripts.UI;
+using Features.ContractModule.Scripts.UI.Tasks;
 using Features.SonarModule.Contracts;
 using Zenject;
 
@@ -32,6 +34,8 @@ namespace Features.ContractModule.Scripts.Installers {
             Container.BindInterfacesTo<ContractBoardWindowSystem>().AsSingle();
             Container.BindInterfacesTo<ContractBoardRangeSystem>().AsSingle();
             Container.BindInterfacesTo<ContractHudWindowSystem>().AsSingle();
+            Container.Bind<IContractProgressText>().To<ContractProgressText>().AsSingle();
+            Container.Bind<ICrewTaskRule>().To<CrewTaskRule>().AsSingle();
             Container.BindInterfacesTo<ContractTensionLimitsSystem>().AsSingle();
             InstallPointsOfInterest();
         }

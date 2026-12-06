@@ -31,8 +31,8 @@ namespace Features.MeteorModule.Scripts.Server {
             return shower;
         }
 
-        // Launches every meteor whose time came, aimed at the ship as it flies now.
-        public void LaunchDue(double now, Vector3 shipPosition, Vector3 shipVelocity) {
+        // Launches every meteor whose time came, aimed at the ship as it flies now (its helm's turn rate sets the flight).
+        public void LaunchDue(double now, Vector3 shipPosition, Vector3 shipVelocity, float turnRateMultiplier) {
             for (int s = 0; s < _showers.Count; s++) {
                 MeteorShower shower = _showers[s];
                 MeteorShot[] shots = _shots[shower.Id];
@@ -40,7 +40,7 @@ namespace Features.MeteorModule.Scripts.Server {
                     if (shower.HasLaunch(i) || shower.IsOver(i) || shots[i].LaunchTime > now)
                         continue;
 
-                    MeteorLaunch meteor = _meteorShowerPlanner.Aim(shots[i], shipPosition, shipVelocity);
+                    MeteorLaunch meteor = _meteorShowerPlanner.Aim(shots[i], shipPosition, shipVelocity, turnRateMultiplier);
                     shower.Launch(i, meteor);
                     shower.SetHealth(i, _configuration.GetSize(meteor.Size).Health);
                     NetworkServer.SendToAll(new MeteorLaunchMessage { ShowerId = shower.Id, Index = (ushort)i, Meteor = meteor });
@@ -59,11 +59,19 @@ namespace Features.MeteorModule.Scripts.Server {
             }
         }
 
+        // The director called the shower off: its meteors still to launch never will.
+        public void DropPending(MeteorShower shower) {
+            for (int i = 0; i < shower.Count; i++) {
+                if (!shower.HasLaunch(i))
+                    shower.End(i);
+            }
+        }
+
         public bool TryGetFlying(int showerId, int index, double now, out MeteorShower shower) {
             for (int i = 0; i < _showers.Count; i++) {
                 shower = _showers[i];
                 if (shower.Id == showerId)
-                    return index >= 0 && index < shower.Count && shower.IsFlying(index, now, _configuration.LifeSeconds);
+                    return index >= 0 && index < shower.Count && shower.IsFlying(index, now, _configuration.FlightAfterAimSeconds);
             }
 
             shower = null;
@@ -77,7 +85,7 @@ namespace Features.MeteorModule.Scripts.Server {
 
         public void RemoveDone(double now) {
             for (int i = _showers.Count - 1; i >= 0; i--) {
-                if (!_showers[i].IsDone(now, _configuration.LifeSeconds))
+                if (!_showers[i].IsDone(now, _configuration.FlightAfterAimSeconds))
                     continue;
 
                 _shots.Remove(_showers[i].Id);

@@ -128,6 +128,7 @@ namespace Features.ShipModule.Scripts {
                 ? debugSteer
                 : canSteer ? _steering.ReadSteer() : 0f;
             _flight.SetSteer(steer);
+            _flight.SetTurnRateMultiplier(_modules.GetTurnRateMultiplier());
             PushTravelSpeed();
             SimulateFlight(dt);
         }

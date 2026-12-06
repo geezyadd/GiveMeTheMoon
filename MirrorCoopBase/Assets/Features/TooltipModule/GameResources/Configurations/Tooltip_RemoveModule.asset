@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33578d5ba1a8825418825dba0f7bda97, type: 3}
   m_Name: Tooltip_RemoveModule
   m_EditorClassIdentifier: 
-  _title: 'Remove module'
-  _description: 'Take the installed module back into your hands.'
-  _actionHint: 'Remove'
+  _title: Remove module
+  _description: Hold Q with a free hand to take the module out into your hands.
+  _actionHint: '[Q] Hold to remove'

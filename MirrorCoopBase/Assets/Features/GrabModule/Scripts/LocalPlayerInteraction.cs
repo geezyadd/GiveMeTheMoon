@@ -13,7 +13,8 @@ namespace Features.GrabModule.Scripts {
     // this frame is drawn: before that, the camera still stands where the last frame left it and on the flying ship
     // everything else has already moved on), one highlight, and one handler for the interact
     // button, so a press either uses an interactable or grabs an item, never both. A hold target (a repair) is used with
-    // the fire button instead: held until it is released or the crosshair leaves it; the interact button skips it. A held control is moved by the mouse, with the view locked, until
+    // the fire button instead, or with the release button when it asks for it (taking a module out of its socket): held
+    // until it is released or the crosshair leaves it; the interact button skips it. A held control is moved by the mouse, with the view locked, until
     // the button is released, the player is blocked or the server gives the control away. The release button (drop or
     // throw) is the inventory's: it calls ReleaseHeld for a drop.
     public sealed class LocalPlayerInteraction : NetworkBehaviour {
@@ -59,6 +60,8 @@ namespace Features.GrabModule.Scripts {
             _input.Grab.Canceled += EndInteract;
             _input.Fire.Started += BeginHoldUse;
             _input.Fire.Canceled += EndHoldUse;
+            _input.Release.Started += BeginReleaseHoldUse;
+            _input.Release.Canceled += EndHoldUse;
             _input.Look.VectorChangedPerformed += MoveHeldControl;
             _use.OnHoldProgressChanged += OnHoldProgressChanged;
             _cameras.CameraMoved += OnCameraMoved;
@@ -69,6 +72,8 @@ namespace Features.GrabModule.Scripts {
             _input.Grab.Canceled -= EndInteract;
             _input.Fire.Started -= BeginHoldUse;
             _input.Fire.Canceled -= EndHoldUse;
+            _input.Release.Started -= BeginReleaseHoldUse;
+            _input.Release.Canceled -= EndHoldUse;
             _input.Look.VectorChangedPerformed -= MoveHeldControl;
             _use.OnHoldProgressChanged -= OnHoldProgressChanged;
             _cameras.CameraMoved -= OnCameraMoved;
@@ -99,8 +104,14 @@ namespace Features.GrabModule.Scripts {
 
         // The fire button on a hold target starts holding it (the server runs the progress).
         private void BeginHoldUse() {
-            if (_controlBlock.IsBlocked == false && IsHoldTarget(_target.Usable))
+            if (_controlBlock.IsBlocked == false && IsHoldTarget(_target.Usable) && _target.Usable.IsHeldWithRelease == false)
                 _use.RequestUse(_target.Usable);
+        }
+
+        // The release button on a hold target that asks for it (a module to take out) starts holding it.
+        private void BeginReleaseHoldUse() {
+            if (_controlBlock.IsBlocked == false && IsHoldTarget(_target.ReleaseUsable))
+                _use.RequestUse(_target.ReleaseUsable);
         }
 
         private void EndHoldUse() =>
@@ -181,7 +192,8 @@ namespace Features.GrabModule.Scripts {
         }
 
         private bool IsHoldTargetLost() =>
-            _use.RequestedHoldTarget != null && _use.RequestedHoldTarget != _target.Usable;
+            _use.RequestedHoldTarget != null && _use.RequestedHoldTarget != _target.Usable
+            && _use.RequestedHoldTarget != _target.ReleaseUsable;
 
         private InteractionTarget FindTarget() {
             // From the pilot's far view of the ship nothing in reach is aimed at.
@@ -193,6 +205,7 @@ namespace Features.GrabModule.Scripts {
 
             InteractableBase usable = null;
             InteractableBase lookedAt = null;
+            InteractableBase releaseUsable = null;
             for (int i = 0; i < interactables.Length; i++) {
                 InteractableBase interactable = interactables[i];
                 if (interactable == null)
@@ -201,12 +214,15 @@ namespace Features.GrabModule.Scripts {
                 if (lookedAt == null)
                     lookedAt = interactable;
 
-                if (usable == null && _use.CanUse(interactable))
+                bool canUse = _use.CanUse(interactable);
+                if (usable == null && canUse)
                     usable = interactable;
+                if (releaseUsable == null && canUse && interactable.IsHeldWithRelease)
+                    releaseUsable = interactable;
             }
 
             bool canGrab = grabbable != null && grabbable.CanBeGrabbed && _grab.CanTake(grabbable);
-            return new InteractionTarget(canGrab ? grabbable : null, usable, lookedAt);
+            return new InteractionTarget(canGrab ? grabbable : null, usable, lookedAt, releaseUsable);
         }
 
         private void OnHoldProgressChanged() =>

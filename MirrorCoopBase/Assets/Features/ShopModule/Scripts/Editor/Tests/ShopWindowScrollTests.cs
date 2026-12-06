@@ -38,7 +38,7 @@ namespace Features.ShopModule.Editor.Tests {
             _view = window.GetComponentInChildren<ShopView>(true);
             _view.SetTabs(new[] { "Weapons", "Engines" });
             _view.SetItems(CreateItems());
-            _view.ShowTab(0, false);
+            _view.ShowTab(0, ShopTabSection.Items);
             _scroll = window.GetComponentInChildren<ScrollRect>(true);
             Assert.IsNotNull(_scroll, "The shop window has no scroll view.");
             Canvas.ForceUpdateCanvases();
@@ -49,14 +49,14 @@ namespace Features.ShopModule.Editor.Tests {
 
         [Test]
         public void WhenAnotherTabIsOpened_ThenOnlyItsItemsAreListed() {
-            _view.ShowTab(1, false);
+            _view.ShowTab(1, ShopTabSection.Items);
 
             Assert.AreEqual(OTHER_TAB_ITEM_COUNT, FindActiveRows(_scroll.content).Count, "The open tab lists other tabs' items.");
         }
 
         [Test]
         public void WhenTheCrewTabIsOpened_ThenTheItemListIsHidden() {
-            _view.ShowTab(1, true);
+            _view.ShowTab(1, ShopTabSection.Crew);
 
             Assert.IsFalse(_scroll.gameObject.activeInHierarchy, "The crew tab still shows the item list.");
         }
