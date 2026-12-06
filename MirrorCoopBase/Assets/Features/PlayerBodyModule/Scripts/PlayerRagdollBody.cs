@@ -57,6 +57,8 @@ namespace Features.PlayerBodyModule {
         private bool _hasDrawnYaw;
         private float _lastDrawnYaw;
 
+        public bool IsAwake => _isAwake;
+
         [Inject]
         private void Construct(CameraCarryTurnModel cameraCarryTurnModel) =>
             _cameraCarryTurnModel = cameraCarryTurnModel;

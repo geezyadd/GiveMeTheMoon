@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: feabbfb9bef15f24f89797d005640aa6, type: 3}
+  m_Name: FirstPersonViewMotionConfiguration_Default
+  m_EditorClassIdentifier: 
+  _viewFadeSeconds: 0.2
+  _walkSpeed: 5
+  _runSpeed: 8
+  _strafeMaxTilt: 3
+  _strafeSmoothSeconds: 0.3
+  _breathHeight: 0.004
+  _breathPeriod: 4
+  _breathPitch: 0.6
+  _breathPitchPeriod: 4
+  _walkBobHeight: 0.1
+  _walkBobSway: 0.06
+  _walkStepLength: 2.4
+  _runBobHeight: 0.15
+  _runBobSway: 0.09
+  _runStepLength: 3.2
+  _bobSmoothSeconds: 0.3
+  _lookLagSeconds: 0.04
+  _lookMaxLag: 2
+  _turnRollMax: 2
+  _turnRollFullSpeed: 180
+  _turnRollSmoothSeconds: 0.12

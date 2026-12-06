@@ -16,6 +16,7 @@ namespace Features.InputModule.Realization.Scripts.Generated {
         public InputVector2Actions Look { get; set; } = new();
         public InputDefaultActions Grab { get; set; } = new();
         public InputDefaultActions Fire { get; set; } = new();
+        public InputDefaultActions HandHold { get; set; } = new();
         public InputDefaultActions Release { get; set; } = new();
         public InputDefaultActions Reload { get; set; } = new();
         public InputDefaultActions ToggleCursor { get; set; } = new();
@@ -134,6 +135,12 @@ namespace Features.InputModule.Realization.Scripts.Generated {
             if(context.started)Fire.Started?.Invoke();
             if(context.performed)Fire.Performed?.Invoke();
             if(context.canceled)Fire.Canceled?.Invoke();
+        }
+        public void OnHandHold(InputAction.CallbackContext context)
+         {
+            if(context.started)HandHold.Started?.Invoke();
+            if(context.performed)HandHold.Performed?.Invoke();
+            if(context.canceled)HandHold.Canceled?.Invoke();
         }
         public void OnRelease(InputAction.CallbackContext context)
          {

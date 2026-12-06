@@ -3,6 +3,7 @@ using Features.CameraModule.Scripts.Models;
 using Features.CameraModule.Scripts.Services;
 using Features.CameraModule.Scripts.Settings;
 using Features.CameraModule.Scripts.Shake;
+using Features.CameraModule.Scripts.ViewMotion;
 using Features.GameCoreModule.Contracts;
 using Zenject;
 
@@ -11,6 +12,7 @@ namespace Features.CameraModule.Scripts {
         public override void InstallBindings() {
             Container.Bind<CursorModel>().AsSingle();
             Container.Bind<CameraLookLockModel>().AsSingle();
+            Container.Bind<CameraViewMotion>().AsSingle();
             Container.BindInterfacesTo<GameCameraService>().AsSingle();
             Container.BindInterfacesTo<CameraLookDriver>().AsSingle();
             Container.BindInterfacesTo<CameraSwitchBinder>().AsSingle();

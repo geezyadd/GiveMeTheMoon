@@ -1,5 +1,6 @@
 using System;
 using Features.CameraModule.Scripts.Models;
+using Features.CameraModule.Scripts.ViewMotion;
 using Features.GameCoreModule.Contracts;
 using Features.ScreenShakeModule;
 using Unity.Cinemachine;
@@ -21,6 +22,7 @@ namespace Features.CameraModule.Scripts.Services {
         private readonly CameraCatalog _catalog;
         private readonly ScreenShakeModel _screenShakeModel;
         private readonly FreeCameraModel _freeCameraModel;
+        private readonly CameraViewMotion _viewMotion;
 
         private Transform _root;
         private Camera _output;
@@ -37,11 +39,13 @@ namespace Features.CameraModule.Scripts.Services {
             GameCameraModel model,
             CameraCatalog catalog,
             ScreenShakeModel screenShakeModel,
-            FreeCameraModel freeCameraModel) {
+            FreeCameraModel freeCameraModel,
+            CameraViewMotion viewMotion) {
             _model = model;
             _catalog = catalog;
             _screenShakeModel = screenShakeModel;
             _freeCameraModel = freeCameraModel;
+            _viewMotion = viewMotion;
         }
 
         public string ActiveId => _model.ActiveId;
@@ -508,7 +512,7 @@ namespace Features.CameraModule.Scripts.Services {
                 _lookRig = pivot.GetComponent<CameraLookRig>();
 
             if (_lookRig != null)
-                _lookRig.Apply();
+                _lookRig.Apply(_viewMotion.Advance(_lookRig, Time.deltaTime));
 
             if (_model.ShipViewPivot == null || _model.ShipViewPivot.TryGetComponent(out CameraLookRig shipRig) == false)
                 return;
