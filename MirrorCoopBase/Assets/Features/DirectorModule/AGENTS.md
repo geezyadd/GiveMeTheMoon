@@ -63,16 +63,18 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
 - **Fairness:** no new card while the whole living crew drifts overboard.
 - **One card at a time** (`CardOverlapRule`): no new threat while a threat still runs or a positive card stands (the
   trader's island, until the ship leaves it), and no positive card while either runs. Cards that do everything at once
-  (breach, breakdown) never block; the meteor shower runs while its meteors fly, a tentacle while it holds on. A debug
+  (breach) never block; the meteor shower runs while its meteors fly, a tentacle while it holds on. A debug
   start ignores the rule.
 - **Pressure holds** (`_holds`, `DirectorHoldRule`): while all of a hold's conditions hold, a relief hold sends the
   director to relief and keeps it there; a pause hold (`_isRelief: 0`) only stops new cards. Shipped: `open_breaches`
   (pause at `open_breaches >= 3`) and `players_at_poi` (relief while `players_at_poi >= 1`: a living player within a
-  contract point's clear radius, on its islands or on the ship over it; ContractModule's `ContractPoiDirectorSensor`).
-  A card already running when a hold begins runs on to its end.
+  contract point's calm radius (`PoiVariantDefinition.DirectorCalmRadius`: the clear radius plus `_directorCalmMargin`,
+  100 m), on its islands or on the ship stopped near it; ContractModule's `ContractPoiDirectorSensor`).
+  When a relief hold begins it cancels the threats still running (`IThreatRun.Cancel`; the meteor shower drops its
+  meteors still to launch, the ones in flight finish); a pause hold lets them run on; positive cards are never cancelled.
 - **Shipped cards** (`DirectorConfiguration_Default`): `ship_random_breach` (0.15, weight 0.15: rare, cooldown 240 s, while
-  `hull_share > 0.3` and `open_breaches < 1`) and `ship_random_breakdown` (0.15, weight 0.15: rare, cooldown 240 s, while
-  `broken_modules < 1`), handlers in ShipDamageModule; `ship_meteor_shower` (0.4, amount 8 meteors, weight 1, cooldown
+  `hull_share > 0.3` and `open_breaches < 1`), handler in ShipDamageModule (`ship_random_breakdown` was removed on
+  2026-12-06); `ship_meteor_shower` (0.4, amount 8 meteors, weight 1, cooldown
   60 s), handler in [MeteorModule](../MeteorModule/AGENTS.md); `ship_tentacle_anchor` (0.5, weight 1, cooldown 90 s;
   runs until the tentacle dies), handler in [TentacleModule](../TentacleModule/AGENTS.md); positive `rest_trader`
   (weight 1, cooldown 180 s; runs while its island stands), handler in [TraderModule](../TraderModule/AGENTS.md); positive `rest_flyby` (weight 1, cooldown 120 s; runs while the corvette

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33578d5ba1a8825418825dba0f7bda97, type: 3}
   m_Name: Tooltip_HelmSocket
   m_EditorClassIdentifier: 
-  _title: 'Helm socket'
-  _description: 'Empty helm socket. Hold a helm and use it here.'
-  _actionHint: ''
+  _title: Helm socket
+  _description: 'Empty helm socket: the ship cannot launch without a helm. Buy one
+    in the shop and install it here.'
+  _actionHint: 

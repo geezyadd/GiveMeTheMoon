@@ -35,3 +35,4 @@ MonoBehaviour:
     _damage: 12
     _impactStrength: 0.9
     _health: 60
+  _sonarKind: {fileID: 11400000, guid: 64129d3e104df5544b201e04daba0c54, type: 2}

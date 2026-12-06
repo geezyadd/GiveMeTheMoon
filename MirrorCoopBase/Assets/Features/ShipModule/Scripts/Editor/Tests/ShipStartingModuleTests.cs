@@ -11,17 +11,16 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
         private const int LOOP_INDEX = 0;
 
         [Test]
-        public void WhenShipPrefabLoaded_ThenAControlSocketStartsWithANonRemovableControlModule() {
+        // The crew buys its helm at the first station: the control socket starts empty and its helm comes out with Q.
+        public void WhenShipPrefabLoaded_ThenTheControlSocketStartsEmptyAndItsHelmCanBeTakenOut() {
             int controlSockets = 0;
             foreach (ShipSocket socket in LoadShipSockets()) {
                 if (socket.AcceptedType != ShipModuleType.Control)
                     continue;
 
                 controlSockets++;
-                ModuleDefinition module = ReadStartingModule(socket);
-                Assert.IsNotNull(module, socket.name + " has no starting module: the ship would start without a helm.");
-                Assert.IsTrue(module.IsControlModule, socket.name + " starts with a module the pilot cannot steer with.");
-                Assert.IsFalse(module.IsRemovable, socket.name + " starts with a module the crew can take out.");
+                Assert.IsNull(ReadStartingModule(socket), socket.name + " starts with a helm: the crew should buy one.");
+                Assert.IsNotNull(socket.GetComponent<ShipUninstallInteractable>(), socket.name + " has no way to take its helm out.");
             }
 
             Assert.AreEqual(1, controlSockets, "The ship should have exactly one control socket.");

@@ -15,7 +15,9 @@ namespace Features.MeteorModule.Scripts.Server {
             _shower = shower;
         }
 
-        public void Cancel() { }
+        // The meteors still to launch never will; the ones in flight finish their flight.
+        public void Cancel() =>
+            _meteorShowerServer.DropPending(_shower);
 
         private bool Contains() {
             for (int i = 0; i < _meteorShowerServer.Showers.Count; i++) {

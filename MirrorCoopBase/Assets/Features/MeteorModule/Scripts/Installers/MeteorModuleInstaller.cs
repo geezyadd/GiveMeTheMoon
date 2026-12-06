@@ -2,6 +2,7 @@ using Features.MeteorModule.Scripts.Core;
 using Features.MeteorModule.Scripts.Network;
 using Features.MeteorModule.Scripts.Server;
 using Features.MeteorModule.Scripts.View;
+using Features.SonarModule.Contracts;
 using Zenject;
 
 namespace Features.MeteorModule.Scripts.Installers {
@@ -17,6 +18,7 @@ namespace Features.MeteorModule.Scripts.Installers {
             Container.Bind<MeteorWeaponTarget>().AsSingle();
             Container.BindInterfacesTo<MeteorWeaponTargetSystem>().AsSingle();
             Container.BindInterfacesAndSelfTo<MeteorShowerView>().AsSingle();
+            Container.Bind<ISonarLiveContactSource>().To<Sonar.MeteorSonarContactSource>().AsSingle();
             Container.Bind<IMeteorNetworkChannel>().To<MeteorNetworkChannel>().AsSingle();
         }
     }

@@ -28,6 +28,8 @@ namespace Features.ShipModule.Scripts {
         [SerializeField] private bool _isRemovable;
         [Tooltip("When installed, the helm pilot steers the ship by hand.")]
         [SerializeField] private bool _isControlModule;
+        [Tooltip("A control module only: the ship's turn rate times this (1 = the flight settings' turn rate).")]
+        [SerializeField, Min(0.05f)] private float _turnRateMultiplier = 1f;
         [Tooltip("A rock impact nearby can break this module; a broken module stays installed but does not work.")]
         [SerializeField] private bool _canBreak = true;
         [Tooltip("Multiplies the configured break chance of an impact for this module: 1 = as configured.")]
@@ -44,6 +46,7 @@ namespace Features.ShipModule.Scripts {
         public IReadOnlyList<StatModifierEntry> StatModifiers => _statModifiers;
         public bool IsRemovable => _isRemovable;
         public bool IsControlModule => _isControlModule;
+        public float TurnRateMultiplier => _turnRateMultiplier;
         public bool CanBreak => _canBreak;
         public float BreakChanceMultiplier => _breakChanceMultiplier;
     }

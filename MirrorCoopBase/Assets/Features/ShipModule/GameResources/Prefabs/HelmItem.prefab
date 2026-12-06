@@ -175,6 +175,14 @@ MonoBehaviour:
   _rb: {fileID: 2602851584363655409}
   _networkBody: {fileID: 6662794436016138810}
   _outline: {fileID: 7095471338007004886}
+  _canStoreInInventory: 0
+  _equipSound:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
 --- !u!114 &8434903783980145932
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -279,7 +287,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 2127736537512667700, guid: dce38eb82fff8874f91deb55359eb1f4, type: 3}
+    - {fileID: 1492569836942902581, guid: dce38eb82fff8874f91deb55359eb1f4, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []

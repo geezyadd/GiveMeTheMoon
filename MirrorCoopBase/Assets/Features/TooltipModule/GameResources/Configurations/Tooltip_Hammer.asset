@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Tooltip_Hammer
   m_EditorClassIdentifier: 
   _title: Hammer
-  _description: Patches hull breaches. Hold it, look at a breach and hold the use
-    key.
+  _description: Patches hull breaches. Hold it, look at a breach and hold the left
+    mouse button.
   _actionHint: Grab

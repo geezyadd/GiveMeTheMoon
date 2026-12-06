@@ -20,6 +20,8 @@ namespace Features.ContractModule.Scripts.Configurations {
         [SerializeField] private PoiObjectiveDefinition _objective;
         [SerializeField, Min(0f)] private float _zoneRadius = 40f;
         [SerializeField, Min(0f)] private float _rockClearance = 20f;
+        [Tooltip("How far beyond the clear radius the director still counts the crew as at the point (no threat cards), m.")]
+        [SerializeField, Min(0f)] private float _directorCalmMargin = 100f;
         [Tooltip("The fewest live players the point can be played with: it is never mixed into a contract for fewer.")]
         [SerializeField, Min(1)] private int _minPlayers = 1;
         [Tooltip("The first flight of a run (its LoopIndex, 0 = the first flight) the point may come up in.")]
@@ -43,6 +45,10 @@ namespace Features.ContractModule.Scripts.Configurations {
         // The radius the field keeps free of rocks around the point.
         public float ClearRadius =>
             _zoneRadius + _rockClearance;
+
+        // The radius within which the director sends no threat cards: the clear radius and its calm margin.
+        public float DirectorCalmRadius =>
+            ClearRadius + _directorCalmMargin;
 
         public IReadOnlyList<PoiSlotFillRule> SlotFillRules =>
             _slotFillRules;

@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace Features.ShipModule.Scripts {
     internal sealed class ShipModules : IShipModules {
@@ -54,6 +55,16 @@ namespace Features.ShipModule.Scripts {
             }
 
             return false;
+        }
+
+        public float GetTurnRateMultiplier() {
+            float best = 0f;
+            for (int i = 0; i < _sockets.Length; i++) {
+                if (_sockets[i].TryGetInstalledModule(out ModuleDefinition module) && module.IsControlModule)
+                    best = Mathf.Max(best, module.TurnRateMultiplier);
+            }
+
+            return best > 0f ? best : 1f;
         }
 
         internal void ApplyDefaultStats() =>

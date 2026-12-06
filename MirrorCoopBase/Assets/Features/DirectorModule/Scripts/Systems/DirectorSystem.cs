@@ -126,14 +126,28 @@ namespace Features.DirectorModule.Scripts.Systems {
                 if (hold.IsRelief && _tensionModel.Phase != TensionPhase.Relief)
                     _tensionPacing.Force(TensionPhase.Relief);
 
-                if (hold.IsRelief)
+                if (hold.IsRelief) {
                     _phaseBudget = 0f;
+                    CancelThreats();
+                }
             }
             else if (isHeld == false && _activeHold != null)
                 Debug.Log($"{LOG_PREFIX}hold over: {_activeHold.DisplayName}");
 
             _activeHold = isHeld ? hold : null;
             return isHeld && hold.IsRelief;
+        }
+
+        // A relief hold (the crew at a point of interest) calls off the threats still running; positive cards stay.
+        private void CancelThreats() {
+            foreach (IThreatRun run in _threatRuns) {
+                if (run.IsFinished == false)
+                    run.Cancel();
+            }
+
+            if (_threatRuns.Count > 0)
+                Debug.Log($"{LOG_PREFIX}hold cancelled {_threatRuns.Count} running threat(s)");
+            _threatRuns.Clear();
         }
 
         private void BeginCruise() {

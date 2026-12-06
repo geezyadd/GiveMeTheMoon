@@ -17,5 +17,11 @@ namespace Features.ShopModule.Editor.Tests {
             Balance += amount;
             Earnings++;
         }
+
+        public void ServerRecordPurchase(string moduleId, int stationIndex) =>
+            throw new NotSupportedException();
+
+        public bool ServerTakeBoughtHere(string moduleId, int stationIndex) =>
+            throw new NotSupportedException();
     }
 }

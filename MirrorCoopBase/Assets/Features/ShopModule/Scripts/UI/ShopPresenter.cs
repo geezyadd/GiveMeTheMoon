@@ -15,6 +15,9 @@ namespace Features.ShopModule.Scripts.UI {
         private const string HAND_WEAPON_TYPE = "Hand weapon";
         private const string HAND_WEAPON_STATS_FORMAT = "Damage {0:0.##}   One shot every {1:0.#} s   Range {2:0} m";
         private const string PRICE_FORMAT = "{0:N0}";
+        private const string SALE_BOUGHT_HERE = "Bought at this station: full price back";
+        private const string SALE_ELSEWHERE = "Bought elsewhere: half price";
+        private const string SALE_OCCUPIED = "Someone is sitting at it: selling stands them up.";
 
         private readonly ShopCatalog _shopCatalog;
         private readonly IReadOnlyWalletModel _walletModel;
@@ -22,6 +25,8 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly IShopPurchaseService _shopPurchaseService;
         private readonly ShopPurchaseRequestEventClass _shopPurchaseRequestEventClass;
         private readonly ShopModel _shopModel;
+        private readonly ShopSaleOfferModel _shopSaleOfferModel;
+        private readonly ShopSaleRequestEventClass _shopSaleRequestEventClass;
 
         public ShopPresenter(
             ShopCatalog shopCatalog,
@@ -29,7 +34,11 @@ namespace Features.ShopModule.Scripts.UI {
             IShopItemStatsService shopItemStatsService,
             IShopPurchaseService shopPurchaseService,
             ShopPurchaseRequestEventClass shopPurchaseRequestEventClass,
-            ShopModel shopModel) {
+            ShopModel shopModel,
+            ShopSaleOfferModel shopSaleOfferModel,
+            ShopSaleRequestEventClass shopSaleRequestEventClass) {
+            _shopSaleOfferModel = shopSaleOfferModel;
+            _shopSaleRequestEventClass = shopSaleRequestEventClass;
             _shopCatalog = shopCatalog;
             _walletModel = walletModel;
             _shopItemStatsService = shopItemStatsService;
@@ -44,8 +53,11 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnBuyClicked += OnBuyClicked;
             View.OnTabClicked += OnTabClicked;
             View.OnCloseClicked += OnCloseClicked;
+            View.OnSellClicked += OnSellClicked;
             _walletModel.OnBalanceChanged += OnBalanceChanged;
+            _shopSaleOfferModel.OnChanged += OnSaleOfferChanged;
             OnBalanceChanged();
+            OnSaleOfferChanged();
             OnTabClicked(0);
         }
 
@@ -53,7 +65,9 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnBuyClicked -= OnBuyClicked;
             View.OnTabClicked -= OnTabClicked;
             View.OnCloseClicked -= OnCloseClicked;
+            View.OnSellClicked -= OnSellClicked;
             _walletModel.OnBalanceChanged -= OnBalanceChanged;
+            _shopSaleOfferModel.OnChanged -= OnSaleOfferChanged;
         }
 
         private IReadOnlyList<ShopItemDisplay> CreateDisplays() {
@@ -66,7 +80,8 @@ namespace Features.ShopModule.Scripts.UI {
                     module.Description,
                     string.Format(PRICE_FORMAT, module.Price),
                     module.Icon,
-                    _shopCatalog.TabOfModule(module.SlotType)));
+                    _shopCatalog.TabOfModule(module.SlotType),
+                    module.Price));
 
             foreach (RepairToolDefinition tool in _shopCatalog.Tools)
                 displays.Add(new ShopItemDisplay(
@@ -76,7 +91,8 @@ namespace Features.ShopModule.Scripts.UI {
                     tool.Description,
                     string.Format(PRICE_FORMAT, tool.Price),
                     tool.Icon,
-                    _shopCatalog.TabOfRepairTools()));
+                    _shopCatalog.TabOfRepairTools(),
+                    tool.Price));
 
             foreach (HandWeaponDefinition handWeapon in _shopCatalog.HandWeapons)
                 displays.Add(new ShopItemDisplay(
@@ -86,7 +102,8 @@ namespace Features.ShopModule.Scripts.UI {
                     handWeapon.Description,
                     string.Format(PRICE_FORMAT, handWeapon.Price),
                     handWeapon.Icon,
-                    _shopCatalog.TabOfHandWeapons()));
+                    _shopCatalog.TabOfHandWeapons(),
+                    handWeapon.Price));
 
             return displays;
         }
@@ -102,7 +119,7 @@ namespace Features.ShopModule.Scripts.UI {
             if (index < 0 || index >= _shopCatalog.Tabs.Count)
                 return;
 
-            View.ShowTab(index, _shopCatalog.Tabs[index].ShowsCrew);
+            View.ShowTab(index, SectionOf(_shopCatalog.Tabs[index]));
         }
 
         private void OnBalanceChanged() {
@@ -115,5 +132,31 @@ namespace Features.ShopModule.Scripts.UI {
 
         private void OnCloseClicked() =>
             _shopModel.Close();
+
+        private static ShopTabSection SectionOf(ShopTabDefinition tab) {
+            if (tab.ShowsCrew)
+                return ShopTabSection.Crew;
+
+            return tab.ShowsSale ? ShopTabSection.Sale : ShopTabSection.Items;
+        }
+
+        private void OnSaleOfferChanged() {
+            IReadOnlyList<ShopSaleOffer> offers = _shopSaleOfferModel.Offers;
+            List<ShopSaleDisplay> displays = new(offers.Count);
+            foreach (ShopSaleOffer offer in offers)
+                displays.Add(new ShopSaleDisplay(
+                    offer.SocketId,
+                    offer.ModuleName,
+                    offer.ModuleType,
+                    offer.IsBoughtHere ? SALE_BOUGHT_HERE : SALE_ELSEWHERE,
+                    offer.HasOccupant ? SALE_OCCUPIED : string.Empty,
+                    string.Format(PRICE_FORMAT, offer.Price),
+                    offer.Icon));
+
+            View.SetSaleOffers(displays);
+        }
+
+        private void OnSellClicked(string socketId) =>
+            _shopSaleRequestEventClass.InvokeSaleRequested(socketId);
     }
 }

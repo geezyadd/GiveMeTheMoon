@@ -32,11 +32,12 @@ namespace Features.MeteorModule.Scripts.Core {
         }
 
         // The meteor's line from the ship's pose and velocity at its launch: it reaches the predicted point after the
-        // flight seconds.
-        public MeteorLaunch Aim(MeteorShot shot, Vector3 shipPosition, Vector3 shipVelocity) {
-            Vector3 aim = shipPosition + shipVelocity * _configuration.FlightSeconds + shot.AimOffset;
+        // flight seconds, longer for a slow helm (it starts farther away at the same speed).
+        public MeteorLaunch Aim(MeteorShot shot, Vector3 shipPosition, Vector3 shipVelocity, float turnRateMultiplier = 1f) {
+            float flightSeconds = _configuration.GetFlightSeconds(turnRateMultiplier);
+            Vector3 aim = shipPosition + shipVelocity * flightSeconds + shot.AimOffset;
             Vector3 velocity = -shot.From * _configuration.Speed;
-            return new MeteorLaunch(aim - velocity * _configuration.FlightSeconds, velocity, shot.LaunchTime, shot.Size);
+            return new MeteorLaunch(aim - velocity * flightSeconds, velocity, shot.LaunchTime, shot.Size, flightSeconds);
         }
 
         private Vector3 PickAimOffset() {

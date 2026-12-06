@@ -15,6 +15,7 @@ namespace Features.SonarModule.Scripts.Installers {
             Container.Bind<ISonarMarkRule>().To<SonarMarkRule>().AsSingle();
             Container.Bind<ISonarConsoleRule>().To<SonarConsoleRule>().AsSingle();
             Container.Bind<ISonarPingRule>().To<SonarPingRule>().AsSingle();
+            Container.Bind<ISonarProfileService>().To<SonarProfileService>().AsSingle();
             Container.Bind<ISonarScopeLayout>().To<SonarScopeLayout>().AsSingle();
             Container.Bind<ISonarBearingService>().To<SonarBearingService>().AsSingle();
             Container.Bind<ISonarMarkerProjection>().To<SonarMarkerProjection>().AsSingle();

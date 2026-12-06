@@ -1,4 +1,5 @@
 using Features.MeteorModule.Scripts.Core;
+using Features.SonarModule.Contracts;
 using UnityEngine;
 
 namespace Features.MeteorModule.Scripts.Configuration {
@@ -18,6 +19,9 @@ namespace Features.MeteorModule.Scripts.Configuration {
         [SerializeField, Min(0f)] private float _showerSeconds = 12f;
         [Tooltip("A meteor is in the air this many seconds before it reaches its aim point.")]
         [SerializeField, Min(0.1f)] private float _flightSeconds = 2.5f;
+        [Tooltip("A slower helm gets a longer flight to dodge: flight seconds / turn rate multiplier ^ this (0 = the same "
+                 + "flight for every helm; 0.5 = a x0.45 helm gets about 1.5 times the flight).")]
+        [SerializeField, Range(0f, 1f)] private float _slowHelmFlightExponent = 0.5f;
         [Tooltip("A meteor that missed flies on this many seconds past its aim point, then is gone.")]
         [SerializeField, Min(0f)] private float _flightAfterAimSeconds = 1.5f;
         [Tooltip("Meteor speed, metres per second (with the flight seconds: how far away it appears).")]
@@ -37,6 +41,11 @@ namespace Features.MeteorModule.Scripts.Configuration {
         [SerializeField] private MeteorSizeSettings _small = new();
         [SerializeField] private MeteorSizeSettings _large = new();
 
+        [Header("Tactical radar")]
+        [Tooltip("How a meteor in flight shows on a radar that shows threats.")]
+        [SerializeField] private SonarContactKind _sonarKind;
+
+        public SonarContactKind SonarKind => _sonarKind;
         public float MaxYawDegrees => _maxYawDegrees;
         public float MinPitchDegrees => Mathf.Min(_pitchDegrees.x, _pitchDegrees.y);
         public float MaxPitchDegrees => Mathf.Max(_pitchDegrees.x, _pitchDegrees.y);
@@ -51,8 +60,10 @@ namespace Features.MeteorModule.Scripts.Configuration {
         public float MaxMissOffsetMeters => Mathf.Max(_missOffsetMeters.x, _missOffsetMeters.y);
         public float LargeChance => _largeChance;
 
-        // The seconds from a meteor's launch to its end when nothing stopped it.
-        public float LifeSeconds => _flightSeconds + _flightAfterAimSeconds;
+        // The flight seconds for a ship whose helm turns at this share of the full rate: a slow helm needs longer to
+        // turn away.
+        public float GetFlightSeconds(float turnRateMultiplier) =>
+            _flightSeconds / Mathf.Pow(Mathf.Clamp(turnRateMultiplier, 0.1f, 1f), _slowHelmFlightExponent);
 
         // A meteor not launched this long after its shower started never will be (the ship stopped flying).
         public float PendingSeconds => _showerSeconds + 1f;

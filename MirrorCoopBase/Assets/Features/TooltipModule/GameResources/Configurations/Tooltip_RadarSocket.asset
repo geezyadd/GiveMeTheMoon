@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33578d5ba1a8825418825dba0f7bda97, type: 3}
   m_Name: Tooltip_RadarSocket
   m_EditorClassIdentifier: 
-  _title: 'Radar socket'
-  _description: 'Empty radar socket. Hold a radar and use it here.'
-  _actionHint: ''
+  _title: Radar socket
+  _description: Empty radar socket. Buy a radar in the shop and install it here.
+  _actionHint: 

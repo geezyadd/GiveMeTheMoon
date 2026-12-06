@@ -2,6 +2,7 @@ using Features.GrabModule.Scripts;
 using Features.ShipModule.Scripts;
 using Features.ShipModule.Scripts.Generated;
 using Features.SonarModule.Data.Generated;
+using Features.SonarModule.Scripts.Core;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -9,7 +10,7 @@ using Zenject;
 namespace Features.SonarModule.Scripts.Network {
     // The radar module's screen as an interactable: E on it seats the player at the sonar console. It exists only
     // while a radar module stands in the socket and the ship flies; at a station the same screen is the module, and
-    // E there takes it off as before.
+    // E there takes it off as before. A radar without a screen (the beeper module) never opens the console.
     public sealed class SonarConsoleInteractable : InteractableBase {
         [SerializeField] private ShipSocket _socket;
         [SerializeField] private SonarConsoleSync _sonarConsoleSync;
@@ -18,15 +19,18 @@ namespace Features.SonarModule.Scripts.Network {
         private IReadOnlyShipRunModel _shipRunModel;
         private IReadOnlyShipSocketsModel _shipSocketsModel;
         private IReadOnlySonarConsoleModel _sonarConsoleModel;
+        private ISonarProfileService _sonarProfileService;
 
         public bool IsConsoleActive =>
-            _socket.IsOccupied && _shipRunModel.Phase.IsFlight();
+            _socket.IsOccupied && _shipRunModel.Phase.IsFlight() && _sonarProfileService.GetProfile(_socket.InstalledModuleId).HasScope;
 
         [Inject]
         private void InjectDependencies(
             IReadOnlyShipRunModel shipRunModel,
             IReadOnlyShipSocketsModel shipSocketsModel,
-            IReadOnlySonarConsoleModel sonarConsoleModel) {
+            IReadOnlySonarConsoleModel sonarConsoleModel,
+            ISonarProfileService sonarProfileService) {
+            _sonarProfileService = sonarProfileService;
             _shipRunModel = shipRunModel;
             _shipSocketsModel = shipSocketsModel;
             _sonarConsoleModel = sonarConsoleModel;

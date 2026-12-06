@@ -38,7 +38,7 @@ namespace Features.MeteorModule.Scripts.Server {
             _meteorShipVelocity.Set(hasStep && Time.fixedDeltaTime > 0f ? (step.To.position - step.From.position) / Time.fixedDeltaTime : Vector3.zero);
             double now = NetworkTime.time;
             if (hasStep)
-                _meteorShowerServer.LaunchDue(now, step.To.position, _meteorShipVelocity.Velocity);
+                _meteorShowerServer.LaunchDue(now, step.To.position, _meteorShipVelocity.Velocity, step.Ship.TurnRateMultiplier);
             else
                 _meteorShowerServer.DropPending();
 
@@ -54,7 +54,7 @@ namespace Features.MeteorModule.Scripts.Server {
 
         private void MoveMeteors(MeteorShower shower, double now, bool hasStep, ShipHullStep step) {
             for (int i = 0; i < shower.Count; i++) {
-                if (!shower.IsFlying(i, now, _configuration.LifeSeconds))
+                if (!shower.IsFlying(i, now, _configuration.FlightAfterAimSeconds))
                     continue;
 
                 MeteorLaunch meteor = shower.Meteors[i];

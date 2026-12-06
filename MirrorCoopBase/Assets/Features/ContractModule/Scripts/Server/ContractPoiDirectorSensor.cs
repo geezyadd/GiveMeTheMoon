@@ -10,9 +10,10 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.ContractModule.Scripts.Server {
-    // Server: tells the director how many living players are at a point of interest: within a point's clear radius (its
-    // zone plus the rock clearance) on the ground plane, for any point whose platform stands (open, hinted, done,
-    // loaded), on its islands or on the ship hovering over it. The director's configuration holds it in relief meanwhile.
+    // Server: tells the director how many living players are at a point of interest: within a point's calm radius (its
+    // zone, the rock clearance and the calm margin) on the ground plane, for any point whose platform stands (open,
+    // hinted, done, loaded), on its islands or on the ship stopped near it. The director's configuration holds it in
+    // relief meanwhile.
     public sealed class ContractPoiDirectorSensor : IDirectorSensor, IInitializable, IDisposable {
         private readonly IReadOnlyActiveContractModel _activeContractModel;
         private readonly IPoiVariantLookup _poiVariantLookup;
@@ -64,7 +65,8 @@ namespace Features.ContractModule.Scripts.Server {
                     continue;
 
                 Vector2 offset = new(position.x - state.Position.x, position.z - state.Position.z);
-                if (offset.sqrMagnitude <= variant.ClearRadius * variant.ClearRadius)
+                float radius = variant.DirectorCalmRadius;
+                if (offset.sqrMagnitude <= radius * radius)
                     return true;
             }
 

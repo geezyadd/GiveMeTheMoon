@@ -171,13 +171,25 @@ namespace Features.ShipModule.Scripts {
                 _stationOwnerInput.ServerReceiveOwnerInput(value);
         }
 
-        internal void ServerClearInstall() {
+        // Takes the installed module out for good (into a hand, or sold at the shop): whoever sits at it stands up first.
+        public void ServerClearInstall() {
             if (isServer == false)
                 return;
 
+            ServerStandOccupant();
             _ship.Modules.ServerOnModuleUninstalled(this);
 
             ServerWriteState(default);
+        }
+
+        private void ServerStandOccupant() {
+            if (HasOccupant == false)
+                return;
+
+            if (_ship.Riders.TryFindByKey(Occupant, out ShipRider rider))
+                _ship.Seats.ServerStand(rider);
+            else
+                ServerClearOccupant();
         }
 
         internal void ServerResetInstall() {

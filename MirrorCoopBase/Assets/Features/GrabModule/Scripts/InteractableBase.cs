@@ -17,11 +17,15 @@ namespace Features.GrabModule.Scripts {
         public virtual void OwnerUse(Action send) =>
             send();
 
-        // A target that is used by holding the interact button: how long the hold lasts. ServerUse runs when it ends.
+        // A target that is used by holding a button (fire, or release when IsHeldWithRelease): how long the hold lasts.
+        // ServerUse runs when it ends.
         public virtual bool TryGetHoldSeconds(GrabController grab, out float seconds) {
             seconds = 0f;
             return false;
         }
+
+        // A hold target held with the release button (Q) instead of the fire button.
+        public virtual bool IsHeldWithRelease => false;
 
         public void SetHovered(bool hovered) {
             if (_outline == null)

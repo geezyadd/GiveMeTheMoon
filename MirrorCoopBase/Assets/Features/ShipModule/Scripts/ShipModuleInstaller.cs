@@ -46,7 +46,6 @@ namespace Features.ShipModule.Scripts {
             Container.BindInterfacesTo<Debug.WeaponDebugTargetSystem>().AsSingle();
             Container.BindInterfacesTo<Debug.WeaponDebugTargetPrefabSystem>().AsSingle();
             Container.BindInterfacesTo<Debug.ShipOverboardDebugSystem>().AsSingle();
-            Container.Bind<Debug.ShipStatsDebugOverlay>().FromNewComponentOnNewGameObject().AsSingle().NonLazy();
 #endif
         }
 

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33578d5ba1a8825418825dba0f7bda97, type: 3}
   m_Name: Tooltip_Helm
   m_EditorClassIdentifier: 
-  _title: 'Helm'
-  _description: 'Ship controls. Required to launch the ship.'
-  _actionHint: 'Grab'
+  _title: Pro Helm
+  _description: 'Ship controls: the ship turns at full speed. The ship cannot launch
+    without a helm.'
+  _actionHint: Grab

@@ -25,6 +25,8 @@ namespace Features.SonarModule.Scripts.UI {
         public abstract void ShowHeading(string text);
         public abstract void ShowStationBearing(bool isShown, Vector2 scopePosition);
         public abstract void ShowStationDistance(string text);
+        // The course line's length as a share of the scope's radius; 0: hidden.
+        public abstract void ShowCourse(float share);
 
         protected void InvokePingClicked() =>
             OnPingClicked?.Invoke();

@@ -12,4 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 480e8724a9e562f448f4bfb7e828defe, type: 3}
   m_Name: WalletConfiguration_Default
   m_EditorClassIdentifier: 
-  _startingBalance: 300
+  _startingBalance: 460
+  _incomeFlashSeconds: 0.6
+  _incomeFlashColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  _incomeFlashScale: 1.25
+  _debugGrantAmount: 1000

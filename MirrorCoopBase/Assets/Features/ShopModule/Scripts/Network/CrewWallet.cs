@@ -9,12 +9,20 @@ using Zenject;
 
 namespace Features.ShopModule.Scripts.Network {
     public sealed class CrewWallet : WalletBridge, ICrewWallet {
+        // The modules bought at the current station (one entry per purchase), synced so every shop window shows the
+        // price the server pays for a sale.
+        private readonly SyncList<string> _boughtHere = new SyncList<string>();
+        [SyncVar(hook = nameof(OnBoughtHereStationChanged))] private int _boughtHereStation = -1;
+
         private WalletConfiguration _walletConfiguration;
         private ShopPurchaseRequestEventClass _shopPurchaseRequestEventClass;
         private IShopPurchaseSystem _shopPurchaseSystem;
         private ShopReviveRequestEventClass _shopReviveRequestEventClass;
         private IReviveShopSystem _reviveShopSystem;
         private ICrewWalletBindingModel _crewWalletBindingModel;
+        private ShopSaleRequestEventClass _shopSaleRequestEventClass;
+        private IShopSaleSystem _shopSaleSystem;
+        private ShopBoughtHereModel _shopBoughtHereModel;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private ShopDebugMoneyRequestEventClass _shopDebugMoneyRequestEventClass;
 #endif
@@ -29,10 +37,16 @@ namespace Features.ShopModule.Scripts.Network {
             IShopPurchaseSystem shopPurchaseSystem,
             ShopReviveRequestEventClass shopReviveRequestEventClass,
             IReviveShopSystem reviveShopSystem,
+            ShopSaleRequestEventClass shopSaleRequestEventClass,
+            IShopSaleSystem shopSaleSystem,
+            ShopBoughtHereModel shopBoughtHereModel,
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             ShopDebugMoneyRequestEventClass shopDebugMoneyRequestEventClass,
 #endif
             ICrewWalletBindingModel crewWalletBindingModel) {
+            _shopSaleRequestEventClass = shopSaleRequestEventClass;
+            _shopSaleSystem = shopSaleSystem;
+            _shopBoughtHereModel = shopBoughtHereModel;
             _walletConfiguration = walletConfiguration;
             _shopPurchaseRequestEventClass = shopPurchaseRequestEventClass;
             _shopPurchaseSystem = shopPurchaseSystem;
@@ -59,6 +73,9 @@ namespace Features.ShopModule.Scripts.Network {
             base.OnStartClient();
             _shopPurchaseRequestEventClass.OnPurchaseRequested += OnPurchaseRequested;
             _shopReviveRequestEventClass.OnReviveRequested += OnReviveRequested;
+            _shopSaleRequestEventClass.OnSaleRequested += OnSaleRequested;
+            _boughtHere.OnChange += OnBoughtHereChanged;
+            PublishBoughtHere();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _shopDebugMoneyRequestEventClass.OnMoneyRequested += OnDebugMoneyRequested;
 #endif
@@ -67,6 +84,8 @@ namespace Features.ShopModule.Scripts.Network {
         public override void OnStopClient() {
             _shopPurchaseRequestEventClass.OnPurchaseRequested -= OnPurchaseRequested;
             _shopReviveRequestEventClass.OnReviveRequested -= OnReviveRequested;
+            _shopSaleRequestEventClass.OnSaleRequested -= OnSaleRequested;
+            _boughtHere.OnChange -= OnBoughtHereChanged;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _shopDebugMoneyRequestEventClass.OnMoneyRequested -= OnDebugMoneyRequested;
 #endif
@@ -92,6 +111,49 @@ namespace Features.ShopModule.Scripts.Network {
 
             ServerSetBalance(Balance + amount);
         }
+
+        [Server]
+        public void ServerRecordPurchase(string moduleId, int stationIndex) {
+            if (string.IsNullOrEmpty(moduleId))
+                return;
+
+            if (_boughtHereStation != stationIndex) {
+                _boughtHere.Clear();
+                _boughtHereStation = stationIndex;
+            }
+
+            _boughtHere.Add(moduleId);
+            PublishBoughtHere();
+        }
+
+        [Server]
+        public bool ServerTakeBoughtHere(string moduleId, int stationIndex) {
+            if (_boughtHereStation != stationIndex || _boughtHere.Remove(moduleId) == false)
+                return false;
+
+            PublishBoughtHere();
+            return true;
+        }
+
+        [Command(requiresAuthority = false)]
+        private void CmdSell(string socketId, NetworkConnectionToClient sender = null) {
+            if (sender.identity == null)
+                return;
+
+            _shopSaleSystem.ServerSell(this, sender.identity.GetComponent<ShopCustomer>(), socketId);
+        }
+
+        private void OnSaleRequested(string socketId) =>
+            CmdSell(socketId);
+
+        private void OnBoughtHereChanged(SyncList<string>.Operation operation, int index, string item) =>
+            PublishBoughtHere();
+
+        private void OnBoughtHereStationChanged(int previous, int current) =>
+            PublishBoughtHere();
+
+        private void PublishBoughtHere() =>
+            _shopBoughtHereModel?.Set(_boughtHereStation, _boughtHere);
 
         [Command(requiresAuthority = false)]
         private void CmdPurchase(int entryIndex, NetworkConnectionToClient sender = null) {

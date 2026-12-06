@@ -17,6 +17,44 @@ MonoBehaviour:
   _pingCooldownSeconds: 2.5
   _pingWaveSeconds: 1.2
   _echoFadeSeconds: 4
+  _defaultProfile:
+    _module: {fileID: 0}
+    _hasScope: 1
+    _displayName: RADAR
+    _isLandmarksOnly: 0
+    _showsThreats: 0
+    _isAutoSweep: 0
+    _keepsEchoes: 0
+    _showsCourse: 0
+  _radarProfiles:
+  - _module: {fileID: 11400000, guid: a2e9180658bb86d4ea9271f179c8cec1, type: 2}
+    _hasScope: 0
+    _displayName: BEEPER
+    _isLandmarksOnly: 1
+    _showsThreats: 0
+    _isAutoSweep: 0
+    _keepsEchoes: 0
+    _showsCourse: 0
+  - _module: {fileID: 11400000, guid: 3e86377549b2d6946aa89a0a8d518918, type: 2}
+    _hasScope: 1
+    _displayName: RUSTY SONAR
+    _isLandmarksOnly: 1
+    _showsThreats: 0
+    _isAutoSweep: 0
+    _keepsEchoes: 0
+    _showsCourse: 0
+  - _module: {fileID: 11400000, guid: 74186499542151b42be8da49f08d13d2, type: 2}
+    _hasScope: 1
+    _displayName: TACTICAL RADAR
+    _isLandmarksOnly: 0
+    _showsThreats: 1
+    _isAutoSweep: 1
+    _keepsEchoes: 1
+    _showsCourse: 1
+  _echoMemoryAlpha: 0.3
+  _courseSeconds: 20
+  _beeperBlinksPerSecond: {x: 0.4, y: 8}
+  _beeperCourseDegrees: {x: 4, y: 12}
   _markLimit: 3
   _markEdgeReachMeters: 20
   _serverCheckSeconds: 0.25
@@ -34,6 +72,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: ad639c5461c5a22408d9cca60b7ff59c, type: 2}
   - {fileID: 11400000, guid: 212b95672aa5a8e439a3c94326ae7fcb, type: 2}
   - {fileID: 11400000, guid: 58e3be37bc1794c45963e1ebf6f7f15d, type: 2}
+  - {fileID: 11400000, guid: 64129d3e104df5544b201e04daba0c54, type: 2}
   _stationKind: {fileID: 11400000, guid: c9e6921bf57271343a9ada775a0ad1b0, type: 2}
   _largeRockKind: {fileID: 11400000, guid: 0d73de613562993449c922c389c3e8ad, type: 2}
   _bigRockKind: {fileID: 11400000, guid: 770e0337d1fc4a06bb40b6dfad8d2ba6, type: 2}

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33578d5ba1a8825418825dba0f7bda97, type: 3}
   m_Name: Tooltip_Shop
   m_EditorClassIdentifier: 
-  _title: 'Shop'
-  _description: 'Buy ship modules here. Bought items appear on the delivery pad next to the counter.'
-  _actionHint: 'Shop'
+  _title: Shop
+  _description: Buy ship modules here; bought items appear on the delivery pad next
+    to the counter. The Sell tab buys back the modules installed on the ship.
+  _actionHint: Shop

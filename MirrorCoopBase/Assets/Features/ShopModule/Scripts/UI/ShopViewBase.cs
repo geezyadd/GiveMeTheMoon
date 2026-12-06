@@ -7,12 +7,15 @@ namespace Features.ShopModule.Scripts.UI {
         public event Action<int> OnBuyClicked;
         public event Action<int> OnTabClicked;
         public event Action OnCloseClicked;
+        public event Action<string> OnSellClicked;
 
         public abstract void SetTabs(IReadOnlyList<string> titles);
         public abstract void SetItems(IReadOnlyList<ShopItemDisplay> items);
         public abstract void SetItemAffordable(int index, bool isAffordable);
-        // Lists the tab's items; a crew tab shows the buy-back section instead.
-        public abstract void ShowTab(int tabIndex, bool showsCrew);
+        // Lists the tab's items; a crew tab shows the buy-back section, a sale tab the ship's modules instead.
+        public abstract void ShowTab(int tabIndex, ShopTabSection section);
+        // The sale tab's rows: the modules installed on the ship (socket id on each row's Sell button).
+        public abstract void SetSaleOffers(IReadOnlyList<ShopSaleDisplay> offers);
 
         protected void InvokeBuyClicked(int index) =>
             OnBuyClicked?.Invoke(index);
@@ -22,5 +25,8 @@ namespace Features.ShopModule.Scripts.UI {
 
         protected void InvokeCloseClicked() =>
             OnCloseClicked?.Invoke();
+
+        protected void InvokeSellClicked(string socketId) =>
+            OnSellClicked?.Invoke(socketId);
     }
 }
