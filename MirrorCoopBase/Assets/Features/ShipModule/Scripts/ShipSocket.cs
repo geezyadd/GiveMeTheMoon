@@ -38,6 +38,9 @@ namespace Features.ShipModule.Scripts {
         private ISeatStationOwnerInput _stationOwnerInput;
         private PlayerKey _stationOccupant;
 
+        // Every peer: the installed module changed (or the socket emptied); read IsOccupied then.
+        public event Action OnInstallChanged;
+
         public string SocketId => _socketId;
         public ShipModuleType AcceptedType => _acceptedType;
         public bool RequiredForLaunch => _requiredForLaunch;
@@ -249,6 +252,7 @@ namespace Features.ShipModule.Scripts {
             _seat = null;
             _station = null;
             _stationOwnerInput = null;
+            OnInstallChanged?.Invoke();
             if (IsOccupied == false)
                 return;
 

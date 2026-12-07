@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Tooltip_EngineSocket
   m_EditorClassIdentifier: 
   _title: Engine socket
-  _description: Empty engine socket. Buy an engine in the shop and install it here.
+  _description: Empty engine socket. An engine bought in the shop is installed here.
   _actionHint: 

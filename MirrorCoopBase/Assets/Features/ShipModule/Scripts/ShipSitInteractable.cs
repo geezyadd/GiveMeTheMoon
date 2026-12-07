@@ -7,6 +7,24 @@ namespace Features.ShipModule.Scripts {
     public sealed class ShipSitInteractable : InteractableBase {
         [SerializeField] private ShipSocket _socket;
         [SerializeField] private ShipBase _ship;
+        [Tooltip("The aim volume of this seat: on only while a module stands in the socket, so an empty socket shows no seat.")]
+        [SerializeField] private Collider _volume;
+
+        private void OnEnable() {
+            if (_socket == null || _volume == null)
+                return;
+
+            _socket.OnInstallChanged += RefreshVolume;
+            RefreshVolume();
+        }
+
+        private void OnDisable() {
+            if (_socket != null)
+                _socket.OnInstallChanged -= RefreshVolume;
+        }
+
+        private void RefreshVolume() =>
+            _volume.enabled = _socket.IsOccupied;
 
         public override bool CanUse(NetworkIdentity user, GrabController grab) {
             if (_socket == null || _socket.IsSittable == false)

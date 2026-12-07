@@ -271,10 +271,13 @@ by `ShipBase.LateUpdate` on every peer):
 `Ship_Stylized_Color.png`). The file is made for a 1.7 m hero; the game's hero is scaled 1.76 (about 3 m), so the
 model has scale 1.76 (about 23.6 x 13.9 m). It sits at (0.10, -0.79, -3.48), rotated -90° on Y, so its bow faces +Z,
 the cabin and the engines are at the stern (z -13.3 .. -5.5) and the open deck (y 0.30) runs to z 7.3. The barrel and
-the two crates of the model are switched off (cargo comes later). The colliders are placeholders, to be redone by
-hand: `Deck` has eleven walk boxes (`ShipBase._deckColliders`, `_deck` = the first) — the open deck 0.30, the well
--0.16, five stair steps, the stern platform 2.27, the bow 0.90 — and `ShipPlatform/HullColliders` (layer Ground)
-holds rough wall boxes; the model itself has no colliders. `RideVolume` (14.8 x 5 x 23.5, from y 0, so it covers a player standing on the stern) and the
+the two crates of the model are switched off (cargo comes later). The model itself has no colliders. `Deck` has
+eleven walk boxes (`ShipBase._deckColliders`, `_deck` = the first) — the open deck 0.30, the well -0.16, five stair
+steps, the stern platform 2.27, the bow 0.90. `ShipPlatform/HullColliders` (layer Ground) follows the model part by
+part, because the active ragdoll reacts to the real shape: thin rotated boxes (about 0.2 thick) for walls, panels and
+slopes, Y-direction capsules for pipes, rails and the mast, solid boxes for blocks (the stern red box, bench, front
+wheels) and four rotated boxes as an octagon for the stern engine wheel. Keep that style when adding parts; no
+MeshColliders and no generated boxes. `RideVolume` (14.8 x 5 x 23.5, from y 0, so it covers a player standing on the stern) and the
 `ShipHullVolume` boxes (stern block + open deck) were fitted to the model.
 
 The cabin is the open booth on the stern's right (x 0.5 .. 6, roofed, open on its left side): `ControlSocket` stands
@@ -290,6 +293,14 @@ points and the neon lamps (they follow the old, smaller deck; the rear damage po
   (the propellers and the rusty helm) or to empty only at the
   start and end of a run and on a wreck (`ShipRunService.FinishAtCurrentPose`, only when the next pad is missing; the unused `ServerAbort` was
   removed on 2026-10-25);
+- an empty socket shows what it takes through its `EmptySocketHint` child (`ShipSocketEmptyHint`, never usable, its
+  trigger on only while the socket is empty, `ShipSocket.OnInstallChanged`); a socket with a module shows no hint.
+  Only sockets without a starting module have it (radar, turret); the propellers and the helm are always there. A
+  `ShipSitInteractable` with `_volume` set (the turret seat, the helm) turns that volume on only while a module stands
+  in its socket, so an empty turret socket shows no seat.
+  The socket's own root box is off on the engine, radar and turret sockets: through it the aim found the socket's
+  `ShipModuleRepairInteractable` and showed "Broken module" on working modules. `ControlSocket` keeps its box (the
+  helm seat uses it);
 - since 2026-12-07 the ship's sockets have no `ShipInstallInteractable` / `ShipUninstallInteractable` (a purchase
   installs, see "the base ship" above); the two classes are still in the code and some coop / LoopSmoke play mode
   tests still drive them (`CoopClientShipWork`, `CoopWeaponsTest`, `LoopSmokeHandCheck`, `LoopSmokeTurretTierCheck`):

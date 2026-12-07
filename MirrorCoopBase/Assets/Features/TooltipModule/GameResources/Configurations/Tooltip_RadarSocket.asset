@@ -13,5 +13,5 @@ MonoBehaviour:
   m_Name: Tooltip_RadarSocket
   m_EditorClassIdentifier: 
   _title: Radar socket
-  _description: Empty radar socket. Buy a radar in the shop and install it here.
+  _description: Empty radar socket. A radar bought in the shop is installed here.
   _actionHint: 
