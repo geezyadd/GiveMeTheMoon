@@ -1,6 +1,8 @@
 using Features.CameraModule.Scripts.Models;
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Models;
+using Features.CharacterMovableModule.Scripts.Body;
+using Features.FloatingControllerModule;
 using UnityEngine;
 
 namespace Features.CameraModule.Scripts.ViewMotion {
@@ -63,14 +65,25 @@ namespace Features.CameraModule.Scripts.ViewMotion {
             && _gameCameraModel.IsShipView == false
             && _freeCameraModel.IsActive == false;
 
-        // The body's speed along the ground and along the view's right axis (the look's yaw on the eye it rides).
+        // The body's own speed along the ground and along the view's right axis (the look's yaw on the eye it rides).
+        // Between physics steps a rider's velocity holds its carrier's carry too: that part is taken off, so standing
+        // on a flying ship is standing still, only walking on it counts.
         private static void ReadMotion(CameraLookRig rig, CharacterMovableBase movable,
             out float sidewaysSpeed, out float planarSpeed) {
-            Vector3 velocity = Vector3.ProjectOnPlane(movable.DrivenBody.Velocity, Vector3.up);
+            IMovableBody body = movable.DrivenBody;
+            Vector3 velocity = Vector3.ProjectOnPlane(body.Velocity - CarrierVelocity(body), Vector3.up);
             Vector3 right = rig.Anchor.rotation * Quaternion.Euler(0f, rig.Yaw, 0f) * Vector3.right;
             right = Vector3.ProjectOnPlane(right, Vector3.up).normalized;
             sidewaysSpeed = Vector3.Dot(velocity, right);
             planarSpeed = velocity.magnitude;
+        }
+
+        private static Vector3 CarrierVelocity(IMovableBody body) {
+            ICarrier carrier = body.Rider?.Carrier;
+            if (carrier == null)
+                return Vector3.zero;
+
+            return CarrierMotion.PointVelocity(carrier.PoseBefore, carrier.PoseNow, body.Position, Time.fixedDeltaTime);
         }
     }
 }

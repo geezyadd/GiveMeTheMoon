@@ -12,7 +12,8 @@
         "GUID:640d4f6813af4f238a5dd7d4725fed78",
         "Features.ScreenShakeModule",
         "Features.SettingsModule.Data",
-        "Features.MvpModule"
+        "Features.MvpModule",
+        "Features.FloatingControllerModule"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
