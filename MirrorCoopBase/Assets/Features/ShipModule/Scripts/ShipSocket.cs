@@ -21,6 +21,8 @@ namespace Features.ShipModule.Scripts {
         [Tooltip("Installed here at every ship reset (run start and end, aborted flight). Empty: the socket starts empty.")]
         [SerializeField] private ModuleDefinition _startingModule;
         [SerializeField] private ShipBase _ship;
+        [Tooltip("The ship model draws this socket's module itself: the slot view is still spawned (its logic works), its renderers are off.")]
+        [SerializeField] private bool _hideModuleRenderers;
 
         private readonly ShipSeatRule _seatRule = new ShipSeatRule();
 
@@ -52,6 +54,9 @@ namespace Features.ShipModule.Scripts {
 
         public bool CanUninstall =>
             Rule.CanUninstall(IsOccupied, IsInstalledModuleRemovable, RunState);
+
+        public bool CanReplaceWith(ShipModuleType type) =>
+            Rule.CanReplace(type, RunState);
 
         public bool IsUnlocked => Rule.IsUnlocked(RunState);
 
@@ -127,6 +132,28 @@ namespace Features.ShipModule.Scripts {
 
             if (CanAccept(module.SlotType) == false)
                 return false;
+
+            ShipSocketState state = State;
+            state.ModuleId = module.Id;
+            state.Occupied = true;
+            ServerWriteState(state);
+            _ship.Modules.ServerOnModuleInstalled(this, module);
+            return true;
+        }
+
+        // A module bought in the shop: the old one goes for good (whoever sits at it stands up first), the new one is in.
+        public bool ServerReplaceInstall(string moduleId) {
+            if (isServer == false)
+                return false;
+
+            if (_moduleCatalog.TryGet(moduleId, out ModuleDefinition module) == false)
+                throw new InvalidOperationException(string.Format(UNKNOWN_MODULE_INSTALL_FORMAT, name, moduleId, nameof(ModuleCatalog)));
+
+            if (CanReplaceWith(module.SlotType) == false)
+                return false;
+
+            if (IsOccupied)
+                ServerClearInstall();
 
             ShipSocketState state = State;
             state.ModuleId = module.Id;
@@ -238,6 +265,8 @@ namespace Features.ShipModule.Scripts {
             _spawnedView.transform.localPosition = Vector3.zero;
             _spawnedView.transform.localRotation = Quaternion.identity;
             ApplyWorldScale(_spawnedView.transform, prefab.transform.localScale);
+            if (_hideModuleRenderers)
+                HideRenderers(_spawnedView);
             _seat = _spawnedView.GetComponentInChildren<ShipSeat>();
             _station = _spawnedView.GetComponentInChildren<ISeatStation>();
             _stationOwnerInput = _spawnedView.GetComponentInChildren<ISeatStationOwnerInput>();
@@ -256,6 +285,11 @@ namespace Features.ShipModule.Scripts {
             }
 
             return _defaultInstallPoint != null ? _defaultInstallPoint : transform;
+        }
+
+        private static void HideRenderers(GameObject view) {
+            foreach (Renderer renderer in view.GetComponentsInChildren<Renderer>(true))
+                renderer.enabled = false;
         }
 
         private static void ApplyWorldScale(Transform target, Vector3 worldScale) {

@@ -16,6 +16,10 @@ namespace Features.ShipModule.Scripts {
         public bool CanInstall(bool occupied, ShipModuleType type, ShipSocketRunState run) =>
             occupied == false && type == _acceptedType && IsUnlocked(run) && IsBuildPhase(run);
 
+        // A module bought in the shop goes straight in, in any phase, over whatever the socket holds.
+        public bool CanReplace(ShipModuleType type, ShipSocketRunState run) =>
+            type == _acceptedType && IsUnlocked(run);
+
         public bool CanUninstall(bool occupied, bool isRemovable, ShipSocketRunState run) =>
             occupied && isRemovable && IsBuildPhase(run);
 

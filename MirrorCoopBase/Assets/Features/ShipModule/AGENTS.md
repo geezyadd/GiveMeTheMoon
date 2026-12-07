@@ -42,10 +42,13 @@ Module pages: [ShipImpactModule](../ShipImpactModule/AGENTS.md), [ShipDamageModu
   seat turns the heading and sways the ship sideways. The destination lies up to 85° off the takeoff heading, so the
   crew finds it **by the navigator's sonar**: the station is a contact on the radar module's sonar console (see
   [SonarModule](../SonarModule/AGENTS.md)); without a navigator the crew finds it by eye (there is no minimap any more);
-- the helm is **bought** (since 2026-12-06): the ship's `control` socket has no starting module
-  (`ShipSocket._startingModule` empty on `ShipPlatform.prefab`) and no helm lies at the station, so the crew buys one
-  (the starting balance covers two propellers and the cheapest helm). Without a helm the ship still launches but does
-  not steer. **Helm tiers** (2026-12-06): three control modules differ only by turn speed,
+- **the base ship** (since 2026-12-07): `ShipPlatform.prefab` starts with two propellers (`engine-left`,
+  `engine-right`) and the rusty helm (`control`) as `ShipSocket._startingModule`; the turret and the radar are bought.
+  Modules are not installed or taken out by hand any more: buying one in the shop installs it at once (see "Buying a
+  ship module" in [ShopModule](../ShopModule/AGENTS.md); `ShipSocket.ServerReplaceInstall`, `ShipSocketRule.CanReplace`,
+  any phase). The engine sockets have `ShipSocket._hideModuleRenderers` on: the ship model draws its engines itself, the
+  engine slot view still spawns (its logic works) with its renderers off. Without a helm the ship still launches but
+  does not steer. **Helm tiers** (2026-12-06): three control modules differ only by turn speed,
   `ModuleDefinition._turnRateMultiplier` times `TurnRate` (`ShipModules.GetTurnRateMultiplier` ->
   `ShipFlight.SetTurnRateMultiplier` every server step): `HelmModule_Rusty` (`helm_rusty`, x0.45, $100),
   `HelmModule_Steady` (`helm_steady`, x0.7, $250) and `HelmModule` (`helm`, "Pro Helm", x1, $500).
@@ -262,16 +265,37 @@ by `ShipBase.LateUpdate` on every peer):
   the deck at a station, and on a client that took it while its own peer still showed it in the hand the network body
   stayed off for good (the item froze there for that client).
 
+## Ship model (2026-12-07)
+`ShipPlatform/ShipModel` is `GameResources/Models/Ship/Ship.fbx` (13.4 x 7.9 x 6.4 m in the file, rig Generic:
+`Ship_Rig` bones for the wire and the windsock, for Animation Rigging later; material `Ship_Stylized.mat`, URP Lit with
+`Ship_Stylized_Color.png`). The file is made for a 1.7 m hero; the game's hero is scaled 1.76 (about 3 m), so the
+model has scale 1.76 (about 23.6 x 13.9 m). It sits at (0.10, -0.79, -3.48), rotated -90° on Y, so its bow faces +Z,
+the cabin and the engines are at the stern (z -13.3 .. -5.5) and the open deck (y 0.30) runs to z 7.3. The barrel and
+the two crates of the model are switched off (cargo comes later). The colliders are placeholders, to be redone by
+hand: `Deck` has eleven walk boxes (`ShipBase._deckColliders`, `_deck` = the first) — the open deck 0.30, the well
+-0.16, five stair steps, the stern platform 2.27, the bow 0.90 — and `ShipPlatform/HullColliders` (layer Ground)
+holds rough wall boxes; the model itself has no colliders. `RideVolume` (14.8 x 5 x 23.5, from y 0, so it covers a player standing on the stern) and the
+`ShipHullVolume` boxes (stern block + open deck) were fitted to the model.
+
+The cabin is the open booth on the stern's right (x 0.5 .. 6, roofed, open on its left side): `ControlSocket` stands
+in it at (3.3, 2.29, -7.9), the helm facing the window. `TurretSocket` is on the bow protrusion at (1.4, 0.92, 8.7).
+The engine sockets are hidden (`MeshRenderer` off, the model draws the engines) and stand on the stern floor where the
+crew can reach them for repairs: left (-5, 2.29, -6.6), right in the booth (5.4, 2.29, -11.6). Each socket's
+`ModuleDamageEffects` child moved with it. The radar socket is on the stern's left (-4.39, 2.29, -6.41) and the tool
+rack on the deck's left side (both placed by hand). Not moved yet: the throttle, the spawn points, the hull damage
+points and the neon lamps (they follow the old, smaller deck; the rear damage points are under the stern platform).
+
 ## Loop status (2026-10-11)
 - modules stay on the ship after a normal landing. `ServerResetForBuild` resets every socket to its starting module
-  (the helm) or to empty only at the
+  (the propellers and the rusty helm) or to empty only at the
   start and end of a run and on a wreck (`ShipRunService.FinishAtCurrentPose`, only when the next pad is missing; the unused `ServerAbort` was
   removed on 2026-10-25);
-- modules are installed and removed only in the `Build` phase (`ShipSocketRule`); a module comes out by aiming at it
-  (or its socket) with a free hand and holding Q for `ShipUninstallInteractable._holdSeconds` (1 s, the shared hold
-  bar shows it); every socket has the uninstall interactable, the helm's too. Engine and turret slot views carry a
+- since 2026-12-07 the ship's sockets have no `ShipInstallInteractable` / `ShipUninstallInteractable` (a purchase
+  installs, see "the base ship" above); the two classes are still in the code and some coop / LoopSmoke play mode
+  tests still drive them (`CoopClientShipWork`, `CoopWeaponsTest`, `LoopSmokeHandCheck`, `LoopSmokeTurretTierCheck`):
+  those tests need rewriting for the purchase flow. Engine and turret slot views carry a
   trigger `AimCollider` (layer Interactable) so the aim finds the module itself, not only the socket's box;
-  `ShipSocket.ServerClearInstall` (taken out by hand, or sold in the shop's Sell tab) stands up whoever sits at the
+  `ShipSocket.ServerClearInstall` (replaced by a purchase, or sold in the shop's Sell tab) stands up whoever sits at the
   module first; the loose `HelmItem` carries only the helm's look (no `ShipSeat` / `ShipHelmStation`: an uninjected
   station on a spawned item threw in `Update`);
 - free module drops at stations (`ShipStationCatalog.Drops`, `ShipStationDropService.SpawnDrops`) are off: the crew

@@ -52,6 +52,19 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
         public void WhenInstalledModuleIsNotRemovable_ThenModuleCannotBeUninstalled() =>
             Assert.IsFalse(_engineRule.CanUninstall(true, false, Run(ShipRunPhase.Build)));
 
+        [TestCase(ShipRunPhase.Build)]
+        [TestCase(ShipRunPhase.Cruise)]
+        public void WhenBoughtModuleMatches_ThenItReplacesInAnyPhase(ShipRunPhase phase) =>
+            Assert.IsTrue(_engineRule.CanReplace(ShipModuleType.Engine, Run(phase)));
+
+        [Test]
+        public void WhenBoughtModuleTypeDoesNotMatch_ThenItCannotReplace() =>
+            Assert.IsFalse(_engineRule.CanReplace(ShipModuleType.Radar, Run(ShipRunPhase.Build)));
+
+        [Test]
+        public void WhenSocketIsLocked_ThenBoughtModuleCannotReplace() =>
+            Assert.IsFalse(_engineRule.CanReplace(ShipModuleType.Engine, Run(ShipRunPhase.Build, UNLOCK_LOOP - 1)));
+
         [Test]
         public void WhenLoopReachesUnlockLoop_ThenSocketIsUnlocked() =>
             Assert.IsTrue(_engineRule.IsUnlocked(Run(ShipRunPhase.Cruise, UNLOCK_LOOP)));

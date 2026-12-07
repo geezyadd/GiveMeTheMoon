@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Features.ShipModule.Scripts;
 using Features.ShipModule.Scripts.Generated;
 using Features.ShopModule.Scripts.Core;
@@ -8,20 +9,28 @@ namespace Features.ShopModule.Scripts.Systems {
         private readonly IShopPurchaseService _shopPurchaseService;
         private readonly IShopItemSpawnService _shopItemSpawnService;
         private readonly IShopAccessService _shopAccessService;
+        private readonly IShopModuleSlotRule _shopModuleSlotRule;
         private readonly ShopVisitModel _shopVisitModel;
         private readonly IReadOnlyShipRunModel _shipRunModel;
+        private readonly IShipRunBindingModel _shipRunBindingModel;
+        private readonly List<ShopModuleSlot> _slots = new List<ShopModuleSlot>();
+        private readonly List<ShipSocket> _slotSockets = new List<ShipSocket>();
 
         public ShopPurchaseSystem(
             IShopPurchaseService shopPurchaseService,
             IShopItemSpawnService shopItemSpawnService,
             IShopAccessService shopAccessService,
+            IShopModuleSlotRule shopModuleSlotRule,
             ShopVisitModel shopVisitModel,
-            IReadOnlyShipRunModel shipRunModel) {
+            IReadOnlyShipRunModel shipRunModel,
+            IShipRunBindingModel shipRunBindingModel) {
             _shopPurchaseService = shopPurchaseService;
             _shopItemSpawnService = shopItemSpawnService;
             _shopAccessService = shopAccessService;
+            _shopModuleSlotRule = shopModuleSlotRule;
             _shopVisitModel = shopVisitModel;
             _shipRunModel = shipRunModel;
+            _shipRunBindingModel = shipRunBindingModel;
         }
 
         // The client is not trusted: its window may have stayed open, or the command was sent by hand.
@@ -33,14 +42,54 @@ namespace Features.ShopModule.Scripts.Systems {
             if (result.Status != ShopPurchaseStatus.Success)
                 return;
 
+            ShipItem module = result.ItemPrefab != null ? result.ItemPrefab.GetComponent<ShipItem>() : null;
+            if (module != null && module.Module != null) {
+                ServerPurchaseModule(wallet, module.Module, result.Price);
+                return;
+            }
+
             if (wallet.ServerTrySpend(result.Price) == false)
                 return;
 
             _shopItemSpawnService.SpawnAtDelivery(result.ItemPrefab, visit.DeliveryPoint);
+        }
+
+        // A ship module is not handed out: it goes straight into the ship, over the cheapest module of its kind.
+        private void ServerPurchaseModule(ICrewWallet wallet, ModuleDefinition module, long price) {
+            if (TryPickSocket(module, out ShipSocket socket) == false)
+                return;
+
+            if (wallet.ServerTrySpend(price) == false)
+                return;
+
+            socket.ServerReplaceInstall(module.Id);
             // A module bought here sells back at full price at this station.
-            ShipItem module = result.ItemPrefab != null ? result.ItemPrefab.GetComponent<ShipItem>() : null;
-            if (module != null && module.Module != null)
-                wallet.ServerRecordPurchase(module.Module.Id, _shipRunModel.LoopIndex);
+            wallet.ServerRecordPurchase(module.Id, _shipRunModel.LoopIndex);
+        }
+
+        private bool TryPickSocket(ModuleDefinition module, out ShipSocket socket) {
+            socket = null;
+            ShipBase ship = _shipRunBindingModel.Ship;
+            if (ship == null)
+                return false;
+
+            _slots.Clear();
+            _slotSockets.Clear();
+            foreach (ShipSocket candidate in ship.Sockets) {
+                if (candidate == null || candidate.CanReplaceWith(module.SlotType) == false)
+                    continue;
+
+                bool occupied = candidate.TryGetInstalledModule(out ModuleDefinition installed);
+                _slots.Add(new ShopModuleSlot(occupied, occupied ? installed.Id : null, occupied ? installed.Price : 0));
+                _slotSockets.Add(candidate);
+            }
+
+            int picked = _shopModuleSlotRule.Pick(_slots, module.Id);
+            if (picked < 0)
+                return false;
+
+            socket = _slotSockets[picked];
+            return true;
         }
 
         private bool TryGetReachableVisit(IShopBuyer buyer, out ShopKioskVisit visit) =>

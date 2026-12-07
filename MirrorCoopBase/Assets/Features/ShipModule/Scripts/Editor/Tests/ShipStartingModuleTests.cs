@@ -9,21 +9,33 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
         private const string STARTING_MODULE_FIELD = "_startingModule";
         private const string MODULE_ID = "starting-module";
         private const int LOOP_INDEX = 0;
+        private const string PROPELLER_ID = "propeller";
+        private const string RUSTY_HELM_ID = "helm_rusty";
 
         [Test]
-        // The crew buys its helm at the first station: the control socket starts empty and its helm comes out with Q.
-        public void WhenShipPrefabLoaded_ThenTheControlSocketStartsEmptyAndItsHelmCanBeTakenOut() {
-            int controlSockets = 0;
+        // The base ship: two propellers and the rusty helm; the turret and the radar are bought. Modules are never
+        // installed or taken out by hand: a purchase installs them.
+        public void WhenShipPrefabLoaded_ThenItStartsWithPropellersAndTheRustyHelmOnly() {
+            int engines = 0;
+            int controls = 0;
             foreach (ShipSocket socket in LoadShipSockets()) {
-                if (socket.AcceptedType != ShipModuleType.Control)
-                    continue;
+                ModuleDefinition start = ReadStartingModule(socket);
+                if (socket.AcceptedType == ShipModuleType.Engine) {
+                    engines++;
+                    Assert.AreEqual(PROPELLER_ID, start != null ? start.Id : null, socket.name + " should start with a propeller.");
+                } else if (socket.AcceptedType == ShipModuleType.Control) {
+                    controls++;
+                    Assert.AreEqual(RUSTY_HELM_ID, start != null ? start.Id : null, socket.name + " should start with the rusty helm.");
+                } else {
+                    Assert.IsNull(start, socket.name + " starts with a module: the crew should buy it.");
+                }
 
-                controlSockets++;
-                Assert.IsNull(ReadStartingModule(socket), socket.name + " starts with a helm: the crew should buy one.");
-                Assert.IsNotNull(socket.GetComponent<ShipUninstallInteractable>(), socket.name + " has no way to take its helm out.");
+                Assert.IsNull(socket.GetComponent<ShipInstallInteractable>(), socket.name + " still installs by hand.");
+                Assert.IsNull(socket.GetComponent<ShipUninstallInteractable>(), socket.name + " still takes modules out by hand.");
             }
 
-            Assert.AreEqual(1, controlSockets, "The ship should have exactly one control socket.");
+            Assert.AreEqual(2, engines, "The ship should have two engine sockets.");
+            Assert.AreEqual(1, controls, "The ship should have exactly one control socket.");
         }
 
         [Test]
