@@ -281,7 +281,13 @@ MeshColliders and no generated boxes. Below the decks: `SternBody` fills the ste
 .. 1.71), the stern side engine pods are two crossed boxes each plus a casing box, the bow wheel pair under the bow are
 octagons (axis along x). The hull bottom is at y -0.79, so `StationPad`'s `LandingPoint` / `BuildBerth` stand at y 1.11
 (the pad's rocks reach 0.21 under the hull); the lobby pad is an instance of that prefab. `RideVolume` (14.8 x 5 x 23.5, from y 0, so it covers a player standing on the stern) and the
-`ShipHullVolume` boxes (stern block + open deck) were fitted to the model.
+`ShipHullVolume` boxes (stern block + open deck) were fitted to the model. The red box on the stern is two colliders
+(`SternRedPlatform` up to 2.86, `SternRedBox` from z -8.09 back) so the throttle lever standing on the platform in front
+of it stays clear for the aim.
+
+In flight, a ship slowed below `ShipFlightSettings._hoverRockMaxSpeed` (or flying in place) hangs in the air and rocks
+gently (`ShipHoverRock`: a roll and a smaller pitch, `_hoverRock*`), fading in and out; not while taking off, landing
+or turning, and never at a station. It is part of the flight rotation, so the pose sync and the carrier take it along.
 
 The cabin is the open booth on the stern's right (x 0.5 .. 6, roofed, open on its left side): `ControlSocket` stands
 in it at (3.3, 2.29, -7.9), the helm facing the window. `TurretSocket` is on the bow protrusion at (1.4, 0.92, 8.7).

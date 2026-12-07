@@ -14,6 +14,7 @@ namespace Features.ShipModule.Scripts {
 
         private readonly ShipKnockback _knockback = new ShipKnockback();
         private readonly ShipCruiseSpeed _cruiseSpeed = new ShipCruiseSpeed();
+        private readonly ShipHoverRock _hoverRock = new ShipHoverRock();
 
         private ShipFlightSettings _settings;
         private ShipFlightMode _mode = ShipFlightMode.TravelInSpace;
@@ -102,6 +103,7 @@ namespace Features.ShipModule.Scripts {
             _travelSpeed = 0f;
             _isHeld = false;
             _cruiseSpeed.Reset();
+            _hoverRock.Reset();
             _takeoffAge = 0f;
             _takeoffSeconds = Mathf.Max(0.2f, takeoffSeconds);
             _landAge = 0f;
@@ -209,6 +211,7 @@ namespace Features.ShipModule.Scripts {
                 return;
 
             ApplyKnockbackStep(dt);
+            StepHoverRock(dt);
 
             if (_phase == Phase.Takeoff)
                 SimulateTakeoff(dt);
@@ -345,7 +348,13 @@ namespace Features.ShipModule.Scripts {
         private void CommitPose(Vector3 next, float dt) {
             _velocity = dt > 0.0001f ? (next - _position) / dt : Vector3.zero;
             _position = next;
-            Rotation = _restHeading * Quaternion.Euler(0f, _yaw, _bank);
+            Rotation = _restHeading * Quaternion.Euler(0f, _yaw, _bank) * _hoverRock.Offset(_settings);
+        }
+
+        // Stopped in cruise (or flying in place), the ship hangs in the air and rocks; taking off and landing it does not.
+        private void StepHoverRock(float dt) {
+            float speed = _mode == ShipFlightMode.TravelInSpace ? _cruiseSpeed.Current : 0f;
+            _hoverRock.Step(_phase == Phase.Cruise, speed, _turn, _settings, dt);
         }
 
         private float TakeoffT => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(_takeoffAge / _takeoffSeconds));

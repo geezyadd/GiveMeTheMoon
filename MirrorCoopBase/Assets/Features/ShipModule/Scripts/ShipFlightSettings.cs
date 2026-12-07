@@ -25,6 +25,26 @@ namespace Features.ShipModule.Scripts {
         [Tooltip("Then the screen comes back this fast (s).")]
         [SerializeField, Min(0f)] private float _helmViewUncoverSeconds = 0.4f;
 
+        [Tooltip("In flight, a ship slowed to below this cruise speed hangs in the air and rocks gently (m/s).")]
+        [SerializeField, Min(0f)] private float _hoverRockMaxSpeed = 0.5f;
+        [Tooltip("The hanging ship's rocking fades in and out over this long (s).")]
+        [SerializeField, Min(0.05f)] private float _hoverRockFadeSeconds = 1.5f;
+        [Tooltip("The hanging ship rocks from side to side by this much each way (degrees).")]
+        [SerializeField, Min(0f)] private float _hoverRockRollDegrees = 1.2f;
+        [Tooltip("One side-to-side rock takes this long (s).")]
+        [SerializeField, Min(0.5f)] private float _hoverRockRollSeconds = 5f;
+        [Tooltip("The hanging ship also dips bow and stern by this much each way (degrees).")]
+        [SerializeField, Min(0f)] private float _hoverRockPitchDegrees = 0.3f;
+        [Tooltip("One bow-and-stern dip takes this long (s).")]
+        [SerializeField, Min(0.5f)] private float _hoverRockPitchSeconds = 7.3f;
+
+        public float HoverRockMaxSpeed => _hoverRockMaxSpeed;
+        public float HoverRockFadeSeconds => Mathf.Max(0.05f, _hoverRockFadeSeconds);
+        public float HoverRockRollDegrees => _hoverRockRollDegrees;
+        public float HoverRockRollSeconds => Mathf.Max(0.5f, _hoverRockRollSeconds);
+        public float HoverRockPitchDegrees => _hoverRockPitchDegrees;
+        public float HoverRockPitchSeconds => Mathf.Max(0.5f, _hoverRockPitchSeconds);
+
         public ShipFlightMode FlightMode =>
             _flightMode == ShipFlightMode.None ? ShipFlightMode.TravelInSpace : _flightMode;
 
