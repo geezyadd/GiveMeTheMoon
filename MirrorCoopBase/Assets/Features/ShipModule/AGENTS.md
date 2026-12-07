@@ -277,7 +277,10 @@ steps, the stern platform 2.27, the bow 0.90. `ShipPlatform/HullColliders` (laye
 part, because the active ragdoll reacts to the real shape: thin rotated boxes (about 0.2 thick) for walls, panels and
 slopes, Y-direction capsules for pipes, rails and the mast, solid boxes for blocks (the stern red box, bench, front
 wheels) and four rotated boxes as an octagon for the stern engine wheel. Keep that style when adding parts; no
-MeshColliders and no generated boxes. `RideVolume` (14.8 x 5 x 23.5, from y 0, so it covers a player standing on the stern) and the
+MeshColliders and no generated boxes. Below the decks: `SternBody` fills the stern block under the stern deck (y 0.15
+.. 1.71), the stern side engine pods are two crossed boxes each plus a casing box, the bow wheel pair under the bow are
+octagons (axis along x). The hull bottom is at y -0.79, so `StationPad`'s `LandingPoint` / `BuildBerth` stand at y 1.11
+(the pad's rocks reach 0.21 under the hull); the lobby pad is an instance of that prefab. `RideVolume` (14.8 x 5 x 23.5, from y 0, so it covers a player standing on the stern) and the
 `ShipHullVolume` boxes (stern block + open deck) were fitted to the model.
 
 The cabin is the open booth on the stern's right (x 0.5 .. 6, roofed, open on its left side): `ControlSocket` stands
