@@ -13,9 +13,9 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
         private const string RUSTY_HELM_ID = "helm_rusty";
 
         [Test]
-        // The base ship: two propellers and the rusty helm; the turret and the radar are bought. Modules are never
+        // The base ship: one propeller and the rusty helm; the turret and the radar are bought. Modules are never
         // installed or taken out by hand: a purchase installs them.
-        public void WhenShipPrefabLoaded_ThenItStartsWithPropellersAndTheRustyHelmOnly() {
+        public void WhenShipPrefabLoaded_ThenItStartsWithOnePropellerAndTheRustyHelmOnly() {
             int engines = 0;
             int controls = 0;
             foreach (ShipSocket socket in LoadShipSockets()) {
@@ -34,7 +34,7 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
                 Assert.IsNull(socket.GetComponent<ShipUninstallInteractable>(), socket.name + " still takes modules out by hand.");
             }
 
-            Assert.AreEqual(2, engines, "The ship should have two engine sockets.");
+            Assert.AreEqual(1, engines, "The ship should have exactly one engine socket.");
             Assert.AreEqual(1, controls, "The ship should have exactly one control socket.");
         }
 

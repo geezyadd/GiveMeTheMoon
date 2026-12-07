@@ -18,13 +18,14 @@ MonoBehaviour:
   _slotViewPrefab: {fileID: 6301338388048282597, guid: 6c9e13a4d5f26812c3e4f50617283a4b, type: 3}
   _displayName: Propeller
   _icon: {fileID: 0}
-  _description: Cheap propeller. Adds 50 % flight speed.
+  _description: Cheap propeller. Adds 100 % flight speed.
   _price: 150
   _statModifiers:
   - Stat: 5
-    Value: 0.5
+    Value: 1
     Type: 0
   _isRemovable: 1
   _isControlModule: 0
+  _turnRateMultiplier: 1
   _canBreak: 1
   _breakChanceMultiplier: 1

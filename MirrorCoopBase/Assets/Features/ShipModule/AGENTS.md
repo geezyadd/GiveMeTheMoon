@@ -42,8 +42,11 @@ Module pages: [ShipImpactModule](../ShipImpactModule/AGENTS.md), [ShipDamageModu
   seat turns the heading and sways the ship sideways. The destination lies up to 85° off the takeoff heading, so the
   crew finds it **by the navigator's sonar**: the station is a contact on the radar module's sonar console (see
   [SonarModule](../SonarModule/AGENTS.md)); without a navigator the crew finds it by eye (there is no minimap any more);
-- **the base ship** (since 2026-12-07): `ShipPlatform.prefab` starts with two propellers (`engine-left`,
-  `engine-right`) and the rusty helm (`control`) as `ShipSocket._startingModule`; the turret and the radar are bought.
+- **the base ship** (since 2026-12-07): `ShipPlatform.prefab` starts with one propeller (`engine-left`, the only
+  engine socket since 2026-12-08; the propeller adds +100 % flight speed, as the two it replaced did) and the rusty
+  helm (`control`) as `ShipSocket._startingModule`; the turret and the radar are bought. The starting modules are
+  installed by `ShipSocket.ServerResetInstall` when the run binds at the director's server start; it checks
+  `NetworkServer.active`, not `isServer`: in a build the director may start before the ship's sockets spawn.
   Modules are not installed or taken out by hand any more: buying one in the shop installs it at once (see "Buying a
   ship module" in [ShopModule](../ShopModule/AGENTS.md); `ShipSocket.ServerReplaceInstall`, `ShipSocketRule.CanReplace`,
   any phase). The engine sockets have `ShipSocket._hideModuleRenderers` on: the ship model draws its engines itself, the

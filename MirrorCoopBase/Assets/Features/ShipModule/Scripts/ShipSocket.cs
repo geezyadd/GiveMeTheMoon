@@ -222,8 +222,11 @@ namespace Features.ShipModule.Scripts {
                 ServerClearOccupant();
         }
 
+        // The run binds at its director's server start, which in a build may come before this socket's own spawn:
+        // check the server, not isServer, or the starting module is never installed. The state is written into the
+        // sync model before the spawn, and every peer shows it at its client start.
         internal void ServerResetInstall() {
-            if (isServer == false)
+            if (NetworkServer.active == false)
                 return;
 
             _ship.Modules.ServerOnModuleUninstalled(this);
