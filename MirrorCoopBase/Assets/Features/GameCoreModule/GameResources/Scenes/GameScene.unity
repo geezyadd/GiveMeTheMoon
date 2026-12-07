@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.008
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.34, g: 0.35, b: 0.78, a: 1}
-  m_AmbientEquatorColor: {r: 0.24, g: 0.22, b: 0.52, a: 1}
-  m_AmbientGroundColor: {r: 0.12, g: 0.1, b: 0.28, a: 1}
+  m_AmbientSkyColor: {r: 0.4, g: 0.42, b: 0.7, a: 1}
+  m_AmbientEquatorColor: {r: 0.3, g: 0.3, b: 0.5, a: 1}
+  m_AmbientGroundColor: {r: 0.16, g: 0.15, b: 0.28, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -670,15 +670,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1121360136605828333, guid: db82980a814997d4982733ad8773140a, type: 3}
       propertyPath: m_Color.b
-      value: 0.27
+      value: 0.4
       objectReference: {fileID: 0}
     - target: {fileID: 1121360136605828333, guid: db82980a814997d4982733ad8773140a, type: 3}
       propertyPath: m_Color.g
-      value: 0.58
+      value: 0.68
       objectReference: {fileID: 0}
     - target: {fileID: 1121360136605828333, guid: db82980a814997d4982733ad8773140a, type: 3}
       propertyPath: m_Intensity
-      value: 4.2
+      value: 2.8
       objectReference: {fileID: 0}
     - target: {fileID: 1242387947009058621, guid: db82980a814997d4982733ad8773140a, type: 3}
       propertyPath: m_Name
@@ -686,19 +686,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6246495798957553047, guid: db82980a814997d4982733ad8773140a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.8085044
+      value: 0.6928141
       objectReference: {fileID: 0}
     - target: {fileID: 6246495798957553047, guid: db82980a814997d4982733ad8773140a, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.31035578
+      value: 0.2521637
       objectReference: {fileID: 0}
     - target: {fileID: 6246495798957553047, guid: db82980a814997d4982733ad8773140a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.46679023
+      value: 0.63484716
       objectReference: {fileID: 0}
     - target: {fileID: 6246495798957553047, guid: db82980a814997d4982733ad8773140a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.17918399
+      value: -0.23106544
       objectReference: {fileID: 0}
     - target: {fileID: 7480678479786723424, guid: db82980a814997d4982733ad8773140a, type: 3}
       propertyPath: m_LocalPosition.x
