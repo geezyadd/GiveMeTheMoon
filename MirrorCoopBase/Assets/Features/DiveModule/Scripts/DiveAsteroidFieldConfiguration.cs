@@ -18,9 +18,6 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _minGap = 1f;
         [Tooltip("Mass per cubic metre of an asteroid's size (its width cubed), kg.")]
         [SerializeField, Min(0f)] private float _density = 30f;
-        [Tooltip("How fast a pushed asteroid slows down in open space.")]
-        [SerializeField, Min(0f)] private float _linearDamping = 0.1f;
-        [SerializeField, Min(0f)] private float _angularDamping = 0.2f;
         [SerializeField] private DiveAsteroidSizeClass[] _sizeClasses = Array.Empty<DiveAsteroidSizeClass>();
 
         public int Seed => _seed;
@@ -29,8 +26,6 @@ namespace Features.DiveModule {
         public float HeightSpread => _heightSpread;
         public float MinGap => _minGap;
         public float Density => _density;
-        public float LinearDamping => _linearDamping;
-        public float AngularDamping => _angularDamping;
         public DiveAsteroidSizeClass[] SizeClasses => _sizeClasses;
     }
 }

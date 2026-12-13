@@ -67,6 +67,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<CharacterMovableModel>().AsSingle();
             Container.Bind<DriftPushScaleModel>().AsSingle();
             Container.Bind<PlayerControlBlockModel>().AsSingle();
+            Container.Bind<ReleaseButtonClaimModel>().AsSingle();
             Container.Bind<GameCameraModel>().AsSingle();
             Container.Bind<CameraCarryTurnModel>().AsSingle();
             Container.Bind<CameraShakeModel>().AsSingle();

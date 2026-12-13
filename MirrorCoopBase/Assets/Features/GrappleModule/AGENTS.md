@@ -5,12 +5,15 @@ here, not in the root file.
 
 ## The idea
 The space-dive prototype's rope (2026-12-13). A press of the right mouse button casts a ray from the camera: a hit
-hooks the rope there (over the old hook if there was one), a miss lets go. The rope's length is the distance at the
+hooks the rope there (over the old hook if there was one), a miss does nothing. The release button (Q) lets go of the
+rope whose hook the player looks at; that rope is drawn in the aimed colour. Picking a rope by its hook is meant for
+the later upgrade with several ropes. The rope's length is the distance at the
 hook, so it only pulls once something moves away: the player and a loose rock are pulled toward each other, the lighter
 one moves more. No reel, no reach progression, no sound yet.
 
 ## Status
-Prototype. Checked on the host in Play mode (DiveScene): a hook on a rock, on the platform, the miss that lets go, a rock
+Prototype. Checked on the host in Play mode (DiveScene): a hook on a rock, on the platform, a miss that keeps the
+hook, Q on the aimed hook (the line in the aimed colour, the button claimed), a rock
 flung away is held and comes back, a player thrown off the platform is pulled back. **Not checked with two players.**
 The hook is not stored in a player model: a player who rejoins starts unhooked. The rope's feel numbers are first
 guesses (the spring is underdamped: a rock bounces back on a caught rope).
@@ -23,21 +26,26 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
 - `PlayerGrappleInput` (on `DummyPlayer`; owner only): listens to the `HandHold` input action (the right mouse button;
-  the generated input is not renamed); refused while the controls are blocked or the cursor is free. The ray skips the
+  the generated input is not renamed) and the `Release` action (Q); refused while the controls are blocked or the
+  cursor is free. Every frame it works out `IsReleaseAimed` (`GrappleReleaseAim`: the hook in front of the camera and
+  at most `Release Aim Angle` off the crosshair) and puts it in CharacterMovable's `ReleaseButtonClaimModel` (bound in
+  `DataInstaller`): while it is claimed InventoryModule's `LocalInventoryInput` does not drop or throw on Q. The ray skips the
   player's own object; its ragdoll limbs (root `Hero`, not under the player object) are kept off by `Aim Mask`
   (everything but `PlayerRagdoll`, `Sky`, `Ignore Raycast`). Another player is hooked by its capsule as a fixed point.
 - `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass;
   the owner's peer pushes the player's driven body (`IMovableBody.AddAcceleration`), the server pushes a loose rigidbody
   target at the hook point (not a player: its owner simulates it). Anything without a rigidbody is a fixed point. The
   server lets go when the target is gone.
-- `GrappleLine` (on the child `GrappleLine` with a `LineRenderer`, material `HandHoldModule/.../HandHoldLine`): the line
-  from the origin to the hook on every peer.
+- `GrappleLine` (on the child `GrappleLine` with a `LineRenderer`, material `HandHoldModule/.../HandHoldLine`; refs:
+  the grapple, its input): the line from the origin to the hook on every peer; on the owner's peer an aimed rope gets
+  `Aimed Line Color` through a property block (`_BaseColor`).
 - `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Aim Range`
   12 m, `Server Range Slack` 3 m, `Aim Mask`, `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
-  `Max Acceleration` 60 (all on the reduced mass).
+  `Max Acceleration` 60 (all on the reduced mass), `Release Aim Angle` 15°, `Aimed Line Color` red-orange.
 
 The hand-hold prototype's input (`PlayerHandHoldInput`) is disabled on `DummyPlayer` since then: the button is the rope's.
 
 ## Tests
-`Features.GrappleModule.Editor.Tests`: `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
+`Features.GrappleModule.Editor.Tests`: `GrappleReleaseAimTests` (straight ahead, inside and outside the angle,
+behind), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
 cap, the minimum length, reduced mass of a fixed point and of equal masses).

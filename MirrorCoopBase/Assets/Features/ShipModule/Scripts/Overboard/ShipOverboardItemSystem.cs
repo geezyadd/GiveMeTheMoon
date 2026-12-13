@@ -7,7 +7,7 @@ using Zenject;
 
 namespace Features.ShipModule.Scripts.Overboard {
     // Server, a few times a second: loose items drift in open space like players. An item nobody holds, simulated by
-    // the server's physics (not deck cargo, not installed, not held), that is outside the ship's volume and every
+    // the server's physics (not deck cargo, not installed, not held), or a loose body marked OverboardDriftBody, that is outside the ship's volume and every
     // overboard area loses its gravity and its speed fades to a slow drift; in flight it stays where it was and falls
     // behind the ship. Right over a floor again it gets gravity back; too far from all of them it is removed.
     // Clients see it through the item's network body, so nothing here is synced.
@@ -47,8 +47,8 @@ namespace Features.ShipModule.Scripts.Overboard {
             ForgetGoneItems();
             ShipBase ship = _shipRunBindingModel.Ship;
             foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
-                if (identity != null && identity.TryGetComponent(out Grabbable grabbable) && grabbable.TryGetComponent(out Rigidbody body))
-                    Check(ship, grabbable, body);
+                if (identity != null && IsCovered(identity) && identity.TryGetComponent(out Rigidbody body))
+                    Check(ship, identity.GetComponent<Grabbable>(), body);
 
             for (int i = 0; i < _removed.Count; i++)
                 if (_removed[i] != null)
@@ -56,10 +56,14 @@ namespace Features.ShipModule.Scripts.Overboard {
             _removed.Clear();
         }
 
+        private static bool IsCovered(NetworkIdentity identity) =>
+            identity.TryGetComponent(out Grabbable _) || identity.TryGetComponent(out OverboardDriftBody _);
+
+        // The grabbable is null for a marked loose body.
         private void Check(ShipBase ship, Grabbable grabbable, Rigidbody body) {
             bool isDrifting = _drifting.TryGetValue(body, out DriftingItem drifting);
             // Held, pinned on the flying deck or installed: whatever moves it now, it is not drifting any more.
-            if (grabbable.CanBeGrabbed == false || body.isKinematic) {
+            if ((grabbable != null && grabbable.CanBeGrabbed == false) || body.isKinematic) {
                 if (isDrifting)
                     EndDrift(body, drifting);
                 return;
@@ -77,7 +81,7 @@ namespace Features.ShipModule.Scripts.Overboard {
                     break;
                 case ShipOverboardItemDecision.Remove:
                     _drifting.Remove(body);
-                    _removed.Add(grabbable.gameObject);
+                    _removed.Add(body.gameObject);
                     break;
             }
         }

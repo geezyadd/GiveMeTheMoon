@@ -7,9 +7,10 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.GrappleModule {
-    // On the owner's peer: a press of the grapple button (the right mouse button) casts a ray from the camera. A hit
-    // hooks the rope there, over the old hook if there was one; a miss lets go. Refused while the controls are
-    // blocked or the cursor is free.
+    // On the owner's peer. The grapple button (the right mouse button) casts a ray from the camera: a hit hooks the
+    // rope there, over the old hook if there was one; a miss does nothing. The release button (Q) lets go of the rope
+    // whose hook the player looks at (GrappleReleaseAim); while one is aimed at it claims the button, so the inventory
+    // does not drop the item in the hand. Refused while the controls are blocked or the cursor is free.
     public sealed class PlayerGrappleInput : MonoBehaviour {
         private const int MAX_HITS = 16;
 
@@ -19,38 +20,71 @@ namespace Features.GrappleModule {
         private IInputService _inputService;
         private IGameCameraService _gameCameraService;
         private PlayerControlBlockModel _playerControlBlockModel;
+        private ReleaseButtonClaimModel _releaseButtonClaimModel;
         private CursorModel _cursorModel;
         private GrappleConfiguration _configuration;
 
+        // The release button would let go of this player's rope now (only ever true on the owner's peer).
+        public bool IsReleaseAimed { get; private set; }
+
         [Inject]
         private void InjectDependencies(IInputService inputService, IGameCameraService gameCameraService,
-            PlayerControlBlockModel playerControlBlockModel, CursorModel cursorModel,
-            GrappleConfiguration configuration) {
+            PlayerControlBlockModel playerControlBlockModel, ReleaseButtonClaimModel releaseButtonClaimModel,
+            CursorModel cursorModel, GrappleConfiguration configuration) {
             _inputService = inputService;
             _gameCameraService = gameCameraService;
             _playerControlBlockModel = playerControlBlockModel;
+            _releaseButtonClaimModel = releaseButtonClaimModel;
             _cursorModel = cursorModel;
             _configuration = configuration;
         }
 
-        private void Start() =>
+        private void Start() {
             _inputService.HandHold.Started += OnGrapplePressed;
+            _inputService.Release.Started += OnReleasePressed;
+        }
 
-        private void OnDestroy() =>
+        private void OnDestroy() {
             _inputService.HandHold.Started -= OnGrapplePressed;
+            _inputService.Release.Started -= OnReleasePressed;
+            SetReleaseAimed(false);
+        }
 
-        private void OnGrapplePressed() {
-            if (_grapple.isOwned == false || _playerControlBlockModel.IsBlocked || _cursorModel.IsFreeCursorRequested)
+        private void Update() {
+            if (_grapple.isOwned == false)
                 return;
 
             Camera camera = _gameCameraService.OutputCamera;
-            if (camera == null)
+            bool isAimed = IsInputAllowed() && camera != null &&
+                _grapple.TryGetAnchorPoint(out Vector3 anchorPoint, out NetworkIdentity _) &&
+                GrappleReleaseAim.IsAimed(camera.transform.position, camera.transform.forward, anchorPoint,
+                    _configuration.ReleaseAimAngle);
+            SetReleaseAimed(isAimed);
+        }
+
+        private bool IsInputAllowed() =>
+            _playerControlBlockModel.IsBlocked == false && _cursorModel.IsFreeCursorRequested == false;
+
+        private void SetReleaseAimed(bool isAimed) {
+            if (isAimed == IsReleaseAimed)
                 return;
 
-            if (TryAim(camera.transform, out RaycastHit hit) == false) {
+            IsReleaseAimed = isAimed;
+            _releaseButtonClaimModel.SetClaimed(isAimed);
+        }
+
+        private void OnReleasePressed() {
+            if (_grapple.isOwned && IsReleaseAimed)
                 _grapple.RequestRelease();
+        }
+
+        private void OnGrapplePressed() {
+            if (_grapple.isOwned == false || IsInputAllowed() == false)
                 return;
-            }
+
+            Camera camera = _gameCameraService.OutputCamera;
+            if (camera == null || TryAim(camera.transform, out RaycastHit hit) == false)
+                return;
 
             NetworkIdentity target = hit.collider.GetComponentInParent<NetworkIdentity>();
             Vector3 point = target != null ? target.transform.InverseTransformPoint(hit.point) : hit.point;

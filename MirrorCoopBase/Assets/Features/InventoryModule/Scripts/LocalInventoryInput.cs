@@ -10,7 +10,8 @@ using Zenject;
 namespace Features.InventoryModule.Scripts {
     // The local player's inventory buttons: 1-4 pick a slot (the selected one again stows or takes out its item), the
     // wheel cycles the slots, the release button drops the item in the hand on a tap and throws it along the view
-    // when held. Ignored while the controls are blocked (a window, death), seated or knocked down.
+    // when held. Ignored while the controls are blocked (a window, death), seated or knocked down, and the release
+    // button while something else claims it (a rope the player looks at).
     public sealed class LocalInventoryInput : NetworkBehaviour {
         private const int FIRST_SLOT = 0;
         private const int SECOND_SLOT = 1;
@@ -24,6 +25,7 @@ namespace Features.InventoryModule.Scripts {
 
         private IInputService _inputService;
         private PlayerControlBlockModel _playerControlBlockModel;
+        private ReleaseButtonClaimModel _releaseButtonClaimModel;
         private IGameCameraService _gameCameraService;
         private ReleasePress _releasePress;
 
@@ -31,10 +33,12 @@ namespace Features.InventoryModule.Scripts {
         private void InjectDependencies(
             IInputService inputService,
             PlayerControlBlockModel playerControlBlockModel,
+            ReleaseButtonClaimModel releaseButtonClaimModel,
             IGameCameraService gameCameraService,
             InventoryConfiguration inventoryConfiguration) {
             _inputService = inputService;
             _playerControlBlockModel = playerControlBlockModel;
+            _releaseButtonClaimModel = releaseButtonClaimModel;
             _gameCameraService = gameCameraService;
             _releasePress = new ReleasePress(inventoryConfiguration.ThrowHoldSeconds);
         }
@@ -102,7 +106,7 @@ namespace Features.InventoryModule.Scripts {
         }
 
         private void BeginRelease() {
-            if (IsInputAllowed() && _grab.IsHolding)
+            if (IsInputAllowed() && _grab.IsHolding && _releaseButtonClaimModel.IsClaimed == false)
                 _releasePress.Press(Time.time);
         }
 
