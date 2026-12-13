@@ -3,15 +3,16 @@ using System.Linq;
 using Features.AddressablesConstantGeneratorModule.EditorLoading;
 using Features.AddressablesConstantsGenerator.Generated;
 using Features.ShipModule.Scripts;
-using Features.ShopModule.Scripts.Configurations;
 using Features.TurretModule.Scripts;
 using Features.WeaponModule.Scripts.Definitions;
 using NUnit.Framework;
 using UnityEditor;
 
 namespace Features.TurretModule.Editor.Tests {
-    // The turret guns the shop sells are tiers the crew buys one after another: ordered by price, each dearer gun deals
-    // more damage per second, hits at least as hard and reaches further, with its own weapon from the catalog.
+    // The turret guns in the module catalog are tiers the crew buys one after another: ordered by price, each dearer
+    // gun deals more damage per second, hits at least as hard and reaches further, with its own weapon from the
+    // catalog. Read from the module catalog, not the shop: the space-dive prototype's shop sells no ship modules
+    // (2026-12-13).
     public sealed class TurretTierTests {
         private const int MIN_TIERS = 3;
         private const string WEAPON_FIELD = "_weapon";
@@ -20,8 +21,8 @@ namespace Features.TurretModule.Editor.Tests {
 
         [SetUp]
         public void SetUp() {
-            ShopCatalog shopCatalog = AddressableConfigurationLoader.Load<ShopCatalog>(Address.Configurations.ShopCatalog_Default);
-            _tiers = shopCatalog.Modules
+            ModuleCatalog moduleCatalog = AddressableConfigurationLoader.Load<ModuleCatalog>(Address.Configurations.ModuleCatalog_Default);
+            _tiers = moduleCatalog.Modules
                 .Where(module => module.SlotViewPrefab.GetComponent<ShipTurretStation>() != null)
                 .Select(module => new TurretTier(module, ReadWeapon(module)))
                 .OrderBy(tier => tier.Module.Price)
@@ -29,8 +30,8 @@ namespace Features.TurretModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenShopIsRead_ThenItSellsAtLeastThreeTurretTiers() =>
-            Assert.GreaterOrEqual(_tiers.Count, MIN_TIERS, $"The shop sells {_tiers.Count} turret guns: {Describe()}");
+        public void WhenModuleCatalogIsRead_ThenItHasAtLeastThreeTurretTiers() =>
+            Assert.GreaterOrEqual(_tiers.Count, MIN_TIERS, $"The module catalog has {_tiers.Count} turret guns: {Describe()}");
 
         [Test]
         public void WhenTiersAreOrderedByPrice_ThenNoTwoCostTheSame() {

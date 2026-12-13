@@ -6,6 +6,10 @@ The station shop kiosk, the crew wallet and buying back a dead crewmate. Read th
 `Features.ShopModule` (layer 6; references: PlayerLife, Ship, ShipDamage for the repair tools, Camera, GameFlow, Mvp, NetworkModel, PlayerProfileModule.Data, FlightFieldModule.Contracts for the balloon rewards).
 
 ## Loop status
+**Since 2026-12-13 (space-dive prototype) `ShopCatalog_Default` sells no ship modules:** its module list is empty and only
+the Weapons (hand weapons), Tools (wrench, hammer) and Crew tabs are left; the Engines, Radars, Helms and Sell tabs are
+off the list (their assets stay). The ship run's shop comes back from git. TurretModule's tier test reads the module
+catalog instead. What follows describes the ship run's shop.
 - the only income is the target balloons of the flight field (see "Target balloons" in [FlightFieldModule](../FlightFieldModule/AGENTS.md): 20 / 50 / 150 per
   balloon, 6-10 balloons per flight on loop 0, about 300 if all pop, a decent flight earns 150-250); the rest is the
   starting balance (`WalletConfiguration`, 460 since 2026-12-06: two propellers, the cheapest helm and the beeper radar; 300 since 2026-10-26, was 1 000 000; `CrewWallet` reads it at the
