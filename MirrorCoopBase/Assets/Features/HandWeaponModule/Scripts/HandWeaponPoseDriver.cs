@@ -37,7 +37,7 @@ namespace Features.HandWeaponModule.Scripts {
             _aim = aim;
             _isOwner = isOwner;
             _rollDegrees = 0f;
-            _grip.Begin(aim, item.HandDefinition.GripOffset, item.MuzzleOffset);
+            _grip.Begin(aim, item.ArmSwing, item.HandDefinition.GripOffset, item.MuzzleOffset);
             if (isOwner)
                 _gameCameraService.LookApplied += OnLookApplied;
         }
@@ -71,7 +71,8 @@ namespace Features.HandWeaponModule.Scripts {
         private bool IsOwnFirstPerson => _isOwner && _gameCameraService.ActiveId == CameraIds.FPCamera;
 
         private void Apply() {
-            Vector3 aim = _aim.Direction;
+            // A melee swing pitches the weapon with the arm in every view, the own first person too.
+            Vector3 aim = _grip.ReachDirection;
             float target = IsOwnFirstPerson ? 0f : _pose.RollToward(aim, _grip.BodyRotation);
             float share = 1f - Mathf.Exp(-ROLL_FOLLOW_PER_SECOND * Time.deltaTime);
             _rollDegrees += Mathf.DeltaAngle(_rollDegrees, target) * share;

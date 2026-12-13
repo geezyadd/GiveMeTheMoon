@@ -288,11 +288,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _muzzle: {fileID: 328818437607843555}
   _swingPivot: {fileID: 7120460960575476906}
-  _windUpSeconds: 0.08
-  _strikeSeconds: 0.07
+  _windUpSeconds: 0.12
+  _strikeSeconds: 0.09
+  _holdSeconds: 0.1
   _recoverSeconds: 0.3
-  _windUpDegrees: -45
-  _strikeDegrees: 75
+  _windUpDegrees: -70
+  _strikeDegrees: 40
+  _wristShare: 0.5
 --- !u!1 &3973688312113431005
 GameObject:
   m_ObjectHideFlags: 0

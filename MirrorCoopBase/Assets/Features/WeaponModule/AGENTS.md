@@ -80,7 +80,7 @@ model's bounds.
 - Weapons in `WeaponCatalog_Default`: `Minigun`, `LightMachineGun`, `HeavyGun` (the turret tiers, see [TurretModule](../TurretModule/AGENTS.md)) and `Pistol` (see [HandWeaponModule](../HandWeaponModule/AGENTS.md)).
 - `SingleShotFireMode` (`SingleShotFireModeDefinition`): one shot per press, cooldown = one shot interval of the weapon's shots per second; readiness 0 -> 1 over the cooldown.
 - The turret tiers have no magazine (capacity 0): they never run out.
-- `WeaponFeelProfile` got `RecoilKickMeters` / `RecoilKickDegrees` (a single shot's kick, `RecoilKick`), `ShotShake` (the holder's view kick per shot of a single-shot weapon). `HandGunFeel` is the feel presenter of a gun in the hand (a muzzle flash per shot, kick, tracer, impact, view kick). `MeleeSwingFeel` (2026-12-13) is a melee weapon's (the hammer's): a swing round the grip per blow (`MeleeSwing`, pure: wind-up, strike, return; numbers on the component), the impact effect and the view kick when the strike lands.
+- `WeaponFeelProfile` got `RecoilKickMeters` / `RecoilKickDegrees` (a single shot's kick, `RecoilKick`), `ShotShake` (the holder's view kick per shot of a single-shot weapon). `HandGunFeel` is the feel presenter of a gun in the hand (a muzzle flash per shot, kick, tracer, impact, view kick). `MeleeSwingFeel` (2026-12-13) is a melee weapon's (the hammer's): a swing per blow (`MeleeSwing`, pure: wind-up, strike, hold, return; numbers on the component) that the holder's arm follows through `IWeaponArmSwing` (HandWeaponModule's grip pitches the reach) with part of it in the wrist, the impact effect and the view kick when the strike lands.
 - `IWeaponCatalogIndexService` (`WeaponCatalogIndexService`) gives a weapon's catalog index **by id**: in a player build a scene spawn prefab holds its own copy of a definition, apart from the Addressables catalog's (a reference match threw `KeyNotFoundException` on the coop client). The turret station uses it too.
 - Impact effect (2026-11-27): `WeaponFeelProfile.ImpactEffect` (a `VfxDefinition`, + `ImpactEffectScale`) is played by
   `HandGunFeel` through `IVfxService` where a shot strikes, turned up along the surface normal, in place of the
@@ -91,7 +91,7 @@ model's bounds.
 - A weapon swap never resets a cooldown (2026-11-29): `WeaponHolderSync` keeps each put-away weapon's `WeaponShooter` and server `WeaponShotBudget` in `WeaponHoldingMemory` and takes them back on the next `Equip`, the cooldown having run on while away. `HandGunFeel` moves its tracers in its own `Update`, held or not, so a stowed gun never leaves them frozen. `HandWeaponItem` moves its feel frame into the item's scene in `Start`, after a spawner's move, so the frame never dies with another scene.
 
 ## Tests
-- `MeleeSwingTests` (rest until swung, lands once, winds up back, lands past rest, ends at rest).
+- `MeleeSwingTests` (rest until swung, lands once, winds up back, holds past rest until it lands, ends at rest).
 - `SingleShotFireModeTests`, `WeaponCatalogIndexServiceTests` (a copy of a definition finds its index, an unknown one throws).
 - `Features.WeaponModule.Editor.Tests` (auto fire cadence and spin-up / spin-down at any frame rate, hitscan spread bounds and outcomes, every `WeaponHitRule` branch and the fire rate budget, weapon catalog guard, `WeaponTargetRegistryTests`: target sources)
 - EditMode guard: `WeaponCatalogGuardTests` (weapon ids set and unique, every weapon has all its parts, the startup validator passes and fails on a shared id, no weapon code branches on a concrete weapon).

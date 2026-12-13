@@ -1,10 +1,11 @@
 using Features.PlayerAnimationModule.Reach;
+using Features.WeaponModule.Scripts.Feel;
 using Features.WeaponModule.Scripts.Parts.Holding;
 using UnityEngine;
 
 namespace Features.HandWeaponModule.Scripts {
     // The player's real right hand as the place a hand weapon sits, on every peer that simulates the body. While a
-    // weapon is held the arm reaches along the aim (a LimbReach request below an attack's, so a slap still takes the
+    // weapon is held the arm reaches along the aim (pitched by a melee weapon's swing, so a blow swings the whole arm) (a LimbReach request below an attack's, so a slap still takes the
     // hand): the palm goes to where the weapon's grip is for its current roll (HandWeaponPose.RolledGrip), the hand
     // turned to hold it, and the weapon is placed with its grip in the palm (GripPoint). The same pose on every peer
     // and in both views, since it is the body's own hand.
@@ -34,6 +35,7 @@ namespace Features.HandWeaponModule.Scripts {
 
         private LimbReachRequest _request;
         private IWeaponAim _aim;
+        private IWeaponArmSwing _armSwing;
         private Vector3 _gripOffset;
         private Vector3 _muzzleOffset;
         private float _armLength;
@@ -46,6 +48,10 @@ namespace Features.HandWeaponModule.Scripts {
         public Quaternion HeldWeaponRotation => _hand.rotation * Quaternion.Inverse(HandOnWeapon);
         // How far round its barrel the held weapon is turned now (HandWeaponPoseDriver eases it).
         public float RollDegrees { get; set; }
+        // Where the arm reaches now: the aim, pitched by a melee weapon's swing.
+        public Vector3 ReachDirection => _aim == null ? Vector3.zero
+            : _armSwing == null ? _aim.Direction
+            : _pose.Pitched(_aim.Direction, _armSwing.ArmPitchDegrees);
         public bool IsValid => _reach != null && _upperArm != null && _lowerArm != null && _hand != null && _fingers != null;
 
         // The hand's turn in the weapon's frame.
@@ -62,9 +68,10 @@ namespace Features.HandWeaponModule.Scripts {
         private void OnDisable() =>
             End();
 
-        public void Begin(IWeaponAim aim, Vector3 gripOffset, Vector3 muzzleOffset) {
+        public void Begin(IWeaponAim aim, IWeaponArmSwing armSwing, Vector3 gripOffset, Vector3 muzzleOffset) {
             End();
             _aim = aim;
+            _armSwing = armSwing;
             _gripOffset = gripOffset;
             _muzzleOffset = muzzleOffset;
             RollDegrees = 0f;
@@ -76,6 +83,7 @@ namespace Features.HandWeaponModule.Scripts {
             _request?.Release();
             _request = null;
             _aim = null;
+            _armSwing = null;
         }
 
         // Runs before the ragdoll samples its pose (LimbReach reads the goal on that sample).
@@ -83,7 +91,7 @@ namespace Features.HandWeaponModule.Scripts {
             if (_request == null)
                 return;
 
-            Vector3 direction = _aim.Direction;
+            Vector3 direction = ReachDirection;
             if (direction.sqrMagnitude < 1e-6f) {
                 _request.Weight = 0f;
                 return;

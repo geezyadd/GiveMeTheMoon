@@ -6,22 +6,27 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.WeaponModule.Scripts.Feel {
-    // How a melee weapon in a hand (the hammer) looks and feels on one peer: every blow swings the model round its
-    // grip (wind-up, strike, return), and when the strike lands on something the profile's impact effect plays where
+    // How a melee weapon in a hand (the hammer) looks and feels on one peer: every blow swings the holder's arm
+    // (ArmPitchDegrees, read by the hand's grip) and turns the model a little further in the wrist (wind-up, strike,
+    // return), and when the strike lands on something the profile's impact effect plays where
     // it struck and the holder's view gets a short kick. The blow itself was decided when it was pressed; the swing
     // only shows it, the impact waiting for the strike to land. The holder drives it every frame with Advance.
-    public sealed class MeleeSwingFeel : MonoBehaviour, IWeaponFeelPresenter {
+    public sealed class MeleeSwingFeel : MonoBehaviour, IWeaponFeelPresenter, IWeaponArmSwing {
         [Tooltip("The point the blow is measured from, at the hand: it does not swing.")]
         [SerializeField] private Transform _muzzle;
-        [Tooltip("The model's pivot at the grip; the swing pitches it round its X axis.")]
+        [Tooltip("The model's pivot at the grip; the wrist's share of the swing pitches it round its X axis.")]
         [SerializeField] private Transform _swingPivot;
-        [SerializeField, Min(0f)] private float _windUpSeconds = 0.08f;
-        [SerializeField, Min(0f)] private float _strikeSeconds = 0.07f;
+        [SerializeField, Min(0f)] private float _windUpSeconds = 0.12f;
+        [SerializeField, Min(0f)] private float _strikeSeconds = 0.09f;
+        [Tooltip("How long the arm stays down after the strike before it lands and returns: the ragdoll arm lags.")]
+        [SerializeField, Min(0f)] private float _holdSeconds = 0.1f;
         [SerializeField, Min(0f)] private float _recoverSeconds = 0.3f;
-        [Tooltip("Degrees the head goes back on the wind-up (negative raises it).")]
-        [SerializeField] private float _windUpDegrees = -55f;
-        [Tooltip("Degrees past rest the head comes down to on the strike.")]
-        [SerializeField] private float _strikeDegrees = 35f;
+        [Tooltip("Degrees the arm goes up off the aim on the wind-up (negative raises it).")]
+        [SerializeField] private float _windUpDegrees = -70f;
+        [Tooltip("Degrees below the aim the arm comes down to on the strike.")]
+        [SerializeField] private float _strikeDegrees = 40f;
+        [Tooltip("How much the wrist turns the model on top of the arm, as a share of the arm's swing.")]
+        [SerializeField, Range(0f, 1f)] private float _wristShare = 0.5f;
 
         private ICameraShakeService _cameraShakeService;
         private IVfxService _vfxService;
@@ -35,6 +40,7 @@ namespace Features.WeaponModule.Scripts.Feel {
         private Vector3 _impactNormal;
 
         public Transform Muzzle => _muzzle;
+        public float ArmPitchDegrees => _swing?.Angle ?? 0f;
 
         [Inject]
         private void InjectDependencies(ICameraShakeService cameraShakeService, IVfxService vfxService) {
@@ -45,7 +51,8 @@ namespace Features.WeaponModule.Scripts.Feel {
         public void Bind(WeaponFeelProfile profile, IWeaponFeelFloor floor) {
             _profile = profile;
             _restRotation = _swingPivot.localRotation;
-            _swing = new MeleeSwing(_windUpSeconds, _strikeSeconds, _recoverSeconds, _windUpDegrees, _strikeDegrees);
+            _swing = new MeleeSwing(_windUpSeconds, _strikeSeconds, _holdSeconds, _recoverSeconds, _windUpDegrees,
+                _strikeDegrees);
         }
 
         public void SetViewOwned(bool isViewOwned) =>
@@ -63,7 +70,7 @@ namespace Features.WeaponModule.Scripts.Feel {
 
         public void Advance(float deltaTime) {
             bool landed = _swing.Advance(deltaTime);
-            _swingPivot.localRotation = _restRotation * Quaternion.Euler(_swing.Angle, 0f, 0f);
+            _swingPivot.localRotation = _restRotation * Quaternion.Euler(_swing.Angle * _wristShare, 0f, 0f);
             if (landed)
                 Land();
         }

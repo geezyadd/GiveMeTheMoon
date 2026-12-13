@@ -30,6 +30,16 @@ namespace Features.HandWeaponModule.Scripts {
             return new Pose(toArm * (position - arm.position), toArm * rotation);
         }
 
+        // The aim pitched round its horizontal right axis (an arm swing): positive brings it down, negative up. An aim
+        // straight up or down has no right axis and stays.
+        public Vector3 Pitched(Vector3 aimDirection, float pitchDegrees) {
+            Vector3 right = Vector3.Cross(Vector3.up, aimDirection);
+            if (pitchDegrees == 0f || right.sqrMagnitude < MIN_TOP_SQUARED_LENGTH)
+                return aimDirection;
+
+            return Quaternion.AngleAxis(pitchDegrees, right.normalized) * aimDirection;
+        }
+
         // The weapon along a (non-empty) aim, upright, then rolled round the barrel.
         public Quaternion Rotation(Vector3 aimDirection, float rollDegrees) =>
             Quaternion.AngleAxis(rollDegrees, aimDirection.normalized) * Quaternion.LookRotation(aimDirection, Vector3.up);

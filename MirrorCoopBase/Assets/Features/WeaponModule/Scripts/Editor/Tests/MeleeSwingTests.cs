@@ -6,7 +6,7 @@ namespace Features.WeaponModule.Editor.Tests {
         private const float STEP = 1f / 60f;
 
         private static MeleeSwing NewSwing() =>
-            new(0.08f, 0.07f, 0.3f, -55f, 35f);
+            new(0.08f, 0.07f, 0.1f, 0.3f, -55f, 35f);
 
         [Test]
         public void WhenNotStarted_ThenItRestsAndNeverLands() {
@@ -36,11 +36,13 @@ namespace Features.WeaponModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenLanding_ThenTheHeadIsPastRest() {
+        public void WhenStruck_ThenItHoldsPastRestUntilItLands() {
             MeleeSwing swing = NewSwing();
             swing.Start();
-            swing.Advance(0.15f);
+            Assert.IsFalse(swing.Advance(0.2f));
             Assert.AreEqual(35f, swing.Angle, 0.01f);
+            Assert.IsTrue(swing.Advance(0.06f));
+            Assert.AreEqual(35f, swing.Angle, 1f);
         }
 
         [Test]
