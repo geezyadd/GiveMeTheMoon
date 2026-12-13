@@ -46,6 +46,26 @@ namespace Features.WeaponModule.Editor.Tests {
         }
 
         [Test]
+        public void WhenWoundUp_ThenTheArmBends() {
+            MeleeSwing swing = NewSwing();
+            swing.Start();
+            swing.Advance(0.08f);
+            Assert.AreEqual(0.5f, swing.ReachScale(0.5f, 0.15f), 0.02f);
+        }
+
+        [Test]
+        public void WhenStruck_ThenTheArmStraightens() {
+            MeleeSwing swing = NewSwing();
+            swing.Start();
+            swing.Advance(0.16f);
+            Assert.AreEqual(1.15f, swing.ReachScale(0.5f, 0.15f), 0.001f);
+        }
+
+        [Test]
+        public void WhenAtRest_ThenTheReachIsUsual() =>
+            Assert.AreEqual(1f, NewSwing().ReachScale(0.5f, 0.15f));
+
+        [Test]
         public void WhenOver_ThenBackAtRest() {
             MeleeSwing swing = NewSwing();
             swing.Start();

@@ -98,7 +98,8 @@ namespace Features.HandWeaponModule.Scripts {
             }
 
             _request.Weight = 1f;
-            Vector3 uprightGrip = _upperArm.position + direction.normalized * (_armLength * _reachShare);
+            float reachScale = _armSwing?.ArmReachScale ?? 1f;
+            Vector3 uprightGrip = _upperArm.position + direction.normalized * (_armLength * _reachShare * reachScale);
             Vector3 grip = _pose.RolledGrip(uprightGrip, direction, _gripOffset, _muzzleOffset, RollDegrees);
             Quaternion hand = _pose.Rotation(direction, RollDegrees) * HandOnWeapon;
             _request.SetGoal(grip - hand * _palmInHand, hand);

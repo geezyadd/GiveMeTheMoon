@@ -292,9 +292,11 @@ MonoBehaviour:
   _strikeSeconds: 0.09
   _holdSeconds: 0.1
   _recoverSeconds: 0.3
-  _windUpDegrees: -70
-  _strikeDegrees: 40
-  _wristShare: 0.5
+  _windUpDegrees: -50
+  _strikeDegrees: 30
+  _wristShare: 0
+  _windUpBend: 0.5
+  _strikeExtend: 0.15
 --- !u!1 &3973688312113431005
 GameObject:
   m_ObjectHideFlags: 0

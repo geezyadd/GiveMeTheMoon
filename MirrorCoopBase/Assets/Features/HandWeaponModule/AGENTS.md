@@ -17,11 +17,14 @@ A melee hand weapon held like the guns (`HammerHandWeapon`, 50, first in the sho
 (the muzzle is a still point at the grip, so a head inside a rock still hits), layers Default, Ground and FieldRock (no
 players, no push). The feel is WeaponModule's `MeleeSwingFeel` (an `IWeaponArmSwing`): every blow swings the **whole arm**:
 `HandWeaponGrip` reaches along the aim pitched by the swing (`HandWeaponPose.Pitched`, round the aim's horizontal right
-axis; `ReachDirection`, which the pose driver also uses, so in the own first person the hammer moves the same), and the
-wrist adds half the angle on `PoseRoot/SwingPivot` (`Wrist Share` 0.5). The swing: wind-up 0.12 s to -70° (the hand
-goes up about 0.4 m over the shoulder), strike 0.09 s to +40°, held there 0.1 s (the ragdoll arm lags the goal by
-about 0.1 s), back to rest in 0.3 s (2026-12-13; before, only the model turned in a still hand: -45° / +75° in
-0.08 / 0.07 s) on every peer that shows the shot; when the
+axis; `ReachDirection`, which the pose driver also uses, so in the own first person the hammer moves the same) and
+**bends the elbow**: the reach shrinks on the wind-up (`Wind Up Bend` 0.5: the hand comes to the shoulder) and grows on
+the strike (`Strike Extend` 0.15: the arm straightens forward and down; `IWeaponArmSwing.ArmReachScale`). The hammer
+turns only with the hand (`Wrist Share` 0 on `PoseRoot/SwingPivot`: a turning wrist looked like the hammer spinning in
+the hand). The swing: wind-up 0.12 s to -50°, strike 0.09 s to +30°, held there 0.1 s (the ragdoll arm lags the goal by
+about 0.1 s), back to rest in 0.3 s. Measured: the elbow goes 89° (rest) → 120° (wind-up, hand 0.47 m from the
+shoulder) → 70° (strike, 0.76 m, 0.35 m below the shoulder). History 2026-12-13: first only the model turned in a still
+hand (-45° / +75°), then a straight arm swung with half the turn in the wrist (-70° / +40°, wrist 0.5) on every peer that shows the shot; when the
 strike lands (at the end of the hold) on something the `HammerFeelProfile` impact (`PistolImpactVfx` × 1.8) plays where it struck and the
 holder's view gets `CameraShake_PistolShot`. The blow is decided at the press, the swing only shows it. No sounds
 (the profile's events are empty). The old repair wrench and hammer are no longer sold (the ship is shelved).

@@ -91,7 +91,7 @@ model's bounds.
 - A weapon swap never resets a cooldown (2026-11-29): `WeaponHolderSync` keeps each put-away weapon's `WeaponShooter` and server `WeaponShotBudget` in `WeaponHoldingMemory` and takes them back on the next `Equip`, the cooldown having run on while away. `HandGunFeel` moves its tracers in its own `Update`, held or not, so a stowed gun never leaves them frozen. `HandWeaponItem` moves its feel frame into the item's scene in `Start`, after a spawner's move, so the frame never dies with another scene.
 
 ## Tests
-- `MeleeSwingTests` (rest until swung, lands once, winds up back, holds past rest until it lands, ends at rest).
+- `MeleeSwingTests` (rest until swung, lands once, winds up back, holds past rest until it lands, ends at rest, the arm bends on the wind-up, straightens on the strike, keeps its reach at rest).
 - `SingleShotFireModeTests`, `WeaponCatalogIndexServiceTests` (a copy of a definition finds its index, an unknown one throws).
 - `Features.WeaponModule.Editor.Tests` (auto fire cadence and spin-up / spin-down at any frame rate, hitscan spread bounds and outcomes, every `WeaponHitRule` branch and the fire rate budget, weapon catalog guard, `WeaponTargetRegistryTests`: target sources)
 - EditMode guard: `WeaponCatalogGuardTests` (weapon ids set and unique, every weapon has all its parts, the startup validator passes and fails on a shared id, no weapon code branches on a concrete weapon).

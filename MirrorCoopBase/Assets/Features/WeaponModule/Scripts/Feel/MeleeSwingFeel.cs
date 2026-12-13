@@ -7,7 +7,8 @@ using Zenject;
 
 namespace Features.WeaponModule.Scripts.Feel {
     // How a melee weapon in a hand (the hammer) looks and feels on one peer: every blow swings the holder's arm
-    // (ArmPitchDegrees, read by the hand's grip) and turns the model a little further in the wrist (wind-up, strike,
+    // (ArmPitchDegrees and ArmReachScale, read by the hand's grip: the elbow bends on the wind-up and straightens on the
+    // strike) and may turn the model further in the wrist (wind-up, strike,
     // return), and when the strike lands on something the profile's impact effect plays where
     // it struck and the holder's view gets a short kick. The blow itself was decided when it was pressed; the swing
     // only shows it, the impact waiting for the strike to land. The holder drives it every frame with Advance.
@@ -25,8 +26,12 @@ namespace Features.WeaponModule.Scripts.Feel {
         [SerializeField] private float _windUpDegrees = -70f;
         [Tooltip("Degrees below the aim the arm comes down to on the strike.")]
         [SerializeField] private float _strikeDegrees = 40f;
-        [Tooltip("How much the wrist turns the model on top of the arm, as a share of the arm's swing.")]
-        [SerializeField, Range(0f, 1f)] private float _wristShare = 0.5f;
+        [Tooltip("How much the wrist turns the model on top of the arm, as a share of the arm's swing (0: the hammer turns only with the hand).")]
+        [SerializeField, Range(0f, 1f)] private float _wristShare;
+        [Tooltip("How far the elbow bends at the full wind-up: the arm's reach shrinks by this share, pulling the hand to the shoulder.")]
+        [SerializeField, Range(0f, 0.9f)] private float _windUpBend = 0.5f;
+        [Tooltip("How far the arm straightens at the full strike: its reach grows by this share.")]
+        [SerializeField, Range(0f, 0.5f)] private float _strikeExtend = 0.15f;
 
         private ICameraShakeService _cameraShakeService;
         private IVfxService _vfxService;
@@ -41,6 +46,7 @@ namespace Features.WeaponModule.Scripts.Feel {
 
         public Transform Muzzle => _muzzle;
         public float ArmPitchDegrees => _swing?.Angle ?? 0f;
+        public float ArmReachScale => _swing?.ReachScale(_windUpBend, _strikeExtend) ?? 1f;
 
         [Inject]
         private void InjectDependencies(ICameraShakeService cameraShakeService, IVfxService vfxService) {

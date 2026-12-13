@@ -30,6 +30,18 @@ namespace Features.WeaponModule.Scripts.Feel {
         public float LandSeconds => StrikeEndSeconds + _holdSeconds;
         private float StrikeEndSeconds => _windUpSeconds + _strikeSeconds;
 
+        // How far the arm reaches for the current angle, as a share of its usual reach: on the wind-up the elbow bends
+        // (down to 1 - bend at the full wind-up), on the strike it straightens (up to 1 + extend at the full strike).
+        public float ReachScale(float bend, float extend) {
+            if (Angle < 0f && _windUpDegrees < 0f)
+                return 1f - bend * Mathf.Clamp01(Angle / _windUpDegrees);
+
+            if (Angle > 0f && _strikeDegrees > 0f)
+                return 1f + extend * Mathf.Clamp01(Angle / _strikeDegrees);
+
+            return 1f;
+        }
+
         public void Start() =>
             _time = 0f;
 
