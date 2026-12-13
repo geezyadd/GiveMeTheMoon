@@ -9,14 +9,17 @@ using UnityEditor.Animations;
 using UnityEngine;
 
 namespace Features.PlayerAnimationModule.Editor {
-    // Builds the player's animator controller from code, so it is never edited by hand. Four layers:
+    // Builds the player's animator controller from code, so it is never edited by hand. Five layers:
     // - Base Layer: Locomotion, a 1D blend by Forward from idle (0) to walking forward (1);
     // - Fly (override): only Fall; PlayerAnimationDriver fades the layer's weight in while Fly is on, out when off;
     // - Emote (override, whole body, weight 1): Empty (an empty blend tree) and one state per emote of the emote
     //   catalog, entered from any state by the emote's trigger, back to Empty at its exit time or on EmoteStop;
     // - Slap (override, upper body mask, weight 1): Empty (an empty blend tree), the Slap trigger goes to Slap, Slap
-    //   goes back to Empty.
-    // It also builds the upper body mask and, the first time, the slap clip (SlapClipDraft).
+    //   goes back to Empty;
+    // - RightFist (override, right fingers mask, weight 0): only the fist; RightFistLayer fades it in while a weapon is
+    //   in the hand.
+    // It also builds the upper body and right fingers masks and, the first time, the slap clip (SlapClipDraft) and the
+    // fist clip (FistClipDraft, the clenched right hand of a pack jump).
     // Running it again rebuilds the controller in place (the asset keeps its GUID, so every reference keeps working) and
     // puts it on the humanoid in the player prefab.
     public static class PlayerAnimatorBuilder {
@@ -32,6 +35,12 @@ namespace Features.PlayerAnimationModule.Editor {
         private const string FallClipPath = ClipsFolder + "/Movement/Jump/HumanM@Fall01.anim";
         private const string SlapClipPath = ResourcesFolder + "/Animations/PlayerSlap.anim";
         private const string UpperBodyMaskPath = ResourcesFolder + "/PlayerUpperBody.mask";
+        private const string RightFingersMaskPath = ResourcesFolder + "/PlayerRightFingers.mask";
+        private const string FistClipPath = ResourcesFolder + "/Animations/PlayerRightFist.anim";
+        // A pack clip frame where the right hand is clenched hardest.
+        private const string FistSourceClipPath = ClipsFolder + "/Movement/Jump/HumanM@Jump01 - Begin.fbx";
+        private const float FistSourceSeconds = 0.2f;
+        private const string FistState = "Fist";
         private const string LocomotionState = "Locomotion";
         private const string FallState = "Fall";
         private const string EmptyState = "Empty";
@@ -57,16 +66,17 @@ namespace Features.PlayerAnimationModule.Editor {
 
         public static AnimatorController Build() {
             EnsureResourcesFolder();
-            AvatarMask upperBody = BuildUpperBodyMask();
+            AvatarMask upperBody = BuildMask(UpperBodyMaskPath, IsUpperBody);
+            AvatarMask rightFingers = BuildMask(RightFingersMaskPath, part => part == AvatarMaskBodyPart.RightFingers);
             AssetDatabase.DeleteAsset(TemporaryPath);
             AnimatorController building = AnimatorController.CreateAnimatorControllerAtPath(TemporaryPath);
-            Fill(building, upperBody);
+            Fill(building, upperBody, rightFingers);
             AssetDatabase.SaveAssets();
             ReplaceController();
             return AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
         }
 
-        private static void Fill(AnimatorController controller, AvatarMask upperBody) {
+        private static void Fill(AnimatorController controller, AvatarMask upperBody, AvatarMask rightFingers) {
             controller.AddParameter(PlayerAnimatorParameters.ForwardName, AnimatorControllerParameterType.Float);
             controller.AddParameter(PlayerAnimatorParameters.FlyName, AnimatorControllerParameterType.Bool);
             controller.AddParameter(PlayerAnimatorParameters.SlapName, AnimatorControllerParameterType.Trigger);
@@ -83,6 +93,7 @@ namespace Features.PlayerAnimationModule.Editor {
             AddFlyLayer(controller);
             AddEmoteLayer(controller, LoadEmotes());
             AddSlapLayer(controller, upperBody);
+            AddRightFistLayer(controller, rightFingers);
         }
 
         // The second layer, over the locomotion: only Fall, over the whole body. It starts at weight 0 and
@@ -201,23 +212,39 @@ namespace Features.PlayerAnimationModule.Editor {
             slap.AddTransition(empty, true);
         }
 
-        // The upper body of a humanoid: the trunk, the head, the arms and the fingers; not the root and the legs.
-        // Created once, then changed in place (the asset keeps its GUID).
-        private static AvatarMask BuildUpperBodyMask() {
-            AvatarMask mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(UpperBodyMaskPath);
+        // The last layer, over everything, masked to the right fingers, at weight 0 (RightFistLayer fades it): only the
+        // fist, so the hand holds a weapon clenched whatever the arm does.
+        private static void AddRightFistLayer(AnimatorController controller, AvatarMask rightFingers) {
+            controller.AddLayer(PlayerAnimatorParameters.RightFistLayerName);
+            AnimatorControllerLayer[] layers = controller.layers;
+            AnimatorControllerLayer fistLayer = layers[layers.Length - 1];
+            fistLayer.defaultWeight = 0f;
+            fistLayer.blendingMode = AnimatorLayerBlendingMode.Override;
+            fistLayer.avatarMask = rightFingers;
+            controller.layers = layers;
+
+            AnimatorState fist = fistLayer.stateMachine.AddState(FistState);
+            fist.motion = FistClipDraft.LoadOrCreate(FistClipPath, LoadClip(FistSourceClipPath), FistSourceSeconds);
+            fistLayer.stateMachine.defaultState = fist;
+        }
+
+        // A humanoid mask with the parts the rule takes. Created once, then changed in place (the asset keeps its GUID).
+        private static AvatarMask BuildMask(string path, System.Func<AvatarMaskBodyPart, bool> isActive) {
+            AvatarMask mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(path);
             if (mask == null) {
                 mask = new AvatarMask();
-                AssetDatabase.CreateAsset(mask, UpperBodyMaskPath);
+                AssetDatabase.CreateAsset(mask, path);
             }
 
             for (AvatarMaskBodyPart part = 0; part < AvatarMaskBodyPart.LastBodyPart; part++)
-                mask.SetHumanoidBodyPartActive(part, IsUpperBody(part));
+                mask.SetHumanoidBodyPartActive(part, isActive(part));
 
             EditorUtility.SetDirty(mask);
             AssetDatabase.SaveAssets();
             return mask;
         }
 
+        // The upper body of a humanoid: the trunk, the head, the arms and the fingers; not the root and the legs.
         private static bool IsUpperBody(AvatarMaskBodyPart part) =>
             part == AvatarMaskBodyPart.Body || part == AvatarMaskBodyPart.Head
             || part == AvatarMaskBodyPart.LeftArm || part == AvatarMaskBodyPart.RightArm

@@ -76,7 +76,7 @@ constants, to build the Emote layer from the emote catalog).
   `*UpperEyelid` the one under it. Only the look, picked by every peer on its own (not synced).
 - `PlayerAnimationConfiguration` (Addressables `PlayerAnimationConfiguration_Default`, bound in
   `ConfigurationInstaller`): `ForwardDampingSeconds` 0.125, `ForwardIdleCutoff` 0.125, `FlyDelaySeconds` 0.3.
-- `GameResources/PlayerAnimator.controller`: built from code, never edited by hand. Four layers: `Base Layer` with
+- `GameResources/PlayerAnimator.controller`: built from code, never edited by hand. Five layers (the fifth, `RightFist`, below): `Base Layer` with
   `Locomotion` (1D blend by `Forward`, idle 0 → walk 1), and `Fly` (override, weight 0 by default) with only `Fall`.
   `PlayerAnimationDriver` fades the `Fly` layer's weight to 1 while `Fly` is on (`FlyBlendInSeconds` 0.15) and back to 0
   when it is off (`FlyBlendOutSeconds` 0.2). No empty state: an empty state in an override layer freezes the layer's
@@ -97,8 +97,16 @@ constants, to build the Emote layer from the emote catalog).
   Created once by `SlapClipDraft` (the idle's first 0.9 s; the right shoulder, arm, forearm, hand and the chest and
   spine twist keyed: wind-up at 0.22 s, hit at 0.36 s, follow-through at 0.5 s, back to the idle at 0.9 s); after that it
   is edited by hand in the Animation window (muscles, not bone rotations) and the builder never touches it.
+- **Right fist** (2026-12-13): a fifth layer `RightFist` (override, last, masked to the right fingers by
+  `GameResources/PlayerRightFingers.mask`, default weight 0) plays only `Fist`: `GameResources/Animations/PlayerRightFist.anim`,
+  the right hand's 20 finger muscles held still, looping. Created once by `FistClipDraft` from the pack clip
+  `HumanM@Jump01 - Begin` at 0.2 s (the pack frame with the hardest clenched right hand), then never touched by the
+  builder. `RightFistLayer` (on `DummyPlayer`; ref: the ragdoll) fades the layer's weight to 1 while `IsClenched` and
+  back to 0 (`PlayerAnimationConfiguration.FistBlendSeconds` 0.12), on every peer that simulates the body; HandWeaponModule's
+  `HandWeaponGrip` clenches it while any hand weapon is held. Measured: the right fingers bend 20° on average open and
+  92° clenched.
 - Editor: `PlayerAnimatorBuilder` (Tools > Animation > Build Player Animator): rebuilds the controller in place (the
-  asset keeps its GUID) and puts it on the humanoid in `DummyPlayer`; before that it builds the upper body mask and creates the slap clip if it is missing (created once, then changed in place). The Emote layer comes from the emote catalog (`EmoteCatalog_Default`, read at its address with `AddressableConfigurationLoader`); an emote without a trigger name, or with one that is taken, is logged and left out. The ragdoll baker (PlayerBodyModule) takes the
+  asset keeps its GUID) and puts it on the humanoid in `DummyPlayer`; before that it builds the upper body and right fingers masks and creates the slap and fist clips if they are missing (created once, then changed in place). The Emote layer comes from the emote catalog (`EmoteCatalog_Default`, read at its address with `AddressableConfigurationLoader`); an emote without a trigger name, or with one that is taken, is logged and left out. The ragdoll baker (PlayerBodyModule) takes the
   controller from here too.
 
 ## Tests

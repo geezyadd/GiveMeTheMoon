@@ -24,6 +24,9 @@ namespace Features.PlayerAnimationModule {
         // Trigger: stop the emote that plays now (back to the Emote layer's empty state).
         public const string EmoteStopName = "EmoteStop";
 
+        // The layer that clenches the right hand into a fist (masked to the right fingers); RightFistLayer fades it.
+        public const string RightFistLayerName = "RightFist";
+
         public static readonly int Forward = Animator.StringToHash(ForwardName);
         public static readonly int Fly = Animator.StringToHash(FlyName);
         public static readonly int EmoteStop = Animator.StringToHash(EmoteStopName);

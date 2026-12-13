@@ -255,6 +255,7 @@ GameObject:
   - component: {fileID: 4225414522436619243}
   - component: {fileID: 3387002701676251356}
   - component: {fileID: 3582588576176996186}
+  - component: {fileID: 2858424610571649923}
   m_Layer: 0
   m_Name: DummyPlayer
   m_TagString: Untagged
@@ -970,6 +971,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _reach: {fileID: 1884149545872864412}
+  _fist: {fileID: 2858424610571649923}
   _upperArm: {fileID: 4291772493261611107}
   _lowerArm: {fileID: 2752218414304252258}
   _hand: {fileID: 4198790387351131566}
@@ -1324,6 +1326,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _grapple: {fileID: 4225414522436619243}
+--- !u!114 &2858424610571649923
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7973b350b6e371f4088d1293a3c2ad72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _ragdoll: {fileID: 334446075228949800}
 --- !u!1 &2299109828879288246
 GameObject:
   m_ObjectHideFlags: 0

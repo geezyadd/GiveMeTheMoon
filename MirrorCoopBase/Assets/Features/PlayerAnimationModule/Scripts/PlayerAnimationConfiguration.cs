@@ -20,6 +20,10 @@ namespace Features.PlayerAnimationModule {
         [Tooltip("How long the fall layer takes to fade out once Fly turns off (back on the feet), seconds.")]
         [SerializeField, Min(0f)] private float _flyBlendOutSeconds = 0.2f;
 
+        [Tooltip("How long the right hand takes to clench into a fist or open again, seconds.")]
+        [SerializeField, Min(0f)] private float _fistBlendSeconds = 0.12f;
+
+        public float FistBlendSeconds => _fistBlendSeconds;
         public float FlyDelaySeconds => _flyDelaySeconds;
         public float FlyBlendInSeconds => _flyBlendInSeconds;
         public float FlyBlendOutSeconds => _flyBlendOutSeconds;

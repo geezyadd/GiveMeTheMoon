@@ -53,7 +53,8 @@ The weapon sits in the holder's **real right hand**, the same in the holder's fi
 other peer (until 2026-11-26 it had two poses: an offset in the holder's first-person view and an offset beside the
 arm for everyone else). `HandWeaponGrip` (on `DummyPlayer`; refs: the ragdoll model's `LimbReach` and its right upper
 arm, forearm, hand and middle finger bones) takes a `LimbReach` request for `RightHand` at priority -1 (a slap, priority
-0 and newer, still takes the hand) while a weapon is held, on every peer that simulates the body, and every physics step
+0 and newer, still takes the hand) and clenches the right hand into a fist (`_fist`, PlayerAnimationModule's
+`RightFistLayer`) while a weapon is held, the hammer and the guns alike, on every peer that simulates the body, and every physics step
 sets its goal so the palm is on the weapon's grip and the hand turned to hold it (since 2026-12-03; before, only the
 wrist went to the point): the upright grip at the shoulder + the aim × `Reach Share` (0.85) of the arm's length, moved
 round the barrel by the current roll (`HandWeaponPose.RolledGrip`), the hand turned by `Palm Facing On Weapon` (left)

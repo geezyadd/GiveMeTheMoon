@@ -1,3 +1,4 @@
+using Features.PlayerAnimationModule;
 using Features.PlayerAnimationModule.Reach;
 using Features.WeaponModule.Scripts.Feel;
 using Features.WeaponModule.Scripts.Parts.Holding;
@@ -8,7 +9,7 @@ namespace Features.HandWeaponModule.Scripts {
     // weapon is held the arm reaches along the aim (pitched by a melee weapon's swing, so a blow swings the whole arm) (a LimbReach request below an attack's, so a slap still takes the
     // hand): the palm goes to where the weapon's grip is for its current roll (HandWeaponPose.RolledGrip), the hand
     // turned to hold it, and the weapon is placed with its grip in the palm (GripPoint). The same pose on every peer
-    // and in both views, since it is the body's own hand.
+    // and in both views, since it is the body's own hand. The hand is clenched into a fist on the weapon (RightFistLayer).
     // Sets the hand's goal before the ragdoll samples its pose (AnimatedPoseSampler, -95), so the arm follows it the same
     // physics step.
     [DefaultExecutionOrder(-96)]
@@ -17,6 +18,8 @@ namespace Features.HandWeaponModule.Scripts {
         private const int REACH_PRIORITY = -1;
 
         [SerializeField] private LimbReach _reach;
+        [Tooltip("Clenches the right hand into a fist while a weapon is held.")]
+        [SerializeField] private RightFistLayer _fist;
         [SerializeField] private Transform _upperArm;
         [SerializeField] private Transform _lowerArm;
         [SerializeField] private Transform _hand;
@@ -77,6 +80,8 @@ namespace Features.HandWeaponModule.Scripts {
             RollDegrees = 0f;
             if (IsValid)
                 _request = _reach.Request(LimbId.RightHand, REACH_PRIORITY);
+            if (_fist != null)
+                _fist.IsClenched = true;
         }
 
         public void End() {
@@ -84,6 +89,8 @@ namespace Features.HandWeaponModule.Scripts {
             _request = null;
             _aim = null;
             _armSwing = null;
+            if (_fist != null)
+                _fist.IsClenched = false;
         }
 
         // Runs before the ragdoll samples its pose (LimbReach reads the goal on that sample).
