@@ -12,11 +12,11 @@ The pistol and every later weapon a player holds in the hand like a tool. Read t
 
 ## The hammer (2026-12-13, space dive)
 A melee hand weapon held like the guns (`HammerHandWeapon`, 50, first in the shop's Weapons tab; item
-`GameResources/HammerItem`, primitives from the old repair hammer, grip at the handle's end, `GripOffset` 0). Its
+`GameResources/HammerItem`, primitives from the old repair hammer; since 2026-12-13 the handle stands up through the fist (along the model's Y, grip at the palm, `GripOffset` 0) with the head on top, its face forward, as a hammer is held; until then it stuck out of the palm along the aim like a barrel). Its
 `Hammer` weapon is a short hitscan: one blow per press, 1.6 per second (0.63 s), 10 damage, 2.5 m from the hand
 (the muzzle is a still point at the grip, so a head inside a rock still hits), layers Default, Ground and FieldRock (no
 players, no push). The feel is WeaponModule's `MeleeSwingFeel`: every blow swings `PoseRoot/SwingPivot` round the grip
-(wind-up 0.08 s to -55°, strike 0.07 s to +35°, back to rest in 0.3 s) on every peer that shows the shot; when the
+(wind-up 0.08 s to -45°, strike 0.07 s to +75°: the head comes forward and down, back to rest in 0.3 s; was -55° / +35° with the handle along the aim) on every peer that shows the shot; when the
 strike lands on something the `HammerFeelProfile` impact (`PistolImpactVfx` × 1.8) plays where it struck and the
 holder's view gets `CameraShake_PistolShot`. The blow is decided at the press, the swing only shows it. No sounds
 (the profile's events are empty). The old repair wrench and hammer are no longer sold (the ship is shelved).
