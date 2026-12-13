@@ -11,6 +11,9 @@ namespace Features.DiveModule {
         private MaterialPropertyBlock _block;
         private Color _baseColor = Color.white;
 
+        // The rock's renderer (its bounds and material show the break).
+        public Renderer Renderer => _renderer;
+
         private void Awake() {
             _block = new MaterialPropertyBlock();
             Material material = _renderer.sharedMaterial;

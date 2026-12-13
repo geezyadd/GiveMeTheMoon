@@ -12,7 +12,7 @@ Prototype. Checked on the host in Play mode: 25 asteroids spawn in `DiveScene`, 
 moves them, one put over the platform falls and lies on it. **Not checked with two players.**
 
 ## Assembly
-`Features.DiveModule` (layer 1; references Mirror, Zenject, WeaponModule.Contracts, NetworkModelModule).
+`Features.DiveModule` (layer 3; references Mirror, Zenject, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect).
 - `DiveAsteroidField` (NetworkBehaviour on the `DiveAsteroidField` scene object in `DiveScene`; refs: the shape
   prefabs): on the first frame the server side and the injection are both there, the server lays the field out around
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
@@ -27,7 +27,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer and every gun damage it on the server; health = `Health Per Meter` (30) × size
   (`DiveAsteroidHealthRule`), so a 0.9 m rock takes 3 hammer blows of 10 and a 6 m one 18; at no health the server
-  destroys it (no crystals yet, no break effect of its own: the hammer's impact crumbs show the last blow). The health is
+  destroys it (no crystals yet). Just before, the rock **bursts** on every peer with the field rocks' break effect (FlightFieldModule's `IFieldRockBreakEffectPool`: chunks in the rock's own material and dust, sized by the rock's bounds, at the scene root): the host plays it at once (it shares the object with its server, so a call would arrive after the removal), the others through `RpcBreak`, sent before the removal message. Checked on the host: one burst per broken rock. The health is
   a SyncVar; every peer darkens the rock by the damage (`DiveAsteroidDamageTint` on the `Rock` child: the material's
   base colour × white → `Broken Tint` (0.3 grey), through a property block). `DiveAsteroidHitbox` on the `Rock`
   collider gives a ray the target id. The rocks are on layer Default, which the hammer and the pistol strike.
