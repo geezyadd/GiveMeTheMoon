@@ -496,7 +496,7 @@ MonoBehaviour:
   timeInterpolationGui: 0
   lobbySceneName: LobbyScene
   menuSceneName: MenuScene
-  gameSceneName: GameScene
+  gameSceneName: DiveScene
   persistentSceneName: GlobalScene
   everyoneReadyDelay: 0.5
   telepathyTransport: {fileID: 1785655858}

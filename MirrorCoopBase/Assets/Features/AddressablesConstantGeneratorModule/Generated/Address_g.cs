@@ -27,7 +27,8 @@ namespace Features.AddressablesConstantsGenerator.Generated {
             public const string GameScene = "GameScene";
             public const string MenuScene = "MenuScene";
             public const string GlobalScene = "GlobalScene";
-            public static List<string> AllAddressablesInGroup = new List<string>() {"LobbyScene","GameScene","MenuScene","GlobalScene",};
+            public const string DiveScene = "DiveScene";
+            public static List<string> AllAddressablesInGroup = new List<string>() {"LobbyScene","GameScene","MenuScene","GlobalScene","DiveScene",};
         }
         public static partial class Configurations {
             public const string ADDRESSABLE_GROUP_NAME = "Configurations";
