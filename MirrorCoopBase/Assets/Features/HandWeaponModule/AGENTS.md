@@ -18,19 +18,20 @@ A melee hand weapon held like the guns (`HammerHandWeapon`, 50, first in the sho
 players, no push). The feel is WeaponModule's `MeleeSwingFeel` (an `IWeaponArmSwing`): every blow swings the **whole arm**:
 `HandWeaponGrip` reaches along the aim pitched by the swing (`HandWeaponPose.Pitched`, round the aim's horizontal right
 axis; `ReachDirection`, which the pose driver also uses, so in the own first person the hammer moves the same) and
-**bends the elbow**: the reach shrinks on the wind-up (`Wind Up Bend` 0.5: the hand comes to the shoulder) and grows on
-the strike (`Strike Extend` 0.15: the arm straightens forward and down; `IWeaponArmSwing.ArmReachScale`). The **wrist turns the hammer**: the grip's hand goal is pitched round the
+**bends the elbow**: the reach shrinks on the wind-up (`Wind Up Bend` 0.55: the hand comes to the shoulder) and grows on
+the strike (`Strike Extend` 0.17: the arm straightens forward and down; `IWeaponArmSwing.ArmReachScale`). The **wrist turns the hammer**: the grip's hand goal is pitched round the
 weapon's right axis through the palm by `IWeaponArmSwing.WristPitchDegrees` (`Rest Wrist Degrees` -45 + the swing ×
-`Wrist Share` 0.8), and the hammer is always placed as the real hand holds it, in position and turn, in every view, the
+`Wrist Share` 0.6), and the hammer is always placed as the real hand holds it, in position and turn, in every view, the
 own first person too (`HandWeaponPoseDriver`: a melee weapon follows the hand; a gun in the own first person still points
 along the aim), so the hammer never turns on its own in the hand. The rest grip with the handle upright asked the wrist
 for 54° of side bend while its joint allows 30°, so the wrist sat pinned at its limit and could not turn; the rest wrist
 turn of -45° puts it near neutral; hand and hammer rest tipped back together (head up and back, ready), the hammer
 sitting in the hand as modelled (a one-off +45° counter-turn of `PoseRoot/SwingPivot` kept the hammer upright but turned
 it 45° in the hand, which looked wrong; removed the same day).
-Measured: the wrist bends +23° on the wind-up and -12° on the strike from about +8° at rest, the hammer 0° off the hand. The swing: wind-up 0.12 s to -50°, strike 0.09 s to +30°, held there 0.1 s (the ragdoll arm lags the goal by
-about 0.1 s), back to rest in 0.3 s. Measured: the elbow goes 89° (rest) → 120° (wind-up, hand 0.47 m from the
-shoulder) → 70° (strike, 0.76 m, 0.35 m below the shoulder). History 2026-12-13: first only the model turned in a still
+Measured: the wrist bends +23° on the wind-up and -12° on the strike from about +8° at rest, the hammer 0° off the hand. The swing (2026-12-13, a bigger arm blow): wind-up 0.17 s to -65°, strike 0.09 s to +45°, held there 0.1 s (the
+ragdoll arm lags the goal by about 0.1 s; a 0.12 s wind-up barely lifted the hand), back to rest in 0.3 s; was
+0.12 s, -50° / +30°, bend 0.5, extend 0.15, wrist 0.8. Measured: the hand rises 0.35 m on the wind-up (elbow 85° →
+119°) and comes down to 0.52 m below the shoulder on the strike (elbow 70°). History 2026-12-13: first only the model turned in a still
 hand (-45° / +75°), then a straight arm swung with half the turn in the wrist (-70° / +40°, wrist 0.5) on every peer that shows the shot; when the
 strike lands (at the end of the hold) on something the `HammerFeelProfile` impact (`PistolImpactVfx` × 1.8) plays where it struck and the
 holder's view gets `CameraShake_PistolShot`. The blow is decided at the press, the swing only shows it. No sounds

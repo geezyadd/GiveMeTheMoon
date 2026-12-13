@@ -288,15 +288,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _muzzle: {fileID: 328818437607843555}
   _restWristDegrees: -45
-  _windUpSeconds: 0.12
+  _windUpSeconds: 0.17
   _strikeSeconds: 0.09
   _holdSeconds: 0.1
   _recoverSeconds: 0.3
-  _windUpDegrees: -50
-  _strikeDegrees: 30
-  _wristShare: 0.8
-  _windUpBend: 0.5
-  _strikeExtend: 0.15
+  _windUpDegrees: -65
+  _strikeDegrees: 45
+  _wristShare: 0.6
+  _windUpBend: 0.55
+  _strikeExtend: 0.17
 --- !u!1 &3973688312113431005
 GameObject:
   m_ObjectHideFlags: 0
