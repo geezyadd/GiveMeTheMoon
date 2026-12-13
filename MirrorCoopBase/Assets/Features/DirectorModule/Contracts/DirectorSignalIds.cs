@@ -10,6 +10,8 @@ namespace Features.DirectorModule.Contracts {
         public const string OVERBOARD_PLAYERS = "overboard_players";
         // Living players at a contract's point of interest, on its islands or on the ship over it (ContractModule).
         public const string PLAYERS_AT_POI = "players_at_poi";
+        // 1 while the active contract's parcel is on board (ContractModule), so the crew flies it to the station.
+        public const string PARCEL_ON_BOARD = "parcel_on_board";
         // Worked out by the director: living players on board (they can fire), at least 1.
         public const string SHOOTERS = "shooters";
         // Worked out by the director from the reported weapons and the living players on board.

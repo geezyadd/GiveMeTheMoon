@@ -12,6 +12,8 @@ namespace Features.DirectorModule.Scripts.Configuration {
         [Tooltip("The handler's own amount: enemies in a wave, and so on.")]
         [SerializeField, Min(0)] private int _amount = 1;
         [SerializeField, Min(0f)] private float _weight = 1f;
+        [Tooltip("Curves over signals that scale the weight (e.g. more often while a parcel is on board).")]
+        [SerializeField] private ThreatWeightModifier[] _weightModifiers = Array.Empty<ThreatWeightModifier>();
         [SerializeField, Min(0f)] private float _cooldownSeconds = 20f;
         [Tooltip("The first loop (station) the card may come at.")]
         [SerializeField, Min(0)] private int _minLoop;
@@ -24,6 +26,7 @@ namespace Features.DirectorModule.Scripts.Configuration {
         public float Tension => _tension;
         public int Amount => _amount;
         public float Weight => _weight;
+        public ThreatWeightModifier[] WeightModifiers => _weightModifiers;
         public float CooldownSeconds => _cooldownSeconds;
         public int MinLoop => _minLoop;
         public DirectorCondition[] Conditions => _conditions;

@@ -137,7 +137,8 @@ types.
      WeaponModule), `Features.CustomizationModule`.
   7. `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
-  8. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
+  8. `Features.WatcherModule` (it needs ContractModule for the parcel).
+  9. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
   `NetworkModelModule.Editor.Tests`); its file says what they cover.
 
@@ -181,6 +182,7 @@ types.
 | [DirectorModule](MirrorCoopBase/Assets/Features/DirectorModule/AGENTS.md) | the server's tension director in flight: the crew's tension 0..1 and its phase (calm, build-up, peak, relief), the contract's floor and ceiling, threat cards by tension and budget, sensors |
 | [MeteorModule](MirrorCoopBase/Assets/Features/MeteorModule/AGENTS.md) | the director's meteor shower: with no warning, a stream of meteors from one side in front of the ship, each aimed at its launch where the ship will be; they hit the hull (damage, breaks, push, shake) or are shot down |
 | [TentacleModule](MirrorCoopBase/Assets/Features/TentacleModule/AGENTS.md) | the director's anchor tentacle (PLACEHOLDER art): with no warning it grabs the cruising ship's deck edge, stops it, drags it back with jerks; guns and slaps kill it |
+| [WatcherModule](MirrorCoopBase/Assets/Features/WatcherModule/AGENTS.md) | the director's parcel thieves `ship_watcher_thieves`: a swarm of watchers flies at the cruising ship around its hull (never through it), gnaws the hull's rim and steals the contract's parcel; guns and slaps fight them; more likely while a parcel is on board (behaviour tree, ship-space sync) |
 | [TraderModule](MirrorCoopBase/Assets/Features/TraderModule/AGENTS.md) | the director's positive card `rest_trader`: in flight an island with a working shop kiosk (the normal catalog), a static shopkeeper dummy and neon appears ahead of and below the ship; gone once left 300 m behind or with the flight field |
 | [FlybyModule](MirrorCoopBase/Assets/Features/FlybyModule/AGENTS.md) | the director's positive card `rest_flyby`: a random neon ship (corvette, two fighters, a battleship) crosses straight above or below the cruising ship from any course, only to be looked at |
 | [ScreenShakeModule](MirrorCoopBase/Assets/Features/ScreenShakeModule/AGENTS.md) | screen shake through the Cinemachine noise, the strongest shake wins; explosions only for now |

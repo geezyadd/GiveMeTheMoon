@@ -44,6 +44,7 @@ using Features.ConstellationSearchModule.Data.Generated;
 using Features.DangerModule.Data;
 using Features.DirectorModule.Data;
 using Features.DirectorModule.Scripts.Core;
+using Features.WatcherModule.Server;
 using Features.TelescopeModule.Models;
 using Features.VoiceModule.Effects;
 using Features.VoiceModule.Generated;
@@ -151,6 +152,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<TensionModel>().AsSingle();
             Container.Bind<DirectorSignals>().AsSingle();
             Container.Bind<DirectorDifficultyModel>().AsSingle();
+            Container.Bind<WatcherSwarmModel>().AsSingle();
+            Container.Bind<WatcherClaimsModel>().AsSingle();
             Container.Bind<MusicMuteModel>().AsSingle();
             Container.Bind<HudVisibilityModel>().AsSingle();
             Container.Bind<LocalTelescopeModel>().AsSingle();

@@ -15,7 +15,7 @@ namespace Features.ContractModule.Scripts.Server {
     // contract when it reaches the contract's receiver at the next station (the reward, a message for everyone, the
     // contract cleared) and marks it lost when it goes away otherwise. A contract that ends while its parcel is still
     // out (declined, a wreck, left behind at takeoff) takes the parcel away.
-    public sealed class ContractParcelService : IContractParcelService, IInitializable, IDisposable {
+    public sealed class ContractParcelService : IContractParcelService, IContractParcelSource, IInitializable, IDisposable {
         private const string TAKEN_MESSAGE = "The parcel is on board: bring it to the next station's receiver.";
         private const string DELIVERED_FORMAT = "Contract done: +{0:N0}";
         private const string LOST_MESSAGE = "The parcel is lost.";
@@ -45,6 +45,11 @@ namespace Features.ContractModule.Scripts.Server {
 
         public void Dispose() =>
             _activeContractModel.OnChanged -= OnContractChanged;
+
+        public bool TryGetParcel(out ContractParcel parcel) {
+            parcel = _parcel;
+            return parcel != null;
+        }
 
         public void ServerSpawn(ParcelDefinition parcel, Pose pose) {
             if (parcel == null || parcel.Prefab == null) {

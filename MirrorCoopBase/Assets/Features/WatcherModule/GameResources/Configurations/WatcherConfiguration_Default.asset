@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a21169c24a069e49b1be45dde3ed995, type: 3}
+  m_Name: WatcherConfiguration_Default
+  m_EditorClassIdentifier: 
+  _prefab: {fileID: 8353799537689653164, guid: f931c840506006c42a3444c673517c8b, type: 3}
+  _swarmSizeMin: 3
+  _swarmSizeMax: 5
+  _spawnDistance: 45
+  _spawnHeight: 6
+  _spawnArcDegrees: 200
+  _giveUpSeconds: 100
+  _health: 48
+  _slapDamage: 15
+  _deathSeconds: 2.5
+  _deathSinkSpeed: 1.5
+  _flySpeed: 12
+  _carrySpeed: 6
+  _acceleration: 14
+  _turnRateDegrees: 200
+  _slowDownDistance: 4
+  _arriveDistance: 0.4
+  _weaveShare: 0.35
+  _weaveFrequency: 0.45
+  _weaveFadeDistance: 8
+  _faceSharpness: 5
+  _bankPerDegree: 0.4
+  _maxBankDegrees: 35
+  _maxPitchDegrees: 30
+  _hullMargin: 1.2
+  _overTopClearance: 4
+  _gnawStandOff: 0.45
+  _gnawHeightAboveDeck: 1.1
+  _biteSeconds: 2.5
+  _biteHullDamage: 0.15
+  _biteImpactStrength: 0.01
+  _stealDelaySeconds: 20
+  _parcelHover: 0.9
+  _grabDistance: 0.6
+  _grabHoldSeconds: 1.5
+  _parcelMaxHeightAboveDeck: 2.5
+  _escapeDistance: 120
+  _escapeClimb: 10
+  _knockbackSpeed: 14
+  _stunSeconds: 2.2
+  _stunDrag: 2
+  _thinksPerSecond: 10
+  _walkClipSpeed: 1
+  _runClipSpeed: 7
+  _crossFadeSeconds: 0.2
+  _tailStiffness: 60
+  _tailDamping: 7
+  _tailMaxLag: 0.45
