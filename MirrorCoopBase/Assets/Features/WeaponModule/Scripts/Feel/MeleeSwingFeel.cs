@@ -15,9 +15,7 @@ namespace Features.WeaponModule.Scripts.Feel {
     public sealed class MeleeSwingFeel : MonoBehaviour, IWeaponFeelPresenter, IWeaponArmSwing {
         [Tooltip("The point the blow is measured from, at the hand: it does not swing.")]
         [SerializeField] private Transform _muzzle;
-        [Tooltip("The model's pivot at the grip: turned once by the opposite of the rest wrist turn, so the weapon looks as before at rest.")]
-        [SerializeField] private Transform _swingPivot;
-        [Tooltip("The wrist's turn at rest, degrees: the hand holds the handle straighter in line with the forearm, so the wrist is off its joint limit and free to turn in a blow (a rest grip 54 degrees off pinned it at its 30 degree limit).")]
+        [Tooltip("The wrist's turn at rest, degrees: hand and weapon together rest tipped back (head up and back, ready), which keeps the wrist off its joint limit and free to turn in a blow (the upright rest grip pinned it at its 30 degree limit). The weapon sits in the hand as modelled.")]
         [SerializeField] private float _restWristDegrees = -45f;
         [SerializeField, Min(0f)] private float _windUpSeconds = 0.12f;
         [SerializeField, Min(0f)] private float _strikeSeconds = 0.09f;
@@ -58,7 +56,6 @@ namespace Features.WeaponModule.Scripts.Feel {
 
         public void Bind(WeaponFeelProfile profile, IWeaponFeelFloor floor) {
             _profile = profile;
-            _swingPivot.localRotation = Quaternion.Euler(-_restWristDegrees, 0f, 0f);
             _swing = new MeleeSwing(_windUpSeconds, _strikeSeconds, _holdSeconds, _recoverSeconds, _windUpDegrees,
                 _strikeDegrees);
         }

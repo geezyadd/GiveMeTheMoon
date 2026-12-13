@@ -25,7 +25,9 @@ weapon's right axis through the palm by `IWeaponArmSwing.WristPitchDegrees` (`Re
 own first person too (`HandWeaponPoseDriver`: a melee weapon follows the hand; a gun in the own first person still points
 along the aim), so the hammer never turns on its own in the hand. The rest grip with the handle upright asked the wrist
 for 54° of side bend while its joint allows 30°, so the wrist sat pinned at its limit and could not turn; the rest wrist
-turn of -45° puts it near neutral and `PoseRoot/SwingPivot` is turned once by +45° so the hammer looks as before.
+turn of -45° puts it near neutral; hand and hammer rest tipped back together (head up and back, ready), the hammer
+sitting in the hand as modelled (a one-off +45° counter-turn of `PoseRoot/SwingPivot` kept the hammer upright but turned
+it 45° in the hand, which looked wrong; removed the same day).
 Measured: the wrist bends +23° on the wind-up and -12° on the strike from about +8° at rest, the hammer 0° off the hand. The swing: wind-up 0.12 s to -50°, strike 0.09 s to +30°, held there 0.1 s (the ragdoll arm lags the goal by
 about 0.1 s), back to rest in 0.3 s. Measured: the elbow goes 89° (rest) → 120° (wind-up, hand 0.47 m from the
 shoulder) → 70° (strike, 0.76 m, 0.35 m below the shoulder). History 2026-12-13: first only the model turned in a still

@@ -287,7 +287,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _muzzle: {fileID: 328818437607843555}
-  _swingPivot: {fileID: 7120460960575476906}
   _restWristDegrees: -45
   _windUpSeconds: 0.12
   _strikeSeconds: 0.09
