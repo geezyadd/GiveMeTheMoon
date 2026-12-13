@@ -116,7 +116,7 @@ types.
      `Features.LoadingScreenModule.Contracts` (no references), `Features.SettingsModule.Data` (no references),
      `Features.UiThemeModule` (UGUI, TextMeshPro; its `.Editor` assembly is in its file),
      `Features.SavingSystemModule.Contracts`,
-     `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.DirectorModule.Contracts` (no references), `Features.DirectorModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.CustomizationModule.Data` (NetworkModel), `Features.DiveModule` (Mirror, Zenject), `Features.BehaviourTreeModule` (Zenject; its `.Network`
+     `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.DirectorModule.Contracts` (no references), `Features.DirectorModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.CustomizationModule.Data` (NetworkModel), `Features.DiveModule` (Mirror, Zenject, WeaponModule.Contracts, NetworkModel), `Features.BehaviourTreeModule` (Zenject; its `.Network`
      (Mirror) and `.Editor` assemblies are in its file); third-party
      `QuickOutline` also has its own asmdef (the unused `Mini Mapa(Radar)` pack was deleted on 2026-10-25).
   2. `Features.CharacterMovableModule` (Contracts, FloatingController, Address, Stats, Input),
@@ -166,7 +166,7 @@ types.
 | [AttackModule](MirrorCoopBase/Assets/Features/AttackModule/AGENTS.md) | attacks of any ragdoll body (the slap): the attack as data, its timing, presses, aim, the limb's reach and where it lands |
 | [HandHoldModule](MirrorCoopBase/Assets/Features/HandHoldModule/AGENTS.md) | prototype: two players holding the right mouse button near each other grip; a soft joint between their chests on every peer and a line show it; either one lets go and both are free |
 | [GrappleModule](MirrorCoopBase/Assets/Features/GrappleModule/AGENTS.md) | prototype: the rope on the right mouse button; a press hooks where the camera aims (over the old hook), a miss lets go; the stretched rope pulls the player and a loose rock toward each other |
-| [DiveModule](MirrorCoopBase/Assets/Features/DiveModule/AGENTS.md) | the space dive's physical asteroids floating in a ring around `DiveScene`'s platform |
+| [DiveModule](MirrorCoopBase/Assets/Features/DiveModule/AGENTS.md) | the space dive's physical asteroids floating in a ring around `DiveScene`'s platform, their health (broken by the hammer and guns, darkening as they lose it) |
 | [EmoteModule](MirrorCoopBase/Assets/Features/EmoteModule/AGENTS.md) | the emote wheel (hold G, pick with the mouse, release) and the player's emotes, played through the animator on every peer from the replica packets |
 | [LoadingScreenModule](MirrorCoopBase/Assets/Features/LoadingScreenModule/AGENTS.md) | the screen that covers scene changes: fade in / fade out with an action after, on host / join, lobby ↔ game, leave to the menu |
 | [SavingSystemModule](MirrorCoopBase/Assets/Features/SavingSystemModule/AGENTS.md) | local save files by ID: commit to encrypted `.sav` files per Steam user, load, delete; Steam Auto-Cloud (PC only) |

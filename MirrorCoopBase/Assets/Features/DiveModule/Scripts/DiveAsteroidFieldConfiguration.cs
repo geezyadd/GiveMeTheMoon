@@ -18,6 +18,10 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _minGap = 1f;
         [Tooltip("Mass per cubic metre of an asteroid's size (its width cubed), kg.")]
         [SerializeField, Min(0f)] private float _density = 30f;
+        [Tooltip("Health per metre of an asteroid's size: a 1 m rock has this much, a 6 m one six times as much.")]
+        [SerializeField, Min(0.1f)] private float _healthPerMeter = 30f;
+        [Tooltip("How dark a rock gets as it loses health: its colour is multiplied toward this at no health left.")]
+        [SerializeField] private Color _brokenTint = new(0.3f, 0.3f, 0.3f, 1f);
         [SerializeField] private DiveAsteroidSizeClass[] _sizeClasses = Array.Empty<DiveAsteroidSizeClass>();
 
         public int Seed => _seed;
@@ -26,6 +30,8 @@ namespace Features.DiveModule {
         public float HeightSpread => _heightSpread;
         public float MinGap => _minGap;
         public float Density => _density;
+        public float HealthPerMeter => _healthPerMeter;
+        public Color BrokenTint => _brokenTint;
         public DiveAsteroidSizeClass[] SizeClasses => _sizeClasses;
     }
 }

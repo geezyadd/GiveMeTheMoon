@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 6730907710659650989}
   - component: {fileID: 5225814137832796945}
   - component: {fileID: 4545923666204591004}
+  - component: {fileID: 2961190962146107789}
   m_Layer: 0
   m_Name: DiveAsteroid_C
   m_TagString: Untagged
@@ -157,6 +158,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0b2586c67f49dff4199faa337754e1fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &2961190962146107789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1554603529933627866}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5c8f69ce2e39a34a85db70e4fc59db0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _tint: {fileID: 9061956309154430274}
 --- !u!1 &5271949677063593417
 GameObject:
   m_ObjectHideFlags: 0
@@ -169,6 +186,8 @@ GameObject:
   - component: {fileID: 5297020393659118871}
   - component: {fileID: 2371383834377309492}
   - component: {fileID: 6713481219529715878}
+  - component: {fileID: 9061956309154430274}
+  - component: {fileID: 5920776366768492029}
   m_Layer: 0
   m_Name: Rock
   m_TagString: Untagged
@@ -266,3 +285,29 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: 2183458231789582758, guid: 9452232cc6ad8fa40aca80b7e5efc95d, type: 3}
+--- !u!114 &9061956309154430274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5271949677063593417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bc30e087dd033b49826e3baac7b05f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _renderer: {fileID: 2371383834377309492}
+--- !u!114 &5920776366768492029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5271949677063593417}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 519d337a19e7d5c45b9fdd2f111e4561, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _health: {fileID: 2961190962146107789}

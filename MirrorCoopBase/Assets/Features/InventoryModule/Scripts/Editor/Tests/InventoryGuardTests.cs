@@ -27,7 +27,7 @@ namespace Features.InventoryModule.Editor.Tests {
 
         [Test]
         public void WhenShopCatalogIsRead_ThenEveryToolItemCanBeStored() {
-            Assert.IsNotEmpty(_shopCatalog.Tools, $"{_shopCatalog.name} sells no tool.");
+            // The space-dive prototype's shop sells no repair tools (2026-12-13); any it sells must be storable.
             foreach (RepairToolDefinition tool in _shopCatalog.Tools)
                 AssertStorable(tool.ItemPrefab.GetComponent<Grabbable>(), tool.name);
         }

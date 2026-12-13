@@ -1,0 +1,30 @@
+using UnityEngine;
+
+namespace Features.DiveModule {
+    // Darkens an asteroid's rock as it takes damage: multiplies the material's own base colour by the tint, through a
+    // property block, so the shared material is never changed.
+    public sealed class DiveAsteroidDamageTint : MonoBehaviour {
+        private static readonly int BASE_COLOR = Shader.PropertyToID("_BaseColor");
+
+        [SerializeField] private Renderer _renderer;
+
+        private MaterialPropertyBlock _block;
+        private Color _baseColor = Color.white;
+
+        private void Awake() {
+            _block = new MaterialPropertyBlock();
+            Material material = _renderer.sharedMaterial;
+            if (material != null && material.HasProperty(BASE_COLOR))
+                _baseColor = material.GetColor(BASE_COLOR);
+        }
+
+        public void Show(Color tint) {
+            if (_block == null)
+                Awake();
+
+            _renderer.GetPropertyBlock(_block);
+            _block.SetColor(BASE_COLOR, _baseColor * tint);
+            _renderer.SetPropertyBlock(_block);
+        }
+    }
+}

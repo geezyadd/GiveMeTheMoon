@@ -1,0 +1,19 @@
+using UnityEngine;
+
+namespace Features.DiveModule {
+    // How much health an asteroid of a size has, what a hit leaves of it and how dark the damage shows it.
+    public static class DiveAsteroidHealthRule {
+        public static float MaxHealth(float size, float healthPerMeter) =>
+            Mathf.Max(size * healthPerMeter, 1f);
+
+        public static float AfterHit(float health, float damage) =>
+            Mathf.Max(health - Mathf.Max(damage, 0f), 0f);
+
+        // 0 for a whole rock, 1 for one with no health left.
+        public static float Damage(float health, float maxHealth) =>
+            maxHealth <= 0f ? 1f : 1f - Mathf.Clamp01(health / maxHealth);
+
+        public static Color Tint(float damage, Color brokenTint) =>
+            Color.Lerp(Color.white, brokenTint, Mathf.Clamp01(damage));
+    }
+}

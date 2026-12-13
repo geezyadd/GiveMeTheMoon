@@ -18,8 +18,8 @@ MonoBehaviour:
   _heightSpread: 15
   _minGap: 1
   _density: 30
-  _linearDamping: 0.1
-  _angularDamping: 0.2
+  _healthPerMeter: 30
+  _brokenTint: {r: 0.3, g: 0.3, b: 0.3, a: 1}
   _sizeClasses:
   - _count: 14
     _minSize: 0.8

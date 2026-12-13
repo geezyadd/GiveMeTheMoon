@@ -12,7 +12,7 @@ Prototype. Checked on the host in Play mode: 25 asteroids spawn in `DiveScene`, 
 moves them, one put over the platform falls and lies on it. **Not checked with two players.**
 
 ## Assembly
-`Features.DiveModule` (layer 1; references Mirror, Zenject).
+`Features.DiveModule` (layer 1; references Mirror, Zenject, WeaponModule.Contracts, NetworkModelModule).
 - `DiveAsteroidField` (NetworkBehaviour on the `DiveAsteroidField` scene object in `DiveScene`; refs: the shape
   prefabs): on the first frame the server side and the injection are both there, the server lays the field out around
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
@@ -24,6 +24,13 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   by the spawn), so every peer works out the same mass. Weightlessness is not its own: the prefab's `OverboardDriftBody`
   (ShipModule) puts it under `ShipOverboardItemSystem` like an item, so it drifts with the items' drift damping
   (1.2 / 0.4) off the platform, falls with gravity on it, and is removed past 100 m from every area.
+- **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
+  `0xD1A0…` + netId): the hammer and every gun damage it on the server; health = `Health Per Meter` (30) × size
+  (`DiveAsteroidHealthRule`), so a 0.9 m rock takes 3 hammer blows of 10 and a 6 m one 18; at no health the server
+  destroys it (no crystals yet, no break effect of its own: the hammer's impact crumbs show the last blow). The health is
+  a SyncVar; every peer darkens the rock by the damage (`DiveAsteroidDamageTint` on the `Rock` child: the material's
+  base colour × white → `Broken Tint` (0.3 grey), through a property block). `DiveAsteroidHitbox` on the `Rock`
+  collider gives a ray the target id. The rocks are on layer Default, which the hammer and the pistol strike.
 - Prefabs `GameResources/Prefabs/DiveAsteroid_A/B/C` (PolyOne `SM_Rocks_02/09/05`, normalised to 1 m, convex mesh
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
   Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's
@@ -34,4 +41,5 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 
 ## Tests
 `Features.DiveModule.Editor.Tests`: `DiveAsteroidLayoutTests` (all in the ring, the gap kept, a roomy field gets every
-asteroid, same seed same field, the shape index in range).
+asteroid, same seed same field, the shape index in range), `DiveAsteroidHealthRuleTests` (a bigger rock has more health,
+a hit never goes below zero or heals, the tint goes from white to the broken tint).

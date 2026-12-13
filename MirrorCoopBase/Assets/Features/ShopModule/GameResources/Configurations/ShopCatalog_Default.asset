@@ -13,15 +13,13 @@ MonoBehaviour:
   m_Name: ShopCatalog_Default
   m_EditorClassIdentifier: 
   _modules: []
-  _tools:
-  - {fileID: 11400000, guid: 5760613728abd6843ba5dfa32631ebbc, type: 2}
-  - {fileID: 11400000, guid: aa4d74bdd38e01542ba2467b08b7b45e, type: 2}
+  _tools: []
   _handWeapons:
+  - {fileID: 11400000, guid: dc752b8d54ca9b24db229a40f36c400f, type: 2}
   - {fileID: 11400000, guid: b3dc1f15d90741941b2188e2a94c0d7b, type: 2}
   - {fileID: 11400000, guid: 03cbf702d05c0e6459e2cc6281121f48, type: 2}
   - {fileID: 11400000, guid: 8e1f388897c2ee04ebc11f4e71fc7d94, type: 2}
   - {fileID: 11400000, guid: 6a2884ccfb50d814e9276e33a843d980, type: 2}
   _tabs:
   - {fileID: 11400000, guid: b118f94bdd4559046b10801587cdcc7e, type: 2}
-  - {fileID: 11400000, guid: 25a289fc4b0688348a5c3dc74078fce5, type: 2}
   - {fileID: 11400000, guid: e6a98d0037a7c3e4b81f63becdcfb010, type: 2}
