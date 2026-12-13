@@ -45,6 +45,22 @@ strike lands (at the end of the hold) on something the `HammerFeelProfile` impac
 holder's view gets `CameraShake_PistolShot`. The blow is decided at the press, the swing only shows it. No sounds
 (the profile's events are empty). The old repair wrench and hammer are no longer sold (the ship is shelved).
 
+
+## The drill (2026-12-13, space dive)
+A hand weapon that bores rocks while the left mouse button is held (`DrillHandWeapon`, 120, second in the shop's
+Weapons tab, icon `InventoryModule/GameResources/Icons/DrillIcon.png`, tooltip `Tooltip_DrillWeapon`; item
+`GameResources/DrillItem`, a copy of the hammer item built from primitives: `PoseRoot/ShakeRoot/DrillView` with a
+yellow body (`Materials/DrillBody`), a dark cap, pistol handle and chuck (`Materials/DrillDark`), a battery, and the
+`Bit` (shaft and two flutes) that spins; `PoseRoot/Muzzle` at the bit's tip; registered in GlobalScene's spawn
+prefabs). Its `Drill` weapon is a short hitscan with auto fire (`AutoFireModeDefinition`: spin-up 0.15 s, spin-down
+0.35 s), 10 bites per second, 3 damage, 2.2 m from the bit's tip, the hammer's hit layers: about 30 damage a second,
+twice the hammer's 16. Held like a gun (no arm swing), the handle in the fist (`GripOffset` (0.045, -0.07, -0.13):
+the handle's middle in the fist's hole, as measured for the hammer). `DrillFeel` (WeaponModule) spins the bit with the
+fire mode's readiness, shakes `ShakeRoot` while drilling (`DrillFeelProfile`'s recoil noise 0.004 m / 1.2°) and
+throws the impact crumbs (scale 0.9) at every bite that touches something, with no view kick.
+Checked on the host in Play mode: held 0.9 s against a 1.46 m asteroid, 44 → 20 health (about 33 a second), the bit
+spun up in 0.15 s and stopped after the release. Not checked by eye nor with two players (the bit's spin on another
+peer's copy comes from that peer's replay of the trigger).
 ## The pistol
 150 in the shop; `Pistol` weapon: one shot per press (`SingleShotFireMode`, cooldown = 1 / 3 shots per second = 0.33 s since 2026-11-26, was 2 s; a press within the cooldown is lost, holding never fires again), unlimited rounds (magazine capacity 0), hitscan on FieldRock, PlayerRagdoll, Default and Ground (was FieldRock only), 12 damage (breaks any small rock: at most 12 HP; pops every balloon: at most 3 HP), 150 m, a struck player is pushed 8 m/s. The other hand weapons (knockdown gun, grenade and rocket launchers) are in WeaponModule's "Hand weapons now". Feel (`PistolFeelProfile`): a small muzzle flash per shot, recoil kick (5 cm, 9°), tracer every shot, impact burst, view kick `CameraShake_PistolShot` for the holder; no sound.
 

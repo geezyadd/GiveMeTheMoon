@@ -7,7 +7,7 @@ The station shop kiosk, the crew wallet and buying back a dead crewmate. Read th
 
 ## Loop status
 **Since 2026-12-13 (space-dive prototype) `ShopCatalog_Default` sells no ship modules:** its module list is empty and only
-the Weapons (hand weapons, the rock hammer first) and Crew tabs are left; the Engines, Radars, Helms, Tools and Sell
+the Weapons (hand weapons, the rock hammer first, the drill second) and Crew tabs are left; the Engines, Radars, Helms, Tools and Sell
 tabs are off the list and the repair tools are not sold (their assets stay). The ship run's shop comes back from git. TurretModule's tier test reads the module
 catalog instead. What follows describes the ship run's shop.
 - the only income is the target balloons of the flight field (see "Target balloons" in [FlightFieldModule](../FlightFieldModule/AGENTS.md): 20 / 50 / 150 per
