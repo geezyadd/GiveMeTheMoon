@@ -15,6 +15,8 @@ namespace Features.WeaponModule.Scripts.Feel {
     public sealed class MeleeSwingFeel : MonoBehaviour, IWeaponFeelPresenter, IWeaponArmSwing {
         [Tooltip("The point the blow is measured from, at the hand: it does not swing.")]
         [SerializeField] private Transform _muzzle;
+        [Tooltip("The arm's pitch below the aim at rest, degrees: the hand holds the weapon low in front, as when looking down, and the swing goes from there.")]
+        [SerializeField] private float _restArmDegrees = 40f;
         [Tooltip("The wrist's turn at rest, degrees: hand and weapon together rest tipped back (head up and back, ready), which keeps the wrist off its joint limit and free to turn in a blow (the upright rest grip pinned it at its 30 degree limit). The weapon sits in the hand as modelled.")]
         [SerializeField] private float _restWristDegrees = -45f;
         [SerializeField, Min(0f)] private float _windUpSeconds = 0.12f;
@@ -46,7 +48,7 @@ namespace Features.WeaponModule.Scripts.Feel {
         private Vector3 _impactNormal;
 
         public Transform Muzzle => _muzzle;
-        public float ArmPitchDegrees => _swing?.Angle ?? 0f;
+        public float ArmPitchDegrees => _restArmDegrees + (_swing?.Angle ?? 0f);
         public float ArmReachScale => _swing?.ReachScale(_windUpBend, _strikeExtend) ?? 1f;
         public float WristPitchDegrees {
             get {

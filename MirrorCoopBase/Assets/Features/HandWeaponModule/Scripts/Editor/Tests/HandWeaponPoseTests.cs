@@ -31,6 +31,12 @@ namespace Features.HandWeaponModule.Editor.Tests {
         }
 
         [Test]
+        public void WhenLookingDownAndPitchedFurther_ThenTheReachStopsShortOfStraightDown() {
+            Vector3 pitched = _pose.Pitched(new Vector3(0f, -0.7f, 0.7f).normalized, 70f);
+            Assert.Greater(pitched.z, 0.1f, "The arm swung over to behind the body.");
+        }
+
+        [Test]
         public void WhenAimIsStraightUp_ThenThePitchLeavesIt() =>
             Assert.AreEqual(Vector3.up, _pose.Pitched(Vector3.up, 40f));
 

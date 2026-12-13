@@ -13,6 +13,8 @@ namespace Features.HandWeaponModule.Scripts {
         // Under this share of the aim along the body's horizon (about 17 degrees off its up or down) the body's facing
         // starts to give the heading.
         private const float FACING_TAKEOVER = 0.3f;
+        // How far from the horizon a pitched arm may point, degrees.
+        private const float MAX_PITCHED_ELEVATION = 80f;
 
         public Pose AtGrip(Transform arm, Vector3 gripPoint, Vector3 aimDirection, Vector3 gripOffset, float rollDegrees) {
             Quaternion rotation = aimDirection.sqrMagnitude < MIN_AIM_SQUARED_LENGTH
@@ -30,14 +32,18 @@ namespace Features.HandWeaponModule.Scripts {
             return new Pose(toArm * (position - arm.position), toArm * rotation);
         }
 
-        // The aim pitched round its horizontal right axis (an arm swing): positive brings it down, negative up. An aim
-        // straight up or down has no right axis and stays.
+        // The aim pitched round its horizontal right axis (an arm swing): positive brings it down, negative up, never
+        // past MAX_PITCHED_ELEVATION from the horizon, so an arm held low while looking down does not swing over to
+        // behind the body. An aim straight up or down has no heading and stays.
         public Vector3 Pitched(Vector3 aimDirection, float pitchDegrees) {
-            Vector3 right = Vector3.Cross(Vector3.up, aimDirection);
-            if (pitchDegrees == 0f || right.sqrMagnitude < MIN_TOP_SQUARED_LENGTH)
+            Vector3 heading = new Vector3(aimDirection.x, 0f, aimDirection.z);
+            if (pitchDegrees == 0f || heading.sqrMagnitude < MIN_TOP_SQUARED_LENGTH)
                 return aimDirection;
 
-            return Quaternion.AngleAxis(pitchDegrees, right.normalized) * aimDirection;
+            float elevation = Mathf.Atan2(aimDirection.y, heading.magnitude) * Mathf.Rad2Deg;
+            float pitched = Mathf.Clamp(elevation - pitchDegrees, -MAX_PITCHED_ELEVATION, MAX_PITCHED_ELEVATION);
+            Vector3 right = Vector3.Cross(Vector3.up, heading).normalized;
+            return Quaternion.AngleAxis(-pitched, right) * heading.normalized * aimDirection.magnitude;
         }
 
         // The weapon along a (non-empty) aim, upright, then rolled round the barrel.
