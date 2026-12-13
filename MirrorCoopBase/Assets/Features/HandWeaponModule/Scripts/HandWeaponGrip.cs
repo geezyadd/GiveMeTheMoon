@@ -101,7 +101,10 @@ namespace Features.HandWeaponModule.Scripts {
             float reachScale = _armSwing?.ArmReachScale ?? 1f;
             Vector3 uprightGrip = _upperArm.position + direction.normalized * (_armLength * _reachShare * reachScale);
             Vector3 grip = _pose.RolledGrip(uprightGrip, direction, _gripOffset, _muzzleOffset, RollDegrees);
-            Quaternion hand = _pose.Rotation(direction, RollDegrees) * HandOnWeapon;
+            Quaternion weapon = _pose.Rotation(direction, RollDegrees);
+            // A melee blow turns the hand in the wrist round the palm; the weapon, held as the hand holds it, turns too.
+            float wristPitch = _armSwing?.WristPitchDegrees ?? 0f;
+            Quaternion hand = Quaternion.AngleAxis(wristPitch, weapon * Vector3.right) * weapon * HandOnWeapon;
             _request.SetGoal(grip - hand * _palmInHand, hand);
         }
     }

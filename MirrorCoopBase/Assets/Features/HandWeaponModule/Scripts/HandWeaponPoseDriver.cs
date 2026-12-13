@@ -11,7 +11,7 @@ namespace Features.HandWeaponModule.Scripts {
     // smoothly; not in the holder's own first-person view, where the camera stays upright. Where the hand is drawn (any
     // view but the holder's own first person) the weapon is turned as the real hand holds it, so hand and weapon move as
     // one; the barrel may then lag the aim a little while the arm catches up. In the holder's own first person (no arm
-    // drawn) it points exactly along the aim.
+    // drawn) a gun points exactly along the aim; a melee weapon still follows the hand there (its swing is the hand's).
     public sealed class HandWeaponPoseDriver {
         // How fast the roll follows the body, per second (exponential).
         private const float ROLL_FOLLOW_PER_SECOND = 6f;
@@ -78,7 +78,11 @@ namespace Features.HandWeaponModule.Scripts {
             _rollDegrees += Mathf.DeltaAngle(_rollDegrees, target) * share;
             _grip.RollDegrees = _rollDegrees;
             Vector3 gripOffset = _item.HandDefinition.GripOffset;
-            bool armShown = IsOwnFirstPerson == false && _grip.IsValid && aim.sqrMagnitude > 1e-6f;
+            // A melee weapon always sits as the real hand holds it, in position and turn, the own first person too: the
+            // swing moves the hand and the hand carries the weapon. A gun in the own first person points exactly along
+            // the aim instead.
+            bool followsHand = IsOwnFirstPerson == false || _item.ArmSwing != null;
+            bool armShown = followsHand && _grip.IsValid && aim.sqrMagnitude > 1e-6f;
             _item.SetPose(armShown
                 ? _pose.AtGrip(_arm, _grip.GripPoint, _grip.HeldWeaponRotation, gripOffset)
                 : _pose.AtGrip(_arm, _grip.GripPoint, aim, gripOffset, _rollDegrees));

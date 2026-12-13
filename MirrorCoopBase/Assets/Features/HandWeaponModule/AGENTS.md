@@ -19,9 +19,14 @@ players, no push). The feel is WeaponModule's `MeleeSwingFeel` (an `IWeaponArmSw
 `HandWeaponGrip` reaches along the aim pitched by the swing (`HandWeaponPose.Pitched`, round the aim's horizontal right
 axis; `ReachDirection`, which the pose driver also uses, so in the own first person the hammer moves the same) and
 **bends the elbow**: the reach shrinks on the wind-up (`Wind Up Bend` 0.5: the hand comes to the shoulder) and grows on
-the strike (`Strike Extend` 0.15: the arm straightens forward and down; `IWeaponArmSwing.ArmReachScale`). The hammer
-turns only with the hand (`Wrist Share` 0 on `PoseRoot/SwingPivot`: a turning wrist looked like the hammer spinning in
-the hand). The swing: wind-up 0.12 s to -50°, strike 0.09 s to +30°, held there 0.1 s (the ragdoll arm lags the goal by
+the strike (`Strike Extend` 0.15: the arm straightens forward and down; `IWeaponArmSwing.ArmReachScale`). The **wrist turns the hammer**: the grip's hand goal is pitched round the
+weapon's right axis through the palm by `IWeaponArmSwing.WristPitchDegrees` (`Rest Wrist Degrees` -45 + the swing ×
+`Wrist Share` 0.8), and the hammer is always placed as the real hand holds it, in position and turn, in every view, the
+own first person too (`HandWeaponPoseDriver`: a melee weapon follows the hand; a gun in the own first person still points
+along the aim), so the hammer never turns on its own in the hand. The rest grip with the handle upright asked the wrist
+for 54° of side bend while its joint allows 30°, so the wrist sat pinned at its limit and could not turn; the rest wrist
+turn of -45° puts it near neutral and `PoseRoot/SwingPivot` is turned once by +45° so the hammer looks as before.
+Measured: the wrist bends +23° on the wind-up and -12° on the strike from about +8° at rest, the hammer 0° off the hand. The swing: wind-up 0.12 s to -50°, strike 0.09 s to +30°, held there 0.1 s (the ragdoll arm lags the goal by
 about 0.1 s), back to rest in 0.3 s. Measured: the elbow goes 89° (rest) → 120° (wind-up, hand 0.47 m from the
 shoulder) → 70° (strike, 0.76 m, 0.35 m below the shoulder). History 2026-12-13: first only the model turned in a still
 hand (-45° / +75°), then a straight arm swung with half the turn in the wrist (-70° / +40°, wrist 0.5) on every peer that shows the shot; when the
