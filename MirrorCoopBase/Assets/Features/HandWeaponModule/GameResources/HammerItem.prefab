@@ -293,8 +293,9 @@ MonoBehaviour:
   _holdSeconds: 0.1
   _recoverSeconds: 0.3
   _windUpDegrees: -65
-  _strikeDegrees: 45
+  _strikeDegrees: 15
   _wristShare: 0.6
+  _strikeWristShare: 1.6
   _windUpBend: 0.55
   _strikeExtend: 0.17
 --- !u!1 &3973688312113431005

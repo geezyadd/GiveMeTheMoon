@@ -21,7 +21,7 @@ axis; `ReachDirection`, which the pose driver also uses, so in the own first per
 **bends the elbow**: the reach shrinks on the wind-up (`Wind Up Bend` 0.55: the hand comes to the shoulder) and grows on
 the strike (`Strike Extend` 0.17: the arm straightens forward and down; `IWeaponArmSwing.ArmReachScale`). The **wrist turns the hammer**: the grip's hand goal is pitched round the
 weapon's right axis through the palm by `IWeaponArmSwing.WristPitchDegrees` (`Rest Wrist Degrees` -45 + the swing ×
-`Wrist Share` 0.6), and the hammer is always placed as the real hand holds it, in position and turn, in every view, the
+`Wrist Share` 0.6 on the wind-up, `Strike Wrist Share` 1.6 on the strike), and the hammer is always placed as the real hand holds it, in position and turn, in every view, the
 own first person too (`HandWeaponPoseDriver`: a melee weapon follows the hand; a gun in the own first person still points
 along the aim), so the hammer never turns on its own in the hand. The rest grip with the handle upright asked the wrist
 for 54° of side bend while its joint allows 30°, so the wrist sat pinned at its limit and could not turn; the rest wrist
@@ -31,7 +31,10 @@ it 45° in the hand, which looked wrong; removed the same day).
 Measured: the wrist bends +23° on the wind-up and -12° on the strike from about +8° at rest, the hammer 0° off the hand. The swing (2026-12-13, a bigger arm blow): wind-up 0.17 s to -65°, strike 0.09 s to +45°, held there 0.1 s (the
 ragdoll arm lags the goal by about 0.1 s; a 0.12 s wind-up barely lifted the hand), back to rest in 0.3 s; was
 0.12 s, -50° / +30°, bend 0.5, extend 0.15, wrist 0.8. Measured: the hand rises 0.35 m on the wind-up (elbow 85° →
-119°) and comes down to 0.52 m below the shoulder on the strike (elbow 70°). History 2026-12-13: first only the model turned in a still
+119°) and comes down to 0.52 m below the shoulder on the strike (elbow 70°). Then the same day the strike was made to
+reach **forward** instead of down (the arm dropping looked odd): strike +45° → +15° with the wrist share on the strike
+1.6 (the head still comes forward and down by the wrist); measured: the hand goes forward 0.61 → 0.74 m (a nearly
+straight arm, elbow 63°) and only 0.29 m below the shoulder. History 2026-12-13: first only the model turned in a still
 hand (-45° / +75°), then a straight arm swung with half the turn in the wrist (-70° / +40°, wrist 0.5) on every peer that shows the shot; when the
 strike lands (at the end of the hold) on something the `HammerFeelProfile` impact (`PistolImpactVfx` × 1.8) plays where it struck and the
 holder's view gets `CameraShake_PistolShot`. The blow is decided at the press, the swing only shows it. No sounds

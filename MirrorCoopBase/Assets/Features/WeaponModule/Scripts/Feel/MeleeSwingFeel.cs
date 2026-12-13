@@ -26,8 +26,10 @@ namespace Features.WeaponModule.Scripts.Feel {
         [SerializeField] private float _windUpDegrees = -70f;
         [Tooltip("Degrees below the aim the arm comes down to on the strike.")]
         [SerializeField] private float _strikeDegrees = 40f;
-        [Tooltip("How much the wrist turns the hand (and the weapon in it) on top of the arm, as a share of the swing.")]
+        [Tooltip("How much the wrist turns the hand (and the weapon in it) on top of the arm on the wind-up, as a share of the swing.")]
         [SerializeField, Range(0f, 1.5f)] private float _wristShare = 0.8f;
+        [Tooltip("The same on the strike: the arm reaches forward and the wrist brings the head down.")]
+        [SerializeField, Range(0f, 3f)] private float _strikeWristShare = 0.8f;
         [Tooltip("How far the elbow bends at the full wind-up: the arm's reach shrinks by this share, pulling the hand to the shoulder.")]
         [SerializeField, Range(0f, 0.9f)] private float _windUpBend = 0.5f;
         [Tooltip("How far the arm straightens at the full strike: its reach grows by this share.")]
@@ -46,7 +48,12 @@ namespace Features.WeaponModule.Scripts.Feel {
         public Transform Muzzle => _muzzle;
         public float ArmPitchDegrees => _swing?.Angle ?? 0f;
         public float ArmReachScale => _swing?.ReachScale(_windUpBend, _strikeExtend) ?? 1f;
-        public float WristPitchDegrees => _restWristDegrees + (_swing?.Angle ?? 0f) * _wristShare;
+        public float WristPitchDegrees {
+            get {
+                float angle = _swing?.Angle ?? 0f;
+                return _restWristDegrees + angle * (angle > 0f ? _strikeWristShare : _wristShare);
+            }
+        }
 
         [Inject]
         private void InjectDependencies(ICameraShakeService cameraShakeService, IVfxService vfxService) {
