@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 631214d33420ef04fa449f619c5b6847, type: 3}
+  m_Name: DiveAsteroidFieldConfiguration_Default
+  m_EditorClassIdentifier: 
+  _seed: 1
+  _innerRadius: 15
+  _outerRadius: 60
+  _heightSpread: 15
+  _minGap: 1
+  _density: 30
+  _linearDamping: 0.1
+  _angularDamping: 0.2
+  _sizeClasses:
+  - _count: 14
+    _minSize: 0.8
+    _maxSize: 1.5
+  - _count: 8
+    _minSize: 2.5
+    _maxSize: 3.5
+  - _count: 3
+    _minSize: 5
+    _maxSize: 7

@@ -17,6 +17,7 @@ using Features.FlightFieldModule.Scripts;
 using Features.GameFlowStateMachineModule.Scripts.Installers;
 using Features.GrabModule.Scripts;
 using Features.HandHoldModule.Installers;
+using Features.GrappleModule.Installers;
 using Features.InputModule.Realization.Scripts;
 using Features.InventoryModule.Scripts;
 using Features.PlayerLifeModule.Scripts.Installers;
@@ -65,6 +66,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             CharacterMovableModuleInstaller.Install(Container);
             PlayerReplicaModuleInstaller.Install(Container);
             HandHoldModuleInstaller.Install(Container);
+            GrappleModuleInstaller.Install(Container);
             TargetModuleInstaller.Install(Container);
             VfxModuleInstaller.Install(Container);
             ScreenShakeModuleInstaller.Install(Container);

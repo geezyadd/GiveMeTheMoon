@@ -23,6 +23,8 @@ using Features.FlightFieldModule.Scripts.Configuration;
 using Features.FlightFieldModule.Scripts.Structures;
 using Features.GrabModule.Scripts;
 using Features.HandHoldModule;
+using Features.GrappleModule;
+using Features.DiveModule;
 using Features.InventoryModule.Scripts;
 using Features.LobbyModule.Scripts;
 using Features.PirateModule.Configuration;
@@ -93,6 +95,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<SpaceHazeConfiguration>(Address.Configurations.SpaceHazeConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ReplicaConfiguration>(Address.Configurations.ReplicaConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<HandHoldConfiguration>(Address.Configurations.HandHoldConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<GrappleConfiguration>(Address.Configurations.GrappleConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<DiveAsteroidFieldConfiguration>(Address.Configurations.DiveAsteroidFieldConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CameraCatalog>(Address.Configurations.CameraCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<FirstPersonViewMotionConfiguration>(Address.Configurations.FirstPersonViewMotionConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<WindowsRootConfiguration>(

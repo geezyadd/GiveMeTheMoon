@@ -1,0 +1,49 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Features.GrappleModule.Editor.Tests {
+    public sealed class GrappleRopeTests {
+        private GrappleConfiguration _configuration;
+        private GrappleRope _rope;
+
+        [SetUp]
+        public void SetUp() {
+            _configuration = ScriptableObject.CreateInstance<GrappleConfiguration>();
+            _rope = new GrappleRope(_configuration);
+        }
+
+        [TearDown]
+        public void TearDown() =>
+            Object.DestroyImmediate(_configuration);
+
+        [Test]
+        public void SlackRopeDoesNotPull() =>
+            Assert.AreEqual(0f, _rope.Tension(4f, 5f, 5f, 70f));
+
+        [Test]
+        public void StretchedRopePullsByStiffnessOnReducedMass() {
+            float expected = 70f * _configuration.Stiffness * 0.5f;
+            Assert.AreEqual(expected, _rope.Tension(5.5f, 0f, 5f, 70f), 0.001f);
+        }
+
+        [Test]
+        public void ShorteningRopeDoesNotPush() =>
+            Assert.AreEqual(0f, _rope.Tension(5.01f, -100f, 5f, 70f));
+
+        [Test]
+        public void PullIsCapped() =>
+            Assert.AreEqual(70f * _configuration.MaxAcceleration, _rope.Tension(500f, 0f, 5f, 70f), 0.001f);
+
+        [Test]
+        public void LengthNeverBelowMinimum() =>
+            Assert.AreEqual(_configuration.MinLength, _rope.LengthAt(0.2f));
+
+        [Test]
+        public void FixedPointLeavesWholeMassToPlayer() =>
+            Assert.AreEqual(70f, GrappleRope.ReducedMass(70f, 0f));
+
+        [Test]
+        public void EqualMassesHalve() =>
+            Assert.AreEqual(35f, GrappleRope.ReducedMass(70f, 70f), 0.001f);
+    }
+}
