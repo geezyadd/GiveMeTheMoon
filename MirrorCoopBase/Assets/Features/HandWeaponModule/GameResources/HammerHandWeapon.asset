@@ -23,7 +23,7 @@ MonoBehaviour:
   _crosshairLayers:
     serializedVersion: 2
     m_Bits: 833
-  _gripOffset: {x: 0, y: 0, z: 0}
+  _gripOffset: {x: 0.045, y: 0, z: -0.1}
   _minAimDistance: 1.5
   _aimSendIntervalSeconds: 0.05
   _aimSendMinDegrees: 1

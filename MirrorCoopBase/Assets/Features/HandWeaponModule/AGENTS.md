@@ -12,7 +12,7 @@ The pistol and every later weapon a player holds in the hand like a tool. Read t
 
 ## The hammer (2026-12-13, space dive)
 A melee hand weapon held like the guns (`HammerHandWeapon`, 50, first in the shop's Weapons tab; item
-`GameResources/HammerItem`, primitives from the old repair hammer; since 2026-12-13 the handle stands up through the fist (along the model's Y, grip at the palm, `GripOffset` 0) with the head on top, its face forward, as a hammer is held; until then it stuck out of the palm along the aim like a barrel). Its
+`GameResources/HammerItem`, primitives from the old repair hammer; since 2026-12-13 the handle stands up through the fist (along the model's Y; `GripOffset` (0.045, 0, -0.1) since the fist: the handle sits 10 cm forward of the palm line and 4.5 cm toward the fingers, in the hole of the clenched fist, measured between the knuckles, the middle finger joints and the finger tips; was 0, at the palm, which left the handle behind the fingers) with the head on top, its face forward, as a hammer is held; until then it stuck out of the palm along the aim like a barrel). Its
 `Hammer` weapon is a short hitscan: one blow per press, 1.6 per second (0.63 s), 10 damage, 2.5 m from the hand
 (the muzzle is a still point at the grip, so a head inside a rock still hits), layers Default, Ground and FieldRock (no
 players, no push). The feel is WeaponModule's `MeleeSwingFeel` (an `IWeaponArmSwing`): every blow swings the **whole arm**:
