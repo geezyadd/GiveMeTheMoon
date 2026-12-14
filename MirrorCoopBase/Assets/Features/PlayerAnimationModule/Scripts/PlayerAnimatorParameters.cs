@@ -4,8 +4,12 @@ namespace Features.PlayerAnimationModule {
     // The player animator's parameters: the names the controller is built with and the hashes the driver sets. A new
     // parameter is one line here, one in PlayerAnimatorBuilder and one in PlayerAnimationDriver.
     public static class PlayerAnimatorParameters {
-        // Float 0..1: idle (0) to walking forward (1), from the walk input.
-        public const string ForwardName = "Forward";
+        // Floats -1..1: where the walk goes as the body sees it (MoveX to the right, MoveZ forward), as long as the walk
+        // input; 0, 0 is standing still.
+        public const string MoveXName = "MoveX";
+        public const string MoveZName = "MoveZ";
+        // Float: how fast the walk clips play (1 walking, faster while sprinting).
+        public const string MoveSpeedName = "MoveSpeed";
         // Bool: the body has been off the ground long enough (a jump, a fall, a drift).
         public const string FlyName = "Fly";
         // The layer that shows the fall over the locomotion; the driver fades its weight with Fly.
@@ -27,7 +31,9 @@ namespace Features.PlayerAnimationModule {
         // The layer that clenches the right hand into a fist (masked to the right fingers); RightFistLayer fades it.
         public const string RightFistLayerName = "RightFist";
 
-        public static readonly int Forward = Animator.StringToHash(ForwardName);
+        public static readonly int MoveX = Animator.StringToHash(MoveXName);
+        public static readonly int MoveZ = Animator.StringToHash(MoveZName);
+        public static readonly int MoveSpeed = Animator.StringToHash(MoveSpeedName);
         public static readonly int Fly = Animator.StringToHash(FlyName);
         public static readonly int EmoteStop = Animator.StringToHash(EmoteStopName);
     }

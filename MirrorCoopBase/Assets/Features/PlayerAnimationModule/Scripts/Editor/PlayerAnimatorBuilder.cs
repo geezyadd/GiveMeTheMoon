@@ -10,7 +10,8 @@ using UnityEngine;
 
 namespace Features.PlayerAnimationModule.Editor {
     // Builds the player's animator controller from code, so it is never edited by hand. Five layers:
-    // - Base Layer: Locomotion, a 1D blend by Forward from idle (0) to walking forward (1);
+    // - Base Layer: Locomotion, a 2D blend by MoveX / MoveZ: idle in the middle, the eight walk directions around it
+    //   (forward, back, left, right and the diagonals); its speed is MoveSpeed, so a sprint plays the walk faster;
     // - Fly (override): only Fall; PlayerAnimationDriver fades the layer's weight in while Fly is on, out when off;
     // - Emote (override, whole body, weight 1): Empty (an empty blend tree) and one state per emote of the emote
     //   catalog, entered from any state by the emote's trigger, back to Empty at its exit time or on EmoteStop;
@@ -31,7 +32,7 @@ namespace Features.PlayerAnimationModule.Editor {
         private const string PlayerPrefabPath = "Assets/Features/PlayerModule/GameResources/Prefabs/DummyPlayer.prefab";
         private const string ClipsFolder = "Assets/Global/Packages/KevinIglesias/HumanAnimations/Animations/Male";
         private const string IdleClipPath = ClipsFolder + "/Idles/HumanM@Idle01.fbx";
-        private const string WalkClipPath = ClipsFolder + "/Movement/Walk/HumanM@Walk01_Forward.fbx";
+        private const string WalkClipsPath = ClipsFolder + "/Movement/Walk/HumanM@Walk01_";
         private const string FallClipPath = ClipsFolder + "/Movement/Jump/HumanM@Fall01.anim";
         private const string SlapClipPath = ResourcesFolder + "/Animations/PlayerSlap.anim";
         private const string UpperBodyMaskPath = ResourcesFolder + "/PlayerUpperBody.mask";
@@ -77,17 +78,21 @@ namespace Features.PlayerAnimationModule.Editor {
         }
 
         private static void Fill(AnimatorController controller, AvatarMask upperBody, AvatarMask rightFingers) {
-            controller.AddParameter(PlayerAnimatorParameters.ForwardName, AnimatorControllerParameterType.Float);
+            controller.AddParameter(PlayerAnimatorParameters.MoveXName, AnimatorControllerParameterType.Float);
+            controller.AddParameter(PlayerAnimatorParameters.MoveZName, AnimatorControllerParameterType.Float);
+            controller.AddParameter(new AnimatorControllerParameter {
+                name = PlayerAnimatorParameters.MoveSpeedName,
+                type = AnimatorControllerParameterType.Float,
+                defaultFloat = 1f
+            });
             controller.AddParameter(PlayerAnimatorParameters.FlyName, AnimatorControllerParameterType.Bool);
             controller.AddParameter(PlayerAnimatorParameters.SlapName, AnimatorControllerParameterType.Trigger);
             controller.AddParameter(PlayerAnimatorParameters.EmoteStopName, AnimatorControllerParameterType.Trigger);
 
             AnimatorState locomotion = controller.CreateBlendTreeInController(LocomotionState, out BlendTree tree, 0);
-            tree.blendType = BlendTreeType.Simple1D;
-            tree.blendParameter = PlayerAnimatorParameters.ForwardName;
-            tree.useAutomaticThresholds = false;
-            tree.AddChild(LoadClip(IdleClipPath), 0f);
-            tree.AddChild(LoadClip(WalkClipPath), 1f);
+            FillLocomotion(tree);
+            locomotion.speedParameter = PlayerAnimatorParameters.MoveSpeedName;
+            locomotion.speedParameterActive = true;
             controller.layers[0].stateMachine.defaultState = locomotion;
 
             AddFlyLayer(controller);
@@ -95,6 +100,25 @@ namespace Features.PlayerAnimationModule.Editor {
             AddSlapLayer(controller, upperBody);
             AddRightFistLayer(controller, rightFingers);
         }
+
+        // Idle in the middle and the eight pack walk clips around it, each at the direction it walks (x right, z forward).
+        private static void FillLocomotion(BlendTree tree) {
+            const float diagonal = 0.7071f;
+            tree.blendType = BlendTreeType.FreeformDirectional2D;
+            tree.blendParameter = PlayerAnimatorParameters.MoveXName;
+            tree.blendParameterY = PlayerAnimatorParameters.MoveZName;
+            tree.AddChild(LoadClip(IdleClipPath), Vector2.zero);
+            tree.AddChild(LoadWalkClip("Forward"), new Vector2(0f, 1f));
+            tree.AddChild(LoadWalkClip("Backward"), new Vector2(0f, -1f));
+            tree.AddChild(LoadWalkClip("Left"), new Vector2(-1f, 0f));
+            tree.AddChild(LoadWalkClip("Right"), new Vector2(1f, 0f));
+            tree.AddChild(LoadWalkClip("ForwardLeft"), new Vector2(-diagonal, diagonal));
+            tree.AddChild(LoadWalkClip("ForwardRight"), new Vector2(diagonal, diagonal));
+            tree.AddChild(LoadWalkClip("BackwardLeft"), new Vector2(-diagonal, -diagonal));
+            tree.AddChild(LoadWalkClip("BackwardRight"), new Vector2(diagonal, -diagonal));
+        }
+
+        private static AnimationClip LoadWalkClip(string direction) => LoadClip(WalkClipsPath + direction + ".fbx");
 
         // The second layer, over the locomotion: only Fall, over the whole body. It starts at weight 0 and
         // PlayerAnimationDriver fades its weight in while Fly is on and out when it is off: an empty state in an

@@ -7,8 +7,10 @@ using Zenject;
 namespace Features.PlayerAnimationModule {
     // Sets the player's animator parameters every frame, on every peer that simulates the body (the owner's own and the
     // copies of the others), from that peer's controls and ground sensor; nothing extra goes over the network.
-    // - Forward: the walk input, not the measured speed (on a moving, rocking carrier the body always drifts a little
-    //   and would shuffle); weak input is cut so the idle stays still; a held player (a seat) stands still.
+    // - MoveX / MoveZ: the walk input seen from the body's facing (the shown look), not the measured speed (on a moving,
+    //   rocking carrier the body always drifts a little and would shuffle); weak input is cut so the idle stays still;
+    //   a held player (a seat) stands still.
+    // - MoveSpeed: the walk clips play faster while sprinting (the same clips, no run clips).
     // - Fly: the body has been off the ground for the configured delay; never while held. The fall layer's weight
     //   fades in with it and out when it is off.
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
@@ -31,7 +33,7 @@ namespace Features.PlayerAnimationModule {
         // Whether the animator runs, so an action played now shows (the ragdoll is awake).
         public bool CanPlay => _animator != null && _animator.isActiveAndEnabled;
 
-        // The walk input was above the idle cutoff at the last update (Forward's target above 0).
+        // The walk input was above the idle cutoff at the last update.
         public bool IsWalking { get; private set; }
 
         // Fly was on at the last update.
@@ -58,9 +60,7 @@ namespace Features.PlayerAnimationModule {
             }
 
             float deltaTime = Time.deltaTime;
-            float forward = ReadForward();
-            IsWalking = forward > 0f;
-            _animator.SetFloat(PlayerAnimatorParameters.Forward, forward, _configuration.ForwardDampingSeconds, deltaTime);
+            SetWalk(deltaTime);
             bool isInAir = _movable.IsHeld == false && _ground.IsGrounded == false;
             bool isFlying = _airborneDelay.Step(isInAir, _configuration.FlyDelaySeconds, deltaTime);
             IsFlying = isFlying;
@@ -105,10 +105,18 @@ namespace Features.PlayerAnimationModule {
             return _flyLayer;
         }
 
-        private float ReadForward() {
+        private void SetWalk(float deltaTime) {
             IMovementControls controls = _movable.IsHeld ? null : _movable.ActiveControls;
-            float forward = controls != null ? Mathf.Clamp01(controls.ReadWish().magnitude) : 0f;
-            return forward < _configuration.ForwardIdleCutoff ? 0f : forward;
+            Vector2 walk = controls != null
+                ? LocomotionDirection.Local(controls.ReadWish(), _movable.ShownLookYaw, _configuration.ForwardIdleCutoff)
+                : Vector2.zero;
+            IsWalking = walk != Vector2.zero;
+            float damping = _configuration.ForwardDampingSeconds;
+            _animator.SetFloat(PlayerAnimatorParameters.MoveX, walk.x, damping, deltaTime);
+            _animator.SetFloat(PlayerAnimatorParameters.MoveZ, walk.y, damping, deltaTime);
+            float speed = LocomotionDirection.PlaybackSpeed(
+                IsWalking, controls != null && controls.SprintHeld, _configuration.SprintPlaybackSpeed);
+            _animator.SetFloat(PlayerAnimatorParameters.MoveSpeed, speed, _configuration.PlaybackSpeedDampingSeconds, deltaTime);
         }
     }
 }
