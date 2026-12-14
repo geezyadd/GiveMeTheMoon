@@ -56,8 +56,13 @@ prefabs). Its `Drill` weapon is a short hitscan with auto fire (`AutoFireModeDef
 0.35 s), 10 bites per second, 3 damage, 2.2 m from the bit's tip, the hammer's hit layers: about 30 damage a second,
 twice the hammer's 16. Held like a gun (no arm swing), the handle in the fist (`GripOffset` (0.045, -0.07, -0.13):
 the handle's middle in the fist's hole, as measured for the hammer). `DrillFeel` (WeaponModule) spins the bit with the
-fire mode's readiness, shakes `ShakeRoot` while drilling (`DrillFeelProfile`'s recoil noise 0.004 m / 1.2°) and
-throws the impact crumbs (scale 0.9) at every bite that touches something, with no view kick.
+fire mode's readiness and, while drilling, moves the holder's arm (2026-12-14, was a shake of the model alone, which
+left the drill jerking in a still hand): it is the drill's `IWeaponArmSwing`, so the grip leans the arm in (reach
++5 %) and jerks it with smooth noise (`DrillArmShake`: arm pitch ±14°, wrist ±20°, reach ±6 %, 5 noise steps a second,
+fading in and out over 0.12 s; numbers on the prefab's `DrillFeel`) and the drill, held as the hand holds it, jerks
+with the hand. The ragdoll arm lags its goal and follows only a share of it (as with the hammer's blow): measured, the
+hand moves about 6-8 cm and turns up to about 14° while drilling against 4-6 cm and 7-9° when still. It throws the
+impact crumbs (scale 0.9) at every bite that touches something, with no view kick.
 Checked on the host in Play mode: held 0.9 s against a 1.46 m asteroid, 44 → 20 health (about 33 a second), the bit
 spun up in 0.15 s and stopped after the release. Not checked by eye nor with two players (the bit's spin on another
 peer's copy comes from that peer's replay of the trigger).

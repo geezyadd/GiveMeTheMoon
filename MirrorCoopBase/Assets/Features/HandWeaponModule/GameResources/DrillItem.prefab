@@ -615,8 +615,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _muzzle: {fileID: 328818437607843555}
   _bit: {fileID: 7670970226709849441}
-  _shakeRoot: {fileID: 2471449144102997826}
   _fullSpinDegreesPerSecond: 1800
+  _shakeSettleSeconds: 0.12
+  _shakeFrequency: 5
+  _shakePitchDegrees: 14
+  _shakeWristDegrees: 20
+  _shakeReachShare: 0.06
+  _pushReachShare: 0.05
 --- !u!1 &4556857769767555196
 GameObject:
   m_ObjectHideFlags: 0

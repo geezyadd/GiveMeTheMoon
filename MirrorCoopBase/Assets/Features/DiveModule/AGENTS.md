@@ -31,6 +31,18 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   a SyncVar; every peer darkens the rock by the damage (`DiveAsteroidDamageTint` on the `Rock` child: the material's
   base colour × white → `Broken Tint` (0.3 grey), through a property block). `DiveAsteroidHitbox` on the `Rock`
   collider gives a ray the target id. The rocks are on layer Default, which the hammer and the pistol strike.
+- **Cracks** (2026-12-14): every hit of a weapon opens a crack where it lands, or deepens the crack whose start is
+  nearer than `Crack Merge Share` (0.3) of the rock's size; at most `Max Cracks` (8), past that a hit deepens the
+  nearest one. The server keeps them in `DiveAsteroidHealth`'s synced list (`DiveAsteroidCrack`: the start in the
+  rock's own space and the damage that went into it), so every peer, a late one too, draws the same cracks.
+  `DiveAsteroidCracks` (on the `Rock/Cracks` child, material `GameResources/Materials/AsteroidCrack`, near-black
+  unlit, no shadows) lays each crack out once, when it first shows, from a seed of the rock's net id and the crack's
+  index (`DiveAsteroidCrackPattern`: 2-3 zigzag arms, some with a side branch, each point put back on the rock's
+  collider by a ray toward its middle) and draws them as one mesh of thin strips lifted 1 cm off the surface
+  (`DiveAsteroidCrackMesh`), each up to its growth (`DiveAsteroidCrackRule.Growth`: a quarter from the first hit,
+  full once 35 % of the rock's health went into it), narrowing toward the tip. Numbers are in the field
+  configuration's Cracks block (arm 0.45 and step 0.06 of the size, width 0.03 m per metre of size). Checked on the
+  host by rendering a hit rock; not checked by eye in play nor with two players.
 - Prefabs `GameResources/Prefabs/DiveAsteroid_A/B/C` (PolyOne `SM_Rocks_02/09/05`, normalised to 1 m, convex mesh
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
   Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's

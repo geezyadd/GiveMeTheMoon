@@ -9,12 +9,17 @@ namespace Features.DiveModule {
     // takes the hits and removes the rock at no health; the health is synced, so every peer darkens it the same.
     // The most health comes from the size, which every peer reads from the spawned scale. A rock that runs out bursts
     // on every peer (the field rocks' break effect: chunks of its own material and dust) just before it is removed.
+    // Every hit opens a crack where it lands or deepens the crack near it; the cracks are synced too, so every peer,
+    // a late one too, draws them the same.
     public sealed class DiveAsteroidHealth : NetworkBehaviour, IWeaponTarget {
         // Asteroids keep to their own target id range (field rocks 0xF1, meteors 0x3E, pirates 0x9A, tentacles 0x7E,
         // watchers 0xA7, the debug dummy 0xDE).
         private const ulong TARGET_ID_BASE = 0xD1A0000000000000UL;
 
         [SerializeField] private DiveAsteroidDamageTint _tint;
+        [SerializeField] private DiveAsteroidCracks _cracks;
+
+        private readonly SyncList<DiveAsteroidCrack> _crackList = new();
 
         [SyncVar(hook = nameof(OnHealthChanged))] private float _health;
 
@@ -44,11 +49,34 @@ namespace Features.DiveModule {
         public override void OnStopServer() =>
             _weaponTargetRegistry.Unregister(TargetId);
 
-        public override void OnStartClient() =>
+        public override void OnStartClient() {
+            _crackList.Callback += OnCracksChanged;
             ShowDamage();
+            ShowCracks();
+        }
 
-        public void ServerReceiveHit(in WeaponHit hit) =>
+        public override void OnStopClient() =>
+            _crackList.Callback -= OnCracksChanged;
+
+        public void ServerReceiveHit(in WeaponHit hit) {
+            if (IsAlive)
+                ServerCrack(transform.InverseTransformPoint(hit.Point), hit.Damage);
             ServerDamage(hit.Damage);
+        }
+
+        [Server]
+        private void ServerCrack(Vector3 localPoint, float damage) {
+            // The rock's own space is scaled by its size, so a share of the size is that distance in it.
+            int index = DiveAsteroidCrackRule.CrackAt(_crackList, localPoint, _configuration.CrackMergeShare);
+            if (index < 0 && _crackList.Count < _configuration.MaxCracks) {
+                _crackList.Add(new DiveAsteroidCrack(localPoint, damage));
+                return;
+            }
+            if (index < 0)
+                index = DiveAsteroidCrackRule.CrackAt(_crackList, localPoint, float.MaxValue);
+            DiveAsteroidCrack crack = _crackList[index];
+            _crackList[index] = new DiveAsteroidCrack(crack.LocalPoint, crack.Damage + damage);
+        }
 
         [Server]
         public void ServerDamage(float damage) {
@@ -82,6 +110,15 @@ namespace Features.DiveModule {
 
         private void OnHealthChanged(float previous, float current) =>
             ShowDamage();
+
+        private void OnCracksChanged(SyncList<DiveAsteroidCrack>.Operation operation, int index,
+                                     DiveAsteroidCrack previous, DiveAsteroidCrack current) =>
+            ShowCracks();
+
+        private void ShowCracks() {
+            if (_cracks != null)
+                _cracks.Show(_crackList, transform, MaxHealth, (int)netId, _configuration);
+        }
 
         private void ShowDamage() =>
             _tint.Show(DiveAsteroidHealthRule.Tint(DiveAsteroidHealthRule.Damage(_health, MaxHealth),
