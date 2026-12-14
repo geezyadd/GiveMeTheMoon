@@ -1,0 +1,147 @@
+using Features.ActiveRagdollModule;
+using Features.CharacterMovableModule.Scripts;
+using Features.FloatingControllerModule;
+using UnityEngine;
+
+namespace Features.PlayerBodyModule {
+    // Keeps the camera eye steady on a walking ragdoll. The capsule (and the eye on it) follows the root limb, which
+    // sways and bounces whenever the limbs move hard (a hammer blow): the arm's push sends the hips forward and back
+    // around the body's still centre of mass, and the hover springs the whole body up and down. Like a head that holds
+    // its gaze, the eye takes its horizontal place from the centre of mass (plus the eye's slow, steady offset from it) and its
+    // height through a smoothing while the body stands; in the air and for a moment after landing (the landing sag)
+    // it follows the body at once. Heights are smoothed
+    // in the frame of the carrier stood on, so a moving deck never leaves the view behind. A held, knocked-down or
+    // sleeping body gets no correction.
+    public sealed class RagdollEyeSteadier : MonoBehaviour {
+        [SerializeField] private Transform _eye;
+        [SerializeField] private PlayerRagdollBody _body;
+        [SerializeField] private RagdollBody _ragdoll;
+        [SerializeField] private RagdollGroundSensor _ground;
+        [SerializeField] private CharacterMovableBase _movable;
+
+        [Tooltip("How slowly the eye's steady offset from the centre of mass is taken on, seconds. Faster sway of the " +
+                 "hips than this does not reach the eye.")]
+        [Min(0.01f)]
+        [SerializeField] private float _offsetFollowSeconds = 0.6f;
+        [Tooltip("Smoothing of the eye's height while the body stands, seconds: hides the hover's bounce, softens steps.")]
+        [Min(0.01f)]
+        [SerializeField] private float _standingHeightSeconds = 0.25f;
+        [Tooltip("After landing the eye keeps following the body's height for this long, seconds, so the landing sag " +
+                 "still shows; the smoothing starts after it.")]
+        [Min(0f)]
+        [SerializeField] private float _landingFollowSeconds = 0.5f;
+        [Tooltip("The eye never moves farther than this off the body's own eye point, metres.")]
+        [Min(0f)]
+        [SerializeField] private float _maxCorrection = 0.3f;
+        [Tooltip("How long the correction takes to come in or fade out when the body starts or stops leading, seconds.")]
+        [Min(0.01f)]
+        [SerializeField] private float _blendSeconds = 0.2f;
+
+        private Vector3 _restLocal;
+        private Vector3 _offset;
+        private Vector3 _steady;
+        private Vector3 _lastCentre;
+        private object _frame;
+        private Pose _lastFrame = Pose.identity;
+        private bool _hasState;
+        private float _weight;
+        private float _standingSeconds;
+
+        private void Awake() =>
+            _restLocal = _eye.localPosition;
+
+        private void OnDisable() {
+            _eye.localPosition = _restLocal;
+            _hasState = false;
+            _weight = 0f;
+        }
+
+        private void LateUpdate() {
+            _eye.localPosition = _restLocal;
+            bool leads = _body.IsAwake && _ragdoll != null && _ragdoll.Root != null && _movable.IsHeld == false
+                         && _movable.IsKnockedDown == false;
+            float blendStep = Time.deltaTime / _blendSeconds;
+            _weight = Mathf.MoveTowards(_weight, leads ? 1f : 0f, blendStep);
+            if (leads == false) {
+                _hasState = false;
+                return;
+            }
+
+            Vector3 raw = _eye.position;
+            Vector3 steady = Steady(raw);
+            Vector3 correction = Vector3.ClampMagnitude(steady - raw, _maxCorrection) * _weight;
+            _eye.localPosition = _restLocal + _eye.parent.InverseTransformVector(correction);
+        }
+
+        private Vector3 Steady(Vector3 raw) {
+            Vector3 centre = DrawnCentreOfMass();
+            Quaternion facing = Facing();
+            // The capsule is placed where the root limb was before the physics step, so it is drawn a step behind the
+            // limbs: it only feeds the slow offset, never the fast part of the eye's place.
+            Vector3 offset = Quaternion.Inverse(facing) * Vector3.ProjectOnPlane(raw - centre, Vector3.up);
+            ICarrier carrier = LiveCarrier();
+            Pose frame = carrier != null ? new Pose(carrier.DrawnPosition, carrier.DrawnRotation) : Pose.identity;
+            Vector3 centreLocal = ToFrame(frame, centre);
+            if (_hasState == false || ReferenceEquals(_frame, carrier) == false) {
+                _offset = _hasState ? _offset : offset;
+                _steady = _hasState ? ToFrame(frame, FromFrame(_lastFrame, _steady)) : ToFrame(frame, raw);
+                _lastCentre = centreLocal;
+                _frame = carrier;
+                _hasState = true;
+            }
+
+            float dt = Time.deltaTime;
+            _offset = Vector3.Lerp(_offset, offset, Share(dt, _offsetFollowSeconds));
+            Vector3 level = centre + facing * _offset;
+            Vector3 target = ToFrame(frame, new Vector3(level.x, raw.y, level.z));
+
+            bool onGround = _ground != null && _ground.IsGrounded && _ground.CanStand;
+            _standingSeconds = onGround ? _standingSeconds + dt : 0f;
+            bool stands = onGround && _standingSeconds >= _landingFollowSeconds;
+            float height = stands
+                ? Mathf.Lerp(_steady.y, target.y, Share(dt, _standingHeightSeconds))
+                : _steady.y + (centreLocal.y - _lastCentre.y);
+            // In the air and while landing the eye moves with the body and only slowly settles onto its own eye point.
+            if (stands == false)
+                height = Mathf.Lerp(height, target.y, Share(dt, _standingHeightSeconds));
+            _steady = new Vector3(target.x, height, target.z);
+            _lastCentre = centreLocal;
+            _lastFrame = frame;
+            return FromFrame(frame, _steady);
+        }
+
+        // Mass-weighted middle of the limbs as drawn this frame (interpolated), so it moves in step with the capsule.
+        private Vector3 DrawnCentreOfMass() {
+            Vector3 sum = Vector3.zero;
+            float mass = 0f;
+            foreach (RagdollLimb limb in _ragdoll.Limbs) {
+                float limbMass = limb.Rigidbody.mass;
+                sum += limb.transform.TransformPoint(limb.Rigidbody.centerOfMass) * limbMass;
+                mass += limbMass;
+            }
+
+            return mass > 0f ? sum / mass : _ragdoll.Root.transform.position;
+        }
+
+        // The hips' heading, so an offset held while turning turns with the body.
+        private Quaternion Facing() {
+            Vector3 forward = Vector3.ProjectOnPlane(_ragdoll.Root.transform.forward, Vector3.up);
+            return forward.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(forward, Vector3.up) : Quaternion.identity;
+        }
+
+        // What the body stands on; a destroyed carrier counts as none (through the interface it is not null).
+        private ICarrier LiveCarrier() {
+            ICarrier carrier = _ground != null ? _ground.Carrier : null;
+            return carrier is Object carrierObject && carrierObject == null ? null : carrier;
+        }
+
+        private static Vector3 ToFrame(Pose frame, Vector3 world) =>
+            Quaternion.Inverse(frame.rotation) * (world - frame.position);
+
+        private static Vector3 FromFrame(Pose frame, Vector3 local) =>
+            frame.position + frame.rotation * local;
+
+        private static float Share(float deltaTime, float seconds) =>
+            1f - Mathf.Exp(-deltaTime / seconds);
+    }
+}

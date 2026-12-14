@@ -106,6 +106,14 @@ one raised to the minimum along its motion, a still one toward the head).
   a held (seated) player waits up to `Held Wait Seconds` (1 s) for the seat to let go (ShipModule's
   `ShipRiderExplosionEject` stands them up on the server). A sleeping ragdoll is not thrown. The baker adds
   `RagdollKnockdown` to the ragdoll and wires this component.
+- `RagdollEyeSteadier` (on `DummyPlayer`; refs: the camera eye, `PlayerRagdollBody`, the ragdoll, its ground sensor,
+  the movement): keeps the camera eye steady while the ragdoll leads. The capsule follows the root limb, which sways
+  and bounces when the limbs move hard (a hammer blow sent the hips 13 cm and 2.5 m/s, the view with them). The eye's
+  level place is the limbs' drawn centre of mass plus its slowly followed offset from it; its height is smoothed while
+  the body stands and follows the body in the air and for a moment after landing (the landing sag stays); heights are
+  kept in the frame of the carrier stood on. Held, knocked down or asleep: no correction (blended out). Measured
+  2026-12-14 on a hammer blow: view 13 cm / 2.5 m/s → 5 cm / 0.6 m/s; a jump and a sideways push followed without lag.
+  Walking, steps and the ship deck not checked in Play mode yet. Numbers are serialized fields on the component.
 - `CapsuleColliders`: the capsule's colliders (not the ragdoll's), turned off, kept off and restored.
 - `RagdollMovableBody`: `IMovableBody` over `RagdollBody` + `RagdollGroundSensor` + `RagdollCarrierRide` (root limb
   position, mass-weighted velocity, total mass, acceleration and velocity change on every limb, `PauseSupport` = the
