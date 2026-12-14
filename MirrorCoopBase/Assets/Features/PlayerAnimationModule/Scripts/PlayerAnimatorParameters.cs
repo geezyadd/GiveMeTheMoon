@@ -28,6 +28,13 @@ namespace Features.PlayerAnimationModule {
         // Trigger: stop the emote that plays now (back to the Emote layer's empty state).
         public const string EmoteStopName = "EmoteStop";
 
+        // Trigger: start a melee blow (the hammer) from its first frame.
+        public const string MeleeSwingName = "MeleeSwing";
+        // Float, degrees from the horizon: where the blow aims (looking down is negative); picks the low, level or high blow.
+        public const string SwingAimName = "SwingAim";
+        // The layer that shows a melee blow over the upper body.
+        public const string MeleeSwingLayerName = "MeleeSwing";
+
         // The layer that clenches the right hand into a fist (masked to the right fingers); RightFistLayer fades it.
         public const string RightFistLayerName = "RightFist";
 
@@ -36,5 +43,7 @@ namespace Features.PlayerAnimationModule {
         public static readonly int MoveSpeed = Animator.StringToHash(MoveSpeedName);
         public static readonly int Fly = Animator.StringToHash(FlyName);
         public static readonly int EmoteStop = Animator.StringToHash(EmoteStopName);
+        public static readonly int MeleeSwing = Animator.StringToHash(MeleeSwingName);
+        public static readonly int SwingAim = Animator.StringToHash(SwingAimName);
     }
 }

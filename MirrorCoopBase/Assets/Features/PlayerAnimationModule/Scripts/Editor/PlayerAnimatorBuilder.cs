@@ -17,6 +17,8 @@ namespace Features.PlayerAnimationModule.Editor {
     //   catalog, entered from any state by the emote's trigger, back to Empty at its exit time or on EmoteStop;
     // - Slap (override, upper body mask, weight 1): Empty (an empty blend tree), the Slap trigger goes to Slap, Slap
     //   goes back to Empty;
+    // - MeleeSwing (override, upper body mask, weight 1): Empty, and Swing (a 1D blend of the low, level and high blow
+    //   clips by SwingAim) entered from any state by the MeleeSwing trigger, back to Empty at its end;
     // - RightFist (override, right fingers mask, weight 0): only the fist; RightFistLayer fades it in while a weapon is
     //   in the hand.
     // It also builds the upper body and right fingers masks and, the first time, the slap clip (SlapClipDraft) and the
@@ -42,6 +44,10 @@ namespace Features.PlayerAnimationModule.Editor {
         private const string FistSourceClipPath = ClipsFolder + "/Movement/Jump/HumanM@Jump01 - Begin.fbx";
         private const float FistSourceSeconds = 0.2f;
         private const string FistState = "Fist";
+        private const string SwingState = "Swing";
+        private const string SwingLowClipPath = ResourcesFolder + "/Animations/PlayerHammerSwingLow.anim";
+        private const string SwingLevelClipPath = ResourcesFolder + "/Animations/PlayerHammerSwingLevel.anim";
+        private const string SwingHighClipPath = ResourcesFolder + "/Animations/PlayerHammerSwingHigh.anim";
         private const string LocomotionState = "Locomotion";
         private const string FallState = "Fall";
         private const string EmptyState = "Empty";
@@ -88,6 +94,8 @@ namespace Features.PlayerAnimationModule.Editor {
             controller.AddParameter(PlayerAnimatorParameters.FlyName, AnimatorControllerParameterType.Bool);
             controller.AddParameter(PlayerAnimatorParameters.SlapName, AnimatorControllerParameterType.Trigger);
             controller.AddParameter(PlayerAnimatorParameters.EmoteStopName, AnimatorControllerParameterType.Trigger);
+            controller.AddParameter(PlayerAnimatorParameters.MeleeSwingName, AnimatorControllerParameterType.Trigger);
+            controller.AddParameter(PlayerAnimatorParameters.SwingAimName, AnimatorControllerParameterType.Float);
 
             AnimatorState locomotion = controller.CreateBlendTreeInController(LocomotionState, out BlendTree tree, 0);
             FillLocomotion(tree);
@@ -98,6 +106,7 @@ namespace Features.PlayerAnimationModule.Editor {
             AddFlyLayer(controller);
             AddEmoteLayer(controller, LoadEmotes());
             AddSlapLayer(controller, upperBody);
+            AddMeleeSwingLayer(controller, upperBody);
             AddRightFistLayer(controller, rightFingers);
         }
 
@@ -234,6 +243,44 @@ namespace Features.PlayerAnimationModule.Editor {
             start.hasExitTime = false;
 
             slap.AddTransition(empty, true);
+        }
+
+        // Over the slap, the upper body (the legs keep walking), at weight 1: Empty by default; the MeleeSwing trigger
+        // starts Swing from any state (again from its start during a blow), a 1D blend by SwingAim of the low (-70
+        // degrees), level (0) and high (45) blows; Swing goes back to Empty at its end.
+        private static void AddMeleeSwingLayer(AnimatorController controller, AvatarMask upperBody) {
+            controller.AddLayer(PlayerAnimatorParameters.MeleeSwingLayerName);
+            AnimatorControllerLayer[] layers = controller.layers;
+            int layerIndex = layers.Length - 1;
+            AnimatorControllerLayer layer = layers[layerIndex];
+            layer.defaultWeight = 1f;
+            layer.blendingMode = AnimatorLayerBlendingMode.Override;
+            layer.avatarMask = upperBody;
+            controller.layers = layers;
+
+            AnimatorStateMachine machine = layer.stateMachine;
+            AnimatorState empty = controller.CreateBlendTreeInController(EmptyState, out BlendTree _, layerIndex);
+            AnimatorState swing = controller.CreateBlendTreeInController(SwingState, out BlendTree tree, layerIndex);
+            AnimationClip idle = LoadClip(IdleClipPath);
+            tree.blendType = BlendTreeType.Simple1D;
+            tree.blendParameter = PlayerAnimatorParameters.SwingAimName;
+            tree.useAutomaticThresholds = false;
+            tree.AddChild(HammerSwingClipDraft.LoadOrCreate(SwingLowClipPath, HammerSwingClipDraft.Aim.Low, idle), -70f);
+            tree.AddChild(HammerSwingClipDraft.LoadOrCreate(SwingLevelClipPath, HammerSwingClipDraft.Aim.Level, idle), 0f);
+            tree.AddChild(HammerSwingClipDraft.LoadOrCreate(SwingHighClipPath, HammerSwingClipDraft.Aim.High, idle), 45f);
+            machine.defaultState = empty;
+
+            AnimatorStateTransition start = machine.AddAnyStateTransition(swing);
+            start.AddCondition(AnimatorConditionMode.If, 0f, PlayerAnimatorParameters.MeleeSwingName);
+            start.hasExitTime = false;
+            start.duration = 0.03f;
+            start.hasFixedDuration = true;
+            start.canTransitionToSelf = true;
+
+            AnimatorStateTransition end = swing.AddTransition(empty, true);
+            end.exitTime = 0.9f;
+            end.duration = 0.06f;
+            end.hasFixedDuration = true;
         }
 
         // The last layer, over everything, masked to the right fingers, at weight 0 (RightFistLayer fades it): only the

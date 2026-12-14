@@ -20,6 +20,8 @@ namespace Features.HandWeaponModule.Scripts {
         [SerializeField] private LimbReach _reach;
         [Tooltip("Clenches the right hand into a fist while a weapon is held.")]
         [SerializeField] private RightFistLayer _fist;
+        [Tooltip("Plays a melee weapon's blows as the body's animation; the arm follows the animation during a blow.")]
+        [SerializeField] private PlayerAnimationDriver _animation;
         [SerializeField] private Transform _upperArm;
         [SerializeField] private Transform _lowerArm;
         [SerializeField] private Transform _hand;
@@ -39,6 +41,7 @@ namespace Features.HandWeaponModule.Scripts {
         private LimbReachRequest _request;
         private IWeaponAim _aim;
         private IWeaponArmSwing _armSwing;
+        private int _shownBlows;
         private Vector3 _gripOffset;
         private Vector3 _muzzleOffset;
         private float _armLength;
@@ -78,6 +81,7 @@ namespace Features.HandWeaponModule.Scripts {
             _gripOffset = gripOffset;
             _muzzleOffset = muzzleOffset;
             RollDegrees = 0f;
+            _shownBlows = (armSwing as IMeleeBlowSource)?.BlowCount ?? 0;
             if (IsValid)
                 _request = _reach.Request(LimbId.RightHand, REACH_PRIORITY);
             if (_fist != null)
@@ -104,6 +108,11 @@ namespace Features.HandWeaponModule.Scripts {
                 return;
             }
 
+            if (PlaysBlow(_aim.Direction)) {
+                _request.Weight = 0f;
+                return;
+            }
+
             _request.Weight = 1f;
             float reachScale = _armSwing?.ArmReachScale ?? 1f;
             Vector3 uprightGrip = _upperArm.position + direction.normalized * (_armLength * _reachShare * reachScale);
@@ -114,5 +123,23 @@ namespace Features.HandWeaponModule.Scripts {
             Quaternion hand = Quaternion.AngleAxis(wristPitch, weapon * Vector3.right) * weapon * HandOnWeapon;
             _request.SetGoal(grip - hand * _palmInHand, hand);
         }
+
+        // A melee weapon's blow plays as the body's animation, aimed where the holder looks; the hand lets the
+        // animation have the arm until the blow is over. False for any other weapon, or between blows.
+        private bool PlaysBlow(Vector3 aim) {
+            if (_animation == null || _armSwing is not IMeleeBlowSource blow)
+                return false;
+
+            _animation.SetFloat(PlayerAnimatorParameters.SwingAim, MeleeArmElevation(aim));
+            if (blow.BlowCount != _shownBlows) {
+                _shownBlows = blow.BlowCount;
+                _animation.Play(PlayerAnimatorParameters.MeleeSwing);
+            }
+
+            return blow.IsBlowing;
+        }
+
+        private static float MeleeArmElevation(Vector3 aim) =>
+            Mathf.Atan2(aim.y, new Vector2(aim.x, aim.z).magnitude) * Mathf.Rad2Deg;
     }
 }

@@ -74,6 +74,12 @@ namespace Features.PlayerAnimationModule {
                 _animator.SetTrigger(triggerHash);
         }
 
+        // Sets a float parameter at once (an action's aim); nothing while the animator does not run.
+        public void SetFloat(int parameterHash, float value) {
+            if (CanPlay)
+                _animator.SetFloat(parameterHash, value);
+        }
+
         // Takes back a trigger fired but not taken by a transition yet; nothing while the animator does not run.
         public void ResetTrigger(int triggerHash) {
             if (CanPlay)

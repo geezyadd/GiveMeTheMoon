@@ -12,7 +12,7 @@ namespace Features.WeaponModule.Scripts.Feel {
     // hold, return), and when the strike lands on something the profile's impact effect plays where
     // it struck and the holder's view gets a short kick. The blow itself was decided when it was pressed; the swing
     // only shows it, the impact waiting for the strike to land. The holder drives it every frame with Advance.
-    public sealed class MeleeSwingFeel : MonoBehaviour, IWeaponFeelPresenter, IWeaponArmSwing {
+    public sealed class MeleeSwingFeel : MonoBehaviour, IWeaponFeelPresenter, IWeaponArmSwing, IMeleeBlowSource {
         [Tooltip("The point the blow is measured from, at the hand: it does not swing.")]
         [SerializeField] private Transform _muzzle;
         [Tooltip("The arm's pitch below the aim at rest, degrees: the hand holds the weapon low in front, as when looking down, and the swing goes from there.")]
@@ -48,6 +48,8 @@ namespace Features.WeaponModule.Scripts.Feel {
         private Vector3 _impactNormal;
 
         public Transform Muzzle => _muzzle;
+        public int BlowCount { get; private set; }
+        public bool IsBlowing => _swing != null && _swing.IsSwinging;
         public float ArmPitchDegrees => _restArmDegrees + (_swing?.Angle ?? 0f);
         public float ArmReachScale => _swing?.ReachScale(_windUpBend, _strikeExtend) ?? 1f;
         public float WristPitchDegrees {
@@ -77,6 +79,7 @@ namespace Features.WeaponModule.Scripts.Feel {
 
         public void PresentShot(in WeaponShotOutcome outcome) {
             _swing.Start();
+            BlowCount++;
             _hasPendingImpact = outcome.IsImpact;
             _impactPoint = outcome.EndPoint;
             _impactNormal = outcome.Normal;
