@@ -36,6 +36,8 @@ namespace Features.WeaponModule.Scripts.Feel {
         [SerializeField, Range(0f, 0.9f)] private float _windUpBend = 0.5f;
         [Tooltip("How far the arm straightens at the full strike: its reach grows by this share.")]
         [SerializeField, Range(0f, 0.5f)] private float _strikeExtend = 0.15f;
+        [Tooltip("How long the holder's body holds still when the blow lands on something, seconds (the hit stop).")]
+        [SerializeField, Min(0f)] private float _hitStopSeconds = 0.07f;
 
         private ICameraShakeService _cameraShakeService;
         private IVfxService _vfxService;
@@ -50,6 +52,8 @@ namespace Features.WeaponModule.Scripts.Feel {
         public Transform Muzzle => _muzzle;
         public int BlowCount { get; private set; }
         public bool IsBlowing => _swing != null && _swing.IsSwinging;
+        public int LandedCount { get; private set; }
+        public float HitStopSeconds => _hitStopSeconds;
         public float ArmPitchDegrees => _restArmDegrees + (_swing?.Angle ?? 0f);
         public float ArmReachScale => _swing?.ReachScale(_windUpBend, _strikeExtend) ?? 1f;
         public float WristPitchDegrees {
@@ -95,6 +99,7 @@ namespace Features.WeaponModule.Scripts.Feel {
                 return;
 
             _hasPendingImpact = false;
+            LandedCount++;
             if (_isViewOwned && _profile.ShotShake != null)
                 _cameraShakeService.AddShake(_profile.ShotShake, 1f);
 

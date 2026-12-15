@@ -43,14 +43,14 @@ MonoBehaviour:
   _fireShake: {fileID: 0}
   _nearImpactShake: {fileID: 11400000, guid: 8e2e2948c5694d84ba42a9dad7b1f7d3, type: 2}
   _nearImpactDistanceMeters: 30
-  _shotShake: {fileID: 11400000, guid: 8c8c1dc5c807aed48b1511ab7f342fbc, type: 2}
+  _shotShake: {fileID: 11400000, guid: 1823050f984b60a45941c36befe44437, type: 2}
   _tracerEveryNthShot: 1
   _tracerSpeedMetersPerSecond: 400
   _tracerWidthMeters: 0.12
   _tracerLengthMeters: 6
   _tracerPoolSize: 4
-  _impactEffect: {fileID: 11400000, guid: 099db22847cfa474896d06d6dcb526dd, type: 2}
-  _impactEffectScale: 1.8
+  _impactEffect: {fileID: 11400000, guid: d8e3b80dbc2c2a94a855ea1eaa4ce838, type: 2}
+  _impactEffectScale: 1
   _impactSparkCount: 12
   _impactSparkSpeed: 7
   _impactDebrisCount: 5

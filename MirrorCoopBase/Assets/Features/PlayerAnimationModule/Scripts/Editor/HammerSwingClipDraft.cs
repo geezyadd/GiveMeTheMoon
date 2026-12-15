@@ -13,9 +13,10 @@ namespace Features.PlayerAnimationModule.Editor {
         public const float Seconds = 0.62f;
         private const float SampleRate = 30f;
 
-        // Rest, the wind-up, the strike, the strike held, back at rest. The strike comes before the blow lands
-        // (MeleeSwing: 0.36 s): the physical arm follows the pose about 0.1-0.15 s late.
-        private static readonly float[] KeyTimes = { 0f, 0.09f, 0.17f, 0.26f, Seconds };
+        // Rest, the wind-up, the strike, the strike held, back at rest. The strike comes well before the blow lands
+        // (MeleeSwing: 0.36 s), as the physical arm follows the pose about 0.1-0.15 s late; it is held until then, so the
+        // hit stop freezes the strike pose.
+        private static readonly float[] KeyTimes = { 0f, 0.09f, 0.17f, 0.36f, Seconds };
 
         private static readonly string[] ArmMuscles = {
             "Right Shoulder Down-Up", "Right Shoulder Front-Back", "Right Arm Down-Up", "Right Arm Front-Back",

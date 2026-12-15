@@ -42,6 +42,7 @@ namespace Features.HandWeaponModule.Scripts {
         private IWeaponAim _aim;
         private IWeaponArmSwing _armSwing;
         private int _shownBlows;
+        private int _shownLandings;
         private Vector3 _gripOffset;
         private Vector3 _muzzleOffset;
         private float _armLength;
@@ -82,6 +83,7 @@ namespace Features.HandWeaponModule.Scripts {
             _muzzleOffset = muzzleOffset;
             RollDegrees = 0f;
             _shownBlows = (armSwing as IMeleeBlowSource)?.BlowCount ?? 0;
+            _shownLandings = (armSwing as IMeleeBlowSource)?.LandedCount ?? 0;
             if (IsValid)
                 _request = _reach.Request(LimbId.RightHand, REACH_PRIORITY);
             if (_fist != null)
@@ -134,6 +136,11 @@ namespace Features.HandWeaponModule.Scripts {
             if (blow.BlowCount != _shownBlows) {
                 _shownBlows = blow.BlowCount;
                 _animation.Play(PlayerAnimatorParameters.MeleeSwing);
+            }
+
+            if (blow.LandedCount != _shownLandings) {
+                _shownLandings = blow.LandedCount;
+                _animation.HoldPose(blow.HitStopSeconds);
             }
 
             return blow.IsBlowing;

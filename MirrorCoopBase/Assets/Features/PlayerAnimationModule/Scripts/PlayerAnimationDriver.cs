@@ -15,6 +15,7 @@ namespace Features.PlayerAnimationModule {
     //   fades in with it and out when it is off.
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
     //   EmotePlayer) fires through Play while the animator runs; ResetTrigger takes back one not taken yet.
+    // - HoldPose: the whole pose stops for a moment (a blow's hit stop), then plays on.
     // IsWalking and IsFlying tell others what the last update saw (an emote stops on them).
     // Works only while the ragdoll is awake (its animator is on): the ragdoll samples the animator once a physics step
     // (AnimatedPoseSampler), so the values apply from the next step.
@@ -29,6 +30,7 @@ namespace Features.PlayerAnimationModule {
         private RagdollGroundSensor _ground;
         private RuntimeAnimatorController _layerController;
         private int _flyLayer = -1;
+        private float _holdLeft;
 
         // Whether the animator runs, so an action played now shows (the ragdoll is awake).
         public bool CanPlay => _animator != null && _animator.isActiveAndEnabled;
@@ -52,6 +54,7 @@ namespace Features.PlayerAnimationModule {
         }
 
         private void Update() {
+            TickHold(Time.deltaTime);
             if (_ragdoll == null || _animator == null || _animator.isActiveAndEnabled == false) {
                 _airborneDelay.Reset();
                 IsWalking = false;
@@ -78,6 +81,24 @@ namespace Features.PlayerAnimationModule {
         public void SetFloat(int parameterHash, float value) {
             if (CanPlay)
                 _animator.SetFloat(parameterHash, value);
+        }
+
+        // Stops the animator for this long (a hit stop); a longer hold already running is kept.
+        public void HoldPose(float seconds) {
+            if (_animator == null || seconds <= 0f)
+                return;
+
+            _holdLeft = Mathf.Max(_holdLeft, seconds);
+            _animator.speed = 0f;
+        }
+
+        private void TickHold(float deltaTime) {
+            if (_holdLeft <= 0f || _animator == null)
+                return;
+
+            _holdLeft -= deltaTime;
+            if (_holdLeft <= 0f)
+                _animator.speed = 1f;
         }
 
         // Takes back a trigger fired but not taken by a transition yet; nothing while the animator does not run.
