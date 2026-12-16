@@ -58,12 +58,6 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (`GrapplePlantTurn`, `Plant Turn Seconds`) into CharacterMovable's `SurfaceStance`, which the ragdoll's pose, the eye
   (`RagdollEyeSteadier`) and the look's facing read, and for the local player into CameraModule's `CameraTiltModel`
   (the look rig turns its level frame with it). No walking on the rock; the rock is not pushed by the hold.
-  `GrapplePlantOrbitView` (owner, each frame; since 2026-12-17, against motion sickness): while planted, the view is a
-  third-person orbit around the rock's geometric middle (the centre of its meshes' bounds in its own frame, not the centre of mass; CameraModule's `BeginOrbitView`), turned only by the mouse. Its anchor
-  (`RockOrbitAnchor`, made on first use) follows the rock's drawn middle but never turns, so the rock's spin does not
-  move the view; it starts over the player looking at the middle, `Plant Orbit Distance` (6 m) beyond the surface
-  under the player, and blends in and back over `Plant Orbit Blend Seconds` (0.8); `Plant Orbits View` turns it off.
-  While it is on, `LocalPlayerInteraction` aims at nothing (as in the ship view).
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). The stretched rope pulls both ends by the pair's reduced mass as before: the player flies

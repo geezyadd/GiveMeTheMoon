@@ -227,42 +227,6 @@ namespace Features.CameraModule.Scripts.Services {
         }
 
         public void BeginShipView(Transform anchor) {
-            if (_catalog == null)
-                return;
-
-            BeginView(anchor, _catalog.ShipViewDistance, 0f, _catalog.ShipViewStartPitch, 0f);
-        }
-
-        public void BeginOrbitView(Transform anchor, float distance, Vector3 viewForward, float blendSeconds) {
-            if (anchor == null || viewForward.sqrMagnitude < 0.000001f)
-                return;
-
-            Vector3 forward = Quaternion.Inverse(anchor.rotation) * viewForward.normalized;
-            float yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
-            float pitch = -Mathf.Asin(Mathf.Clamp(forward.y, -1f, 1f)) * Mathf.Rad2Deg;
-            float minPitch = _catalog != null ? _catalog.MinPitch : -70f;
-            float maxPitch = _catalog != null ? _catalog.MaxPitch : 70f;
-            BeginView(anchor, distance, yaw, Mathf.Clamp(pitch, minPitch, maxPitch), blendSeconds);
-        }
-
-        // The ship view's ends are cuts: the caller hides them (the helm covers them with the black screen).
-        public void EndShipView() =>
-            EndOrbitView(0f);
-
-        // A pivot gone with its ship is made again for the next view. A camera chosen meanwhile (a dead player's) is left
-        // alone.
-        public void EndOrbitView(float blendSeconds) {
-            if (ReferenceEquals(_model.ShipViewAnchor, null))
-                return;
-
-            _model.ShipViewAnchor = null;
-            string previousId = _model.CameraIdBeforeShipView;
-            _model.CameraIdBeforeShipView = null;
-            if (ActiveId == CameraIds.ShipCamera)
-                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId, Mathf.Max(blendSeconds, 0f));
-        }
-
-        private void BeginView(Transform anchor, float distance, float startYaw, float startPitch, float blendSeconds) {
             if (anchor == null || _model.TryGet(CameraIds.ShipCamera, out GameCamera shipCamera) == false)
                 return;
 
@@ -270,13 +234,22 @@ namespace Features.CameraModule.Scripts.Services {
             if (_model.IsShipView == false && ActiveId != CameraIds.ShipCamera)
                 _model.CameraIdBeforeShipView = ActiveId;
 
-            _model.ShipViewDistance = distance;
-            _model.ShipViewStartYaw = startYaw;
-            _model.ShipViewStartPitch = startPitch;
             _model.ShipViewAnchor = anchor;
-            PlaceShipViewEye();
             ApplyBinding(shipCamera);
-            BlendTo(CameraIds.ShipCamera, Mathf.Max(blendSeconds, 0f));
+            BlendTo(CameraIds.ShipCamera, 0f);
+        }
+
+        // Both ways are a cut: the caller hides it (the helm covers it with the black screen). A pivot gone with its ship
+        // is made again for the next view. A camera chosen meanwhile (a dead player's) is left alone.
+        public void EndShipView() {
+            if (ReferenceEquals(_model.ShipViewAnchor, null))
+                return;
+
+            _model.ShipViewAnchor = null;
+            string previousId = _model.CameraIdBeforeShipView;
+            _model.CameraIdBeforeShipView = null;
+            if (ActiveId == CameraIds.ShipCamera)
+                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId, 0f);
         }
 
         private void SpawnIdleCameras() {
@@ -390,13 +363,8 @@ namespace Features.CameraModule.Scripts.Services {
             PlaceShipViewEye();
         }
 
-        private void PlaceShipViewEye() {
-            if (_model.ShipViewEye == null)
-                return;
-
-            float distance = _model.ShipViewDistance > 0f ? _model.ShipViewDistance : _catalog.ShipViewDistance;
-            _model.ShipViewEye.SetLocalPositionAndRotation(Vector3.back * distance, Quaternion.identity);
-        }
+        private void PlaceShipViewEye() =>
+            _model.ShipViewEye.SetLocalPositionAndRotation(Vector3.back * _catalog.ShipViewDistance, Quaternion.identity);
 
         private void ReturnLookPivotToRoot() {
             Transform pivot = _model.LookPivot;

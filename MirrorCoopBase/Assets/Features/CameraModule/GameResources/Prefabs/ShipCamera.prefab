@@ -68,10 +68,6 @@ PrefabInstance:
       propertyPath: _kind
       value: 2
       objectReference: {fileID: 0}
-    - target: {fileID: 7551545946997519636, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
-      propertyPath: BlendHint
-      value: 16
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
