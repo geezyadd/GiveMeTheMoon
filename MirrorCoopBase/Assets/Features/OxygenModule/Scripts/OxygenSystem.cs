@@ -49,7 +49,7 @@ namespace Features.OxygenModule.Scripts {
             if (breather == null || breather.Oxygen.Tank == null || body.Damageable.IsDead)
                 return;
 
-            bool isOffPlatform = _shipOverboardQuery.IsOverboard(body.netIdentity);
+            bool isOffPlatform = _configuration.SpendsAir && _shipOverboardQuery.IsOverboard(body.netIdentity);
             float oxygen = OxygenRule.Step(breather.Oxygen.Tank.Oxygen, _configuration.TankSeconds, isOffPlatform,
                 _configuration.RefillSeconds, deltaTime);
             if (oxygen != breather.Oxygen.Tank.Oxygen)

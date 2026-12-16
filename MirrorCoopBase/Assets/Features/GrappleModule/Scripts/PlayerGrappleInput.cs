@@ -12,7 +12,8 @@ namespace Features.GrappleModule {
     // whose hook the player looks at (GrappleReleaseAim); while one is aimed at it claims the button, so the inventory
     // does not drop the item in the hand. Refused while the controls are blocked or the cursor is free.
     public sealed class PlayerGrappleInput : MonoBehaviour {
-        private const int MAX_HITS = 16;
+        // The aim ray has no length limit, so it may pass many rocks: enough room to keep the nearest.
+        private const int MAX_HITS = 64;
 
         [SerializeField] private PlayerGrapple _grapple;
 
@@ -94,7 +95,7 @@ namespace Features.GrappleModule {
         // The nearest solid hit in the aim mask that is not the player's own body.
         private bool TryAim(Transform view, out RaycastHit nearest) {
             nearest = default;
-            int count = Physics.RaycastNonAlloc(view.position, view.forward, _hits, _configuration.AimRange,
+            int count = Physics.RaycastNonAlloc(view.position, view.forward, _hits, Mathf.Infinity,
                 _configuration.AimMask, QueryTriggerInteraction.Ignore);
             bool isFound = false;
             for (int i = 0; i < count; i++) {

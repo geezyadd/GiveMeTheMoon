@@ -12,11 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c9568404b3e2764cba64b0b7fddc4ad, type: 3}
   m_Name: GrappleConfiguration_Default
   m_EditorClassIdentifier: 
-  _aimRange: 12
   _aimMask:
     serializedVersion: 2
     m_Bits: 4294965755
-  _serverRangeSlack: 3
   _originHeight: 0.3
   _minLength: 1.5
   _stiffness: 40

@@ -7,6 +7,8 @@ namespace Features.OxygenModule.Scripts {
     public sealed class OxygenConfiguration : ScriptableObject {
         [Tooltip("How long a full tank lasts off the platforms, seconds.")]
         [SerializeField, Min(1f)] private float _tankSeconds = 30f;
+        [Tooltip("Off: the air is never spent, off a platform too (the tank stays full, no suffocation).")]
+        [SerializeField] private bool _spendsAir;
         [Tooltip("How long a platform takes to refill an empty tank, seconds.")]
         [SerializeField, Min(0.1f)] private float _refillSeconds = 3f;
         [Tooltip("The damage a player with an empty tank takes every suffocation tick.")]
@@ -17,6 +19,7 @@ namespace Features.OxygenModule.Scripts {
         [SerializeField, Range(0f, 1f)] private float _lowShare = 0.3f;
 
         public float TankSeconds => _tankSeconds;
+        public bool SpendsAir => _spendsAir;
         public float RefillSeconds => _refillSeconds;
         public float SuffocationDamage => _suffocationDamage;
         public float SuffocationTickSeconds => _suffocationTickSeconds;

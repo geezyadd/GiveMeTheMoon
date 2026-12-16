@@ -30,7 +30,8 @@ overboard query, PlayerLifeModule for the bodies and damage).
 - HUD: `OxygenView` in `GameHudWindow.prefab` (the `Oxygen` object: a thin vertical tank to the left of the inventory
   bar), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
   not full, the low colour pulsing below `LowShare`.
-- `OxygenConfiguration` (Addressables `OxygenConfiguration_Default`): tank 30 s, refill 3 s, 20 damage every 1 s, low
+- `OxygenConfiguration` (Addressables `OxygenConfiguration_Default`): `Spends Air` off since 2026-12-16 (the air
+  is never spent, the tank stays full; on: spent off the platforms as below), tank 30 s, refill 3 s, 20 damage every 1 s, low
   below 30 %.
 
 ## Tests

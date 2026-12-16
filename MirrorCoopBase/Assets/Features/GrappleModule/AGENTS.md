@@ -22,7 +22,8 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 `Features.GrappleModule` (layer 6; references Mirror, Zenject, `InputModule`, `InputModuleRalization`,
 `CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
-  `CmdRelease`; the server checks the reach (`ServerRange` from the rope's origin) and syncs one `GrappleAnchor`
+  `CmdRelease`; the rope hooks at any distance (since 2026-12-16, was 12 m aim + 3 m server slack: no reach check, the
+  aim ray has no length and keeps up to 64 hits for the nearest) and the server syncs one `GrappleAnchor`
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
 - `PlayerGrappleInput` (on `DummyPlayer`; owner only): listens to the `HandHold` input action (the right mouse button;
@@ -42,8 +43,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   the drawn (interpolated) chest bone, inside the body however it turns, not the rope's physics origin, whose step-to-step jumps made the
   line shake against the body (2 cm a frame against 0.05, 2026-12-15); on the owner's peer an aimed rope gets
   `Aimed Line Color` through a property block (`_BaseColor`).
-- `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Aim Range`
-  12 m, `Server Range Slack` 3 m, `Aim Mask`, `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
+- `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Aim Mask`, `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
   `Max Acceleration` 60 (all on the reduced mass), `Release Aim Angle` 15°, `Aimed Line Color` red-orange.
 
 The hand-hold prototype's input (`PlayerHandHoldInput`) is disabled on `DummyPlayer` since then: the button is the rope's.

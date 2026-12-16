@@ -62,8 +62,9 @@ namespace Features.GrappleModule {
         [Command]
         private void CmdHook(NetworkIdentity target, Vector3 point) {
             Vector3 worldPoint = target != null ? target.transform.TransformPoint(point) : point;
+            // The rope hooks at any distance (since 2026-12-16): its length is that distance, the pull is the same.
             float distance = Vector3.Distance(Origin, worldPoint);
-            if (distance > _configuration.ServerRange || target == netIdentity)
+            if (target == netIdentity)
                 return;
 
             uint targetNetId = target != null ? target.netId : GrappleAnchor.NO_TARGET;
