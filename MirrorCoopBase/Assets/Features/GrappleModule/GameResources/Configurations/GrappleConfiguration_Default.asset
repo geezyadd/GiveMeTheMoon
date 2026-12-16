@@ -17,6 +17,8 @@ MonoBehaviour:
     m_Bits: 4294965755
   _originHeight: 0.3
   _minLength: 1.5
+  _reeledLength: 3
+  _reelSpeed: 25
   _stiffness: 40
   _damping: 8
-  _maxAcceleration: 60
+  _maxAcceleration: 150

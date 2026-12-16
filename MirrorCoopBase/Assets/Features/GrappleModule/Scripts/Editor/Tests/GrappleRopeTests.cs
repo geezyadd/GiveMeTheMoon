@@ -35,6 +35,18 @@ namespace Features.GrappleModule.Editor.Tests {
             Assert.AreEqual(70f * _configuration.MaxAcceleration, _rope.Tension(500f, 0f, 5f, 70f), 0.001f);
 
         [Test]
+        public void CloseHookKeepsItsLength() =>
+            Assert.AreEqual(2f, _rope.LengthAfter(2f, 10d), 0.001f);
+
+        [Test]
+        public void FarHookReelsInAtTheReelSpeed() =>
+            Assert.AreEqual(40f - _configuration.ReelSpeed, _rope.LengthAfter(40f, 1d), 0.001f);
+
+        [Test]
+        public void FarHookStopsReelingAtTheReeledLength() =>
+            Assert.AreEqual(_configuration.ReeledLength, _rope.LengthAfter(40f, 100d), 0.001f);
+
+        [Test]
         public void LengthNeverBelowMinimum() =>
             Assert.AreEqual(_configuration.MinLength, _rope.LengthAt(0.2f));
 

@@ -14,6 +14,14 @@ namespace Features.GrappleModule {
         public float LengthAt(float distance) =>
             Mathf.Max(distance, _configuration.MinLength);
 
+        // The rope's length some time after it hooked: a far hook reels in to the reeled length at the reel speed,
+        // a hook within the reeled length keeps its length.
+        public float LengthAfter(float hookLength, double secondsSinceHook) {
+            float reeled = Mathf.Min(hookLength, Mathf.Max(_configuration.ReeledLength, _configuration.MinLength));
+            float reeledIn = hookLength - _configuration.ReelSpeed * (float)System.Math.Max(secondsSinceHook, 0d);
+            return Mathf.Max(reeled, reeledIn);
+        }
+
         // A fixed point (no mass) leaves the whole pull to the player.
         public static float ReducedMass(float playerMass, float targetMass) =>
             targetMass <= 0f ? playerMass : playerMass * targetMass / (playerMass + targetMass);

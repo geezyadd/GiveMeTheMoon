@@ -24,6 +24,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
   `CmdRelease`; the rope hooks at any distance (since 2026-12-16, was 12 m aim + 3 m server slack: no reach check, the
   aim ray has no length and keeps up to 64 hits for the nearest) and the server syncs one `GrappleAnchor`
+  (with `HookTime`, network time, so every peer reels the same)
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
 - `PlayerGrappleInput` (on `DummyPlayer`; owner only): listens to the `HandHold` input action (the right mouse button;
@@ -43,12 +44,17 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   the drawn (interpolated) chest bone, inside the body however it turns, not the rope's physics origin, whose step-to-step jumps made the
   line shake against the body (2 cm a frame against 0.05, 2026-12-15); on the owner's peer an aimed rope gets
   `Aimed Line Color` through a property block (`_BaseColor`).
-- `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Aim Mask`, `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
-  `Max Acceleration` 60 (all on the reduced mass), `Release Aim Angle` 15°, `Aimed Line Color` red-orange.
+- **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
+  once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
+  (`GrappleRope.LengthAfter`). The stretched rope pulls both ends by the pair's reduced mass as before: the player flies
+  to a heavy rock, a light rock flies to the player.
+- `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Reeled
+  Length` 3 m, `Reel Speed` 25 m/s (10 → 25 on 2026-12-16), `Aim Mask`, `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
+  `Max Acceleration` 150 (60 → 150 on 2026-12-16: a far hook pulls harder; a close one is far below the cap) (all on the reduced mass), `Release Aim Angle` 15°, `Aimed Line Color` red-orange.
 
 The hand-hold prototype's input (`PlayerHandHoldInput`) is disabled on `DummyPlayer` since then: the button is the rope's.
 
 ## Tests
 `Features.GrappleModule.Editor.Tests`: `GrappleReleaseAimTests` (straight ahead, inside and outside the angle,
 behind), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
-cap, the minimum length, reduced mass of a fixed point and of equal masses).
+cap, a close hook keeps its length, a far one reels in at the speed and stops at the reeled length, the minimum length, reduced mass of a fixed point and of equal masses).

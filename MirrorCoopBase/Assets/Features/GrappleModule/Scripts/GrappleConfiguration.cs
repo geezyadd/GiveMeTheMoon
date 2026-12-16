@@ -17,6 +17,11 @@ namespace Features.GrappleModule {
         [SerializeField] private float _originHeight = 0.3f;
         [Tooltip("The rope never gets shorter than this when it hooks, metres.")]
         [SerializeField, Min(0f)] private float _minLength = 1.5f;
+        [Tooltip("A rope hooked farther than this reels in to it, metres; one hooked closer keeps its length.")]
+        [SerializeField, Min(0f)] private float _reeledLength = 3f;
+        [Tooltip("How fast a far hook's rope reels in to its reeled length, metres a second. The stretched rope then " +
+            "pulls both ends by their masses: the player toward a heavy rock, a light rock toward the player.")]
+        [SerializeField, Min(0f)] private float _reelSpeed = 10f;
         [Tooltip("Pull per metre the rope is stretched past its length, m/s² on the pair's reduced mass.")]
         [SerializeField, Min(0f)] private float _stiffness = 40f;
         [Tooltip("Pull per m/s the rope stretches at, m/s² on the pair's reduced mass.")]
@@ -38,6 +43,12 @@ namespace Features.GrappleModule {
 
         public float MinLength =>
             _minLength;
+
+        public float ReeledLength =>
+            _reeledLength;
+
+        public float ReelSpeed =>
+            _reelSpeed;
 
         public float Stiffness =>
             _stiffness;

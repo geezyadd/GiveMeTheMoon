@@ -5,9 +5,9 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.GrappleModule {
-    // A player's rope. The owner asks the server to hook it at a point it aimed at or to let go; the server checks the
-    // reach and syncs the anchor, so every peer (a late joiner too) knows where each rope is hooked. The rope's length
-    // is the distance at the hook, so it only pulls once something moves away.
+    // A player's rope. The owner asks the server to hook it at a point it aimed at or to let go; the server syncs the
+    // anchor, so every peer (a late joiner too) knows where each rope is hooked. A rope hooked close keeps the distance
+    // at the hook as its length, so it only pulls once something moves away; a far one reels in (GrappleRope.LengthAfter).
     public sealed class PlayerGrapple : NetworkBehaviour {
         [SerializeField] private CharacterMovableBase _movable;
 
@@ -68,7 +68,7 @@ namespace Features.GrappleModule {
                 return;
 
             uint targetNetId = target != null ? target.netId : GrappleAnchor.NO_TARGET;
-            _anchor = new GrappleAnchor(targetNetId, point, _rope.LengthAt(distance));
+            _anchor = new GrappleAnchor(targetNetId, point, _rope.LengthAt(distance), NetworkTime.time);
         }
 
         [Command]

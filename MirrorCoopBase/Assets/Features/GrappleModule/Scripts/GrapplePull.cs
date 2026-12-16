@@ -43,7 +43,8 @@ namespace Features.GrappleModule {
             IMovableBody body = _grapple.Body;
             Rigidbody targetBody = FindLooseBody(target);
             float reducedMass = GrappleRope.ReducedMass(body.Mass, targetBody != null ? targetBody.mass : 0f);
-            float tension = _rope.Tension(distance, stretchSpeed, anchor.Length, reducedMass) * PullMultiplier();
+            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.HookTime);
+            float tension = _rope.Tension(distance, stretchSpeed, length, reducedMass) * PullMultiplier();
             if (tension <= 0f)
                 return;
 
