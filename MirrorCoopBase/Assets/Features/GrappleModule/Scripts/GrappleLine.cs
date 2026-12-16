@@ -12,6 +12,9 @@ namespace Features.GrappleModule {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private PlayerGrappleInput _input;
         [SerializeField] private LineRenderer _line;
+        [Tooltip("The limb the rope is drawn from, inside the body (the chest). The rope's origin is the body's physics"
+            + " step, which the frames between steps do not show; from it the line's end shook against the body.")]
+        [SerializeField] private Transform _drawnBody;
 
         private GrappleConfiguration _configuration;
         private MaterialPropertyBlock _aimedBlock;
@@ -33,10 +36,13 @@ namespace Features.GrappleModule {
             if (isShown == false)
                 return;
 
-            _line.SetPosition(0, _grapple.Origin);
+            _line.SetPosition(0, DrawnOrigin());
             _line.SetPosition(1, anchorPoint);
             ShowAimed(_input.IsReleaseAimed);
         }
+
+        private Vector3 DrawnOrigin() =>
+            _drawnBody != null ? _drawnBody.position : _grapple.Origin;
 
         private void ShowAimed(bool isAimed) {
             if (isAimed == _isShownAimed)

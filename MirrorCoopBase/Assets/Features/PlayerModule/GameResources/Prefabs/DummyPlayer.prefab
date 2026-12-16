@@ -155,6 +155,7 @@ MonoBehaviour:
   _grapple: {fileID: 4225414522436619243}
   _input: {fileID: 3387002701676251356}
   _line: {fileID: 6088049234581165833}
+  _drawnBody: {fileID: 339345824794077033}
 --- !u!1 &422537413351979395
 GameObject:
   m_ObjectHideFlags: 0
@@ -208,6 +209,7 @@ GameObject:
   - component: {fileID: 8209845104136634494}
   - component: {fileID: 8309845104136634496}
   - component: {fileID: 6409845104136634497}
+  - component: {fileID: 8118006650466499693}
   - component: {fileID: 1398678206992027593}
   - component: {fileID: 7409845104136634498}
   - component: {fileID: 5656192370933281127}
@@ -257,6 +259,7 @@ GameObject:
   - component: {fileID: 3582588576176996186}
   - component: {fileID: 2858424610571649923}
   - component: {fileID: 5993757229405812128}
+  - component: {fileID: 3734780575151191117}
   m_Layer: 0
   m_Name: DummyPlayer
   m_TagString: Untagged
@@ -522,6 +525,21 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e7c41a9b2d8f4c6e9a0b1c2d3e4f5a6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+--- !u!114 &8118006650466499693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 50f7b9553cb65184dbb489cbffc6ca5f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   syncDirection: 0
@@ -1328,6 +1346,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _grapple: {fileID: 4225414522436619243}
+  _backpack: {fileID: 3734780575151191117}
 --- !u!114 &2858424610571649923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1363,6 +1382,21 @@ MonoBehaviour:
   _landingFollowSeconds: 0.5
   _maxCorrection: 0.3
   _blendSeconds: 0.2
+--- !u!114 &3734780575151191117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90c9616ca8b6f1d498fd23a9351e522b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
 --- !u!1 &2299109828879288246
 GameObject:
   m_ObjectHideFlags: 0

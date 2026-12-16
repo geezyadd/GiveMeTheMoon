@@ -20,7 +20,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 
 ## Assembly
 `Features.GrappleModule` (layer 6; references Mirror, Zenject, `InputModule`, `InputModuleRalization`,
-`CharacterMovableModule`, `CameraModule`). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
+`CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
   `CmdRelease`; the server checks the reach (`ServerRange` from the rope's origin) and syncs one `GrappleAnchor`
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
@@ -32,12 +32,15 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   `DataInstaller`): while it is claimed InventoryModule's `LocalInventoryInput` does not drop or throw on Q. The ray skips the
   player's own object; its ragdoll limbs (root `Hero`, not under the player object) are kept off by `Aim Mask`
   (everything but `PlayerRagdoll`, `Sky`, `Ignore Raycast`). Another player is hooked by its capsule as a fixed point.
-- `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass;
+- `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass,
+  times the puller's backpack `PullMultiplier` (since 2026-12-15, [BackpackModule](../BackpackModule/AGENTS.md));
   the owner's peer pushes the player's driven body (`IMovableBody.AddAcceleration`), the server pushes a loose rigidbody
   target at the hook point (not a player: its owner simulates it). Anything without a rigidbody is a fixed point. The
   server lets go when the target is gone.
 - `GrappleLine` (on the child `GrappleLine` with a `LineRenderer`, material `HandHoldModule/.../HandHoldLine`; refs:
-  the grapple, its input): the line from the origin to the hook on every peer; on the owner's peer an aimed rope gets
+  the grapple, its input, the drawn chest `Spine2`): the line from the origin to the hook on every peer; its start is
+  the drawn (interpolated) chest bone, inside the body however it turns, not the rope's physics origin, whose step-to-step jumps made the
+  line shake against the body (2 cm a frame against 0.05, 2026-12-15); on the owner's peer an aimed rope gets
   `Aimed Line Color` through a property block (`_BaseColor`).
 - `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Aim Range`
   12 m, `Server Range Slack` 3 m, `Aim Mask`, `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,

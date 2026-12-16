@@ -104,8 +104,13 @@ namespace Features.ShipModule.Scripts.Overboard {
         private void BeginDrift(Rigidbody body) {
             _drifting[body] = new DriftingItem(Time.time, body.useGravity, body.linearDamping, body.angularDamping);
             body.useGravity = false;
-            body.linearDamping = _shipOverboardConfiguration.ItemDriftLinearDamping;
-            body.angularDamping = _shipOverboardConfiguration.ItemDriftAngularDamping;
+            bool hasOwnDamping = body.TryGetComponent(out OverboardDriftBody driftBody) && driftBody.HasOwnDriftDamping;
+            body.linearDamping = hasOwnDamping
+                ? driftBody.DriftLinearDamping
+                : _shipOverboardConfiguration.ItemDriftLinearDamping;
+            body.angularDamping = hasOwnDamping
+                ? driftBody.DriftAngularDamping
+                : _shipOverboardConfiguration.ItemDriftAngularDamping;
             body.WakeUp();
         }
 

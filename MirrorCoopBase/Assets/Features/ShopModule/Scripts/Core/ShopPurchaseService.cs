@@ -6,8 +6,8 @@ using Features.ShopModule.Scripts.Configurations;
 using UnityEngine;
 
 namespace Features.ShopModule.Scripts.Core {
-    // Shop entry indices: the catalog's modules first, then its tools, then its hand weapons; every bought item is a
-    // grabbable prefab.
+    // Shop entry indices: the catalog's modules first, then its tools, then its hand weapons, then the backpack's
+    // levels; every bought item is a grabbable prefab, a backpack level is none.
     public sealed class ShopPurchaseService : IShopPurchaseService {
         private readonly ShopCatalog _shopCatalog;
 
@@ -18,7 +18,7 @@ namespace Features.ShopModule.Scripts.Core {
             if (TryGetEntry(entryIndex, out long price, out Component item) == false)
                 return new ShopPurchaseResult(ShopPurchaseStatus.UnknownItem, 0, null);
 
-            Grabbable itemPrefab = item.GetComponent<Grabbable>();
+            Grabbable itemPrefab = item != null ? item.GetComponent<Grabbable>() : null;
             if (balance < price)
                 return new ShopPurchaseResult(ShopPurchaseStatus.NotEnoughMoney, price, itemPrefab);
 
@@ -33,6 +33,11 @@ namespace Features.ShopModule.Scripts.Core {
             item = null;
             if (entryIndex < 0 || entryIndex >= _shopCatalog.EntryCount)
                 return false;
+
+            if (_shopCatalog.TryGetBackpackTier(entryIndex, out int tier)) {
+                price = _shopCatalog.Backpacks.Tiers[tier].Price;
+                return true;
+            }
 
             int moduleCount = _shopCatalog.Modules.Count;
             if (entryIndex < moduleCount) {

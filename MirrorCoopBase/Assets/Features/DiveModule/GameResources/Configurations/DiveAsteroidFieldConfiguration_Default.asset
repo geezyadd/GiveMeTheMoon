@@ -14,19 +14,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _seed: 1
   _innerRadius: 15
-  _outerRadius: 60
+  _outerRadius: 80
   _heightSpread: 15
   _minGap: 1
-  _density: 30
   _healthPerMeter: 30
   _brokenTint: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+  _maxCracks: 8
+  _crackMergeShare: 0.3
+  _crackFullDamageShare: 0.35
+  _crackLeastGrowth: 0.25
+  _crackArmShare: 0.45
+  _crackStepShare: 0.06
+  _crackWidthPerMeter: 0.03
+  _crackLift: 0.01
   _sizeClasses:
-  - _count: 14
+  - _name: Small
+    _count: 70
     _minSize: 0.8
     _maxSize: 1.5
-  - _count: 8
+    _mass: 45
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 0.4
+  - _name: Medium
+    _count: 40
     _minSize: 2.5
     _maxSize: 3.5
-  - _count: 3
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 0.4
+  - _name: Large
+    _count: 12
     _minSize: 5
     _maxSize: 7
+    _mass: 6500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 0.4

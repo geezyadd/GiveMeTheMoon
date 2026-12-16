@@ -12,7 +12,7 @@ Prototype. Checked on the host in Play mode: 25 asteroids spawn in `DiveScene`, 
 moves them, one put over the platform falls and lies on it. **Not checked with two players.**
 
 ## Assembly
-`Features.DiveModule` (layer 3; references Mirror, Zenject, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect).
+`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`).
 - `DiveAsteroidField` (NetworkBehaviour on the `DiveAsteroidField` scene object in `DiveScene`; refs: the shape
   prefabs): on the first frame the server side and the injection are both there, the server lays the field out around
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
@@ -20,10 +20,17 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   it, and `Start` runs before Mirror spawns it.
 - `DiveAsteroidLayout` (pure): each size class's count in a ring (`Inner / Outer Radius`, `Height Spread`), largest first,
   a gap kept between sizes' spheres; a spot that does not fit in 30 tries is skipped; the same seed gives the same field.
-- `DiveAsteroid` (on each prefab): mass = `Density` × size³ from the config, the size being the object's scale (carried
-  by the spawn), so every peer works out the same mass. Weightlessness is not its own: the prefab's `OverboardDriftBody`
-  (ShipModule) puts it under `ShipOverboardItemSystem` like an item, so it drifts with the items' drift damping
-  (1.2 / 0.4) off the platform, falls with gravity on it, and is removed past 100 m from every area.
+- **Size classes (2026-12-15)**: every rock belongs to one of the configuration's size classes (Small, Medium, Large),
+  so how the rope pulls it is tuned per class: the class's `Mass` (the same for every rock of the class, whatever its
+  width; was `Density` 30 × size³, a 0.8 m rock 7 times lighter than a 1.5 m one) and its `Drift Linear / Angular
+  Damping` off the platforms. The size within a class stays random (the look, the health). The layout gives each
+  placement its class index; the field sets it on the rock (`DiveAsteroid.ServerSetSizeClass`, a SyncVar) before the
+  spawn, which carries it to every peer.
+- `DiveAsteroid` (on each prefab; refs: the rigidbody, the `OverboardDriftBody`): the class's mass on every peer (a
+  rope's pull uses it on the puller's peer too); on the server it gives the drift body the class's damping
+  (`OverboardDriftBody.SetDriftDamping`, which `ShipOverboardItemSystem` uses instead of the items' 1.2 / 0.4).
+  Weightlessness is not its own: the drift body puts it under `ShipOverboardItemSystem` like an item, so it drifts off
+  the platform, falls with gravity on it, and is removed past 100 m from every area.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = `Health Per Meter` (30) × size
   (`DiveAsteroidHealthRule`), so a 0.9 m rock takes 3 hammer blows of 10 and a 6 m one 18; at no health the server
@@ -47,9 +54,10 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
   Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's
   spawn prefabs (`GlobalScene`).
-- `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 1, ring 15–60 m,
-  height ±15 m, gap 1 m, density 30 kg/m³ (the player's body weighs 305); size classes 14 × 0.8–1.5 m,
-  8 × 2.5–3.5 m, 3 × 5–7 m.
+- `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 1, ring 15–80 m (was 60 until 2026-12-15),
+  height ±15 m, gap 1 m; size classes (the player's body weighs 305 kg): Small 70 × 0.8–1.5 m, 45 kg; Medium
+  40 × 2.5–3.5 m, 800 kg; Large 12 × 5–7 m, 6500 kg (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
+  damping 1.2 / 0.4 (the items' values).
 
 ## Tests
 `Features.DiveModule.Editor.Tests`: `DiveAsteroidLayoutTests` (all in the ring, the gap kept, a roomy field gets every

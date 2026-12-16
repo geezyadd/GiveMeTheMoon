@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 211e8f2c9f0ae684dbc044b359dd1a03, type: 3}
+  m_Name: BackpackCatalog_Default
+  m_EditorClassIdentifier: 
+  _tiers:
+  - _displayName: Basic backpack
+    _description: The backpack every diver starts with.
+    _price: 0
+    _pullMultiplier: 1
+    _icon: {fileID: 0}
+  - _displayName: Reinforced backpack
+    _description: Its winch pulls the rope half as hard again.
+    _price: 150
+    _pullMultiplier: 1.5
+    _icon: {fileID: 0}
+  - _displayName: Heavy backpack
+    _description: Drags a medium rock without a fight.
+    _price: 400
+    _pullMultiplier: 2.2
+    _icon: {fileID: 0}
+  - _displayName: Industrial backpack
+    _description: Built for hauling the big ones.
+    _price: 900
+    _pullMultiplier: 3
+    _icon: {fileID: 0}

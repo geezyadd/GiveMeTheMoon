@@ -1,6 +1,8 @@
 using System.Collections.Generic;
+using Features.BackpackModule;
 using Features.ShipModule.Scripts;
 using Features.ShipModule.Scripts.Generated;
+using Features.ShopModule.Scripts.Configurations;
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 
@@ -13,6 +15,7 @@ namespace Features.ShopModule.Scripts.Systems {
         private readonly ShopVisitModel _shopVisitModel;
         private readonly IReadOnlyShipRunModel _shipRunModel;
         private readonly IShipRunBindingModel _shipRunBindingModel;
+        private readonly ShopCatalog _shopCatalog;
         private readonly List<ShopModuleSlot> _slots = new List<ShopModuleSlot>();
         private readonly List<ShipSocket> _slotSockets = new List<ShipSocket>();
 
@@ -23,7 +26,8 @@ namespace Features.ShopModule.Scripts.Systems {
             IShopModuleSlotRule shopModuleSlotRule,
             ShopVisitModel shopVisitModel,
             IReadOnlyShipRunModel shipRunModel,
-            IShipRunBindingModel shipRunBindingModel) {
+            IShipRunBindingModel shipRunBindingModel,
+            ShopCatalog shopCatalog) {
             _shopPurchaseService = shopPurchaseService;
             _shopItemSpawnService = shopItemSpawnService;
             _shopAccessService = shopAccessService;
@@ -31,6 +35,7 @@ namespace Features.ShopModule.Scripts.Systems {
             _shopVisitModel = shopVisitModel;
             _shipRunModel = shipRunModel;
             _shipRunBindingModel = shipRunBindingModel;
+            _shopCatalog = shopCatalog;
         }
 
         // The client is not trusted: its window may have stayed open, or the command was sent by hand.
@@ -42,6 +47,11 @@ namespace Features.ShopModule.Scripts.Systems {
             if (result.Status != ShopPurchaseStatus.Success)
                 return;
 
+            if (_shopCatalog.TryGetBackpackTier(entryIndex, out int tier)) {
+                ServerPurchaseBackpack(wallet, tier, result.Price, buyer);
+                return;
+            }
+
             ShipItem module = result.ItemPrefab != null ? result.ItemPrefab.GetComponent<ShipItem>() : null;
             if (module != null && module.Module != null) {
                 ServerPurchaseModule(wallet, module.Module, result.Price);
@@ -52,6 +62,21 @@ namespace Features.ShopModule.Scripts.Systems {
                 return;
 
             _shopItemSpawnService.SpawnAtDelivery(result.ItemPrefab, visit.DeliveryPoint);
+        }
+
+        // A backpack level is the buyer's own: it is not handed out, it goes on the buyer, only the next level after
+        // the one they wear.
+        private static void ServerPurchaseBackpack(ICrewWallet wallet, int tier, long price, IShopBuyer buyer) {
+            if (buyer.Identity == null || buyer.Identity.TryGetComponent(out PlayerBackpack backpack) == false)
+                return;
+
+            if (BackpackUpgradeRule.CanUpgrade(backpack.Tier, tier, int.MaxValue) == false)
+                return;
+
+            if (wallet.ServerTrySpend(price) == false)
+                return;
+
+            backpack.ServerTryUpgradeTo(tier);
         }
 
         // A ship module is not handed out: it goes straight into the ship, over the cheapest module of its kind.

@@ -7,7 +7,9 @@ The station shop kiosk, the crew wallet and buying back a dead crewmate. Read th
 
 ## Loop status
 **Since 2026-12-13 (space-dive prototype) `ShopCatalog_Default` sells no ship modules:** its module list is empty and only
-the Weapons (hand weapons, the rock hammer first, the drill second) and Crew tabs are left; the Engines, Radars, Helms, Tools and Sell
+the Tools (since 2026-12-15: the rock hammer and the drill, named in the tab's own hand weapon list), Backpacks
+(since 2026-12-15: the backpack's levels from [BackpackModule](../BackpackModule/AGENTS.md), bought in turn, put on the
+buyer by `ShopPurchaseSystem`), Weapons (the other hand weapons) and Crew tabs are left; the Engines, Radars, Helms, Tools and Sell
 tabs are off the list and the repair tools are not sold (their assets stay). The ship run's shop comes back from git. TurretModule's tier test reads the module
 catalog instead. What follows describes the ship run's shop.
 - the only income is the target balloons of the flight field (see "Target balloons" in [FlightFieldModule](../FlightFieldModule/AGENTS.md): 20 / 50 / 150 per
@@ -20,7 +22,8 @@ catalog instead. What follows describes the ship run's shop.
 - the shop window (`ShopWindow.prefab`) splits the catalog into tabs on its left: `ShopCatalog._tabs`, one
   `ShopTabDefinition` asset each (`GameResources/Configurations/ShopTabs/`: Weapons = turrets + hand weapons, Engines,
   Tools = repair tools, Radars = radar modules, the beeper to the tactical radar (since 2026-12-06; the asset was ShopTab_Navigation), Helms = control modules, Crew = buying back a crewmate, Sell = the ship's installed modules). A tab takes module slot types
-  (`_moduleSlotTypes`), the repair tools, the hand weapons and / or the crew section; a new category is a new asset
+  (`_moduleSlotTypes`), the repair tools, the hand weapons it names (`_handWeapons`, before a tab that takes all), all
+  hand weapons, the backpack's levels (`_includesBackpacks`) and / or the crew section; a new category is a new asset
   added to the catalog's list. `ShopCatalogTabsValidator` logs an error at startup for an entry no tab takes. The
   presenter passes each item's tab (`ShopItemDisplay.TabIndex`) and price (`PriceValue`: `ShopView.SetItems` stands the
   rows from the cheapest up, so a tab reads as a tier progression; the entry index stays for the purchase) and opens the first tab; `ShopView.ShowTab` shows only

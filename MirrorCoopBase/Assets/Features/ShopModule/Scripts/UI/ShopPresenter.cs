@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using Features.BackpackModule;
+using Features.BackpackModule.Generated;
 using Features.HandWeaponModule.Scripts;
 using Features.MvpModule;
+using Features.PlayerLifeModule.Scripts;
 using Features.ShipDamageModule.Scripts.Repair;
 using Features.ShipModule.Scripts;
 using Features.ShopModule.Scripts.Configurations;
@@ -14,6 +17,8 @@ namespace Features.ShopModule.Scripts.UI {
         private const string TOOL_TYPE_FORMAT = "Tool: repairs {0}";
         private const string HAND_WEAPON_TYPE = "Hand weapon";
         private const string HAND_WEAPON_STATS_FORMAT = "Damage {0:0.##}   One shot every {1:0.#} s   Range {2:0} m";
+        private const string BACKPACK_TYPE = "Backpack";
+        private const string BACKPACK_STATS_FORMAT = "Rope pull x{0:0.#}";
         private const string PRICE_FORMAT = "{0:N0}";
         private const string SALE_BOUGHT_HERE = "Bought at this station: full price back";
         private const string SALE_ELSEWHERE = "Bought elsewhere: half price";
@@ -27,6 +32,10 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly ShopModel _shopModel;
         private readonly ShopSaleOfferModel _shopSaleOfferModel;
         private readonly ShopSaleRequestEventClass _shopSaleRequestEventClass;
+        private readonly IPlayerBodyRegistry _playerBodyRegistry;
+
+        // The local player's backpack: only its next level can be bought.
+        private IReadOnlyPlayerBackpackModel _localBackpack;
 
         public ShopPresenter(
             ShopCatalog shopCatalog,
@@ -36,7 +45,9 @@ namespace Features.ShopModule.Scripts.UI {
             ShopPurchaseRequestEventClass shopPurchaseRequestEventClass,
             ShopModel shopModel,
             ShopSaleOfferModel shopSaleOfferModel,
-            ShopSaleRequestEventClass shopSaleRequestEventClass) {
+            ShopSaleRequestEventClass shopSaleRequestEventClass,
+            IPlayerBodyRegistry playerBodyRegistry) {
+            _playerBodyRegistry = playerBodyRegistry;
             _shopSaleOfferModel = shopSaleOfferModel;
             _shopSaleRequestEventClass = shopSaleRequestEventClass;
             _shopCatalog = shopCatalog;
@@ -56,6 +67,8 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnSellClicked += OnSellClicked;
             _walletModel.OnBalanceChanged += OnBalanceChanged;
             _shopSaleOfferModel.OnChanged += OnSaleOfferChanged;
+            _playerBodyRegistry.OnClientBodiesChanged += BindLocalBackpack;
+            BindLocalBackpack();
             OnBalanceChanged();
             OnSaleOfferChanged();
             OnTabClicked(0);
@@ -68,6 +81,8 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnSellClicked -= OnSellClicked;
             _walletModel.OnBalanceChanged -= OnBalanceChanged;
             _shopSaleOfferModel.OnChanged -= OnSaleOfferChanged;
+            _playerBodyRegistry.OnClientBodiesChanged -= BindLocalBackpack;
+            UnbindLocalBackpack();
         }
 
         private IReadOnlyList<ShopItemDisplay> CreateDisplays() {
@@ -102,9 +117,10 @@ namespace Features.ShopModule.Scripts.UI {
                     handWeapon.Description,
                     string.Format(PRICE_FORMAT, handWeapon.Price),
                     handWeapon.Icon,
-                    _shopCatalog.TabOfHandWeapons(),
+                    _shopCatalog.TabOfHandWeapon(handWeapon),
                     handWeapon.Price));
 
+            AddBackpackDisplays(displays);
             return displays;
         }
 
@@ -122,9 +138,58 @@ namespace Features.ShopModule.Scripts.UI {
             View.ShowTab(index, SectionOf(_shopCatalog.Tabs[index]));
         }
 
+        // Every level after the one every player starts with, in order.
+        private void AddBackpackDisplays(List<ShopItemDisplay> displays) {
+            BackpackCatalog backpacks = _shopCatalog.Backpacks;
+            if (backpacks == null)
+                return;
+
+            for (int tier = 1; tier < backpacks.Tiers.Count; tier++) {
+                BackpackTier backpack = backpacks.Tiers[tier];
+                displays.Add(new ShopItemDisplay(
+                    backpack.DisplayName,
+                    BACKPACK_TYPE,
+                    string.Format(BACKPACK_STATS_FORMAT, backpack.PullMultiplier),
+                    backpack.Description,
+                    string.Format(PRICE_FORMAT, backpack.Price),
+                    backpack.Icon,
+                    _shopCatalog.TabOfBackpacks(),
+                    backpack.Price));
+            }
+        }
+
         private void OnBalanceChanged() {
-            for (int i = 0; i < _shopCatalog.EntryCount; i++)
-                View.SetItemAffordable(i, _shopPurchaseService.CanAfford(_walletModel.Balance, i));
+            int localTier = _localBackpack != null ? _localBackpack.Tier : 0;
+            int tierCount = _shopCatalog.Backpacks != null ? _shopCatalog.Backpacks.Tiers.Count : 0;
+            for (int i = 0; i < _shopCatalog.EntryCount; i++) {
+                bool isAffordable = _shopPurchaseService.CanAfford(_walletModel.Balance, i);
+                if (_shopCatalog.TryGetBackpackTier(i, out int tier))
+                    isAffordable &= BackpackUpgradeRule.CanUpgrade(localTier, tier, tierCount);
+
+                View.SetItemAffordable(i, isAffordable);
+            }
+        }
+
+        private void BindLocalBackpack() {
+            PlayerLifeBody body = _playerBodyRegistry.LocalBody;
+            PlayerBackpack backpack = body != null ? body.GetComponent<PlayerBackpack>() : null;
+            IReadOnlyPlayerBackpackModel model = backpack != null ? backpack.Backpack : null;
+            if (model == _localBackpack)
+                return;
+
+            UnbindLocalBackpack();
+            _localBackpack = model;
+            if (_localBackpack != null)
+                _localBackpack.OnChanged += OnBalanceChanged;
+
+            OnBalanceChanged();
+        }
+
+        private void UnbindLocalBackpack() {
+            if (_localBackpack != null)
+                _localBackpack.OnChanged -= OnBalanceChanged;
+
+            _localBackpack = null;
         }
 
         private void OnBuyClicked(int index) =>

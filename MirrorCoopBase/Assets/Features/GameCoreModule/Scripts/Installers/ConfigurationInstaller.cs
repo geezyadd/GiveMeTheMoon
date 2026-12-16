@@ -26,6 +26,8 @@ using Features.HandHoldModule;
 using Features.GrappleModule;
 using Features.DiveModule;
 using Features.InventoryModule.Scripts;
+using Features.OxygenModule.Scripts;
+using Features.BackpackModule;
 using Features.LobbyModule.Scripts;
 using Features.PirateModule.Configuration;
 using Features.PoiChallengeModule;
@@ -87,6 +89,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<PlayerLifeConfiguration>(Address.Configurations.PlayerLifeConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<GrabConfiguration>(Address.Configurations.GrabConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<InventoryConfiguration>(Address.Configurations.InventoryConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<OxygenConfiguration>(Address.Configurations.OxygenConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<BackpackCatalog>(Address.Configurations.BackpackCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<PlayerNameplateConfiguration>(Address.Configurations.PlayerNameplateConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CustomizationPaletteConfiguration>(Address.Configurations.CustomizationPaletteConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ModuleCatalog>(Address.Configurations.ModuleCatalog_Default).AsSingle();

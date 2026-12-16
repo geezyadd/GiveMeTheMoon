@@ -20,6 +20,7 @@ using Features.HandHoldModule.Installers;
 using Features.GrappleModule.Installers;
 using Features.InputModule.Realization.Scripts;
 using Features.InventoryModule.Scripts;
+using Features.OxygenModule.Scripts;
 using Features.PlayerLifeModule.Scripts.Installers;
 using Features.PirateModule.Installers;
 using Features.PoiChallengeModule;
@@ -77,6 +78,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             CameraModuleInstaller.Install(Container);
             GrabModuleInstaller.Install(Container);
             InventoryModuleInstaller.Install(Container);
+            OxygenModuleInstaller.Install(Container);
             ShipModuleInstaller.Install(Container);
             ShipImpactModuleInstaller.Install(Container);
             ShipDamageModuleInstaller.Install(Container);

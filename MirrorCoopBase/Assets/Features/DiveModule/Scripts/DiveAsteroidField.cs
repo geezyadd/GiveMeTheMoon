@@ -39,6 +39,7 @@ namespace Features.DiveModule {
             GameObject asteroid = Instantiate(_shapes[placement.ShapeIndex].gameObject, placement.Position,
                 placement.Rotation);
             asteroid.transform.localScale = Vector3.one * placement.Size;
+            asteroid.GetComponent<DiveAsteroid>().ServerSetSizeClass(placement.SizeClassIndex);
             // The lobby may still be the active scene on this frame: the asteroids belong to the field's scene.
             SceneManager.MoveGameObjectToScene(asteroid, gameObject.scene);
             NetworkServer.Spawn(asteroid);

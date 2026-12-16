@@ -231,7 +231,8 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
   2026-11-27): a grabbable item nobody holds, or since 2026-12-13 a loose body that is no item marked with
   `OverboardDriftBody` (the dive's asteroids), and the server's physics moves (not held, not pinned deck cargo, not
   installed: not kinematic) that is outside every safe space (the ship's volume, in flight or standing, and any
-  `OverboardArea`) loses its gravity and gets `ItemDriftLinearDamping` / `ItemDriftAngularDamping` (1.2 / 0.4; linear was 0.6 until 2026-11-27, now as fast as a player's drift fade), so its
+  `OverboardArea`) loses its gravity and gets `ItemDriftLinearDamping` / `ItemDriftAngularDamping` (1.2 / 0.4; linear was 0.6 until 2026-11-27, now as fast as a player's drift fade; since 2026-12-15 an
+  `OverboardDriftBody` whose owner set its own damping, `SetDriftDamping`, gets that instead: a dive rock's size class), so its
   speed fades to a slow drift; one thrown off the flying ship hangs where it was and falls behind. Right over a floor or
   the deck again after `MinDriftSecondsBeforeCapture` it gets its gravity and damping back; farther than
   `ItemMaxDistanceMeters` (100 m) from the ship and every area it is removed (`NetworkServer.Destroy`, also a scene

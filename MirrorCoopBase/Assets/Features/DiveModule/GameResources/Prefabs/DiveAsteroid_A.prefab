@@ -133,6 +133,7 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _body: {fileID: 219132523561028939}
+  _driftBody: {fileID: 5578503979053555961}
 --- !u!114 &1427016764911576197
 MonoBehaviour:
   m_ObjectHideFlags: 0

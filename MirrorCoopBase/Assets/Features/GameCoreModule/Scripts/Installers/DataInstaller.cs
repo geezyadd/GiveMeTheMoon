@@ -24,6 +24,8 @@ using Features.GrabModule.Scripts.Hold;
 using Features.InventoryModule.Scripts;
 using Features.InventoryModule.Scripts.Generated;
 using Features.MvpModule;
+using Features.OxygenModule.Scripts.Generated;
+using Features.BackpackModule.Generated;
 using Features.PlayerLifeModule.Scripts.Generated;
 using Features.PlayerProfileModule.Data.Generated;
 using Features.PlayerProfileModule.Scripts;
@@ -98,6 +100,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             PlayerLifeModelInstaller.Install(Container);
             PlayerHandModelInstaller.Install(Container);
             PlayerInventoryModelInstaller.Install(Container);
+            PlayerOxygenModelInstaller.Install(Container);
+            PlayerBackpackModelInstaller.Install(Container);
             PlayerProfileModelInstaller.Install(Container);
             PlayerVoiceModelInstaller.Install(Container);
             PlayerAppearanceModelInstaller.Install(Container);
