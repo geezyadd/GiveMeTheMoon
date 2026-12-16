@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.Profiling;
 using UnityEngine.TestTools;
 using Zenject;
+using Tests.Shared;
 
 namespace Tests.PlayMode.LoopSoak {
     // Flies the loop many times in a row on a host and catches what only shows up over time: objects piling up,

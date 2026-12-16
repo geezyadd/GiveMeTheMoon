@@ -6,7 +6,6 @@ using Features.CharacterMovableModule.Scripts;
 using Features.ShipModule.Scripts;
 using Features.ShipModule.Scripts.Generated;
 using Tests.Coop.Shared;
-using Tests.PlayMode.LoopSmoke;
 using Tests.Shared;
 using UnityEngine;
 using Object = UnityEngine.Object;

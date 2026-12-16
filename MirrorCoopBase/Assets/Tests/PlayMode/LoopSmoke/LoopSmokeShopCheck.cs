@@ -74,7 +74,7 @@ namespace Tests.PlayMode.LoopSmoke {
             }
         }
 
-        internal static IEnumerator OpenAtKioskCoroutine(ShopKioskInteractable kiosk, ShopModel shop) {
+        public static IEnumerator OpenAtKioskCoroutine(ShopKioskInteractable kiosk, ShopModel shop) {
             Vector3 front = kiosk.transform.position - FlatForward() * APPROACH_DISTANCE;
             yield return StandAtCoroutine(front + Vector3.up * STAND_HEIGHT);
             yield return LoopSmokeHandCheck.AimAtCoroutine(CounterCenter(kiosk));

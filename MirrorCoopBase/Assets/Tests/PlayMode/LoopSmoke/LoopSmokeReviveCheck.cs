@@ -182,7 +182,7 @@ namespace Tests.PlayMode.LoopSmoke {
         }
 
         // Opens the shop's crew tab first: its rows are listed only there.
-        internal static List<CrewReviveRow> FindCrewRows() {
+        public static List<CrewReviveRow> FindCrewRows() {
             LoopSmokeShopCheck.OpenTab(CREW_TAB_TITLE);
             List<CrewReviveRow> active = new List<CrewReviveRow>();
             foreach (CrewReviveRow row in Object.FindObjectsByType<CrewReviveRow>(FindObjectsSortMode.None)) {
@@ -193,7 +193,7 @@ namespace Tests.PlayMode.LoopSmoke {
             return active;
         }
 
-        internal static bool HasLabel(CrewReviveRow row, string text) {
+        public static bool HasLabel(CrewReviveRow row, string text) {
             foreach (TMP_Text label in row.GetComponentsInChildren<TMP_Text>()) {
                 if (label.text == text)
                     return true;

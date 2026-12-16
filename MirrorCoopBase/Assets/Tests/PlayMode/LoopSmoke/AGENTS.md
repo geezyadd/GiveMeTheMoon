@@ -158,9 +158,23 @@ Run from the workspace root:
 (or Test Runner → PlayMode → `LoopSmokeTest`); the soak test with `-Filter LoopSoak` (or `LoopSoakTest`), its table
 is in the editor log under `[LoopSoak]`.
 
-The test lives in Assembly-CSharp
-under `#if UNITY_INCLUDE_TESTS`, so `playModeTestRunnerEnabled` is on in `ProjectSettings`. New allowed log errors go
-only into the `LoopSmokeErrorLog` allow-list, with a reason.
+## Assemblies (since 2026-12-16)
+The tests no longer live in `Assembly-CSharp` (that needed the Test Runner's "Enable playmode tests for all
+assemblies", which a fresh checkout or another Unity version did not have). Every folder of `Assets/Tests` has its own
+asmdef, `autoReferenced` off, each one referencing the modules it uses and their own references (a type's base class
+must be visible too):
 
-`LoopSmokeTest` stays in `Assembly-CSharp`: every assembly is visible from there. Whatever the test touches in a
-  module must be `public` (not `InternalsVisibleTo`).
+| Assembly | Folder | Kind |
+|---|---|---|
+| `Tests.Shared` | `Tests/Shared` | runtime, `UNITY_EDITOR \|\| DEVELOPMENT_BUILD` code: also in the coop client's development build |
+| `Tests.Shared.Editor` | `Tests/Shared/Editor` | editor test assembly (`TestLogBridgeErrorFilter` and its tests) |
+| `Tests.Coop.Shared` | `Tests/Coop/Shared` | runtime, like `Tests.Shared` |
+| `Tests.Coop.Client` | `Tests/Coop/Client` | runtime: the bot of the coop client's development build |
+| `Tests.Coop.Editor` | `Tests/Coop/Editor` | editor only, `UNITY_INCLUDE_TESTS`: `CoopClientBuild` (found by its name from `[PrebuildSetup]`) |
+| `Tests.PlayMode` | `Tests/PlayMode` | test assembly: LoopSmoke, LoopSoak, ShipRide |
+| `Tests.Coop.Host` | `Tests/Coop/Host` | test assembly: the coop tests on the host |
+
+`LoopSmokeErrorLog` moved to `Tests/Shared` (namespace `Tests.Shared`): the coop client needs it in its development
+build, and a test assembly is not built into a player. New allowed log errors go only into its allow-list, with a
+reason. Whatever a test touches in a module, or in another test assembly, must be `public` (not
+`InternalsVisibleTo`). A test file that uses a new module adds that module's asmdef to its folder's asmdef.

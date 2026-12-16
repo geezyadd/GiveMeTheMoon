@@ -6,7 +6,6 @@ using Features.GameFlowStateMachineModule.Scripts;
 using Features.ShipModule.Scripts;
 using Mirror;
 using Tests.Coop.Shared;
-using Tests.PlayMode.LoopSmoke;
 using Tests.Shared;
 using UnityEngine;
 using UnityEngine.SceneManagement;

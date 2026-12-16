@@ -3,8 +3,8 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Tests.PlayMode.LoopSmoke {
-    // Also used by the coop test client in a development build.
+namespace Tests.Shared {
+    // The loop tests' error log; also used by the coop test client in a development build, so it lives in Tests.Shared.
     public sealed class LoopSmokeErrorLog : IDisposable {
         // Steamworks is not initialised in the editor without a running Steam client; direct hosting does not need it.
         private static readonly string[] _allowedMessageParts = {

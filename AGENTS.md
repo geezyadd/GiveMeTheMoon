@@ -141,7 +141,8 @@ types.
   8. `Features.WatcherModule` (it needs ContractModule for the parcel).
   9. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
-  `NetworkModelModule.Editor.Tests`); its file says what they cover.
+  `NetworkModelModule.Editor.Tests`); its file says what they cover. The loop and coop tests in `Assets/Tests` have
+  their own `Tests.*` assemblies (see [Tests/PlayMode/LoopSmoke](MirrorCoopBase/Assets/Tests/PlayMode/LoopSmoke/AGENTS.md)).
 
 ## Module map
 | Module (details) | What it is |

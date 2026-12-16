@@ -7,6 +7,7 @@ using NUnit.Framework;
 using Tests.Coop.Shared;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Tests.Shared;
 
 namespace Tests.Coop.Host {
     // Smoothness of a client's copy on the flying deck with a bad link, a real second process: in the cruise the client
