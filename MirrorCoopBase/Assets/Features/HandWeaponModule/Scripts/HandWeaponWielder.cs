@@ -102,8 +102,20 @@ namespace Features.HandWeaponModule.Scripts {
             _aimSync = null;
         }
 
+        // The shot starts where the view's centre line passes the hand (ahead of a third-person camera, at the eye in first
+        // person) and flies along the view: the crosshair's target is hit wherever the muzzle is.
+        private void AimAlongView(Transform view) {
+            float along = Mathf.Max(Vector3.Dot(_grip.GripPoint - view.position, view.forward), 0f);
+            _holder.ShootFrom(view.position + view.forward * along);
+            _holder.AimAlong(view.forward);
+        }
+
         private void AimAtCrosshair() {
-            _holder.AimAlong(_crosshairAim.GetShotDirection(_gameCameraService.OutputCamera.transform, _grip.GripPoint, _item.Definition.RangeMeters));
+            Transform view = _gameCameraService.OutputCamera.transform;
+            if (_item.HandDefinition.ShootsAlongView)
+                AimAlongView(view);
+            else
+                _holder.AimAlong(_crosshairAim.GetShotDirection(view, _grip.GripPoint, _item.Definition.RangeMeters));
             Vector3 aim = _holder.BodyAimDirection;
             _weaponSync.OwnerSetAim(aim);
             double now = Time.unscaledTimeAsDouble;

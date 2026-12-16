@@ -25,6 +25,7 @@ MonoBehaviour:
     m_Bits: 833
   _gripOffset: {x: 0.045, y: -0.07, z: -0.13}
   _minAimDistance: 1.5
+  _shootsAlongView: 1
   _aimSendIntervalSeconds: 0.05
   _aimSendMinDegrees: 1
   _remoteAimSmoothingSeconds: 0.08

@@ -5,12 +5,11 @@ using Zenject;
 
 namespace Features.GrappleModule {
     // The owner's side of planting the feet: when the local player's drill fires at the rock the rope is hooked to, it
-    // asks the server to plant the feet where its ray meets that rock (point and normal on it), up to Plant Reach from
-    // the drill. The drill's own reach (2.2 m) is shorter than where a reeled-in rope holds the body (about 3 m), so the
-    // bite alone often never came (since 2026-12-17 the shot, not the bite). Once a rope; letting go of the rope or
-    // hooking anew ends it.
+    // asks the server to plant the feet where its ray meets that rock (point and normal on it), at any distance (the
+    // drill shoots along the view, so this is where the crosshair is; the plant's hold then brings the body there).
+    // Once a rope; letting go of the rope or hooking anew ends it.
     public sealed class GrapplePlantRequest : MonoBehaviour {
-        private const int MAX_HITS = 16;
+        private const int MAX_HITS = 64;
 
         [SerializeField] private PlayerGrapple _grapple;
 
@@ -56,11 +55,11 @@ namespace Features.GrappleModule {
             _grapple.RequestPlant(rock.InverseTransformPoint(hit.point), rock.InverseTransformDirection(hit.normal));
         }
 
-        // The shot is at the hooked rock when the nearest solid thing on its ray, within Plant Reach and other than the
+        // The shot is at the hooked rock when the nearest solid thing on its ray, at any distance and other than the
         // player's own body, is that rock.
         private bool TryHitTarget(Vector3 origin, Vector3 direction, NetworkIdentity target, out RaycastHit nearest) {
             nearest = default;
-            int count = Physics.RaycastNonAlloc(origin, direction, _hits, _configuration.PlantReach,
+            int count = Physics.RaycastNonAlloc(origin, direction, _hits, Mathf.Infinity,
                 _configuration.AimMask, QueryTriggerInteraction.Ignore);
             bool isFound = false;
             for (int i = 0; i < count; i++) {

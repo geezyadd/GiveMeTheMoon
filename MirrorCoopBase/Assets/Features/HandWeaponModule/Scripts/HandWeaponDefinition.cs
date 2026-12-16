@@ -19,6 +19,9 @@ namespace Features.HandWeaponModule.Scripts {
         [SerializeField] private Vector3 _gripOffset;
         [Tooltip("A crosshair point closer than this to the hand, m, (the barrel pressed to the floor or a player) makes the weapon aim along the view instead.")]
         [SerializeField, Min(0f)] private float _minAimDistance = 1.5f;
+        [Tooltip("On: the holder's shots start on the view's centre line (level with the hand) and fly along the view, so " +
+            "whatever the crosshair is on is hit wherever the muzzle is (the drill pressed into a rock). Off: from the muzzle.")]
+        [SerializeField] private bool _shootsAlongView;
         [Tooltip("The holder sends where the weapon points at most this often, s, so other players see it turn with the view.")]
         [SerializeField, Min(0f)] private float _aimSendIntervalSeconds = 0.05f;
         [Tooltip("The holder sends a new aim only once it turned at least this many degrees from the last one sent.")]
@@ -36,6 +39,7 @@ namespace Features.HandWeaponModule.Scripts {
         public LayerMask CrosshairLayers => _crosshairLayers;
         public Vector3 GripOffset => _gripOffset;
         public float MinAimDistance => _minAimDistance;
+        public bool ShootsAlongView => _shootsAlongView;
         public float AimSendIntervalSeconds => _aimSendIntervalSeconds;
         public float AimSendMinDegrees => _aimSendMinDegrees;
         public float RemoteAimSmoothingSeconds => _remoteAimSmoothingSeconds;

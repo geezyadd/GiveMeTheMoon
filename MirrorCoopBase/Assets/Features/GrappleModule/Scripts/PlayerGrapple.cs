@@ -9,9 +9,6 @@ namespace Features.GrappleModule {
     // anchor, so every peer (a late joiner too) knows where each rope is hooked. A rope hooked close keeps the distance
     // at the hook as its length, so it only pulls once something moves away; a far one reels in (GrappleRope.LengthAfter).
     public sealed class PlayerGrapple : NetworkBehaviour {
-        // The drill's ray starts ahead of the rope's origin (the chest), so a plant point may lie a little past Plant
-        // Reach from it, metres.
-        private const float PLANT_REACH_SLACK = 1f;
 
         [SerializeField] private CharacterMovableBase _movable;
 
@@ -100,10 +97,6 @@ namespace Features.GrappleModule {
         private void CmdPlant(Vector3 point, Vector3 normal) {
             if (_anchor.IsHooked == false || _anchor.IsPlanted || _anchor.TargetNetId == GrappleAnchor.NO_TARGET
                 || normal.sqrMagnitude < 0.0001f || TryFindSpawned(_anchor.TargetNetId, out NetworkIdentity target) == false)
-                return;
-
-            Vector3 worldPoint = target.transform.TransformPoint(point);
-            if (Vector3.Distance(Origin, worldPoint) > _configuration.PlantReach + PLANT_REACH_SLACK)
                 return;
 
             _anchor = _anchor.WithPlant(point, normal.normalized);
