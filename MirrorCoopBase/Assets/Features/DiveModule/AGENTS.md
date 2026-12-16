@@ -33,8 +33,10 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   Weightlessness is not its own: the drift body puts it under `ShipOverboardItemSystem` like an item, so it drifts off
   the platform, falls with gravity on it, and is removed past 100 m from every area.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
-  `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = `Health Per Meter` (30) × size
-  (`DiveAsteroidHealthRule`), so a 0.9 m rock takes 3 hammer blows of 10 and a 6 m one 18; at no health the server
+  `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = the size class's `Health`
+  (since 2026-12-17: Small 15, Medium 30, Large 45, so 0.5, 1 and 1.5 s of drilling at the drill's 30 a second; it reads
+  the class from its `DiveAsteroid`), or, for a class with none, `Health Per Meter` (30) × size
+  (`DiveAsteroidHealthRule`; was the only rule: a 0.9 m rock took 3 hammer blows of 10 and a 6 m one 18); at no health the server
   destroys it (no crystals yet). Just before, the rock **bursts** on every peer with the field rocks' break effect (FlightFieldModule's `IFieldRockBreakEffectPool`: chunks in the rock's own material and dust, sized by the rock's bounds, at the scene root): the host plays it at once (it shares the object with its server, so a call would arrive after the removal), the others through `RpcBreak`, sent before the removal message. Checked on the host: one burst per broken rock. The health is
   a SyncVar; every peer darkens the rock by the damage (`DiveAsteroidDamageTint` on the `Rock` child: the material's
   base colour × white → `Broken Tint` (0.3 grey), through a property block). `DiveAsteroidHitbox` on the `Rock`
@@ -57,7 +59,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   spawn prefabs (`GlobalScene`).
 - `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 1, ring 15–80 m (was 60 until 2026-12-15),
   height ±15 m, gap 1 m; size classes (the player's body weighs 305 kg): Small 70 × 0.8–1.5 m, 45 kg; Medium
-  40 × 2.5–3.5 m, 800 kg; Large 12 × 5–7 m, 6500 kg (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
+  40 × 2.5–3.5 m, 800 kg; Large 12 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
 
 ## Tests

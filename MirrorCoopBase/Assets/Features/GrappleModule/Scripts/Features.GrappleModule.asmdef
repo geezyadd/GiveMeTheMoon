@@ -2,6 +2,7 @@
     "name": "Features.GrappleModule",
     "rootNamespace": "Features.GrappleModule",
     "references": [
+        "GUID:46d4d4007d4f8464f902615a8d4240a5",
         "GUID:7c3e1a9b4d2f4e6a8b0c1d2e3f4a5b6c",
         "GUID:ec7e8f1783e34cd7a6ba8441101f8f7e",
         "GUID:d7f99be2e6dc4cacb8f4fb4d7bc32304",

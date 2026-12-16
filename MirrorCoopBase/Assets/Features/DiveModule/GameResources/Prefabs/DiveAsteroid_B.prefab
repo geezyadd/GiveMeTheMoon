@@ -176,6 +176,7 @@ MonoBehaviour:
   syncInterval: 0
   _tint: {fileID: 2139732859054821836}
   _cracks: {fileID: 2587855771667020482}
+  _asteroid: {fileID: 2405919302861437769}
 --- !u!1 &6030962951933338645
 GameObject:
   m_ObjectHideFlags: 0

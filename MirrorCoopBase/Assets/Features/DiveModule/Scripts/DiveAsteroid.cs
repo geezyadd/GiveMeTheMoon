@@ -38,7 +38,7 @@ namespace Features.DiveModule {
                 _body.mass = sizeClass.Mass;
         }
 
-        private bool TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) {
+        public bool TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) {
             DiveAsteroidSizeClass[] classes = _configuration.SizeClasses;
             bool isKnown = _sizeClass >= 0 && _sizeClass < classes.Length;
             sizeClass = isKnown ? classes[_sizeClass] : default;

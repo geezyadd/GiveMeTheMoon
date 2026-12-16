@@ -17,6 +17,8 @@ namespace Features.GrappleModule {
         private GrappleConfiguration _configuration;
         private GrappleAnchor _lastAnchor;
         private float _lastDistance;
+        private Rigidbody _cappedBody;
+        private float _cappedBodyMaxTurn;
 
         [Inject]
         private void InjectDependencies(GrappleRope rope, GrappleConfiguration configuration) {
@@ -24,18 +26,22 @@ namespace Features.GrappleModule {
             _configuration = configuration;
         }
 
+        private void OnDisable() =>
+            CapTurn(null);
+
         private void FixedUpdate() {
             GrappleAnchor anchor = _grapple.Anchor;
             if (_grapple.TryGetAnchorPoint(out Vector3 anchorPoint, out NetworkIdentity target) == false) {
                 if (anchor.IsHooked && _grapple.isServer)
                     _grapple.ServerRelease();
 
+                CapTurn(null);
                 _lastAnchor = GrappleAnchor.None;
                 return;
             }
 
             if (_grapple.isServer)
-                SlowTargetTurn(FindLooseBody(target));
+                CapTurn(FindLooseBody(target));
 
             // Feet planted on the rock: the plant's hold keeps the body there (GrapplePlantHold), the rope does not pull.
             if (anchor.IsPlanted) {
@@ -78,11 +84,27 @@ namespace Features.GrappleModule {
 
         // A hooked rock never turns faster than the configured speed, whatever spins it (the rope, the player bumping
         // into it on arrival, standing on it).
-        private void SlowTargetTurn(Rigidbody targetBody) {
-            if (targetBody == null || targetBody.isKinematic)
+        // While hooked the target's spin stays under Target Max Turn Degrees Per Second: the rigidbody's own limit, which
+        // the physics keeps inside its step (a clamp before the step let a body pressed on the rock spin it at 8 deg/s
+        // against a 2 deg/s cap), put back as it was when the rope leaves it. Server only (null lets go of the cap).
+        private void CapTurn(Rigidbody targetBody) {
+            if (targetBody != null && targetBody.isKinematic)
+                targetBody = null;
+
+            if (targetBody != _cappedBody) {
+                if (_cappedBody != null)
+                    _cappedBody.maxAngularVelocity = _cappedBodyMaxTurn;
+
+                _cappedBody = targetBody;
+                if (targetBody != null)
+                    _cappedBodyMaxTurn = targetBody.maxAngularVelocity;
+            }
+
+            if (targetBody == null)
                 return;
 
             float maxTurn = _configuration.TargetMaxTurnDegreesPerSecond * Mathf.Deg2Rad;
+            targetBody.maxAngularVelocity = maxTurn;
             Vector3 spin = targetBody.angularVelocity;
             if (spin.sqrMagnitude > maxTurn * maxTurn)
                 targetBody.angularVelocity = spin.normalized * maxTurn;

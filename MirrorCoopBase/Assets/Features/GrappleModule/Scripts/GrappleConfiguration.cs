@@ -8,6 +8,11 @@ namespace Features.GrappleModule {
         [Tooltip("What the aim ray can hook. Leave out the ragdoll layer: a player's own limbs are not under its " +
             "player object, so only the mask keeps the ray off them.")]
         [SerializeField] private LayerMask _aimMask = Physics.DefaultRaycastLayers;
+        [Tooltip("The hook also catches something just off the aim line, this far from it, metres, when it is nearer " +
+            "than what the line hits (small rocks are easier to hook). 0 turns it off.")]
+        [SerializeField, Min(0f)] private float _aimAssistRadius = 0.8f;
+        [Tooltip("The aim assist takes a hit at most this many degrees off the crosshair (the one closest to it).")]
+        [SerializeField, Range(0f, 30f)] private float _aimAssistMaxDegrees = 5f;
         [Tooltip("The release button lets go of the rope whose hook is nearest the crosshair, at most this many " +
             "degrees off it.")]
         [SerializeField, Range(0f, 90f)] private float _releaseAimAngle = 15f;
@@ -32,7 +37,7 @@ namespace Features.GrappleModule {
             "would, 0 never spins it.")]
         [SerializeField, Range(0f, 1f)] private float _targetTurnShare = 0.8f;
         [Tooltip("A hooked rock never turns faster than this, degrees a second, whatever spins it.")]
-        [SerializeField, Min(0f)] private float _targetMaxTurnDegreesPerSecond = 10f;
+        [SerializeField, Min(0f)] private float _targetMaxTurnDegreesPerSecond = 2f;
         [Header("Standing on the hooked rock (the drill plants the feet)")]
         [Tooltip("The drill plants the feet only where it bites this close to the rope's origin, metres.")]
         [SerializeField, Min(0f)] private float _plantReach = 4f;
@@ -55,6 +60,12 @@ namespace Features.GrappleModule {
 
         public LayerMask AimMask =>
             _aimMask;
+
+        public float AimAssistRadius =>
+            _aimAssistRadius;
+
+        public float AimAssistMaxDegrees =>
+            _aimAssistMaxDegrees;
 
         public float ReleaseAimAngle =>
             _releaseAimAngle;

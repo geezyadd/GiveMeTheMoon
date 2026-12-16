@@ -23,7 +23,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 `CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`, `WeaponModule.Contracts`). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
   `CmdRelease`; the rope hooks at any distance (since 2026-12-16, was 12 m aim + 3 m server slack: no reach check, the
-  aim ray has no length and keeps up to 64 hits for the nearest) and the server syncs one `GrappleAnchor`
+  aim ray has no length and keeps up to 64 hits for the nearest; `PlayerGrappleInput` also sweeps a sphere of `Aim Assist Radius` and, nearer than the exact hit, takes what it touches closest to the crosshair, at most `Aim Assist Max Degrees` 5° off it) and the server syncs one `GrappleAnchor`
   (with `HookTime`, network time, so every peer reels the same)
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
@@ -38,19 +38,21 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   times the puller's backpack `PullMultiplier` (since 2026-12-15, [BackpackModule](../BackpackModule/AGENTS.md));
   the owner's peer pushes the player's driven body (`IMovableBody.AddAcceleration`), the server pushes a loose rigidbody
   target with the whole pull but only `Target Turn Share` (0.8 since 2026-12-17, was 1: a hooked rock spun up) of the
-  turn it would get at the hook point, and while hooked the server keeps the rock's spin under `Target Max Turn
-  Degrees Per Second` (10, since 2026-12-17: bumping into it on arrival still spun it at 20-50°/s) (not a player: its owner simulates it). Anything without a rigidbody is a fixed point. The
+  turn it would get at the hook point, and while hooked the server keeps the rock's spin under (its rigidbody's `maxAngularVelocity`, put back after; a clamp before the step let a body pressed on it spin it at 8°/s) `Target Max Turn
+  Degrees Per Second` (2 since 2026-12-17, was 10; bumping into it on arrival still spun it at 20-50°/s) (not a player: its owner simulates it). Anything without a rigidbody is a fixed point. The
   server lets go when the target is gone.
 - `GrappleLine` (on the child `GrappleLine` with a `LineRenderer`, material `HandHoldModule/.../HandHoldLine`; refs:
   the grapple, its input, the drawn chest `Spine2`): the line from the origin to the hook on every peer; its start is
   the drawn (interpolated) chest bone, inside the body however it turns, not the rope's physics origin, whose step-to-step jumps made the
   line shake against the body (2 cm a frame against 0.05, 2026-12-15); on the owner's peer an aimed rope gets
   `Aimed Line Color` through a property block (`_BaseColor`).
-- **Standing on the rock (since 2026-12-17)**: hooked to a rock, the local player's drill biting that rock plants the
-  feet there. DrillFeel reports the holder's bites to WeaponModule's `LocalDrillBiteModel` (bound in `DataInstaller`);
-  `GrapplePlantRequest` (owner) checks the bite is on the hooked target (a short ray back into the surface) and asks
+- **Standing on the rock (since 2026-12-17)**: hooked to a rock, the local player's drill fired at that rock plants the
+  feet there. DrillFeel reports the holder's shots (and bites) to WeaponModule's `LocalDrillBiteModel` (bound in
+  `DataInstaller`); `GrapplePlantRequest` (owner) casts each shot's ray up to `Plant Reach` and, when the nearest
+  thing on it is the hooked target (the shot, not the bite: the drill reaches 2.2 m and a reeled-in rope holds the
+  chest about 2.6-3 m off the rock, so the bite often never came), asks
   `PlayerGrapple.RequestPlant` with the point and normal in the target's local space; the server accepts it within
-  `Plant Reach` of the rope's origin and puts it in the synced `GrappleAnchor` (`IsPlanted`, `PlantPoint`,
+  `Plant Reach` + 1 m of the rope's origin (the drill sits ahead of the chest) and puts it in the synced `GrappleAnchor` (`IsPlanted`, `PlantPoint`,
   `PlantNormal`), so a late joiner sees it. Letting go of the rope (Q) or hooking anew ends it. While planted the rope
   does not pull (`GrapplePull`); `GrapplePlantHold` (owner, each physics step) holds the body at the planted point plus
   `Plant Stand Height` along the normal with a damped spring riding the rock (`GrapplePlantSpring`); `GrapplePlantTilt`
@@ -58,13 +60,16 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (`GrapplePlantTurn`, `Plant Turn Seconds`) into CharacterMovable's `SurfaceStance`, which the ragdoll's pose, the eye
   (`RagdollEyeSteadier`) and the look's facing read, and for the local player into CameraModule's `CameraTiltModel`
   (the look rig turns its level frame with it). No walking on the rock; the rock is not pushed by the hold.
+  `GrapplePlantCollision` (every peer, each frame; since 2026-12-17; refs: the grapple, the ragdoll `RagdollBody`):
+  while planted, the player's own colliders and the ragdoll's limbs ignore the rock's colliders (put back after): the
+  limbs the hold pressed on the rock kept spinning it at about 9°/s past the 2°/s cap.
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). The stretched rope pulls both ends by the pair's reduced mass as before: the player flies
   to a heavy rock, a light rock flies to the player.
 - `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Plant Reach` 4 m, `Plant Stand Height` 0.8 m (1 left the feet 0.3 m over the rock), `Plant Stiffness` 80, `Plant Damping` 14, `Plant Max
   Acceleration` 150, `Plant Turn Seconds` 0.25, `Plant Turns View` off (since 2026-12-17: the view stays level, only the body turns; on, it turns with the body), `Plant View Turn Seconds` 0.6 (the view's own eased turn, `GrapplePlantTurn.EasedStep`, since 2026-12-17: the body's 0.25 s turn on the view sickened), `Reeled
-  Length` 3 m, `Reel Speed` 25 m/s (10 → 25 on 2026-12-16), `Aim Mask`, `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
+  Length` 3 m, `Reel Speed` 25 m/s (10 → 25 on 2026-12-16), `Aim Mask`, `Aim Assist Radius` 0.8 m (since 2026-12-17: the hook also takes something nearer just off the aim line, a sphere sweep, so small rocks are easier to hook), `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
   `Max Acceleration` 150 (60 → 150 on 2026-12-16: a far hook pulls harder; a close one is far below the cap) (all on the reduced mass), `Release Aim Angle` 15°, `Aimed Line Color` red-orange.
 
 The hand-hold prototype's input (`PlayerHandHoldInput`) is disabled on `DummyPlayer` since then: the button is the rope's.

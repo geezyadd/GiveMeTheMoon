@@ -72,6 +72,9 @@ namespace Features.WeaponModule.Scripts.Feel {
         }
 
         public void PresentShot(in WeaponShotOutcome outcome) {
+            if (_isViewOwned)
+                _biteModel?.ReportShot(outcome.Shot.Origin, outcome.Shot.Direction);
+
             if (outcome.IsImpact == false)
                 return;
 

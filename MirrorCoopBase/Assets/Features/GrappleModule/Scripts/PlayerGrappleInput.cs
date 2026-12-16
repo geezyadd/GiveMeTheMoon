@@ -92,19 +92,34 @@ namespace Features.GrappleModule {
             _grapple.RequestHook(target, point);
         }
 
-        // The nearest solid hit in the aim mask that is not the player's own body.
+        // The nearest solid hit in the aim mask that is not the player's own body, on the exact aim line; or, nearer
+        // than it, what a sphere of Aim Assist Radius swept along the line touches closest to the crosshair (a small
+        // rock the line barely misses), at most Aim Assist Max Degrees off it, so a rock the player stands next to,
+        // grazed by the sphere far off the crosshair, does not steal the hook.
         private bool TryAim(Transform view, out RaycastHit nearest) {
-            nearest = default;
             int count = Physics.RaycastNonAlloc(view.position, view.forward, _hits, Mathf.Infinity,
                 _configuration.AimMask, QueryTriggerInteraction.Ignore);
+            bool isFound = TryNearest(count, out nearest);
+            if (_configuration.AimAssistRadius <= 0f)
+                return isFound;
+
+            count = Physics.SphereCastNonAlloc(view.position, _configuration.AimAssistRadius, view.forward, _hits,
+                Mathf.Infinity, _configuration.AimMask, QueryTriggerInteraction.Ignore);
+            float limit = isFound ? nearest.distance : Mathf.Infinity;
+            if (TryClosestToAim(count, view, limit, out RaycastHit assisted)) {
+                nearest = assisted;
+                isFound = true;
+            }
+
+            return isFound;
+        }
+
+        private bool TryNearest(int count, out RaycastHit nearest) {
+            nearest = default;
             bool isFound = false;
             for (int i = 0; i < count; i++) {
                 RaycastHit hit = _hits[i];
-                if (isFound && hit.distance >= nearest.distance)
-                    continue;
-
-                NetworkIdentity owner = hit.collider.GetComponentInParent<NetworkIdentity>();
-                if (owner != null && owner == _grapple.netIdentity)
+                if ((isFound && hit.distance >= nearest.distance) || IsUsable(hit) == false)
                     continue;
 
                 nearest = hit;
@@ -112,6 +127,36 @@ namespace Features.GrappleModule {
             }
 
             return isFound;
+        }
+
+        private bool TryClosestToAim(int count, Transform view, float maxDistance, out RaycastHit closest) {
+            closest = default;
+            float bestAngle = _configuration.AimAssistMaxDegrees;
+            bool isFound = false;
+            for (int i = 0; i < count; i++) {
+                RaycastHit hit = _hits[i];
+                if (hit.distance >= maxDistance || IsUsable(hit) == false)
+                    continue;
+
+                float angle = Vector3.Angle(view.forward, hit.point - view.position);
+                if (angle > bestAngle)
+                    continue;
+
+                closest = hit;
+                bestAngle = angle;
+                isFound = true;
+            }
+
+            return isFound;
+        }
+
+        // A hit at distance 0 is a collider a sweep started inside: it has no point. The player's own body is skipped.
+        private bool IsUsable(RaycastHit hit) {
+            if (hit.distance <= 0f)
+                return false;
+
+            NetworkIdentity owner = hit.collider.GetComponentInParent<NetworkIdentity>();
+            return owner == null || owner != _grapple.netIdentity;
         }
     }
 }

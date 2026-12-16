@@ -18,6 +18,9 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _driftLinearDamping;
         [Tooltip("How fast the rock's spin dies down off the platforms (the rigidbody's angular damping there).")]
         [SerializeField, Min(0f)] private float _driftAngularDamping;
+        [Tooltip("The health of every rock of this kind, whatever its width. The drill does about 30 a second (10 bites " +
+            "of 3), so 30 breaks in 1 s of drilling. 0: by width (the field's Health Per Meter).")]
+        [SerializeField, Min(0f)] private float _health;
 
         public DiveAsteroidSizeClass(int count, float minSize, float maxSize) :
             this(string.Empty, count, minSize, maxSize, 1f, 0f, 0f) { }
@@ -31,6 +34,7 @@ namespace Features.DiveModule {
             _mass = mass;
             _driftLinearDamping = driftLinearDamping;
             _driftAngularDamping = driftAngularDamping;
+            _health = 0f;
         }
 
         public string Name => _name;
@@ -40,5 +44,6 @@ namespace Features.DiveModule {
         public float Mass => _mass;
         public float DriftLinearDamping => _driftLinearDamping;
         public float DriftAngularDamping => _driftAngularDamping;
+        public float Health => _health;
     }
 }

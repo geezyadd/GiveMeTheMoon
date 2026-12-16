@@ -18,6 +18,7 @@ namespace Features.DiveModule {
 
         [SerializeField] private DiveAsteroidDamageTint _tint;
         [SerializeField] private DiveAsteroidCracks _cracks;
+        [SerializeField] private DiveAsteroid _asteroid;
 
         private readonly SyncList<DiveAsteroidCrack> _crackList = new();
 
@@ -30,7 +31,11 @@ namespace Features.DiveModule {
         public ulong TargetId => TARGET_ID_BASE + netId;
         public bool IsAlive => _health > 0f;
         public float Health => _health;
-        public float MaxHealth => DiveAsteroidHealthRule.MaxHealth(transform.localScale.x, _configuration.HealthPerMeter);
+        // The size class's health (the same for every rock of the kind), or by width when the class gives none.
+        public float MaxHealth =>
+            _asteroid != null && _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) && sizeClass.Health > 0f
+                ? sizeClass.Health
+                : DiveAsteroidHealthRule.MaxHealth(transform.localScale.x, _configuration.HealthPerMeter);
 
         [Inject]
         private void InjectDependencies(DiveAsteroidFieldConfiguration configuration,

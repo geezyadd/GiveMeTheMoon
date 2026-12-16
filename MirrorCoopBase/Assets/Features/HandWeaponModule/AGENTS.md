@@ -53,7 +53,7 @@ Weapons tab, icon `InventoryModule/GameResources/Icons/DrillIcon.png`, tooltip `
 yellow body (`Materials/DrillBody`), a dark cap, pistol handle and chuck (`Materials/DrillDark`), a battery, and the
 `Bit` (shaft and two flutes) that spins; `PoseRoot/Muzzle` at the bit's tip; registered in GlobalScene's spawn
 prefabs). Its `Drill` weapon is a short hitscan with auto fire (`AutoFireModeDefinition`: spin-up 0.15 s, spin-down
-0.35 s), 10 bites per second, 3 damage, 2.2 m from the bit's tip, the hammer's hit layers: about 30 damage a second,
+0.35 s), 10 bites per second, 3 damage, 8 m from the bit's tip (since 2026-12-17, was 2.2: standing on a rock the crosshair on it often lay past the reach and the drill did nothing), the hammer's hit layers: about 30 damage a second,
 twice the hammer's 16. Held like a gun (no arm swing), the handle in the fist (`GripOffset` (0.045, -0.07, -0.13):
 the handle's middle in the fist's hole, as measured for the hammer). `DrillFeel` (WeaponModule) spins the bit with the
 fire mode's readiness and, while drilling, moves the holder's arm (2026-12-14, was a shake of the model alone, which
