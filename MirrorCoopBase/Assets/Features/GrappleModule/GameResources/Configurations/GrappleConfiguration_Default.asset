@@ -31,4 +31,7 @@ MonoBehaviour:
   _plantMaxAcceleration: 150
   _plantTurnSeconds: 0.25
   _plantTurnsView: 0
+  _plantOrbitsView: 1
+  _plantOrbitDistance: 6
+  _plantOrbitBlendSeconds: 0.8
   _plantViewTurnSeconds: 0.6

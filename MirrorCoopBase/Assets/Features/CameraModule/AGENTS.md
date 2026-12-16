@@ -26,6 +26,13 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   ship looking `ShipViewStartPitch` (20) down. A follow offset did not turn with the pitch, hence the eye. The shake
   moves the eye, the FP / TP key does nothing, and `LocalPlayerInteraction` aims at nothing (the pilot stands up with
   the jump). A camera chosen meanwhile (a dead player's) is left alone at the end.
+- **Orbit view (2026-12-17):** `BeginOrbitView(anchor, distance, viewForward, blendSeconds)` / `EndOrbitView(blendSeconds)`
+  is the same view on the same `ShipCamera` with its own distance, a start look along `viewForward` and an eased
+  blend both ways (`GameCameraModel.ShipViewDistance / StartYaw / StartPitch`; the ship view passes the catalog's
+  distance and pitch and blend 0). The mouse turns it in the anchor's frame, so a non-turning anchor keeps everything
+  else from turning it. Used by GrappleModule's `GrapplePlantOrbitView` (a player standing on a rock). `ShipCamera`'s
+  `BlendHint` is `IgnoreTarget`: its look-at target is its own eye, and Cinemachine's default blend aimed the blended
+  camera at the blended target, which jerked about 65 degrees at the start and the end of a blend.
 
 - **Third-person lock:** `IGameCameraService.SetThirdPersonLock(bool)`: while locked the view is TP and the FP / TP key
   does nothing; a FP view it left comes back on unlock (not after a retarget, e.g. a dead player's spectator view). A

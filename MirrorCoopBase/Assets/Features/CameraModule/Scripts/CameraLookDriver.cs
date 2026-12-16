@@ -140,11 +140,11 @@ namespace Features.CameraModule.Scripts {
                 yaw = Mathf.Repeat(yaw + 180f, 360f) - 180f;
         }
 
-        // Every ship view begins behind the ship, a little from above.
+        // Every ship or orbit view begins with the look it was given (the ship's: behind the ship, a little from above).
         private void BeginShipViewLook() {
             if (_model.IsShipView && _wasShipView == false) {
-                _shipYaw = 0f;
-                _shipPitch = _catalog.ShipViewStartPitch;
+                _shipYaw = _model.ShipViewStartYaw;
+                _shipPitch = _model.ShipViewStartPitch;
             }
 
             _wasShipView = _model.IsShipView;

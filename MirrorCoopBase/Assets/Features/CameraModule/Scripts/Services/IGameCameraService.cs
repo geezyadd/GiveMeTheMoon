@@ -25,9 +25,14 @@ namespace Features.CameraModule.Scripts.Services {
         void SetThirdPersonLock(bool isLocked);
         void BeginFixedView(Transform eye);
         void EndFixedView();
-        // The far view around the anchor (the pilot's, of the whole ship), and back to the camera before it.
+        // The far view around the anchor (the pilot's, of the whole ship), and back to the camera before it. Both are cuts.
         void BeginShipView(Transform anchor);
         void EndShipView();
+        // An orbit view around the anchor at a distance, looking along viewForward at first; the mouse turns it around
+        // the anchor (in the anchor's frame: give a non-turning anchor so nothing but the mouse turns the view). The
+        // cameras blend both ways over blendSeconds. It shares the ship view's camera: one of the two at a time.
+        void BeginOrbitView(Transform anchor, float distance, Vector3 viewForward, float blendSeconds);
+        void EndOrbitView(float blendSeconds);
         bool TryGet(string id, out GameCamera camera);
     }
 }

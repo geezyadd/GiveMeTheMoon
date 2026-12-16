@@ -16,9 +16,14 @@ namespace Features.CameraModule.Scripts.Models {
         // camera, the station turns itself.
         public Transform FixedViewEye { get; internal set; }
         public string CameraIdBeforeFixedView { get; internal set; }
-        // The pilot's view of the whole ship: while set, the mouse turns the view around this anchor. It has a pivot of
-        // its own, so the player's look stays as it was and the cameras blend from one to the other.
+        // The pilot's view of the whole ship, or any orbit view (a player standing on a rock): while set, the mouse turns
+        // the view around this anchor. It has a pivot of its own, so the player's look stays as it was and the cameras
+        // blend from one to the other.
         public Transform ShipViewAnchor { get; internal set; }
+        // How far behind the pivot the orbit view stands, and the look it begins with (degrees, in the anchor's frame).
+        public float ShipViewDistance { get; internal set; }
+        public float ShipViewStartYaw { get; internal set; }
+        public float ShipViewStartPitch { get; internal set; }
         public Transform ShipViewPivot { get; internal set; }
         // Where the ship camera stands: behind the pivot and turned with it.
         public Transform ShipViewEye { get; internal set; }
@@ -77,6 +82,9 @@ namespace Features.CameraModule.Scripts.Models {
             FixedViewEye = null;
             CameraIdBeforeFixedView = null;
             ShipViewAnchor = null;
+            ShipViewDistance = 0f;
+            ShipViewStartYaw = 0f;
+            ShipViewStartPitch = 0f;
             ShipViewPivot = null;
             ShipViewEye = null;
             CameraIdBeforeShipView = null;

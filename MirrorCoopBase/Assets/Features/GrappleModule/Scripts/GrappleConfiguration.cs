@@ -49,6 +49,13 @@ namespace Features.GrappleModule {
         [Tooltip("Whether the view turns with the body standing on a rock's side. Off: the view stays level, only the " +
             "body turns.")]
         [SerializeField] private bool _plantTurnsView;
+        [Tooltip("Whether standing on a rock switches the view to a third-person orbit around the rock's middle, turned " +
+            "only by the mouse (the rock's spin does not move it).")]
+        [SerializeField] private bool _plantOrbitsView = true;
+        [Tooltip("How far beyond the rock's surface under the player the orbit view stands, meters.")]
+        [SerializeField, Min(0.5f)] private float _plantOrbitDistance = 6f;
+        [Tooltip("How long the view blends into the orbit and back to the player's own view, seconds.")]
+        [SerializeField, Min(0f)] private float _plantOrbitBlendSeconds = 0.8f;
         [Tooltip("How long the view takes to turn with the body, eased in and out, seconds (about the time to get most " +
             "of the way). Slower than the body, so the turn does not sicken.")]
         [SerializeField, Min(0.01f)] private float _plantViewTurnSeconds = 0.6f;
@@ -109,6 +116,15 @@ namespace Features.GrappleModule {
 
         public bool PlantTurnsView =>
             _plantTurnsView;
+
+        public bool PlantOrbitsView =>
+            _plantOrbitsView;
+
+        public float PlantOrbitDistance =>
+            _plantOrbitDistance;
+
+        public float PlantOrbitBlendSeconds =>
+            _plantOrbitBlendSeconds;
 
         public float PlantViewTurnSeconds =>
             _plantViewTurnSeconds;
