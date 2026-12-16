@@ -10,10 +10,14 @@ namespace Features.GrappleModule {
     // On the owner's peer. The grapple button (the right mouse button) casts a ray from the camera: a hit hooks the
     // rope there, over the old hook if there was one; a miss does nothing. The release button (Q) lets go of the rope
     // whose hook the player looks at (GrappleReleaseAim); while one is aimed at it claims the button, so the inventory
-    // does not drop the item in the hand. Refused while the controls are blocked or the cursor is free.
+    // does not drop the item in the hand. Refused while the controls are blocked or the cursor is free. While the
+    // grapple button stays held and the rope is gone (the hooked rock broke), the hook goes to whatever the crosshair
+    // finds next, without a new press; letting go of the rope with the release button stops that until the next press.
     public sealed class PlayerGrappleInput : MonoBehaviour {
         // The aim ray has no length limit, so it may pass many rocks: enough room to keep the nearest.
         private const int MAX_HITS = 64;
+        // After a hook is asked for, the server's answer is awaited this long before another is asked for, seconds.
+        private const float REHOOK_WAIT_SECONDS = 0.25f;
 
         [SerializeField] private PlayerGrapple _grapple;
 
@@ -24,6 +28,8 @@ namespace Features.GrappleModule {
         private ReleaseButtonClaimModel _releaseButtonClaimModel;
         private CursorModel _cursorModel;
         private GrappleConfiguration _configuration;
+        private bool _isGrappleHeld;
+        private float _nextHookTime;
 
         // The release button would let go of this player's rope now (only ever true on the owner's peer).
         public bool IsReleaseAimed { get; private set; }
@@ -42,11 +48,13 @@ namespace Features.GrappleModule {
 
         private void Start() {
             _inputService.HandHold.Started += OnGrapplePressed;
+            _inputService.HandHold.Canceled += OnGrappleReleased;
             _inputService.Release.Started += OnReleasePressed;
         }
 
         private void OnDestroy() {
             _inputService.HandHold.Started -= OnGrapplePressed;
+            _inputService.HandHold.Canceled -= OnGrappleReleased;
             _inputService.Release.Started -= OnReleasePressed;
             SetReleaseAimed(false);
         }
@@ -61,6 +69,16 @@ namespace Features.GrappleModule {
                 GrappleReleaseAim.IsAimed(camera.transform.position, camera.transform.forward, anchorPoint,
                     _configuration.ReleaseAimAngle);
             SetReleaseAimed(isAimed);
+            RehookWhileHeld(camera);
+        }
+
+        // The rope is gone with the button still held: hook what the crosshair finds now.
+        private void RehookWhileHeld(Camera camera) {
+            if (_isGrappleHeld == false || _grapple.Anchor.IsHooked || Time.time < _nextHookTime
+                || IsInputAllowed() == false || camera == null)
+                return;
+
+            TryHook(camera.transform);
         }
 
         private bool IsInputAllowed() =>
@@ -75,21 +93,34 @@ namespace Features.GrappleModule {
         }
 
         private void OnReleasePressed() {
-            if (_grapple.isOwned && IsReleaseAimed)
-                _grapple.RequestRelease();
+            if (_grapple.isOwned == false || IsReleaseAimed == false)
+                return;
+
+            _grapple.RequestRelease();
+            _isGrappleHeld = false;
         }
 
         private void OnGrapplePressed() {
-            if (_grapple.isOwned == false || IsInputAllowed() == false)
+            if (_grapple.isOwned == false)
                 return;
 
+            _isGrappleHeld = true;
             Camera camera = _gameCameraService.OutputCamera;
-            if (camera == null || TryAim(camera.transform, out RaycastHit hit) == false)
+            if (IsInputAllowed() && camera != null)
+                TryHook(camera.transform);
+        }
+
+        private void OnGrappleReleased() =>
+            _isGrappleHeld = false;
+
+        private void TryHook(Transform view) {
+            if (TryAim(view, out RaycastHit hit) == false)
                 return;
 
             NetworkIdentity target = hit.collider.GetComponentInParent<NetworkIdentity>();
             Vector3 point = target != null ? target.transform.InverseTransformPoint(hit.point) : hit.point;
             _grapple.RequestHook(target, point);
+            _nextHookTime = Time.time + REHOOK_WAIT_SECONDS;
         }
 
         // The nearest solid hit in the aim mask that is not the player's own body, on the exact aim line; or, nearer

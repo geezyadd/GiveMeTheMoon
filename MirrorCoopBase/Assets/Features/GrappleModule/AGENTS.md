@@ -29,7 +29,9 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
 - `PlayerGrappleInput` (on `DummyPlayer`; owner only): listens to the `HandHold` input action (the right mouse button;
   the generated input is not renamed) and the `Release` action (Q); refused while the controls are blocked or the
-  cursor is free. Every frame it works out `IsReleaseAimed` (`GrappleReleaseAim`: the hook in front of the camera and
+  cursor is free. While the right button stays held and the rope is gone (the hooked rock broke), it hooks whatever
+  the crosshair finds next without a new press (since 2026-12-17; one request per 0.25 s while the server answers;
+  letting go with Q stops it until the next press). Every frame it works out `IsReleaseAimed` (`GrappleReleaseAim`: the hook in front of the camera and
   at most `Release Aim Angle` off the crosshair) and puts it in CharacterMovable's `ReleaseButtonClaimModel` (bound in
   `DataInstaller`): while it is claimed InventoryModule's `LocalInventoryInput` does not drop or throw on Q. The ray skips the
   player's own object; its ragdoll limbs (root `Hero`, not under the player object) are kept off by `Aim Mask`
