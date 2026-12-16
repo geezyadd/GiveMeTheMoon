@@ -28,6 +28,11 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _damping = 8f;
         [Tooltip("The pull never gets stronger than this, m/s² on the pair's reduced mass.")]
         [SerializeField, Min(0f)] private float _maxAcceleration = 60f;
+        [Tooltip("The share of the turn the rope's pull at the hook point gives a hooked rock: 1 spins it as physics " +
+            "would, 0 never spins it.")]
+        [SerializeField, Range(0f, 1f)] private float _targetTurnShare = 0.8f;
+        [Tooltip("A hooked rock never turns faster than this, degrees a second, whatever spins it.")]
+        [SerializeField, Min(0f)] private float _targetMaxTurnDegreesPerSecond = 10f;
         [Header("Standing on the hooked rock (the drill plants the feet)")]
         [Tooltip("The drill plants the feet only where it bites this close to the rope's origin, metres.")]
         [SerializeField, Min(0f)] private float _plantReach = 4f;
@@ -41,6 +46,12 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _plantMaxAcceleration = 150f;
         [Tooltip("How long the body and the view take to turn feet to the rock and back upright, seconds.")]
         [SerializeField, Min(0.01f)] private float _plantTurnSeconds = 0.25f;
+        [Tooltip("Whether the view turns with the body standing on a rock's side. Off: the view stays level, only the " +
+            "body turns.")]
+        [SerializeField] private bool _plantTurnsView;
+        [Tooltip("How long the view takes to turn with the body, eased in and out, seconds (about the time to get most " +
+            "of the way). Slower than the body, so the turn does not sicken.")]
+        [SerializeField, Min(0.01f)] private float _plantViewTurnSeconds = 0.6f;
 
         public LayerMask AimMask =>
             _aimMask;
@@ -72,6 +83,12 @@ namespace Features.GrappleModule {
         public float MaxAcceleration =>
             _maxAcceleration;
 
+        public float TargetTurnShare =>
+            _targetTurnShare;
+
+        public float TargetMaxTurnDegreesPerSecond =>
+            _targetMaxTurnDegreesPerSecond;
+
         public float PlantReach =>
             _plantReach;
 
@@ -89,5 +106,11 @@ namespace Features.GrappleModule {
 
         public float PlantTurnSeconds =>
             _plantTurnSeconds;
+
+        public bool PlantTurnsView =>
+            _plantTurnsView;
+
+        public float PlantViewTurnSeconds =>
+            _plantViewTurnSeconds;
     }
 }

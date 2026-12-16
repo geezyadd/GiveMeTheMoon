@@ -23,7 +23,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 - **Size classes (2026-12-15)**: every rock belongs to one of the configuration's size classes (Small, Medium, Large),
   so how the rope pulls it is tuned per class: the class's `Mass` (the same for every rock of the class, whatever its
   width; was `Density` 30 × size³, a 0.8 m rock 7 times lighter than a 1.5 m one) and its `Drift Linear / Angular
-  Damping` off the platforms. The size within a class stays random (the look, the health). The layout gives each
+  Damping` off the platforms (angular 5 for every class since 2026-12-17, was 0.4: spin dies down in a fraction of a
+  second, against motion sickness). The size within a class stays random (the look, the health). The layout gives each
   placement its class index; the field sets it on the rock (`DiveAsteroid.ServerSetSizeClass`, a SyncVar) before the
   spawn, which carries it to every peer.
 - `DiveAsteroid` (on each prefab; refs: the rigidbody, the `OverboardDriftBody`): the class's mass on every peer (a
@@ -57,7 +58,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 - `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 1, ring 15–80 m (was 60 until 2026-12-15),
   height ±15 m, gap 1 m; size classes (the player's body weighs 305 kg): Small 70 × 0.8–1.5 m, 45 kg; Medium
   40 × 2.5–3.5 m, 800 kg; Large 12 × 5–7 m, 6500 kg (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
-  damping 1.2 / 0.4 (the items' values).
+  damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
 
 ## Tests
 `Features.DiveModule.Editor.Tests`: `DiveAsteroidLayoutTests` (all in the ring, the gap kept, a roomy field gets every

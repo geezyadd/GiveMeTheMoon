@@ -14,12 +14,15 @@ namespace Features.GrappleModule {
         [SerializeField] private PlayerBackpack _backpack;
 
         private GrappleRope _rope;
+        private GrappleConfiguration _configuration;
         private GrappleAnchor _lastAnchor;
         private float _lastDistance;
 
         [Inject]
-        private void InjectDependencies(GrappleRope rope) =>
+        private void InjectDependencies(GrappleRope rope, GrappleConfiguration configuration) {
             _rope = rope;
+            _configuration = configuration;
+        }
 
         private void FixedUpdate() {
             GrappleAnchor anchor = _grapple.Anchor;
@@ -30,6 +33,9 @@ namespace Features.GrappleModule {
                 _lastAnchor = GrappleAnchor.None;
                 return;
             }
+
+            if (_grapple.isServer)
+                SlowTargetTurn(FindLooseBody(target));
 
             // Feet planted on the rock: the plant's hold keeps the body there (GrapplePlantHold), the rope does not pull.
             if (anchor.IsPlanted) {
@@ -59,7 +65,27 @@ namespace Features.GrappleModule {
                 body.AddAcceleration(direction * (tension / body.Mass));
 
             if (_grapple.isServer && targetBody != null && targetBody.isKinematic == false)
-                targetBody.AddForceAtPosition(-direction * tension, anchorPoint, ForceMode.Force);
+                PullTarget(targetBody, -direction * tension, anchorPoint);
+        }
+
+        // The whole pull moves the rock, but only a share of the turn it would give at the hook point spins it, so a
+        // hooked rock does not start spinning hard.
+        private void PullTarget(Rigidbody targetBody, Vector3 force, Vector3 point) {
+            targetBody.AddForce(force, ForceMode.Force);
+            Vector3 lever = point - targetBody.worldCenterOfMass;
+            targetBody.AddTorque(Vector3.Cross(lever, force) * _configuration.TargetTurnShare, ForceMode.Force);
+        }
+
+        // A hooked rock never turns faster than the configured speed, whatever spins it (the rope, the player bumping
+        // into it on arrival, standing on it).
+        private void SlowTargetTurn(Rigidbody targetBody) {
+            if (targetBody == null || targetBody.isKinematic)
+                return;
+
+            float maxTurn = _configuration.TargetMaxTurnDegreesPerSecond * Mathf.Deg2Rad;
+            Vector3 spin = targetBody.angularVelocity;
+            if (spin.sqrMagnitude > maxTurn * maxTurn)
+                targetBody.angularVelocity = spin.normalized * maxTurn;
         }
 
         private float PullMultiplier() =>

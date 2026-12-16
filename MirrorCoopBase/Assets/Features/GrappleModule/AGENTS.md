@@ -37,7 +37,9 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 - `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass,
   times the puller's backpack `PullMultiplier` (since 2026-12-15, [BackpackModule](../BackpackModule/AGENTS.md));
   the owner's peer pushes the player's driven body (`IMovableBody.AddAcceleration`), the server pushes a loose rigidbody
-  target at the hook point (not a player: its owner simulates it). Anything without a rigidbody is a fixed point. The
+  target with the whole pull but only `Target Turn Share` (0.8 since 2026-12-17, was 1: a hooked rock spun up) of the
+  turn it would get at the hook point, and while hooked the server keeps the rock's spin under `Target Max Turn
+  Degrees Per Second` (10, since 2026-12-17: bumping into it on arrival still spun it at 20-50°/s) (not a player: its owner simulates it). Anything without a rigidbody is a fixed point. The
   server lets go when the target is gone.
 - `GrappleLine` (on the child `GrappleLine` with a `LineRenderer`, material `HandHoldModule/.../HandHoldLine`; refs:
   the grapple, its input, the drawn chest `Spine2`): the line from the origin to the hook on every peer; its start is
@@ -61,7 +63,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (`GrappleRope.LengthAfter`). The stretched rope pulls both ends by the pair's reduced mass as before: the player flies
   to a heavy rock, a light rock flies to the player.
 - `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Plant Reach` 4 m, `Plant Stand Height` 0.8 m (1 left the feet 0.3 m over the rock), `Plant Stiffness` 80, `Plant Damping` 14, `Plant Max
-  Acceleration` 150, `Plant Turn Seconds` 0.25, `Reeled
+  Acceleration` 150, `Plant Turn Seconds` 0.25, `Plant Turns View` off (since 2026-12-17: the view stays level, only the body turns; on, it turns with the body), `Plant View Turn Seconds` 0.6 (the view's own eased turn, `GrapplePlantTurn.EasedStep`, since 2026-12-17: the body's 0.25 s turn on the view sickened), `Reeled
   Length` 3 m, `Reel Speed` 25 m/s (10 → 25 on 2026-12-16), `Aim Mask`, `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
   `Max Acceleration` 150 (60 → 150 on 2026-12-16: a far hook pulls harder; a close one is far below the cap) (all on the reduced mass), `Release Aim Angle` 15°, `Aimed Line Color` red-orange.
 

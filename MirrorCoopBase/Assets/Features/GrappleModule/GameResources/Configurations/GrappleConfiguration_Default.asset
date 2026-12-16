@@ -22,9 +22,13 @@ MonoBehaviour:
   _stiffness: 40
   _damping: 8
   _maxAcceleration: 150
+  _targetTurnShare: 0.8
+  _targetMaxTurnDegreesPerSecond: 10
   _plantReach: 4
   _plantStandHeight: 0.8
   _plantStiffness: 80
   _plantDamping: 14
   _plantMaxAcceleration: 150
   _plantTurnSeconds: 0.25
+  _plantTurnsView: 0
+  _plantViewTurnSeconds: 0.6

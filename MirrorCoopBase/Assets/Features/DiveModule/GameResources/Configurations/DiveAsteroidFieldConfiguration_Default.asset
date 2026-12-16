@@ -34,18 +34,18 @@ MonoBehaviour:
     _maxSize: 1.5
     _mass: 45
     _driftLinearDamping: 1.2
-    _driftAngularDamping: 0.4
+    _driftAngularDamping: 5
   - _name: Medium
     _count: 40
     _minSize: 2.5
     _maxSize: 3.5
     _mass: 800
     _driftLinearDamping: 1.2
-    _driftAngularDamping: 0.4
+    _driftAngularDamping: 5
   - _name: Large
     _count: 12
     _minSize: 5
     _maxSize: 7
     _mass: 6500
     _driftLinearDamping: 1.2
-    _driftAngularDamping: 0.4
+    _driftAngularDamping: 5

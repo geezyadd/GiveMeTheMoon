@@ -43,6 +43,19 @@ namespace Features.GrappleModule.Editor.Tests {
         }
 
         [Test]
+        public void EasedViewTurnStartsSlowAndArrives() {
+            Quaternion view = Quaternion.identity;
+            float speed = 0f;
+            view = GrapplePlantTurn.EasedStep(view, true, Vector3.right, ref speed, 0.6f, 0.02f);
+            float firstStep = Quaternion.Angle(view, Quaternion.identity);
+            for (int i = 0; i < 400; i++)
+                view = GrapplePlantTurn.EasedStep(view, true, Vector3.right, ref speed, 0.6f, 0.02f);
+
+            Assert.Less(firstStep, 1f);
+            Assert.Less(Vector3.Angle(view * Vector3.up, Vector3.right), 0.5f);
+        }
+
+        [Test]
         public void ReleasedBodyStandsUprightAgain() {
             Quaternion tilt = Quaternion.FromToRotation(Vector3.up, Vector3.right);
             for (int i = 0; i < 200; i++)

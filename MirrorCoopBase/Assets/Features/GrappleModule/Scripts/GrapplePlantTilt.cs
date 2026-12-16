@@ -6,7 +6,9 @@ using Zenject;
 namespace Features.GrappleModule {
     // Every frame on every peer: a player whose feet are planted on a rock turns feet to it (GrapplePlantTurn), and back
     // upright once the rope lets go. It sets the movement's SurfaceStance, which the pose, the eye and the look read,
-    // and, for the local player, turns the view the same way (CameraTiltModel).
+    // and, for the local player when Plant Turns View is on, turns the view the same way (CameraTiltModel; off, the view
+    // stays level while the body stands on the rock's side), eased and slower than the body
+    // (GrapplePlantTurn.EasedStep, Plant View Turn Seconds), so sticking to a rock and letting go never jerk the view.
     public sealed class GrapplePlantTilt : MonoBehaviour {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private CharacterMovableBase _movable;
@@ -14,6 +16,8 @@ namespace Features.GrappleModule {
         private GrappleConfiguration _configuration;
         private CameraTiltModel _cameraTiltModel;
         private Quaternion _tilt = Quaternion.identity;
+        private Quaternion _viewTilt = Quaternion.identity;
+        private float _viewTurnSpeed;
 
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration, CameraTiltModel cameraTiltModel) {
@@ -23,6 +27,8 @@ namespace Features.GrappleModule {
 
         private void OnDisable() {
             _tilt = Quaternion.identity;
+            _viewTilt = Quaternion.identity;
+            _viewTurnSpeed = 0f;
             _movable.SurfaceStance.Clear();
             if (_grapple.isOwned && _cameraTiltModel != null)
                 _cameraTiltModel.Tilt = Quaternion.identity;
@@ -38,8 +44,13 @@ namespace Features.GrappleModule {
                 _tilt = Quaternion.identity;
 
             _movable.SurfaceStance.Set(isPlanted, _tilt);
-            if (_grapple.isOwned)
-                _cameraTiltModel.Tilt = _tilt;
+            if (_grapple.isOwned == false)
+                return;
+
+            bool turnsView = isPlanted && _configuration.PlantTurnsView;
+            _viewTilt = GrapplePlantTurn.EasedStep(_viewTilt, turnsView, normal, ref _viewTurnSpeed,
+                _configuration.PlantViewTurnSeconds, Time.deltaTime);
+            _cameraTiltModel.Tilt = _viewTilt;
         }
     }
 }
