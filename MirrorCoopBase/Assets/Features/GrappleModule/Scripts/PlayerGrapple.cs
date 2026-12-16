@@ -36,6 +36,23 @@ namespace Features.GrappleModule {
         public void RequestRelease() =>
             CmdRelease();
 
+        // Plants the player's feet on the hooked target at a point the drill bit; point and normal in its local space.
+        public void RequestPlant(Vector3 point, Vector3 normal) =>
+            CmdPlant(point, normal);
+
+        // Where the feet are planted on this peer: the point and the surface's normal in world space.
+        public bool TryGetPlant(out Vector3 point, out Vector3 normal) {
+            point = default;
+            normal = Vector3.up;
+            if (_anchor.IsPlanted == false || TryGetAnchorPoint(out _, out NetworkIdentity target) == false
+                || target == null)
+                return false;
+
+            point = target.transform.TransformPoint(_anchor.PlantPoint);
+            normal = target.transform.TransformDirection(_anchor.PlantNormal).normalized;
+            return true;
+        }
+
         // Where the rope's far end is on this peer and what it is on (null for a fixed point or a missing target).
         public bool TryGetAnchorPoint(out Vector3 point, out NetworkIdentity target) {
             point = default;
@@ -74,6 +91,19 @@ namespace Features.GrappleModule {
         [Command]
         private void CmdRelease() =>
             _anchor = GrappleAnchor.None;
+
+        [Command]
+        private void CmdPlant(Vector3 point, Vector3 normal) {
+            if (_anchor.IsHooked == false || _anchor.IsPlanted || _anchor.TargetNetId == GrappleAnchor.NO_TARGET
+                || normal.sqrMagnitude < 0.0001f || TryFindSpawned(_anchor.TargetNetId, out NetworkIdentity target) == false)
+                return;
+
+            Vector3 worldPoint = target.transform.TransformPoint(point);
+            if (Vector3.Distance(Origin, worldPoint) > _configuration.PlantReach)
+                return;
+
+            _anchor = _anchor.WithPlant(point, normal.normalized);
+        }
 
         private static bool TryFindSpawned(uint netId, out NetworkIdentity identity) {
             bool isFound = NetworkServer.active

@@ -14,6 +14,7 @@ namespace Features.CameraModule.Scripts {
         private readonly CameraLookLockModel _cameraLookLockModel;
         private readonly CameraCarryTurnModel _cameraCarryTurnModel;
         private readonly CameraLookSettingsModel _lookSettingsModel;
+        private readonly CameraTiltModel _cameraTiltModel;
 
         public static bool DebugPitchOverride;
         public static float DebugPitch;
@@ -37,7 +38,8 @@ namespace Features.CameraModule.Scripts {
             CursorModel cursorModel,
             CameraLookLockModel cameraLookLockModel,
             CameraCarryTurnModel cameraCarryTurnModel,
-            CameraLookSettingsModel lookSettingsModel) {
+            CameraLookSettingsModel lookSettingsModel,
+            CameraTiltModel cameraTiltModel) {
             _input = input;
             _model = model;
             _catalog = catalog;
@@ -45,6 +47,7 @@ namespace Features.CameraModule.Scripts {
             _cameraLookLockModel = cameraLookLockModel;
             _cameraCarryTurnModel = cameraCarryTurnModel;
             _lookSettingsModel = lookSettingsModel;
+            _cameraTiltModel = cameraTiltModel;
         }
 
         public void Initialize() {
@@ -158,6 +161,7 @@ namespace Features.CameraModule.Scripts {
             rig.Anchor = _model.Eye != null ? _model.Eye : follow;
             rig.Yaw = _yaw;
             rig.Pitch = _pitch;
+            rig.Tilt = _cameraTiltModel.Tilt;
         }
 
         private void ApplyShipRig() {

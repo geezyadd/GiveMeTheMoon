@@ -11,7 +11,8 @@ namespace Features.PlayerBodyModule {
     // height through a smoothing while the body stands; in the air and for a moment after landing (the landing sag)
     // it follows the body at once. Heights are smoothed
     // in the frame of the carrier stood on, so a moving deck never leaves the view behind. A held, knocked-down or
-    // sleeping body gets no correction.
+    // sleeping body gets no correction. A body standing on a rock's side (the movement's SurfaceStance) carries its eye
+    // turned with the stance's tilt round the hips, so the view sits at the head, and gets no correction either.
     public sealed class RagdollEyeSteadier : MonoBehaviour {
         [SerializeField] private Transform _eye;
         [SerializeField] private PlayerRagdollBody _body;
@@ -57,9 +58,10 @@ namespace Features.PlayerBodyModule {
         }
 
         private void LateUpdate() {
-            _eye.localPosition = _restLocal;
+            Vector3 restLocal = TiltedRestLocal();
+            _eye.localPosition = restLocal;
             bool leads = _body.IsAwake && _ragdoll != null && _ragdoll.Root != null && _movable.IsHeld == false
-                         && _movable.IsKnockedDown == false;
+                         && _movable.IsKnockedDown == false && IsTilted() == false;
             float blendStep = Time.deltaTime / _blendSeconds;
             _weight = Mathf.MoveTowards(_weight, leads ? 1f : 0f, blendStep);
             if (leads == false) {
@@ -70,8 +72,23 @@ namespace Features.PlayerBodyModule {
             Vector3 raw = _eye.position;
             Vector3 steady = Steady(raw);
             Vector3 correction = Vector3.ClampMagnitude(steady - raw, _maxCorrection) * _weight;
-            _eye.localPosition = _restLocal + _eye.parent.InverseTransformVector(correction);
+            _eye.localPosition = restLocal + _eye.parent.InverseTransformVector(correction);
         }
+
+        // The eye's rest place turned with the stance's tilt round the root limb (the hips), which the capsule follows
+        // upright: turned round the capsule the eye ended up a metre past the head.
+        private Vector3 TiltedRestLocal() {
+            Transform parent = _eye.parent;
+            if (parent == null || IsTilted() == false || _ragdoll == null || _ragdoll.Root == null)
+                return _restLocal;
+
+            Vector3 pivot = _ragdoll.Root.transform.position;
+            Vector3 upright = parent.TransformPoint(_restLocal);
+            return parent.InverseTransformPoint(pivot + _movable.SurfaceStance.Tilt * (upright - pivot));
+        }
+
+        private bool IsTilted() =>
+            Quaternion.Angle(_movable.SurfaceStance.Tilt, Quaternion.identity) > 0.5f;
 
         private Vector3 Steady(Vector3 raw) {
             Vector3 centre = DrawnCentreOfMass();

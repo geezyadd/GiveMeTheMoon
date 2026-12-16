@@ -26,6 +26,10 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
             return Rotation;
         }
 
+        // Takes the turn from elsewhere (a body standing on a rock's side), so flying again starts from it.
+        public void Hold(Quaternion rotation) =>
+            Rotation = rotation;
+
         public void Reset() =>
             Rotation = Quaternion.identity;
     }

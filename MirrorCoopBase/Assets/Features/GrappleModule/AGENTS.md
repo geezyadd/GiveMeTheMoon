@@ -20,7 +20,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 
 ## Assembly
 `Features.GrappleModule` (layer 6; references Mirror, Zenject, `InputModule`, `InputModuleRalization`,
-`CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
+`CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`, `WeaponModule.Contracts`). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
   `CmdRelease`; the rope hooks at any distance (since 2026-12-16, was 12 m aim + 3 m server slack: no reach check, the
   aim ray has no length and keeps up to 64 hits for the nearest) and the server syncs one `GrappleAnchor`
@@ -44,11 +44,24 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   the drawn (interpolated) chest bone, inside the body however it turns, not the rope's physics origin, whose step-to-step jumps made the
   line shake against the body (2 cm a frame against 0.05, 2026-12-15); on the owner's peer an aimed rope gets
   `Aimed Line Color` through a property block (`_BaseColor`).
+- **Standing on the rock (since 2026-12-17)**: hooked to a rock, the local player's drill biting that rock plants the
+  feet there. DrillFeel reports the holder's bites to WeaponModule's `LocalDrillBiteModel` (bound in `DataInstaller`);
+  `GrapplePlantRequest` (owner) checks the bite is on the hooked target (a short ray back into the surface) and asks
+  `PlayerGrapple.RequestPlant` with the point and normal in the target's local space; the server accepts it within
+  `Plant Reach` of the rope's origin and puts it in the synced `GrappleAnchor` (`IsPlanted`, `PlantPoint`,
+  `PlantNormal`), so a late joiner sees it. Letting go of the rope (Q) or hooking anew ends it. While planted the rope
+  does not pull (`GrapplePull`); `GrapplePlantHold` (owner, each physics step) holds the body at the planted point plus
+  `Plant Stand Height` along the normal with a damped spring riding the rock (`GrapplePlantSpring`); `GrapplePlantTilt`
+  (every peer, each frame) turns the body's up to the normal by the least turn and back upright after
+  (`GrapplePlantTurn`, `Plant Turn Seconds`) into CharacterMovable's `SurfaceStance`, which the ragdoll's pose, the eye
+  (`RagdollEyeSteadier`) and the look's facing read, and for the local player into CameraModule's `CameraTiltModel`
+  (the look rig turns its level frame with it). No walking on the rock; the rock is not pushed by the hold.
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). The stretched rope pulls both ends by the pair's reduced mass as before: the player flies
   to a heavy rock, a light rock flies to the player.
-- `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Reeled
+- `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Plant Reach` 4 m, `Plant Stand Height` 0.8 m (1 left the feet 0.3 m over the rock), `Plant Stiffness` 80, `Plant Damping` 14, `Plant Max
+  Acceleration` 150, `Plant Turn Seconds` 0.25, `Reeled
   Length` 3 m, `Reel Speed` 25 m/s (10 → 25 on 2026-12-16), `Aim Mask`, `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
   `Max Acceleration` 150 (60 → 150 on 2026-12-16: a far hook pulls harder; a close one is far below the cap) (all on the reduced mass), `Release Aim Angle` 15°, `Aimed Line Color` red-orange.
 
@@ -57,4 +70,5 @@ The hand-hold prototype's input (`PlayerHandHoldInput`) is disabled on `DummyPla
 ## Tests
 `Features.GrappleModule.Editor.Tests`: `GrappleReleaseAimTests` (straight ahead, inside and outside the angle,
 behind), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
-cap, a close hook keeps its length, a far one reels in at the speed and stops at the reeled length, the minimum length, reduced mass of a fixed point and of equal masses).
+cap, a close hook keeps its length, a far one reels in at the speed and stops at the reeled length, the minimum length,
+`GrapplePlantTests` (the hold's spring, damping on the rock's speed and cap; the turn to a side and an under normal and back), reduced mass of a fixed point and of equal masses).

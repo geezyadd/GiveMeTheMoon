@@ -1,5 +1,6 @@
 using Features.CameraModule.Contracts;
 using Features.VfxModule;
+using Features.WeaponModule.Contracts;
 using Features.WeaponModule.Scripts.Definitions;
 using Features.WeaponModule.Scripts.Parts.Delivery;
 using UnityEngine;
@@ -9,8 +10,8 @@ namespace Features.WeaponModule.Scripts.Feel {
     // How a drill in a hand looks and feels on one peer: while the trigger is held its bit spins up (the fire mode's
     // readiness) and the holder's arm leans in and jerks (DrillArmShake through IWeaponArmSwing: the hand's grip moves
     // the arm, and the drill, held as the hand holds it, jerks with the hand); every bite that touches something throws
-    // the profile's impact effect where it bit and gives the holder's view the profile's shot shake. The holder drives it
-    // every frame with Advance.
+    // the profile's impact effect where it bit and gives the holder's view the profile's shot shake; the holder's own
+    // bites are reported to LocalDrillBiteModel. The holder drives it every frame with Advance.
     public sealed class DrillFeel : MonoBehaviour, IWeaponFeelPresenter, IWeaponArmSwing {
         [Tooltip("The point the bite is measured from, at the hand.")]
         [SerializeField] private Transform _muzzle;
@@ -33,6 +34,7 @@ namespace Features.WeaponModule.Scripts.Feel {
 
         private ICameraShakeService _cameraShakeService;
         private IVfxService _vfxService;
+        private LocalDrillBiteModel _biteModel;
 
         private WeaponFeelProfile _profile;
         private BarrelSpin _spin;
@@ -47,9 +49,11 @@ namespace Features.WeaponModule.Scripts.Feel {
         public float WristPitchDegrees => _shake?.WristDegrees ?? 0f;
 
         [Inject]
-        private void InjectDependencies(ICameraShakeService cameraShakeService, IVfxService vfxService) {
+        private void InjectDependencies(ICameraShakeService cameraShakeService, IVfxService vfxService,
+            LocalDrillBiteModel biteModel) {
             _cameraShakeService = cameraShakeService;
             _vfxService = vfxService;
+            _biteModel = biteModel;
         }
 
         public void Bind(WeaponFeelProfile profile, IWeaponFeelFloor floor) {
@@ -70,6 +74,9 @@ namespace Features.WeaponModule.Scripts.Feel {
         public void PresentShot(in WeaponShotOutcome outcome) {
             if (outcome.IsImpact == false)
                 return;
+
+            if (_isViewOwned)
+                _biteModel?.Report(outcome.EndPoint, outcome.Normal);
 
             if (_isViewOwned && _profile.ShotShake != null)
                 _cameraShakeService.AddShake(_profile.ShotShake, 1f);

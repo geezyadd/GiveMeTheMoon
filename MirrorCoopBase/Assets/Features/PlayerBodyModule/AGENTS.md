@@ -106,6 +106,10 @@ one raised to the minimum along its motion, a still one toward the head).
   a held (seated) player waits up to `Held Wait Seconds` (1 s) for the seat to let go (ShipModule's
   `ShipRiderExplosionEject` stands them up on the server). A sleeping ragdoll is not thrown. The baker adds
   `RagdollKnockdown` to the ragdoll and wires this component.
+- Standing on a rock's side (2026-12-17, CharacterMovable's `SurfaceStance`, set by GrappleModule's `GrapplePlantTilt`):
+  the pose shows the stance's tilt instead of the head-first turn (`CharacterDriftHeadFirstTurn.Hold`, so flying on
+  starts from it), and `RagdollEyeSteadier` turns the eye's rest place with the tilt round the hips (round the capsule
+  it ended up a metre past the head) and does not steady it.
 - `RagdollEyeSteadier` (on `DummyPlayer`; refs: the camera eye, `PlayerRagdollBody`, the ragdoll, its ground sensor,
   the movement): keeps the camera eye steady while the ragdoll leads. The capsule follows the root limb, which sways
   and bounces when the limbs move hard (a hammer blow sent the hips 13 cm and 2.5 m/s, the view with them). The eye's

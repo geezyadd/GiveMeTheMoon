@@ -414,8 +414,16 @@ namespace Features.PlayerBodyModule {
         }
 
         // A drifting body turns smoothly to fly head first; caught by a carrier or back on its feet it stands upright
-        // again. Each peer shows it on its own from the body's velocity.
+        // again. Each peer shows it on its own from the body's velocity. A body standing on a rock's side shows the
+        // stance's tilt instead, and flies on from it.
         private void TurnHeadFirstWhileDrifting() {
+            SurfaceStance stance = _movable.SurfaceStance;
+            if (stance.IsActive) {
+                _headFirstTurn.Hold(stance.Tilt);
+                _parts.Sampler.Tilt = stance.Tilt;
+                return;
+            }
+
             bool isFlying = _drift.IsDrifting && (_parts.Ride == null || _parts.Ride.Carrier == null);
             _parts.Sampler.Tilt = _headFirstTurn.Step(isFlying, _ragdoll.AverageVelocity, _drift.Settings, Time.deltaTime);
         }

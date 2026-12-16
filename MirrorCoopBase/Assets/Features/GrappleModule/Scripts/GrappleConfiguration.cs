@@ -28,6 +28,19 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _damping = 8f;
         [Tooltip("The pull never gets stronger than this, m/s² on the pair's reduced mass.")]
         [SerializeField, Min(0f)] private float _maxAcceleration = 60f;
+        [Header("Standing on the hooked rock (the drill plants the feet)")]
+        [Tooltip("The drill plants the feet only where it bites this close to the rope's origin, metres.")]
+        [SerializeField, Min(0f)] private float _plantReach = 4f;
+        [Tooltip("The body's centre is held this far out from the planted point along the surface's normal, metres.")]
+        [SerializeField, Min(0f)] private float _plantStandHeight = 0.8f;
+        [Tooltip("Pull toward the standing spot per metre off it, m/s².")]
+        [SerializeField, Min(0f)] private float _plantStiffness = 80f;
+        [Tooltip("Pull per m/s of speed off the planted point's own speed, m/s².")]
+        [SerializeField, Min(0f)] private float _plantDamping = 14f;
+        [Tooltip("The hold never pulls harder than this, m/s².")]
+        [SerializeField, Min(0f)] private float _plantMaxAcceleration = 150f;
+        [Tooltip("How long the body and the view take to turn feet to the rock and back upright, seconds.")]
+        [SerializeField, Min(0.01f)] private float _plantTurnSeconds = 0.25f;
 
         public LayerMask AimMask =>
             _aimMask;
@@ -58,5 +71,23 @@ namespace Features.GrappleModule {
 
         public float MaxAcceleration =>
             _maxAcceleration;
+
+        public float PlantReach =>
+            _plantReach;
+
+        public float PlantStandHeight =>
+            _plantStandHeight;
+
+        public float PlantStiffness =>
+            _plantStiffness;
+
+        public float PlantDamping =>
+            _plantDamping;
+
+        public float PlantMaxAcceleration =>
+            _plantMaxAcceleration;
+
+        public float PlantTurnSeconds =>
+            _plantTurnSeconds;
     }
 }

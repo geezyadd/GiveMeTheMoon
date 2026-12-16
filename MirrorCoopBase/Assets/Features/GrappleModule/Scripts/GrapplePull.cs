@@ -31,6 +31,12 @@ namespace Features.GrappleModule {
                 return;
             }
 
+            // Feet planted on the rock: the plant's hold keeps the body there (GrapplePlantHold), the rope does not pull.
+            if (anchor.IsPlanted) {
+                _lastAnchor = GrappleAnchor.None;
+                return;
+            }
+
             Vector3 origin = _grapple.Origin;
             Vector3 toAnchor = anchorPoint - origin;
             float distance = toAnchor.magnitude;

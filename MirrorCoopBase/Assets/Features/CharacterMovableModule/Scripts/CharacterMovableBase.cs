@@ -52,6 +52,9 @@ namespace Features.CharacterMovableModule.Scripts {
         // The synced look direction around the up axis, degrees.
         public float LookYaw => _facingYaw;
 
+        // The surface the body stands on when it is not a floor; the look is taken in its tilted frame.
+        public SurfaceStance SurfaceStance { get; } = new();
+
         // Whether the body stands on something right now (the float probe's support).
         public bool IsSupported => HasSupport();
 
@@ -318,7 +321,7 @@ namespace Features.CharacterMovableModule.Scripts {
             if (cameraTransform == null)
                 return;
 
-            Vector3 flat = cameraTransform.forward;
+            Vector3 flat = Quaternion.Inverse(SurfaceStance.Tilt) * cameraTransform.forward;
             flat.y = 0f;
             if (flat.sqrMagnitude < 0.0001f)
                 return;

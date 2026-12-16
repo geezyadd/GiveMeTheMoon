@@ -24,6 +24,7 @@ using Features.GrabModule.Scripts.Hold;
 using Features.InventoryModule.Scripts;
 using Features.InventoryModule.Scripts.Generated;
 using Features.MvpModule;
+using Features.WeaponModule.Contracts;
 using Features.OxygenModule.Scripts.Generated;
 using Features.BackpackModule.Generated;
 using Features.PlayerLifeModule.Scripts.Generated;
@@ -72,6 +73,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<ReleaseButtonClaimModel>().AsSingle();
             Container.Bind<GameCameraModel>().AsSingle();
             Container.Bind<CameraCarryTurnModel>().AsSingle();
+            Container.Bind<CameraTiltModel>().AsSingle();
+            Container.Bind<LocalDrillBiteModel>().AsSingle();
             Container.Bind<CameraShakeModel>().AsSingle();
             Container.Bind<CameraLookSettingsModel>().AsSingle();
             Container.Bind<CameraFieldOfViewModel>().AsSingle();
