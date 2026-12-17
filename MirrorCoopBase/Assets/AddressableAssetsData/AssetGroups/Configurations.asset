@@ -35,6 +35,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 19dda4ba1e6f59c4393a637cda0a9d09
+    m_Address: SpeedLinesConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 1d80986534c2a594f89fab9bb4382a99
     m_Address: OxygenConfiguration_Default
     m_ReadOnly: 0
