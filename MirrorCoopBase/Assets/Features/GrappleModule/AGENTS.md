@@ -45,11 +45,12 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   turn it would get at the hook point, and while hooked the server keeps the rock's spin under (its rigidbody's `maxAngularVelocity`, put back after; a clamp before the step let a body pressed on it spin it at 8°/s) `Target Max Turn
   Degrees Per Second` (2 since 2026-12-17, was 10; bumping into it on arrival still spun it at 20-50°/s) (not a player: its owner simulates it). Anything without a rigidbody is a fixed point. The
   server lets go when the target is gone.
-- `GrappleLine` (on the child `GrappleLine` with a `LineRenderer`, material `HandHoldModule/.../HandHoldLine`; refs:
-  the grapple, its input, the drawn chest `Spine2`): the line from the origin to the hook on every peer; its start is
+- `GrappleLine` (on the child `GrappleLine` with a `LineRenderer`, material `GrappleModule/.../GrappleRope`: URP
+  Unlit, a blue neon HDR colour (0.2, 1.4, 6) the bloom makes glow, since 2026-12-17 (was the hand hold's yellow);
+  refs: the grapple, the drawn chest `Spine2`): the line from the origin to the hook on every peer; its start is
   the drawn (interpolated) chest bone, inside the body however it turns, not the rope's physics origin, whose step-to-step jumps made the
-  line shake against the body (2 cm a frame against 0.05, 2026-12-15); on the owner's peer an aimed rope gets
-  `Aimed Line Color` through a property block (`_BaseColor`).
+  line shake against the body (2 cm a frame against 0.05, 2026-12-15). The aimed rope no longer turns red-orange
+  (removed 2026-12-17 with `Aimed Line Color`).
 - **Standing on the rock (since 2026-12-17)**: hooked to a rock, the local player's drill fired at that rock plants the
   feet there. DrillFeel reports the holder's shots (and bites) to WeaponModule's `LocalDrillBiteModel` (bound in
   `DataInstaller`); `GrapplePlantRequest` (owner) casts each shot's ray with no length limit (since 2026-12-17, was
@@ -83,7 +84,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   speed (`GrapplePlantSpring.Landing`): the full damping slowed every drill plant to a soft touch whatever the end
   speed. The rock stays solid until the body is within `Plant Collision Off Distance` and moves slower than `Plant
   Collision Off Speed` 1.5 m/s against it, so the ragdoll hits the rock first (since 2026-12-17), `Aim Mask`, `Aim Assist Radius` 0.8 m (since 2026-12-17: the hook also takes something nearer just off the aim line, a sphere sweep, so small rocks are easier to hook), `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
-  `Max Acceleration` 150 (60 → 150 on 2026-12-16: a far hook pulls harder; a close one is far below the cap) (all on the reduced mass), `Release Aim Angle` 15°, `Aimed Line Color` red-orange.
+  `Max Acceleration` 150 (60 → 150 on 2026-12-16: a far hook pulls harder; a close one is far below the cap) (all on the reduced mass), `Release Aim Angle` 15°.
 
 `GrappleRockBreakReaction` (on `DummyPlayer`, owner's peer; since 2026-12-17; refs: the grapple, the
 `PlayerAnimationDriver`): a dive rock bursting within `Break Reach Per Meter` × its size pushes the body away from it

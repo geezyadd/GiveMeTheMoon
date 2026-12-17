@@ -16,8 +16,6 @@ namespace Features.GrappleModule {
         [Tooltip("The release button lets go of the rope whose hook is nearest the crosshair, at most this many " +
             "degrees off it.")]
         [SerializeField, Range(0f, 90f)] private float _releaseAimAngle = 15f;
-        [Tooltip("The colour of the rope the release button would let go of, on its owner's screen.")]
-        [SerializeField] private Color _aimedLineColor = new(1f, 0.35f, 0.25f, 1f);
         [Header("Rope look (drawn on each peer on its own)")]
         [Tooltip("How many points the drawn rope bends through.")]
         [SerializeField, Range(2, 64)] private int _linePoints = 16;
@@ -111,9 +109,6 @@ namespace Features.GrappleModule {
 
         public float ReleaseAimAngle =>
             _releaseAimAngle;
-
-        public Color AimedLineColor =>
-            _aimedLineColor;
 
         public int LinePoints => _linePoints;
         public float LineSagShare => _lineSagShare;

@@ -6,12 +6,10 @@ using Zenject;
 namespace Features.GrappleModule {
     // On every peer: a line from the player to where its rope is hooked; hidden while it is not. It flies out to a new
     // hook, sags while slack and shakes as it bites or snaps taut (GrappleLineMotion, each peer on its own); on the
-    // owner's peer a snap kicks the view and the rope the release button would let go of takes the aimed colour.
+    // owner's peer a snap kicks the view. The rope's look (a blue neon) is its material's.
     public sealed class GrappleLine : MonoBehaviour {
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] private PlayerGrapple _grapple;
-        [SerializeField] private PlayerGrappleInput _input;
         [SerializeField] private LineRenderer _line;
         [Tooltip("The limb the rope is drawn from, inside the body (the chest). The rope's origin is the body's physics"
             + " step, which the frames between steps do not show; from it the line's end shook against the body.")]
@@ -23,8 +21,6 @@ namespace Features.GrappleModule {
         private GrappleLineMotion _motion;
         private uint _shownTarget;
         private double _shownHookTime = double.NaN;
-        private MaterialPropertyBlock _aimedBlock;
-        private bool _isShownAimed;
 
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration, GrappleRope rope,
@@ -65,7 +61,6 @@ namespace Features.GrappleModule {
                 KickView();
 
             Draw(DrawnOrigin(), anchorPoint);
-            ShowAimed(_input.IsReleaseAimed);
         }
 
         private void Draw(Vector3 origin, Vector3 anchorPoint) {
@@ -96,20 +91,5 @@ namespace Features.GrappleModule {
 
         private Vector3 DrawnOrigin() =>
             _drawnBody != null ? _drawnBody.position : _grapple.Origin;
-
-        private void ShowAimed(bool isAimed) {
-            if (isAimed == _isShownAimed)
-                return;
-
-            _isShownAimed = isAimed;
-            if (isAimed == false) {
-                _line.SetPropertyBlock(null);
-                return;
-            }
-
-            _aimedBlock ??= new MaterialPropertyBlock();
-            _aimedBlock.SetColor(BaseColorId, _configuration.AimedLineColor);
-            _line.SetPropertyBlock(_aimedBlock);
-        }
     }
 }
