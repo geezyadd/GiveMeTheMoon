@@ -29,6 +29,7 @@ namespace Features.DiveModule {
         private IWeaponTargetRegistry _weaponTargetRegistry;
         private IFieldRockBreakEffectPool _breakEffects;
         private DiveRockBreakModel _breakModel;
+        private Features.VfxModule.IVfxService _vfx;
 
         public ulong TargetId => TARGET_ID_BASE + netId;
         public bool IsAlive => _health > 0f;
@@ -43,11 +44,13 @@ namespace Features.DiveModule {
         private void InjectDependencies(DiveAsteroidFieldConfiguration configuration,
                                         IWeaponTargetRegistry weaponTargetRegistry,
                                         IFieldRockBreakEffectPool breakEffects,
-                                        DiveRockBreakModel breakModel) {
+                                        DiveRockBreakModel breakModel,
+                                        Features.VfxModule.IVfxService vfx) {
             _configuration = configuration;
             _weaponTargetRegistry = weaponTargetRegistry;
             _breakEffects = breakEffects;
             _breakModel = breakModel;
+            _vfx = vfx;
         }
 
         public override void OnStartServer() {
@@ -116,6 +119,9 @@ namespace Features.DiveModule {
             float diameter = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
             _breakEffects.Play(null, bounds.center, diameter, rock.sharedMaterial);
             _breakModel?.Report(bounds.center, diameter);
+            if (_vfx != null && _configuration.BreakFlash != null)
+                _vfx.Play(_configuration.BreakFlash, bounds.center, Quaternion.identity,
+                    diameter * _configuration.BreakFlashScalePerMeter);
         }
 
         private void OnHealthChanged(float previous, float current) =>

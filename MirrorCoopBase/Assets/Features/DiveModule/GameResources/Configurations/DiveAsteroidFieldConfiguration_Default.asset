@@ -28,19 +28,21 @@ MonoBehaviour:
   _crackWidthPerMeter: 0.03
   _crackLift: 0.01
   _glowStartDamage: 0.15
-  _crackGlowColor: {r: 4, g: 1.6, b: 0.4, a: 1}
+  _crackGlowColor: {r: 0.5, g: 4, b: 0.9, a: 1}
   _shaftIntensity: 0.55
   _shaftLengthShare: 0.6
   _shaftWidthShare: 0.06
   _shaftSpacingShare: 0.1
   _shaftSinkShare: 0.03
   _shaftFlySeconds: 0.35
-  _innerLightColor: {r: 1, g: 0.55, b: 0.25, a: 1}
+  _innerLightColor: {r: 0.35, g: 1, b: 0.5, a: 1}
   _innerLightIntensity: 6
   _innerLightRangePerMeter: 3
   _glowFlickerDamage: 0.75
   _glowFlickerAmount: 0.35
   _glowFlickerSpeed: 14
+  _breakFlash: {fileID: 11400000, guid: 48b8232b5f1530449a406dbaba6d1ed2, type: 2}
+  _breakFlashScalePerMeter: 0.2
   _breakReachPerMeter: 3
   _breakReferenceSize: 2
   _breakRecoilSpeed: 4

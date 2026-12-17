@@ -62,7 +62,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   host by rendering a hit rock; not checked by eye in play nor with two players.
 - **Glow from inside** (2026-12-17): past `Glow Start Damage` (15 %) a rock glows as it nears breaking
   (`DiveAsteroidGlow` on the root, driven from `DiveAsteroidHealth` with the synced health, so every peer shows it):
-  the cracks turn from dark to `Crack Glow Color` (HDR) through a property block; light shafts come out of them
+  the cracks turn from dark to `Crack Glow Color` (HDR) through a property block (green since 2026-12-17, was orange:
+  cracks (0.5, 4, 0.9), shaft material (0.4, 2, 0.7), `Inner Light Color` (0.35, 1, 0.5)); light shafts come out of them
   (`Rock/Cracks/Shafts`, mesh by `DiveAsteroidShaftMesh` built with the cracks: a four-sided box every `Shaft Spacing
   Share` along a grown line, from `Shaft Sink Share` under the surface out along its normal, `Shaft Length Share` long
   at full growth, widening toward its tip; shader `GameResources/Shaders/AsteroidLightShaft`, material
@@ -78,6 +79,12 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   bound in `DataInstaller`; the middle of its rock and its widest size). The player feels it through GrappleModule's
   `GrappleRockBreakReaction`; its numbers are the configuration's "Break feel" block (reach 3 m per metre of size,
   reference size 2 m, recoil 4 m/s, view kick 2.5° over 0.35 s, hit stop 0.3 s, was 0.07 s). No debris pieces by choice.
+- **Break flash** (2026-12-17): `DiveAsteroidHealth.Burst` plays the configuration's `Break Flash` (VfxModule's
+  `GameResources/Effects/RockBreakFlashVfx`, prefab `RockBreakFlash`: the explosion pack's small 360 v2 with only its
+  `FlashCenter` and two flares on, moved down to the root (the pack's sits 3 m up) and tinted green
+(0.4, 1, 0.55), plus `FlashLight`: a one-particle emitter whose Lights module lights a green point light (template
+`FlashLightTemplate`, intensity 25 (was 8) rising in 0.06 s and fading over 0.7 s, range 20 m (was 12))) at the rock's middle on every peer, scaled by `Break Flash Scale Per Meter` 0.2 per
+  metre of the rock's size.
 - Prefabs `GameResources/Prefabs/DiveAsteroid_A/B/C` (PolyOne `SM_Rocks_02/09/05`, normalised to 1 m, convex mesh
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
   Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's

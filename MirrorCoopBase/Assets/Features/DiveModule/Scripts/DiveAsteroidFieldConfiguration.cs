@@ -67,6 +67,11 @@ namespace Features.DiveModule {
         [SerializeField, Range(0f, 1f)] private float _glowFlickerAmount = 0.35f;
         [Tooltip("How fast the glow flickers.")]
         [SerializeField, Min(0f)] private float _glowFlickerSpeed = 14f;
+        [Header("Break flash")]
+        [Tooltip("The flash a rock bursts with (the explosion pack's flash and flares), played on every peer.")]
+        [SerializeField] private Features.VfxModule.VfxDefinition _breakFlash;
+        [Tooltip("The flash's scale per metre of the rock's size (scale 1 is the pack's small explosion).")]
+        [SerializeField, Min(0f)] private float _breakFlashScalePerMeter = 0.2f;
         [Header("Break feel (the local player near a rock that bursts)")]
         [Tooltip("How far from a bursting rock's middle the player feels it, metres per metre of the rock's size.")]
         [SerializeField, Min(0f)] private float _breakReachPerMeter = 3f;
@@ -112,6 +117,8 @@ namespace Features.DiveModule {
         public float ShaftSpacingShare => _shaftSpacingShare;
         public float ShaftSinkShare => _shaftSinkShare;
         public float ShaftFlySeconds => _shaftFlySeconds;
+        public Features.VfxModule.VfxDefinition BreakFlash => _breakFlash;
+        public float BreakFlashScalePerMeter => _breakFlashScalePerMeter;
         public float BreakReachPerMeter => _breakReachPerMeter;
         public float BreakReferenceSize => _breakReferenceSize;
         public float BreakRecoilSpeed => _breakRecoilSpeed;

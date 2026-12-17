@@ -33,3 +33,4 @@ network; each peer plays an effect where it sees the thing happen.
 
 ## Users
 - ExplosionModule: the air explosions (`ExplosionAirSmall/Medium/Large`).
+- DiveModule: a rock's burst flash (`RockBreakFlashVfx`).
