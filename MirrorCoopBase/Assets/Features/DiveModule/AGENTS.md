@@ -60,6 +60,20 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   configuration's Cracks block (arm 1.2 and step 0.06 of the size, width 0.03 m per metre of size; since 2026-12-17
   the arms wrap over the whole rock and keep growing until it nearly breaks, were arm 0.45 and full at 35 %). Checked on the
   host by rendering a hit rock; not checked by eye in play nor with two players.
+- **Glow from inside** (2026-12-17): past `Glow Start Damage` (15 %) a rock glows as it nears breaking
+  (`DiveAsteroidGlow` on the root, driven from `DiveAsteroidHealth` with the synced health, so every peer shows it):
+  the cracks turn from dark to `Crack Glow Color` (HDR) through a property block; light shafts come out of them
+  (`Rock/Cracks/Shafts`, mesh by `DiveAsteroidShaftMesh` built with the cracks: a four-sided box every `Shaft Spacing
+  Share` along a grown line, from `Shaft Sink Share` under the surface out along its normal, `Shaft Length Share` long
+  at full growth, widening toward its tip; shader `GameResources/Shaders/AsteroidLightShaft`, material
+  `AsteroidLightShaft`: added, no depth write, bright at the crack, fading to its tip, its side edges and faces seen
+  edge-on, so the boxes read as a soft volume of light; brightness `Shaft Intensity` (0.55, was 1.5) times the glow;
+  a shaft flies out of the rock over `Shaft Fly Seconds` (0.35, easing out) instead of popping up: every vertex
+  carries its box's base and when its length last changed, the shader grows the box from its base, and the builder
+  keeps each shaft's key (crack, line, place) so only a new or longer one flies out again); a point light
+  inside (`InnerLight`, off until the rock glows, `Inner Light Intensity` 6, range 3 m per metre of size; 0 keeps it
+  off). Past `Glow Flicker Damage` (75 %) it all flickers. Numbers in the configuration's "Glow from inside" block.
+  Checked on the host by rendering a hit Large rock at about 85 %; not checked by eye in play nor with two players.
 - Prefabs `GameResources/Prefabs/DiveAsteroid_A/B/C` (PolyOne `SM_Rocks_02/09/05`, normalised to 1 m, convex mesh
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
   Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's

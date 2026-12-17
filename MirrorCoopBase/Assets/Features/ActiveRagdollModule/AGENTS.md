@@ -116,7 +116,9 @@ the body limp for a while and gives the control back. Not done yet: a get-up ani
   angles in Unity's sense; checked in a test scene: a knee joint bends back to 140° and not forward; bake applies it
   too),
   `RagdollBodyBaker` (a limb's colliders are its capsule plus solid colliders the model already has on the bone, short
-  of the next limb; removing takes off only the capsule), `LimbCapsuleShaper`, `HumanoidProfileFiller` (15 limbs for a Humanoid avatar: hips, spine,
+  of the next limb; removing takes off only the capsule; a limb's rigidbody uses speculative continuous collisions
+  since 2026-12-17, was discrete, so a fast-flung body hits a moving rock instead of passing through it; the player's
+  capsule too, was continuous, which caught only static colliders), `LimbCapsuleShaper`, `HumanoidProfileFiller` (15 limbs for a Humanoid avatar: hips, spine,
   chest, head, thigh / shin / foot, upper arm / forearm / hand; the trunk is hovered, the head is the height limb; radii and lengths scale with the hips-to-head
   distance), `LobbyTestDummyPlacer` (Tools > Ragdoll > Place Test Dummy In Lobby: a baked humanoid
   `RagdollTestDummy` 2 m in front of the lobby spawn, as large as the humanoid in `DummyPlayer`, profile

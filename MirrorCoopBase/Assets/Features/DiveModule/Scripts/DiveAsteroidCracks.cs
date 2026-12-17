@@ -9,11 +9,15 @@ namespace Features.DiveModule {
         [Tooltip("The rock's collider: the cracks are laid over its surface.")]
         [SerializeField] private Collider _surface;
         [SerializeField] private MeshFilter _meshFilter;
+        [Tooltip("The light shafts out of the cracks (DiveAsteroidShaftMesh), in this object's space.")]
+        [SerializeField] private MeshFilter _shaftFilter;
 
         private readonly List<DiveAsteroidCrackPattern> _patterns = new();
         private readonly List<float> _growths = new();
         private readonly DiveAsteroidCrackMesh _builder = new();
+        private readonly DiveAsteroidShaftMesh _shaftBuilder = new();
         private Mesh _mesh;
+        private Mesh _shaftMesh;
 
         public void Show(IReadOnlyList<DiveAsteroidCrack> cracks, Transform space, float maxHealth, int seed,
                          DiveAsteroidFieldConfiguration configuration) {
@@ -36,6 +40,21 @@ namespace Features.DiveModule {
             float scale = Mathf.Max(transform.lossyScale.x, 0.0001f);
             _builder.Build(_mesh, _patterns, _growths, configuration.CrackWidthPerMeter * size / scale,
                 configuration.CrackLift / scale);
+            BuildShafts(size / scale, configuration);
+        }
+
+        private void BuildShafts(float size, DiveAsteroidFieldConfiguration configuration) {
+            if (_shaftFilter == null)
+                return;
+
+            if (_shaftMesh == null) {
+                _shaftMesh = new Mesh { name = "AsteroidLightShafts" };
+                _shaftMesh.MarkDynamic();
+                _shaftFilter.sharedMesh = _shaftMesh;
+            }
+            _shaftBuilder.Build(_shaftMesh, _patterns, _growths, configuration.ShaftSpacingShare * size,
+                configuration.ShaftLengthShare * size, configuration.ShaftWidthShare * size,
+                configuration.ShaftSinkShare * size, Time.timeSinceLevelLoad, configuration.ShaftFlySeconds);
         }
 
         private DiveAsteroidCrackPattern Lay(Vector3 hit, int seed, float size, DiveAsteroidFieldConfiguration configuration) {
@@ -78,6 +97,8 @@ namespace Features.DiveModule {
         private void OnDestroy() {
             if (_mesh != null)
                 Destroy(_mesh);
+            if (_shaftMesh != null)
+                Destroy(_shaftMesh);
         }
     }
 }

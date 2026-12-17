@@ -53,7 +53,9 @@ namespace Features.ActiveRagdollModule.Editor {
             rigidbody.linearDamping = 0f;
             rigidbody.angularDamping = profile.AngularDamping;
             rigidbody.interpolation = RigidbodyInterpolation.Interpolate;
-            rigidbody.collisionDetectionMode = CollisionDetectionMode.Discrete;
+            // Speculative continuous: a limb flung fast at a loose (moving) rock hits it instead of passing through, and
+            // it still works while the limb is kinematic.
+            rigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
 
             return Undo.AddComponent<RagdollLimb>(bone.gameObject);
         }

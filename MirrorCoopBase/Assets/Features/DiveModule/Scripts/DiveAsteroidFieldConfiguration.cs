@@ -37,6 +37,36 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _crackWidthPerMeter = 0.03f;
         [Tooltip("How far the crack lies over the surface, metres, so the rock does not hide it.")]
         [SerializeField, Min(0f)] private float _crackLift = 0.01f;
+        [Header("Glow from inside (DiveAsteroidGlow)")]
+        [Tooltip("The rock starts to glow once this share of its health is gone; it glows fully just before it breaks.")]
+        [SerializeField, Range(0f, 1f)] private float _glowStartDamage = 0.15f;
+        [Tooltip("The colour a crack turns as the rock glows (HDR: above 1 blooms).")]
+        [SerializeField, ColorUsage(false, true)] private Color _crackGlowColor = new(4f, 1.6f, 0.4f, 1f);
+        [Tooltip("How bright the light shafts out of the cracks get at full glow (times the shaft material's colour).")]
+        [SerializeField, Min(0f)] private float _shaftIntensity = 1.5f;
+        [Tooltip("How long a shaft of a fully grown crack is, as a share of the rock's size.")]
+        [SerializeField, Min(0f)] private float _shaftLengthShare = 0.6f;
+        [Tooltip("How wide a shaft is at the crack, as a share of the rock's size; it widens toward its tip.")]
+        [SerializeField, Min(0f)] private float _shaftWidthShare = 0.06f;
+        [Tooltip("How far apart the shafts stand along a crack, as a share of the rock's size.")]
+        [SerializeField, Min(0.005f)] private float _shaftSpacingShare = 0.1f;
+        [Tooltip("How far under the surface a shaft starts, as a share of the rock's size, so it seems to come from inside.")]
+        [SerializeField, Min(0f)] private float _shaftSinkShare = 0.03f;
+        [Tooltip("How long a new shaft takes to fly out of the rock to its full length, seconds (a longer one flies on " +
+            "from where it was).")]
+        [SerializeField, Min(0.01f)] private float _shaftFlySeconds = 0.35f;
+        [Tooltip("The light inside a glowing rock: its colour.")]
+        [SerializeField] private Color _innerLightColor = new(1f, 0.55f, 0.25f, 1f);
+        [Tooltip("The inside light's intensity at full glow; 0 keeps it off.")]
+        [SerializeField, Min(0f)] private float _innerLightIntensity = 6f;
+        [Tooltip("The inside light's range, metres per metre of the rock's size.")]
+        [SerializeField, Min(0f)] private float _innerLightRangePerMeter = 3f;
+        [Tooltip("Past this share of its health gone, the glow flickers.")]
+        [SerializeField, Range(0f, 1f)] private float _glowFlickerDamage = 0.75f;
+        [Tooltip("How much the flicker dims the glow at most, 0 to 1.")]
+        [SerializeField, Range(0f, 1f)] private float _glowFlickerAmount = 0.35f;
+        [Tooltip("How fast the glow flickers.")]
+        [SerializeField, Min(0f)] private float _glowFlickerSpeed = 14f;
         [Header("Idle spin")]
         [Tooltip("A free rock (no rope on it) turns slowly around a random axis at a random speed in this range, degrees " +
             "a second. A rope on it stops this and the drift's spin damping calms it.")]
@@ -61,6 +91,20 @@ namespace Features.DiveModule {
         public float CrackStepShare => _crackStepShare;
         public float CrackWidthPerMeter => _crackWidthPerMeter;
         public float CrackLift => _crackLift;
+        public float GlowStartDamage => _glowStartDamage;
+        public Color CrackGlowColor => _crackGlowColor;
+        public float ShaftIntensity => _shaftIntensity;
+        public float ShaftLengthShare => _shaftLengthShare;
+        public float ShaftWidthShare => _shaftWidthShare;
+        public float ShaftSpacingShare => _shaftSpacingShare;
+        public float ShaftSinkShare => _shaftSinkShare;
+        public float ShaftFlySeconds => _shaftFlySeconds;
+        public Color InnerLightColor => _innerLightColor;
+        public float InnerLightIntensity => _innerLightIntensity;
+        public float InnerLightRangePerMeter => _innerLightRangePerMeter;
+        public float GlowFlickerDamage => _glowFlickerDamage;
+        public float GlowFlickerAmount => _glowFlickerAmount;
+        public float GlowFlickerSpeed => _glowFlickerSpeed;
         public float MinIdleSpinDegreesPerSecond => Mathf.Min(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
         public float MaxIdleSpinDegreesPerSecond => Mathf.Max(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
         public float IdleSpinRecovery => _idleSpinRecovery;

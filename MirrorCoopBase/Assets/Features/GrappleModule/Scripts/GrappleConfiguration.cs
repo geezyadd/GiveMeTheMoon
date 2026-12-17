@@ -41,6 +41,9 @@ namespace Features.GrappleModule {
         [Header("Standing on the hooked rock (the drill plants the feet)")]
         [Tooltip("The body's centre is held this far out from the planted point along the surface's normal, metres.")]
         [SerializeField, Min(0f)] private float _plantStandHeight = 0.8f;
+        [Tooltip("The body stops colliding with the rock it stands on only once it is this close to its standing spot, " +
+            "metres: a plant made from afar keeps the rock solid on the way, so the body hits it instead of passing through.")]
+        [SerializeField, Min(0f)] private float _plantCollisionOffDistance = 0.6f;
         [Tooltip("Pull toward the standing spot per metre off it, m/s².")]
         [SerializeField, Min(0f)] private float _plantStiffness = 80f;
         [Tooltip("Pull per m/s of speed off the planted point's own speed, m/s².")]
@@ -101,6 +104,9 @@ namespace Features.GrappleModule {
 
         public float PlantStandHeight =>
             _plantStandHeight;
+
+        public float PlantCollisionOffDistance =>
+            _plantCollisionOffDistance;
 
         public float PlantStiffness =>
             _plantStiffness;

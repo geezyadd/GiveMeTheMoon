@@ -66,7 +66,9 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (the look rig turns its level frame with it). No walking on the rock; the rock is not pushed by the hold.
   `GrapplePlantCollision` (every peer, each frame; since 2026-12-17; refs: the grapple, the ragdoll `RagdollBody`):
   while planted, the player's own colliders and the ragdoll's limbs ignore the rock's colliders (put back after): the
-  limbs the hold pressed on the rock kept spinning it at about 9°/s past the 2°/s cap.
+  limbs the hold pressed on the rock kept spinning it at about 9°/s past the 2°/s cap. Since 2026-12-17 the rock turns
+  non-solid only once the body is within `Plant Collision Off Distance` (0.6 m) of its standing spot, and stays so
+  for the rest of the plant: a plant made from afar used to let the hold pull the body through the rock with no hit.
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). The stretched rope pulls both ends by the pair's reduced mass as before: the player flies
@@ -77,6 +79,25 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   `Max Acceleration` 150 (60 → 150 on 2026-12-16: a far hook pulls harder; a close one is far below the cap) (all on the reduced mass), `Release Aim Angle` 15°, `Aimed Line Color` red-orange.
 
 The hand-hold prototype's input (`PlayerHandHoldInput`) is disabled on `DummyPlayer` since then: the button is the rope's.
+
+## Known problem: the body passes through rocks (open, 2026-12-17)
+Flung fast at a rock (on the reel, or a plant made from afar), the player's body sometimes passes into or through it
+with no hit, which loses the funny bump. Tried, not enough on its own:
+- the player's capsule and all 16 ragdoll limbs switched to `ContinuousSpeculative` collisions (were `Continuous`,
+  which catches only static colliders, and `Discrete`; rocks are dynamic, `ContinuousDynamic`, convex mesh colliders);
+  `RagdollBodyBaker` bakes limbs that way too;
+- the planted rock turns non-solid only within `Plant Collision Off Distance` of the standing spot (see
+  `GrapplePlantCollision` above).
+
+What a temporary probe logged (every physics step, each limb's path against rock colliders):
+- a limb ending a step inside a rock it was not ignoring: a forearm at 10 m/s in a Medium rock moving 4.3 m/s, so
+  speculative contacts alone do not stop fast limbs against moving rocks;
+- a leg crossing a planted rock's surface at 20 m/s with the ignore already on: the body was still flying when it got
+  near the standing spot;
+- a foot inside the hooked rock with the ignore still on after the plant had ended (`planted False, pairIgnore True`):
+  the ignore may outlive the plant in some path.
+Next ideas: a smaller physics step or more solver iterations in the dive, a speed cap near rocks, a sweep test of the
+body on the reel, and checking how the ignore is put back when the plant ends.
 
 ## Tests
 `Features.GrappleModule.Editor.Tests`: `GrappleReleaseAimTests` (straight ahead, inside and outside the angle,

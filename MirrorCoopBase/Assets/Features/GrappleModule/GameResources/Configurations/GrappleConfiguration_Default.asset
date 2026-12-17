@@ -27,6 +27,7 @@ MonoBehaviour:
   _targetTurnShare: 0.8
   _targetMaxTurnDegreesPerSecond: 2
   _plantStandHeight: 0.8
+  _plantCollisionOffDistance: 0.6
   _plantStiffness: 80
   _plantDamping: 14
   _plantMaxAcceleration: 150

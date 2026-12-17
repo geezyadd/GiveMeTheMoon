@@ -19,6 +19,7 @@ namespace Features.DiveModule {
         [SerializeField] private DiveAsteroidDamageTint _tint;
         [SerializeField] private DiveAsteroidCracks _cracks;
         [SerializeField] private DiveAsteroid _asteroid;
+        [SerializeField] private DiveAsteroidGlow _glow;
 
         private readonly SyncList<DiveAsteroidCrack> _crackList = new();
 
@@ -125,8 +126,11 @@ namespace Features.DiveModule {
                 _cracks.Show(_crackList, transform, MaxHealth, (int)netId, _configuration);
         }
 
-        private void ShowDamage() =>
-            _tint.Show(DiveAsteroidHealthRule.Tint(DiveAsteroidHealthRule.Damage(_health, MaxHealth),
-                _configuration.BrokenTint));
+        private void ShowDamage() {
+            float damage = DiveAsteroidHealthRule.Damage(_health, MaxHealth);
+            _tint.Show(DiveAsteroidHealthRule.Tint(damage, _configuration.BrokenTint));
+            if (_glow != null)
+                _glow.Show(damage, _configuration);
+        }
     }
 }
