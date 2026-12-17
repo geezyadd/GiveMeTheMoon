@@ -9,7 +9,8 @@ namespace Features.GrappleModule {
     // the ragdoll's limbs) does not collide with that rock; the plant's hold keeps the body there. The limbs pressed on
     // the rock by the hold kept spinning it (about 9 deg/s past a 2 deg/s cap, 2026-12-17). Put back once the plant ends.
     // The rock turns non-solid only once the body has reached its standing spot: a plant made from afar (the drill
-    // plants at any distance) would otherwise let the hold pull the body straight through the rock.
+    // plants at any distance) would otherwise let the hold pull the body straight through the rock. It also waits until
+    // the body moves slower than Plant Collision Off Speed against the rock, so a body flying in hits the rock first.
     public sealed class GrapplePlantCollision : MonoBehaviour {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private RagdollBody _ragdoll;
@@ -39,7 +40,7 @@ namespace Features.GrappleModule {
                 return null;
 
             // Once off, the rock stays non-solid for the rest of the plant.
-            if (target == _rock || HasReachedSpot(point, normal))
+            if (target == _rock || (HasReachedSpot(point, normal) && HasSettled(target)))
                 return target;
 
             return null;
@@ -52,6 +53,14 @@ namespace Features.GrappleModule {
 
             Vector3 spot = point + normal * _configuration.PlantStandHeight;
             return (body.Position - spot).sqrMagnitude <= _configuration.PlantCollisionOffDistance * _configuration.PlantCollisionOffDistance;
+        }
+
+        // The body no longer moves fast against the rock: it has hit the rock and stopped, so the impact played out.
+        private bool HasSettled(NetworkIdentity target) {
+            IMovableBody body = _grapple.Body;
+            Rigidbody rock = target.GetComponent<Rigidbody>();
+            Vector3 rockVelocity = rock != null ? rock.GetPointVelocity(body.Position) : Vector3.zero;
+            return (body.Velocity - rockVelocity).magnitude <= _configuration.PlantCollisionOffSpeed;
         }
 
         private void SetRock(NetworkIdentity rock) {

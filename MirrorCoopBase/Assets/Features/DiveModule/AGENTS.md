@@ -74,6 +74,10 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   inside (`InnerLight`, off until the rock glows, `Inner Light Intensity` 6, range 3 m per metre of size; 0 keeps it
   off). Past `Glow Flicker Damage` (75 %) it all flickers. Numbers in the configuration's "Glow from inside" block.
   Checked on the host by rendering a hit Large rock at about 85 %; not checked by eye in play nor with two players.
+- **Break feel** (2026-12-17): a rock that bursts reports itself on every peer through `DiveRockBreakModel` (local,
+  bound in `DataInstaller`; the middle of its rock and its widest size). The player feels it through GrappleModule's
+  `GrappleRockBreakReaction`; its numbers are the configuration's "Break feel" block (reach 3 m per metre of size,
+  reference size 2 m, recoil 4 m/s, view kick 2.5° over 0.35 s, hit stop 0.3 s, was 0.07 s). No debris pieces by choice.
 - Prefabs `GameResources/Prefabs/DiveAsteroid_A/B/C` (PolyOne `SM_Rocks_02/09/05`, normalised to 1 m, convex mesh
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
   Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's

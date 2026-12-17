@@ -14,6 +14,10 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
 - The camera does not know about Grab: `IGameCameraService.LookApplied` fires in `PresentNow()` after
   `ApplyLookRig()` and before the brain update; `HeldItemFollowSystem` (Grab) listens to it. The frame order is the
   same as before.
+- **View kicks** (since 2026-12-17): `ICameraKickService.AddKick(eulerDegrees, seconds)` (Contracts) is a one-way
+  jolt of the view (pitch, yaw, roll; positive pitch looks down): it reaches its full turn in the first 15 % of its
+  time and eases back (`CameraKick`). `CameraKickSystem` adds all kicks to the look pivot in `LookApplied`, scaled by
+  the player's camera shake setting; kicks end with the gameplay and on a scene load. Used by a dive rock's break.
 - **Camera shake goes only through `ICameraShakeService`** (`Features.CameraModule.Contracts`): `AddShake(profile,
   strength)` for a one-shot shake, `BeginShake(profile)` for a continuous one (the handle sets the intensity and
   stops it). `CameraShakeSystem` (CameraModule) applies the sum of all shakes to the look pivot once per frame in

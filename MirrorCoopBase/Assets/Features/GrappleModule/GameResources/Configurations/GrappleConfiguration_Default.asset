@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _aimMask:
     serializedVersion: 2
-    m_Bits: 4294965755
+    m_Bits: 499
   _aimAssistRadius: 0.8
   _aimAssistMaxDegrees: 5
+  _releaseAimAngle: 15
+  _aimedLineColor: {r: 1, g: 0.35, b: 0.25, a: 1}
   _originHeight: 0.3
   _minLength: 1.5
   _reeledLength: 3
@@ -28,9 +30,13 @@ MonoBehaviour:
   _targetMaxTurnDegreesPerSecond: 2
   _plantStandHeight: 0.8
   _plantCollisionOffDistance: 0.6
+  _plantCollisionOffSpeed: 1.5
   _plantStiffness: 80
   _plantDamping: 14
   _plantMaxAcceleration: 150
+  _plantApproachBraking: 20
+  _plantApproachEndSpeed: 30
+  _plantMaxBrake: 400
   _plantTurnSeconds: 0.25
   _plantTurnsView: 0
   _plantViewTurnSeconds: 0.6

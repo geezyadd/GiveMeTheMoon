@@ -67,6 +67,19 @@ namespace Features.DiveModule {
         [SerializeField, Range(0f, 1f)] private float _glowFlickerAmount = 0.35f;
         [Tooltip("How fast the glow flickers.")]
         [SerializeField, Min(0f)] private float _glowFlickerSpeed = 14f;
+        [Header("Break feel (the local player near a rock that bursts)")]
+        [Tooltip("How far from a bursting rock's middle the player feels it, metres per metre of the rock's size.")]
+        [SerializeField, Min(0f)] private float _breakReachPerMeter = 3f;
+        [Tooltip("The rock size the numbers below are for, metres; a bigger rock hits harder, a smaller one softer.")]
+        [SerializeField, Min(0.1f)] private float _breakReferenceSize = 2f;
+        [Tooltip("How fast the burst pushes the player away right at the rock, m/s (less with distance).")]
+        [SerializeField, Min(0f)] private float _breakRecoilSpeed = 4f;
+        [Tooltip("How far the burst jolts the view away from it right at the rock, degrees.")]
+        [SerializeField, Min(0f)] private float _breakKickDegrees = 2.5f;
+        [Tooltip("How long the jolt takes to settle back, seconds.")]
+        [SerializeField, Min(0.01f)] private float _breakKickSeconds = 0.35f;
+        [Tooltip("The hit stop of the player whose drill broke the rock: the body's pose holds this long, seconds; 0 is off.")]
+        [SerializeField, Min(0f)] private float _breakHitStopSeconds = 0.07f;
         [Header("Idle spin")]
         [Tooltip("A free rock (no rope on it) turns slowly around a random axis at a random speed in this range, degrees " +
             "a second. A rope on it stops this and the drift's spin damping calms it.")]
@@ -99,6 +112,12 @@ namespace Features.DiveModule {
         public float ShaftSpacingShare => _shaftSpacingShare;
         public float ShaftSinkShare => _shaftSinkShare;
         public float ShaftFlySeconds => _shaftFlySeconds;
+        public float BreakReachPerMeter => _breakReachPerMeter;
+        public float BreakReferenceSize => _breakReferenceSize;
+        public float BreakRecoilSpeed => _breakRecoilSpeed;
+        public float BreakKickDegrees => _breakKickDegrees;
+        public float BreakKickSeconds => _breakKickSeconds;
+        public float BreakHitStopSeconds => _breakHitStopSeconds;
         public Color InnerLightColor => _innerLightColor;
         public float InnerLightIntensity => _innerLightIntensity;
         public float InnerLightRangePerMeter => _innerLightRangePerMeter;

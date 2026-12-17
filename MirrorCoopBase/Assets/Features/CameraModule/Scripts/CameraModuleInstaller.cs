@@ -21,6 +21,7 @@ namespace Features.CameraModule.Scripts {
             Container.Bind<ICameraShakeService>().To<CameraShakeService>().AsSingle();
             Container.Bind<ICameraShakeSampler>().To<CameraShakeSampler>().AsSingle();
             Container.BindInterfacesTo<CameraShakeSystem>().AsSingle();
+            Container.BindInterfacesTo<CameraKickSystem>().AsSingle();
             Container.BindInterfacesTo<CameraFieldOfViewSystem>().AsSingle();
             Container.BindInterfacesTo<CameraLookSettingsApplier>().AsSingle();
             Container.BindInterfacesTo<CameraFieldOfViewSettingApplier>().AsSingle();

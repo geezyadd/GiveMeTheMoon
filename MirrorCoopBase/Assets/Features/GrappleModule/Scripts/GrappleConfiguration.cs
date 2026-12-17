@@ -44,12 +44,21 @@ namespace Features.GrappleModule {
         [Tooltip("The body stops colliding with the rock it stands on only once it is this close to its standing spot, " +
             "metres: a plant made from afar keeps the rock solid on the way, so the body hits it instead of passing through.")]
         [SerializeField, Min(0f)] private float _plantCollisionOffDistance = 0.6f;
+        [Tooltip("...and only once it moves slower than this against the rock, m/s: a body flying in hits the rock first.")]
+        [SerializeField, Min(0f)] private float _plantCollisionOffSpeed = 1.5f;
         [Tooltip("Pull toward the standing spot per metre off it, m/s².")]
         [SerializeField, Min(0f)] private float _plantStiffness = 80f;
         [Tooltip("Pull per m/s of speed off the planted point's own speed, m/s².")]
         [SerializeField, Min(0f)] private float _plantDamping = 14f;
         [Tooltip("The hold never pulls harder than this, m/s².")]
         [SerializeField, Min(0f)] private float _plantMaxAcceleration = 150f;
+        [Tooltip("How hard a body flying in to its standing spot (a drill plant made from afar) is braked, m/s²: it " +
+            "comes in no faster than it could stop from at this braking; smaller brakes earlier and softer.")]
+        [SerializeField, Min(0f)] private float _plantApproachBraking = 20f;
+        [Tooltip("The speed a body flying in still has as it reaches its standing spot, metres a second.")]
+        [SerializeField, Min(0f)] private float _plantApproachEndSpeed = 1f;
+        [Tooltip("The approach brake never slows the body harder than this, m/s².")]
+        [SerializeField, Min(0f)] private float _plantMaxBrake = 400f;
         [Tooltip("How long the body and the view take to turn feet to the rock and back upright, seconds.")]
         [SerializeField, Min(0.01f)] private float _plantTurnSeconds = 0.25f;
         [Tooltip("Whether the view turns with the body standing on a rock's side. Off: the view stays level, only the " +
@@ -108,6 +117,9 @@ namespace Features.GrappleModule {
         public float PlantCollisionOffDistance =>
             _plantCollisionOffDistance;
 
+        public float PlantCollisionOffSpeed =>
+            _plantCollisionOffSpeed;
+
         public float PlantStiffness =>
             _plantStiffness;
 
@@ -116,6 +128,15 @@ namespace Features.GrappleModule {
 
         public float PlantMaxAcceleration =>
             _plantMaxAcceleration;
+
+        public float PlantApproachBraking =>
+            _plantApproachBraking;
+
+        public float PlantApproachEndSpeed =>
+            _plantApproachEndSpeed;
+
+        public float PlantMaxBrake =>
+            _plantMaxBrake;
 
         public float PlantTurnSeconds =>
             _plantTurnSeconds;

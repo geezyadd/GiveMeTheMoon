@@ -75,8 +75,23 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   to a heavy rock, a light rock flies to the player.
 - `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Plant Stand Height` 0.8 m (1 left the feet 0.3 m over the rock), `Plant Stiffness` 80, `Plant Damping` 14, `Plant Max
   Acceleration` 150, `Plant Turn Seconds` 0.25, `Plant Turns View` off (since 2026-12-17: the view stays level, only the body turns; on, it turns with the body), `Plant View Turn Seconds` 0.6 (the view's own eased turn, `GrapplePlantTurn.EasedStep`, since 2026-12-17: the body's 0.25 s turn on the view sickened), `Reeled
-  Length` 3 m, `Reel Speed` 25 m/s (10 → 25 on 2026-12-16), `Aim Mask`, `Aim Assist Radius` 0.8 m (since 2026-12-17: the hook also takes something nearer just off the aim line, a sphere sweep, so small rocks are easier to hook), `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
+  Length` 3 m, `Reel Speed` 25 m/s (10 → 25 on 2026-12-16), `Plant Approach Braking` 20 m/s², `Plant Approach End
+  Speed` 30 m/s (the slowest the brake lets the approach get; set by the user, was 1), `Plant Max Brake` 400 m/s² (since 2026-12-17: a body flying in to its standing spot, a drill plant made
+  from afar while the reel flings it, comes in no faster than `GrapplePlantSpring.StopSpeed` and stops at the spot
+  instead of passing through the rock; `GrapplePlantSpring.Brake` on top of the hold in `GrapplePlantHold`). While
+  the body still flies in (until it stops closing in or is within 0.1 m of its spot) the hold damps only its sideways
+  speed (`GrapplePlantSpring.Landing`): the full damping slowed every drill plant to a soft touch whatever the end
+  speed. The rock stays solid until the body is within `Plant Collision Off Distance` and moves slower than `Plant
+  Collision Off Speed` 1.5 m/s against it, so the ragdoll hits the rock first (since 2026-12-17), `Aim Mask`, `Aim Assist Radius` 0.8 m (since 2026-12-17: the hook also takes something nearer just off the aim line, a sphere sweep, so small rocks are easier to hook), `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
   `Max Acceleration` 150 (60 → 150 on 2026-12-16: a far hook pulls harder; a close one is far below the cap) (all on the reduced mass), `Release Aim Angle` 15°, `Aimed Line Color` red-orange.
+
+`GrappleRockBreakReaction` (on `DummyPlayer`, owner's peer; since 2026-12-17; refs: the grapple, the
+`PlayerAnimationDriver`): a dive rock bursting within `Break Reach Per Meter` × its size pushes the body away from it
+(`Break Recoil Speed`, a velocity change on all limbs), kicks the view away from it (`ICameraKickService`: up when it is
+in front, away from its side, a little roll) and, when the player's own drill bit near it in the last 0.3 s, holds the
+body's pose for `Break Hit Stop Seconds` (`PlayerAnimationDriver.HoldPose`). All of it fades with the distance
+(smoothstep) and scales with the rock's size over `Break Reference Size` (0.5 to 2 times). Checked on the host: a
+Medium rock 1.5 m off its surface pushed the body to about 4.4 m/s away, then the drift's damping slowed it.
 
 The hand-hold prototype's input (`PlayerHandHoldInput`) is disabled on `DummyPlayer` since then: the button is the rope's.
 

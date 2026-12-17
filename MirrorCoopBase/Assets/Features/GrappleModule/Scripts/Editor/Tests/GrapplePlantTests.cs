@@ -25,6 +25,52 @@ namespace Features.GrappleModule.Editor.Tests {
         }
 
         [Test]
+        public void BodyFlyingInFastIsBrakedToItsStopSpeed() {
+            Vector3 braked = GrapplePlantSpring.Brake(Vector3.zero, Vector3.up * 25f, Vector3.up * 5f, Vector3.zero,
+                Vector3.zero, 20f, 1f, 10000f, 0.02f);
+            float closing = 25f + braked.y * 0.02f;
+            Assert.AreEqual(GrapplePlantSpring.StopSpeed(5f, 20f, 1f), closing, 0.001f);
+        }
+
+        [Test]
+        public void SlowBodyIsNotBraked() {
+            Vector3 hold = Vector3.up * 3f;
+            Vector3 braked = GrapplePlantSpring.Brake(Vector3.zero, Vector3.up * 2f, Vector3.up * 5f, Vector3.zero, hold,
+                20f, 1f, 400f, 0.02f);
+            Assert.AreEqual(hold, braked);
+        }
+
+        [Test]
+        public void BodyFlyingInStopsNearItsSpot() {
+            Vector3 position = Vector3.zero;
+            Vector3 velocity = Vector3.up * 25f;
+            Vector3 spot = Vector3.up * 30f;
+            for (int i = 0; i < 500; i++) {
+                Vector3 hold = GrapplePlantSpring.Acceleration(position, velocity, spot, Vector3.zero, 80f, 14f, 150f);
+                velocity += GrapplePlantSpring.Brake(position, velocity, spot, Vector3.zero, hold, 20f, 1f, 400f, 0.02f) * 0.02f;
+                position += velocity * 0.02f;
+                Assert.Less(position.y, spot.y + 0.3f);
+            }
+
+            Assert.AreEqual(spot.y, position.y, 0.05f);
+            Assert.Less(velocity.magnitude, 0.1f);
+        }
+
+        [Test]
+        public void LandingHoldDoesNotDampTheSpeedTowardTheSpot() {
+            Vector3 landing = GrapplePlantSpring.Landing(Vector3.zero, Vector3.up * 10f, Vector3.up * 0.5f, Vector3.zero,
+                80f, 14f, 150f);
+            Assert.AreEqual(40f, landing.y, 0.001f);
+        }
+
+        [Test]
+        public void LandingHoldDampsTheSidewaysSpeed() {
+            Vector3 landing = GrapplePlantSpring.Landing(Vector3.zero, Vector3.right * 2f, Vector3.up * 0.5f, Vector3.zero,
+                80f, 14f, 150f);
+            Assert.AreEqual(-28f, landing.x, 0.001f);
+        }
+
+        [Test]
         public void PlantedBodyTurnsItsUpToTheNormal() {
             Quaternion tilt = Quaternion.identity;
             for (int i = 0; i < 200; i++)

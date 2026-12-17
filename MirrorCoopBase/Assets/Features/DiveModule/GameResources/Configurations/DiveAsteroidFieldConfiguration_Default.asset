@@ -41,6 +41,12 @@ MonoBehaviour:
   _glowFlickerDamage: 0.75
   _glowFlickerAmount: 0.35
   _glowFlickerSpeed: 14
+  _breakReachPerMeter: 3
+  _breakReferenceSize: 2
+  _breakRecoilSpeed: 4
+  _breakKickDegrees: 2.5
+  _breakKickSeconds: 0.35
+  _breakHitStopSeconds: 0
   _idleSpinDegreesPerSecond: {x: 4, y: 12}
   _idleSpinRecovery: 80
   _sizeClasses:
