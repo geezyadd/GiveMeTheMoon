@@ -93,6 +93,16 @@ body's pose for `Break Hit Stop Seconds` (`PlayerAnimationDriver.HoldPose`). All
 (smoothstep) and scales with the rock's size over `Break Reference Size` (0.5 to 2 times). Checked on the host: a
 Medium rock 1.5 m off its surface pushed the body to about 4.4 m/s away, then the drift's damping slowed it.
 
+The drawn rope (`GrappleLine`, since 2026-12-17; each peer on its own, nothing synced): `Line Points` 16 points,
+bent by `GrappleLineShape` (a parabola sag plus a sine shake). `GrappleLineMotion` flies the rope out to a new hook
+over `Line Fly Seconds` 0.18 (was 0.12), loose (a sag of `Line Throw Sag Share` 0.15 of the gap, at most `Line Throw Max Sag`
+4 m, that pulls taut over `Line Throw Settle Seconds` 0.5 after the hook), and shakes it once the hook bites (`Line
+Hook Wave` 0.25 m); with the feet planted the rope is drawn taut; while the rope is longer
+than the gap it sags like a hanging rope (`Line Sag Share` 1, at most `Line Max Sag` 3 m, swaying `Line Sway Degrees`
+15° at `Line Sway Speed` 0.6), and a sag of at least `Line Snap Min Sag` 0.2 m that pulls taut shakes it
+(`Line Snap Wave Per Sag` 0.5, at most 0.5 m; shakes die over `Line Wave Seconds` 0.3 at `Line Wave Frequency` 9 with
+`Line Wave Bends` 3) and kicks the owner's view (`Line Snap Kick Degrees` 0.8 over 0.2 s).
+
 The hand-hold prototype's input (`PlayerHandHoldInput`) is disabled on `DummyPlayer` since then: the button is the rope's.
 
 ## Known problem: the body passes through rocks (open, 2026-12-17)

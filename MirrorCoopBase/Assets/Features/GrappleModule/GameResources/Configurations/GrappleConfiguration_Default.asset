@@ -19,6 +19,24 @@ MonoBehaviour:
   _aimAssistMaxDegrees: 5
   _releaseAimAngle: 15
   _aimedLineColor: {r: 1, g: 0.35, b: 0.25, a: 1}
+  _linePoints: 16
+  _lineSagShare: 1
+  _lineMaxSag: 3
+  _lineSwayDegrees: 15
+  _lineSwaySpeed: 0.6
+  _lineThrowSagShare: 0.15
+  _lineThrowMaxSag: 4
+  _lineThrowSettleSeconds: 0.5
+  _lineFlySeconds: 0.18
+  _lineHookWave: 0.25
+  _lineSnapWavePerSag: 0.5
+  _lineMaxSnapWave: 0.5
+  _lineSnapMinSag: 0.2
+  _lineWaveSeconds: 0.3
+  _lineWaveFrequency: 9
+  _lineWaveBends: 3
+  _lineSnapKickDegrees: 0.8
+  _lineSnapKickSeconds: 0.2
   _originHeight: 0.3
   _minLength: 1.5
   _reeledLength: 3

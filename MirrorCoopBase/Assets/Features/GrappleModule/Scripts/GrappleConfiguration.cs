@@ -18,6 +18,38 @@ namespace Features.GrappleModule {
         [SerializeField, Range(0f, 90f)] private float _releaseAimAngle = 15f;
         [Tooltip("The colour of the rope the release button would let go of, on its owner's screen.")]
         [SerializeField] private Color _aimedLineColor = new(1f, 0.35f, 0.25f, 1f);
+        [Header("Rope look (drawn on each peer on its own)")]
+        [Tooltip("How many points the drawn rope bends through.")]
+        [SerializeField, Range(2, 64)] private int _linePoints = 16;
+        [Tooltip("How deep a slack rope sags, as a share of a hanging rope's sag for its slack.")]
+        [SerializeField, Min(0f)] private float _lineSagShare = 1f;
+        [Tooltip("A slack rope never sags deeper than this, metres.")]
+        [SerializeField, Min(0f)] private float _lineMaxSag = 3f;
+        [Tooltip("How far a sagging rope sways around its line, degrees, and how fast, swings a second.")]
+        [SerializeField, Min(0f)] private float _lineSwayDegrees = 15f;
+        [SerializeField, Min(0f)] private float _lineSwaySpeed = 0.6f;
+        [Tooltip("A thrown rope hangs loose: right after the shot it sags by this share of the gap to the hook...")]
+        [SerializeField, Min(0f)] private float _lineThrowSagShare = 0.15f;
+        [Tooltip("...at most this deep, metres...")]
+        [SerializeField, Min(0f)] private float _lineThrowMaxSag = 4f;
+        [Tooltip("...and pulls taut over this long after it hooked, seconds. A rope with the feet planted is always taut.")]
+        [SerializeField, Min(0.01f)] private float _lineThrowSettleSeconds = 0.5f;
+        [Tooltip("How long the rope takes to fly out to where it hooked, seconds.")]
+        [SerializeField, Min(0.01f)] private float _lineFlySeconds = 0.12f;
+        [Tooltip("How far the rope shakes sideways once the hook bites, metres.")]
+        [SerializeField, Min(0f)] private float _lineHookWave = 0.25f;
+        [Tooltip("How far a slack rope shakes sideways as it snaps taut, metres per metre of the sag it had (capped below).")]
+        [SerializeField, Min(0f)] private float _lineSnapWavePerSag = 0.5f;
+        [SerializeField, Min(0f)] private float _lineMaxSnapWave = 0.5f;
+        [Tooltip("A rope counts as snapping taut only if it had at least this much sag, metres.")]
+        [SerializeField, Min(0f)] private float _lineSnapMinSag = 0.2f;
+        [Tooltip("How long a shake of the rope dies down over, seconds; how many swings a second; how many bends along it.")]
+        [SerializeField, Min(0.01f)] private float _lineWaveSeconds = 0.3f;
+        [SerializeField, Min(0f)] private float _lineWaveFrequency = 9f;
+        [SerializeField, Range(1, 8)] private int _lineWaveBends = 3;
+        [Tooltip("The view's kick of the rope's owner as the rope snaps taut, degrees, over seconds; 0 is off.")]
+        [SerializeField, Min(0f)] private float _lineSnapKickDegrees = 0.8f;
+        [SerializeField, Min(0.01f)] private float _lineSnapKickSeconds = 0.2f;
         [Tooltip("The rope starts this high over the body's centre, metres.")]
         [SerializeField] private float _originHeight = 0.3f;
         [Tooltip("The rope never gets shorter than this when it hooks, metres.")]
@@ -82,6 +114,25 @@ namespace Features.GrappleModule {
 
         public Color AimedLineColor =>
             _aimedLineColor;
+
+        public int LinePoints => _linePoints;
+        public float LineSagShare => _lineSagShare;
+        public float LineMaxSag => _lineMaxSag;
+        public float LineSwayDegrees => _lineSwayDegrees;
+        public float LineSwaySpeed => _lineSwaySpeed;
+        public float LineFlySeconds => _lineFlySeconds;
+        public float LineThrowSagShare => _lineThrowSagShare;
+        public float LineThrowMaxSag => _lineThrowMaxSag;
+        public float LineThrowSettleSeconds => _lineThrowSettleSeconds;
+        public float LineHookWave => _lineHookWave;
+        public float LineSnapWavePerSag => _lineSnapWavePerSag;
+        public float LineMaxSnapWave => _lineMaxSnapWave;
+        public float LineSnapMinSag => _lineSnapMinSag;
+        public float LineWaveSeconds => _lineWaveSeconds;
+        public float LineWaveFrequency => _lineWaveFrequency;
+        public int LineWaveBends => _lineWaveBends;
+        public float LineSnapKickDegrees => _lineSnapKickDegrees;
+        public float LineSnapKickSeconds => _lineSnapKickSeconds;
 
         public float OriginHeight =>
             _originHeight;

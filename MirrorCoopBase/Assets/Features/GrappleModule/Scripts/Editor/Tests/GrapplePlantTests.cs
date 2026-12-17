@@ -71,6 +71,26 @@ namespace Features.GrappleModule.Editor.Tests {
         }
 
         [Test]
+        public void TautRopeDoesNotSag() =>
+            Assert.AreEqual(0f, GrappleLineShape.Sag(10f, 0f), 0.0001f);
+
+        [Test]
+        public void SagIsDeepestInTheMiddle() {
+            Vector3 middle = GrappleLineShape.Point(Vector3.zero, Vector3.right * 10f, 0.5f, Vector3.down, 2f,
+                Vector3.forward, 0f, 3, 0f);
+            Vector3 end = GrappleLineShape.Point(Vector3.zero, Vector3.right * 10f, 1f, Vector3.down, 2f,
+                Vector3.forward, 0f, 3, 0f);
+            Assert.AreEqual(-2f, middle.y, 0.0001f);
+            Assert.AreEqual(0f, end.y, 0.0001f);
+        }
+
+        [Test]
+        public void SagHangsDownOffTheRope() {
+            Vector3 direction = GrappleLineShape.SagDirection(Vector3.right, 0f);
+            Assert.AreEqual(-1f, direction.y, 0.0001f);
+        }
+
+        [Test]
         public void PlantedBodyTurnsItsUpToTheNormal() {
             Quaternion tilt = Quaternion.identity;
             for (int i = 0; i < 200; i++)
