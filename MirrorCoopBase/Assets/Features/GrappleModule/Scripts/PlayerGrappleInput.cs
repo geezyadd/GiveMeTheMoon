@@ -181,13 +181,18 @@ namespace Features.GrappleModule {
             return isFound;
         }
 
-        // A hit at distance 0 is a collider a sweep started inside: it has no point. The player's own body is skipped.
+        // A hit at distance 0 is a collider a sweep started inside: it has no point. The player's own body is skipped,
+        // and so is an object that is no longer spawned here (a rock that just burst keeps its colliders until the end
+        // of the frame its destroy message arrived in).
         private bool IsUsable(RaycastHit hit) {
             if (hit.distance <= 0f)
                 return false;
 
             NetworkIdentity owner = hit.collider.GetComponentInParent<NetworkIdentity>();
-            return owner == null || owner != _grapple.netIdentity;
+            if (owner == null)
+                return true;
+
+            return owner != _grapple.netIdentity && owner.netId != 0 && NetworkClient.spawned.ContainsKey(owner.netId);
         }
     }
 }

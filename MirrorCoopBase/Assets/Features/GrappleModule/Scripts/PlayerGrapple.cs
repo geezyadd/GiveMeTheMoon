@@ -31,8 +31,11 @@ namespace Features.GrappleModule {
             _anchor = GrappleAnchor.None;
 
         // The point is in the target's local space, or in world space with no target.
+        // The target goes as its net id, not as a NetworkIdentity: one the server has already destroyed (a rock that
+        // burst while the request was on its way) would arrive as null and turn the target-local point into a world
+        // point near the origin, hooking the station.
         public void RequestHook(NetworkIdentity target, Vector3 point) =>
-            CmdHook(target, point);
+            CmdHook(target != null ? target.netId : GrappleAnchor.NO_TARGET, point);
 
         public void RequestRelease() =>
             CmdRelease();
@@ -78,14 +81,17 @@ namespace Features.GrappleModule {
             _anchor = GrappleAnchor.None;
 
         [Command]
-        private void CmdHook(NetworkIdentity target, Vector3 point) {
+        private void CmdHook(uint targetNetId, Vector3 point) {
+            NetworkIdentity target = null;
+            if (targetNetId != GrappleAnchor.NO_TARGET && TryFindSpawned(targetNetId, out target) == false)
+                return;
+
             Vector3 worldPoint = target != null ? target.transform.TransformPoint(point) : point;
             // The rope hooks at any distance (since 2026-12-16): its length is that distance, the pull is the same.
             float distance = Vector3.Distance(Origin, worldPoint);
             if (target == netIdentity)
                 return;
 
-            uint targetNetId = target != null ? target.netId : GrappleAnchor.NO_TARGET;
             _anchor = new GrappleAnchor(targetNetId, point, _rope.LengthAt(distance), NetworkTime.time);
         }
 
