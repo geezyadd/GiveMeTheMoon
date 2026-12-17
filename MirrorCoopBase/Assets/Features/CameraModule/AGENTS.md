@@ -14,6 +14,11 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
 - The camera does not know about Grab: `IGameCameraService.LookApplied` fires in `PresentNow()` after
   `ApplyLookRig()` and before the brain update; `HeldItemFollowSystem` (Grab) listens to it. The frame order is the
   same as before.
+- **Speed widening** (since 2026-12-17): `CameraSpeedWidening` (every frame) widens the view as the local player's
+  body moves fast (its own speed, a carrier's carry taken off): from `Speed Widening Start Speed` 8 m/s to `Full Speed`
+  30 m/s by up to `Speed Widening Degrees` 18 (10 at first; smoothstep), widening over `Rise Seconds` 0.2 and narrowing back over
+  `Fall Seconds` 0.5 (`CameraCatalog`). It goes into `CameraFieldOfViewModel.SpeedWidening`, which
+  `CameraFieldOfViewSystem` adds to every camera's field of view; only the player's own view.
 - **View kicks** (since 2026-12-17): `ICameraKickService.AddKick(eulerDegrees, seconds)` (Contracts) is a one-way
   jolt of the view (pitch, yaw, roll; positive pitch looks down): it reaches its full turn in the first 15 % of its
   time and eases back (`CameraKick`). `CameraKickSystem` adds all kicks to the look pivot in `LookApplied`, scaled by

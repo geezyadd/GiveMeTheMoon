@@ -17,6 +17,11 @@ MonoBehaviour:
   _minPitch: -89
   _maxPitch: 89
   _thirdPersonFieldOfViewOffset: 20
+  _speedWideningStartSpeed: 8
+  _speedWideningFullSpeed: 30
+  _speedWideningDegrees: 18
+  _speedWideningRiseSeconds: 0.2
+  _speedWideningFallSeconds: 0.5
   _fpCameraPrefab: {fileID: 1189232536859529701, guid: f47d66d69667c9242a8f1135e0c1ee32, type: 3}
   _tpCameraPrefab: {fileID: 7386267856119321941, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
   _shipCameraPrefab: {fileID: 875839204513401500, guid: 15cec76e01fb8fa488cdeb9587bc7e7e, type: 3}

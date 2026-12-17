@@ -23,6 +23,7 @@ namespace Features.CameraModule.Scripts {
             Container.BindInterfacesTo<CameraShakeSystem>().AsSingle();
             Container.BindInterfacesTo<CameraKickSystem>().AsSingle();
             Container.BindInterfacesTo<CameraFieldOfViewSystem>().AsSingle();
+            Container.BindInterfacesTo<CameraSpeedWidening>().AsSingle();
             Container.BindInterfacesTo<CameraLookSettingsApplier>().AsSingle();
             Container.BindInterfacesTo<CameraFieldOfViewSettingApplier>().AsSingle();
             Container.BindInterfacesTo<CameraShakeStrengthSettingApplier>().AsSingle();
