@@ -78,13 +78,21 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 - **Break feel** (2026-12-17): a rock that bursts reports itself on every peer through `DiveRockBreakModel` (local,
   bound in `DataInstaller`; the middle of its rock and its widest size). The player feels it through GrappleModule's
   `GrappleRockBreakReaction`; its numbers are the configuration's "Break feel" block (reach 3 m per metre of size,
-  reference size 2 m, recoil 4 m/s, view kick 2.5° over 0.35 s, hit stop 0.3 s, was 0.07 s). No debris pieces by choice.
+  reference size 2 m, recoil 4 m/s, view kick 2.5° over 0.35 s, hit stop 0.3 s, was 0.07 s), and since 2026-12-17 a
+  screen shake `Break Shake` (`CameraShake_RockBreak`: 3°, 0.03 m, 14 swings a second over 0.4 s) at the burst's
+  strength. No debris pieces by choice.
 - **Break flash** (2026-12-17): `DiveAsteroidHealth.Burst` plays the configuration's `Break Flash` (VfxModule's
   `GameResources/Effects/RockBreakFlashVfx`, prefab `RockBreakFlash`: the explosion pack's small 360 v2 with only its
   `FlashCenter` and two flares on, moved down to the root (the pack's sits 3 m up) and tinted green
 (0.4, 1, 0.55), plus `FlashLight`: a one-particle emitter whose Lights module lights a green point light (template
 `FlashLightTemplate`, intensity 25 (was 8) rising in 0.06 s and fading over 0.7 s, range 20 m (was 12))) at the rock's middle on every peer, scaled by `Break Flash Scale Per Meter` 0.2 per
   metre of the rock's size.
+- **Break sparks** (2026-12-17): with the flash, `Burst` plays `Break Sparks` once at the rock's middle on every peer,
+  scale = the rock's size (`GameResources/Effects/RockBreakSparksVfx`, prefab `RockBreakSparks`: a copy of
+  WeaponModule's `PistolImpact`, the drill's hit, with only its streaks `StretchedParticlesImpact` (9, speed 1-2, life
+  0.1-0.25 s, size 0.03-0.06) and dots `ParticlesFloating01` (3-5, speed 0.4-0.8, size 0.015-0.075) on, green (0.4, 1,
+  0.55), flying out of a 0.25 sphere in local space scaled with the hierarchy, authored for a 1 m rock, so they end
+  just past its surface).
 - Prefabs `GameResources/Prefabs/DiveAsteroid_A/B/C` (PolyOne `SM_Rocks_02/09/05`, normalised to 1 m, convex mesh
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
   Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's

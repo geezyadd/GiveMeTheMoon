@@ -122,6 +122,8 @@ namespace Features.DiveModule {
             if (_vfx != null && _configuration.BreakFlash != null)
                 _vfx.Play(_configuration.BreakFlash, bounds.center, Quaternion.identity,
                     diameter * _configuration.BreakFlashScalePerMeter);
+            if (_vfx != null && _configuration.BreakSparks != null)
+                _vfx.Play(_configuration.BreakSparks, bounds.center, Quaternion.identity, diameter);
         }
 
         private void OnHealthChanged(float previous, float current) =>

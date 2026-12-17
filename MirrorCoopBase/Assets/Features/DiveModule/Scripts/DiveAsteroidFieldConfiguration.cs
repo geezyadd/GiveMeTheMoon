@@ -72,7 +72,11 @@ namespace Features.DiveModule {
         [SerializeField] private Features.VfxModule.VfxDefinition _breakFlash;
         [Tooltip("The flash's scale per metre of the rock's size (scale 1 is the pack's small explosion).")]
         [SerializeField, Min(0f)] private float _breakFlashScalePerMeter = 0.2f;
+        [Tooltip("The drill's green sparks and streaks flying a little past a rock that breaks, played once on every peer; scale = the rock's size (authored for 1 m).")]
+        [SerializeField] private Features.VfxModule.VfxDefinition _breakSparks;
         [Header("Break feel (the local player near a rock that bursts)")]
+        [Tooltip("The screen shake of a rock bursting near the local player, at the burst's strength (distance and size).")]
+        [SerializeField] private Features.CameraModule.Contracts.CameraShakeProfile _breakShake;
         [Tooltip("How far from a bursting rock's middle the player feels it, metres per metre of the rock's size.")]
         [SerializeField, Min(0f)] private float _breakReachPerMeter = 3f;
         [Tooltip("The rock size the numbers below are for, metres; a bigger rock hits harder, a smaller one softer.")]
@@ -119,6 +123,8 @@ namespace Features.DiveModule {
         public float ShaftFlySeconds => _shaftFlySeconds;
         public Features.VfxModule.VfxDefinition BreakFlash => _breakFlash;
         public float BreakFlashScalePerMeter => _breakFlashScalePerMeter;
+        public Features.VfxModule.VfxDefinition BreakSparks => _breakSparks;
+        public Features.CameraModule.Contracts.CameraShakeProfile BreakShake => _breakShake;
         public float BreakReachPerMeter => _breakReachPerMeter;
         public float BreakReferenceSize => _breakReferenceSize;
         public float BreakRecoilSpeed => _breakRecoilSpeed;

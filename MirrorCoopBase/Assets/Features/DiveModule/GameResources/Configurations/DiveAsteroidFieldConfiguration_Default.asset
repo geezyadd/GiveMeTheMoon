@@ -43,6 +43,8 @@ MonoBehaviour:
   _glowFlickerSpeed: 14
   _breakFlash: {fileID: 11400000, guid: 48b8232b5f1530449a406dbaba6d1ed2, type: 2}
   _breakFlashScalePerMeter: 0.2
+  _breakSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
+  _breakShake: {fileID: 11400000, guid: 2b819a2f1f04473ba7c5861dcb1e1316, type: 2}
   _breakReachPerMeter: 3
   _breakReferenceSize: 2
   _breakRecoilSpeed: 4
