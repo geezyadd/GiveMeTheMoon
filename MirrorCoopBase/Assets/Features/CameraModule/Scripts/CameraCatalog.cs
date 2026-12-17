@@ -5,8 +5,10 @@ namespace Features.CameraModule.Scripts {
     public sealed class CameraCatalog : ScriptableObject {
         [SerializeField] private string _startupCameraId = CameraIds.TPCamera;
         [SerializeField] private float _defaultBlendSeconds = 0.45f;
-        [SerializeField] private float _minPitch = -70f;
-        [SerializeField] private float _maxPitch = 70f;
+        [Tooltip("How far the look turns down (negative) and up, degrees: 89 is almost straight down / up (90 would lose " +
+            "the yaw). Was -70 / 70 until 2026-12-17.")]
+        [SerializeField, Range(-89f, 0f)] private float _minPitch = -89f;
+        [SerializeField, Range(0f, 89f)] private float _maxPitch = 89f;
         [Tooltip("The third-person camera's field of view is the first-person one (a player setting) plus this, in degrees.")]
         [SerializeField] private float _thirdPersonFieldOfViewOffset = 20f;
         [SerializeField] private GameCamera _fpCameraPrefab;

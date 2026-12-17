@@ -32,6 +32,11 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   (`OverboardDriftBody.SetDriftDamping`, which `ShipOverboardItemSystem` uses instead of the items' 1.2 / 0.4).
   Weightlessness is not its own: the drift body puts it under `ShipOverboardItemSystem` like an item, so it drifts off
   the platform, falls with gravity on it, and is removed past 100 m from every area.
+- **Idle spin (2026-12-17):** a free rock turns slowly around a random axis at a random speed of `Idle Spin Degrees Per
+  Second` (4-12 since 2026-12-17, was 2-6) in the field configuration: the server picks it at the spawn and `DiveAsteroid` steers the body's spin
+  back to it each physics step at `Idle Spin Recovery` (80 deg/s², was 30; above the drift's spin damping, 60 at 12 deg/s, so it runs at about
+  90 % of the picked speed). A rope on the rock stops it (GrappleModule's `GrapplePull` calls `ServerHoldSpin` when it
+  takes the rock, `ServerReleaseSpin` when it leaves it), and the drift's spin damping (5) calms the rock.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = the size class's `Health`
   (since 2026-12-17: Small 15, Medium 30, Large 45, so 0.5, 1 and 1.5 s of drilling at the drill's 30 a second; it reads
@@ -39,7 +44,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   (`DiveAsteroidHealthRule`; was the only rule: a 0.9 m rock took 3 hammer blows of 10 and a 6 m one 18); at no health the server
   destroys it (no crystals yet). Just before, the rock **bursts** on every peer with the field rocks' break effect (FlightFieldModule's `IFieldRockBreakEffectPool`: chunks in the rock's own material and dust, sized by the rock's bounds, at the scene root): the host plays it at once (it shares the object with its server, so a call would arrive after the removal), the others through `RpcBreak`, sent before the removal message. Checked on the host: one burst per broken rock. The health is
   a SyncVar; every peer darkens the rock by the damage (`DiveAsteroidDamageTint` on the `Rock` child: the material's
-  base colour × white → `Broken Tint` (0.3 grey), through a property block). `DiveAsteroidHitbox` on the `Rock`
+  base colour × white → `Broken Tint`, through a property block; `Broken Tint` is white since 2026-12-17, was 0.3 grey:
+  a damaged rock no longer darkens, the cracks show the damage). `DiveAsteroidHitbox` on the `Rock`
   collider gives a ray the target id. The rocks are on layer Default, which the hammer and the pistol strike.
 - **Cracks** (2026-12-14): every hit of a weapon opens a crack where it lands, or deepens the crack whose start is
   nearer than `Crack Merge Share` (0.3) of the rock's size; at most `Max Cracks` (8), past that a hit deepens the
@@ -50,8 +56,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   index (`DiveAsteroidCrackPattern`: 2-3 zigzag arms, some with a side branch, each point put back on the rock's
   collider by a ray toward its middle) and draws them as one mesh of thin strips lifted 1 cm off the surface
   (`DiveAsteroidCrackMesh`), each up to its growth (`DiveAsteroidCrackRule.Growth`: a quarter from the first hit,
-  full once 35 % of the rock's health went into it), narrowing toward the tip. Numbers are in the field
-  configuration's Cracks block (arm 0.45 and step 0.06 of the size, width 0.03 m per metre of size). Checked on the
+  full once 80 % of the rock's health went into it), narrowing toward the tip. Numbers are in the field
+  configuration's Cracks block (arm 1.2 and step 0.06 of the size, width 0.03 m per metre of size; since 2026-12-17
+  the arms wrap over the whole rock and keep growing until it nearly breaks, were arm 0.45 and full at 35 %). Checked on the
   host by rendering a hit rock; not checked by eye in play nor with two players.
 - Prefabs `GameResources/Prefabs/DiveAsteroid_A/B/C` (PolyOne `SM_Rocks_02/09/05`, normalised to 1 m, convex mesh
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To

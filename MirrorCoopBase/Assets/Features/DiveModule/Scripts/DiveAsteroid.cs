@@ -8,7 +8,9 @@ namespace Features.DiveModule {
     // every rock of the class whatever its width, and how fast its drift and spin die down off the platforms. The
     // server sets the class before the spawn, which carries it to every peer, so every peer has the same mass (a
     // rope's pull uses it on the puller's peer too). Its OverboardDriftBody makes it fall on a platform and drift
-    // weightless off it, like an item. The server simulates it; clients see it by its network body.
+    // weightless off it, like an item. The server simulates it; clients see it by its network body. While no rope
+    // holds it, the server keeps it turning slowly around a random axis (its idle spin); a rope on it (the grapple
+    // calls ServerHoldSpin / ServerReleaseSpin) stops that, and the drift's spin damping calms it.
     public sealed class DiveAsteroid : NetworkBehaviour {
         [SerializeField] private Rigidbody _body;
         [SerializeField] private OverboardDriftBody _driftBody;
@@ -16,6 +18,8 @@ namespace Features.DiveModule {
         [SyncVar] private int _sizeClass;
 
         private DiveAsteroidFieldConfiguration _configuration;
+        private Vector3 _idleSpin;
+        private int _spinHolds;
 
         [Inject]
         private void InjectDependencies(DiveAsteroidFieldConfiguration configuration) =>
@@ -26,11 +30,30 @@ namespace Features.DiveModule {
             _sizeClass = sizeClass;
 
         public override void OnStartServer() {
+            float speed = Random.Range(_configuration.MinIdleSpinDegreesPerSecond, _configuration.MaxIdleSpinDegreesPerSecond);
+            _idleSpin = Random.onUnitSphere * (speed * Mathf.Deg2Rad);
             if (TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) == false)
                 return;
 
             _body.mass = sizeClass.Mass;
             _driftBody.SetDriftDamping(sizeClass.DriftLinearDamping, sizeClass.DriftAngularDamping);
+        }
+
+        // A rope took hold of the rock: its idle spin stops until every rope on it let go.
+        [Server]
+        public void ServerHoldSpin() =>
+            _spinHolds++;
+
+        [Server]
+        public void ServerReleaseSpin() =>
+            _spinHolds = Mathf.Max(_spinHolds - 1, 0);
+
+        private void FixedUpdate() {
+            if (isServer == false || _spinHolds > 0 || _body.isKinematic)
+                return;
+
+            float step = _configuration.IdleSpinRecovery * Mathf.Deg2Rad * Time.fixedDeltaTime;
+            _body.angularVelocity = Vector3.MoveTowards(_body.angularVelocity, _idleSpin, step);
         }
 
         public override void OnStartClient() {

@@ -37,6 +37,13 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _crackWidthPerMeter = 0.03f;
         [Tooltip("How far the crack lies over the surface, metres, so the rock does not hide it.")]
         [SerializeField, Min(0f)] private float _crackLift = 0.01f;
+        [Header("Idle spin")]
+        [Tooltip("A free rock (no rope on it) turns slowly around a random axis at a random speed in this range, degrees " +
+            "a second. A rope on it stops this and the drift's spin damping calms it.")]
+        [SerializeField] private Vector2 _idleSpinDegreesPerSecond = new(4f, 12f);
+        [Tooltip("How fast a free rock's spin comes back to its idle spin, degrees a second per second (above the drift's " +
+            "spin damping, which takes about 5 x the spin: 60 at 12 deg/s).")]
+        [SerializeField, Min(0f)] private float _idleSpinRecovery = 80f;
         [SerializeField] private DiveAsteroidSizeClass[] _sizeClasses = Array.Empty<DiveAsteroidSizeClass>();
 
         public int Seed => _seed;
@@ -54,6 +61,9 @@ namespace Features.DiveModule {
         public float CrackStepShare => _crackStepShare;
         public float CrackWidthPerMeter => _crackWidthPerMeter;
         public float CrackLift => _crackLift;
+        public float MinIdleSpinDegreesPerSecond => Mathf.Min(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
+        public float MaxIdleSpinDegreesPerSecond => Mathf.Max(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
+        public float IdleSpinRecovery => _idleSpinRecovery;
         public DiveAsteroidSizeClass[] SizeClasses => _sizeClasses;
     }
 }

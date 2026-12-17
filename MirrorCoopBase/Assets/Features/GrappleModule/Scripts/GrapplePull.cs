@@ -1,5 +1,6 @@
 using Features.BackpackModule;
 using Features.CharacterMovableModule.Scripts.Body;
+using Features.DiveModule;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -92,12 +93,18 @@ namespace Features.GrappleModule {
                 targetBody = null;
 
             if (targetBody != _cappedBody) {
-                if (_cappedBody != null)
+                if (_cappedBody != null) {
                     _cappedBody.maxAngularVelocity = _cappedBodyMaxTurn;
+                    if (_cappedBody.TryGetComponent(out DiveAsteroid oldRock))
+                        oldRock.ServerReleaseSpin();
+                }
 
                 _cappedBody = targetBody;
-                if (targetBody != null)
+                if (targetBody != null) {
                     _cappedBodyMaxTurn = targetBody.maxAngularVelocity;
+                    if (targetBody.TryGetComponent(out DiveAsteroid rock))
+                        rock.ServerHoldSpin();
+                }
             }
 
             if (targetBody == null)

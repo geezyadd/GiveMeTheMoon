@@ -98,7 +98,7 @@ MonoBehaviour:
     AngularDampingMode: 0
     RotationDamping: {x: 0, y: 0, z: 0}
     QuaternionDamping: 0
-  FollowOffset: {x: 0, y: 0.35, z: -4.4}
+  FollowOffset: {x: 0.6, y: 0.35, z: -4.4}
 --- !u!114 &6453020337432075966
 MonoBehaviour:
   m_ObjectHideFlags: 0

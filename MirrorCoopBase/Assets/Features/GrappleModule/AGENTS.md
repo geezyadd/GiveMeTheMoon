@@ -20,7 +20,9 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 
 ## Assembly
 `Features.GrappleModule` (layer 6; references Mirror, Zenject, `InputModule`, `InputModuleRalization`,
-`CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`, `WeaponModule.Contracts`). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
+`CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`, `WeaponModule.Contracts`,
+`ActiveRagdollModule`, `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
+`DiveAsteroid.ServerHoldSpin` / `ServerReleaseSpin`)). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
   `CmdRelease`; the rope hooks at any distance (since 2026-12-16, was 12 m aim + 3 m server slack: no reach check, the
   aim ray has no length and keeps up to 64 hits for the nearest; `PlayerGrappleInput` also sweeps a sphere of `Aim Assist Radius` and, nearer than the exact hit, takes what it touches closest to the crosshair, at most `Aim Assist Max Degrees` 5° off it) and the server syncs one `GrappleAnchor`

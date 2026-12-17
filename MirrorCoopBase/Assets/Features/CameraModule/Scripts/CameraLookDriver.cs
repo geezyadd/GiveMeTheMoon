@@ -133,8 +133,8 @@ namespace Features.CameraModule.Scripts {
             yaw += look.x * sensitivity;
             pitch += look.y * sensitivity * invert;
 
-            float minPitch = _catalog != null ? _catalog.MinPitch : -70f;
-            float maxPitch = _catalog != null ? _catalog.MaxPitch : 70f;
+            float minPitch = _catalog != null ? _catalog.MinPitch : -89f;
+            float maxPitch = _catalog != null ? _catalog.MaxPitch : 89f;
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
             if (yaw > 180f || yaw < -180f)
                 yaw = Mathf.Repeat(yaw + 180f, 360f) - 180f;

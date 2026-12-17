@@ -18,15 +18,17 @@ MonoBehaviour:
   _heightSpread: 15
   _minGap: 1
   _healthPerMeter: 30
-  _brokenTint: {r: 0.3, g: 0.3, b: 0.3, a: 1}
+  _brokenTint: {r: 1, g: 1, b: 1, a: 1}
   _maxCracks: 8
   _crackMergeShare: 0.3
-  _crackFullDamageShare: 0.35
+  _crackFullDamageShare: 0.8
   _crackLeastGrowth: 0.25
-  _crackArmShare: 0.45
+  _crackArmShare: 1.2
   _crackStepShare: 0.06
   _crackWidthPerMeter: 0.03
   _crackLift: 0.01
+  _idleSpinDegreesPerSecond: {x: 4, y: 12}
+  _idleSpinRecovery: 80
   _sizeClasses:
   - _name: Small
     _count: 70
