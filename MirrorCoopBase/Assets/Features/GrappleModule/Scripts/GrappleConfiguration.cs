@@ -97,6 +97,14 @@ namespace Features.GrappleModule {
         [Tooltip("How long the view takes to turn with the body, eased in and out, seconds (about the time to get most " +
             "of the way). Slower than the body, so the turn does not sicken.")]
         [SerializeField, Min(0.01f)] private float _plantViewTurnSeconds = 0.6f;
+        [Header("Landing that breaks the rock (a weapon with a landing break speed)")]
+        [Tooltip("This close to its standing spot the body has landed, metres.")]
+        [SerializeField, Min(0f)] private float _landingTouchDistance = 1f;
+        [Tooltip("This close to its standing spot a body the rock has stopped has landed too, metres.")]
+        [SerializeField, Min(0f)] private float _landingNearDistance = 3f;
+        [Tooltip("The server takes a landing only with the body this close to the planted point, metres (the body it " +
+            "sees lags behind the player's own).")]
+        [SerializeField, Min(0f)] private float _landingServerDistance = 8f;
 
         public LayerMask AimMask =>
             _aimMask;
@@ -192,5 +200,14 @@ namespace Features.GrappleModule {
 
         public float PlantViewTurnSeconds =>
             _plantViewTurnSeconds;
+
+        public float LandingTouchDistance =>
+            _landingTouchDistance;
+
+        public float LandingNearDistance =>
+            _landingNearDistance;
+
+        public float LandingServerDistance =>
+            _landingServerDistance;
     }
 }

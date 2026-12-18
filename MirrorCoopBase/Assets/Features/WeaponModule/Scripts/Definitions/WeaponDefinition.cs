@@ -30,6 +30,9 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [SerializeField, Min(0f)] private float _impactPushSpeed;
         [Tooltip("How long a struck body goes limp, s; 0 only pushes it.")]
         [SerializeField, Min(0f)] private float _impactKnockdownSeconds;
+        [Header("Landing on a rock")]
+        [Tooltip("A holder who flies in on the rope and plants on a rock at least this fast, m/s, breaks it at the landing; 0: never.")]
+        [SerializeField, Min(0f)] private float _landingBreakSpeed;
         [Header("Projectile")]
         [Tooltip("The projectile each shot launches; empty for a weapon whose shots land at once (hitscan).")]
         [SerializeField] private ProjectileDefinition _projectile;
@@ -47,6 +50,7 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public float ReloadSeconds => _reloadSeconds;
         public float ImpactPushSpeed => _impactPushSpeed;
         public float ImpactKnockdownSeconds => _impactKnockdownSeconds;
+        public float LandingBreakSpeed => _landingBreakSpeed;
         public ProjectileDefinition Projectile => _projectile;
     }
 }

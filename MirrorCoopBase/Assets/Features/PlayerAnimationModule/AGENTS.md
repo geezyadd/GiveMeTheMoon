@@ -41,7 +41,8 @@ constants, to build the Emote layer from the emote catalog).
   - `IsWalking` (the walk input was above `ForwardIdleCutoff` at the last update) and `IsFlying` (`Fly` was on): what
     the last update saw, false while the animator does not run; an emote stops on them.
 - `AirborneDelay`: the delay itself, pure.
-- The flight dance (since 2026-12-18): in a long flight (`LongFlight`, pure: `Fly` on and faster than `LongFlyMinSpeed`
+- The flight dance (since 2026-12-18): only while `CanDanceInFlight` is set (GrappleModule's `GrappleFlightDance`: the rope
+  is hooked to a rock; let go of it and the body flies on in the usual pose), in a long flight (`LongFlight`, pure: `Fly` on and faster than `LongFlyMinSpeed`
   6 m/s for `LongFlyDelaySeconds` 0.4) the driver fades in the `LongFly` layer, the breakdance emote's clip over the fall
   (`LongFlyBlendInSeconds` 0.25), whatever is in the hand. `LandingProbe` casts a sphere (`LongFlyLandingRadius` 0.5 m) along
   the body's velocity; something on `LongFlyLandingMask` (Default, Ground, FieldRock) reached within

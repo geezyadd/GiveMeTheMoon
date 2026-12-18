@@ -20,7 +20,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 
 ## Assembly
 `Features.GrappleModule` (layer 6; references Mirror, Zenject, `InputModule`, `InputModuleRalization`,
-`CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`, `WeaponModule.Contracts`,
+`CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`, `WeaponModule.Contracts`, `WeaponModule`,
 `ActiveRagdollModule`, `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
 `DiveAsteroid.ServerHoldSpin` / `ServerReleaseSpin`)). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
@@ -70,6 +70,14 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   limbs the hold pressed on the rock kept spinning it at about 9°/s past the 2°/s cap. Since 2026-12-17 the rock turns
   non-solid only once the body is within `Plant Collision Off Distance` (0.6 m) of its standing spot, and stays so
   for the rest of the plant: a plant made from afar used to let the hold pull the body through the rock with no hit.
+- **Landing that breaks the rock (since 2026-12-19)**: `GrappleLandingBreak` (NetworkBehaviour on `DummyPlayer`; refs: the
+  grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the impact drill),
+  the owner's peer watches the flight in to a planted spot; once the body came in at least that fast and is within
+  `Landing Touch Distance` 1 m of its spot, or within `Landing Near Distance` 3 m and stopped by the rock
+  (`GrappleLandingImpact`, pure), it asks the server, which checks the plant, the weapon and the distance (`Landing
+  Server Distance` 8 m) and takes the rock's whole health. The speed is the owner's word.
+- `GrappleFlightDance` (on `DummyPlayer`, every peer): allows PlayerAnimationModule's flight dance only while the rope is
+  hooked to a rock.
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). The stretched rope pulls both ends by the pair's reduced mass as before: the player flies

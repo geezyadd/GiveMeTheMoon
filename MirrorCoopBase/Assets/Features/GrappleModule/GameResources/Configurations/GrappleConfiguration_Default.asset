@@ -57,3 +57,6 @@ MonoBehaviour:
   _plantTurnSeconds: 0.25
   _plantTurnsView: 0
   _plantViewTurnSeconds: 0.6
+  _landingTouchDistance: 1
+  _landingNearDistance: 3
+  _landingServerDistance: 8

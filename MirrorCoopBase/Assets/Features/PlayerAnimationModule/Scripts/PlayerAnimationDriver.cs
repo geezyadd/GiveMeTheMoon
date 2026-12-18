@@ -13,7 +13,7 @@ namespace Features.PlayerAnimationModule {
     // - MoveSpeed: the walk clips play faster while sprinting (the same clips, no run clips).
     // - Fly: the body has been off the ground for the configured delay; never while held. The fall layer's weight
     //   fades in with it and out when it is off.
-    // - A long fast flight (LongFlight) fades the long flight layer in over the fall; it goes out just before the body
+    // - A long fast flight (LongFlight) while CanDanceInFlight fades the long flight layer in over the fall; it goes out just before the body
     //   lands on something (LandingProbe).
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
     //   EmotePlayer) fires through Play while the animator runs; ResetTrigger takes back one not taken yet.
@@ -44,6 +44,9 @@ namespace Features.PlayerAnimationModule {
 
         // Fly was on at the last update.
         public bool IsFlying { get; private set; }
+
+        // Whether a long flight shows the flight dance now; whoever makes the player fly sets it (the rope).
+        public bool CanDanceInFlight { get; set; }
 
         [Inject]
         private void Construct(PlayerAnimationConfiguration configuration) =>
@@ -118,12 +121,13 @@ namespace Features.PlayerAnimationModule {
 
         // A long fast flight shows the flight dance over the fall, until just before the body lands on something.
         private void ShowLongFlight(bool isFlying, float deltaTime) {
-            Vector3 velocity = isFlying ? _ragdoll.AverageVelocity : Vector3.zero;
+            bool canDance = isFlying && CanDanceInFlight;
+            Vector3 velocity = canDance ? _ragdoll.AverageVelocity : Vector3.zero;
             float speed = velocity.magnitude;
             bool isLandingSoon = speed >= _configuration.LongFlyMinSpeed && _landingProbe.IsLandingSoon(
                 _ragdoll.Root.Rigidbody.position, velocity, _configuration.LongFlyLandingSeconds,
                 _configuration.LongFlyLandingRadius, _configuration.LongFlyLandingMask);
-            bool isLong = _longFlight.Step(isFlying, speed, isLandingSoon, _configuration.LongFlyMinSpeed,
+            bool isLong = _longFlight.Step(canDance, speed, isLandingSoon, _configuration.LongFlyMinSpeed,
                 _configuration.LongFlyDelaySeconds, deltaTime);
             _longFlyFade.Step(isLong, _configuration.LongFlyBlendInSeconds, _configuration.LongFlyBlendOutSeconds, deltaTime);
         }

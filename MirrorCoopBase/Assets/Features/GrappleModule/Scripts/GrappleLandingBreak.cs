@@ -1,0 +1,69 @@
+using Features.CharacterMovableModule.Scripts.Body;
+using Features.DiveModule;
+using Features.WeaponModule.Scripts.Core;
+using Features.WeaponModule.Scripts.Network;
+using Mirror;
+using UnityEngine;
+using Zenject;
+
+namespace Features.GrappleModule {
+    // A weapon with a landing break speed (the impact drill) breaks the rock its holder lands on: flown in on the rope
+    // with the feet planted there by the drill, at least that fast. The owner's peer, which simulates the body, sees the
+    // landing (GrappleLandingImpact) and asks; the server checks the plant, the weapon and that the body is there, and
+    // takes the rock's whole health. The speed itself is the owner's word.
+    public sealed class GrappleLandingBreak : NetworkBehaviour {
+        [SerializeField] private PlayerGrapple _grapple;
+        [SerializeField] private WeaponHolderSync _weaponHolder;
+
+        private readonly GrappleLandingImpact _impact = new();
+
+        private GrappleConfiguration _configuration;
+
+        // How fast the holder must land for the held weapon to break the rock; 0 for a weapon that does not.
+        private float BreakSpeed {
+            get {
+                IWeapon weapon = _weaponHolder.Weapon;
+                return weapon != null ? weapon.Definition.LandingBreakSpeed : 0f;
+            }
+        }
+
+        [Inject]
+        private void InjectDependencies(GrappleConfiguration configuration) =>
+            _configuration = configuration;
+
+        private void FixedUpdate() {
+            if (_configuration == null || isOwned == false)
+                return;
+
+            IMovableBody body = _grapple.Body;
+            float breakSpeed = BreakSpeed;
+            if (breakSpeed <= 0f || body == null
+                || _grapple.TryGetPlant(out Vector3 point, out Vector3 normal) == false
+                || _grapple.TryGetAnchorPoint(out _, out NetworkIdentity rock) == false) {
+                _impact.Reset();
+                return;
+            }
+
+            Vector3 toSpot = point + normal * _configuration.PlantStandHeight - body.Position;
+            Vector3 rockVelocity = rock.TryGetComponent(out Rigidbody rockBody)
+                ? rockBody.GetPointVelocity(point)
+                : Vector3.zero;
+            float closing = Vector3.Dot(body.Velocity - rockVelocity, toSpot.normalized);
+            if (_impact.Step(toSpot.magnitude, closing, breakSpeed, _configuration.LandingTouchDistance,
+                    _configuration.LandingNearDistance))
+                CmdBreak(rock.netId);
+        }
+
+        [Command]
+        private void CmdBreak(uint rockNetId) {
+            if (BreakSpeed <= 0f || _grapple.Anchor.TargetNetId != rockNetId
+                || _grapple.TryGetPlant(out Vector3 point, out _) == false
+                || _grapple.TryGetAnchorPoint(out _, out NetworkIdentity rock) == false
+                || Vector3.Distance(_grapple.Body.Position, point) > _configuration.LandingServerDistance
+                || rock.TryGetComponent(out DiveAsteroidHealth health) == false)
+                return;
+
+            health.ServerDamage(health.Health);
+        }
+    }
+}

@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Tooltip_DrillWeapon
   m_EditorClassIdentifier: 
   _title: Drill
-  _description: Bores through asteroids faster than the hammer. Grab it, walk up
-    to a rock and hold the left mouse button.
+  _description: Bores through asteroids. Grab it, walk up to a rock and hold the
+    left mouse button.
   _actionHint: Grab
