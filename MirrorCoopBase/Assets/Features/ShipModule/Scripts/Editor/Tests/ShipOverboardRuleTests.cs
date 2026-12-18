@@ -129,6 +129,14 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
         }
 
         [Test]
+        public void WhenAreaTimeLimitIsZero_ThenGroundDrifterIsNotPutBackByTime() {
+            JsonUtility.FromJsonOverwrite("{\"_areaMaxDriftSeconds\":0}", _configuration);
+            const float ANY_LONG_TIME = 10000f;
+
+            Assert.AreEqual(ShipOverboardDecision.None, _rule.Decide(DriftingOnGround(isInArea: false, isOverFloor: false, ANY_LONG_TIME, NEAR_SHIP_METERS)));
+        }
+
+        [Test]
         public void WhenGroundDrifterIsInAreaBesideFloorButNotOverIt_ThenItDriftsOn() =>
             Assert.AreEqual(ShipOverboardDecision.None, _rule.Decide(DriftingOnGround(isInArea: true, isOverFloor: false, LONG_ENOUGH_SECONDS, NEAR_SHIP_METERS)));
 

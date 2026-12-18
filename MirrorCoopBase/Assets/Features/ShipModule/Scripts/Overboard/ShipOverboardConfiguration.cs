@@ -36,7 +36,7 @@ namespace Features.ShipModule.Scripts.Overboard {
         [Header("Areas on the ground (lobby, stations)")]
         [Tooltip("A player drifting farther than this from the nearest overboard area is put back at its return point, meters.")]
         [SerializeField, Min(0f)] private float _areaMaxDistanceMeters = 100f;
-        [Tooltip("A player drifting longer than this away from the areas is put back at the return point, seconds.")]
+        [Tooltip("A player drifting longer than this away from the areas is put back at the return point, seconds. 0: no time limit.")]
         [SerializeField, Min(0f)] private float _areaMaxDriftSeconds = 60f;
 
         [Header("Loose items")]

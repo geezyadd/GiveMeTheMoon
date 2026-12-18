@@ -10,8 +10,10 @@ namespace Features.DiveModule {
         private static readonly int GLOW = Shader.PropertyToID("_Glow");
         private static readonly int BRIGHTNESS = Shader.PropertyToID("_Brightness");
 
-        [Tooltip("The rock and its crystals: their emission brightens.")]
-        [SerializeField] private Renderer[] _emissive = System.Array.Empty<Renderer>();
+        [Tooltip("The rock: the veins its emission map lights brighten.")]
+        [SerializeField] private Renderer _rock;
+        [Tooltip("The crystals on the rock: they brighten too.")]
+        [SerializeField] private Renderer _crystals;
         [Tooltip("The light shafts' renderer (its mesh is baked by Tools/Dive/Bake crystal rock shafts).")]
         [SerializeField] private Renderer _shafts;
         [Tooltip("The light inside the rock, off until the rock glows.")]
@@ -55,8 +57,8 @@ namespace Features.DiveModule {
                 Awake();
 
             float glow = _shown * flicker;
-            foreach (Renderer emissive in _emissive)
-                ShowEmission(emissive, Mathf.Lerp(1f, _configuration.CrystalGlowEmissionBoost, glow));
+            ShowEmission(_rock, _configuration.VeinEmission, glow);
+            ShowEmission(_crystals, _configuration.CrystalEmission, glow);
 
             _shafts.enabled = _shown > 0f;
             _shafts.GetPropertyBlock(_block);
@@ -70,9 +72,12 @@ namespace Features.DiveModule {
             _innerLight.range = _configuration.InnerLightRangePerMeter * Mathf.Max(transform.lossyScale.x, 0.01f);
         }
 
-        private void ShowEmission(Renderer emissive, float boost) {
+        // The boost goes from x on a whole rock to y at full glow. Set as a vector: SetColor would convert the HDR colour
+        // from gamma once more and blow its brightness up.
+        private void ShowEmission(Renderer emissive, Vector2 boost, float glow) {
             emissive.GetPropertyBlock(_block);
-            _block.SetColor(EMISSION_COLOR, emissive.sharedMaterial.GetColor(EMISSION_COLOR) * boost);
+            _block.SetVector(EMISSION_COLOR,
+                emissive.sharedMaterial.GetColor(EMISSION_COLOR) * Mathf.Lerp(boost.x, boost.y, glow));
             emissive.SetPropertyBlock(_block);
             _block.Clear();
         }

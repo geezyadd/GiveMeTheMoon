@@ -111,7 +111,9 @@ namespace Features.ShipModule.Scripts.Overboard {
             if (state.IsOverFloor && state.DriftSeconds >= _shipOverboardConfiguration.MinDriftSecondsBeforeCapture)
                 return ShipOverboardDecision.EndDrift;
 
-            bool isPastLimit = state.DistanceMeters > _shipOverboardConfiguration.AreaMaxDistanceMeters || state.DriftSeconds > _shipOverboardConfiguration.AreaMaxDriftSeconds;
+            float maxSeconds = _shipOverboardConfiguration.AreaMaxDriftSeconds;
+            bool isOutOfTime = maxSeconds > 0f && state.DriftSeconds > maxSeconds;
+            bool isPastLimit = state.DistanceMeters > _shipOverboardConfiguration.AreaMaxDistanceMeters || isOutOfTime;
             return isPastLimit ? ShipOverboardDecision.ReturnToArea : ShipOverboardDecision.None;
         }
     }

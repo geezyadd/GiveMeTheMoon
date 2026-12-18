@@ -215,7 +215,7 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
     or the standing ship's deck again (inside its bounds, above its top: `IsOverFloor`, `IsOverShipDeck`; beside or
     under it the gravity would pull the player off again) after `MinDriftSecondsBeforeCapture` the drift ends and it
     falls back onto the floor; past `AreaMaxDistanceMeters`
-    (100 m from the nearest area) or `AreaMaxDriftSeconds` (60 s) it is put back (`IPlayerBodyPlacement.ServerPlace`)
+    (220 m from the nearest area, was 100 until 2026-12-18: the dive field reaches 180 m) or `AreaMaxDriftSeconds` (0: no time limit, since 2026-12-18 for the dive field, was 60 s) it is put back (`IPlayerBodyPlacement.ServerPlace`)
     at the nearest area's return point, else on the standing ship's deck spawn point; no death. **Temporarily off in
     the lobby (2026-11-27):** past the limit nothing happens when an area with a return point is found, so a player
     blown far away there keeps drifting; the stations' deck return still works (`ShipOverboardSystem.ReturnToArea`).
@@ -235,7 +235,7 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
   `OverboardDriftBody` whose owner set its own damping, `SetDriftDamping`, gets that instead: a dive rock's size class), so its
   speed fades to a slow drift; one thrown off the flying ship hangs where it was and falls behind. Right over a floor or
   the deck again after `MinDriftSecondsBeforeCapture` it gets its gravity and damping back; farther than
-  `ItemMaxDistanceMeters` (100 m) from the ship and every area it is removed (`NetworkServer.Destroy`, also a scene
+  `ItemMaxDistanceMeters` (220 m, was 100 until 2026-12-18) from the ship and every area it is removed (`NetworkServer.Destroy`, also a scene
   item such as the lobby's weapons, and the helm if it is thrown away). Nothing synced: clients see it by its network body.
 - Not done yet: the "man overboard" sonar contact.
 

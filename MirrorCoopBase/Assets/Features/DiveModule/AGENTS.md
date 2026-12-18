@@ -4,7 +4,7 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map)
 here, not in the root file.
 
 ## The idea
-The space-dive prototype (2026-12-13): loose physical rocks floating in a ring around `DiveScene`'s platform, to be
+The space-dive prototype (2026-12-13): loose physical rocks floating all around `DiveScene`'s platform, to be
 pulled with the rope ([GrappleModule](../GrappleModule/AGENTS.md)). The plain rocks break into nothing; the crystal
 rocks fall apart into smaller ones and loose crystals. Crystals cannot be collected yet; no respawn.
 
@@ -19,7 +19,10 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
   be the active scene). Not in `OnStartServer` / `Start`: Mirror starts a scene object before the scene context injects
   it, and `Start` runs before Mirror spawns it.
-- `DiveAsteroidLayout` (pure): each size class's count in a ring (`Inner / Outer Radius`, `Height Spread`), largest first,
+- `DiveAsteroidLayout` (pure): each size class's count in a ball around the platform, above and below it as
+  much as beside it (`Inner / Outer Radius`; since 2026-12-18, was a flat ring), largest first,
+  each class in its own range of distances (`Distance Share`, shares of the way from the inner to the outer radius; most
+  rocks in the middle of the range, few at its ends), so the farther out, the bigger the rocks, and the ranges overlap,
   a gap kept between sizes' spheres; a spot that does not fit in 30 tries is skipped; the same seed gives the same field.
 - **Size classes (2026-12-15)**: every rock belongs to one of the configuration's size classes (Small, Medium, Large),
   so how the rope pulls it is tuned per class: the class's `Mass` (the same for every rock of the class, whatever its
@@ -32,11 +35,11 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   rope's pull uses it on the puller's peer too); on the server it gives the drift body the class's damping
   (`OverboardDriftBody.SetDriftDamping`, which `ShipOverboardItemSystem` uses instead of the items' 1.2 / 0.4).
   Weightlessness is not its own: the drift body puts it under `ShipOverboardItemSystem` like an item, so it drifts off
-  the platform, falls with gravity on it, and is removed past 100 m from every area.
-- **Crystal rocks (2026-12-18)**: five more size classes, `Crystal T0` to `Crystal T4` (in the
-  plain rocks' sizes, as new variations of them: T0 0.8-1.1 and T1 1.1-1.5 m are Small, T2 2.5-3 and T3 3-3.5 m Medium,
-  T4 5-7 m Large; the pack's own are 0.58-3 m; 26 / 22 / 18 / 14 / 10 in the field; health 15 / 25 / 35 / 50 / 75; the plain kinds' masses, 45 / 45 / 800 /
-  800 / 6500 kg), each with
+  the platform, falls with gravity on it, and is removed past 220 m from every area.
+- **Crystal rocks (2026-12-18)**: five more size classes, `Crystal T0` to `Crystal T4` (one step
+  bigger since 2026-12-18: T0 1.1-1.5 m (was 0.8-1.1), T1 2.5-3 (was 1.1-1.5), T2 3-3.5 (was 2.5-3), T3 5-7 (was 3-3.5),
+  T4 8-10 (was 5-7); masses go with the size, 45 / 800 / 800 / 6500 / 20000 kg (was 45 / 45 / 800 / 800 / 6500); the
+  pack's own sizes are 0.58-3 m; 26 / 22 / 18 / 14 / 10 in the field; health 15 / 25 / 35 / 50 / 75), each with
   its own prefab `DiveCrystalRock_T0..T4` through the spawner's `Shape Sets` (by the class's name; a class with no set
   gets a common shape). A size class can **fall apart** when it breaks (`Shard Class Name`, `Shard Count`, `Crystal
   Count`, `Crystal Length`): T4 → 2 × T3 → 2 × T2 → 2 × T1 → 2 × T0, and 6 / 5 / 4 / 3 / 2 crystals from T4 down to T0
@@ -47,12 +50,15 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   capsule, 2 kg). Their glow is their own, `DiveCrystalRockGlow` (the
   plain rocks' is `DiveAsteroidGlow`; both are a `DiveRockGlow`, what `DiveAsteroidHealth` drives): as damage grows light
   rises out of the parts the **emission map** lights (crystal nests and veins), one shaft after another, those parts and
-  the crystals burn brighter (`Crystal Glow Emission Boost` 1.4) and the inner light comes on (`Crystal Glow Light Color`);
+  the crystals burn brighter (`Vein Emission` 2.3 to 4.8 and `Crystal Emission` 1 to 1.5 times their materials'
+  emission) and the inner light comes on (`Crystal Glow Light Color`);
   start, flicker, rise time and light numbers are the plain rocks'. The shafts are a mesh per tier baked from the map
   (`Meshes/CrystalRock_T*_Shafts`, 73-119 shafts; menu **Tools/Dive/Bake crystal rock shafts**,
   `Features.DiveModule.Editor`; run it again if the art changes); colour (the crystals' yellow-green (0.5, 1.15, 0.05)),
   length and width are in the material `CrystalLightShaft`. No crack strips on these rocks. The break flash, sparks and
-  feel are the common ones. Art: `Assets/Global/Packages/PLX/` (`LivingR40`, `LivingCrystal01`; the
+  feel are the common ones. Art: `Assets/Global/Packages/PLX/` (`LivingR40`, `LivingCrystal01`; the crystals, on the
+  rocks and loose, use our copy of its material, `Materials/DiveCrystal`, with the emission up to (18, 30, 8) from (2.4,
+  2.16, 2) so the bloom gives them a halo (2026-12-18); the
   models are set readable for the scaled colliders); each rock's crystals are combined into one mesh
   (`GameResources/Meshes/CrystalRock_T*_Crystals`, 27-134 objects in the pack's prefab), so rebuild it if the pack changes.
 - **Idle spin (2026-12-17):** a free rock turns slowly around a random axis at a random speed of `Idle Spin Degrees Per
@@ -120,13 +126,17 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
   Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's
   spawn prefabs (`GlobalScene`).
-- `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 1, ring 15–80 m (was 60 until 2026-12-15),
-  height ±15 m, gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 0.8–1.5 m, 45 kg; Medium
+- `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 171 (since 2026-12-18, was 1: as many rocks above as below), ball 20–180 m from the platform's
+  centre (since 2026-12-18, was a ring 15–80 m, height ±15 m; the inner radius counts to a rock's edge and keeps the
+  rocks out of the platform's gravity, 8 m over its floor; keep the outer one under the overboard limits, 220 m, past which rocks are removed and players put back); distance
+  shares T0 0–0.35, T1 0.1–0.55, T2 0.25–0.72, T3 0.42–0.88, T4 0.6–1 (about 20–76, 36–108, 60–135, 88–161 and 116–180 m),
+  Small 0–0.6, Medium 0.2–1, Large 0.6–1; gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 0.8–1.5 m, 45 kg; Medium
   20 × 2.5–3.5 m, 800 kg; Large 0 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
 
 ## Tests
-`Features.DiveModule.Editor.Tests`: `DiveAsteroidLayoutTests` (all in the ring, the gap kept, a roomy field gets every
+`Features.DiveModule.Editor.Tests`: `DiveAsteroidLayoutTests` (all in the ball, as many above and below as beside, a class in its distance range and mostly in its
+middle, the gap kept, a roomy field gets every
 asteroid, same seed same field, the shape index in range), `DiveAsteroidHealthRuleTests` (a bigger rock has more health,
 a hit never goes below zero or heals, the tint goes from white to the broken tint), `DiveAsteroidBreakupLayoutTests`
 (the smaller rocks start clear of each other, the crystals leave across their line).

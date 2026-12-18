@@ -21,9 +21,10 @@ namespace Features.DiveModule {
         }
     }
 
-    // Lays the field out from its configuration: every size class's count in a ring around the centre, largest
-    // first, each kept apart from the others by the gap. A spot that does not fit after a number of tries is
-    // skipped, so a crowded configuration gets fewer asteroids rather than overlapping ones.
+    // Lays the field out from its configuration: every size class's count in a ball around the centre (above and
+    // below it as well as beside it), but not in its middle, each class in its own
+    // range of distances, largest first, each kept apart from the others by the gap. A spot that does not fit after a
+    // number of tries is skipped, so a crowded configuration gets fewer asteroids rather than overlapping ones.
     public sealed class DiveAsteroidLayout {
         private const int TRIES_PER_ASTEROID = 30;
 
@@ -40,7 +41,8 @@ namespace Features.DiveModule {
                 DiveAsteroidSizeClass sizeClass = classes[classIndex];
                 for (int i = 0; i < sizeClass.Count; i++) {
                     float size = Range(random, sizeClass.MinSize, sizeClass.MaxSize);
-                    if (TryFindSpot(random, configuration, centre, size, placements, out Vector3 position))
+                    if (TryFindSpot(random, configuration, centre, size, sizeClass.DistanceShare, placements,
+                            out Vector3 position))
                         placements.Add(new DiveAsteroidPlacement(position, size, RandomRotation(random),
                             random.Next(Mathf.Max(shapeCount, 1)), classIndex));
                 }
@@ -50,14 +52,12 @@ namespace Features.DiveModule {
         }
 
         private static bool TryFindSpot(System.Random random, DiveAsteroidFieldConfiguration configuration,
-            Vector3 centre, float size, List<DiveAsteroidPlacement> placed, out Vector3 position) {
+            Vector3 centre, float size, Vector2 distanceShare, List<DiveAsteroidPlacement> placed,
+            out Vector3 position) {
             for (int attempt = 0; attempt < TRIES_PER_ASTEROID; attempt++) {
-                float angle = Range(random, 0f, Mathf.PI * 2f);
-                float radius = Mathf.Sqrt(Range(random,
-                    configuration.InnerRadius * configuration.InnerRadius,
-                    configuration.OuterRadius * configuration.OuterRadius));
-                float height = Range(random, -configuration.HeightSpread, configuration.HeightSpread);
-                position = centre + new Vector3(Mathf.Cos(angle) * radius, height, Mathf.Sin(angle) * radius);
+                float distance = Mathf.Lerp(configuration.InnerRadius + size * 0.5f, configuration.OuterRadius,
+                    RandomShare(random, distanceShare));
+                position = centre + RandomDirection(random) * distance;
                 if (IsClear(position, size, configuration.MinGap, placed))
                     return true;
             }
@@ -65,6 +65,18 @@ namespace Features.DiveModule {
             position = default;
             return false;
         }
+
+        // Every direction is as likely: the height is even over the sphere, not the angle up from its equator.
+        private static Vector3 RandomDirection(System.Random random) {
+            float height = Range(random, -1f, 1f);
+            float flat = Mathf.Sqrt(1f - height * height);
+            float angle = Range(random, 0f, Mathf.PI * 2f);
+            return new Vector3(Mathf.Cos(angle) * flat, height, Mathf.Sin(angle) * flat);
+        }
+
+        // The mean of two even draws: most often in the middle of the range, seldom at its ends.
+        private static float RandomShare(System.Random random, Vector2 range) =>
+            (Range(random, range.x, range.y) + Range(random, range.x, range.y)) * 0.5f;
 
         private static bool IsClear(Vector3 position, float size, float gap, List<DiveAsteroidPlacement> placed) {
             foreach (DiveAsteroidPlacement other in placed) {

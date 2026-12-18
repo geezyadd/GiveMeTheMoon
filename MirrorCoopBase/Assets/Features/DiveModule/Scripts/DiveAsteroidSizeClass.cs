@@ -13,6 +13,9 @@ namespace Features.DiveModule {
         [SerializeField, Min(0)] private int _count;
         [SerializeField, Min(0.1f)] private float _minSize;
         [SerializeField, Min(0.1f)] private float _maxSize;
+        [Tooltip("Where in the field the kind lies, as shares of the way from its inner radius (0) to its outer (1): most " +
+            "rocks in the middle of the range, fewer and fewer toward its ends. Ranges of two kinds may overlap.")]
+        [SerializeField] private Vector2 _distanceShare;
         [Tooltip("The mass of every rock of this kind, kg, whatever its width. The player's body weighs about 305.")]
         [SerializeField, Min(1f)] private float _mass;
         [Tooltip("How fast the rock's drift dies down off the platforms (the rigidbody's linear damping there).")]
@@ -32,7 +35,11 @@ namespace Features.DiveModule {
         [SerializeField] private Vector2 _crystalLength;
 
         public DiveAsteroidSizeClass(int count, float minSize, float maxSize) :
-            this(string.Empty, count, minSize, maxSize, 1f, 0f, 0f) { }
+            this(count, minSize, maxSize, new Vector2(0f, 1f)) { }
+
+        public DiveAsteroidSizeClass(int count, float minSize, float maxSize, Vector2 distanceShare) :
+            this(string.Empty, count, minSize, maxSize, 1f, 0f, 0f) =>
+            _distanceShare = distanceShare;
 
         public DiveAsteroidSizeClass(string name, int count, float minSize, float maxSize, float mass,
             float driftLinearDamping, float driftAngularDamping) {
@@ -40,6 +47,7 @@ namespace Features.DiveModule {
             _count = count;
             _minSize = minSize;
             _maxSize = maxSize;
+            _distanceShare = new Vector2(0f, 1f);
             _mass = mass;
             _driftLinearDamping = driftLinearDamping;
             _driftAngularDamping = driftAngularDamping;
@@ -54,6 +62,7 @@ namespace Features.DiveModule {
         public int Count => _count;
         public float MinSize => _minSize;
         public float MaxSize => _maxSize;
+        public Vector2 DistanceShare => _distanceShare;
         public float Mass => _mass;
         public float DriftLinearDamping => _driftLinearDamping;
         public float DriftAngularDamping => _driftAngularDamping;

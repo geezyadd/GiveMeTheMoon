@@ -28,8 +28,8 @@ MonoBehaviour:
   _catchSlideMaxSeconds: 1
   _maxDistanceMeters: 400
   _maxDriftSeconds: 240
-  _areaMaxDistanceMeters: 100
-  _areaMaxDriftSeconds: 60
+  _areaMaxDistanceMeters: 220
+  _areaMaxDriftSeconds: 0
   _itemDriftLinearDamping: 1.2
   _itemDriftAngularDamping: 0.4
-  _itemMaxDistanceMeters: 100
+  _itemMaxDistanceMeters: 220

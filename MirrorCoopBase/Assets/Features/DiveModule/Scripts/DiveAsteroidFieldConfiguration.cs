@@ -8,12 +8,13 @@ namespace Features.DiveModule {
     public sealed class DiveAsteroidFieldConfiguration : ScriptableObject {
         [Tooltip("The same seed lays the same field out.")]
         [SerializeField] private int _seed = 1;
-        [Tooltip("The field is a ring around the platform's centre: no asteroid nearer than this, metres.")]
-        [SerializeField, Min(0f)] private float _innerRadius = 15f;
-        [Tooltip("No asteroid farther than this from the platform's centre, metres.")]
-        [SerializeField, Min(0f)] private float _outerRadius = 60f;
-        [Tooltip("Asteroids lie at most this far above or below the platform, metres.")]
-        [SerializeField, Min(0f)] private float _heightSpread = 15f;
+        [Tooltip("The field is a ball around the platform, above and below it too: no asteroid's edge nearer to the platform's " +
+            "centre than this, metres. At 20 no rock starts in the platform's gravity (8 m over its floor).")]
+        [SerializeField, Min(0f)] private float _innerRadius = 20f;
+        [Tooltip("No asteroid's centre farther than this from the platform's centre, metres: the size classes' distance " +
+            "ranges stretch with it. Keep it under the overboard limits (ShipOverboardConfiguration, " +
+            "220 m): past them a rock is removed and a player put back.")]
+        [SerializeField, Min(0f)] private float _outerRadius = 180f;
         [Tooltip("Two asteroids keep at least this gap between their sizes' spheres, metres.")]
         [SerializeField, Min(0f)] private float _minGap = 1f;
         [Tooltip("Health per metre of an asteroid's size: a 1 m rock has this much, a 6 m one six times as much.")]
@@ -68,9 +69,11 @@ namespace Features.DiveModule {
         [Tooltip("How fast the glow flickers.")]
         [SerializeField, Min(0f)] private float _glowFlickerSpeed = 14f;
         [Header("Crystal rocks' glow (DiveCrystalRockGlow; start, flicker and light numbers are the ones above)")]
-        [Tooltip("How many times brighter the emissive parts and the crystals burn at full glow. The light shafts' colour, " +
-            "length and width are in the CrystalLightShaft material.")]
-        [SerializeField, Min(1f)] private float _crystalGlowEmissionBoost = 2.5f;
+        [Tooltip("How many times the rock material's emission the veins burn at: x on a whole rock, y at full glow. The " +
+            "light shafts' colour, length and width are in the CrystalLightShaft material.")]
+        [SerializeField] private Vector2 _veinEmission = new(2.3f, 4.8f);
+        [Tooltip("The same for the crystals on a rock, over the DiveCrystal material's emission (the loose crystals' too).")]
+        [SerializeField] private Vector2 _crystalEmission = new(1f, 1.5f);
         [Tooltip("The colour of the light inside a glowing crystal rock.")]
         [SerializeField] private Color _crystalGlowLightColor = new(0.6f, 1f, 0.12f, 1f);
         [Header("Break flash")]
@@ -114,7 +117,6 @@ namespace Features.DiveModule {
         public int Seed => _seed;
         public float InnerRadius => _innerRadius;
         public float OuterRadius => _outerRadius;
-        public float HeightSpread => _heightSpread;
         public float MinGap => _minGap;
         public float HealthPerMeter => _healthPerMeter;
         public Color BrokenTint => _brokenTint;
@@ -134,7 +136,8 @@ namespace Features.DiveModule {
         public float ShaftSpacingShare => _shaftSpacingShare;
         public float ShaftSinkShare => _shaftSinkShare;
         public float ShaftFlySeconds => _shaftFlySeconds;
-        public float CrystalGlowEmissionBoost => _crystalGlowEmissionBoost;
+        public Vector2 VeinEmission => _veinEmission;
+        public Vector2 CrystalEmission => _crystalEmission;
         public Color CrystalGlowLightColor => _crystalGlowLightColor;
         public Features.VfxModule.VfxDefinition BreakFlash => _breakFlash;
         public float BreakFlashScalePerMeter => _breakFlashScalePerMeter;

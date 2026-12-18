@@ -18,13 +18,44 @@ namespace Features.DiveModule.Editor.Tests {
             Object.DestroyImmediate(_configuration);
 
         [Test]
-        public void EveryAsteroidLiesInTheRing() {
+        public void EveryAsteroidLiesInTheBallOutsideItsMiddle() {
             foreach (DiveAsteroidPlacement placement in Build()) {
-                Vector3 flat = new Vector3(placement.Position.x, 0f, placement.Position.z);
-                Assert.GreaterOrEqual(flat.magnitude, _configuration.InnerRadius - 0.001f);
-                Assert.LessOrEqual(flat.magnitude, _configuration.OuterRadius + 0.001f);
-                Assert.LessOrEqual(Mathf.Abs(placement.Position.y), _configuration.HeightSpread + 0.001f);
+                float distance = placement.Position.magnitude;
+                Assert.GreaterOrEqual(distance - placement.Size * 0.5f, _configuration.InnerRadius - 0.001f);
+                Assert.LessOrEqual(distance, _configuration.OuterRadius + 0.001f);
             }
+        }
+
+        [Test]
+        public void AsteroidsLieAboveAndBelowAsOftenAsBeside() {
+            SetSizeClasses(new DiveAsteroidSizeClass(300, 1f, 1.5f));
+            int above = 0;
+            int below = 0;
+            foreach (DiveAsteroidPlacement placement in Build()) {
+                // Half of a sphere lies higher or lower than half its radius: a quarter each way.
+                float height = placement.Position.normalized.y;
+                above += height > 0.5f ? 1 : 0;
+                below += height < -0.5f ? 1 : 0;
+            }
+
+            Assert.That(above, Is.InRange(45, 105));
+            Assert.That(below, Is.InRange(45, 105));
+        }
+
+        [Test]
+        public void SizeClassLiesInItsDistanceRangeAndMostlyInItsMiddle() {
+            SetSizeClasses(new DiveAsteroidSizeClass(200, 1f, 1f, new Vector2(0.2f, 0.6f)));
+            float nearest = _configuration.InnerRadius + 0.5f;
+            List<DiveAsteroidPlacement> placements = Build();
+            int inMiddle = 0;
+            foreach (DiveAsteroidPlacement placement in placements) {
+                float share = Mathf.InverseLerp(nearest, _configuration.OuterRadius, placement.Position.magnitude);
+                Assert.That(share, Is.InRange(0.199f, 0.601f));
+                inMiddle += share > 0.3f && share < 0.5f ? 1 : 0;
+            }
+
+            // Three quarters of them are in the middle half.
+            Assert.Greater(inMiddle, placements.Count * 0.6f);
         }
 
         [Test]
