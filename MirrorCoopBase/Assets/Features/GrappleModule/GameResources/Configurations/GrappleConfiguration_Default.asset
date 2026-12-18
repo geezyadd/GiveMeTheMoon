@@ -45,7 +45,7 @@ MonoBehaviour:
   _maxAcceleration: 150
   _targetTurnShare: 0.8
   _targetMaxTurnDegreesPerSecond: 2
-  _plantStandHeight: 0.8
+  _plantStandHeight: 1.2
   _plantCollisionOffDistance: 0.6
   _plantCollisionOffSpeed: 1.5
   _plantStiffness: 80
@@ -57,6 +57,9 @@ MonoBehaviour:
   _plantTurnSeconds: 0.25
   _plantTurnsView: 0
   _plantViewTurnSeconds: 0.6
+  _walkRopeStep: 1.5
+  _walkTurnsView: 1
+  _walkSendSeconds: 0.1
   _landingTouchDistance: 1
   _landingNearDistance: 3
   _landingServerDistance: 8

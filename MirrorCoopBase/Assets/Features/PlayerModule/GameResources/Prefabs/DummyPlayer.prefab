@@ -267,6 +267,7 @@ GameObject:
   - component: {fileID: 3810662642583007191}
   - component: {fileID: 1357371376966636084}
   - component: {fileID: 6565294462126267171}
+  - component: {fileID: 4193147183415573589}
   m_Layer: 0
   m_Name: DummyPlayer
   m_TagString: Untagged
@@ -1444,6 +1445,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _grapple: {fileID: 4225414522436619243}
   _movable: {fileID: 2109845104136634489}
+  _collision: {fileID: 6692818865295883990}
+  _walk: {fileID: 4193147183415573589}
 --- !u!114 &6692818865295883990
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1522,6 +1525,21 @@ MonoBehaviour:
   syncInterval: 0
   _grapple: {fileID: 4225414522436619243}
   _weaponHolder: {fileID: 6948430025197362347}
+--- !u!114 &4193147183415573589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aadbeb5cdab45e840991606789d4b58f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _grapple: {fileID: 4225414522436619243}
+  _movable: {fileID: 2109845104136634489}
+  _stats: {fileID: 8309845104136634496}
 --- !u!1 &2299109828879288246
 GameObject:
   m_ObjectHideFlags: 0

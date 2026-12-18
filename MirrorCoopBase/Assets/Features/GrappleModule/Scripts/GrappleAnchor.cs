@@ -41,6 +41,16 @@ namespace Features.GrappleModule {
             return planted;
         }
 
+        // The same planted rope after a walk over the target: the feet at a new place, the rope perhaps hooked anew.
+        public GrappleAnchor WithWalk(Vector3 plantPoint, Vector3 plantNormal, Vector3 hookPoint) {
+            GrappleAnchor walked = WithPlant(plantPoint, plantNormal);
+            walked.Point = hookPoint;
+            return walked;
+        }
+
+        public bool IsSameHook(GrappleAnchor other) =>
+            IsHooked && other.IsHooked && TargetNetId == other.TargetNetId && HookTime.Equals(other.HookTime);
+
         public bool Equals(GrappleAnchor other) =>
             IsHooked == other.IsHooked && TargetNetId == other.TargetNetId && Point == other.Point &&
             Mathf.Approximately(Length, other.Length) && HookTime.Equals(other.HookTime) && IsPlanted == other.IsPlanted &&

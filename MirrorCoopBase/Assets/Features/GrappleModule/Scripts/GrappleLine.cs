@@ -21,6 +21,7 @@ namespace Features.GrappleModule {
         private GrappleLineMotion _motion;
         private uint _shownTarget;
         private double _shownHookTime = double.NaN;
+        private Vector3 _shownPoint;
 
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration, GrappleRope rope,
@@ -48,7 +49,10 @@ namespace Features.GrappleModule {
                 return;
 
             GrappleAnchor anchor = _grapple.Anchor;
-            if (anchor.TargetNetId != _shownTarget || anchor.HookTime.Equals(_shownHookTime) == false) {
+            // A walk over the rock hooks the same rope at a new point.
+            if (anchor.TargetNetId != _shownTarget || anchor.HookTime.Equals(_shownHookTime) == false
+                || anchor.Point != _shownPoint) {
+                _shownPoint = anchor.Point;
                 _shownTarget = anchor.TargetNetId;
                 _shownHookTime = anchor.HookTime;
                 _motion.Hook(Time.time);

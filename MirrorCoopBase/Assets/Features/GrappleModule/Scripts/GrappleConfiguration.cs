@@ -97,6 +97,14 @@ namespace Features.GrappleModule {
         [Tooltip("How long the view takes to turn with the body, eased in and out, seconds (about the time to get most " +
             "of the way). Slower than the body, so the turn does not sicken.")]
         [SerializeField, Min(0.01f)] private float _plantViewTurnSeconds = 0.6f;
+        [Header("Walking on the hooked rock")]
+        [Tooltip("The rope is hooked anew at the feet once its hook is this far from them, metres.")]
+        [SerializeField, Min(0.1f)] private float _walkRopeStep = 1.5f;
+        [Tooltip("From the first step on a rock the view turns with the player (Plant View Turn Seconds), so the rock stays " +
+            "under the feet on screen; off, it stays level and ends up inside the rock on its far side.")]
+        [SerializeField] private bool _walkTurnsView = true;
+        [Tooltip("How often the owner tells the server where it walked, seconds.")]
+        [SerializeField, Min(0.02f)] private float _walkSendSeconds = 0.1f;
         [Header("Landing that breaks the rock (a weapon with a landing break speed)")]
         [Tooltip("This close to its standing spot the body has landed, metres.")]
         [SerializeField, Min(0f)] private float _landingTouchDistance = 1f;
@@ -200,6 +208,15 @@ namespace Features.GrappleModule {
 
         public float PlantViewTurnSeconds =>
             _plantViewTurnSeconds;
+
+        public float WalkRopeStep =>
+            _walkRopeStep;
+
+        public bool WalkTurnsView =>
+            _walkTurnsView;
+
+        public float WalkSendSeconds =>
+            _walkSendSeconds;
 
         public float LandingTouchDistance =>
             _landingTouchDistance;

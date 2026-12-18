@@ -21,6 +21,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 ## Assembly
 `Features.GrappleModule` (layer 6; references Mirror, Zenject, `InputModule`, `InputModuleRalization`,
 `CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`, `WeaponModule.Contracts`, `WeaponModule`,
+`EntityStatsModule`,
 `ActiveRagdollModule`, `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
 `DiveAsteroid.ServerHoldSpin` / `ServerReleaseSpin`)). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
@@ -64,12 +65,26 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (every peer, each frame) turns the body's up to the normal by the least turn and back upright after
   (`GrapplePlantTurn`, `Plant Turn Seconds`) into CharacterMovable's `SurfaceStance`, which the ragdoll's pose, the eye
   (`RagdollEyeSteadier`) and the look's facing read, and for the local player into CameraModule's `CameraTiltModel`
-  (the look rig turns its level frame with it). No walking on the rock; the rock is not pushed by the hold.
+  (the look rig turns its level frame with it). The rock is not pushed by the hold.
   `GrapplePlantCollision` (every peer, each frame; since 2026-12-17; refs: the grapple, the ragdoll `RagdollBody`):
   while planted, the player's own colliders and the ragdoll's limbs ignore the rock's colliders (put back after): the
   limbs the hold pressed on the rock kept spinning it at about 9°/s past the 2°/s cap. Since 2026-12-17 the rock turns
   non-solid only once the body is within `Plant Collision Off Distance` (0.6 m) of its standing spot, and stays so
   for the rest of the plant: a plant made from afar used to let the hold pull the body through the rock with no hit.
+- **Walking on the rock (since 2026-12-19)**: once landed (`SurfaceStance.IsStanding`, from `GrapplePlantCollision`) the
+  walk keys move the planted point over the rock like over a small planet. `GrappleRockWalk` (on `DummyPlayer`; refs: the
+  grapple, the movement, the `PlayerStatEntity`), owner's physics step: the keys' direction along the surface as seen on
+  the screen (`RockWalkDirection`, pure), the walk / sprint speed, acceleration and deceleration of the player stats, and
+  one step of `RockWalkSurface`: the body's centre slides at `Plant Stand Height` over the rock's convex colliders and the
+  feet are the nearest point under it, so round an edge the normal turns smoothly. `GrapplePlantHold` brings the body
+  along. The hook moves to the feet once it trails `Walk Rope Step` 1.5 m behind (the line is thrown anew). The owner's
+  peer uses its own place at once (`PlayerGrapple.Anchor` gives its walked copy of the anchor), the server gets it every
+  `Walk Send Seconds` 0.1 s (`CmdWalk`, the owner's word) and syncs it. Every peer puts the walk into
+  `SurfaceStance.Walk` for the animation (a copy measures how the point moves). From the first step the local view turns
+  with the player (`Walk Turns View`, over `Plant View Turn Seconds`) until the rope lets go; just standing after a
+  landing the view stays level. With a level view the camera ended up inside the rock on its far side and W got stuck
+  where the view looked away from the surface. No jump on the rock; the craters in a rock's mesh are not in its convex
+  collider, so the feet hang over them.
 - **Landing that breaks the rock (since 2026-12-19)**: `GrappleLandingBreak` (NetworkBehaviour on `DummyPlayer`; refs: the
   grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the impact drill),
   the owner's peer watches the flight in to a planted spot; once the body came in at least that fast and is within
@@ -82,7 +97,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). The stretched rope pulls both ends by the pair's reduced mass as before: the player flies
   to a heavy rock, a light rock flies to the player.
-- `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Plant Stand Height` 0.8 m (1 left the feet 0.3 m over the rock), `Plant Stiffness` 80, `Plant Damping` 14, `Plant Max
+- `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Plant Stand Height` 1.2 m (0.8 → 1.2 on 2026-12-19: a standing player shows the standing pose, not the flying one, and its straight legs sank 0.3 m into the rock), `Plant Stiffness` 80, `Plant Damping` 14, `Plant Max
   Acceleration` 150, `Plant Turn Seconds` 0.25, `Plant Turns View` off (since 2026-12-17: the view stays level, only the body turns; on, it turns with the body), `Plant View Turn Seconds` 0.6 (the view's own eased turn, `GrapplePlantTurn.EasedStep`, since 2026-12-17: the body's 0.25 s turn on the view sickened), `Reeled
   Length` 3 m, `Reel Speed` 25 m/s (10 → 25 on 2026-12-16), `Plant Approach Braking` 20 m/s², `Plant Approach End
   Speed` 30 m/s (the slowest the brake lets the approach get; set by the user, was 1), `Plant Max Brake` 400 m/s² (since 2026-12-17: a body flying in to its standing spot, a drill plant made
@@ -137,4 +152,5 @@ body on the reel, and checking how the ignore is put back when the plant ends.
 `Features.GrappleModule.Editor.Tests`: `GrappleReleaseAimTests` (straight ahead, inside and outside the angle,
 behind), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
 cap, a close hook keeps its length, a far one reels in at the speed and stops at the reeled length, the minimum length,
-`GrapplePlantTests` (the hold's spring, damping on the rock's speed and cap; the turn to a side and an under normal and back), reduced mass of a fixed point and of equal masses).
+`RockWalkTests` (the keys on a floor, a wall and under a rock, a direction wherever the view looks, all the way round a
+cube with no jump of the normal), `GrapplePlantTests` (the hold's spring, damping on the rock's speed and cap; the turn to a side and an under normal and back), reduced mass of a fixed point and of equal masses).

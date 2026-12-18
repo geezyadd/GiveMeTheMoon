@@ -1,0 +1,78 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Features.GrappleModule.Editor.Tests {
+    public sealed class RockWalkTests {
+        private const float STAND_HEIGHT = 0.8f;
+
+        private GameObject _rock;
+
+        [SetUp]
+        public void SetUp() {
+            _rock = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            _rock.transform.localScale = Vector3.one * 4f;
+            // The collider takes the new scale only with the physics scene.
+            Physics.SyncTransforms();
+        }
+
+        [TearDown]
+        public void TearDown() =>
+            Object.DestroyImmediate(_rock);
+
+        [Test]
+        public void ForwardOnAFloorIsTheLevelViewForward() =>
+            AssertAlong(Vector3.forward, Walk(Vector2.up, Quaternion.Euler(40f, 0f, 0f), Vector3.up));
+
+        [Test]
+        public void ForwardOnAWallTheViewLooksAtGoesUpTheScreen() =>
+            AssertAlong(Vector3.up, Walk(Vector2.up, Quaternion.identity, Vector3.back));
+
+        [Test]
+        public void KeysUnderARockKeepTheirScreenDirections() {
+            AssertAlong(Vector3.forward, Walk(Vector2.up, Quaternion.identity, Vector3.down));
+            AssertAlong(Vector3.right, Walk(Vector2.right, Quaternion.identity, Vector3.down));
+        }
+
+        [Test]
+        public void DirectionLiesOnTheSurfaceAndIsNeverLostWhereverTheViewLooks() {
+            for (int pitch = -85; pitch <= 85; pitch += 17)
+            for (int yaw = 0; yaw < 360; yaw += 30)
+            foreach (Vector3 normal in new[] { Vector3.up, Vector3.down, Vector3.right, Vector3.back })
+            foreach (Vector2 stick in new[] { Vector2.up, Vector2.right }) {
+                Vector3 direction = Walk(stick, Quaternion.Euler(pitch, yaw, 0f), normal);
+                Assert.AreEqual(1f, direction.magnitude, 0.001f, $"pitch {pitch} yaw {yaw} normal {normal} stick {stick}");
+                Assert.AreEqual(0f, Vector3.Dot(direction, normal), 0.001f);
+            }
+        }
+
+        [Test]
+        public void WalkingStraightGoesAllTheWayRoundTheRock() {
+            RockWalkSurface surface = new();
+            surface.Set(_rock);
+            Vector3 point = Vector3.up * 2f;
+            Vector3 normal = Vector3.up;
+            Vector3 direction = Vector3.forward;
+            bool wasUnder = false;
+            float maxTurn = 0f;
+            for (int i = 0; i < 600; i++) {
+                Vector3 before = normal;
+                Assert.IsTrue(surface.TryStep(ref point, ref normal, direction * 0.05f, STAND_HEIGHT));
+                direction = Quaternion.FromToRotation(before, normal) * direction;
+                maxTurn = Mathf.Max(maxTurn, Vector3.Angle(before, normal));
+                wasUnder |= Vector3.Angle(normal, Vector3.down) < 1f;
+                if (wasUnder && Vector3.Angle(normal, Vector3.up) < 1f && point.z >= 0f)
+                    break;
+            }
+
+            Assert.IsTrue(wasUnder);
+            Assert.Less(Vector3.Distance(point, Vector3.up * 2f), 0.15f);
+            Assert.Less(maxTurn, 5f, "The normal jumped at an edge.");
+        }
+
+        private static Vector3 Walk(Vector2 stick, Quaternion view, Vector3 normal) =>
+            RockWalkDirection.From(stick, view * Vector3.forward, view * Vector3.right, normal);
+
+        private static void AssertAlong(Vector3 expected, Vector3 actual) =>
+            Assert.Less(Vector3.Angle(expected, actual), 1f, $"{actual}");
+    }
+}

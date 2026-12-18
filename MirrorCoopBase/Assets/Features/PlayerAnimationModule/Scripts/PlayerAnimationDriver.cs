@@ -9,9 +9,9 @@ namespace Features.PlayerAnimationModule {
     // copies of the others), from that peer's controls and ground sensor; nothing extra goes over the network.
     // - MoveX / MoveZ: the walk input seen from the body's facing (the shown look), not the measured speed (on a moving,
     //   rocking carrier the body always drifts a little and would shuffle); weak input is cut so the idle stays still;
-    //   a held player (a seat) stands still.
+    //   a held player (a seat) stands still; on a rock's surface the walk is the stance's (SurfaceStance.Walk).
     // - MoveSpeed: the walk clips play faster while sprinting (the same clips, no run clips).
-    // - Fly: the body has been off the ground for the configured delay; never while held. The fall layer's weight
+    // - Fly: the body has been off the ground for the configured delay; never while held or standing on a rock's surface. The fall layer's weight
     //   fades in with it and out when it is off.
     // - A long fast flight (LongFlight) while CanDanceInFlight fades the long flight layer in over the fall; it goes out just before the body
     //   lands on something (LandingProbe).
@@ -75,7 +75,8 @@ namespace Features.PlayerAnimationModule {
 
             float deltaTime = Time.deltaTime;
             SetWalk(deltaTime);
-            bool isInAir = _movable.IsHeld == false && _ground.IsGrounded == false;
+            bool isInAir = _movable.IsHeld == false && _ground.IsGrounded == false
+                           && _movable.SurfaceStance.IsStanding == false;
             bool isFlying = _airborneDelay.Step(isInAir, _configuration.FlyDelaySeconds, deltaTime);
             IsFlying = isFlying;
             _animator.SetBool(PlayerAnimatorParameters.Fly, isFlying);
@@ -134,8 +135,9 @@ namespace Features.PlayerAnimationModule {
 
         private void SetWalk(float deltaTime) {
             IMovementControls controls = _movable.IsHeld ? null : _movable.ActiveControls;
+            SurfaceStance stance = _movable.SurfaceStance;
             Vector2 walk = controls != null
-                ? LocomotionDirection.Local(controls.ReadWish(), _movable.ShownLookYaw, _configuration.ForwardIdleCutoff)
+                ? LocomotionDirection.Local(stance.IsStanding ? stance.Walk : controls.ReadWish(), _movable.ShownLookYaw, _configuration.ForwardIdleCutoff)
                 : Vector2.zero;
             IsWalking = walk != Vector2.zero;
             float damping = _configuration.ForwardDampingSeconds;

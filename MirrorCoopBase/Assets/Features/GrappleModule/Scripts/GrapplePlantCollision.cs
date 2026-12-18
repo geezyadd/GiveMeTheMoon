@@ -20,6 +20,9 @@ namespace Features.GrappleModule {
         private Collider[] _rockColliders;
         private NetworkIdentity _rock;
 
+        // The body has landed on the rock its feet are planted on and stands there.
+        public bool IsStanding => _rock != null;
+
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration) =>
             _configuration = configuration;

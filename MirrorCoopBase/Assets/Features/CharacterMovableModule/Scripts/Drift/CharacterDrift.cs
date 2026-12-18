@@ -58,7 +58,8 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
             if (body.IsKinematic)
                 return;
 
-            Vector3 push = _movable.IsKnockedDown ? Vector3.zero : ReadPush();
+            // On a rock's surface the move keys walk it (SurfaceStance), they do not push.
+            Vector3 push = _movable.IsKnockedDown || _movable.SurfaceStance.IsStanding ? Vector3.zero : ReadPush();
             body.SetVelocity(_motion.Step(body.Velocity, push, _settings, Time.fixedDeltaTime, _driftPushScaleModel.Scale * OwnPushScale()));
         }
 

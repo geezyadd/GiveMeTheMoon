@@ -17,7 +17,12 @@ namespace Features.GrappleModule {
         private GrappleConfiguration _configuration;
         private GrappleRope _rope;
 
-        public GrappleAnchor Anchor => _anchor;
+        // The owner's rope and feet after its own steps over the rock, ahead of the synced anchor; used while it is the
+        // same planted hook.
+        private GrappleAnchor _walkedAnchor;
+
+        public GrappleAnchor Anchor =>
+            isOwned && _anchor.IsPlanted && _walkedAnchor.IsSameHook(_anchor) ? _walkedAnchor : _anchor;
         public IMovableBody Body => _movable.DrivenBody;
         public Vector3 Origin => _movable.DrivenBody.Position + Vector3.up * _configuration.OriginHeight;
 
@@ -44,16 +49,26 @@ namespace Features.GrappleModule {
         public void RequestPlant(Vector3 point, Vector3 normal) =>
             CmdPlant(point, normal);
 
+        // The owner walked on the rock: the feet and the hook move at once on its peer (all in the target's local space);
+        // SendWalkedPlant passes the place on.
+        public void WalkPlant(Vector3 point, Vector3 normal, Vector3 hookPoint) =>
+            _walkedAnchor = Anchor.WithWalk(point, normal.normalized, hookPoint);
+
+        public void SendWalkedPlant() {
+            if (_walkedAnchor.IsSameHook(_anchor))
+                CmdWalk(_walkedAnchor.TargetNetId, _walkedAnchor.PlantPoint, _walkedAnchor.PlantNormal, _walkedAnchor.Point);
+        }
+
         // Where the feet are planted on this peer: the point and the surface's normal in world space.
         public bool TryGetPlant(out Vector3 point, out Vector3 normal) {
             point = default;
             normal = Vector3.up;
-            if (_anchor.IsPlanted == false || TryGetAnchorPoint(out _, out NetworkIdentity target) == false
+            if (Anchor.IsPlanted == false || TryGetAnchorPoint(out _, out NetworkIdentity target) == false
                 || target == null)
                 return false;
 
-            point = target.transform.TransformPoint(_anchor.PlantPoint);
-            normal = target.transform.TransformDirection(_anchor.PlantNormal).normalized;
+            point = target.transform.TransformPoint(Anchor.PlantPoint);
+            normal = target.transform.TransformDirection(Anchor.PlantNormal).normalized;
             return true;
         }
 
@@ -61,18 +76,18 @@ namespace Features.GrappleModule {
         public bool TryGetAnchorPoint(out Vector3 point, out NetworkIdentity target) {
             point = default;
             target = null;
-            if (_anchor.IsHooked == false)
+            if (Anchor.IsHooked == false)
                 return false;
 
-            if (_anchor.TargetNetId == GrappleAnchor.NO_TARGET) {
-                point = _anchor.Point;
+            if (Anchor.TargetNetId == GrappleAnchor.NO_TARGET) {
+                point = Anchor.Point;
                 return true;
             }
 
-            if (TryFindSpawned(_anchor.TargetNetId, out target) == false)
+            if (TryFindSpawned(Anchor.TargetNetId, out target) == false)
                 return false;
 
-            point = target.transform.TransformPoint(_anchor.Point);
+            point = target.transform.TransformPoint(Anchor.Point);
             return true;
         }
 
@@ -106,6 +121,15 @@ namespace Features.GrappleModule {
                 return;
 
             _anchor = _anchor.WithPlant(point, normal.normalized);
+        }
+
+        // Where the owner's feet are on the rock now; the place is the owner's word, like its body.
+        [Command]
+        private void CmdWalk(uint targetNetId, Vector3 point, Vector3 normal, Vector3 hookPoint) {
+            if (_anchor.IsPlanted == false || _anchor.TargetNetId != targetNetId || normal.sqrMagnitude < 0.0001f)
+                return;
+
+            _anchor = _anchor.WithWalk(point, normal.normalized, hookPoint);
         }
 
         private static bool TryFindSpawned(uint netId, out NetworkIdentity identity) {
