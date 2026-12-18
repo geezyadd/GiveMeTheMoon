@@ -41,6 +41,12 @@ constants, to build the Emote layer from the emote catalog).
   - `IsWalking` (the walk input was above `ForwardIdleCutoff` at the last update) and `IsFlying` (`Fly` was on): what
     the last update saw, false while the animator does not run; an emote stops on them.
 - `AirborneDelay`: the delay itself, pure.
+- The flight dance (since 2026-12-18): in a long flight (`LongFlight`, pure: `Fly` on and faster than `LongFlyMinSpeed`
+  6 m/s for `LongFlyDelaySeconds` 0.4) the driver fades in the `LongFly` layer, the breakdance emote's clip over the fall
+  (`LongFlyBlendInSeconds` 0.25), whatever is in the hand. `LandingProbe` casts a sphere (`LongFlyLandingRadius` 0.5 m) along
+  the body's velocity; something on `LongFlyLandingMask` (Default, Ground, FieldRock) reached within
+  `LongFlyLandingSeconds` 0.45 stops the dance (`LongFlyBlendOutSeconds` 0.2), so the body lands in its usual pose. How the body is turned is not changed by it. Each
+  peer works it out for every body it simulates. `AnimatorLayerFade` fades both flight layers.
 - `Reach/LimbReach` (on the ragdoll's root, next to its `AnimatedPoseSampler`; refs: the sampler and its chains): lets
   any system point a limb at something over the animation (a slap's hand at a head; later a hand on an item, a hand
   dragged by something, the head looking at a thing), on any humanoid ragdoll that has the chains. A system takes a
@@ -81,9 +87,9 @@ constants, to build the Emote layer from the emote catalog).
   `*UpperEyelid` the one under it. Only the look, picked by every peer on its own (not synced).
 - `PlayerAnimationConfiguration` (Addressables `PlayerAnimationConfiguration_Default`, bound in
   `ConfigurationInstaller`): `ForwardDampingSeconds` 0.125, `ForwardIdleCutoff` 0.125, `SprintPlaybackSpeed` 1.6, `PlaybackSpeedDampingSeconds` 0.15, `FlyDelaySeconds` 0.3.
-- `GameResources/PlayerAnimator.controller`: built from code, never edited by hand. Five layers (the fifth, `RightFist`, below): `Base Layer` with
+- `GameResources/PlayerAnimator.controller`: built from code, never edited by hand. Layers (the last, `RightFist`, below): `Base Layer` with
   `Locomotion` (2D freeform directional blend by `MoveX` / `MoveZ`: idle at 0, 0 and the pack's `Walk01_*` clips at
-  their directions: forward, backward, left, right and the four diagonals at 0.71; state speed = `MoveSpeed`), and `Fly` (override, weight 0 by default) with only `Fall`.
+  their directions: forward, backward, left, right and the four diagonals at 0.71; state speed = `MoveSpeed`), and `Fly` (override, weight 0 by default) with only `Fall`; `LongFly` over it, the same with only the flight dance.
   `PlayerAnimationDriver` fades the `Fly` layer's weight to 1 while `Fly` is on (`FlyBlendInSeconds` 0.15) and back to 0
   when it is off (`FlyBlendOutSeconds` 0.2). No empty state: an empty state in an override layer freezes the layer's
   last pose (and with written defaults pulls the body to its rest pose). `Emote` (override, no mask, weight 1):

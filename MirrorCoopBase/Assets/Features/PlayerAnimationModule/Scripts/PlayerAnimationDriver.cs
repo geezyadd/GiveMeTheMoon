@@ -13,6 +13,8 @@ namespace Features.PlayerAnimationModule {
     // - MoveSpeed: the walk clips play faster while sprinting (the same clips, no run clips).
     // - Fly: the body has been off the ground for the configured delay; never while held. The fall layer's weight
     //   fades in with it and out when it is off.
+    // - A long fast flight (LongFlight) fades the long flight layer in over the fall; it goes out just before the body
+    //   lands on something (LandingProbe).
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
     //   EmotePlayer) fires through Play while the animator runs; ResetTrigger takes back one not taken yet.
     // - HoldPose: the whole pose stops for a moment (a blow's hit stop), then plays on.
@@ -24,12 +26,14 @@ namespace Features.PlayerAnimationModule {
         [SerializeField] private RagdollBody _ragdoll;
 
         private readonly AirborneDelay _airborneDelay = new();
+        private readonly LongFlight _longFlight = new();
 
         private PlayerAnimationConfiguration _configuration;
         private Animator _animator;
         private RagdollGroundSensor _ground;
-        private RuntimeAnimatorController _layerController;
-        private int _flyLayer = -1;
+        private AnimatorLayerFade _flyFade;
+        private AnimatorLayerFade _longFlyFade;
+        private LandingProbe _landingProbe;
         private float _holdLeft;
 
         // Whether the animator runs, so an action played now shows (the ragdoll is awake).
@@ -51,12 +55,16 @@ namespace Features.PlayerAnimationModule {
                 ? sampler.Animator
                 : _ragdoll.GetComponentInChildren<Animator>();
             _ground = _ragdoll.GetComponent<RagdollGroundSensor>();
+            _flyFade = new AnimatorLayerFade(_animator, PlayerAnimatorParameters.FlyLayerName);
+            _longFlyFade = new AnimatorLayerFade(_animator, PlayerAnimatorParameters.LongFlyLayerName);
+            _landingProbe = new LandingProbe(transform, _ragdoll.transform);
         }
 
         private void Update() {
             TickHold(Time.deltaTime);
             if (_ragdoll == null || _animator == null || _animator.isActiveAndEnabled == false) {
                 _airborneDelay.Reset();
+                _longFlight.Reset();
                 IsWalking = false;
                 IsFlying = false;
                 return;
@@ -68,7 +76,8 @@ namespace Features.PlayerAnimationModule {
             bool isFlying = _airborneDelay.Step(isInAir, _configuration.FlyDelaySeconds, deltaTime);
             IsFlying = isFlying;
             _animator.SetBool(PlayerAnimatorParameters.Fly, isFlying);
-            FadeFlyLayer(isFlying, deltaTime);
+            _flyFade.Step(isFlying, _configuration.FlyBlendInSeconds, _configuration.FlyBlendOutSeconds, deltaTime);
+            ShowLongFlight(isFlying, deltaTime);
         }
 
         // Fires an action's trigger (an attack's, an emote's); nothing while the animator does not run.
@@ -107,29 +116,16 @@ namespace Features.PlayerAnimationModule {
                 _animator.ResetTrigger(triggerHash);
         }
 
-        // The fall layer over the locomotion fades in while flying and out on the feet; at weight 0 it changes nothing.
-        private void FadeFlyLayer(bool isFlying, float deltaTime) {
-            int layer = FlyLayerIndex();
-            if (layer < 0)
-                return;
-
-            float seconds = isFlying ? _configuration.FlyBlendInSeconds : _configuration.FlyBlendOutSeconds;
-            float target = isFlying ? 1f : 0f;
-            float weight = seconds > 0f
-                ? Mathf.MoveTowards(_animator.GetLayerWeight(layer), target, deltaTime / seconds)
-                : target;
-            _animator.SetLayerWeight(layer, weight);
-        }
-
-        // Looked up again only when the animator gets another controller; -1 when it has no fall layer.
-        private int FlyLayerIndex() {
-            RuntimeAnimatorController controller = _animator.runtimeAnimatorController;
-            if (controller != _layerController) {
-                _layerController = controller;
-                _flyLayer = controller != null ? _animator.GetLayerIndex(PlayerAnimatorParameters.FlyLayerName) : -1;
-            }
-
-            return _flyLayer;
+        // A long fast flight shows the flight dance over the fall, until just before the body lands on something.
+        private void ShowLongFlight(bool isFlying, float deltaTime) {
+            Vector3 velocity = isFlying ? _ragdoll.AverageVelocity : Vector3.zero;
+            float speed = velocity.magnitude;
+            bool isLandingSoon = speed >= _configuration.LongFlyMinSpeed && _landingProbe.IsLandingSoon(
+                _ragdoll.Root.Rigidbody.position, velocity, _configuration.LongFlyLandingSeconds,
+                _configuration.LongFlyLandingRadius, _configuration.LongFlyLandingMask);
+            bool isLong = _longFlight.Step(isFlying, speed, isLandingSoon, _configuration.LongFlyMinSpeed,
+                _configuration.LongFlyDelaySeconds, deltaTime);
+            _longFlyFade.Step(isLong, _configuration.LongFlyBlendInSeconds, _configuration.LongFlyBlendOutSeconds, deltaTime);
         }
 
         private void SetWalk(float deltaTime) {

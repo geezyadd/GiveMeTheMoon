@@ -14,6 +14,8 @@ namespace Features.PlayerAnimationModule {
         public const string FlyName = "Fly";
         // The layer that shows the fall over the locomotion; the driver fades its weight with Fly.
         public const string FlyLayerName = "Fly";
+        // The layer that shows the flight dance over the fall in a long flight; the driver fades its weight.
+        public const string LongFlyLayerName = "LongFly";
 
         // Trigger: start the slap from its first frame (again, if it is already playing).
         public const string SlapName = "Slap";

@@ -9,10 +9,12 @@ using UnityEditor.Animations;
 using UnityEngine;
 
 namespace Features.PlayerAnimationModule.Editor {
-    // Builds the player's animator controller from code, so it is never edited by hand. Five layers:
+    // Builds the player's animator controller from code, so it is never edited by hand. Its layers:
     // - Base Layer: Locomotion, a 2D blend by MoveX / MoveZ: idle in the middle, the eight walk directions around it
     //   (forward, back, left, right and the diagonals); its speed is MoveSpeed, so a sprint plays the walk faster;
     // - Fly (override): only Fall; PlayerAnimationDriver fades the layer's weight in while Fly is on, out when off;
+    // - LongFly (override): only the flight dance (the breakdance emote's clip); PlayerAnimationDriver fades it in during
+    //   a long flight;
     // - Emote (override, whole body, weight 1): Empty (an empty blend tree) and one state per emote of the emote
     //   catalog, entered from any state by the emote's trigger, back to Empty at its exit time or on EmoteStop;
     // - Slap (override, upper body mask, weight 1): Empty (an empty blend tree), the Slap trigger goes to Slap, Slap
@@ -50,6 +52,8 @@ namespace Features.PlayerAnimationModule.Editor {
         private const string SwingHighClipPath = ResourcesFolder + "/Animations/PlayerHammerSwingHigh.anim";
         private const string LocomotionState = "Locomotion";
         private const string FallState = "Fall";
+        private const string LongFlyState = "FlightDance";
+        private const string LongFlyClipPath = "Assets/Global/Packages/Mixamo/Dances/Breakdance1990.fbx";
         private const string EmptyState = "Empty";
         private const string IntroSuffix = "Intro";
 
@@ -103,7 +107,8 @@ namespace Features.PlayerAnimationModule.Editor {
             locomotion.speedParameterActive = true;
             controller.layers[0].stateMachine.defaultState = locomotion;
 
-            AddFlyLayer(controller);
+            AddWholeBodyPoseLayer(controller, PlayerAnimatorParameters.FlyLayerName, FallState, FallClipPath);
+            AddWholeBodyPoseLayer(controller, PlayerAnimatorParameters.LongFlyLayerName, LongFlyState, LongFlyClipPath);
             AddEmoteLayer(controller, LoadEmotes());
             AddSlapLayer(controller, upperBody);
             AddMeleeSwingLayer(controller, upperBody);
@@ -129,24 +134,25 @@ namespace Features.PlayerAnimationModule.Editor {
 
         private static AnimationClip LoadWalkClip(string direction) => LoadClip(WalkClipsPath + direction + ".fbx");
 
-        // The second layer, over the locomotion: only Fall, over the whole body. It starts at weight 0 and
-        // PlayerAnimationDriver fades its weight in while Fly is on and out when it is off: an empty state in an
+        // A layer over the locomotion with only one clip, over the whole body (the fall, the flight dance). It starts at
+        // weight 0 and PlayerAnimationDriver fades its weight in while it is needed and out after: an empty state in an
         // override layer would freeze the layer's last pose (or, writing defaults, pull the body to its rest pose).
-        private static void AddFlyLayer(AnimatorController controller) {
-            controller.AddLayer(PlayerAnimatorParameters.FlyLayerName);
+        private static void AddWholeBodyPoseLayer(AnimatorController controller, string layerName, string stateName,
+            string clipPath) {
+            controller.AddLayer(layerName);
             AnimatorControllerLayer[] layers = controller.layers;
-            AnimatorControllerLayer flyLayer = layers[layers.Length - 1];
-            flyLayer.defaultWeight = 0f;
-            flyLayer.blendingMode = AnimatorLayerBlendingMode.Override;
+            AnimatorControllerLayer layer = layers[layers.Length - 1];
+            layer.defaultWeight = 0f;
+            layer.blendingMode = AnimatorLayerBlendingMode.Override;
             controller.layers = layers;
 
-            AnimatorStateMachine machine = flyLayer.stateMachine;
-            AnimatorState fall = machine.AddState(FallState);
-            fall.motion = LoadClip(FallClipPath);
-            machine.defaultState = fall;
+            AnimatorStateMachine machine = layer.stateMachine;
+            AnimatorState state = machine.AddState(stateName);
+            state.motion = LoadClip(clipPath);
+            machine.defaultState = state;
         }
 
-        // The third layer, over the whole body (no mask) at weight 1: an emote stops as soon as the player walks, jumps
+        // Over the flight layers and the whole body (no mask), at weight 1: an emote stops as soon as the player walks, jumps
         // or is in the air, so nothing else needs the legs while one plays, and a dance or a laugh moves the hips and
         // the legs too. The slap layer stays above it, so a slap during an emote still shows on the upper body.
         // Empty, a blend tree with no motions, by default (as in the slap layer); each emote's state plays the clip its
@@ -219,7 +225,7 @@ namespace Features.PlayerAnimationModule.Editor {
         private static IReadOnlyList<EmoteEntry> LoadEmotes() =>
             AddressableConfigurationLoader.Load<EmoteCatalog>(Address.Configurations.EmoteCatalog_Default).Emotes;
 
-        // The fourth layer, over the upper body (the legs keep walking or falling), at weight 1: Empty, a blend tree with
+        // Over the emotes, the upper body (the legs keep walking or falling), at weight 1: Empty, a blend tree with
         // no motions, by default; the Slap trigger goes from Empty to Slap, Slap goes back to Empty at its exit time.
         // Both transitions have the editor's default exit time and duration.
         private static void AddSlapLayer(AnimatorController controller, AvatarMask upperBody) {
