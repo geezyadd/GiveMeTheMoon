@@ -6,14 +6,14 @@ here, not in the root file.
 ## The idea
 The space-dive prototype (2026-12-13): loose physical rocks floating all around `DiveScene`'s platform, to be
 pulled with the rope ([GrappleModule](../GrappleModule/AGENTS.md)). The plain rocks break into nothing; the crystal
-rocks fall apart into smaller ones and loose crystals. Crystals cannot be collected yet; no respawn.
+rocks fall apart into smaller ones and crystals that fly into the player. The crystals give nothing yet; no respawn.
 
 ## Status
 Prototype. Checked on the host in Play mode: 25 asteroids spawn in `DiveScene`, the server simulates them, the rope
 moves them, one put over the platform falls and lies on it. **Not checked with two players.**
 
 ## Assembly
-`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`).
+`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, CharacterMovableModule and FloatingControllerModule for the player's body, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`).
 - `DiveAsteroidField` (NetworkBehaviour on the `DiveAsteroidField` scene object in `DiveScene`; refs: the
   `DiveAsteroidSpawner` next to it, which holds the shape prefabs and spawns): on the first frame the server side and the injection are both there, the server lays the field out around
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
@@ -36,29 +36,42 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   (`OverboardDriftBody.SetDriftDamping`, which `ShipOverboardItemSystem` uses instead of the items' 1.2 / 0.4).
   Weightlessness is not its own: the drift body puts it under `ShipOverboardItemSystem` like an item, so it drifts off
   the platform, falls with gravity on it, and is removed past 220 m from every area.
-- **Crystal rocks (2026-12-18)**: five more size classes, `Crystal T0` to `Crystal T4` (one step
-  bigger since 2026-12-18: T0 1.1-1.5 m (was 0.8-1.1), T1 2.5-3 (was 1.1-1.5), T2 3-3.5 (was 2.5-3), T3 5-7 (was 3-3.5),
-  T4 8-10 (was 5-7); masses go with the size, 45 / 800 / 800 / 6500 / 20000 kg (was 45 / 45 / 800 / 800 / 6500); the
+- **Crystal rocks (2026-12-18)**: five more size classes, `Crystal T0` to `Crystal T4` (two steps
+  bigger than first made, the small ones were unpleasant to break: T0 2.5-3 m (was 1.1-1.5), T1 4-4.6 (was 2.5-3, then 3-3.5: it broke into
+  two rocks that looked the same as itself), T2 6-7.2 (was 3-3.5, 5-7), T3 9-10.5 (was 5-7, 8-10), T4 13.5-15.5 (was 8-10,
+  12-15); masses go with the size, 800 / 800 / 6500 / 20000 / 65000 kg (was
+  45 / 800 / 800 / 6500 / 20000); the
   pack's own sizes are 0.58-3 m; 26 / 22 / 18 / 14 / 10 in the field; health 15 / 25 / 35 / 50 / 75), each with
   its own prefab `DiveCrystalRock_T0..T4` through the spawner's `Shape Sets` (by the class's name; a class with no set
   gets a common shape). A size class can **fall apart** when it breaks (`Shard Class Name`, `Shard Count`, `Crystal
   Count`, `Crystal Length`): T4 → 2 × T3 → 2 × T2 → 2 × T1 → 2 × T0, and 6 / 5 / 4 / 3 / 2 crystals from T4 down to T0
   (T0 leaves crystals only). `DiveAsteroidHealth.ServerBroken` → `DiveAsteroidBreakup` (server, next to the spawner):
-  the smaller rocks fly to opposite sides, the crystals in a ring across them (`DiveAsteroidBreakupLayout`), all with the
-  rock's own speed added and weightless at once (ShipModule's `ILooseBodyDrift`); speeds in the configuration's
-  "Falling apart" block. Crystals are `DiveCrystal_C3..C6` (1 m long, scaled; network body, `OverboardDriftBody`,
-  capsule, 2 kg). Their glow is their own, `DiveCrystalRockGlow` (the
+  the smaller rocks fly to opposite sides (`DiveAsteroidBreakupLayout`) with the rock's own speed added and weightless at
+  once (ShipModule's `ILooseBodyDrift`); speed in the configuration's "Falling apart" block, with `Max
+  Shard Share` 0.7: a smaller rock is never wider than that share of the one it came out of. **Crystals (since 2026-12-18,
+  were loose network bodies)** are only a picture, every peer's own: `DiveCrystalBurst` (in `DiveScene` next to the
+  spawner) hears the break from `DiveRockBreakModel`, throws `DiveCrystal_C3..C6` (1 m long, scaled, 0.45-1.75 m by tier)
+  out in a ring and each flies into the player nearest to the rock (`DiveCrystalFlight`, the way is `DiveCrystalPath`):
+  the throw dies down while the crystal **bounces** like a spring and its emission pulses with it (`DiveCrystalBeat`,
+  shown by `DiveCrystalLook`), then it backs off a little and the player draws it in ever faster, with a trail, burning up to the peak.
+  The crystals of a rock come one after another (`Crystal Gap Seconds` 0.13), each a little stronger. **Going in**
+  (`DiveCrystalCollect`, next to the burst) shows a faint puff in the middle of the player on every peer
+  (`DiveCrystalCollectPuff`, one per player), can flash the whole body with the crystal's glow (`Is Collect Flash On`,
+  off; `IBodyFlash`, PlayerBodyModule's `PlayerBodyFlash`) and jolts the player's own view (the configuration's "A crystal
+  going into a player" block); a light on the body and brighter, bigger particles were tried and were too much. No collider, so the rope cannot
+  hook them. Numbers in the configuration's "Crystals out of a broken rock" block. Counting them is not built; it has to
+  go through the server, which does not know the crystals. Checked on the host, not with two players. The rocks' glow is their own, `DiveCrystalRockGlow` (the
   plain rocks' is `DiveAsteroidGlow`; both are a `DiveRockGlow`, what `DiveAsteroidHealth` drives): as damage grows light
   rises out of the parts the **emission map** lights (crystal nests and veins), one shaft after another, those parts and
-  the crystals burn brighter (`Vein Emission` 2.3 to 4.8 and `Crystal Emission` 1 to 1.5 times their materials'
+  the crystals burn brighter (`Vein Emission` 2.3 to 4.8 and `Crystal Emission` 2.6 to 5.4 times their materials'
   emission) and the inner light comes on (`Crystal Glow Light Color`);
   start, flicker, rise time and light numbers are the plain rocks'. The shafts are a mesh per tier baked from the map
   (`Meshes/CrystalRock_T*_Shafts`, 73-119 shafts; menu **Tools/Dive/Bake crystal rock shafts**,
   `Features.DiveModule.Editor`; run it again if the art changes); colour (the crystals' yellow-green (0.5, 1.15, 0.05)),
   length and width are in the material `CrystalLightShaft`. No crack strips on these rocks. The break flash, sparks and
   feel are the common ones. Art: `Assets/Global/Packages/PLX/` (`LivingR40`, `LivingCrystal01`; the crystals, on the
-  rocks and loose, use our copy of its material, `Materials/DiveCrystal`, with the emission up to (18, 30, 8) from (2.4,
-  2.16, 2) so the bloom gives them a halo (2026-12-18); the
+  rocks and loose, use our copy of its material, `Materials/DiveCrystal`, with the pack's emission (2.4, 2.16, 2)
+  (2026-12-18: (18, 30, 8) was tried and taken back as too bright); the
   models are set readable for the scaled colliders); each rock's crystals are combined into one mesh
   (`GameResources/Meshes/CrystalRock_T*_Crystals`, 27-134 objects in the pack's prefab), so rebuild it if the pack changes.
 - **Idle spin (2026-12-17):** a free rock turns slowly around a random axis at a random speed of `Idle Spin Degrees Per
@@ -71,7 +84,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   (since 2026-12-17: Small 15, Medium 30, Large 45, so 0.5, 1 and 1.5 s of drilling at the drill's 30 a second; it reads
   the class from its `DiveAsteroid`), or, for a class with none, `Health Per Meter` (30) × size
   (`DiveAsteroidHealthRule`; was the only rule: a 0.9 m rock took 3 hammer blows of 10 and a 6 m one 18); at no health the server
-  destroys it. Just before, the rock **bursts** on every peer with the field rocks' break effect (FlightFieldModule's `IFieldRockBreakEffectPool`: chunks in the rock's own material and dust, sized by the rock's bounds, at the scene root): the host plays it at once (it shares the object with its server, so a call would arrive after the removal), the others through `RpcBreak`, sent before the removal message. Checked on the host: one burst per broken rock. The health is
+  destroys it. Just before, the rock **bursts** on every peer with the field rocks' break effect (FlightFieldModule's `IFieldRockBreakEffectPool`: chunks in the rock's own material, without its dust since 2026-12-18 (`withDust: false`; flight rocks and meteors keep it), sized by the rock's bounds, at the scene root): the host plays it at once (it shares the object with its server, so a call would arrive after the removal), the others through `RpcBreak`, sent before the removal message. Checked on the host: one burst per broken rock. The health is
   a SyncVar; every peer darkens the rock by the damage (`DiveAsteroidDamageTint` on the `Rock` child: the material's
   base colour × white → `Broken Tint`, through a property block; `Broken Tint` is white since 2026-12-17, was 0.3 grey:
   a damaged rock no longer darkens, the cracks show the damage). `DiveAsteroidHitbox` on the `Rock`
@@ -114,14 +127,14 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   `GameResources/Effects/RockBreakFlashVfx`, prefab `RockBreakFlash`: the explosion pack's small 360 v2 with only its
   `FlashCenter` and two flares on, moved down to the root (the pack's sits 3 m up) and tinted green
 (0.4, 1, 0.55), plus `FlashLight`: a one-particle emitter whose Lights module lights a green point light (template
-`FlashLightTemplate`, intensity 25 (was 8) rising in 0.06 s and fading over 0.7 s, range 20 m (was 12))) at the rock's middle on every peer, scaled by `Break Flash Scale Per Meter` 0.2 per
+`FlashLightTemplate`, intensity 25 (was 8) rising in 0.06 s and fading over 0.7 s, range 20 m (was 12))) at the rock's middle on every peer, scaled by `Break Flash Scale Per Meter` 0.3 (was 0.2) per
   metre of the rock's size.
 - **Break sparks** (2026-12-17): with the flash, `Burst` plays `Break Sparks` once at the rock's middle on every peer,
-  scale = the rock's size (`GameResources/Effects/RockBreakSparksVfx`, prefab `RockBreakSparks`: a copy of
+  scaled by `Break Sparks Scale Per Meter` 1.6 (was 1) per metre of the rock's size (`GameResources/Effects/RockBreakSparksVfx`, prefab `RockBreakSparks`: a copy of
   WeaponModule's `PistolImpact`, the drill's hit, with only its streaks `StretchedParticlesImpact` (9, speed 1-2, life
   0.1-0.25 s, size 0.03-0.06) and dots `ParticlesFloating01` (3-5, speed 0.4-0.8, size 0.015-0.075) on, green (0.4, 1,
-  0.55), flying out of a 0.25 sphere in local space scaled with the hierarchy, authored for a 1 m rock, so they end
-  just past its surface).
+  0.55), flying out of a 0.25 sphere in local space scaled with the hierarchy, authored for a 1 m rock, so at scale 1
+  they end just past its surface).
 - Prefabs `GameResources/Prefabs/DiveAsteroid_A/B/C` (PolyOne `SM_Rocks_02/09/05`, normalised to 1 m, convex mesh
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
   Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's
@@ -130,7 +143,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   centre (since 2026-12-18, was a ring 15–80 m, height ±15 m; the inner radius counts to a rock's edge and keeps the
   rocks out of the platform's gravity, 8 m over its floor; keep the outer one under the overboard limits, 220 m, past which rocks are removed and players put back); distance
   shares T0 0–0.35, T1 0.1–0.55, T2 0.25–0.72, T3 0.42–0.88, T4 0.6–1 (about 20–76, 36–108, 60–135, 88–161 and 116–180 m),
-  Small 0–0.6, Medium 0.2–1, Large 0.6–1; gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 0.8–1.5 m, 45 kg; Medium
+  Small 0–0.6, Medium 0.2–1, Large 0.6–1; gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 1.5–2.5 m, 240 kg (was 0.8–1.5 m, 45 kg); Medium
   20 × 2.5–3.5 m, 800 kg; Large 0 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
 
@@ -139,4 +152,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 middle, the gap kept, a roomy field gets every
 asteroid, same seed same field, the shape index in range), `DiveAsteroidHealthRuleTests` (a bigger rock has more health,
 a hit never goes below zero or heals, the tint goes from white to the broken tint), `DiveAsteroidBreakupLayoutTests`
-(the smaller rocks start clear of each other, the crystals leave across their line).
+(the smaller rocks start clear of each other and are never wider than their share of the rock, the crystals leave across
+their line), `DiveCrystalPathTests` (the throw
+slows down, the crystal backs off first and ends in the player, ever faster), `DiveCrystalBeatTests` (the bounce swings both ways, dies
+down and keeps the volume, the glow is full on the break and at the player).

@@ -11,7 +11,8 @@ namespace Features.FlightFieldModule.Scripts.Rocks {
         public FieldRockBreakEffectPool(FieldRockDurabilityConfiguration fieldRockDurabilityConfiguration) =>
             _fieldRockDurabilityConfiguration = fieldRockDurabilityConfiguration;
 
-        public void Play(Transform parent, Vector3 position, float diameter, Material rockMaterial) =>
-            _effects.TakeFree(_fieldRockDurabilityConfiguration.BreakEffect, parent).Play(position, diameter, rockMaterial);
+        public void Play(Transform parent, Vector3 position, float diameter, Material rockMaterial, bool withDust = true) =>
+            _effects.TakeFree(_fieldRockDurabilityConfiguration.BreakEffect, parent)
+                .Play(position, diameter, rockMaterial, withDust);
     }
 }

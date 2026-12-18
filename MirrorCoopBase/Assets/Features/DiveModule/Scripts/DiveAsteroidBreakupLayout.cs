@@ -14,6 +14,10 @@ namespace Features.DiveModule {
         public static float ShardDistance(float shardSize, int count) =>
             count <= 1 ? 0f : shardSize * CLEARANCE / Mathf.Sin(Mathf.PI / count);
 
+        // A piece is never wider than the given share of the rock it came out of, so it is always plainly smaller.
+        public static float ShardSize(float pickedSize, float rockSize, float maxShare) =>
+            Mathf.Min(pickedSize, rockSize * maxShare);
+
         public static Vector3 CrystalDirection(int index, int count) =>
             Quaternion.Euler(360f * index / Mathf.Max(count, 1), 0f, 0f) * Vector3.up;
     }

@@ -121,13 +121,24 @@ namespace Features.DiveModule {
             Renderer rock = _tint.Renderer;
             Bounds bounds = rock.bounds;
             float diameter = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
-            _breakEffects.Play(null, bounds.center, diameter, rock.sharedMaterial);
-            _breakModel?.Report(bounds.center, diameter);
+            _breakEffects.Play(null, bounds.center, diameter, rock.sharedMaterial, withDust: false);
+            ReportBreak(bounds.center, diameter);
             if (_vfx != null && _configuration.BreakFlash != null)
                 _vfx.Play(_configuration.BreakFlash, bounds.center, Quaternion.identity,
                     diameter * _configuration.BreakFlashScalePerMeter);
             if (_vfx != null && _configuration.BreakSparks != null)
-                _vfx.Play(_configuration.BreakSparks, bounds.center, Quaternion.identity, diameter);
+                _vfx.Play(_configuration.BreakSparks, bounds.center, Quaternion.identity,
+                    diameter * _configuration.BreakSparksScalePerMeter);
+        }
+
+        private void ReportBreak(Vector3 point, float diameter) {
+            DiveAsteroidSizeClass sizeClass = default;
+            if (_asteroid != null)
+                _asteroid.TryGetSizeClass(out sizeClass);
+            Vector3 velocity = TryGetComponent(out Rigidbody body) && body.isKinematic == false
+                ? body.linearVelocity
+                : Vector3.zero;
+            _breakModel?.Report(new DiveRockBreak(point, diameter, sizeClass, velocity));
         }
 
         private void OnHealthChanged(float previous, float current) =>

@@ -535,6 +535,8 @@ GameObject:
   - component: {fileID: 1629987908}
   - component: {fileID: 1629987912}
   - component: {fileID: 1629987911}
+  - component: {fileID: 1629987913}
+  - component: {fileID: 1629987914}
   m_Layer: 0
   m_Name: DiveAsteroidField
   m_TagString: Untagged
@@ -603,11 +605,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _spawner: {fileID: 1629987912}
-  _crystals:
-  - {fileID: 219132523561028939, guid: a2d7f1b189ad1b848829c486b028f505, type: 3}
-  - {fileID: 219132523561028939, guid: ae08f517a0fa5ee4cbe5d19b06250d6e, type: 3}
-  - {fileID: 219132523561028939, guid: 0d5510c6610754045a30fe871c00a57c, type: 3}
-  - {fileID: 219132523561028939, guid: 6cdc21be711a6ad4c91e3b955916ec10, type: 3}
 --- !u!114 &1629987912
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -641,6 +638,37 @@ MonoBehaviour:
     _shapes:
     - {fileID: 2901106628269338637, guid: bfd6686e306942d4cb359d58757b688e, type: 3}
   _breakup: {fileID: 1629987911}
+--- !u!114 &1629987913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629987907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdd5c187ccbbdc641b0db7a4a04d5522, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _crystals:
+  - {fileID: 9084647801276026950, guid: a2d7f1b189ad1b848829c486b028f505, type: 3}
+  - {fileID: 2551507956808128815, guid: ae08f517a0fa5ee4cbe5d19b06250d6e, type: 3}
+  - {fileID: 4244231828948295297, guid: 0d5510c6610754045a30fe871c00a57c, type: 3}
+  - {fileID: 9199671448617532661, guid: 6cdc21be711a6ad4c91e3b955916ec10, type: 3}
+  _collect: {fileID: 1629987914}
+--- !u!114 &1629987914
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629987907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a707c94438b9bc4da8b2a038f9be073, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _puff: {fileID: 3679776030167751033, guid: 393dd43272dad5d4a8519a98dd79b129, type: 3}
 --- !u!1001 &1639053183
 PrefabInstance:
   m_ObjectHideFlags: 0

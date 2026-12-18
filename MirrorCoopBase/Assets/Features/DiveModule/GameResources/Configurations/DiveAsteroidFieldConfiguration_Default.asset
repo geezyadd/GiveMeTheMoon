@@ -41,11 +41,12 @@ MonoBehaviour:
   _glowFlickerAmount: 0.35
   _glowFlickerSpeed: 14
   _veinEmission: {x: 2.3, y: 4.8}
-  _crystalEmission: {x: 1, y: 1.5}
+  _crystalEmission: {x: 2.6, y: 5.4}
   _crystalGlowLightColor: {r: 0.5, g: 1, b: 0.1, a: 1}
   _breakFlash: {fileID: 11400000, guid: 48b8232b5f1530449a406dbaba6d1ed2, type: 2}
-  _breakFlashScalePerMeter: 0.2
+  _breakFlashScalePerMeter: 0.3
   _breakSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
+  _breakSparksScalePerMeter: 1.6
   _breakShake: {fileID: 11400000, guid: 2b819a2f1f04473ba7c5861dcb1e1316, type: 2}
   _breakReachPerMeter: 3
   _breakReferenceSize: 2
@@ -56,15 +57,32 @@ MonoBehaviour:
   _idleSpinDegreesPerSecond: {x: 4, y: 12}
   _idleSpinRecovery: 80
   _shardSpeed: 1.5
-  _crystalSpeed: 2.5
-  _crystalSpinDegreesPerSecond: 120
+  _maxShardShare: 0.7
+  _crystalSpeed: 6
+  _crystalSpeedPerMeter: 0.8
+  _crystalSlowdownSeconds: 0.35
+  _crystalHoldSeconds: 0.7
+  _crystalGapSeconds: 0.13
+  _crystalFlySeconds: 0.7
+  _crystalFlySecondsPerMeter: 0.015
+  _crystalMaxFlySeconds: 2
+  _crystalSpinDegreesPerSecond: 360
+  _crystalBounceStretch: 0.6
+  _crystalBouncesPerSecond: 3
+  _crystalBounceSettleSeconds: 0.4
+  _crystalGlowPeak: 6
+  _isCollectFlashOn: 0
+  _collectFlashColor: {r: 0.6, g: 1.1, b: 0.05, a: 1}
+  _collectFlashSeconds: 0.2
+  _collectKickDegrees: 1.2
+  _collectKickSeconds: 0.18
   _sizeClasses:
   - _name: Small
     _count: 35
-    _minSize: 0.8
-    _maxSize: 1.5
+    _minSize: 1.5
+    _maxSize: 2.5
     _distanceShare: {x: 0, y: 0.6}
-    _mass: 45
+    _mass: 240
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 15
@@ -100,21 +118,21 @@ MonoBehaviour:
     _crystalLength: {x: 0, y: 0}
   - _name: Crystal T0
     _count: 26
-    _minSize: 1.1
-    _maxSize: 1.5
+    _minSize: 2.5
+    _maxSize: 3
     _distanceShare: {x: 0, y: 0.35}
-    _mass: 45
+    _mass: 800
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 15
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 2
-    _crystalLength: {x: 0.18, y: 0.25}
+    _crystalLength: {x: 0.45, y: 0.65}
   - _name: Crystal T1
     _count: 22
-    _minSize: 2.5
-    _maxSize: 3
+    _minSize: 4
+    _maxSize: 4.6
     _distanceShare: {x: 0.1, y: 0.55}
     _mass: 800
     _driftLinearDamping: 1.2
@@ -123,43 +141,43 @@ MonoBehaviour:
     _shardClassName: Crystal T0
     _shardCount: 2
     _crystalCount: 3
-    _crystalLength: {x: 0.2, y: 0.3}
+    _crystalLength: {x: 0.5, y: 0.75}
   - _name: Crystal T2
     _count: 18
-    _minSize: 3
-    _maxSize: 3.5
+    _minSize: 6
+    _maxSize: 7.2
     _distanceShare: {x: 0.25, y: 0.72}
-    _mass: 800
+    _mass: 6500
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 35
     _shardClassName: Crystal T1
     _shardCount: 2
     _crystalCount: 4
-    _crystalLength: {x: 0.25, y: 0.4}
+    _crystalLength: {x: 0.6, y: 1}
   - _name: Crystal T3
     _count: 14
-    _minSize: 5
-    _maxSize: 7
+    _minSize: 9
+    _maxSize: 10.5
     _distanceShare: {x: 0.42, y: 0.88}
-    _mass: 6500
+    _mass: 20000
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 50
     _shardClassName: Crystal T2
     _shardCount: 2
     _crystalCount: 5
-    _crystalLength: {x: 0.3, y: 0.5}
+    _crystalLength: {x: 0.75, y: 1.25}
   - _name: Crystal T4
     _count: 10
-    _minSize: 8
-    _maxSize: 10
+    _minSize: 13.5
+    _maxSize: 15.5
     _distanceShare: {x: 0.6, y: 1}
-    _mass: 20000
+    _mass: 65000
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 75
     _shardClassName: Crystal T3
     _shardCount: 2
     _crystalCount: 6
-    _crystalLength: {x: 0.4, y: 0.7}
+    _crystalLength: {x: 1, y: 1.75}

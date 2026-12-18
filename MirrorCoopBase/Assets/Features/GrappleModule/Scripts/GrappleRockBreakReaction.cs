@@ -61,7 +61,9 @@ namespace Features.GrappleModule {
             _lastBiteTime = Time.time;
         }
 
-        private void OnBroke(Vector3 point, float size) {
+        private void OnBroke(DiveRockBreak rockBreak) {
+            Vector3 point = rockBreak.Point;
+            float size = rockBreak.Size;
             if (_grapple == null || _grapple.isOwned == false || _configuration == null)
                 return;
 

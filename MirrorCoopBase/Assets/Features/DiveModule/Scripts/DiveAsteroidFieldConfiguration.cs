@@ -73,16 +73,18 @@ namespace Features.DiveModule {
             "light shafts' colour, length and width are in the CrystalLightShaft material.")]
         [SerializeField] private Vector2 _veinEmission = new(2.3f, 4.8f);
         [Tooltip("The same for the crystals on a rock, over the DiveCrystal material's emission (the loose crystals' too).")]
-        [SerializeField] private Vector2 _crystalEmission = new(1f, 1.5f);
+        [SerializeField] private Vector2 _crystalEmission = new(2.6f, 5.4f);
         [Tooltip("The colour of the light inside a glowing crystal rock.")]
         [SerializeField] private Color _crystalGlowLightColor = new(0.6f, 1f, 0.12f, 1f);
         [Header("Break flash")]
         [Tooltip("The flash a rock bursts with (the explosion pack's flash and flares), played on every peer.")]
         [SerializeField] private Features.VfxModule.VfxDefinition _breakFlash;
         [Tooltip("The flash's scale per metre of the rock's size (scale 1 is the pack's small explosion).")]
-        [SerializeField, Min(0f)] private float _breakFlashScalePerMeter = 0.2f;
-        [Tooltip("The drill's green sparks and streaks flying a little past a rock that breaks, played once on every peer; scale = the rock's size (authored for 1 m).")]
+        [SerializeField, Min(0f)] private float _breakFlashScalePerMeter = 0.3f;
+        [Tooltip("The drill's green sparks and streaks flying a little past a rock that breaks, played once on every peer (authored for a 1 m rock).")]
         [SerializeField] private Features.VfxModule.VfxDefinition _breakSparks;
+        [Tooltip("The sparks' scale per metre of the rock's size: at 1 they end just past the rock's surface.")]
+        [SerializeField, Min(0f)] private float _breakSparksScalePerMeter = 1.6f;
         [Header("Break feel (the local player near a rock that bursts)")]
         [Tooltip("The screen shake of a rock bursting near the local player, at the burst's strength (distance and size).")]
         [SerializeField] private Features.CameraModule.Contracts.CameraShakeProfile _breakShake;
@@ -108,10 +110,47 @@ namespace Features.DiveModule {
         [Header("Falling apart (kinds with shards or crystals)")]
         [Tooltip("How fast the smaller rocks of a broken rock fly apart, m/s.")]
         [SerializeField, Min(0f)] private float _shardSpeed = 1.5f;
-        [Tooltip("How fast the crystals fly out of a broken rock, m/s.")]
-        [SerializeField, Min(0f)] private float _crystalSpeed = 2.5f;
-        [Tooltip("How fast a crystal turns as it flies out, at most, degrees a second.")]
-        [SerializeField, Min(0f)] private float _crystalSpinDegreesPerSecond = 120f;
+        [Tooltip("A smaller rock is never wider than this share of the rock it came out of.")]
+        [SerializeField, Range(0.1f, 1f)] private float _maxShardShare = 0.7f;
+        [Header("Crystals out of a broken rock: thrown out, then into the player nearest to the rock (DiveCrystalBurst)")]
+        [Tooltip("How fast the break throws the crystals out, m/s; the rock's size adds the number below.")]
+        [SerializeField, Min(0f)] private float _crystalSpeed = 6f;
+        [Tooltip("This much faster per metre of the rock's size, m/s.")]
+        [SerializeField, Min(0f)] private float _crystalSpeedPerMeter = 0.8f;
+        [Tooltip("The throw dies down over about this long, seconds.")]
+        [SerializeField, Min(0.01f)] private float _crystalSlowdownSeconds = 0.35f;
+        [Tooltip("How long after the break the player starts to draw the first crystal in, seconds.")]
+        [SerializeField, Min(0f)] private float _crystalHoldSeconds = 0.7f;
+        [Tooltip("Every next crystal of the rock comes this much later, seconds: they hit the player one by one.")]
+        [SerializeField, Min(0f)] private float _crystalGapSeconds = 0.13f;
+        [Tooltip("How long a crystal then flies into a player right at the rock, seconds.")]
+        [SerializeField, Min(0.01f)] private float _crystalFlySeconds = 0.7f;
+        [Tooltip("This much longer per metre between the player and the rock, seconds.")]
+        [SerializeField, Min(0f)] private float _crystalFlySecondsPerMeter = 0.015f;
+        [Tooltip("A crystal never flies longer than this, seconds, however far the player is.")]
+        [SerializeField, Min(0.01f)] private float _crystalMaxFlySeconds = 2f;
+        [Tooltip("How fast a crystal turns as it flies, at most, degrees a second.")]
+        [SerializeField, Min(0f)] private float _crystalSpinDegreesPerSecond = 360f;
+        [Tooltip("The break makes a crystal bounce like a spring: how much longer it stretches at first, a share of its " +
+            "length (it gets thinner as much). 0: no bounce.")]
+        [SerializeField, Range(0f, 0.9f)] private float _crystalBounceStretch = 0.6f;
+        [Tooltip("How many times a second a crystal stretches and squashes; its glow pulses with it.")]
+        [SerializeField, Min(0f)] private float _crystalBouncesPerSecond = 3f;
+        [Tooltip("The bounce dies down over about this long, seconds (the glow's pulse three times as long).")]
+        [SerializeField, Min(0.01f)] private float _crystalBounceSettleSeconds = 0.4f;
+        [Tooltip("How many times its own emission a crystal burns at on a beat and as it reaches the player.")]
+        [SerializeField, Min(1f)] private float _crystalGlowPeak = 6f;
+        [Header("A crystal going into a player (DiveCrystalCollect)")]
+        [Tooltip("Whether the player's whole body flashes at every crystal; the two numbers below are that flash.")]
+        [SerializeField] private bool _isCollectFlashOn;
+        [Tooltip("The glow a crystal gives the player's whole body for a moment: the colour the crystal shines with.")]
+        [SerializeField, ColorUsage(false, true)] private Color _collectFlashColor = new(0.6f, 1.1f, 0.05f);
+        [Tooltip("The glow dies down over this long, seconds.")]
+        [SerializeField, Min(0.01f)] private float _collectFlashSeconds = 0.2f;
+        [Tooltip("How far the player's own view jolts at every crystal, degrees.")]
+        [SerializeField, Min(0f)] private float _collectKickDegrees = 1.2f;
+        [SerializeField, Min(0.01f)] private float _collectKickSeconds = 0.18f;
+        [Header("Size classes")]
         [SerializeField] private DiveAsteroidSizeClass[] _sizeClasses = Array.Empty<DiveAsteroidSizeClass>();
 
         public int Seed => _seed;
@@ -142,6 +181,7 @@ namespace Features.DiveModule {
         public Features.VfxModule.VfxDefinition BreakFlash => _breakFlash;
         public float BreakFlashScalePerMeter => _breakFlashScalePerMeter;
         public Features.VfxModule.VfxDefinition BreakSparks => _breakSparks;
+        public float BreakSparksScalePerMeter => _breakSparksScalePerMeter;
         public Features.CameraModule.Contracts.CameraShakeProfile BreakShake => _breakShake;
         public float BreakReachPerMeter => _breakReachPerMeter;
         public float BreakReferenceSize => _breakReferenceSize;
@@ -159,9 +199,27 @@ namespace Features.DiveModule {
         public float MaxIdleSpinDegreesPerSecond => Mathf.Max(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
         public float IdleSpinRecovery => _idleSpinRecovery;
         public float ShardSpeed => _shardSpeed;
+        public float MaxShardShare => _maxShardShare;
         public float CrystalSpeed => _crystalSpeed;
+        public float CrystalSpeedPerMeter => _crystalSpeedPerMeter;
+        public float CrystalSlowdownSeconds => _crystalSlowdownSeconds;
+        public float CrystalHoldSeconds => _crystalHoldSeconds;
+        public float CrystalGapSeconds => _crystalGapSeconds;
+        public bool IsCollectFlashOn => _isCollectFlashOn;
+        public Color CollectFlashColor => _collectFlashColor;
+        public float CollectFlashSeconds => _collectFlashSeconds;
+        public float CollectKickDegrees => _collectKickDegrees;
+        public float CollectKickSeconds => _collectKickSeconds;
+        public float CrystalBounceStretch => _crystalBounceStretch;
+        public float CrystalBouncesPerSecond => _crystalBouncesPerSecond;
+        public float CrystalBounceSettleSeconds => _crystalBounceSettleSeconds;
+        public float CrystalGlowPeak => _crystalGlowPeak;
         public float CrystalSpinDegreesPerSecond => _crystalSpinDegreesPerSecond;
         public DiveAsteroidSizeClass[] SizeClasses => _sizeClasses;
+
+        // How long a crystal flies into a player this far from the rock, seconds.
+        public float CrystalFlySeconds(float distance) =>
+            Mathf.Min(_crystalFlySeconds + _crystalFlySecondsPerMeter * distance, _crystalMaxFlySeconds);
 
         // The index of the size class with this name, or -1.
         public int FindSizeClass(string className) =>

@@ -23,6 +23,10 @@ stay capsules; the feel numbers are not tuned. The animator and its parameters a
 `Features.PlayerBodyModule.Editor.Tests` (`PlayerAttackPressRuleTests`: a free press counts, an item in the hand, a
 seat, a control block, a free cursor or a running attack refuse it; `HitPushRuleTests`: a fast limb scaled, a slow
 one raised to the minimum along its motion, a still one toward the head).
+- `PlayerBodyFlash` (on `DummyPlayer`; `IBodyFlash` in CharacterMovableModule): lights the whole model up for a moment in
+  an HDR colour, like an emission. The hero's skin shader has no emission colour, so each skin is drawn once more over
+  itself with the additive `BodyFlash` shader; the model's materials and tints stay as they are. A hidden body does not
+  flash. Used by DiveModule's crystals.
 - `PlayerRagdollBody` (on `DummyPlayer`, execution order −190: after the carriers take their step pose, before what
   reads the body): wakes the ragdoll while the player is owned here or its `BodyCopyDriver` simulates it as a copy,
   and it is not suspended; keeps it asleep otherwise (`IsAwake`, read by HandHoldModule's joint).

@@ -27,5 +27,11 @@ namespace Features.DiveModule.Editor.Tests {
             for (int i = 0; i < 6; i++)
                 Assert.AreEqual(0f, Vector3.Dot(line, DiveAsteroidBreakupLayout.CrystalDirection(i, 6)), 0.001f);
         }
+
+        [Test]
+        public void PieceIsNeverWiderThanItsShareOfTheRock() {
+            Assert.AreEqual(2.8f, DiveAsteroidBreakupLayout.ShardSize(3f, 4f, 0.7f), 0.001f);
+            Assert.AreEqual(2.5f, DiveAsteroidBreakupLayout.ShardSize(2.5f, 4f, 0.7f), 0.001f);
+        }
     }
 }

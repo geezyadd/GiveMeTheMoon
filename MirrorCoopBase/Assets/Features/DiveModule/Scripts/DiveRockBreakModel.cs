@@ -1,13 +1,12 @@
 using System;
-using UnityEngine;
 
 namespace Features.DiveModule {
-    // Every dive rock that bursts on this peer: where (the middle of its rock) and how big (its widest size, metres).
-    // Reactions near the break (the local player's jolt, recoil and hit stop) listen to it. Local.
+    // Every dive rock that bursts on this peer. Reactions near the break (the local player's jolt, recoil and hit stop)
+    // and the crystals that fly out of it listen to it. Local.
     public sealed class DiveRockBreakModel {
-        public event Action<Vector3, float> Broke;
+        public event Action<DiveRockBreak> Broke;
 
-        public void Report(Vector3 point, float size) =>
-            Broke?.Invoke(point, size);
+        public void Report(in DiveRockBreak rockBreak) =>
+            Broke?.Invoke(rockBreak);
     }
 }
