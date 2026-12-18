@@ -67,6 +67,12 @@ namespace Features.DiveModule {
         [SerializeField, Range(0f, 1f)] private float _glowFlickerAmount = 0.35f;
         [Tooltip("How fast the glow flickers.")]
         [SerializeField, Min(0f)] private float _glowFlickerSpeed = 14f;
+        [Header("Crystal rocks' glow (DiveCrystalRockGlow; start, flicker and light numbers are the ones above)")]
+        [Tooltip("How many times brighter the emissive parts and the crystals burn at full glow. The light shafts' colour, " +
+            "length and width are in the CrystalLightShaft material.")]
+        [SerializeField, Min(1f)] private float _crystalGlowEmissionBoost = 2.5f;
+        [Tooltip("The colour of the light inside a glowing crystal rock.")]
+        [SerializeField] private Color _crystalGlowLightColor = new(0.6f, 1f, 0.12f, 1f);
         [Header("Break flash")]
         [Tooltip("The flash a rock bursts with (the explosion pack's flash and flares), played on every peer.")]
         [SerializeField] private Features.VfxModule.VfxDefinition _breakFlash;
@@ -96,6 +102,13 @@ namespace Features.DiveModule {
         [Tooltip("How fast a free rock's spin comes back to its idle spin, degrees a second per second (above the drift's " +
             "spin damping, which takes about 5 x the spin: 60 at 12 deg/s).")]
         [SerializeField, Min(0f)] private float _idleSpinRecovery = 80f;
+        [Header("Falling apart (kinds with shards or crystals)")]
+        [Tooltip("How fast the smaller rocks of a broken rock fly apart, m/s.")]
+        [SerializeField, Min(0f)] private float _shardSpeed = 1.5f;
+        [Tooltip("How fast the crystals fly out of a broken rock, m/s.")]
+        [SerializeField, Min(0f)] private float _crystalSpeed = 2.5f;
+        [Tooltip("How fast a crystal turns as it flies out, at most, degrees a second.")]
+        [SerializeField, Min(0f)] private float _crystalSpinDegreesPerSecond = 120f;
         [SerializeField] private DiveAsteroidSizeClass[] _sizeClasses = Array.Empty<DiveAsteroidSizeClass>();
 
         public int Seed => _seed;
@@ -121,6 +134,8 @@ namespace Features.DiveModule {
         public float ShaftSpacingShare => _shaftSpacingShare;
         public float ShaftSinkShare => _shaftSinkShare;
         public float ShaftFlySeconds => _shaftFlySeconds;
+        public float CrystalGlowEmissionBoost => _crystalGlowEmissionBoost;
+        public Color CrystalGlowLightColor => _crystalGlowLightColor;
         public Features.VfxModule.VfxDefinition BreakFlash => _breakFlash;
         public float BreakFlashScalePerMeter => _breakFlashScalePerMeter;
         public Features.VfxModule.VfxDefinition BreakSparks => _breakSparks;
@@ -140,6 +155,13 @@ namespace Features.DiveModule {
         public float MinIdleSpinDegreesPerSecond => Mathf.Min(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
         public float MaxIdleSpinDegreesPerSecond => Mathf.Max(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
         public float IdleSpinRecovery => _idleSpinRecovery;
+        public float ShardSpeed => _shardSpeed;
+        public float CrystalSpeed => _crystalSpeed;
+        public float CrystalSpinDegreesPerSecond => _crystalSpinDegreesPerSecond;
         public DiveAsteroidSizeClass[] SizeClasses => _sizeClasses;
+
+        // The index of the size class with this name, or -1.
+        public int FindSizeClass(string className) =>
+            string.IsNullOrEmpty(className) ? -1 : Array.FindIndex(_sizeClasses, sizeClass => sizeClass.Name == className);
     }
 }

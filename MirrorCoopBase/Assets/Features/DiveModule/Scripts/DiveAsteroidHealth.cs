@@ -19,7 +19,7 @@ namespace Features.DiveModule {
         [SerializeField] private DiveAsteroidDamageTint _tint;
         [SerializeField] private DiveAsteroidCracks _cracks;
         [SerializeField] private DiveAsteroid _asteroid;
-        [SerializeField] private DiveAsteroidGlow _glow;
+        [SerializeField] private DiveRockGlow _glow;
 
         private readonly SyncList<DiveAsteroidCrack> _crackList = new();
 
@@ -30,6 +30,9 @@ namespace Features.DiveModule {
         private IFieldRockBreakEffectPool _breakEffects;
         private DiveRockBreakModel _breakModel;
         private Features.VfxModule.IVfxService _vfx;
+
+        // Server: the rock ran out of health and is about to be removed (it is still whole and in its place).
+        public event System.Action<DiveAsteroidHealth> ServerBroken;
 
         public ulong TargetId => TARGET_ID_BASE + netId;
         public bool IsAlive => _health > 0f;
@@ -104,6 +107,7 @@ namespace Features.DiveModule {
             if (isClient)
                 Burst();
             RpcBreak();
+            ServerBroken?.Invoke(this);
             NetworkServer.Destroy(gameObject);
         }
 

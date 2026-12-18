@@ -5,7 +5,7 @@ namespace Features.DiveModule {
     // the hot glow colour, the light shafts out of them brighten and a light inside the rock comes on; close to the
     // break all of it flickers. Shown on every peer from the synced health (DiveAsteroidHealth); the light and the
     // shafts stay off on an untouched rock.
-    public sealed class DiveAsteroidGlow : MonoBehaviour {
+    public sealed class DiveAsteroidGlow : DiveRockGlow {
         private static readonly int BASE_COLOR = Shader.PropertyToID("_BaseColor");
         private static readonly int INTENSITY = Shader.PropertyToID("_Intensity");
         private static readonly int FLY_SECONDS = Shader.PropertyToID("_FlySeconds");
@@ -34,7 +34,7 @@ namespace Features.DiveModule {
                 _innerLight.enabled = false;
         }
 
-        public void Show(float damage, DiveAsteroidFieldConfiguration configuration) {
+        public override void Show(float damage, DiveAsteroidFieldConfiguration configuration) {
             _configuration = configuration;
             _damage = damage;
             float start = configuration.GlowStartDamage;

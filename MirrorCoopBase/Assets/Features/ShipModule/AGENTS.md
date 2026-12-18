@@ -229,7 +229,7 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
   on a rejoin.
 - **Loose items drift too** (`ShipOverboardItemSystem`, server, every 0.2 s, rule `ShipOverboardRule.DecideItem`, since
   2026-11-27): a grabbable item nobody holds, or since 2026-12-13 a loose body that is no item marked with
-  `OverboardDriftBody` (the dive's asteroids), and the server's physics moves (not held, not pinned deck cargo, not
+  `OverboardDriftBody` (the dive's asteroids and crystals; one spawned out in space drifts at once through `ILooseBodyDrift`), and the server's physics moves (not held, not pinned deck cargo, not
   installed: not kinematic) that is outside every safe space (the ship's volume, in flight or standing, and any
   `OverboardArea`) loses its gravity and gets `ItemDriftLinearDamping` / `ItemDriftAngularDamping` (1.2 / 0.4; linear was 0.6 until 2026-11-27, now as fast as a player's drift fade; since 2026-12-15 an
   `OverboardDriftBody` whose owner set its own damping, `SetDriftDamping`, gets that instead: a dive rock's size class), so its

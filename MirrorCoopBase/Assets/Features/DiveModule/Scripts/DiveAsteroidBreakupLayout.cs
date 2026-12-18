@@ -1,0 +1,20 @@
+using UnityEngine;
+
+namespace Features.DiveModule {
+    // Where the pieces of a broken rock go, in the break's own space: the smaller rocks spread evenly around its up
+    // axis (two of them to opposite sides), the crystals in a ring across the line of two smaller rocks, so they come
+    // out through the gap between them.
+    public static class DiveAsteroidBreakupLayout {
+        // A little over half, so the rocks' round hulls start clear of each other.
+        private const float CLEARANCE = 0.55f;
+
+        public static Vector3 ShardDirection(int index, int count) =>
+            count <= 1 ? Vector3.zero : Quaternion.Euler(0f, 360f * index / count, 0f) * Vector3.right;
+
+        public static float ShardDistance(float shardSize, int count) =>
+            count <= 1 ? 0f : shardSize * CLEARANCE / Mathf.Sin(Mathf.PI / count);
+
+        public static Vector3 CrystalDirection(int index, int count) =>
+            Quaternion.Euler(360f * index / Mathf.Max(count, 1), 0f, 0f) * Vector3.up;
+    }
+}

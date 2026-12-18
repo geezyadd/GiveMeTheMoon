@@ -533,6 +533,8 @@ GameObject:
   - component: {fileID: 1629987910}
   - component: {fileID: 1629987909}
   - component: {fileID: 1629987908}
+  - component: {fileID: 1629987912}
+  - component: {fileID: 1629987911}
   m_Layer: 0
   m_Name: DiveAsteroidField
   m_TagString: Untagged
@@ -555,10 +557,7 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  _shapes:
-  - {fileID: 2901106628269338637, guid: d8ba6a33b0263104eb88039926f72739, type: 3}
-  - {fileID: 2405919302861437769, guid: c76748edc61c70f43b9e75db00bf72ca, type: 3}
-  - {fileID: 6730907710659650989, guid: 72a05cf8f176ec34db05a4733774c334, type: 3}
+  _spawner: {fileID: 1629987912}
 --- !u!114 &1629987909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -591,6 +590,57 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1629987911
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629987907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ffb23e1eed0156499cd30cbfb9e31d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _spawner: {fileID: 1629987912}
+  _crystals:
+  - {fileID: 219132523561028939, guid: a2d7f1b189ad1b848829c486b028f505, type: 3}
+  - {fileID: 219132523561028939, guid: ae08f517a0fa5ee4cbe5d19b06250d6e, type: 3}
+  - {fileID: 219132523561028939, guid: 0d5510c6610754045a30fe871c00a57c, type: 3}
+  - {fileID: 219132523561028939, guid: 6cdc21be711a6ad4c91e3b955916ec10, type: 3}
+--- !u!114 &1629987912
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629987907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53e036b42d12fcd4ca494cedfe06f3de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _shapes:
+  - {fileID: 2901106628269338637, guid: d8ba6a33b0263104eb88039926f72739, type: 3}
+  - {fileID: 2405919302861437769, guid: c76748edc61c70f43b9e75db00bf72ca, type: 3}
+  - {fileID: 6730907710659650989, guid: 72a05cf8f176ec34db05a4733774c334, type: 3}
+  _shapeSets:
+  - _sizeClassName: Crystal T0
+    _shapes:
+    - {fileID: 2901106628269338637, guid: 423093617ba53fc4a8fe4d8b3b200d03, type: 3}
+  - _sizeClassName: Crystal T1
+    _shapes:
+    - {fileID: 2901106628269338637, guid: b627cca216d393247869805666a53107, type: 3}
+  - _sizeClassName: Crystal T2
+    _shapes:
+    - {fileID: 2901106628269338637, guid: bdb1798b85032a84ca22363d6722b8dc, type: 3}
+  - _sizeClassName: Crystal T3
+    _shapes:
+    - {fileID: 2901106628269338637, guid: cb9fb9671dfd7c949b580cc25395104a, type: 3}
+  - _sizeClassName: Crystal T4
+    _shapes:
+    - {fileID: 2901106628269338637, guid: bfd6686e306942d4cb359d58757b688e, type: 3}
+  _breakup: {fileID: 1629987911}
 --- !u!1001 &1639053183
 PrefabInstance:
   m_ObjectHideFlags: 0

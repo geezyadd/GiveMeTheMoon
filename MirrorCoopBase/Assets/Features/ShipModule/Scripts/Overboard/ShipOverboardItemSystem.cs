@@ -11,7 +11,7 @@ namespace Features.ShipModule.Scripts.Overboard {
     // overboard area loses its gravity and its speed fades to a slow drift; in flight it stays where it was and falls
     // behind the ship. Right over a floor again it gets gravity back; too far from all of them it is removed.
     // Clients see it through the item's network body, so nothing here is synced.
-    public sealed class ShipOverboardItemSystem : ITickable {
+    public sealed class ShipOverboardItemSystem : ITickable, ILooseBodyDrift {
         private const float CHECK_INTERVAL_SECONDS = 0.2f;
 
         private readonly IShipRunBindingModel _shipRunBindingModel;
@@ -54,6 +54,11 @@ namespace Features.ShipModule.Scripts.Overboard {
                 if (_removed[i] != null)
                     NetworkServer.Destroy(_removed[i]);
             _removed.Clear();
+        }
+
+        public void ServerStartDrift(Rigidbody body) {
+            if (NetworkServer.active && _drifting.ContainsKey(body) == false)
+                BeginDrift(body);
         }
 
         private static bool IsCovered(NetworkIdentity identity) =>

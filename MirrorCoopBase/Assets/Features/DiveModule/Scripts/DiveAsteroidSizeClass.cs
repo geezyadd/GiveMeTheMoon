@@ -4,7 +4,8 @@ using UnityEngine;
 namespace Features.DiveModule {
     // One kind of asteroid by size (small, medium, large): how many the field gets, how wide each one is, metres, and
     // how it moves on a rope: one mass for every rock of the kind whatever its width, and how fast its drift and spin
-    // die down off the platforms.
+    // die down off the platforms. A kind can also fall apart when it breaks: into smaller rocks of another kind and
+    // loose crystals.
     [Serializable]
     public struct DiveAsteroidSizeClass {
         [Tooltip("A name to tell the kinds apart in the inspector: small, medium, large.")]
@@ -21,6 +22,14 @@ namespace Features.DiveModule {
         [Tooltip("The health of every rock of this kind, whatever its width. The drill does about 30 a second (10 bites " +
             "of 3), so 30 breaks in 1 s of drilling. 0: by width (the field's Health Per Meter).")]
         [SerializeField, Min(0f)] private float _health;
+        [Tooltip("The name of the kind a broken rock falls apart into; empty: it leaves no smaller rocks.")]
+        [SerializeField] private string _shardClassName;
+        [Tooltip("How many smaller rocks a broken rock falls apart into.")]
+        [SerializeField, Min(0)] private int _shardCount;
+        [Tooltip("How many crystals fall out of a broken rock.")]
+        [SerializeField, Min(0)] private int _crystalCount;
+        [Tooltip("How long a crystal out of this rock is, metres: a random length in this range.")]
+        [SerializeField] private Vector2 _crystalLength;
 
         public DiveAsteroidSizeClass(int count, float minSize, float maxSize) :
             this(string.Empty, count, minSize, maxSize, 1f, 0f, 0f) { }
@@ -35,6 +44,10 @@ namespace Features.DiveModule {
             _driftLinearDamping = driftLinearDamping;
             _driftAngularDamping = driftAngularDamping;
             _health = 0f;
+            _shardClassName = string.Empty;
+            _shardCount = 0;
+            _crystalCount = 0;
+            _crystalLength = Vector2.zero;
         }
 
         public string Name => _name;
@@ -45,5 +58,9 @@ namespace Features.DiveModule {
         public float DriftLinearDamping => _driftLinearDamping;
         public float DriftAngularDamping => _driftAngularDamping;
         public float Health => _health;
+        public string ShardClassName => _shardClassName;
+        public int ShardCount => _shardCount;
+        public int CrystalCount => _crystalCount;
+        public Vector2 CrystalLength => _crystalLength;
     }
 }

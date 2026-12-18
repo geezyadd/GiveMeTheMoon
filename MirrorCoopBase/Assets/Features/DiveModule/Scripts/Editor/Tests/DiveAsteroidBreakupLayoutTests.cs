@@ -1,0 +1,31 @@
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Features.DiveModule.Editor.Tests {
+    public sealed class DiveAsteroidBreakupLayoutTests {
+        [TestCase(2)]
+        [TestCase(3)]
+        [TestCase(4)]
+        public void ShardsStartClearOfEachOther(int count) {
+            const float size = 2f;
+            float distance = DiveAsteroidBreakupLayout.ShardDistance(size, count);
+            for (int i = 0; i < count; i++)
+            for (int j = i + 1; j < count; j++) {
+                Vector3 first = DiveAsteroidBreakupLayout.ShardDirection(i, count) * distance;
+                Vector3 second = DiveAsteroidBreakupLayout.ShardDirection(j, count) * distance;
+                Assert.GreaterOrEqual(Vector3.Distance(first, second), size);
+            }
+        }
+
+        [Test]
+        public void SingleShardStaysInTheMiddle() =>
+            Assert.AreEqual(0f, DiveAsteroidBreakupLayout.ShardDistance(2f, 1));
+
+        [Test]
+        public void CrystalsLeaveAcrossTheLineOfTwoShards() {
+            Vector3 line = DiveAsteroidBreakupLayout.ShardDirection(0, 2);
+            for (int i = 0; i < 6; i++)
+                Assert.AreEqual(0f, Vector3.Dot(line, DiveAsteroidBreakupLayout.CrystalDirection(i, 6)), 0.001f);
+        }
+    }
+}
