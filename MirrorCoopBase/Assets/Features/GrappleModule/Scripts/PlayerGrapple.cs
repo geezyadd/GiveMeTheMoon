@@ -45,7 +45,8 @@ namespace Features.GrappleModule {
         public void RequestRelease() =>
             CmdRelease();
 
-        // Plants the player's feet on the hooked target at a point the drill bit; point and normal in its local space.
+        // Plants the player's feet on the hooked rock, at any distance: the plant's hold flings the body there. Point and
+        // normal in its local space.
         public void RequestPlant(Vector3 point, Vector3 normal) =>
             CmdPlant(point, normal);
 

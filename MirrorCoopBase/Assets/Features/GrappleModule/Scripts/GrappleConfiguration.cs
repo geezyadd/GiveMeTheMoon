@@ -68,7 +68,10 @@ namespace Features.GrappleModule {
         [SerializeField, Range(0f, 1f)] private float _targetTurnShare = 0.8f;
         [Tooltip("A hooked rock never turns faster than this, degrees a second, whatever spins it.")]
         [SerializeField, Min(0f)] private float _targetMaxTurnDegreesPerSecond = 2f;
-        [Header("Standing on the hooked rock (the drill plants the feet)")]
+        [Header("Flying to the hooked rock and standing on it")]
+        [Tooltip("The grapple button held this long after the hook flies the player to the rock and stands it there, " +
+            "seconds; let go sooner, the rope only pulls.")]
+        [SerializeField, Min(0f)] private float _plantHoldSeconds = 0.2f;
         [Tooltip("The body's centre is held this far out from the planted point along the surface's normal, metres.")]
         [SerializeField, Min(0f)] private float _plantStandHeight = 0.8f;
         [Tooltip("The body stops colliding with the rock it stands on only once it is this close to its standing spot, " +
@@ -172,6 +175,9 @@ namespace Features.GrappleModule {
         public float TargetMaxTurnDegreesPerSecond =>
             _targetMaxTurnDegreesPerSecond;
 
+
+        public float PlantHoldSeconds =>
+            _plantHoldSeconds;
 
         public float PlantStandHeight =>
             _plantStandHeight;

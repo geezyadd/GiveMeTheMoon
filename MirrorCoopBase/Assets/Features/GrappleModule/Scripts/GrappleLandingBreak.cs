@@ -8,8 +8,9 @@ using Zenject;
 
 namespace Features.GrappleModule {
     // A weapon with a landing break speed (the impact drill) breaks the rock its holder lands on: flown in on the rope
-    // with the feet planted there by the drill, at least that fast. The owner's peer, which simulates the body, sees the
-    // landing (GrappleLandingImpact) and asks; the server checks the plant, the weapon and that the body is there, and
+    // with the feet planted there, at least that fast and with the trigger held (the drill boring) as it lands; a landing
+    // without it is spent, so pressing the trigger afterwards only bores. The owner's peer, which simulates the body, sees the
+    // landing (GrappleLandingImpact) and asks; the server checks the plant, the weapon, its trigger and that the body is there, and
     // takes the rock's whole health. The speed itself is the owner's word.
     public sealed class GrappleLandingBreak : NetworkBehaviour {
         [SerializeField] private PlayerGrapple _grapple;
@@ -50,13 +51,13 @@ namespace Features.GrappleModule {
                 : Vector3.zero;
             float closing = Vector3.Dot(body.Velocity - rockVelocity, toSpot.normalized);
             if (_impact.Step(toSpot.magnitude, closing, breakSpeed, _configuration.LandingTouchDistance,
-                    _configuration.LandingNearDistance))
+                    _configuration.LandingNearDistance) && _weaponHolder.OwnerIsTriggerHeld)
                 CmdBreak(rock.netId);
         }
 
         [Command]
         private void CmdBreak(uint rockNetId) {
-            if (BreakSpeed <= 0f || _grapple.Anchor.TargetNetId != rockNetId
+            if (BreakSpeed <= 0f || _weaponHolder.IsTriggerHeld == false || _grapple.Anchor.TargetNetId != rockNetId
                 || _grapple.TryGetPlant(out Vector3 point, out _) == false
                 || _grapple.TryGetAnchorPoint(out _, out NetworkIdentity rock) == false
                 || Vector3.Distance(_grapple.Body.Position, point) > _configuration.LandingServerDistance

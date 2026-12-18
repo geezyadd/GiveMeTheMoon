@@ -3,8 +3,8 @@ using UnityEngine;
 
 namespace Features.GrappleModule {
     // Where a player's rope is hooked, synced as a whole. With no target the point is in world space, otherwise in
-    // the target's local space, so the hook rides with what it is on. A rope on a target may also have the player's
-    // feet planted on that target (the drill bit it): the point and the surface's normal, in the target's local space.
+    // the target's local space, so the hook rides with what it is on. A rope on a rock also has the player's
+    // feet planted on that rock: the point and the surface's normal, in the target's local space.
     [Serializable]
     public struct GrappleAnchor : IEquatable<GrappleAnchor> {
         public const uint NO_TARGET = 0;

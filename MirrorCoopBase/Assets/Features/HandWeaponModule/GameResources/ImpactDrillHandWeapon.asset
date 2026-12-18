@@ -15,8 +15,8 @@ MonoBehaviour:
   _id: impact-drill
   _displayName: Impact Drill
   _icon: {fileID: 21300000, guid: 548498c8aa79fac4f8a5533cdc9f5504, type: 3}
-  _description: 'Fly into a rock on the rope with both mouse buttons held: land fast
-    and the rock splits at once, whatever its size. Bores like the plain drill too.'
+  _description: 'Fly to a rock with both mouse buttons held: land fast with the drill
+    running and the rock splits at once, whatever its size. Bores like the plain drill too.'
   _price: 250
   _itemPrefab: {fileID: 2192727742419377178, guid: 220d984acb27a444c8c50642966bd06f, type: 3}
   _weapon: {fileID: 11400000, guid: c7c00afbb10a9de4ca66b0de50e11005, type: 2}

@@ -52,14 +52,14 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   the drawn (interpolated) chest bone, inside the body however it turns, not the rope's physics origin, whose step-to-step jumps made the
   line shake against the body (2 cm a frame against 0.05, 2026-12-15). The aimed rope no longer turns red-orange
   (removed 2026-12-17 with `Aimed Line Color`).
-- **Standing on the rock (since 2026-12-17)**: hooked to a rock, the local player's drill fired at that rock plants the
-  feet there. DrillFeel reports the holder's shots (and bites) to WeaponModule's `LocalDrillBiteModel` (bound in
-  `DataInstaller`); `GrapplePlantRequest` (owner) casts each shot's ray with no length limit (since 2026-12-17, was
-  `Plant Reach` 4 m) and, when the nearest thing on it is the hooked target (the shot, not the bite; the drill shoots
-  along the view, HandWeaponModule's `Shoots Along View`, so this is the crosshair's point), asks
-  `PlayerGrapple.RequestPlant` with the point and normal in the target's local space; the server takes it at any
-  distance (the plant's hold pulls the body there) and puts it in the synced `GrappleAnchor` (`IsPlanted`, `PlantPoint`,
-  `PlantNormal`), so a late joiner sees it. Letting go of the rope (Q) or hooking anew ends it. While planted the rope
+- **Standing on the rock (since 2026-12-17)**: the right mouse button held for `Plant Hold
+  Seconds` (0.2) after it hooked a rock (a `DiveAsteroid`) plants the feet at the hook, at any distance; a click only
+  hooks and the rope pulls as before (since 2026-12-19; before, the drill fired at the hooked rock planted them, now the
+  drill only bores). `PlayerGrappleInput` asks `PlayerGrapple.RequestPlant` with the point and normal in the rock's local
+  space; the server puts it in the synced `GrappleAnchor` (`IsPlanted`, `PlantPoint`, `PlantNormal`), so a late joiner
+  sees it. The plant's hold flings the body there, faster than the rope's reel; letting go of the button on the way
+  changes nothing. Q lets go of a planted rope wherever the player looks (and is claimed from the inventory's drop
+  meanwhile); hooking anew ends the plant. While planted the rope
   does not pull (`GrapplePull`); `GrapplePlantHold` (owner, each physics step) holds the body at the planted point plus
   `Plant Stand Height` along the normal with a damped spring riding the rock (`GrapplePlantSpring`); `GrapplePlantTilt`
   (every peer, each frame) turns the body's up to the normal by the least turn and back upright after
@@ -91,7 +91,8 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the impact drill),
   the owner's peer watches the flight in to a planted spot; once the body came in at least that fast and is within
   `Landing Touch Distance` 1 m of its spot, or within `Landing Near Distance` 3 m and stopped by the rock
-  (`GrappleLandingImpact`, pure), it asks the server, which checks the plant, the weapon and the distance (`Landing
+  (`GrappleLandingImpact`, pure), and the trigger is held (the drill is boring; landing without it only lands, and pressing it afterwards only bores), it
+  asks the server, which checks the plant, the weapon, the trigger and the distance (`Landing
   Server Distance` 8 m) and takes the rock's whole health. The speed is the owner's word.
 - `GrappleFlightDance` (on `DummyPlayer`, every peer): allows PlayerAnimationModule's flight dance only while the rope is
   hooked to a rock.

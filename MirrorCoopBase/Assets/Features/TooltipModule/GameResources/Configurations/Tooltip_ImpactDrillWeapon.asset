@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: Tooltip_ImpactDrillWeapon
   m_EditorClassIdentifier: 
   _title: Impact Drill
-  _description: Fly into a rock on the rope with the drill running and it splits
-    the moment you land. Bores like the plain drill too.
+  _description: Fly fast into a rock on the rope with the drill running and the rock
+    splits the moment you land. Bores like the plain drill too.
   _actionHint: Grab

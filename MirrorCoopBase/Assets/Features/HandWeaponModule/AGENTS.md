@@ -73,7 +73,7 @@ peer's copy comes from that peer's replay of the trigger).
 with a red body `Materials/ImpactDrillBody`, tooltip `Tooltip_ImpactDrillWeapon`; registered in GlobalScene's spawn
 prefabs). Its `ImpactDrill` weapon bores like the drill, and its `Landing Break Speed` (45 m/s since 2026-12-19, was 8: the fastest speed of the flight in; a plant from 20 m reaches 38, from 45 m 48, from 70 m 56; `WeaponDefinition`; 0 on
 every other weapon) lets GrappleModule's `GrappleLandingBreak` break the rock its holder lands on from a fast flight on
-the rope, whatever the rock's health. The icon is the drill's.
+the rope while the drill is running (left mouse button held), whatever the rock's health. The icon is the drill's.
 
 ## The pistol
 150 in the shop; `Pistol` weapon: one shot per press (`SingleShotFireMode`, cooldown = 1 / 3 shots per second = 0.33 s since 2026-11-26, was 2 s; a press within the cooldown is lost, holding never fires again), unlimited rounds (magazine capacity 0), hitscan on FieldRock, PlayerRagdoll, Default and Ground (was FieldRock only), 12 damage (breaks any small rock: at most 12 HP; pops every balloon: at most 3 HP), 150 m, a struck player is pushed 8 m/s. The other hand weapons (knockdown gun, grenade and rocket launchers) are in WeaponModule's "Hand weapons now". Feel (`PistolFeelProfile`): a small muzzle flash per shot, recoil kick (5 cm, 9°), tracer every shot, impact burst, view kick `CameraShake_PistolShot` for the holder; no sound.

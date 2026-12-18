@@ -5,7 +5,7 @@ using Zenject;
 namespace Features.GrappleModule {
     // Each physics step on the owner's peer, a player whose feet are planted on the hooked rock is held at its standing
     // spot: the planted point plus the stand height along the surface's normal, riding the rock as it drifts and turns
-    // (GrapplePlantSpring); a body flying in from afar (a drill plant made at a distance) is braked to nearly a stop
+    // (GrapplePlantSpring); a body flying in from afar is braked to nearly a stop
     // before its spot. Copies follow their owner's packets.
     public sealed class GrapplePlantHold : MonoBehaviour {
         // How fast the planted point's measured speed settles, seconds (a client sees the rock move once a frame).

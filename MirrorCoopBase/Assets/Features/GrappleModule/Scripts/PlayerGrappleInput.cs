@@ -1,6 +1,7 @@
 using Features.CameraModule.Scripts.Models;
 using Features.CameraModule.Scripts.Services;
 using Features.CharacterMovableModule.Scripts.Models;
+using Features.DiveModule;
 using Features.InputModule.Realization.Scripts.Generated;
 using Mirror;
 using UnityEngine;
@@ -8,9 +9,11 @@ using Zenject;
 
 namespace Features.GrappleModule {
     // On the owner's peer. The grapple button (the right mouse button) casts a ray from the camera: a hit hooks the
-    // rope there, over the old hook if there was one; a miss does nothing. The release button (Q) lets go of the rope
-    // whose hook the player looks at (GrappleReleaseAim); while one is aimed at it claims the button, so the inventory
-    // does not drop the item in the hand. Refused while the controls are blocked or the cursor is free. While the
+    // rope there, over the old hook if there was one; a miss does nothing. A click only hooks: the rope pulls.
+    // Held for Plant Hold Seconds on a rock, it also plants the feet at the hook: the player flies there fast and stands
+    // on the rock. The release button (Q) lets go of the rope whose hook the player looks at (GrappleReleaseAim), or of
+    // the rock its feet are planted on wherever it looks; while it would, it claims the button, so the inventory does not
+    // drop the item in the hand. Refused while the controls are blocked or the cursor is free. While the
     // grapple button stays held and the rope is gone (the hooked rock broke), the hook goes to whatever the crosshair
     // finds next, without a new press; letting go of the rope with the release button stops that until the next press.
     public sealed class PlayerGrappleInput : MonoBehaviour {
@@ -30,6 +33,11 @@ namespace Features.GrappleModule {
         private GrappleConfiguration _configuration;
         private bool _isGrappleHeld;
         private float _nextHookTime;
+        // The last hook on a rock, which the button still held will plant the feet at (both in the rock's space).
+        private NetworkIdentity _plantRock;
+        private Vector3 _plantPoint;
+        private Vector3 _plantNormal;
+        private float _plantTime;
 
         // The release button would let go of this player's rope now (only ever true on the owner's peer).
         public bool IsReleaseAimed { get; private set; }
@@ -66,10 +74,21 @@ namespace Features.GrappleModule {
             Camera camera = _gameCameraService.OutputCamera;
             bool isAimed = IsInputAllowed() && camera != null &&
                 _grapple.TryGetAnchorPoint(out Vector3 anchorPoint, out NetworkIdentity _) &&
-                GrappleReleaseAim.IsAimed(camera.transform.position, camera.transform.forward, anchorPoint,
-                    _configuration.ReleaseAimAngle);
+                (_grapple.Anchor.IsPlanted || GrappleReleaseAim.IsAimed(camera.transform.position,
+                    camera.transform.forward, anchorPoint, _configuration.ReleaseAimAngle));
             SetReleaseAimed(isAimed);
             RehookWhileHeld(camera);
+            PlantWhileHeld();
+        }
+
+        // Still held long enough after the hook on a rock: fly there and stand on it. Once a hook.
+        private void PlantWhileHeld() {
+            if (_plantRock == null || _isGrappleHeld == false || Time.time < _plantTime || IsInputAllowed() == false
+                || _grapple.Anchor.TargetNetId != _plantRock.netId)
+                return;
+
+            _grapple.RequestPlant(_plantPoint, _plantNormal);
+            _plantRock = null;
         }
 
         // The rope is gone with the button still held: hook what the crosshair finds now.
@@ -98,6 +117,7 @@ namespace Features.GrappleModule {
 
             _grapple.RequestRelease();
             _isGrappleHeld = false;
+            _plantRock = null;
         }
 
         private void OnGrapplePressed() {
@@ -110,8 +130,10 @@ namespace Features.GrappleModule {
                 TryHook(camera.transform);
         }
 
-        private void OnGrappleReleased() =>
+        private void OnGrappleReleased() {
             _isGrappleHeld = false;
+            _plantRock = null;
+        }
 
         private void TryHook(Transform view) {
             if (TryAim(view, out RaycastHit hit) == false)
@@ -120,6 +142,11 @@ namespace Features.GrappleModule {
             NetworkIdentity target = hit.collider.GetComponentInParent<NetworkIdentity>();
             Vector3 point = target != null ? target.transform.InverseTransformPoint(hit.point) : hit.point;
             _grapple.RequestHook(target, point);
+            bool isRock = target != null && target.TryGetComponent(out DiveAsteroid _);
+            _plantRock = isRock ? target : null;
+            _plantPoint = point;
+            _plantNormal = isRock ? target.transform.InverseTransformDirection(hit.normal) : Vector3.zero;
+            _plantTime = Time.time + _configuration.PlantHoldSeconds;
             _nextHookTime = Time.time + REHOOK_WAIT_SECONDS;
         }
 
