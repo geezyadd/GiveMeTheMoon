@@ -101,8 +101,8 @@ namespace Features.GrappleModule {
         [Tooltip("The rope is hooked anew at the feet once its hook is this far from them, metres.")]
         [SerializeField, Min(0.1f)] private float _walkRopeStep = 1.5f;
         [Tooltip("From the first step on a rock the view turns with the player (Plant View Turn Seconds), so the rock stays " +
-            "under the feet on screen; off, it stays level and ends up inside the rock on its far side.")]
-        [SerializeField] private bool _walkTurnsView = true;
+            "under the feet on screen; off, the view stays level (the turning view made the player dizzy).")]
+        [SerializeField] private bool _walkTurnsView;
         [Tooltip("How often the owner tells the server where it walked, seconds.")]
         [SerializeField, Min(0.02f)] private float _walkSendSeconds = 0.1f;
         [Header("Landing that breaks the rock (a weapon with a landing break speed)")]

@@ -69,6 +69,33 @@ namespace Features.GrappleModule.Editor.Tests {
             Assert.Less(maxTurn, 5f, "The normal jumped at an edge.");
         }
 
+        [Test]
+        public void HeldForwardGoesRoundTheRockUnderALevelView() {
+            RockWalkSurface surface = new();
+            surface.Set(_rock);
+            RockWalkFrame keys = new();
+            Vector3 point = Vector3.up * 2f;
+            Vector3 normal = Vector3.up;
+            float turned = 0f;
+            for (int i = 0; i < 430; i++) {
+                Vector3 before = normal;
+                Vector3 direction = keys.Read(Vector2.up, Vector3.forward, Vector3.right, normal);
+                Assert.IsTrue(surface.TryStep(ref point, ref normal, direction * 0.05f, STAND_HEIGHT));
+                keys.Turn(Quaternion.FromToRotation(before, normal));
+                turned += Vector3.SignedAngle(before, normal, Vector3.right);
+            }
+
+            Assert.Greater(turned, 355f);
+        }
+
+        [Test]
+        public void TurningTheViewTurnsAHeldWalk() {
+            RockWalkFrame keys = new();
+            keys.Read(Vector2.up, Vector3.forward, Vector3.right, Vector3.up);
+
+            AssertAlong(Vector3.right, keys.Read(Vector2.up, Vector3.right, Vector3.back, Vector3.up));
+        }
+
         private static Vector3 Walk(Vector2 stick, Quaternion view, Vector3 normal) =>
             RockWalkDirection.From(stick, view * Vector3.forward, view * Vector3.right, normal);
 

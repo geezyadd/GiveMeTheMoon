@@ -58,7 +58,7 @@ MonoBehaviour:
   _plantTurnsView: 0
   _plantViewTurnSeconds: 0.6
   _walkRopeStep: 1.5
-  _walkTurnsView: 1
+  _walkTurnsView: 0
   _walkSendSeconds: 0.1
   _landingTouchDistance: 1
   _landingNearDistance: 3

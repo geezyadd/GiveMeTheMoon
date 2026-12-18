@@ -80,10 +80,12 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   along. The hook moves to the feet once it trails `Walk Rope Step` 1.5 m behind (the line is thrown anew). The owner's
   peer uses its own place at once (`PlayerGrapple.Anchor` gives its walked copy of the anchor), the server gets it every
   `Walk Send Seconds` 0.1 s (`CmdWalk`, the owner's word) and syncs it. Every peer puts the walk into
-  `SurfaceStance.Walk` for the animation (a copy measures how the point moves). From the first step the local view turns
-  with the player (`Walk Turns View`, over `Plant View Turn Seconds`) until the rope lets go; just standing after a
-  landing the view stays level. With a level view the camera ended up inside the rock on its far side and W got stuck
-  where the view looked away from the surface. No jump on the rock; the craters in a rock's mesh are not in its convex
+  `SurfaceStance.Walk` for the animation (a copy measures how the point moves). The view stays
+  level (`Walk Turns View` off since 2026-12-19: turning with the player made the user dizzy; on, it turns from the first
+  step over `Plant View Turn Seconds`). So a held key keeps going round the rock, its direction is taken from the screen
+  when the first key goes down and then follows the surface and the view's turns (`RockWalkFrame`, pure): read from the
+  screen every step, W got stuck where the view looks away from the surface. The owner's camera is kept out of the rock
+  by CameraModule's `CameraObstacleAvoidance` (the rock's colliders go into `CameraObstacleModel` while standing). No jump on the rock; the craters in a rock's mesh are not in its convex
   collider, so the feet hang over them.
 - **Landing that breaks the rock (since 2026-12-19)**: `GrappleLandingBreak` (NetworkBehaviour on `DummyPlayer`; refs: the
   grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the impact drill),
@@ -153,4 +155,4 @@ body on the reel, and checking how the ignore is put back when the plant ends.
 behind), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
 cap, a close hook keeps its length, a far one reels in at the speed and stops at the reeled length, the minimum length,
 `RockWalkTests` (the keys on a floor, a wall and under a rock, a direction wherever the view looks, all the way round a
-cube with no jump of the normal), `GrapplePlantTests` (the hold's spring, damping on the rock's speed and cap; the turn to a side and an under normal and back), reduced mass of a fixed point and of equal masses).
+cube with no jump of the normal, a held key going round under a level view and turning with the view), `GrapplePlantTests` (the hold's spring, damping on the rock's speed and cap; the turn to a side and an under normal and back), reduced mass of a fixed point and of equal masses).

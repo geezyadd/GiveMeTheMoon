@@ -1,4 +1,5 @@
 using Features.CameraModule.Contracts;
+using Features.CameraModule.Scripts.Models;
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.PlayerStats;
 using Mirror;
@@ -9,7 +10,7 @@ namespace Features.GrappleModule {
     // A player standing on the hooked rock walks over it like over a small planet: on the owner's peer the walk keys move
     // the planted point along the surface (RockWalkSurface) with the walk's own speeds and accelerations, the plant's hold
     // brings the body along, and the rope is hooked anew at the feet once it trails too far behind. The server gets the
-    // place a few times a second. Every peer shows the walk's animation from how the planted point moves.
+    // place a few times a second. The owner's camera keeps out of the rock meanwhile (CameraObstacleModel). Every peer shows the walk's animation from how the planted point moves.
     public sealed class GrappleRockWalk : MonoBehaviour {
         // How fast the planted point's speed, seen on a copy through the synced steps, settles, seconds.
         private const float SHOWN_SPEED_SECONDS = 0.15f;
@@ -19,10 +20,12 @@ namespace Features.GrappleModule {
         [SerializeField] private PlayerStatEntity _stats;
 
         private readonly RockWalkSurface _surface = new();
+        private readonly RockWalkFrame _keys = new();
 
         private GrappleConfiguration _configuration;
         private CharacterInputBuffer _input;
         private ILocalViewDirectionSource _view;
+        private CameraObstacleModel _cameraObstacles;
         private NetworkIdentity _rock;
         private Vector3 _velocity;
         private Vector3 _lastLocalPoint;
@@ -35,10 +38,11 @@ namespace Features.GrappleModule {
 
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration, CharacterInputBuffer input,
-            ILocalViewDirectionSource view) {
+            ILocalViewDirectionSource view, CameraObstacleModel cameraObstacles) {
             _configuration = configuration;
             _input = input;
             _view = view;
+            _cameraObstacles = cameraObstacles;
         }
 
         private void OnDisable() =>
@@ -82,6 +86,8 @@ namespace Features.GrappleModule {
 
             _rock = rock;
             _surface.Set(rock != null ? rock.gameObject : null);
+            if (_grapple.isOwned)
+                _cameraObstacles.Set(_surface.Colliders);
             _velocity = Vector3.zero;
             _shownVelocity = Vector3.zero;
             _hasUnsentStep = false;
@@ -91,9 +97,8 @@ namespace Features.GrappleModule {
         }
 
         private void Walk(Vector3 point, Vector3 normal, float deltaTime) {
-            Vector3 wish = _input.IsBlocked
-                ? Vector3.zero
-                : RockWalkDirection.From(_input.MoveStick, _view.Forward, _view.Right, normal);
+            Vector2 stick = _input.IsBlocked ? Vector2.zero : _input.MoveStick;
+            Vector3 wish = _keys.Read(stick, _view.Forward, _view.Right, normal);
             bool isSteering = wish != Vector3.zero;
             float speed = _stats.Read(_input.SprintHeld ? PlayerStatType.SprintSpeed : PlayerStatType.WalkSpeed);
             float rate = _stats.Read(isSteering ? PlayerStatType.Acceleration : PlayerStatType.Deceleration);
@@ -109,8 +114,10 @@ namespace Features.GrappleModule {
                 return;
             }
 
-            // The speed turns with the surface, so it stays along it round an edge.
-            _velocity = Quaternion.FromToRotation(normal, walkedNormal) * _velocity;
+            // The speed and the keys turn with the surface, so they stay along it round an edge.
+            Quaternion surfaceTurn = Quaternion.FromToRotation(normal, walkedNormal);
+            _velocity = surfaceTurn * _velocity;
+            _keys.Turn(surfaceTurn);
             Transform rock = _rock.transform;
             _grapple.WalkPlant(rock.InverseTransformPoint(point), rock.InverseTransformDirection(walkedNormal),
                 HookPoint(point));
