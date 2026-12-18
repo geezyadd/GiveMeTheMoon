@@ -68,7 +68,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   start, flicker, rise time and light numbers are the plain rocks'. The shafts are a mesh per tier baked from the map
   (`Meshes/CrystalRock_T*_Shafts`, 73-119 shafts; menu **Tools/Dive/Bake crystal rock shafts**,
   `Features.DiveModule.Editor`; run it again if the art changes); colour (the crystals' yellow-green (0.5, 1.15, 0.05)),
-  length and width are in the material `CrystalLightShaft`. No crack strips on these rocks. The break flash, sparks and
+  length and width are in the material `CrystalLightShaft`, as shares of the rock. Since 2026-12-18 a rock over `Glow
+  Reference Size` 3 m has shafts shorter than its share (`DiveRockGlowSize`, `Glow Size Falloff` 0.44: half the length, 4 m, on a
+  14.5 m rock; the width stays), and the inner light's range falls the same way. No crack strips on these rocks. The break flash, sparks and
   feel are the common ones. Art: `Assets/Global/Packages/PLX/` (`LivingR40`, `LivingCrystal01`; the crystals, on the
   rocks and loose, use our copy of its material, `Materials/DiveCrystal`, with the pack's emission (2.4, 2.16, 2)
   (2026-12-18: (18, 30, 8) was tried and taken back as too bright); the

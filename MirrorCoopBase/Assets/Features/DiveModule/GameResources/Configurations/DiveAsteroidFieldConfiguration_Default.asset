@@ -43,6 +43,8 @@ MonoBehaviour:
   _veinEmission: {x: 2.3, y: 4.8}
   _crystalEmission: {x: 2.6, y: 5.4}
   _crystalGlowLightColor: {r: 0.5, g: 1, b: 0.1, a: 1}
+  _glowReferenceSize: 3
+  _glowSizeFalloff: 0.44
   _breakFlash: {fileID: 11400000, guid: 48b8232b5f1530449a406dbaba6d1ed2, type: 2}
   _breakFlashScalePerMeter: 0.3
   _breakSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}

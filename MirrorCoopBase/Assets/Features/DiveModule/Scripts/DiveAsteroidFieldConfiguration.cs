@@ -76,6 +76,11 @@ namespace Features.DiveModule {
         [SerializeField] private Vector2 _crystalEmission = new(2.6f, 5.4f);
         [Tooltip("The colour of the light inside a glowing crystal rock.")]
         [SerializeField] private Color _crystalGlowLightColor = new(0.6f, 1f, 0.12f, 1f);
+        [Tooltip("Up to this size, metres, a crystal rock's light shafts' length and inner light are in full; a bigger rock's are a smaller share of it.")]
+        [SerializeField, Min(0.1f)] private float _glowReferenceSize = 3f;
+        [Tooltip("How fast that share falls with the rock's size: 0 not at all, 1 the glow is the same metres on every " +
+            "bigger rock, above 1 smaller in metres too.")]
+        [SerializeField, Min(0f)] private float _glowSizeFalloff = 0.44f;
         [Header("Break flash")]
         [Tooltip("The flash a rock bursts with (the explosion pack's flash and flares), played on every peer.")]
         [SerializeField] private Features.VfxModule.VfxDefinition _breakFlash;
@@ -178,6 +183,8 @@ namespace Features.DiveModule {
         public Vector2 VeinEmission => _veinEmission;
         public Vector2 CrystalEmission => _crystalEmission;
         public Color CrystalGlowLightColor => _crystalGlowLightColor;
+        public float GlowReferenceSize => _glowReferenceSize;
+        public float GlowSizeFalloff => _glowSizeFalloff;
         public Features.VfxModule.VfxDefinition BreakFlash => _breakFlash;
         public float BreakFlashScalePerMeter => _breakFlashScalePerMeter;
         public Features.VfxModule.VfxDefinition BreakSparks => _breakSparks;
