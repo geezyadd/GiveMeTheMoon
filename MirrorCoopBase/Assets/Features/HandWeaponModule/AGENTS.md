@@ -71,7 +71,7 @@ peer's copy comes from that peer's replay of the trigger).
 ## The impact drill (2026-12-19, space dive)
 `ImpactDrillHandWeapon` (250, second in the shop's Tools tab; item `GameResources/ImpactDrillItem`, a copy of the drill's
 with a red body `Materials/ImpactDrillBody`, tooltip `Tooltip_ImpactDrillWeapon`; registered in GlobalScene's spawn
-prefabs). Its `ImpactDrill` weapon bores like the drill, and its `Landing Break Speed` (8 m/s, `WeaponDefinition`; 0 on
+prefabs). Its `ImpactDrill` weapon bores like the drill, and its `Landing Break Speed` (45 m/s since 2026-12-19, was 8: the fastest speed of the flight in; a plant from 20 m reaches 38, from 45 m 48, from 70 m 56; `WeaponDefinition`; 0 on
 every other weapon) lets GrappleModule's `GrappleLandingBreak` break the rock its holder lands on from a fast flight on
 the rope, whatever the rock's health. The icon is the drill's.
 

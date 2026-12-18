@@ -28,7 +28,7 @@ MonoBehaviour:
   _reloadSeconds: 1.5
   _impactPushSpeed: 0
   _impactKnockdownSeconds: 0
-  _landingBreakSpeed: 8
+  _landingBreakSpeed: 45
   _projectile: {fileID: 0}
   references:
     version: 2
