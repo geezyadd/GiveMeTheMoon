@@ -140,11 +140,11 @@ namespace Features.PlayerBodyModule {
             return mass > 0f ? sum / mass : _ragdoll.Root.transform.position;
         }
 
-        // The hips' heading, so an offset held while turning turns with the body.
-        private Quaternion Facing() {
-            Vector3 forward = Vector3.ProjectOnPlane(_ragdoll.Root.transform.forward, Vector3.up);
-            return forward.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(forward, Vector3.up) : Quaternion.identity;
-        }
+        // The body's shown look, so an offset held while turning turns with the body. Not the hips' own heading: a body
+        // flying head first lies flat, its hips look down, and their heading along the ground flipped from side to side
+        // with every small roll, throwing the eye across the body.
+        private Quaternion Facing() =>
+            Quaternion.Euler(0f, _movable.ShownLookYaw, 0f);
 
         // What the body stands on; a destroyed carrier counts as none (through the interface it is not null).
         private ICarrier LiveCarrier() {

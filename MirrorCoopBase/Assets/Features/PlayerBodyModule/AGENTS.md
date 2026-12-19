@@ -117,7 +117,9 @@ one raised to the minimum along its motion, a still one toward the head).
 - `RagdollEyeSteadier` (on `DummyPlayer`; refs: the camera eye, `PlayerRagdollBody`, the ragdoll, its ground sensor,
   the movement): keeps the camera eye steady while the ragdoll leads. The capsule follows the root limb, which sways
   and bounces when the limbs move hard (a hammer blow sent the hips 13 cm and 2.5 m/s, the view with them). The eye's
-  level place is the limbs' drawn centre of mass plus its slowly followed offset from it; its height is smoothed while
+  level place is the limbs' drawn centre of mass plus its slowly followed offset from it (kept in the frame of the
+  shown look since 2026-12-19, was the hips' heading: flat in a head-first flight the hips look down and that heading
+  flipped with every roll, so the view hopped sideways on a strafe; not checked in Play mode yet); its height is smoothed while
   the body stands and follows the body in the air and for a moment after landing (the landing sag stays); heights are
   kept in the frame of the carrier stood on. Held, knocked down or asleep: no correction (blended out). Measured
   2026-12-14 on a hammer blow: view 13 cm / 2.5 m/s → 5 cm / 0.6 m/s; a jump and a sideways push followed without lag.
