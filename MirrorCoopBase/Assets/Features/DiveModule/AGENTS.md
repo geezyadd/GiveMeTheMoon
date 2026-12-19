@@ -46,7 +46,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   gets a common shape). A size class can **fall apart** when it breaks (`Shard Class Name`, `Shard Count`, `Crystal
   Count`, `Crystal Length`): T4 → 2 × T3 → 2 × T2 → 2 × T1 → 2 × T0, and 6 / 5 / 4 / 3 / 2 crystals from T4 down to T0
   (T0 leaves crystals only). `DiveAsteroidHealth.ServerBroken` → `DiveAsteroidBreakup` (server, next to the spawner):
-  the smaller rocks fly to opposite sides (`DiveAsteroidBreakupLayout`) with the rock's own speed added and weightless at
+  the smaller rocks start a little inside each other (`Shard Overlap` 0.3, since 2026-12-19; before, just clear of each
+  other), are pushed apart (`Shard Speed` 3 m/s, was 1.5; the physics pushes what overlaps at most `Shard Push Apart
+  Speed` 4 m/s) to opposite sides (`DiveAsteroidBreakupLayout`) with the rock's own speed added and weightless at
   once (ShipModule's `ILooseBodyDrift`); speed in the configuration's "Falling apart" block, with `Max
   Shard Share` 0.7: a smaller rock is never wider than that share of the one it came out of. **Crystals (since 2026-12-18,
   were loose network bodies)** are only a picture, every peer's own: `DiveCrystalBurst` (in `DiveScene` next to the
@@ -154,7 +156,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 middle, the gap kept, a roomy field gets every
 asteroid, same seed same field, the shape index in range), `DiveAsteroidHealthRuleTests` (a bigger rock has more health,
 a hit never goes below zero or heals, the tint goes from white to the broken tint), `DiveAsteroidBreakupLayoutTests`
-(the smaller rocks start clear of each other and are never wider than their share of the rock, the crystals leave across
+(the smaller rocks start clear of each other with no overlap and inside each other with one, and are never wider than their share of the rock, the crystals leave across
 their line), `DiveCrystalPathTests` (the throw
 slows down, the crystal backs off first and ends in the player, ever faster), `DiveCrystalBeatTests` (the bounce swings both ways, dies
 down and keeps the volume, the glow is full on the break and at the player).

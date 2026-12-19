@@ -33,6 +33,9 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [Header("Landing on a rock")]
         [Tooltip("A holder who flies in on the rope and plants on a rock at least this fast, m/s, breaks it at the landing; 0: never.")]
         [SerializeField, Min(0f)] private float _landingBreakSpeed;
+        [Tooltip("With the trigger and the grapple button both held, a holder standing on a rock flies to another rock it " +
+            "aims at (the drills).")]
+        [SerializeField] private bool _hopsToAimedRock;
         [Header("Projectile")]
         [Tooltip("The projectile each shot launches; empty for a weapon whose shots land at once (hitscan).")]
         [SerializeField] private ProjectileDefinition _projectile;
@@ -51,6 +54,7 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public float ImpactPushSpeed => _impactPushSpeed;
         public float ImpactKnockdownSeconds => _impactKnockdownSeconds;
         public float LandingBreakSpeed => _landingBreakSpeed;
+        public bool HopsToAimedRock => _hopsToAimedRock;
         public ProjectileDefinition Projectile => _projectile;
     }
 }

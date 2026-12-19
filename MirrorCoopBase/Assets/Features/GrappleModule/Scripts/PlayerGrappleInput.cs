@@ -3,6 +3,8 @@ using Features.CameraModule.Scripts.Services;
 using Features.CharacterMovableModule.Scripts.Models;
 using Features.DiveModule;
 using Features.InputModule.Realization.Scripts.Generated;
+using Features.WeaponModule.Scripts.Core;
+using Features.WeaponModule.Scripts.Network;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -13,18 +15,21 @@ namespace Features.GrappleModule {
     // Held for Plant Hold Seconds on a rock, it also plants the feet at the hook: the player flies there fast and stands
     // on the rock. The release button (Q) lets go of the rope whose hook the player looks at (GrappleReleaseAim), or of
     // the rock its feet are planted on wherever it looks; while it would, it claims the button, so the inventory does not
-    // drop the item in the hand. Refused while the controls are blocked or the cursor is free. While the
-    // grapple button stays held and the rope is gone (the hooked rock broke), the hook goes to whatever the crosshair
-    // finds next, without a new press; letting go of the rope with the release button stops that until the next press.
+    // drop the item in the hand. Standing on a rock with the grapple button still held and a drill running, the player
+    // hops to another rock kept under the crosshair (GrappleHopAim); the rock it bores is under the crosshair itself.
+    // Refused while the controls are blocked or the cursor is free. While the grapple button stays held and the rope is
+    // gone (the hooked rock broke), the hook goes to whatever the crosshair finds next, without a new press; letting go
+    // of the rope with the release button stops that until the next press.
     public sealed class PlayerGrappleInput : MonoBehaviour {
-        // The aim ray has no length limit, so it may pass many rocks: enough room to keep the nearest.
-        private const int MAX_HITS = 64;
         // After a hook is asked for, the server's answer is awaited this long before another is asked for, seconds.
         private const float REHOOK_WAIT_SECONDS = 0.25f;
 
         [SerializeField] private PlayerGrapple _grapple;
+        [SerializeField] private GrapplePlantCollision _plant;
+        [SerializeField] private WeaponHolderSync _weaponHolder;
 
-        private readonly RaycastHit[] _hits = new RaycastHit[MAX_HITS];
+        private readonly GrappleHopAim _hopAim = new();
+        private GrappleAim _aim;
         private IInputService _inputService;
         private IGameCameraService _gameCameraService;
         private PlayerControlBlockModel _playerControlBlockModel;
@@ -55,6 +60,7 @@ namespace Features.GrappleModule {
         }
 
         private void Start() {
+            _aim = new GrappleAim(_configuration, _grapple.netIdentity);
             _inputService.HandHold.Started += OnGrapplePressed;
             _inputService.HandHold.Canceled += OnGrappleReleased;
             _inputService.Release.Started += OnReleasePressed;
@@ -78,6 +84,7 @@ namespace Features.GrappleModule {
                     camera.transform.forward, anchorPoint, _configuration.ReleaseAimAngle));
             SetReleaseAimed(isAimed);
             RehookWhileHeld(camera);
+            HopWhileDrilling(camera);
             PlantWhileHeld();
         }
 
@@ -98,6 +105,31 @@ namespace Features.GrappleModule {
                 return;
 
             TryHook(camera.transform);
+        }
+
+        private void HopWhileDrilling(Camera camera) {
+            if (_isGrappleHeld == false || _plant.IsStanding == false || IsDrillRunning() == false
+                || IsInputAllowed() == false || camera == null) {
+                _hopAim.Reset();
+                return;
+            }
+
+            // The exact line first: the aim assist must not pull the crosshair onto the rock underfoot, nor off it.
+            Transform view = camera.transform;
+            bool isAimed = _aim.TryExact(view, out RaycastHit hit) || _aim.TryAim(view, out hit);
+            uint aimedRock = isAimed && TryGetRock(hit, out NetworkIdentity rock) ? rock.netId : 0;
+            if (_hopAim.Step(_grapple.Anchor.TargetNetId, aimedRock, Time.deltaTime, _configuration.HopAimSeconds))
+                Hook(hit, 0f);
+        }
+
+        private bool IsDrillRunning() {
+            IWeapon weapon = _weaponHolder.Weapon;
+            return weapon != null && weapon.Definition.HopsToAimedRock && _weaponHolder.OwnerIsTriggerHeld;
+        }
+
+        private static bool TryGetRock(RaycastHit hit, out NetworkIdentity rock) {
+            rock = hit.collider.GetComponentInParent<NetworkIdentity>();
+            return rock != null && rock.TryGetComponent(out DiveAsteroid _);
         }
 
         private bool IsInputAllowed() =>
@@ -136,90 +168,20 @@ namespace Features.GrappleModule {
         }
 
         private void TryHook(Transform view) {
-            if (TryAim(view, out RaycastHit hit) == false)
-                return;
+            if (_aim.TryAim(view, out RaycastHit hit))
+                Hook(hit, _configuration.PlantHoldSeconds);
+        }
 
-            NetworkIdentity target = hit.collider.GetComponentInParent<NetworkIdentity>();
+        // Hooks the rope there; on a rock the feet are planted too once the button has stayed held for the delay.
+        private void Hook(RaycastHit hit, float plantDelay) {
+            bool isRock = TryGetRock(hit, out NetworkIdentity target);
             Vector3 point = target != null ? target.transform.InverseTransformPoint(hit.point) : hit.point;
             _grapple.RequestHook(target, point);
-            bool isRock = target != null && target.TryGetComponent(out DiveAsteroid _);
             _plantRock = isRock ? target : null;
             _plantPoint = point;
             _plantNormal = isRock ? target.transform.InverseTransformDirection(hit.normal) : Vector3.zero;
-            _plantTime = Time.time + _configuration.PlantHoldSeconds;
+            _plantTime = Time.time + plantDelay;
             _nextHookTime = Time.time + REHOOK_WAIT_SECONDS;
-        }
-
-        // The nearest solid hit in the aim mask that is not the player's own body, on the exact aim line; or, nearer
-        // than it, what a sphere of Aim Assist Radius swept along the line touches closest to the crosshair (a small
-        // rock the line barely misses), at most Aim Assist Max Degrees off it, so a rock the player stands next to,
-        // grazed by the sphere far off the crosshair, does not steal the hook.
-        private bool TryAim(Transform view, out RaycastHit nearest) {
-            int count = Physics.RaycastNonAlloc(view.position, view.forward, _hits, Mathf.Infinity,
-                _configuration.AimMask, QueryTriggerInteraction.Ignore);
-            bool isFound = TryNearest(count, out nearest);
-            if (_configuration.AimAssistRadius <= 0f)
-                return isFound;
-
-            count = Physics.SphereCastNonAlloc(view.position, _configuration.AimAssistRadius, view.forward, _hits,
-                Mathf.Infinity, _configuration.AimMask, QueryTriggerInteraction.Ignore);
-            float limit = isFound ? nearest.distance : Mathf.Infinity;
-            if (TryClosestToAim(count, view, limit, out RaycastHit assisted)) {
-                nearest = assisted;
-                isFound = true;
-            }
-
-            return isFound;
-        }
-
-        private bool TryNearest(int count, out RaycastHit nearest) {
-            nearest = default;
-            bool isFound = false;
-            for (int i = 0; i < count; i++) {
-                RaycastHit hit = _hits[i];
-                if ((isFound && hit.distance >= nearest.distance) || IsUsable(hit) == false)
-                    continue;
-
-                nearest = hit;
-                isFound = true;
-            }
-
-            return isFound;
-        }
-
-        private bool TryClosestToAim(int count, Transform view, float maxDistance, out RaycastHit closest) {
-            closest = default;
-            float bestAngle = _configuration.AimAssistMaxDegrees;
-            bool isFound = false;
-            for (int i = 0; i < count; i++) {
-                RaycastHit hit = _hits[i];
-                if (hit.distance >= maxDistance || IsUsable(hit) == false)
-                    continue;
-
-                float angle = Vector3.Angle(view.forward, hit.point - view.position);
-                if (angle > bestAngle)
-                    continue;
-
-                closest = hit;
-                bestAngle = angle;
-                isFound = true;
-            }
-
-            return isFound;
-        }
-
-        // A hit at distance 0 is a collider a sweep started inside: it has no point. The player's own body is skipped,
-        // and so is an object that is no longer spawned here (a rock that just burst keeps its colliders until the end
-        // of the frame its destroy message arrived in).
-        private bool IsUsable(RaycastHit hit) {
-            if (hit.distance <= 0f)
-                return false;
-
-            NetworkIdentity owner = hit.collider.GetComponentInParent<NetworkIdentity>();
-            if (owner == null)
-                return true;
-
-            return owner != _grapple.netIdentity && owner.netId != 0 && NetworkClient.spawned.ContainsKey(owner.netId);
         }
     }
 }

@@ -115,6 +115,10 @@ namespace Features.DiveModule {
         [Header("Falling apart (kinds with shards or crystals)")]
         [Tooltip("How fast the smaller rocks of a broken rock fly apart, m/s.")]
         [SerializeField, Min(0f)] private float _shardSpeed = 1.5f;
+        [Tooltip("How far inside each other the smaller rocks start: 0, just clear of each other; 1, all in one place.")]
+        [SerializeField, Range(0f, 1f)] private float _shardOverlap = 0.3f;
+        [Tooltip("Smaller rocks that overlap are pushed apart at most this fast, m/s, so they never shoot away.")]
+        [SerializeField, Min(0.1f)] private float _shardPushApartSpeed = 4f;
         [Tooltip("A smaller rock is never wider than this share of the rock it came out of.")]
         [SerializeField, Range(0.1f, 1f)] private float _maxShardShare = 0.7f;
         [Header("Crystals out of a broken rock: thrown out, then into the player nearest to the rock (DiveCrystalBurst)")]
@@ -206,6 +210,8 @@ namespace Features.DiveModule {
         public float MaxIdleSpinDegreesPerSecond => Mathf.Max(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
         public float IdleSpinRecovery => _idleSpinRecovery;
         public float ShardSpeed => _shardSpeed;
+        public float ShardOverlap => _shardOverlap;
+        public float ShardPushApartSpeed => _shardPushApartSpeed;
         public float MaxShardShare => _maxShardShare;
         public float CrystalSpeed => _crystalSpeed;
         public float CrystalSpeedPerMeter => _crystalSpeedPerMeter;

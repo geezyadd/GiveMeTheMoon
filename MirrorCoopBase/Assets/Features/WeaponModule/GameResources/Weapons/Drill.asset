@@ -16,7 +16,7 @@ MonoBehaviour:
   _displayName: Drill
   _shotsPerSecond: 10
   _damagePerHit: 3
-  _rangeMeters: 8
+  _rangeMeters: 3
   _fireMode:
     rid: 6934439823786377568
   _delivery:
@@ -28,6 +28,8 @@ MonoBehaviour:
   _reloadSeconds: 1.5
   _impactPushSpeed: 0
   _impactKnockdownSeconds: 0
+  _landingBreakSpeed: 0
+  _hopsToAimedRock: 1
   _projectile: {fileID: 0}
   references:
     version: 2

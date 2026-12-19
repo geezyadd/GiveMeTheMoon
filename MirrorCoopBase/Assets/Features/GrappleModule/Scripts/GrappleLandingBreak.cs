@@ -19,6 +19,7 @@ namespace Features.GrappleModule {
         private readonly GrappleLandingImpact _impact = new();
 
         private GrappleConfiguration _configuration;
+        private double _hookTime;
 
         // How fast the holder must land for the held weapon to break the rock; 0 for a weapon that does not.
         private float BreakSpeed {
@@ -44,6 +45,12 @@ namespace Features.GrappleModule {
                 _impact.Reset();
                 return;
             }
+
+            // A new hook is a new flight.
+            double hookTime = _grapple.Anchor.HookTime;
+            if (hookTime.Equals(_hookTime) == false)
+                _impact.Reset();
+            _hookTime = hookTime;
 
             Vector3 toSpot = point + normal * _configuration.PlantStandHeight - body.Position;
             Vector3 rockVelocity = rock.TryGetComponent(out Rigidbody rockBody)

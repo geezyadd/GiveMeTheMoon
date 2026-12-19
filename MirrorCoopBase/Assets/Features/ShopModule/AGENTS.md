@@ -7,7 +7,7 @@ The station shop kiosk, the crew wallet and buying back a dead crewmate. Read th
 
 ## Loop status
 **Since 2026-12-13 (space-dive prototype) `ShopCatalog_Default` sells no ship modules:** its module list is empty and only
-the Tools (since 2026-12-15: the drill and, since 2026-12-19 in the rock hammer's place, the impact drill, named in the tab's own hand weapon list), Backpacks
+the Tools (since 2026-12-15: the drill and, since 2026-12-19 in the rock hammer's place, the impact drill, then the laser, named in the tab's own hand weapon list), Backpacks
 (since 2026-12-15: the backpack's levels from [BackpackModule](../BackpackModule/AGENTS.md), bought in turn, put on the
 buyer by `ShopPurchaseSystem`), Weapons (the other hand weapons) and Crew tabs are left; the Engines, Radars, Helms, Tools and Sell
 tabs are off the list and the repair tools are not sold (their assets stay). The ship run's shop comes back from git. TurretModule's tier test reads the module

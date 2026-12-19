@@ -6,9 +6,9 @@ namespace Features.DiveModule.Editor.Tests {
         [TestCase(2)]
         [TestCase(3)]
         [TestCase(4)]
-        public void ShardsStartClearOfEachOther(int count) {
+        public void WithNoOverlapShardsStartClearOfEachOther(int count) {
             const float size = 2f;
-            float distance = DiveAsteroidBreakupLayout.ShardDistance(size, count);
+            float distance = DiveAsteroidBreakupLayout.ShardDistance(size, count, 0f);
             for (int i = 0; i < count; i++)
             for (int j = i + 1; j < count; j++) {
                 Vector3 first = DiveAsteroidBreakupLayout.ShardDirection(i, count) * distance;
@@ -18,8 +18,16 @@ namespace Features.DiveModule.Editor.Tests {
         }
 
         [Test]
+        public void WithOverlapShardsStartInsideEachOther() {
+            const float size = 2f;
+            float distance = DiveAsteroidBreakupLayout.ShardDistance(size, 2, 0.3f);
+            Assert.Greater(distance, 0f);
+            Assert.Less(2f * distance, size);
+        }
+
+        [Test]
         public void SingleShardStaysInTheMiddle() =>
-            Assert.AreEqual(0f, DiveAsteroidBreakupLayout.ShardDistance(2f, 1));
+            Assert.AreEqual(0f, DiveAsteroidBreakupLayout.ShardDistance(2f, 1, 0.3f));
 
         [Test]
         public void CrystalsLeaveAcrossTheLineOfTwoShards() {

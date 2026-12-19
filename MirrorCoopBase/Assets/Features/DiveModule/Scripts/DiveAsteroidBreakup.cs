@@ -4,12 +4,9 @@ using Zenject;
 using Random = UnityEngine.Random;
 
 namespace Features.DiveModule {
-    // The smaller rocks a broken rock falls apart into, by its size class, on the server: they fly apart and keep the
-    // speed the rock had. Its crystals are DiveCrystalBurst's.
+    // The smaller rocks a broken rock falls apart into, by its size class, on the server: they start a little
+    // inside each other, are pushed apart and keep the speed the rock had. Its crystals are DiveCrystalBurst's.
     public sealed class DiveAsteroidBreakup : MonoBehaviour {
-        // Pieces that still touch are pushed apart no faster than this, so they never shoot away.
-        private const float MAX_PUSH_APART_SPEED = 1.5f;
-
         [SerializeField] private DiveAsteroidSpawner _spawner;
 
         private DiveAsteroidFieldConfiguration _configuration;
@@ -45,7 +42,8 @@ namespace Features.DiveModule {
                 Vector3 outward = turn * DiveAsteroidBreakupLayout.ShardDirection(i, sizeClass.ShardCount);
                 float size = DiveAsteroidBreakupLayout.ShardSize(Random.Range(shard.MinSize, shard.MaxSize), rockSize,
                     _configuration.MaxShardShare);
-                float distance = DiveAsteroidBreakupLayout.ShardDistance(size, sizeClass.ShardCount);
+                float distance = DiveAsteroidBreakupLayout.ShardDistance(size, sizeClass.ShardCount,
+                    _configuration.ShardOverlap);
                 Rigidbody body = _spawner.ServerSpawn(new DiveAsteroidPlacement(centre + outward * distance, size,
                     Random.rotationUniform, Random.Range(0, int.MaxValue), shardClass));
                 if (body != null)
@@ -55,7 +53,7 @@ namespace Features.DiveModule {
 
         private void Launch(Rigidbody body, Vector3 velocity) {
             _looseBodyDrift.ServerStartDrift(body);
-            body.maxDepenetrationVelocity = MAX_PUSH_APART_SPEED;
+            body.maxDepenetrationVelocity = _configuration.ShardPushApartSpeed;
             body.linearVelocity = velocity;
         }
     }

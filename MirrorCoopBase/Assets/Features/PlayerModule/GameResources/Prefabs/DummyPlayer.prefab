@@ -1340,6 +1340,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _grapple: {fileID: 4225414522436619243}
+  _plant: {fileID: 6692818865295883990}
+  _weaponHolder: {fileID: 6948430025197362347}
 --- !u!114 &3582588576176996186
 MonoBehaviour:
   m_ObjectHideFlags: 0

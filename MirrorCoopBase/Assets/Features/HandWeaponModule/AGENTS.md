@@ -54,7 +54,7 @@ Weapons tab, icon `InventoryModule/GameResources/Icons/DrillIcon.png`, tooltip `
 yellow body (`Materials/DrillBody`), a dark cap, pistol handle and chuck (`Materials/DrillDark`), a battery, and the
 `Bit` (shaft and two flutes) that spins; `PoseRoot/Muzzle` at the bit's tip; registered in GlobalScene's spawn
 prefabs). Its `Drill` weapon is a short hitscan with auto fire (`AutoFireModeDefinition`: spin-up 0.15 s, spin-down
-0.35 s), 10 bites per second, 3 damage, 8 m (since 2026-12-17, was 2.2). It shoots along the view (`Shoots Along View` on its `HandWeaponDefinition`, since 2026-12-17; `HandWeaponWielder.AimAlongView`): the owner's shot starts where the view's centre line passes the hand and flies along the view (`HandWeaponHolder.ShootFrom`), so the crosshair's target is bored wherever the bit is (pressed into the rock, the body tilted on it); other weapons still shoot from the muzzle at the crosshair's point, the hammer's hit layers: about 30 damage a second,
+0.35 s), 10 bites per second, 3 damage, 3 m (since 2026-12-19, up close only: the reach went to the laser; was 8, before that 2.2). It shoots along the view (`Shoots Along View` on its `HandWeaponDefinition`, since 2026-12-17; `HandWeaponWielder.AimAlongView`): the owner's shot starts where the view's centre line passes the hand and flies along the view (`HandWeaponHolder.ShootFrom`), so the crosshair's target is bored wherever the bit is (pressed into the rock, the body tilted on it); other weapons still shoot from the muzzle at the crosshair's point, the hammer's hit layers: about 30 damage a second,
 twice the hammer's 16. Held like a gun (no arm swing), the handle in the fist (`GripOffset` (0.045, -0.07, -0.13):
 the handle's middle in the fist's hole, as measured for the hammer). `DrillFeel` (WeaponModule) spins the bit with the
 fire mode's readiness and, while drilling, moves the holder's arm (2026-12-14, was a shake of the model alone, which
@@ -74,6 +74,14 @@ with a red body `Materials/ImpactDrillBody`, tooltip `Tooltip_ImpactDrillWeapon`
 prefabs). Its `ImpactDrill` weapon bores like the drill, and its `Landing Break Speed` (45 m/s since 2026-12-19, was 8: the fastest speed of the flight in; a plant from 20 m reaches 38, from 45 m 48, from 70 m 56; `WeaponDefinition`; 0 on
 every other weapon) lets GrappleModule's `GrappleLandingBreak` break the rock its holder lands on from a fast flight on
 the rope while the drill is running (left mouse button held), whatever the rock's health. The icon is the drill's.
+
+## The laser (2026-12-19, space dive)
+`LaserHandWeapon` (200, third in the shop's Tools tab; item `GameResources/LaserItem`, the drill's shape with a pink body
+`Materials/LaserBody` and an emitter for the bit, icon `LaserIcon`, tooltip `Tooltip_LaserWeapon`; registered in
+GlobalScene's spawn prefabs). Its `Laser` weapon burns a rock as fast as the drill (10 shots a second of 3) but from
+any distance up to 8 m, up close too; it neither hops nor splits rocks on landing. `LaserFeel` (WeaponModule) draws the
+beam (`Beam`, a LineRenderer, material `Materials/LaserBeam`) from the muzzle to where the last shot ended: every shot
+renews it, so it goes out by itself. No sound. Not checked with two players.
 
 ## The pistol
 150 in the shop; `Pistol` weapon: one shot per press (`SingleShotFireMode`, cooldown = 1 / 3 shots per second = 0.33 s since 2026-11-26, was 2 s; a press within the cooldown is lost, holding never fires again), unlimited rounds (magazine capacity 0), hitscan on FieldRock, PlayerRagdoll, Default and Ground (was FieldRock only), 12 damage (breaks any small rock: at most 12 HP; pops every balloon: at most 3 HP), 150 m, a struck player is pushed 8 m/s. The other hand weapons (knockdown gun, grenade and rocket launchers) are in WeaponModule's "Hand weapons now". Feel (`PistolFeelProfile`): a small muzzle flash per shot, recoil kick (5 cm, 9°), tracer every shot, impact burst, view kick `CameraShake_PistolShot` for the holder; no sound.
