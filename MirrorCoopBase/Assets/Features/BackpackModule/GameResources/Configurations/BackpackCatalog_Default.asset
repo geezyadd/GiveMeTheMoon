@@ -20,16 +20,16 @@ MonoBehaviour:
     _icon: {fileID: 0}
   - _displayName: Reinforced backpack
     _description: Its winch pulls the rope half as hard again.
-    _price: 150
+    _price: 30
     _pullMultiplier: 1.5
     _icon: {fileID: 0}
   - _displayName: Heavy backpack
     _description: Drags a medium rock without a fight.
-    _price: 400
+    _price: 120
     _pullMultiplier: 2.2
     _icon: {fileID: 0}
   - _displayName: Industrial backpack
     _description: Built for hauling the big ones.
-    _price: 900
+    _price: 400
     _pullMultiplier: 3
     _icon: {fileID: 0}

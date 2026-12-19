@@ -1,3 +1,5 @@
+using System.Collections;
+using Features.DiveModule;
 using Features.PlayerLifeModule.Scripts;
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
@@ -6,14 +8,18 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.ShopModule.Scripts.Network {
-    // The player's network side of the shop kiosk: asks the access service, records the visit on the server and
-    // opens the shop window on this player's own peer.
+    // The player's network side of the shop kiosk: asks the access service, records the visit on the server,
+    // opens the shop window on this player's own peer and sells the crystals they carry.
     public sealed class ShopCustomer : NetworkBehaviour, IShopBuyer {
         [SerializeField] private PlayerLifeBody _life;
+        [SerializeField] private PlayerCrystals _crystals;
+        [Tooltip("The crystals are sold this long after the window opened, seconds, so the player sees the balance grow.")]
+        [SerializeField, Min(0f)] private float _saleDelaySeconds = 0.35f;
 
         private ShopModel _shopModel;
         private ShopVisitModel _shopVisitModel;
         private IShopAccessService _shopAccessService;
+        private ICrystalSaleSystem _crystalSaleSystem;
 
         public NetworkIdentity Identity =>
             netIdentity;
@@ -25,7 +31,9 @@ namespace Features.ShopModule.Scripts.Network {
             _life.LifeState == PlayerLifeState.Alive;
 
         [Inject]
-        private void InjectDependencies(ShopModel shopModel, ShopVisitModel shopVisitModel, IShopAccessService shopAccessService) {
+        private void InjectDependencies(ShopModel shopModel, ShopVisitModel shopVisitModel, IShopAccessService shopAccessService,
+                                        ICrystalSaleSystem crystalSaleSystem) {
+            _crystalSaleSystem = crystalSaleSystem;
             _shopModel = shopModel;
             _shopVisitModel = shopVisitModel;
             _shopAccessService = shopAccessService;
@@ -46,6 +54,12 @@ namespace Features.ShopModule.Scripts.Network {
 
             _shopVisitModel.SetVisit(netIdentity, new ShopKioskVisit(kiosk.transform, kiosk.DeliveryPoint, kiosk.WorksInFlight));
             TargetOpenShop(kiosk);
+            StartCoroutine(ServerSellCrystals());
+        }
+
+        private IEnumerator ServerSellCrystals() {
+            yield return new WaitForSeconds(_saleDelaySeconds);
+            _crystalSaleSystem.ServerSellAll(_crystals);
         }
 
         // The kiosk is null here when its pad was destroyed before the message arrived.

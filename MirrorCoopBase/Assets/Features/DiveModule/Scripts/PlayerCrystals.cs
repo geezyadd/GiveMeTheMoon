@@ -1,0 +1,44 @@
+using Features.CharacterMovableModule.Scripts;
+using Features.DiveModule.Generated;
+using Mirror;
+using UnityEngine;
+using Zenject;
+
+namespace Features.DiveModule {
+    // The crystals a player carries and has not sold yet, as what the trader pays for them. They live in the per-player
+    // PlayerCrystals model, so a rejoin with the same key gets them back. On the owner's peer they go to the HUD counter.
+    public sealed class PlayerCrystals : PlayerCrystalsBridge {
+        [SerializeField] private CharacterMovableBase _movable;
+
+        private DiveCrystalCountModel _count;
+
+        public long Worth =>
+            Bound != null ? Bound.Worth : 0;
+
+        public Vector3 Position =>
+            _movable.DrivenBody.Position;
+
+        [Inject]
+        private void InjectCount(DiveCrystalCountModel count) =>
+            _count = count;
+
+        private void Update() {
+            if (isLocalPlayer && Bound != null)
+                _count.SetOwned(Bound.Worth);
+        }
+
+        [Server]
+        public void ServerAdd(long worth) =>
+            ServerSetWorth(Worth + worth);
+
+        // Empties the pocket and gives what was in it.
+        [Server]
+        public long ServerTakeAll() {
+            long worth = Worth;
+            if (worth > 0)
+                ServerSetWorth(0);
+
+            return worth;
+        }
+    }
+}

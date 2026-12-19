@@ -63,10 +63,12 @@ namespace Features.DiveModule.Planet {
                 StartCoroutine(BlowUp(new System.Random(seed)));
         }
 
-        // As it is after the blast, for a player who comes later. The path's rocks come from the server.
+        // As it is after the blast, with no blast: for a player who comes later or a run that starts at the shop. The
+        // path's rocks come from the server.
         public void ShowBlownUp() {
             _planet.IsShown = false;
             _remains.ShowAtRest();
+            _path.FlyIn();
         }
 
         // Their pools fill up now: a dozen of them made on the frame of the blast would stop it for a moment.

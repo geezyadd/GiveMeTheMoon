@@ -27,7 +27,7 @@ namespace Features.DiveModule.UI {
         public override void SetCounterVisible(bool isVisible) =>
             _content.SetActive(isVisible);
 
-        public override void SetCount(int count) =>
+        public override void SetCount(long count) =>
             _count.text = count.ToString();
 
         public override void Pulse() =>

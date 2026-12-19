@@ -6,7 +6,7 @@ here, not in the root file.
 ## The idea
 The space-dive prototype (2026-12-13): loose physical rocks floating all around `DiveScene`'s platform, to be
 pulled with the rope ([GrappleModule](../GrappleModule/AGENTS.md)). The plain rocks break into nothing; the crystal
-rocks fall apart into smaller ones and crystals that fly into the player. The crystals give nothing yet; no respawn.
+rocks fall apart into smaller ones and crystals that fly into the player. The crystals are the crew's money (sold at the trader); no respawn.
 
 ## Status
 Prototype. Checked on the host in Play mode: 25 asteroids spawn in `DiveScene`, the server simulates them, the rope
@@ -61,15 +61,19 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   (`DiveCrystalCollectPuff`, one per player), can flash the whole body with the crystal's glow (`Is Collect Flash On`,
   off; `IBodyFlash`, PlayerBodyModule's `PlayerBodyFlash`) and jolts the player's own view (the configuration's "A crystal
   going into a player" block); a light on the body and brighter, bigger particles were tried and were too much. No collider, so the rope cannot
-  hook them. Numbers in the configuration's "Crystals out of a broken rock" block. **Counting (since 2026-12-19, local only)**: every crystal
-  that goes into the local player adds one to `DiveCrystalCountModel` (plain, bound in `DataInstaller`; reset when
-  `DiveCrystalCollect` is destroyed with the dive scene), and that player alone hears the configuration's `Collect Sound`
+  hook them. Numbers in the configuration's "Crystals out of a broken rock" block. **What they are worth (since 2026-12-19)**: the server pays for a broken rock at once:
+  `DiveAsteroidHealth` picks the player nearest to it (`DiveCrystalCollector`) and sends the pick with the break, so every
+  peer flies the crystals into the same player, and `DiveCrystalReward` (next to the spawner) adds `Crystal Count` x
+  `Crystal Price` of the size class (1 / 2 / 3 / 5 / 8 from T0 to T4) to that player's pocket: `PlayerCrystals` (on
+  `DummyPlayer`), the per-player synced model `Worth`, kept over a rejoin, emptied when a run starts (`DiveOpening`). The
+  pocket has no limit yet. Opening the shop sells it all (ShopModule's `CrystalSaleSystem`). Every crystal
+  that goes into the local player makes the HUD number grow (`DiveCrystalCountModel`, plain, bound in `DataInstaller`: it follows the
+  arriving crystals and ends at the synced pocket), and that player alone hears the configuration's `Collect Sound`
   (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), always at its own pitch; it can climb with every crystal in a row (`DiveCrystalPitchClimb`), **off for now**: `Collect
   Pitch Step Semitones` 0 (1 is a semitone a crystal), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. The HUD shows it top right: `UI/DiveCrystalCounterView` on the
   `CrystalCounter` object of `GameHudWindow.prefab` (LobbyModule) with `DiveCrystalCounterPresenter`, hidden at none,
   swelling and turning green for a moment at every crystal (`Pulse Size` 0.35, `Max Pulse Size` 0.8, `Settle Seconds`
-  0.25 on the view). The count is this peer's picture: not synced, not saved, lost on a rejoin, and gives nothing. A real
-  count has to go through the server, which does not know the crystals. Checked on the host, not with two players. The rocks' glow is their own, `DiveCrystalRockGlow` (the
+  0.25 on the view). Checked on the host, not with two players. The rocks' glow is their own, `DiveCrystalRockGlow` (the
   plain rocks' is `DiveAsteroidGlow`; both are a `DiveRockGlow`, what `DiveAsteroidHealth` drives): as damage grows light
   rises out of the parts the **emission map** lights (crystal nests and veins), one shaft after another, those parts and
   the crystals burn brighter (`Vein Emission` 2.3 to 4.8 and `Crystal Emission` 2.6 to 5.4 times their materials'
@@ -169,6 +173,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 The planet is the centre of `DiveScene` (the origin): `DivePlatform` with the shop and the asteroid field (up to 180 m)
 are inside it, hidden until it blows up. The players start on `DiveStartPlatform` (a 0.65 copy of the island, no network
 identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
+- **Starting at the shop (2026-12-19, for testing)**: with `Starts At Shop` on in `DiveStartConfiguration_Default` (the host's
+  copy decides) the crew starts on `DiveShopPlaces` in front of the trader with no opening shot, the planet already blown
+  up and the path's rocks flying in. Turn it off for a build given to players. Who joins later still comes at `SpawnPoint`.
 - **The opening shot** (`Scripts/Opening`): when every peer has loaded the scene (`ConnectionNetworkEvents.MapReady` on the
   server) `DiveOpening` (on `DiveAsteroidField`, which has the network object) lines the crew up on `DiveOpeningPlaces`
   (4 places on the start platform, facing the planet) and syncs the opening's start in network time. Every peer runs it by
@@ -239,5 +246,5 @@ asteroid, same seed same field, the shape index in range), `DiveAsteroidHealthRu
 a hit never goes below zero or heals, the tint goes from white to the broken tint), `DiveAsteroidBreakupLayoutTests`
 (the smaller rocks start clear of each other with no overlap and inside each other with one, and are never wider than their share of the rock, the crystals leave across
 their line), `DiveCrystalPathTests` (the throw
-slows down, the crystal backs off first and ends in the player, ever faster), `DiveCrystalPitchClimbTests` (each crystal higher up to the limit, over after a pause), `DiveCrystalBeatTests` (the bounce swings both ways, dies
+slows down, the crystal backs off first and ends in the player, ever faster), `DiveCrystalCountModelTests` (the counter grows with the arriving crystals and ends at the pocket), `DiveCrystalPitchClimbTests` (each crystal higher up to the limit, over after a pause), `DiveCrystalBeatTests` (the bounce swings both ways, dies
 down and keeps the volume, the glow is full on the break and at the player).

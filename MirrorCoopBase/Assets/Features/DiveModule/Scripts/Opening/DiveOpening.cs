@@ -7,23 +7,29 @@ using Zenject;
 namespace Features.DiveModule.Opening {
     // The start of a run: once every player has loaded the scene, the server lines the crew up and syncs when the
     // opening began; every peer shows the shot and blows the planet up by that clock, so all see the same. A player who
-    // comes later finds the planet already gone.
+    // comes later finds the planet already gone. DiveStartConfiguration can skip it all and start the crew at the shop.
     public sealed class DiveOpening : NetworkBehaviour {
         [SerializeField] private DivePlanetBlastStage _stage;
         [SerializeField] private DiveOpeningPlaces _places;
+        [Tooltip("In front of the trader's window, used when the run starts at the shop.")]
+        [SerializeField] private DiveOpeningPlaces _shopPlaces;
         [SerializeField] private DiveOpeningShot _shot;
+        [SerializeField] private DiveCrystalReward _reward;
         [Tooltip("The first blast on the planet this long after the opening began, seconds. The black screen still covers " +
             "the first 1.5 s and takes 1.5 s to fade.")]
         [SerializeField, Min(0f)] private float _blastSeconds = 4.5f;
 
         [SyncVar] private double _startTime;
+        [SyncVar] private bool _isSkipped;
 
         private ConnectionNetworkEvents _networkEvents;
+        private DiveStartConfiguration _startConfiguration;
         private bool _isShown;
         private bool _isBlown;
 
         [Inject]
-        private void InjectDependencies(ConnectionNetworkEvents networkEvents) {
+        private void InjectDependencies(ConnectionNetworkEvents networkEvents, DiveStartConfiguration startConfiguration) {
+            _startConfiguration = startConfiguration;
             _networkEvents = networkEvents;
             _networkEvents.MapReady += OnMapReady;
         }
@@ -40,7 +46,7 @@ namespace Features.DiveModule.Opening {
             float seconds = (float)(NetworkTime.time - _startTime);
             if (_isShown == false) {
                 _isShown = true;
-                if (seconds > _blastSeconds) {
+                if (_isSkipped || seconds > _blastSeconds) {
                     _isBlown = true;
                     _stage.ShowBlownUp();
                     return;
@@ -60,7 +66,9 @@ namespace Features.DiveModule.Opening {
             if (isServer == false || _startTime > 0d)
                 return;
 
-            _places.ServerLineUp();
+            _isSkipped = _startConfiguration.StartsAtShop;
+            (_isSkipped ? _shopPlaces : _places).ServerLineUp();
+            _reward.ServerEmptyPockets();
             _startTime = NetworkTime.time;
         }
     }

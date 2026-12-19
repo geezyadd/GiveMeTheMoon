@@ -110,6 +110,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             PlayerInventoryModelInstaller.Install(Container);
             PlayerOxygenModelInstaller.Install(Container);
             PlayerBackpackModelInstaller.Install(Container);
+            Features.DiveModule.Generated.PlayerCrystalsModelInstaller.Install(Container);
             PlayerProfileModelInstaller.Install(Container);
             PlayerVoiceModelInstaller.Install(Container);
             PlayerAppearanceModelInstaller.Install(Container);

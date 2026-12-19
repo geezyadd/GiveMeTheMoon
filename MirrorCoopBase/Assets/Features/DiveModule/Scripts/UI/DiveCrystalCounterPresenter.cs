@@ -1,11 +1,11 @@
 using Features.MvpModule;
 
 namespace Features.DiveModule.UI {
-    // The local player's crystals of this dive as the HUD counter: hidden at none, it swells whenever one more comes in.
+    // What the local player's unsold crystals are worth as the HUD counter: hidden at none, it swells whenever one more comes in.
     public sealed class DiveCrystalCounterPresenter : PresenterBehaviour<DiveCrystalCounterViewBase> {
         private readonly DiveCrystalCountModel _model;
 
-        private int _shownCount;
+        private long _shownCount;
 
         public DiveCrystalCounterPresenter(DiveCrystalCountModel model) =>
             _model = model;

@@ -13,6 +13,7 @@ namespace Features.DiveModule {
         [Tooltip("The size classes with their own prefabs.")]
         [SerializeField] private DiveAsteroidShapeSet[] _shapeSets = Array.Empty<DiveAsteroidShapeSet>();
         [SerializeField] private DiveAsteroidBreakup _breakup;
+        [SerializeField] private DiveCrystalReward _reward;
 
         private DiveAsteroidFieldConfiguration _configuration;
 
@@ -34,8 +35,10 @@ namespace Features.DiveModule {
                 placement.Rotation);
             asteroid.transform.localScale = Vector3.one * placement.Size;
             asteroid.ServerSetSizeClass(placement.SizeClassIndex);
-            if (asteroid.TryGetComponent(out DiveAsteroidHealth health))
+            if (asteroid.TryGetComponent(out DiveAsteroidHealth health)) {
                 health.ServerBroken += _breakup.ServerFallApart;
+                health.ServerBroken += _reward.ServerPay;
+            }
             // The lobby may still be the active scene on the field's first frame: the rocks belong to this scene.
             SceneManager.MoveGameObjectToScene(asteroid.gameObject, gameObject.scene);
             NetworkServer.Spawn(asteroid.gameObject);

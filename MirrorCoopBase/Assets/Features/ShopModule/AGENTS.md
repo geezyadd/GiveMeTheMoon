@@ -12,6 +12,11 @@ the Tools (since 2026-12-15: the drill and, since 2026-12-19 in the rock hammer'
 buyer by `ShopPurchaseSystem`), Weapons (the other hand weapons) and Crew tabs are left; the Engines, Radars, Helms, Tools and Sell
 tabs are off the list and the repair tools are not sold (their assets stay). The ship run's shop comes back from git. TurretModule's tier test reads the module
 catalog instead. What follows describes the ship run's shop.
+- **Crystals are the income (since 2026-12-19):** opening the shop sells every crystal the player carries
+  (`ShopCustomer` -> `CrystalSaleSystem`, 0.35 s after the window opens so the balance is seen growing) into the crew wallet.
+  The run starts with 0 (was 460) and the drill is free. The Weapons and Crew tabs and the sound test drill are off the
+  catalog (their assets stay): only Tools (drill 0, impact drill 500, laser 800, crusher drill 1500) and Backpacks (30 / 120 /
+  400, was 150 / 400 / 900) are sold, so a dead crewmate cannot be bought back for now.
 - the only income is the target balloons of the flight field (see "Target balloons" in [FlightFieldModule](../FlightFieldModule/AGENTS.md): 20 / 50 / 150 per
   balloon, 6-10 balloons per flight on loop 0, about 300 if all pop, a decent flight earns 150-250); the rest is the
   starting balance (`WalletConfiguration`, 460 since 2026-12-06: two propellers, the cheapest helm and the beeper radar; 300 since 2026-10-26, was 1 000 000; `CrewWallet` reads it at the

@@ -18,15 +18,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a0084fdb45563cd43b2217882a59cbea, type: 2}
   - {fileID: 11400000, guid: 14eec2a0342ee1e49ac8c1feb2659b4e, type: 2}
   - {fileID: 11400000, guid: 38adfe15db6e3b04796665776253f9e7, type: 2}
-  - {fileID: 11400000, guid: b3dc1f15d90741941b2188e2a94c0d7b, type: 2}
-  - {fileID: 11400000, guid: 03cbf702d05c0e6459e2cc6281121f48, type: 2}
-  - {fileID: 11400000, guid: 8e1f388897c2ee04ebc11f4e71fc7d94, type: 2}
-  - {fileID: 11400000, guid: 6a2884ccfb50d814e9276e33a843d980, type: 2}
   - {fileID: 11400000, guid: 9c5af7943f534484e8f0a184b87e9cd9, type: 2}
-  - {fileID: 11400000, guid: 40a7a09591ab8b74b9e8364bb70e3362, type: 2}
   _backpacks: {fileID: 11400000, guid: 9d8f6ccf626930a4897cbb8ca13de19b, type: 2}
   _tabs:
   - {fileID: 11400000, guid: 25a289fc4b0688348a5c3dc74078fce5, type: 2}
   - {fileID: 11400000, guid: e7229de7fb1ba204c986978babd41a53, type: 2}
-  - {fileID: 11400000, guid: b118f94bdd4559046b10801587cdcc7e, type: 2}
-  - {fileID: 11400000, guid: e6a98d0037a7c3e4b81f63becdcfb010, type: 2}

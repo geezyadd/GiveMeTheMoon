@@ -4,7 +4,7 @@ using Mirror;
 using UnityEngine;
 
 namespace Features.DiveModule.Opening {
-    // Where the crew stands in the opening shot: the server puts each player on a place of its own.
+    // Where the crew stands at the start of a run: the server puts each player on a place of its own.
     public sealed class DiveOpeningPlaces : MonoBehaviour {
         [Tooltip("One per player, in the order they are taken; a place's forward is where the player looks.")]
         [SerializeField] private Transform[] _places = Array.Empty<Transform>();

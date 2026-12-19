@@ -33,6 +33,8 @@ namespace Features.DiveModule {
         [SerializeField, Min(0)] private int _crystalCount;
         [Tooltip("How long a crystal out of this rock is, metres: a random length in this range.")]
         [SerializeField] private Vector2 _crystalLength;
+        [Tooltip("What the trader pays for one crystal out of this rock.")]
+        [SerializeField, Min(0)] private int _crystalPrice;
 
         public DiveAsteroidSizeClass(int count, float minSize, float maxSize) :
             this(count, minSize, maxSize, new Vector2(0f, 1f)) { }
@@ -56,6 +58,7 @@ namespace Features.DiveModule {
             _shardCount = 0;
             _crystalCount = 0;
             _crystalLength = Vector2.zero;
+            _crystalPrice = 0;
         }
 
         public string Name => _name;
@@ -71,5 +74,6 @@ namespace Features.DiveModule {
         public int ShardCount => _shardCount;
         public int CrystalCount => _crystalCount;
         public Vector2 CrystalLength => _crystalLength;
+        public int CrystalPrice => _crystalPrice;
     }
 }

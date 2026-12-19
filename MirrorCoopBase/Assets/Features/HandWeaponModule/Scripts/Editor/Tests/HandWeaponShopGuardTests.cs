@@ -10,6 +10,7 @@ using Features.WeaponModule.Scripts.Feel;
 using Features.WeaponModule.Scripts.Parts.FireModes;
 using Mirror;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 using Zenject;
 
@@ -17,7 +18,7 @@ namespace Features.HandWeaponModule.Editor.Tests {
     // Guards the hand weapons the shop sells as data: every item can be held and fires a catalog weapon, and the
     // pistol keeps its rules: one strong shot that breaks a small rock or pops any balloon, then a 1/3 s cooldown.
     public sealed class HandWeaponShopGuardTests {
-        private const string PISTOL_ID = "pistol";
+        private const string PISTOL_PATH = "Assets/Features/HandWeaponModule/GameResources/PistolHandWeapon.asset";
         private const float PISTOL_COOLDOWN_SECONDS = 1f / 3f;
         private const float FRAME_SECONDS = 0.01f;
         private const float EARLY_PRESS_SECONDS = 0.2f;
@@ -39,9 +40,16 @@ namespace Features.HandWeaponModule.Editor.Tests {
                 Assert.IsNotNull(item.GetComponent<NetworkIdentity>(), $"The item of {handWeapon.name} has no {nameof(NetworkIdentity)}.");
                 Assert.IsNotNull(item.GetComponent<IWeaponFeelPresenter>(), $"The item of {handWeapon.name} has no weapon feel.");
                 Assert.IsNotNull(item.GetComponent<ZenAutoInjecter>(), $"The item of {handWeapon.name} is not injected, its feel would get no camera shake.");
-                Assert.Greater(handWeapon.Price, 0, $"{handWeapon.name} is free.");
                 Assert.AreNotEqual(0, handWeapon.CrosshairLayers.value, $"The crosshair of {handWeapon.name} rests on nothing, its shots would fly past the target.");
             }
+        }
+
+        // Every run starts with no money, so the trader gives the first tool away.
+        [Test]
+        public void WhenShopCatalogIsRead_ThenOnlyTheFirstHandWeaponIsFree() {
+            string[] free = _shopCatalog.HandWeapons.Where(handWeapon => handWeapon.Price <= 0).Select(handWeapon => handWeapon.Id).ToArray();
+
+            CollectionAssert.AreEqual(new[] { _shopCatalog.HandWeapons[0].Id }, free);
         }
 
         [Test]
@@ -99,9 +107,10 @@ namespace Features.HandWeaponModule.Editor.Tests {
             return weapon.FireMode.CreateFireMode(weapon.ShotsPerSecond);
         }
 
-        private HandWeaponDefinition FindPistol() {
-            HandWeaponDefinition pistol = _shopCatalog.HandWeapons.FirstOrDefault(handWeapon => handWeapon.Id == PISTOL_ID);
-            Assert.IsNotNull(pistol, $"{_shopCatalog.name} does not sell the pistol.");
+        // The shop does not sell the pistol now (the space dive's loop has no guns); its data still keeps its rules.
+        private static HandWeaponDefinition FindPistol() {
+            HandWeaponDefinition pistol = AssetDatabase.LoadAssetAtPath<HandWeaponDefinition>(PISTOL_PATH);
+            Assert.IsNotNull(pistol, $"No hand weapon at {PISTOL_PATH}.");
             return pistol;
         }
 

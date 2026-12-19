@@ -20,6 +20,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 05b3e639c3d7e1f4ab054773f16dc35d
+    m_Address: DiveStartConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 0c0bdf34b8af4394993cf8882f210bbf
     m_Address: DirectorConfiguration_Default
     m_ReadOnly: 0

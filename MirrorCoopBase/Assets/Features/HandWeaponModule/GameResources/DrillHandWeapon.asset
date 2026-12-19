@@ -17,7 +17,7 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 548498c8aa79fac4f8a5533cdc9f5504, type: 3}
   _description: A rock drill. Hold the left mouse button and it bores through an
     asteroid.
-  _price: 120
+  _price: 0
   _itemPrefab: {fileID: 2192727742419377178, guid: 65bf10e337dad9c4eb7cbf922b2791a2, type: 3}
   _weapon: {fileID: 11400000, guid: d080597199e087941bb68a5b225a68fb, type: 2}
   _crosshairLayers:
