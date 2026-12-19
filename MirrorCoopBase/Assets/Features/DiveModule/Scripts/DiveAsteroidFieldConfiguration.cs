@@ -90,6 +90,9 @@ namespace Features.DiveModule {
         [SerializeField] private Features.VfxModule.VfxDefinition _breakSparks;
         [Tooltip("The sparks' scale per metre of the rock's size: at 1 they end just past the rock's surface.")]
         [SerializeField, Min(0f)] private float _breakSparksScalePerMeter = 1.6f;
+        [Header("Break sound")]
+        [Tooltip("The sound of a rock that breaks, played once at its middle on every peer.")]
+        [SerializeField] private FMODUnity.EventReference _breakSound;
         [Header("Break feel (the local player near a rock that bursts)")]
         [Tooltip("The screen shake of a rock bursting near the local player, at the burst's strength (distance and size).")]
         [SerializeField] private Features.CameraModule.Contracts.CameraShakeProfile _breakShake;
@@ -193,6 +196,7 @@ namespace Features.DiveModule {
         public float BreakFlashScalePerMeter => _breakFlashScalePerMeter;
         public Features.VfxModule.VfxDefinition BreakSparks => _breakSparks;
         public float BreakSparksScalePerMeter => _breakSparksScalePerMeter;
+        public FMODUnity.EventReference BreakSound => _breakSound;
         public Features.CameraModule.Contracts.CameraShakeProfile BreakShake => _breakShake;
         public float BreakReachPerMeter => _breakReachPerMeter;
         public float BreakReferenceSize => _breakReferenceSize;

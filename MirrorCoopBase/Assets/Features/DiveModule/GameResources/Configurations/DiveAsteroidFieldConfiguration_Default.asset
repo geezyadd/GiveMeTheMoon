@@ -49,6 +49,13 @@ MonoBehaviour:
   _breakFlashScalePerMeter: 0.3
   _breakSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
   _breakSparksScalePerMeter: 1.6
+  _breakSound:
+    Guid:
+      Data1: -1059925349
+      Data2: 1147996994
+      Data3: 1600302515
+      Data4: 215065997
+    Path: event:/Gameplay/Sfx/Rock/rock_break
   _breakShake: {fileID: 11400000, guid: 2b819a2f1f04473ba7c5861dcb1e1316, type: 2}
   _breakReachPerMeter: 3
   _breakReferenceSize: 2

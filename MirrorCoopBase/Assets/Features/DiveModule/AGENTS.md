@@ -13,7 +13,7 @@ Prototype. Checked on the host in Play mode: 25 asteroids spawn in `DiveScene`, 
 moves them, one put over the platform falls and lies on it. **Not checked with two players.**
 
 ## Assembly
-`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, CharacterMovableModule and FloatingControllerModule for the player's body, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`).
+`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, CharacterMovableModule and FloatingControllerModule for the player's body, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`, AudioModule and FMODUnity for the break sound).
 - `DiveAsteroidField` (NetworkBehaviour on the `DiveAsteroidField` scene object in `DiveScene`; refs: the
   `DiveAsteroidSpawner` next to it, which holds the shape prefabs and spawns): on the first frame the server side and the injection are both there, the server lays the field out around
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
@@ -138,6 +138,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 (0.4, 1, 0.55), plus `FlashLight`: a one-particle emitter whose Lights module lights a green point light (template
 `FlashLightTemplate`, intensity 25 (was 8) rising in 0.06 s and fading over 0.7 s, range 20 m (was 12))) at the rock's middle on every peer, scaled by `Break Flash Scale Per Meter` 0.3 (was 0.2) per
   metre of the rock's size.
+- **Break sound** (2026-12-19): `Burst` plays the configuration's `Break Sound` (`event:/Gameplay/Sfx/Rock/rock_break`)
+  once at the rock's middle on every peer. It is a 3D event, heard up to 20 m (its spatializer in FMOD Studio).
 - **Break sparks** (2026-12-17): with the flash, `Burst` plays `Break Sparks` once at the rock's middle on every peer,
   scaled by `Break Sparks Scale Per Meter` 1.6 (was 1) per metre of the rock's size (`GameResources/Effects/RockBreakSparksVfx`, prefab `RockBreakSparks`: a copy of
   WeaponModule's `PistolImpact`, the drill's hit, with only its streaks `StretchedParticlesImpact` (9, speed 1-2, life

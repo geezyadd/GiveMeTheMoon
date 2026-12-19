@@ -1,3 +1,4 @@
+using Features.AudioModule;
 using Features.FlightFieldModule.Scripts.Rocks;
 using Features.WeaponModule.Contracts;
 using Mirror;
@@ -30,6 +31,7 @@ namespace Features.DiveModule {
         private IFieldRockBreakEffectPool _breakEffects;
         private DiveRockBreakModel _breakModel;
         private Features.VfxModule.IVfxService _vfx;
+        private IAudioService _audio;
 
         // Server: the rock ran out of health and is about to be removed (it is still whole and in its place).
         public event System.Action<DiveAsteroidHealth> ServerBroken;
@@ -48,12 +50,14 @@ namespace Features.DiveModule {
                                         IWeaponTargetRegistry weaponTargetRegistry,
                                         IFieldRockBreakEffectPool breakEffects,
                                         DiveRockBreakModel breakModel,
-                                        Features.VfxModule.IVfxService vfx) {
+                                        Features.VfxModule.IVfxService vfx,
+                                        IAudioService audio) {
             _configuration = configuration;
             _weaponTargetRegistry = weaponTargetRegistry;
             _breakEffects = breakEffects;
             _breakModel = breakModel;
             _vfx = vfx;
+            _audio = audio;
         }
 
         public override void OnStartServer() {
@@ -125,6 +129,7 @@ namespace Features.DiveModule {
             float diameter = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
             _breakEffects.Play(null, bounds.center, diameter, rock.sharedMaterial, withDust: false);
             ReportBreak(bounds.center, diameter);
+            _audio?.PlayOneShot(_configuration.BreakSound, bounds.center);
             if (_vfx != null && _configuration.BreakFlash != null)
                 _vfx.Play(_configuration.BreakFlash, bounds.center, Quaternion.identity,
                     diameter * _configuration.BreakFlashScalePerMeter);
