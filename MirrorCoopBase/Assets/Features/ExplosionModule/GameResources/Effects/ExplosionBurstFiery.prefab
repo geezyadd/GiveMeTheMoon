@@ -38,11 +38,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4457183813709283005, guid: e49f08ae08317254e831e26a6ee450ec, type: 3}
       propertyPath: EmissionModule.rateOverDistance.scalar
-      value: 0.1
+      value: 0.044444446
       objectReference: {fileID: 0}
     - target: {fileID: 4457183813709283005, guid: e49f08ae08317254e831e26a6ee450ec, type: 3}
       propertyPath: EmissionModule.rateOverDistance.minScalar
-      value: 0.05
+      value: 0.022222223
       objectReference: {fileID: 0}
     - target: {fileID: 4558015535120371455, guid: e49f08ae08317254e831e26a6ee450ec, type: 3}
       propertyPath: m_LocalPosition.x

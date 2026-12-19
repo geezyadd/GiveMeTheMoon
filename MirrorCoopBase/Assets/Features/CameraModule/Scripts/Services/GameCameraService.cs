@@ -22,6 +22,7 @@ namespace Features.CameraModule.Scripts.Services {
         private readonly CameraCatalog _catalog;
         private readonly ScreenShakeModel _screenShakeModel;
         private readonly FreeCameraModel _freeCameraModel;
+        private readonly CinematicCameraModel _cinematicCameraModel;
         private readonly CameraViewMotion _viewMotion;
         private readonly CameraObstacleModel _obstacleModel;
 
@@ -41,12 +42,14 @@ namespace Features.CameraModule.Scripts.Services {
             CameraCatalog catalog,
             ScreenShakeModel screenShakeModel,
             FreeCameraModel freeCameraModel,
+            CinematicCameraModel cinematicCameraModel,
             CameraViewMotion viewMotion,
             CameraObstacleModel obstacleModel) {
             _model = model;
             _catalog = catalog;
             _screenShakeModel = screenShakeModel;
             _freeCameraModel = freeCameraModel;
+            _cinematicCameraModel = cinematicCameraModel;
             _viewMotion = viewMotion;
             _obstacleModel = obstacleModel;
         }
@@ -498,6 +501,7 @@ namespace Features.CameraModule.Scripts.Services {
             if (_brain != null)
                 _brain.ManualUpdate();
 
+            ApplyCinematicCamera();
             // The free camera (FreeCameraSystem) wins over the brain's pose while it flies.
             if (_freeCameraModel.IsActive && _output != null)
                 _output.transform.SetPositionAndRotation(_freeCameraModel.Position, _freeCameraModel.Rotation);
@@ -506,6 +510,22 @@ namespace Features.CameraModule.Scripts.Services {
             Action after = AfterPresent;
             if (after != null)
                 after();
+        }
+
+        // The shot is laid over the brain's pose by its weight, with the shake the brain's cameras have now.
+        private void ApplyCinematicCamera() {
+            if (_cinematicCameraModel.IsActive == false || _output == null || _brain == null)
+                return;
+
+            CameraState state = _brain.State;
+            Quaternion shotRotation = _cinematicCameraModel.Rotation;
+            Vector3 shake = shotRotation * (Quaternion.Inverse(state.RawOrientation) * state.PositionCorrection);
+            Transform output = _output.transform;
+            float weight = _cinematicCameraModel.Weight;
+            output.SetPositionAndRotation(
+                Vector3.Lerp(output.position, _cinematicCameraModel.Position + shake, weight),
+                Quaternion.Slerp(output.rotation, shotRotation * state.OrientationCorrection, weight));
+            _output.fieldOfView = Mathf.Lerp(_output.fieldOfView, _cinematicCameraModel.FieldOfView, weight);
         }
 
         private void ApplyLookRig() {

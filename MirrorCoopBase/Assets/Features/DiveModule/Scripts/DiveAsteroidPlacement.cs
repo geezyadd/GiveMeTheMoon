@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -24,12 +25,12 @@ namespace Features.DiveModule {
     // Lays the field out from its configuration: every size class's count in a ball around the centre (above and
     // below it as well as beside it), but not in its middle, each class in its own
     // range of distances, largest first, each kept apart from the others by the gap. A spot that does not fit after a
-    // number of tries is skipped, so a crowded configuration gets fewer asteroids rather than overlapping ones.
+    // number of tries is skipped (it can also ask the caller whether a spot is free: its middle and radius), so a crowded configuration gets fewer asteroids rather than overlapping ones.
     public sealed class DiveAsteroidLayout {
         private const int TRIES_PER_ASTEROID = 30;
 
         public List<DiveAsteroidPlacement> Build(DiveAsteroidFieldConfiguration configuration, Vector3 centre,
-            int shapeCount) {
+            int shapeCount, Func<Vector3, float, bool> isFree = null) {
             var random = new System.Random(configuration.Seed);
             var placements = new List<DiveAsteroidPlacement>();
             DiveAsteroidSizeClass[] classes = configuration.SizeClasses;
@@ -41,7 +42,7 @@ namespace Features.DiveModule {
                 DiveAsteroidSizeClass sizeClass = classes[classIndex];
                 for (int i = 0; i < sizeClass.Count; i++) {
                     float size = Range(random, sizeClass.MinSize, sizeClass.MaxSize);
-                    if (TryFindSpot(random, configuration, centre, size, sizeClass.DistanceShare, placements,
+                    if (TryFindSpot(random, configuration, centre, size, sizeClass.DistanceShare, placements, isFree,
                             out Vector3 position))
                         placements.Add(new DiveAsteroidPlacement(position, size, RandomRotation(random),
                             random.Next(Mathf.Max(shapeCount, 1)), classIndex));
@@ -53,12 +54,13 @@ namespace Features.DiveModule {
 
         private static bool TryFindSpot(System.Random random, DiveAsteroidFieldConfiguration configuration,
             Vector3 centre, float size, Vector2 distanceShare, List<DiveAsteroidPlacement> placed,
-            out Vector3 position) {
+            Func<Vector3, float, bool> isFree, out Vector3 position) {
             for (int attempt = 0; attempt < TRIES_PER_ASTEROID; attempt++) {
                 float distance = Mathf.Lerp(configuration.InnerRadius + size * 0.5f, configuration.OuterRadius,
                     RandomShare(random, distanceShare));
                 position = centre + RandomDirection(random) * distance;
-                if (IsClear(position, size, configuration.MinGap, placed))
+                if (IsClear(position, size, configuration.MinGap, placed)
+                    && (isFree == null || isFree(position, size * 0.5f + configuration.MinGap)))
                     return true;
             }
 

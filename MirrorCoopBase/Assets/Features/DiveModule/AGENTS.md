@@ -13,7 +13,7 @@ Prototype. Checked on the host in Play mode: 25 asteroids spawn in `DiveScene`, 
 moves them, one put over the platform falls and lies on it. **Not checked with two players.**
 
 ## Assembly
-`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, CharacterMovableModule and FloatingControllerModule for the player's body, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`, AudioModule and FMODUnity for the break sound).
+`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, CharacterMovableModule and FloatingControllerModule for the player's body, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`, AudioModule and FMODUnity for the break sound, CameraModule, Game.Connection and GameCoreModule.Contracts for the opening shot).
 - `DiveAsteroidField` (NetworkBehaviour on the `DiveAsteroidField` scene object in `DiveScene`; refs: the
   `DiveAsteroidSpawner` next to it, which holds the shape prefabs and spawns): on the first frame the server side and the injection are both there, the server lays the field out around
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
@@ -35,7 +35,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   rope's pull uses it on the puller's peer too); on the server it gives the drift body the class's damping
   (`OverboardDriftBody.SetDriftDamping`, which `ShipOverboardItemSystem` uses instead of the items' 1.2 / 0.4).
   Weightlessness is not its own: the drift body puts it under `ShipOverboardItemSystem` like an item, so it drifts off
-  the platform, falls with gravity on it, and is removed past 220 m from every area.
+  the platform, falls with gravity on it, and is removed past 900 m from every area.
 - **Crystal rocks (2026-12-18)**: five more size classes, `Crystal T0` to `Crystal T4` (two steps
   bigger than first made, the small ones were unpleasant to break: T0 2.5-3 m (was 1.1-1.5), T1 4-4.6 (was 2.5-3, then 3-3.5: it broke into
   two rocks that looked the same as itself), T2 6-7.2 (was 3-3.5, 5-7), T3 9-10.5 (was 5-7, 8-10), T4 13.5-15.5 (was 8-10,
@@ -159,15 +159,56 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   spawn prefabs (`GlobalScene`).
 - `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 171 (since 2026-12-18, was 1: as many rocks above as below), ball 20–180 m from the platform's
   centre (since 2026-12-18, was a ring 15–80 m, height ±15 m; the inner radius counts to a rock's edge and keeps the
-  rocks out of the platform's gravity, 8 m over its floor; keep the outer one under the overboard limits, 220 m, past which rocks are removed and players put back); distance
+  rocks out of the platform's gravity, 8 m over its floor; keep the outer one under the overboard limits, 900 m since 2026-12-19, was 220, past which rocks are removed and players put back); distance
   shares T0 0–0.35, T1 0.1–0.55, T2 0.25–0.72, T3 0.42–0.88, T4 0.6–1 (about 20–76, 36–108, 60–135, 88–161 and 116–180 m),
   Small 0–0.6, Medium 0.2–1, Large 0.6–1; gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 1.5–2.5 m, 240 kg (was 0.8–1.5 m, 45 kg); Medium
   20 × 2.5–3.5 m, 800 kg; Large 0 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
 
+## The layout of the run's start (2026-12-19, being built)
+The planet is the centre of `DiveScene` (the origin): `DivePlatform` with the shop and the asteroid field (up to 180 m)
+are inside it, hidden until it blows up. The players start on `DiveStartPlatform` (a 0.65 copy of the island, no network
+identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
+- **The opening shot** (`Scripts/Opening`): when every peer has loaded the scene (`ConnectionNetworkEvents.MapReady` on the
+  server) `DiveOpening` (on `DiveAsteroidField`, which has the network object) lines the crew up on `DiveOpeningPlaces`
+  (4 places on the start platform, facing the planet) and syncs the opening's start in network time. Every peer runs it by
+  that clock: the black screen goes (1.5 s hold, 1.5 s fade), the first nuke at `Blast Seconds` 4.5, the planet gone at
+  about 9 s, at 14 s (`Watch Seconds` 5 after it is gone) the camera glides for 3 s to the player's own view and the
+  controls come back, about 17 s in all. The blast's seed is the start time, so it is the same on every peer.
+  `DiveOpeningShot` puts the one take into CameraModule's `CinematicCameraModel` (`DiveOpeningShotShape`, pure: 26 m
+  behind the crew creeping in to 18 m, 0.9 m over their feet, 10 degrees up, 40 degrees wide), blocks the controls,
+  turns the player to the planet (`CharacterMovableBase.SetOwnerLook`: blocked controls freeze the body's facing) and hides the HUD. A player who comes after the blast began gets no shot: the planet is gone and the remains stand in place
+  (`ShowBlownUp`). No skip yet; other players' name plates stay. Checked on the host from the lobby's start, not with two
+  players.
+- **The path of rocks** (`DiveRockPath`, next to `DiveAsteroidField`, which has it pick the places with the field:
+  `DiveRockPathLayout`, pure): 11 crystal rocks from the spawn point to `End Distance` 205 m from the centre, 100-140 m apart
+  along the straight line since 2026-12-19 (was 50-70, 23 rocks; 106-146 m really: the path winds 45 m to the sides and 20 m up and down). T3 (20 t), every fifth a
+  T4 as a landmark: lighter rocks would be pulled out of the path by the ropes. The rope hooks at any distance, so the
+  scene's fog sets the step: a rock is lost past about 200 m. They are the field's ordinary rocks: they can be broken.
+  Never put into the planet's remains. **They fly out of the blast:** none is there until the planet blows up, then
+  `DivePlanetBlastStage` has the server spawn them, one a physics step, 230 m from the centre (outside the field, inside
+  the planet) and fly each to its place over 9-13 s, ever slower and tumbling (`DiveRockFlight`; kinematic on the way, then
+  loose). A rope hooks one on the way too. Networked, so a late joiner sees them. Bringing the planet back removes them
+  (not the pieces of broken ones). Only a blast started on the host makes the path. Checked on the host: all rocks in place;
+  with the 23 rocks the whole way on the rope took 65 s; not with two players.
+- **What is left of the planet** (`DivePlanetRemains`, prefab `GameResources/Planet/DivePlanetRemains`, at the origin, scale 1):
+  18 of the 22 huge still rocks of `Assets/Global/Packages/PLX/BlueDriftMacro01` with mesh colliders of ours, some over 2 km
+  away (`Understrike` and `Lower rim` are off, behind the players' start; so are `West crescent` and `Eastern strata`, too big beside the centre). Hidden until the planet blows up, then each flies out of it to its place over 14 s. It starts
+  wholly inside `Start Radius` (430 m, a little under the planet's 450), a too big one smaller than it is, so nothing shows up beside
+  the planet; ever slower (`DivePlanetRemainsPath`, the same on every peer), and only then is solid: a
+  rope hooks it as a fixed point. Their shader has its own light and haze, not the scene's fog, so they are seen from the start.
+  The server lays the asteroid field out around them (`RunAtRest` + `IsClear`, `DiveSolidProbe`). Not synced
+  themselves: every peer flies them apart with the blast, a late one shows them at rest at once (`DiveOpening`).
+- Each platform has its own `OverboardArea` and `ReturnPoint`. `AreaMaxDistanceMeters` is 900 (was 220), or the middle of the
+  way (800 m from both) would put players back.
+- The shop kiosk's body is the van `GemDealer` (`Assets/Global/Packages/PLX/GemDealer`), its counter toward the start, at scale 1.6: it is
+  modelled for a 1.8 m person and our hero is about 3 m tall (the seller is 1.6 too, the island 1.3);
+  `ShopKiosk` keeps its network object, interaction box and delivery pad. Its `Outline` is on a thin box hidden in the
+  van's counter: QuickOutline writes into UV3, which the van's shader reads.
+
 ## The planet stage (2026-12-19, a test stand)
-`DivePlanet` (`GameResources/Planet`, the ocean planet, 400 m across) stands in `DiveScene` at (0, 220, 900), ahead of
-the spawn point. The debug window's "Explode: Huge" (host) blows it up on every peer: 7 nukes at random places of the side
+`DivePlanet` (`GameResources/Planet`, the ocean planet, 900 m across in the scene) stands in the middle of `DiveScene`, 1.6 km
+from the spawn point. The debug window's "Explode: Huge" (host) blows it up on every peer: 7 nukes at random places of the side
 that faces the platform (within 60 degrees of its middle, at least 14 apart; every peer rolls its own), at random pauses
 of 0.25 to 0.7 s, 1.4 s of quiet, then the whole planet; the next press brings it back, the one after blows it up again. The numbers are in
 `DivePlanetBlastSequence_Default`, the looks in ExplosionModule's presets.
@@ -189,9 +230,10 @@ of 0.25 to 0.7 s, 1.4 s of quiet, then the whole planet; the next press brings i
 - A player who joins during it sees the planet whole. No sound reaches that far (the event ends at 350 m).
 
 ## Tests
+`DivePlanetRemainsTests`: a rock ends at its place, ever slower, a far huge one starts wholly inside the planet; a ball in or on a mesh counts as touching.
 `DivePlanetBlastLayoutTests`: every planet blast on the seen side, no two nearer than the gap. `DivePlanetShotRollTests`: the mix in order of time, inside the planet.
 
-`Features.DiveModule.Editor.Tests`: `DiveAsteroidLayoutTests` (all in the ball, as many above and below as beside, a class in its distance range and mostly in its
+`Features.DiveModule.Editor.Tests`: `DiveRockPathLayoutTests` (the next rock never far, the sway, an unset shape ends), `DiveRockFlightTests` (from the blast to its place, slowing down), `DiveOpeningShotShapeTests` (behind the crew, creeping in, looking up), `DiveAsteroidLayoutTests` (all in the ball, as many above and below as beside, a class in its distance range and mostly in its
 middle, the gap kept, a roomy field gets every
 asteroid, same seed same field, the shape index in range), `DiveAsteroidHealthRuleTests` (a bigger rock has more health,
 a hit never goes below zero or heals, the tint goes from white to the broken tint), `DiveAsteroidBreakupLayoutTests`

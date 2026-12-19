@@ -44,7 +44,7 @@ MonoBehaviour:
   _knockdownSeconds: 0
   _knockdownMinShare: 0.15
   _effect: {fileID: 11400000, guid: e3e3a30a3e1041acbc7e8dacc8285a06, type: 2}
-  _effectScale: 6
+  _effectScale: 13.5
   _groundEffects: []
   _groundEffectScale: 1
   _groundFlatRadius: 4
@@ -55,7 +55,7 @@ MonoBehaviour:
   _impactFrameScalePerMeter: 0.08
   _darkness: {fileID: 3904817265530917264, guid: 8ceea54802e7429badce59031663cd57, type: 3}
   _lightShare: 0.03
-  _lightHeight: 60
+  _lightHeight: 135
   _usesStage: 0
   _debugDistance: 350
   _sound:

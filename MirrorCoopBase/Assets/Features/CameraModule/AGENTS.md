@@ -77,6 +77,12 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   (`HudVisibilityModel`); `GameCameraService.PresentNow` puts the output camera on the model's pose after the brain
   update; `OwnBodyHider` draws the own body. A free cursor (the debug panel, a window, Tab) stops it.
 
+- **Scripted shot (2026-12-19):** while `CinematicCameraModel.IsActive` (bound in `DataInstaller`; written by DiveModule's
+  opening shot) `GameCameraService.PresentNow` lays its pose and field of view over the brain's by `Weight` (1 the shot,
+  0 the player's own view, so a shot glides into play without a cut), with the explosions' screen shake still on top;
+  `CameraLookDriver` holds the look at `LookYaw` / `LookPitch` (local to the body) and `OwnBodyHider` draws the own body.
+  The free camera wins over it. Controls and HUD are the writer's to block.
+
 ## Key places
 | What | Where |
 |---|---|

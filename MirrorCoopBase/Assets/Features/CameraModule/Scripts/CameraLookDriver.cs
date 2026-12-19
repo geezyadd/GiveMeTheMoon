@@ -15,6 +15,7 @@ namespace Features.CameraModule.Scripts {
         private readonly CameraCarryTurnModel _cameraCarryTurnModel;
         private readonly CameraLookSettingsModel _lookSettingsModel;
         private readonly CameraTiltModel _cameraTiltModel;
+        private readonly CinematicCameraModel _cinematicCameraModel;
 
         public static bool DebugPitchOverride;
         public static float DebugPitch;
@@ -39,7 +40,8 @@ namespace Features.CameraModule.Scripts {
             CameraLookLockModel cameraLookLockModel,
             CameraCarryTurnModel cameraCarryTurnModel,
             CameraLookSettingsModel lookSettingsModel,
-            CameraTiltModel cameraTiltModel) {
+            CameraTiltModel cameraTiltModel,
+            CinematicCameraModel cinematicCameraModel) {
             _input = input;
             _model = model;
             _catalog = catalog;
@@ -48,6 +50,7 @@ namespace Features.CameraModule.Scripts {
             _cameraCarryTurnModel = cameraCarryTurnModel;
             _lookSettingsModel = lookSettingsModel;
             _cameraTiltModel = cameraTiltModel;
+            _cinematicCameraModel = cinematicCameraModel;
         }
 
         public void Initialize() {
@@ -98,6 +101,13 @@ namespace Features.CameraModule.Scripts {
             // The rig's yaw is local to the player, who does not turn: the carrier's turn is added to it, so the view
             // turns with the platform the player stands on.
             _yaw = Mathf.Repeat(_yaw + _cameraCarryTurnModel.TakeTurn() + 180f, 360f) - 180f;
+
+            // A shot holds the look: the player comes back to the view it glides to.
+            if (_cinematicCameraModel.IsActive) {
+                _yaw = _cinematicCameraModel.LookYaw;
+                _pitch = _cinematicCameraModel.LookPitch;
+                _pendingLook = Vector2.zero;
+            }
 
             if (_model.FixedViewEye != null) {
                 _pendingLook = Vector2.zero;

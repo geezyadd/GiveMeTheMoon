@@ -1,0 +1,67 @@
+using Features.DiveModule.Planet;
+using Game.Connection;
+using Mirror;
+using UnityEngine;
+using Zenject;
+
+namespace Features.DiveModule.Opening {
+    // The start of a run: once every player has loaded the scene, the server lines the crew up and syncs when the
+    // opening began; every peer shows the shot and blows the planet up by that clock, so all see the same. A player who
+    // comes later finds the planet already gone.
+    public sealed class DiveOpening : NetworkBehaviour {
+        [SerializeField] private DivePlanetBlastStage _stage;
+        [SerializeField] private DiveOpeningPlaces _places;
+        [SerializeField] private DiveOpeningShot _shot;
+        [Tooltip("The first blast on the planet this long after the opening began, seconds. The black screen still covers " +
+            "the first 1.5 s and takes 1.5 s to fade.")]
+        [SerializeField, Min(0f)] private float _blastSeconds = 4.5f;
+
+        [SyncVar] private double _startTime;
+
+        private ConnectionNetworkEvents _networkEvents;
+        private bool _isShown;
+        private bool _isBlown;
+
+        [Inject]
+        private void InjectDependencies(ConnectionNetworkEvents networkEvents) {
+            _networkEvents = networkEvents;
+            _networkEvents.MapReady += OnMapReady;
+        }
+
+        private void OnDestroy() {
+            if (_networkEvents != null)
+                _networkEvents.MapReady -= OnMapReady;
+        }
+
+        private void Update() {
+            if (isClient == false || _startTime <= 0d || _isBlown)
+                return;
+
+            float seconds = (float)(NetworkTime.time - _startTime);
+            if (_isShown == false) {
+                _isShown = true;
+                if (seconds > _blastSeconds) {
+                    _isBlown = true;
+                    _stage.ShowBlownUp();
+                    return;
+                }
+
+                _shot.Begin(seconds);
+            }
+
+            if (seconds < _blastSeconds)
+                return;
+
+            _isBlown = true;
+            _stage.BlowUp(_startTime.GetHashCode());
+        }
+
+        private void OnMapReady() {
+            if (isServer == false || _startTime > 0d)
+                return;
+
+            _places.ServerLineUp();
+            _startTime = NetworkTime.time;
+        }
+    }
+}

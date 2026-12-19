@@ -172,6 +172,13 @@ namespace Features.CharacterMovableModule.Scripts {
         public void SetServerLook(float yaw) =>
             _facingYaw = yaw;
 
+        // On the owner while the controls are blocked, when the camera does not turn the body (a scripted shot): where it
+        // looks, degrees around the up axis. The other peers get it like any look.
+        public void SetOwnerLook(float yaw) {
+            if (isOwned)
+                _facingYaw = yaw;
+        }
+
         // On a peer that does not own this body: the look to turn toward instead of the synced one, degrees around the
         // up axis, so a simulated copy turns at the same moment as it walks. ClearRemoteLook goes back to the synced one.
         public void SetRemoteLook(float yaw) {

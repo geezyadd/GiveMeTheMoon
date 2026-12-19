@@ -11,37 +11,37 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 66aa238932c84551a6e3cde36e6edaa5, type: 3}
   m_Name: DivePlanetBlastSequence_Default
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   _surfaceBlast: {fileID: 11400000, guid: 84baa775cbdd4f44a521bce7a7b8c3ee, type: 2}
   _surfaceBlastCount: 7
   _minInterval: 0.25
   _maxInterval: 0.7
   _maxDegrees: 60
   _gapDegrees: 14
-  _viewedFrom: {x: 0, y: 0, z: 0}
+  _viewedFrom: {x: 0, y: -333, z: -1565}
   _planetBlast: {fileID: 11400000, guid: a57f5ecd2247486f875a0dffd89a7114, type: 2}
   _bursts:
   - _effect: {fileID: 11400000, guid: e181352adbf44677abae67a1a3336e8c, type: 2}
     _count: 1
-    _scale: 30
+    _scale: 67.5
     _depth: {x: 0, y: 0}
     _maxDegrees: 180
     _delay: {x: 0, y: 0}
   - _effect: {fileID: 11400000, guid: 9a27a76e163b4bf79ff090c7577c2a42, type: 2}
     _count: 6
-    _scale: 10
+    _scale: 22.5
     _depth: {x: 0.75, y: 1}
     _maxDegrees: 100
     _delay: {x: 0, y: 0.5}
   - _effect: {fileID: 11400000, guid: e181352adbf44677abae67a1a3336e8c, type: 2}
     _count: 2
-    _scale: 16
+    _scale: 36
     _depth: {x: 0.15, y: 0.5}
     _maxDegrees: 180
     _delay: {x: 0.05, y: 0.5}
   - _effect: {fileID: 11400000, guid: 91cca7d98fbb46e7a633ee8f45440ae0, type: 2}
     _count: 3
-    _scale: 14
+    _scale: 31.5
     _depth: {x: 0.3, y: 0.8}
     _maxDegrees: 180
     _delay: {x: 0.15, y: 0.8}

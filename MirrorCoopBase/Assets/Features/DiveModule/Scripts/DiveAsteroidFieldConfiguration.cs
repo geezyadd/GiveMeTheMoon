@@ -13,7 +13,7 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _innerRadius = 20f;
         [Tooltip("No asteroid's centre farther than this from the platform's centre, metres: the size classes' distance " +
             "ranges stretch with it. Keep it under the overboard limits (ShipOverboardConfiguration, " +
-            "220 m): past them a rock is removed and a player put back.")]
+            "900 m): past them a rock is removed and a player put back.")]
         [SerializeField, Min(0f)] private float _outerRadius = 180f;
         [Tooltip("Two asteroids keep at least this gap between their sizes' spheres, metres.")]
         [SerializeField, Min(0f)] private float _minGap = 1f;
