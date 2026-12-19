@@ -127,7 +127,8 @@ one raised to the minimum along its motion, a still one toward the head).
   A weightless body (drifting, since 2026-12-19) carries its eye `Flight Eye Height` 0.6 m over the limbs' drawn centre
   of mass, followed on a leash (`EyeLeash`, pure: `Flight Follow Per Second` 5, `Flight Leash` 0.1 m), blended in and
   out over the blend time; it does not look at the capsule, which trails the body by a physics step, nor at how the
-  body lies. Not checked in Play mode yet.
+  body lies. It stays through a knockdown of the weightless body (before, the eye hopped to the capsule when the
+  body went limp and glided back when it woke).
 - `CapsuleColliders`: the capsule's colliders (not the ragdoll's), turned off, kept off and restored.
 - `RagdollMovableBody`: `IMovableBody` over `RagdollBody` + `RagdollGroundSensor` + `RagdollCarrierRide` (root limb
   position, mass-weighted velocity, total mass, acceleration and velocity change on every limb, `PauseSupport` = the

@@ -76,25 +76,30 @@ namespace Features.PlayerBodyModule {
         private void LateUpdate() {
             Vector3 restLocal = TiltedRestLocal();
             _eye.localPosition = restLocal;
-            bool leads = _body.IsAwake && _ragdoll != null && _ragdoll.Root != null && _movable.IsHeld == false
-                         && _movable.IsKnockedDown == false && IsTilted() == false;
+            bool isFree = _body.IsAwake && _ragdoll != null && _ragdoll.Root != null && _movable.IsHeld == false
+                          && IsTilted() == false;
+            bool leads = isFree && _movable.IsKnockedDown == false;
+            // A weightless body keeps its flying eye while it is knocked down too, so the view does not hop to the
+            // capsule when the body goes limp and glide back when it wakes.
+            bool flies = isFree && _movable.IsDrifting;
             float blendStep = Time.deltaTime / _blendSeconds;
             _weight = Mathf.MoveTowards(_weight, leads ? 1f : 0f, blendStep);
-            if (leads == false) {
+            _flightWeight = flies || leads ? Mathf.MoveTowards(_flightWeight, flies ? 1f : 0f, blendStep) : 0f;
+            if (leads == false)
                 _hasState = false;
-                _hasFlightEye = false;
-                _flightWeight = 0f;
-                return;
-            }
 
-            Vector3 raw = _eye.position;
-            Vector3 standing = Vector3.ClampMagnitude(Steady(raw) - raw, _maxCorrection);
-            _flightWeight = Mathf.MoveTowards(_flightWeight, _movable.IsDrifting ? 1f : 0f, blendStep);
-            Vector3 flying = _flightWeight > 0f ? FlightEye(raw + standing) - raw : Vector3.zero;
             if (_flightWeight <= 0f)
                 _hasFlightEye = false;
 
-            Vector3 correction = Vector3.Lerp(standing, flying, _flightWeight) * _weight;
+            if (leads == false && _flightWeight <= 0f)
+                return;
+
+            Vector3 raw = _eye.position;
+            Vector3 standing = leads
+                ? Vector3.ClampMagnitude(Steady(raw) - raw, _maxCorrection) * _weight
+                : Vector3.zero;
+            Vector3 flying = _flightWeight > 0f ? FlightEye(raw + standing) - raw : Vector3.zero;
+            Vector3 correction = Vector3.Lerp(standing, flying, _flightWeight);
             _eye.localPosition = restLocal + _eye.parent.InverseTransformVector(correction);
         }
 
