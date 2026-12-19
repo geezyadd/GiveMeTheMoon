@@ -224,7 +224,7 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
   owner, the server for an AI body) the speed fades to a slow drift, while a copy keeps the velocity its packets
   bring (since 2026-12-03: a copy fading on its own between packets shook in a fast flight), the owner's
   move keys push it along the view (not while it lies limp in a knockdown, since 2026-11-27: then it only drifts; 3 m/s² up to 4 m/s, times this peer's `DriftPushScaleModel.Scale`: the debug window's Player → "Drift speed"
-  slider, x1..x10, starts at x10 since 2026-11-28, `Debug/ShipOverboardDebugSystem`); the ragdoll turns smoothly to fly head first (PlayerBodyModule). The fall kill
+  slider, x1..x10, starts at x10 since 2026-11-28, `Debug/ShipOverboardDebugSystem`); the ragdoll turns smoothly to fly head first (PlayerBodyModule), the more the faster it flies: upright below `Head First Min Speed` 0.3 m/s, fully head first from `Head First Full Speed` 6 m/s (since 2026-12-19; before, fully head first from 0.3 m/s and a slower body kept its turn, so a slow flight swapping sides swung the body half a turn over). The fall kill
   skips a drifter (`IShipOverboardQuery`). Ends also on death (`ShipRunRiderService.ServerReleaseRider`). Not restored
   on a rejoin.
 - **Loose items drift too** (`ShipOverboardItemSystem`, server, every 0.2 s, rule `ShipOverboardRule.DecideItem`, since

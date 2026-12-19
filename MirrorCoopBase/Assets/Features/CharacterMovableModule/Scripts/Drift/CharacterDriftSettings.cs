@@ -18,12 +18,15 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
         [SerializeField, Min(0f)] private float _pushTurnPerSecond = 4f;
         [Tooltip("How fast the body turns to fly head first along its flight, per second (exponential; 2 is about a second and a half).")]
         [SerializeField, Min(0f)] private float _headFirstTurnPerSecond = 2f;
-        [Tooltip("Slower than this, meters per second, the body keeps the turn it has instead of following the flight.")]
+        [Tooltip("Slower than this, meters per second, the body stands upright instead of following the flight.")]
         [SerializeField, Min(0f)] private float _headFirstMinSpeedMetersPerSecond = 0.3f;
+        [Tooltip("From this speed on, meters per second, the body flies fully head first; between the minimum and this it leans a share of the way.")]
+        [SerializeField, Min(0f)] private float _headFirstFullSpeedMetersPerSecond = 6f;
 
         public float DampingPerSecond => _dampingPerSecond;
         public float HeadFirstTurnPerSecond => _headFirstTurnPerSecond;
         public float HeadFirstMinSpeedMetersPerSecond => _headFirstMinSpeedMetersPerSecond;
+        public float HeadFirstFullSpeedMetersPerSecond => _headFirstFullSpeedMetersPerSecond;
         public float DriftSpeedMetersPerSecond => _driftSpeedMetersPerSecond;
         public float PushAcceleration => _pushAcceleration;
         public float MaxPushSpeedMetersPerSecond => _maxPushSpeedMetersPerSecond;

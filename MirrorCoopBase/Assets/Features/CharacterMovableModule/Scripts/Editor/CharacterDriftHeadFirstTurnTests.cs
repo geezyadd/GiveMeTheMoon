@@ -12,7 +12,7 @@ namespace Features.CharacterMovableModule.Editor.Tests {
         [Test]
         public void WhenBodyFliesLong_ThenItsHeadPointsAlongTheFlight() {
             CharacterDriftHeadFirstTurn turn = new CharacterDriftHeadFirstTurn();
-            Vector3 velocity = new Vector3(3f, 0f, 2f);
+            Vector3 velocity = new Vector3(9f, 0f, 6f);
 
             Run(turn, true, velocity, 10f);
 
@@ -31,14 +31,39 @@ namespace Features.CharacterMovableModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenBodyAlmostStops_ThenItKeepsItsTurn() {
+        public void WhenBodyAlmostStops_ThenItStandsUpright() {
             CharacterDriftHeadFirstTurn turn = new CharacterDriftHeadFirstTurn();
+            Run(turn, true, Vector3.forward * 9f, 10f);
+
+            Run(turn, true, Vector3.forward * 0.01f, 10f);
+
+            Assert.AreEqual(0f, Quaternion.Angle(Quaternion.identity, turn.Rotation), TOLERANCE_DEGREES);
+        }
+
+        [Test]
+        public void WhenBodyFliesSlowly_ThenItLeansOnlyPartOfTheWay() {
+            CharacterDriftHeadFirstTurn turn = new CharacterDriftHeadFirstTurn();
+
             Run(turn, true, Vector3.forward * 3f, 10f);
-            Quaternion before = turn.Rotation;
 
-            Run(turn, true, Vector3.forward * 0.01f, 2f);
+            float leaned = Vector3.Angle(turn.Rotation * Vector3.up, Vector3.up);
+            Assert.Greater(leaned, 10f);
+            Assert.Less(leaned, 80f);
+        }
 
-            Assert.AreEqual(0f, Quaternion.Angle(before, turn.Rotation), TOLERANCE_DEGREES);
+        [Test]
+        public void WhenSlowFlightSwapsSides_ThenTheLeanNeverGoesPastWhatTheSpeedGives() {
+            CharacterDriftHeadFirstTurn turn = new CharacterDriftHeadFirstTurn();
+            Run(turn, true, Vector3.right * 3f, 10f);
+            float settled = Vector3.Angle(turn.Rotation * Vector3.up, Vector3.up);
+
+            float steepest = 0f;
+            for (float time = 0f; time < 10f; time += STEP_SECONDS) {
+                turn.Step(true, Vector3.left * 3f, _settings, STEP_SECONDS);
+                steepest = Mathf.Max(steepest, Vector3.Angle(turn.Rotation * Vector3.up, Vector3.up));
+            }
+
+            Assert.LessOrEqual(steepest, settled + TOLERANCE_DEGREES);
         }
 
         [Test]
