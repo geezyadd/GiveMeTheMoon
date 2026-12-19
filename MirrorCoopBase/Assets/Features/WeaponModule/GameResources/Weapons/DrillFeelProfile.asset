@@ -77,3 +77,10 @@ MonoBehaviour:
       Data3: 0
       Data4: 0
     Path: 
+  _firingLoopSound:
+    Guid:
+      Data1: -227833301
+      Data2: 1242578732
+      Data3: -972469593
+      Data4: -2016864288
+    Path: event:/Gameplay/Sfx/Rock/drill_simple

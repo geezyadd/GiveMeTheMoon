@@ -12,6 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bbb3c0e3991e5c4a9922716d26f42ab, type: 3}
   m_Name: AmbienceConfiguration_Default
   m_EditorClassIdentifier: 
+  _ambience:
+    Guid:
+      Data1: 2069886151
+      Data2: 1198167105
+      Data3: -257416290
+      Data4: -1224008511
+    Path: event:/Ambiance/simple_ambiance
   _idleMusic:
     Guid:
       Data1: -144642053

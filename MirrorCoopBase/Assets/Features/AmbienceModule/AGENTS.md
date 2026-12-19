@@ -9,6 +9,9 @@ here, not in the root file.
   idle = 1 - danger and tension = danger (`DangerModel`, DangerModule), also during a search. `IntensityTrack` moves an
   intensity toward its target at a constant rate (0 to 1 in `IntensityFadeSeconds`) and sets it with
   `SoundInstance.SetIntensity` (AudioModule).
+- **Background ambience** (2026-12-19): `Ambience` of the configuration (`event:/Ambiance/simple_ambiance`, 2D, about 10
+  minutes, no loop region) plays all the session under the music, never muted by a search; the system starts it over
+  when it ends.
 - **Constellation search** (ConstellationSearchModule's synced model, `Phase` other than `None`: the lobby's whole
   training course, the time a found constellation is lit included): `StarFindingMusic` cross-fades in
   `SearchFadeSeconds`: the snapshot `SearchMuteSnapshot` goes from intensity 0 to 1, and the other music with it into

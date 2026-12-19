@@ -7,6 +7,8 @@ namespace Features.AmbienceModule {
     // mix as it is, 1 is the whole snapshot.
     [CreateAssetMenu(fileName = "AmbienceConfiguration", menuName = "Audio/Ambience Configuration")]
     public sealed class AmbienceConfiguration : ScriptableObject {
+        [Tooltip("The background hum heard all the session under the music, at its own volume. Empty: silence.")]
+        [SerializeField] private EventReference _ambience;
         [Tooltip("Heard while the player is safe. Empty: silence.")]
         [SerializeField] private EventReference _idleMusic;
         [Tooltip("Heard more the more danger is near the player. Empty: silence.")]
@@ -23,6 +25,7 @@ namespace Features.AmbienceModule {
         [Tooltip("How long the cross-fade back after a search takes, seconds. The volume falls evenly in dB, so most of it is heard in the first part.")]
         [SerializeField, Min(0f)] private float _searchEndFadeSeconds = 8f;
 
+        public EventReference Ambience => _ambience;
         public EventReference IdleMusic => _idleMusic;
         public EventReference TensionMusic => _tensionMusic;
         public EventReference StarFindingMusic => _starFindingMusic;

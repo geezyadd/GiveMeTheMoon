@@ -19,6 +19,9 @@ already gets. Users now:
   turret tiers have none.
 - ConstellationModule: a star of a revealed constellation lights up (`star_earning`, everyone, 2D);
   ConstellationSearchModule: the player lined the chart up (`constellation_matching`, only that player, 2D).
+- WeaponModule's `DrillFeel`: `WeaponFeelProfile.FiringLoopSound` at the drill while its trigger is held
+  (`drill_simple`, looped; the drill, the impact drill and the crusher drill share the profile).
+- DiveModule: `DiveAsteroidFieldConfiguration.BreakSound` where a dive rock bursts (`rock_break`).
 - GrabModule: `Grabbable.EquipSound` where an item comes into a hand (pickup or taken out of an inventory slot), played
   by `HeldItemRegistry` on every peer from the hand model's change. The four hand weapons use `weapon_equip`; any other
   item gets one by setting the field.

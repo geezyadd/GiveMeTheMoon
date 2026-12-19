@@ -219,7 +219,14 @@
 	</object>
 	<object class="MixerBusPanner" id="{3c8cb436-daac-4915-a99c-51e673b8f593}" />
 	<object class="MixerBusFader" id="{2fea8813-ad1d-439d-81a0-4429a5c20383}" />
-	<object class="SpatialiserEffect" id="{3ea654e1-5569-460f-9aa2-819e87c8cf42}" />
+	<object class="SpatialiserEffect" id="{3ea654e1-5569-460f-9aa2-819e87c8cf42}">
+		<property name="maximumDistance">
+			<value>70</value>
+		</property>
+		<property name="overrideRange">
+			<value>true</value>
+		</property>
+	</object>
 	<object class="AutomationPoint" id="{80d139e9-b4fe-4c8b-86bf-eb31b1d0a71b}">
 		<property name="position">
 			<value>0</value>
