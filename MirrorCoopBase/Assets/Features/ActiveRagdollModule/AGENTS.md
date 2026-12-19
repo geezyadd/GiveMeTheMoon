@@ -98,7 +98,10 @@ the body limp for a while and gives the control back. Not done yet: a get-up ani
   none while grounded.
 - `Ground/RagdollDrag` (−75): scales every limb's velocity each step by the kept share, lerped by the control factor;
   an owner that sets the walking speed itself turns off `DampsHorizontal` and `DampsInAir` (the spin and, on the
-  ground, the vertical stay damped).
+  ground, the vertical stay damped). On the axes left to the owner each limb still loses its speed against the whole
+  body (the mass-weighted average), `Stand` `Relative Velocity Kept Per 60th` 0.85 (since 2026-12-19, was none: in
+  flight and in a walk nothing but `Pose Damping` calmed the limbs against each other); the body's own speed is not
+  changed by it. Not checked in Play mode yet.
 - `Ground/RagdollCarrierRide` (−150) + `Ground/RagdollCarrierRideStepEnd` (1000): riding a moving `ICarrier`
   (platform, deck), the capsule's `CarrierRider` scheme per limb: boards what the ground sensor stands on and keeps
   it in the air while the carrier `Holds` the root limb; at the step end each limb's velocity gets the carrier's move

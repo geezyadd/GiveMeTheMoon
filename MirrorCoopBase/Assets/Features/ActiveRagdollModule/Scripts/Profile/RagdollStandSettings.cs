@@ -84,5 +84,10 @@ namespace Features.ActiveRagdollModule {
         [Tooltip("Share of the velocity kept per 1/60 s at full control; the same feel at any physics rate. " +
                  "Sets the top speed and stops the hover from bouncing. A limp body keeps all its velocity.")]
         public float VelocityKeptPer60th = 0.85f;
+        [Tooltip("Where the owner sets the body's speed itself (a player walking, flying), share of each limb's speed " +
+                 "against the whole body kept per 1/60 s at full control: the body keeps its speed, the limbs stop " +
+                 "swinging against each other. 1: no such drag.")]
+        [Range(0f, 1f)]
+        public float RelativeVelocityKeptPer60th = 0.85f;
     }
 }
