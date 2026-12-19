@@ -11,7 +11,8 @@ namespace Features.PlayerBodyModule {
     // height through a smoothing while the body stands; in the air and for a moment after landing (the landing sag)
     // it follows the body at once. Heights are smoothed
     // in the frame of the carrier stood on, so a moving deck never leaves the view behind. A held, knocked-down or
-    // sleeping body gets no correction. A body standing on a rock's side (the movement's SurfaceStance) carries its eye
+    // sleeping body gets no correction. A weightless body (drifting in open space) carries its eye over its centre of
+    // mass on a leash instead. A body standing on a rock's side (the movement's SurfaceStance) carries its eye
     // turned with the stance's tilt round the hips, so the view sits at the head, and gets no correction either.
     public sealed class RagdollEyeSteadier : MonoBehaviour {
         [SerializeField] private Transform _eye;
@@ -38,7 +39,20 @@ namespace Features.PlayerBodyModule {
         [Min(0.01f)]
         [SerializeField] private float _blendSeconds = 0.2f;
 
+        [Header("Flying weightless")]
+        [Tooltip("A drifting body's eye rides this far above the limbs' centre of mass, metres, whatever way the body lies.")]
+        [SerializeField] private float _flightEyeHeight = 0.6f;
+        [Tooltip("How fast the flying eye closes the gap to its place, per second.")]
+        [Min(0f)]
+        [SerializeField] private float _flightFollowPerSecond = 5f;
+        [Tooltip("The flying eye is never farther than this from its place, metres.")]
+        [Min(0f)]
+        [SerializeField] private float _flightLeash = 0.1f;
+
         private Vector3 _restLocal;
+        private Vector3 _flightEye;
+        private bool _hasFlightEye;
+        private float _flightWeight;
         private Vector3 _offset;
         private Vector3 _steady;
         private Vector3 _lastCentre;
@@ -55,6 +69,8 @@ namespace Features.PlayerBodyModule {
             _eye.localPosition = _restLocal;
             _hasState = false;
             _weight = 0f;
+            _hasFlightEye = false;
+            _flightWeight = 0f;
         }
 
         private void LateUpdate() {
@@ -66,13 +82,34 @@ namespace Features.PlayerBodyModule {
             _weight = Mathf.MoveTowards(_weight, leads ? 1f : 0f, blendStep);
             if (leads == false) {
                 _hasState = false;
+                _hasFlightEye = false;
+                _flightWeight = 0f;
                 return;
             }
 
             Vector3 raw = _eye.position;
-            Vector3 steady = Steady(raw);
-            Vector3 correction = Vector3.ClampMagnitude(steady - raw, _maxCorrection) * _weight;
+            Vector3 standing = Vector3.ClampMagnitude(Steady(raw) - raw, _maxCorrection);
+            _flightWeight = Mathf.MoveTowards(_flightWeight, _movable.IsDrifting ? 1f : 0f, blendStep);
+            Vector3 flying = _flightWeight > 0f ? FlightEye(raw + standing) - raw : Vector3.zero;
+            if (_flightWeight <= 0f)
+                _hasFlightEye = false;
+
+            Vector3 correction = Vector3.Lerp(standing, flying, _flightWeight) * _weight;
             _eye.localPosition = restLocal + _eye.parent.InverseTransformVector(correction);
+        }
+
+        // A weightless body's eye: over the limbs' drawn centre of mass, followed on a leash (EyeLeash). It does not
+        // look at the capsule, which trails the body by a physics step (0.8 m at 40 m/s), nor at how the body lies.
+        // It starts from where the eye was.
+        private Vector3 FlightEye(Vector3 eyeNow) {
+            Vector3 place = DrawnCentreOfMass() + Vector3.up * _flightEyeHeight;
+            if (_hasFlightEye == false) {
+                _flightEye = eyeNow;
+                _hasFlightEye = true;
+            }
+
+            _flightEye = EyeLeash.Step(_flightEye, place, _flightFollowPerSecond, _flightLeash, Time.deltaTime);
+            return _flightEye;
         }
 
         // The eye's rest place turned with the stance's tilt round the root limb (the hips), which the capsule follows

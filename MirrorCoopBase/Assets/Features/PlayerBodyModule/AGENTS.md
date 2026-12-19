@@ -124,6 +124,10 @@ one raised to the minimum along its motion, a still one toward the head).
   kept in the frame of the carrier stood on. Held, knocked down or asleep: no correction (blended out). Measured
   2026-12-14 on a hammer blow: view 13 cm / 2.5 m/s → 5 cm / 0.6 m/s; a jump and a sideways push followed without lag.
   Walking, steps and the ship deck not checked in Play mode yet. Numbers are serialized fields on the component.
+  A weightless body (drifting, since 2026-12-19) carries its eye `Flight Eye Height` 0.6 m over the limbs' drawn centre
+  of mass, followed on a leash (`EyeLeash`, pure: `Flight Follow Per Second` 5, `Flight Leash` 0.1 m), blended in and
+  out over the blend time; it does not look at the capsule, which trails the body by a physics step, nor at how the
+  body lies. Not checked in Play mode yet.
 - `CapsuleColliders`: the capsule's colliders (not the ragdoll's), turned off, kept off and restored.
 - `RagdollMovableBody`: `IMovableBody` over `RagdollBody` + `RagdollGroundSensor` + `RagdollCarrierRide` (root limb
   position, mass-weighted velocity, total mass, acceleration and velocity change on every limb, `PauseSupport` = the
