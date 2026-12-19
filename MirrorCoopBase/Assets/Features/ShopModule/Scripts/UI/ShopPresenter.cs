@@ -66,6 +66,7 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnCloseClicked += OnCloseClicked;
             View.OnSellClicked += OnSellClicked;
             _walletModel.OnBalanceChanged += OnBalanceChanged;
+            _walletModel.OnHandWeaponsBoughtChanged += OnBalanceChanged;
             _shopSaleOfferModel.OnChanged += OnSaleOfferChanged;
             _playerBodyRegistry.OnClientBodiesChanged += BindLocalBackpack;
             BindLocalBackpack();
@@ -80,6 +81,7 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnCloseClicked -= OnCloseClicked;
             View.OnSellClicked -= OnSellClicked;
             _walletModel.OnBalanceChanged -= OnBalanceChanged;
+            _walletModel.OnHandWeaponsBoughtChanged -= OnBalanceChanged;
             _shopSaleOfferModel.OnChanged -= OnSaleOfferChanged;
             _playerBodyRegistry.OnClientBodiesChanged -= BindLocalBackpack;
             UnbindLocalBackpack();
@@ -165,6 +167,10 @@ namespace Features.ShopModule.Scripts.UI {
                 bool isAffordable = _shopPurchaseService.CanAfford(_walletModel.Balance, i);
                 if (_shopCatalog.TryGetBackpackTier(i, out int tier))
                     isAffordable &= BackpackUpgradeRule.CanUpgrade(localTier, tier, tierCount);
+
+                if (_shopCatalog.TryGetHandWeapon(i, out int handWeapon))
+                    isAffordable &= ShopHandWeaponOrderRule.CanBuy(handWeapon, _walletModel.HandWeaponsBought,
+                        _shopCatalog.SellsHandWeaponsInOrder);
 
                 View.SetItemAffordable(i, isAffordable);
             }

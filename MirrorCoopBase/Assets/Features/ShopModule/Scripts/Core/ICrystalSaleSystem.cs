@@ -2,7 +2,8 @@ using Features.DiveModule;
 
 namespace Features.ShopModule.Scripts.Core {
     public interface ICrystalSaleSystem {
-        // Server: the trader takes every crystal the player carries and pays the crew for them.
-        public void ServerSellAll(PlayerCrystals crystals);
+        // Server: the trader takes this much out of the player's pocket (or what is left) and pays the crew for it.
+        // Gives what was sold.
+        public long ServerSell(PlayerCrystals crystals, long worth);
     }
 }

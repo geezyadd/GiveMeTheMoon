@@ -16,6 +16,8 @@ namespace Features.ShopModule.Scripts.Configurations {
         [SerializeField] private RepairToolDefinition[] _tools = Array.Empty<RepairToolDefinition>();
         [Tooltip("Weapons carried in the hand, listed in the shop after the tools.")]
         [SerializeField] private HandWeaponDefinition[] _handWeapons = Array.Empty<HandWeaponDefinition>();
+        [Tooltip("On: a hand weapon can be bought only after the crew has bought the one before it in the list.")]
+        [SerializeField] private bool _sellsHandWeaponsInOrder;
         [Tooltip("The backpack's levels, listed in the shop after the hand weapons (all but the first, which every player "
             + "starts with).")]
         [SerializeField] private BackpackCatalog _backpacks;
@@ -25,6 +27,7 @@ namespace Features.ShopModule.Scripts.Configurations {
         public IReadOnlyList<ModuleDefinition> Modules => _modules;
         public IReadOnlyList<RepairToolDefinition> Tools => _tools;
         public IReadOnlyList<HandWeaponDefinition> HandWeapons => _handWeapons;
+        public bool SellsHandWeaponsInOrder => _sellsHandWeaponsInOrder;
         public IReadOnlyList<ShopTabDefinition> Tabs => _tabs;
         public BackpackCatalog Backpacks => _backpacks;
         // Shop entry indices: the modules first, then the tools, then the hand weapons, then the backpack's levels.
@@ -36,6 +39,12 @@ namespace Features.ShopModule.Scripts.Configurations {
         public bool TryGetBackpackTier(int entryIndex, out int tier) {
             tier = entryIndex - BackpackEntryStart + 1;
             return entryIndex >= BackpackEntryStart && entryIndex < EntryCount;
+        }
+
+        // The index in HandWeapons of the one an entry sells, false for other entries.
+        public bool TryGetHandWeapon(int entryIndex, out int index) {
+            index = entryIndex - _modules.Length - _tools.Length;
+            return index >= 0 && index < _handWeapons.Length;
         }
 
         // The index of the first tab that takes the entry, -1 when none does.

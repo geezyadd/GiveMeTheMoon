@@ -31,14 +31,14 @@ namespace Features.DiveModule {
         public void ServerAdd(long worth) =>
             ServerSetWorth(Worth + worth);
 
-        // Empties the pocket and gives what was in it.
+        // Takes this much out of the pocket, or what is left in it, and gives what was taken.
         [Server]
-        public long ServerTakeAll() {
-            long worth = Worth;
-            if (worth > 0)
-                ServerSetWorth(0);
+        public long ServerTake(long worth) {
+            long taken = System.Math.Min(worth, Worth);
+            if (taken > 0)
+                ServerSetWorth(Worth - taken);
 
-            return worth;
+            return taken;
         }
     }
 }

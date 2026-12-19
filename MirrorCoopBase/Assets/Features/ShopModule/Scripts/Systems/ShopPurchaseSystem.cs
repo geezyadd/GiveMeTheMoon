@@ -10,6 +10,7 @@ namespace Features.ShopModule.Scripts.Systems {
     public sealed class ShopPurchaseSystem : IShopPurchaseSystem {
         private readonly IShopPurchaseService _shopPurchaseService;
         private readonly IShopItemSpawnService _shopItemSpawnService;
+        private readonly IShopThrowSystem _shopThrowSystem;
         private readonly IShopAccessService _shopAccessService;
         private readonly IShopModuleSlotRule _shopModuleSlotRule;
         private readonly ShopVisitModel _shopVisitModel;
@@ -22,6 +23,7 @@ namespace Features.ShopModule.Scripts.Systems {
         public ShopPurchaseSystem(
             IShopPurchaseService shopPurchaseService,
             IShopItemSpawnService shopItemSpawnService,
+            IShopThrowSystem shopThrowSystem,
             IShopAccessService shopAccessService,
             IShopModuleSlotRule shopModuleSlotRule,
             ShopVisitModel shopVisitModel,
@@ -30,6 +32,7 @@ namespace Features.ShopModule.Scripts.Systems {
             ShopCatalog shopCatalog) {
             _shopPurchaseService = shopPurchaseService;
             _shopItemSpawnService = shopItemSpawnService;
+            _shopThrowSystem = shopThrowSystem;
             _shopAccessService = shopAccessService;
             _shopModuleSlotRule = shopModuleSlotRule;
             _shopVisitModel = shopVisitModel;
@@ -58,10 +61,22 @@ namespace Features.ShopModule.Scripts.Systems {
                 return;
             }
 
+            bool isHandWeapon = _shopCatalog.TryGetHandWeapon(entryIndex, out int handWeapon);
+            if (isHandWeapon && ShopHandWeaponOrderRule.CanBuy(handWeapon, wallet.HandWeaponsBought,
+                    _shopCatalog.SellsHandWeaponsInOrder) == false)
+                return;
+
             if (wallet.ServerTrySpend(result.Price) == false)
                 return;
 
-            _shopItemSpawnService.SpawnAtDelivery(result.ItemPrefab, visit.DeliveryPoint);
+            if (isHandWeapon)
+                wallet.ServerRecordHandWeapon(handWeapon);
+
+            if (visit.ThrowWindow != null)
+                _shopThrowSystem.Add(buyer.Identity.netId,
+                    new ShopThrowOrder(result.ItemPrefab, visit.ThrowWindow, buyer.Identity, buyer.Position));
+            else
+                _shopItemSpawnService.SpawnAtDelivery(result.ItemPrefab, visit.DeliveryPoint);
         }
 
         // A backpack level is the buyer's own: it is not handed out, it goes on the buyer, only the next level after

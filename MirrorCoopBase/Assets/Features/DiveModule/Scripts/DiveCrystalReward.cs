@@ -23,7 +23,7 @@ namespace Features.DiveModule {
         public void ServerEmptyPockets() {
             foreach (NetworkConnectionToClient connection in NetworkServer.connections.Values) {
                 if (connection.identity != null && connection.identity.TryGetComponent(out PlayerCrystals crystals))
-                    crystals.ServerTakeAll();
+                    crystals.ServerTake(crystals.Worth);
             }
         }
     }

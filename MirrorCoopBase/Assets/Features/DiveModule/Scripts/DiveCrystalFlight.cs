@@ -1,11 +1,10 @@
 using System;
-using Features.CharacterMovableModule.Scripts;
 using UnityEngine;
 
 namespace Features.DiveModule {
-    // A crystal thrown out of a broken rock: it spins, bounces, flies into the player with a trail behind it and is
-    // gone, telling who threw it which way it came in. Only a picture on this peer: no collider, no physics, so nothing
-    // bumps into it and the rope cannot hook it. The trail rides with the player: its points move by the player's own
+    // A crystal thrown out of a broken rock or a player who sells it: it spins, bounces, flies into its target (the player
+    // who gets it, the trader's shop) with a trail behind it and is gone, telling who threw it which way it came in. Only a picture on this peer: no collider, no physics, so nothing
+    // bumps into it and the rope cannot hook it. The trail rides with the target: its points move by the target's own
     // move every frame, so it shows the crystal's way as the player sees it. Left in the world, the trail of a crystal
     // chasing a player who flew off was a long streak along the player's flight, cut off at its end.
     public sealed class DiveCrystalFlight : MonoBehaviour {
@@ -13,11 +12,11 @@ namespace Features.DiveModule {
         private const float SHRINK_FROM_PROGRESS = 0.93f;
 
         [SerializeField] private DiveCrystalLook _look;
-        [Tooltip("It fades after the crystal is gone, still riding with the player.")]
+        [Tooltip("It fades after the crystal is gone, still riding with its target.")]
         [SerializeField] private TrailRenderer _trail;
 
         private DiveCrystalThrow _throw;
-        private CharacterMovableBase _player;
+        private Func<Vector3?> _findTarget;
         private Vector3 _lastTarget;
         private Action<Vector3> _arrived;
         private float _age;
@@ -25,22 +24,22 @@ namespace Features.DiveModule {
         private bool _hasArrived;
         private float _fadeSecondsLeft;
 
-        public void Fly(in DiveCrystalThrow crystalThrow, CharacterMovableBase player,
+        // The target is asked for every frame: null once it is gone, and the crystal ends where it was last.
+        public void Fly(in DiveCrystalThrow crystalThrow, Func<Vector3?> findTarget,
             DiveAsteroidFieldConfiguration configuration, Action<Vector3> arrived) {
             _throw = crystalThrow;
-            _player = player;
+            _findTarget = findTarget;
             _arrived = arrived;
-            _lastTarget = DiveCrystalTarget.Point(player);
+            _lastTarget = findTarget() ?? crystalThrow.Origin;
             _trail.emitting = false;
             _trail.widthMultiplier *= transform.localScale.x;
             _look.Begin(configuration);
         }
 
-        // After the player's body has moved in this frame.
+        // After the target has moved in this frame.
         private void LateUpdate() {
-            Vector3 target = _player != null ? DiveCrystalTarget.Point(_player) : _lastTarget;
+            Vector3 target = _findTarget() ?? _lastTarget;
             CarryTrail(target - _lastTarget);
-            // A player that left meanwhile: the crystal ends where the player was last.
             _lastTarget = target;
             if (_hasArrived) {
                 FadeOut();
@@ -61,14 +60,14 @@ namespace Features.DiveModule {
             _look.Show(_age, progress, Mathf.InverseLerp(1f, SHRINK_FROM_PROGRESS, progress));
         }
 
-        // The crystal is gone into the player; its trail fades out behind it.
+        // The crystal is gone into its target; its trail fades out behind it.
         private void Arrive() {
             _hasArrived = true;
             _fadeSecondsLeft = _trail.time;
             transform.position = _lastTarget;
             _trail.emitting = false;
             _look.Show(_age, 1f, 0f);
-            if (_player != null)
+            if (_findTarget() != null)
                 _arrived?.Invoke((_lastTarget - _throw.Origin).normalized);
         }
 

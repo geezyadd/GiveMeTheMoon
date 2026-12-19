@@ -66,7 +66,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   peer flies the crystals into the same player, and `DiveCrystalReward` (next to the spawner) adds `Crystal Count` x
   `Crystal Price` of the size class (1 / 2 / 3 / 5 / 8 from T0 to T4) to that player's pocket: `PlayerCrystals` (on
   `DummyPlayer`), the per-player synced model `Worth`, kept over a rejoin, emptied when a run starts (`DiveOpening`). The
-  pocket has no limit yet. Opening the shop sells it all (ShopModule's `CrystalSaleSystem`). Every crystal
+  pocket has no limit yet. Coming near the trader sells it (see the sale below). Every crystal
   that goes into the local player makes the HUD number grow (`DiveCrystalCountModel`, plain, bound in `DataInstaller`: it follows the
   arriving crystals and ends at the synced pocket), and that player alone hears the configuration's `Collect Sound`
   (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), always at its own pitch; it can climb with every crystal in a row (`DiveCrystalPitchClimb`), **off for now**: `Collect
@@ -168,6 +168,16 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   Small 0–0.6, Medium 0.2–1, Large 0.6–1; gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 1.5–2.5 m, 240 kg (was 0.8–1.5 m, 45 kg); Medium
   20 × 2.5–3.5 m, 800 kg; Large 0 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
+
+## Selling the crystals (2026-12-19, `Scripts/Sale`)
+A living player within `Range` (8 m) of the trader's shop sells the pocket crystal by crystal: ShopModule's `CrystalTrader`
+(on `ShopKiosk`) moves the worth to the crew wallet as each crystal leaves and tells every peer to show it, so who walks away
+keeps the rest. `CrystalSaleSplit`: at most `Max Crystals` 14 a pocket, one every 0.1 s, each worth more when the pocket is
+rich. `CrystalSaleFlights` is the look: a crystal pops out of the player, flies into `CrystalWindow` (the `DiveCrystalFlight`
+of the broken rocks, its target is any point now), bursts there with the rocks' sparks, the seller hears the climbing
+collect sound, and `CrystalShopPulse` makes the van's hull (`GD000_Hull_Shell`) swell low and spring back
+(`CrystalPulseSpring`), the last crystal the hardest. All numbers are in `CrystalSaleConfiguration_Default`; tests:
+`CrystalSaleTests`. Checked on the host, not with two players.
 
 ## The layout of the run's start (2026-12-19, being built)
 The planet is the centre of `DiveScene` (the origin): `DivePlatform` with the shop and the asteroid field (up to 180 m)

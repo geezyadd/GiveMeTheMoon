@@ -395,6 +395,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f4f4f54819cae4948b7c93ce38932a3c
+    m_Address: CrystalSaleConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f8bd174ae5c84dd3bbff46d47c76ad44
     m_Address: MeteorShowerConfiguration_Default
     m_ReadOnly: 0

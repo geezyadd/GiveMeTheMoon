@@ -72,7 +72,8 @@ namespace Features.DiveModule {
                 Random.insideUnitSphere * _configuration.CrystalSpinDegreesPerSecond,
                 _configuration.CrystalSlowdownSeconds,
                 _configuration.CrystalHoldSeconds + _configuration.CrystalGapSeconds * index,
-                _configuration.CrystalFlySeconds(distance)), player, _configuration,
+                _configuration.CrystalFlySeconds(distance)),
+                () => player != null ? DiveCrystalTarget.Point(player) : (Vector3?)null, _configuration,
                 flown => _collect.Collect(player, flown, strength, price));
         }
 
