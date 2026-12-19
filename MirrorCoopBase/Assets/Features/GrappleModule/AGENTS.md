@@ -104,7 +104,9 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). The stretched rope pulls both ends by the pair's reduced mass as before: the player flies
-  to a heavy rock, a light rock flies to the player.
+  to a heavy rock, a light rock flies to the player. The rope's damping reads how fast it stretches from the hook
+  point's own move against the whole body's speed along the rope (since 2026-12-19; before, from the change of the
+  distance to the rope's origin on the hips, whose sway with every limb shook the damping).
 - `GrappleConfiguration` (Addressables `GrappleConfiguration_Default`, bound in `ConfigurationInstaller`): `Plant Stand Height` 1.2 m (0.8 → 1.2 on 2026-12-19: a standing player shows the standing pose, not the flying one, and its straight legs sank 0.3 m into the rock), `Plant Stiffness` 80, `Plant Damping` 14, `Plant Max
   Acceleration` 150, `Plant Turn Seconds` 0.25, `Plant Turns View` off (since 2026-12-17: the view stays level, only the body turns; on, it turns with the body), `Plant View Turn Seconds` 0.6 (the view's own eased turn, `GrapplePlantTurn.EasedStep`, since 2026-12-17: the body's 0.25 s turn on the view sickened), `Reeled
   Length` 3 m, `Reel Speed` 25 m/s (10 → 25 on 2026-12-16), `Plant Approach Braking` 20 m/s², `Plant Approach End

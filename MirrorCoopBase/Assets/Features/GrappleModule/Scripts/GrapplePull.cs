@@ -17,7 +17,7 @@ namespace Features.GrappleModule {
         private GrappleRope _rope;
         private GrappleConfiguration _configuration;
         private GrappleAnchor _lastAnchor;
-        private float _lastDistance;
+        private Vector3 _lastAnchorPoint;
         private Rigidbody _cappedBody;
         private float _cappedBodyMaxTurn;
 
@@ -53,13 +53,19 @@ namespace Features.GrappleModule {
             Vector3 origin = _grapple.Origin;
             Vector3 toAnchor = anchorPoint - origin;
             float distance = toAnchor.magnitude;
-            float stretchSpeed = anchor.Equals(_lastAnchor) ? (distance - _lastDistance) / Time.fixedDeltaTime : 0f;
+            Vector3 anchorVelocity = anchor.Equals(_lastAnchor)
+                ? (anchorPoint - _lastAnchorPoint) / Time.fixedDeltaTime
+                : Vector3.zero;
             _lastAnchor = anchor;
-            _lastDistance = distance;
+            _lastAnchorPoint = anchorPoint;
             if (distance <= Mathf.Epsilon)
                 return;
 
             IMovableBody body = _grapple.Body;
+            // How fast the rope stretches: the hook point's own move against the whole body's speed along the rope.
+            // Not the change of the distance from the rope's origin: the origin rides the hips, which sway with every
+            // limb, and that sway shook the rope's damping.
+            float stretchSpeed = Vector3.Dot(anchorVelocity - body.Velocity, toAnchor / distance);
             Rigidbody targetBody = FindLooseBody(target);
             float reducedMass = GrappleRope.ReducedMass(body.Mass, targetBody != null ? targetBody.mass : 0f);
             float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.HookTime);
