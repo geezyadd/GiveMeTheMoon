@@ -6,8 +6,13 @@ namespace Features.DiveTutorialModule {
     public sealed class DiveTutorialModel {
         public DiveTutorialStep Step { get; private set; }
         public Transform Rock { get; private set; }
+        // The local player has learned it all this run, or the run has no tutorial.
+        public bool IsOver { get; private set; }
 
         public event Action OnStepChanged;
+
+        public void SetOver(bool isOver) =>
+            IsOver = isOver;
 
         public void Set(DiveTutorialStep step, Transform rock) {
             Rock = rock;

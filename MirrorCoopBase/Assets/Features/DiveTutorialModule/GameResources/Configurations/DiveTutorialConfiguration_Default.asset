@@ -36,3 +36,7 @@ MonoBehaviour:
   _aimLostSeconds: 0.3
   _walkSeconds: 1.5
   _markerEdgeMarginShare: 0.13
+  _gatheringStartDistance: 300
+  _gatheringTogetherSeconds: 1
+  _gatheredShownSeconds: 2
+  _gatheringHints: 25000000

@@ -59,6 +59,8 @@ namespace Features.ExplosionModule.Configuration {
         [Header("Sound")]
         [Tooltip("The FMOD event played where it goes off, on each peer by itself. Empty: no sound.")]
         [SerializeField] private EventReference _sound;
+        [Tooltip("A blast farther than this from the camera is heard from its direction as if it were this far, m. 0: from where it is, so it fades out over the event's own distance.")]
+        [SerializeField, Min(0f)] private float _maxSoundDistance;
 
         public string DisplayName => _displayName;
         public float Radius => _radius;
@@ -82,6 +84,7 @@ namespace Features.ExplosionModule.Configuration {
         public float DebugDistance => _debugDistance;
         public float ShakeDistance => _shakeDistance;
         public EventReference Sound => _sound;
+        public float MaxSoundDistance => _maxSoundDistance;
 
         // One of the ground effects at random; null when there is none.
         public VfxDefinition PickGroundEffect() =>

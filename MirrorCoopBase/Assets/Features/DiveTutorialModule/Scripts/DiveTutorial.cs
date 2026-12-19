@@ -40,6 +40,7 @@ namespace Features.DiveTutorialModule {
             _grappleConfiguration = grappleConfiguration;
             _gameCameraService = gameCameraService;
             _rockFinder = new DiveTutorialRockFinder(configuration);
+            _model.SetOver(false);
         }
 
         private void OnDisable() =>
@@ -49,7 +50,8 @@ namespace Features.DiveTutorialModule {
             if (_opening.IsOver == false)
                 return;
 
-            if (_opening.IsSkipped || _walkedSeconds >= _configuration.WalkSeconds) {
+            if (_opening.IsSkipped || _model.IsOver || _walkedSeconds >= _configuration.WalkSeconds) {
+                _model.SetOver(true);
                 enabled = false;
                 return;
             }
@@ -61,13 +63,13 @@ namespace Features.DiveTutorialModule {
                 return;
             }
 
-            Teach(movable, _rockAim.Find(camera.transform));
+            Teach(movable, camera.transform);
         }
 
-        private void Teach(CharacterMovableBase movable, DiveAsteroid aimed) {
+        private void Teach(CharacterMovableBase movable, Transform view) {
             Vector3 body = _grapple.Body.Position;
             DiveAsteroid hooked = HookedRock();
-            DiveAsteroid rock = hooked != null ? hooked : aimed != null ? aimed : _rockFinder.Find(body);
+            DiveAsteroid rock = hooked != null ? hooked : _rockFinder.Find(body);
             if (rock == null) {
                 _model.Set(DiveTutorialStep.None, null);
                 return;
@@ -80,7 +82,7 @@ namespace Features.DiveTutorialModule {
 
             var situation = new DiveTutorialSituation(stance.IsStanding, _grapple.Anchor.IsPlanted,
                 DiveTutorialRockFinder.DistanceToSurface(rock, body) <= _configuration.NearRockDistance,
-                aimed == rock, _hookedSeconds);
+                _rockAim.IsAimedAt(rock, view), _hookedSeconds);
             _model.Set(DiveTutorialStepRule.Select(situation, _configuration.ClickOnlySeconds), rock.transform);
         }
 

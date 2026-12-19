@@ -36,6 +36,8 @@ already gets. Users now:
 - A feature module holds a sound as an `FMODUnity.EventReference` field (picked in the inspector) and references
   `FMODUnity` and `Features.AudioModule` in its asmdef.
 
+- `SessionMusicModel`: whether the session's background music plays now (see AmbienceModule).
+
 ## Assembly
 `Features.AudioModule` (layer 2; references Zenject, FMODUnity, Features.SettingsModule.Data). Bindings: `AudioModuleInstaller`, called from
 GameCore's `GlobalSceneInstaller`.

@@ -157,3 +157,7 @@ MonoBehaviour:
     _text: Aim at the rock
     _input: 6
     _press: 0
+  - _type: 37
+    _text: Get to the platform
+    _input: 0
+    _press: 0

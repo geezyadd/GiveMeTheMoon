@@ -58,7 +58,7 @@ namespace Features.ExplosionModule {
 
         // What reaches the player whatever the effect looks like: the sound, the impact frame, the dark and the shakes.
         private void PlayOnPlayer(Vector3 center, Vector3 up, ExplosionPreset preset) {
-            _audioService.PlayOneShot(preset.Sound, center);
+            _audioService.PlayOneShot(preset.Sound, SoundPoint(center, preset));
 
             if (preset.ImpactFrame != null && TryGetCameraDistance(center, out float frameDistance))
                 _vfxService.Play(preset.ImpactFrame, center, Quaternion.identity, frameDistance * preset.ImpactFrameScalePerMeter);
@@ -70,6 +70,15 @@ namespace Features.ExplosionModule {
                 _screenShakeService.Shake(preset.Shake, ShakeStrength(center, preset));
             if (preset.Rumble != null)
                 _screenShakeService.Shake(preset.Rumble, ShakeStrength(center, preset));
+        }
+
+        private Vector3 SoundPoint(Vector3 center, ExplosionPreset preset) {
+            Camera camera = _gameCameraService.OutputCamera;
+            if (camera == null || preset.MaxSoundDistance <= 0f)
+                return center;
+
+            Vector3 ear = camera.transform.position;
+            return ear + Vector3.ClampMagnitude(center - ear, preset.MaxSoundDistance);
         }
 
         private float ShakeStrength(Vector3 center, ExplosionPreset preset) =>

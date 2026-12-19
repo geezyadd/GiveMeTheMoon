@@ -260,7 +260,11 @@ of 0.25 to 0.7 s, 1.4 s of quiet, then the whole planet; the next press brings i
 - Its material is our own copy of the ocean planet's without gloss (`Smoothness Smoothstep` 10, 11, past what the mask
   reaches, so smoothness is 0). The child `Atmosphere` (1.08 of its size, `PlanetAtmosphere.shader`) is a transparent
   shell of light along the edge, on the sun's side only; `Planet Share` is 1 / its scale.
-- A player who joins during it sees the planet whole. No sound reaches that far (the event ends at 350 m).
+- A player who joins during it sees the planet whole. Sounds (since 2026-12-20): every blast on the
+  surface plays `event:/Weapon/nuke_planet_explosion` (`ExplosionPlanetNuke`), the whole planet `event:/Weapon/planet_explosion`
+  (`ExplosionPlanet`). The events end at 100 m and the planet is much farther, so both presets have `Max Sound Distance` 1:
+  heard from the planet's side at full volume. The session's music starts only after the opening, when the player gets the
+  controls (`DiveOpeningMusic`, at once in a run that starts at the shop).
 
 ## Tests
 `DivePlanetRemainsTests`: a rock ends at its place, ever slower, a far huge one starts wholly inside the planet; a ball in or on a mesh counts as touching.

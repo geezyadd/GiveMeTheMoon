@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Features.HintModule.Contracts;
 using UnityEngine;
 
 namespace Features.DiveTutorialModule {
@@ -24,6 +25,15 @@ namespace Features.DiveTutorialModule {
         [SerializeField, Min(0f)] private float _walkSeconds = 1.5f;
         [Tooltip("How far from the screen's edge the marker of a rock out of view stops, a share of the screen's height.")]
         [SerializeField, Range(0f, 0.4f)] private float _markerEdgeMarginShare = 0.1f;
+        [Header("Gathering on the platform")]
+        [Tooltip("The crew is called to the platform once the first player is this near it, metres.")]
+        [SerializeField, Min(0f)] private float _gatheringStartDistance = 300f;
+        [Tooltip("Everyone must be on the platform together for this long, seconds.")]
+        [SerializeField, Min(0f)] private float _gatheringTogetherSeconds = 1f;
+        [Tooltip("How long the full count stays on the HUD, seconds.")]
+        [SerializeField, Min(0f)] private float _gatheredShownSeconds = 2f;
+        [Tooltip("The lines next to the marker on the platform.")]
+        [SerializeField] private HintType[] _gatheringHints = { };
 
         public float MinRockSize => _minRockSize;
         public float RockSearchSeconds => _rockSearchSeconds;
@@ -33,6 +43,10 @@ namespace Features.DiveTutorialModule {
         public float AimLostSeconds => _aimLostSeconds;
         public float WalkSeconds => _walkSeconds;
         public float MarkerEdgeMarginShare => _markerEdgeMarginShare;
+        public float GatheringStartDistance => _gatheringStartDistance;
+        public float GatheringTogetherSeconds => _gatheringTogetherSeconds;
+        public float GatheredShownSeconds => _gatheredShownSeconds;
+        public IReadOnlyList<HintType> GatheringHints => _gatheringHints;
         public IReadOnlyList<DiveTutorialStepDefinition> Steps => _steps;
 
         public DiveTutorialStepDefinition Get(DiveTutorialStep step) =>

@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 namespace Features.AmbienceModule {
-    // The session's music, from the lobby until leaving to the menu. Every event has its own (not global) FMOD parameter "Intensity": 0 is silent, 1 is fully heard. The search snapshot has it too: 0 leaves the
+    // The session's music and background ambience. Every event has its own (not global) FMOD parameter "Intensity": 0 is silent, 1 is fully heard. The search snapshot has it too: 0 leaves the
     // mix as it is, 1 is the whole snapshot.
     [CreateAssetMenu(fileName = "AmbienceConfiguration", menuName = "Audio/Ambience Configuration")]
     public sealed class AmbienceConfiguration : ScriptableObject {

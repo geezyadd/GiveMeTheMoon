@@ -9,10 +9,10 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.AmbienceModule {
-    // The music of the session (from the lobby until leaving to the menu). The idle and the tension music start together
-    // and play all the time; the danger near the player moves their intensities smoothly from one to the other. During a
+    // The music of the session. The idle and the tension music start together and play while SessionMusicModel is on (not in
+    // the lobby, in the dive after its opening); the danger near the player moves their intensities smoothly from one to the other. During a
     // constellation search StarFindingMusic mutes them and plays its own; the same mute is held
-    // while MusicMuteModel asks for it (a dance floor plays its music). The background ambience plays under all of it,
+    // while MusicMuteModel asks for it (a dance floor plays its music). The background ambience plays under all of it, in the lobby too,
     // never muted, and starts over when its event ends. Local on each peer, from its own game flow and
     // danger; the search is the synced one.
     public sealed class AmbienceSystem : IInitializable, IDisposable, ITickable {
@@ -21,6 +21,7 @@ namespace Features.AmbienceModule {
         private readonly DangerModel _dangerModel;
         private readonly IReadOnlyConstellationSearchModel _constellationSearchModel;
         private readonly MusicMuteModel _musicMuteModel;
+        private readonly SessionMusicModel _sessionMusicModel;
         private readonly IntensityTrack _idle;
         private readonly IntensityTrack _tension;
         private readonly StarFindingMusic _starFinding;
@@ -30,7 +31,8 @@ namespace Features.AmbienceModule {
 
         public AmbienceSystem(IGameFlowStateMachineService gameFlow, IAudioService audioService, AmbienceConfiguration configuration,
                               DangerModel dangerModel, IReadOnlyConstellationSearchModel constellationSearchModel,
-                              MusicMuteModel musicMuteModel) {
+                              MusicMuteModel musicMuteModel, SessionMusicModel sessionMusicModel) {
+            _sessionMusicModel = sessionMusicModel;
             _gameFlow = gameFlow;
             _configuration = configuration;
             _dangerModel = dangerModel;
@@ -69,14 +71,26 @@ namespace Features.AmbienceModule {
             if (_ambience.IsPlaying == false)
                 _ambience.Start();
 
-            float danger = _dangerModel.Danger;
-            float maxDelta = MaxDelta(_configuration.IntensityFadeSeconds);
-            _idle.MoveIntensity(1f - danger, maxDelta);
-            _tension.MoveIntensity(danger, maxDelta);
+            PlaySessionMusic();
             bool isSearchOn = IsSearchOn;
             bool isMuteOn = isSearchOn || _musicMuteModel.IsMuted;
             _starFinding.Advance(isSearchOn, isMuteOn,
                 MaxDelta(isMuteOn ? _configuration.SearchFadeSeconds : _configuration.SearchEndFadeSeconds));
+        }
+
+        private void PlaySessionMusic() {
+            if (_sessionMusicModel.IsOn == false) {
+                _idle.Stop();
+                _tension.Stop();
+                return;
+            }
+
+            _idle.Start();
+            _tension.Start();
+            float danger = _dangerModel.Danger;
+            float maxDelta = MaxDelta(_configuration.IntensityFadeSeconds);
+            _idle.MoveIntensity(1f - danger, maxDelta);
+            _tension.MoveIntensity(danger, maxDelta);
         }
 
         // How far an intensity moves this frame when all the way takes these seconds.
@@ -84,12 +98,8 @@ namespace Features.AmbienceModule {
             fadeSeconds > 0f ? Time.unscaledDeltaTime / fadeSeconds : 1f;
 
         private void OnStateEntered(Type stateType) {
-            if (stateType != typeof(SessionGameFlowState))
-                return;
-
-            _isInSession = true;
-            _idle.Start();
-            _tension.Start();
+            if (stateType == typeof(SessionGameFlowState))
+                _isInSession = true;
         }
 
         private void OnStateExited(Type stateType) {

@@ -40,7 +40,7 @@ explosion during the flight's world shift is not moved with the world; a wave re
   own: by reference alone no projectile or mine explosion was sent, fixed 2026-11-27, `ExplosionConfigurationTests`), the layers whose loose
   rigidbodies are thrown, the debug distance.
 - **The look is local, never over the network.** `IExplosionEffects` / `ExplosionEffects` plays the preset's effect at
-  the centre, its sound (`IAudioService.PlayOneShot` at the centre) and the shake (strength 1 - camera distance / shake distance). A projectile's explosion (grenade,
+  the centre, its sound (`IAudioService.PlayOneShot` at the centre, or as near as the preset's `Max Sound Distance`, 0 = off, for a blast too far off to be heard) and the shake (strength 1 - camera distance / shake distance). A projectile's explosion (grenade,
   rocket: WeaponModule's `ProjectileSpawner`) shows it on every peer where that peer's own projectile ends (the
   server's or a copy) and asks the server's wave with `showsEffect: false`; any other explosion (the lobby mine, the
   debug buttons) shows it when its wave starts (`ExplosionMessage.ShowsEffect`).

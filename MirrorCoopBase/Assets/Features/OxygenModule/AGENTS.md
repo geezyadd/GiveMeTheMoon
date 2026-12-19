@@ -28,7 +28,8 @@ overboard query, PlayerLifeModule for the bodies and damage).
   same "overboard" that starts the drift) the air runs down a second per second, on a platform it refills to full over
   `RefillSeconds`; with an empty tank every `SuffocationTickSeconds` the body takes `SuffocationDamage`
   (`DamageType.Suffocation`). A dead body's tank is kept full, so whoever comes back breathes.
-- The first flight of a run, from the start to the shop, has its own supply (`First Flight Seconds` 240): while DiveModule's
+- The first flight of a run, from the start to the shop, has its own supply (`First Flight Seconds` 150 since 2026-12-20,
+  was 240: enough without hurrying, see DiveTutorialModule): while DiveModule's
   `DiveFirstFlightModel` has the player, the tank is that big.
 - What the local player sees and hears (`Scripts/AirLoss`, since 2026-12-19, no text): `AirLossSystem` drives
   `AirLossView.prefab` (two global volumes, priority 110 / 111) and `AirLossHeart` (`event:/Gameplay/Sfx/Player/player_heart`,

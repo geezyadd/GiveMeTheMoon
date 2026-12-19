@@ -11,6 +11,9 @@
         "Features.CameraModule",
         "Features.CameraModule.Contracts",
         "Features.CharacterMovableModule",
+        "Features.PlayerLifeModule",
+        "Features.ShipModule",
+        "NetworkModelModule",
         "Game.Connection",
         "Mirror",
         "Zenject"

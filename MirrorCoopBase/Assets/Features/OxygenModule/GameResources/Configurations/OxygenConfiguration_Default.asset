@@ -18,7 +18,7 @@ MonoBehaviour:
   _suffocationDamage: 20
   _suffocationTickSeconds: 1
   _lowShare: 0.3
-  _firstFlightSeconds: 240
+  _firstFlightSeconds: 150
   _airLossView: {fileID: 3589780347002265838, guid: d1b58178d2eb1c5408b8753be38edb46, type: 3}
   _darkenFromSeconds: 10
   _mostBlackoutAlive: 0

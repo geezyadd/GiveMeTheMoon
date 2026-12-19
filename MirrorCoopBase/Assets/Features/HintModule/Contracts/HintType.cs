@@ -38,6 +38,7 @@ namespace Features.HintModule.Contracts {
         FlyToRock = 33,
         StandOnRock = 34,
         WalkOnRock = 35,
-        AimAtRock = 36
+        AimAtRock = 36,
+        GetToPlatform = 37
     }
 }

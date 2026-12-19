@@ -79,6 +79,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.DiveModule.DiveRockBreakModel>().AsSingle();
             Container.Bind<Features.DiveModule.DiveCrystalCountModel>().AsSingle();
             Container.Bind<Features.DiveTutorialModule.DiveTutorialModel>().AsSingle();
+            Container.Bind<Features.DiveTutorialModule.Gathering.DiveGatheringMarkModel>().AsSingle();
+            Features.DiveTutorialModule.Gathering.Generated.DiveGatheringModelInstaller.Install(Container);
             Container.Bind<Features.HintModule.Contracts.GuideHintModel>().AsSingle();
             Container.Bind<Features.ExplosionModule.Stage.ExplosionStageModel>().AsSingle();
             Container.Bind<CameraShakeModel>().AsSingle();
@@ -176,6 +178,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<WatcherSwarmModel>().AsSingle();
             Container.Bind<WatcherClaimsModel>().AsSingle();
             Container.Bind<MusicMuteModel>().AsSingle();
+            Container.Bind<SessionMusicModel>().AsSingle();
             Container.Bind<HudVisibilityModel>().AsSingle();
             Container.Bind<LocalTelescopeModel>().AsSingle();
             Container.Bind<TelescopeObserversModel>().AsSingle();
