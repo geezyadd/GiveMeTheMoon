@@ -14,6 +14,8 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
         [SerializeField, Min(0f)] private float _pushAcceleration = 3f;
         [Tooltip("The move keys never push faster than this, meters per second.")]
         [SerializeField, Min(0f)] private float _maxPushSpeedMetersPerSecond = 4f;
+        [Tooltip("How fast the push turns toward the direction the move keys ask for, per second: 4 takes a quarter of a second from none to full and half a second from one side to the other. 0: at once.")]
+        [SerializeField, Min(0f)] private float _pushTurnPerSecond = 4f;
         [Tooltip("How fast the body turns to fly head first along its flight, per second (exponential; 2 is about a second and a half).")]
         [SerializeField, Min(0f)] private float _headFirstTurnPerSecond = 2f;
         [Tooltip("Slower than this, meters per second, the body keeps the turn it has instead of following the flight.")]
@@ -25,6 +27,7 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
         public float DriftSpeedMetersPerSecond => _driftSpeedMetersPerSecond;
         public float PushAcceleration => _pushAcceleration;
         public float MaxPushSpeedMetersPerSecond => _maxPushSpeedMetersPerSecond;
+        public float PushTurnPerSecond => _pushTurnPerSecond;
 
         public CharacterDriftSettings() {
         }

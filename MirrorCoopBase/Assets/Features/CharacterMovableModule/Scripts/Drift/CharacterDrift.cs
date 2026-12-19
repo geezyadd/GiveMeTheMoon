@@ -8,7 +8,7 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
     // ragdoll, or the capsule) is weightless and the movement neither walks nor jumps. On the peer that simulates the
     // body for real (its owner; the server for an AI body) each physics step the velocity fades to a slow drift
     // (CharacterDriftMotion) and the move keys push it a little along the view (an AI body: its controls'
-    // IDriftSteering), but not while the body lies limp in a knockdown: then it only drifts. A copy of someone else's
+    // IDriftSteering), the push turning toward the keys over a moment (CharacterDriftPushDirection), but not while the body lies limp in a knockdown: then it only drifts. A copy of someone else's
     // body keeps its velocity: the packets bring the owner's, push and fade together. A copy that faded on its own
     // between packets lost speed every step (at 26 m/s about 0.6 m/s a step) and got it back with each packet: a
     // steady shake.
@@ -17,6 +17,7 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
         [SerializeField] private CharacterMovableBase _movable;
 
         private readonly CharacterDriftMotion _motion = new CharacterDriftMotion();
+        private readonly CharacterDriftPushDirection _pushDirection = new CharacterDriftPushDirection();
 
         private CharacterInputBuffer _characterInputBuffer;
         private ILocalViewDirectionSource _localViewDirectionSource;
@@ -59,7 +60,8 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
                 return;
 
             // On a rock's surface the move keys walk it (SurfaceStance), they do not push.
-            Vector3 push = _movable.IsKnockedDown || _movable.SurfaceStance.IsStanding ? Vector3.zero : ReadPush();
+            Vector3 wanted = _movable.IsKnockedDown || _movable.SurfaceStance.IsStanding ? Vector3.zero : ReadPush();
+            Vector3 push = _pushDirection.Step(wanted, _settings.PushTurnPerSecond, Time.fixedDeltaTime);
             body.SetVelocity(_motion.Step(body.Velocity, push, _settings, Time.fixedDeltaTime, _driftPushScaleModel.Scale * OwnPushScale()));
         }
 
@@ -69,6 +71,7 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
                 return;
 
             _settings = settings;
+            _pushDirection.Reset();
             _movable.SetDrifting(true);
         }
 
