@@ -9,6 +9,11 @@ namespace Features.DiveModule.Editor.Tests {
         public void WhenCrystalsAreOffered_ThenOnlyTheRoomLeftIsTaken(int offered, int carried, int capacity, int fitting) =>
             Assert.AreEqual(fitting, CrystalPocketRule.Fitting(offered, carried, capacity));
 
+        [TestCase(10, 10, 83, 83)]
+        [TestCase(4, 10, 83, 33)]
+        public void WhenCrystalsArePickedUp_ThenTheyAreWorthTheirShare(int crystals, int all, long worth, long share) =>
+            Assert.AreEqual(share, CrystalPocketRule.WorthOf(crystals, all, worth));
+
         [TestCase(10, 80, 40, 5)]
         [TestCase(10, 80, 79, 1)]
         [TestCase(10, 80, 80, 0)]

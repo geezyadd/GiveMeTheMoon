@@ -1,5 +1,6 @@
 using Features.CharacterMovableModule.Scripts;
 using Features.DiveModule.Generated;
+using Features.PlayerLifeModule.Scripts;
 using Features.UpgradeModule;
 using Mirror;
 using UnityEngine;
@@ -12,6 +13,7 @@ namespace Features.DiveModule {
     public sealed class PlayerCrystals : PlayerCrystalsBridge {
         [SerializeField] private CharacterMovableBase _movable;
 
+        private PlayerLifeBody _life;
         private DiveCrystalCountModel _count;
         private DiveAsteroidFieldConfiguration _configuration;
         private IUpgradeLevelsService _upgrades;
@@ -19,7 +21,7 @@ namespace Features.DiveModule {
         public long Worth =>
             Bound != null ? Bound.Worth : 0;
 
-        private int Carried =>
+        public int Carried =>
             Bound != null ? Bound.Count : 0;
 
         private int Capacity =>
@@ -28,6 +30,9 @@ namespace Features.DiveModule {
         public Vector3 Position =>
             _movable.DrivenBody.Position;
 
+        public bool IsAlive =>
+            _life.Life != null && _life.LifeState == PlayerLifeState.Alive;
+
         [Inject]
         private void InjectDependencies(DiveCrystalCountModel count, DiveAsteroidFieldConfiguration configuration,
             IUpgradeLevelsService upgrades) {
@@ -35,6 +40,9 @@ namespace Features.DiveModule {
             _configuration = configuration;
             _upgrades = upgrades;
         }
+
+        private void Awake() =>
+            _life = GetComponent<PlayerLifeBody>();
 
         private void Update() {
             if (isLocalPlayer && Bound != null)
@@ -46,8 +54,8 @@ namespace Features.DiveModule {
             CrystalPocketRule.Fitting(crystals, Carried, Capacity);
 
         [Server]
-        public void ServerAdd(int crystals, int price) =>
-            ServerSetState(new PlayerCrystalsState { Count = Carried + crystals, Worth = Worth + (long)crystals * price });
+        public void ServerAdd(int crystals, long worth) =>
+            ServerSetState(new PlayerCrystalsState { Count = Carried + crystals, Worth = Worth + worth });
 
         // Takes this much out of the pocket, or what is left in it, and gives what was taken.
         [Server]

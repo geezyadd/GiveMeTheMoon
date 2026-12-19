@@ -15,7 +15,7 @@ namespace Features.DiveModule {
                 return;
 
             if (collector.TryGetComponent(out PlayerCrystals crystals))
-                crystals.ServerAdd(rock.ServerCollectedCount, sizeClass.CrystalPrice);
+                crystals.ServerAdd(rock.ServerCollectedCount, (long)rock.ServerCollectedCount * sizeClass.CrystalPrice);
         }
 
         // A run starts with empty pockets: the models outlive the last run.

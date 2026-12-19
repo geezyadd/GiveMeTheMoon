@@ -1,0 +1,77 @@
+using System;
+using Features.AudioModule;
+using Features.OxygenModule.Scripts.Generated;
+using Features.PlayerLifeModule.Scripts;
+using UnityEngine;
+using Zenject;
+using Object = UnityEngine.Object;
+
+namespace Features.OxygenModule.Scripts {
+    // The local player sees and hears the air running out: the view goes dark (AirLossRule), the heart beats, black and
+    // silent while they are dead and wait to come back, and clears again. Only where the dead come back by themselves: elsewhere they watch the others.
+    public sealed class AirLossSystem : ITickable, IDisposable {
+        private readonly IPlayerBodyRegistry _playerBodyRegistry;
+        private readonly PlayerRespawnModel _respawnModel;
+        private readonly OxygenConfiguration _configuration;
+        private readonly AirLossHeart _heart;
+
+        private PlayerLifeBody _body;
+        private PlayerOxygen _oxygen;
+        private AirLossView _view;
+        private float _edges;
+        private float _blackout;
+
+        public AirLossSystem(IPlayerBodyRegistry playerBodyRegistry, PlayerRespawnModel respawnModel,
+            OxygenConfiguration configuration, IAudioService audioService) {
+            _heart = new AirLossHeart(audioService, configuration.HeartSound);
+            _playerBodyRegistry = playerBodyRegistry;
+            _respawnModel = respawnModel;
+            _configuration = configuration;
+        }
+
+        public void Dispose() {
+            _heart.Dispose();
+            if (_view != null)
+                Object.Destroy(_view.gameObject);
+        }
+
+        public void Tick() {
+            ReadWanted(out float edges, out float blackout, out bool isDead);
+            float step = _configuration.DarkenPerSecond * Time.deltaTime;
+            float nextEdges = Mathf.MoveTowards(_edges, edges, step);
+            float nextBlackout = Mathf.MoveTowards(_blackout, blackout, step);
+            _heart.Show(isDead || nextEdges <= 0f ? 0f : Mathf.Lerp(_configuration.HeartStartVolume, 1f, nextEdges));
+            if (nextEdges == _edges && nextBlackout == _blackout)
+                return;
+
+            _edges = nextEdges;
+            _blackout = nextBlackout;
+            if (_view == null) {
+                _view = Object.Instantiate(_configuration.AirLossView);
+                Object.DontDestroyOnLoad(_view.gameObject);
+            }
+
+            _view.Show(_edges, _blackout);
+        }
+
+        private void ReadWanted(out float edges, out float blackout, out bool isDead) {
+            isDead = false;
+            edges = 0f;
+            blackout = 0f;
+            if (_body != _playerBodyRegistry.LocalBody) {
+                _body = _playerBodyRegistry.LocalBody;
+                _oxygen = _body != null ? _body.GetComponent<PlayerOxygen>() : null;
+            }
+
+            IReadOnlyPlayerOxygenModel tank = _oxygen != null ? _oxygen.Tank : null;
+            if (_respawnModel.IsOn == false || _body == null || _body.Life == null || tank == null ||
+                tank.TankSeconds <= 0f || _body.Life.MaxHealth <= 0f)
+                return;
+
+            isDead = _body.LifeState == PlayerLifeState.Dead;
+            edges = isDead ? 1f : AirLossRule.Edges(tank.Oxygen, _configuration.DarkenFromSeconds);
+            blackout = AirLossRule.Blackout(tank.Oxygen, _body.Life.Health / _body.Life.MaxHealth,
+                _configuration.MostBlackoutAlive, isDead);
+        }
+    }
+}

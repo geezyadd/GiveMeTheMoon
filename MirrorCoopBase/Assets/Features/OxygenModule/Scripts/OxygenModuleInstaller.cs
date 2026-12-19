@@ -2,7 +2,9 @@ using Zenject;
 
 namespace Features.OxygenModule.Scripts {
     public sealed class OxygenModuleInstaller : Installer<OxygenModuleInstaller> {
-        public override void InstallBindings() =>
+        public override void InstallBindings() {
             Container.BindInterfacesTo<OxygenSystem>().AsSingle();
+            Container.BindInterfacesTo<AirLossSystem>().AsSingle();
+        }
     }
 }

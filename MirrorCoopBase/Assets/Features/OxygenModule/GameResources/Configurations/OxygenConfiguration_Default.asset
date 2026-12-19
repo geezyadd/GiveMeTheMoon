@@ -13,8 +13,21 @@ MonoBehaviour:
   m_Name: OxygenConfiguration_Default
   m_EditorClassIdentifier: 
   _tankUpgrade: {fileID: 11400000, guid: 425bb3ea419158043b5a8927e95b3db7, type: 2}
-  _spendsAir: 0
+  _spendsAir: 1
   _refillSeconds: 3
   _suffocationDamage: 20
   _suffocationTickSeconds: 1
   _lowShare: 0.3
+  _firstFlightSeconds: 240
+  _airLossView: {fileID: 3589780347002265838, guid: d1b58178d2eb1c5408b8753be38edb46, type: 3}
+  _darkenFromSeconds: 10
+  _mostBlackoutAlive: 0
+  _darkenPerSecond: 1.2
+  _heartSound:
+    Guid:
+      Data1: -940791129
+      Data2: 1148361044
+      Data3: 1670323366
+      Data4: -672201523
+    Path: event:/Gameplay/Sfx/Player/player_heart
+  _heartStartVolume: 0.25

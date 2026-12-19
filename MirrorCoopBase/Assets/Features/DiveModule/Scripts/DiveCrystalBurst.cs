@@ -1,6 +1,5 @@
 using System;
 using Features.CharacterMovableModule.Scripts;
-using Mirror;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zenject;
@@ -43,7 +42,7 @@ namespace Features.DiveModule {
         private void OnBroke(DiveRockBreak rockBreak) {
             int count = rockBreak.SizeClass.CrystalCount;
             if (count <= 0 || _crystals.Length == 0 ||
-                TryFindPlayer(rockBreak.CollectorNetId, out CharacterMovableBase player) == false)
+                DiveCrystalTarget.TryFind(rockBreak.CollectorNetId, out CharacterMovableBase player) == false)
                 return;
 
             float distance = Vector3.Distance(player.DrivenBody.Position, rockBreak.Point);
@@ -81,12 +80,6 @@ namespace Features.DiveModule {
                     if (isCollected)
                         _collect.Collect(player, flown, strength);
                 });
-        }
-
-        private static bool TryFindPlayer(uint netId, out CharacterMovableBase player) {
-            player = null;
-            return NetworkClient.spawned.TryGetValue(netId, out NetworkIdentity identity) && identity != null &&
-                identity.TryGetComponent(out player);
         }
     }
 }

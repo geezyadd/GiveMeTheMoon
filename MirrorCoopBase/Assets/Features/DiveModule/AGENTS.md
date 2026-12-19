@@ -13,7 +13,7 @@ Prototype. Checked on the host in Play mode: 25 asteroids spawn in `DiveScene`, 
 moves them, one put over the platform falls and lies on it. **Not checked with two players.**
 
 ## Assembly
-`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, CharacterMovableModule and FloatingControllerModule for the player's body, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`, AudioModule and FMODUnity for the break sound, CameraModule, Game.Connection and GameCoreModule.Contracts for the opening shot).
+`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, CharacterMovableModule and FloatingControllerModule for the player's body, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`, AudioModule and FMODUnity for the break sound, PlayerLifeModule (same layer, it does not know this one) for deaths and the respawn place, CameraModule, Game.Connection and GameCoreModule.Contracts for the opening shot).
 - `DiveAsteroidField` (NetworkBehaviour on the `DiveAsteroidField` scene object in `DiveScene`; refs: the
   `DiveAsteroidSpawner` next to it, which holds the shape prefabs and spawns): on the first frame the server side and the injection are both there, the server lays the field out around
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
@@ -171,6 +171,19 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   Small 0–0.6, Medium 0.2–1, Large 0.6–1; gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 1.5–2.5 m, 240 kg (was 0.8–1.5 m, 45 kg); Medium
   20 × 2.5–3.5 m, 800 kg; Large 0 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
+
+## Death (2026-12-19, `Scripts/Death`)
+All on the scene object `DiveDeath` (with its own `NetworkIdentity`):
+- `DiveRespawnPlace` gives PlayerLifeModule the respawn place, `DiveShopPlaces` in front of the trader: a dead player is back
+  there after `Respawn Delay` 3 s, with full health and air, and a dead crew does not go to the lobby.
+- `DiveDroppedCrystals` (server, a `SyncList` of `DiveCrystalDrop`): the pocket of the dead falls out where they died and hangs
+  there for the rest of the run. Any living player within 6 m takes as many as fit, each worth its share
+  (`CrystalPocketRule.WorthOf`); the rest stays. `DiveDroppedCrystalsView` shows them on every peer, late ones included.
+  Carried items fall out by the inventory's own drop and hang as any loose item.
+- `DiveFirstFlight`: who is on the way from the start to the shop (`DiveFirstFlightModel`, server), ended within 40 m of the
+  shop; OxygenModule gives them a bigger supply. Not begun with `Starts At Shop`.
+Crystals of a broken rock go to the nearest **living** player. Checked on the host: suffocated 90 m off with 12 crystals and
+a drill, back at the shop, returned and took all 12. **Not checked with two players.**
 
 ## Selling the crystals (2026-12-19, `Scripts/Sale`)
 A living player within `Range` (8 m) of the trader's shop sells the pocket crystal by crystal: ShopModule's `CrystalTrader`

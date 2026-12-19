@@ -36,6 +36,15 @@ namespace Features.DiveModule {
             _look.Begin(configuration);
         }
 
+        // A crystal that hangs where it was thrown goes into this target now, after the wait.
+        public void SendTo(Func<Vector3?> findTarget, float holdSeconds, float flySeconds, Action<Vector3> arrived) {
+            _throw = new DiveCrystalThrow(transform.position, Vector3.zero, _throw.SpinDegreesPerSecond,
+                _throw.SlowdownSeconds, _age + holdSeconds, flySeconds);
+            _findTarget = findTarget;
+            _arrived = arrived;
+            _lastTarget = findTarget() ?? transform.position;
+        }
+
         // After the target has moved in this frame.
         private void LateUpdate() {
             Vector3 target = _findTarget() ?? _lastTarget;

@@ -107,6 +107,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
 #endif
             WalletModelInstaller.Install(Container);
             PlayerLifeModelInstaller.Install(Container);
+            Container.Bind<Features.PlayerLifeModule.Scripts.PlayerRespawnModel>().AsSingle();
+            Container.Bind<Features.DiveModule.DiveFirstFlightModel>().AsSingle();
             PlayerHandModelInstaller.Install(Container);
             PlayerInventoryModelInstaller.Install(Container);
             PlayerOxygenModelInstaller.Install(Container);

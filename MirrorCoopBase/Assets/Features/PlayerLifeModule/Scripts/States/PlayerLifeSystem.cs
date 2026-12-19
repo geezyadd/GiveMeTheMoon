@@ -11,7 +11,8 @@ using Zenject;
 
 namespace Features.PlayerLifeModule.Scripts {
     // Server: one life state machine per connected player, the return to the lobby when the whole crew is dead or the
-    // ship's hull is destroyed, the revive on a new map and the revive of one player on the ship's deck.
+    // ship's hull is destroyed, the revive on a new map and the revive of one player. A scene with a respawn place
+    // (PlayerRespawnModel) brings its dead back, so there a dead crew does not go to the lobby.
     public sealed class PlayerLifeSystem : IInitializable, IDisposable, ITickable, IGameplaySession, IPlayerLifeReviver {
         private const string REVIVE_ERROR = "Player {0} cannot be revived: not dead, not spawned or no deck spawn point.";
 
@@ -27,6 +28,7 @@ namespace Features.PlayerLifeModule.Scripts {
         private readonly List<IPlayerLifeStateMachine> _machines = new();
         private readonly List<PlayerKey> _knownKeys = new();
         private readonly CrewLobbyReturnSchedule _lobbyReturn = new();
+        private readonly PlayerRespawnModel _respawnModel;
 
         public PlayerLifeSystem(
             IPlayerBodyRegistry playerBodyRegistry,
@@ -36,7 +38,9 @@ namespace Features.PlayerLifeModule.Scripts {
             IConnectionSessionService connectionSessionService,
             PlayerLifeConfiguration playerLifeConfiguration,
             IShipDeckSpawnPoints shipDeckSpawnPoints,
-            IShipHullEvents shipHullEvents) {
+            IShipHullEvents shipHullEvents,
+            PlayerRespawnModel respawnModel) {
+            _respawnModel = respawnModel;
             _playerBodyRegistry = playerBodyRegistry;
             _playerLifeRegistry = playerLifeRegistry;
             _allDeadRule = allDeadRule;
@@ -90,9 +94,16 @@ namespace Features.PlayerLifeModule.Scripts {
             if (CanServerRevive(key) == false)
                 throw new InvalidOperationException(string.Format(REVIVE_ERROR, key));
 
-            TryFindMachine(key, out PlayerLifeBody body, out IPlayerLifeStateMachine machine);
-            // Moved while still frozen and hidden: the Alive state unfreezes it already on the deck.
-            body.ServerTeleport(_shipDeckSpawnPoints.TakeSpawnPose());
+            ServerReviveAt(key, _shipDeckSpawnPoints.TakeSpawnPose());
+        }
+
+        public void ServerReviveAt(PlayerKey key, Pose pose) {
+            if (TryFindMachine(key, out PlayerLifeBody body, out IPlayerLifeStateMachine machine) == false
+                || machine.State != PlayerLifeState.Dead)
+                throw new InvalidOperationException(string.Format(REVIVE_ERROR, key));
+
+            // Moved while still frozen and hidden: the Alive state unfreezes it already in its new place.
+            body.ServerTeleport(pose);
             machine.Revive();
         }
 
@@ -167,7 +178,7 @@ namespace Features.PlayerLifeModule.Scripts {
 
         private void EvaluateAllDead() =>
             _lobbyReturn.SetAllDead(
-                _allDeadRule.AreAllDead(_machines),
+                _respawnModel.IsOn == false && _allDeadRule.AreAllDead(_machines),
                 Time.time + _playerLifeConfiguration.AllDeadReturnDelay);
     }
 }
