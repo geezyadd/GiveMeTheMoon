@@ -32,6 +32,7 @@ namespace Features.DiveModule {
         private DiveRockBreakModel _breakModel;
         private Features.VfxModule.IVfxService _vfx;
         private IAudioService _audio;
+        private DiveRockShineSound _shineSound;
 
         // Server: the rock ran out of health and is about to be removed (it is still whole and in its place).
         public event System.Action<DiveAsteroidHealth> ServerBroken;
@@ -58,6 +59,7 @@ namespace Features.DiveModule {
             _breakModel = breakModel;
             _vfx = vfx;
             _audio = audio;
+            _shineSound = new DiveRockShineSound(audio, configuration.ShineSound);
         }
 
         public override void OnStartServer() {
@@ -74,8 +76,16 @@ namespace Features.DiveModule {
             ShowCracks();
         }
 
-        public override void OnStopClient() =>
+        public override void OnStopClient() {
             _crackList.Callback -= OnCracksChanged;
+            _shineSound?.Dispose();
+        }
+
+        private void Update() =>
+            _shineSound?.Advance(transform.position, Time.deltaTime / Mathf.Max(_configuration.ShaftFlySeconds, 0.01f));
+
+        private void OnDestroy() =>
+            _shineSound?.Dispose();
 
         public void ServerReceiveHit(in WeaponHit hit) {
             // A weapon that breaks by time takes a share of the rock, whatever its size.
@@ -160,11 +170,17 @@ namespace Features.DiveModule {
                 _cracks.Show(_crackList, transform, MaxHealth, (int)netId, _configuration);
         }
 
+        // As loud as the rock is bright, and a smaller rock is quieter.
+        private float ShineVolume(float damage) =>
+            DiveAsteroidHealthRule.Glow(damage, _configuration.GlowStartDamage)
+            * DiveRockGlowSize.LoudestShine(transform.localScale.x, _configuration.ShineFullVolumeSize, _configuration.ShineLeastVolume);
+
         private void ShowDamage() {
             float damage = DiveAsteroidHealthRule.Damage(_health, MaxHealth);
             _tint.Show(DiveAsteroidHealthRule.Tint(damage, _configuration.BrokenTint));
             if (_glow != null)
                 _glow.Show(damage, _configuration);
+            _shineSound?.Show(IsAlive ? ShineVolume(damage) : 0f);
         }
     }
 }

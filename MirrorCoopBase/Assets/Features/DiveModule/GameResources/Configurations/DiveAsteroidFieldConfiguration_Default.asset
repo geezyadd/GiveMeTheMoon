@@ -49,6 +49,15 @@ MonoBehaviour:
   _breakFlashScalePerMeter: 0.3
   _breakSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
   _breakSparksScalePerMeter: 1.6
+  _shineSound:
+    Guid:
+      Data1: -1790141303
+      Data2: 1119078167
+      Data3: 244344206
+      Data4: -218105364
+    Path: event:/Gameplay/Sfx/Rock/rock_shine
+  _shineFullVolumeSize: 13.5
+  _shineLeastVolume: 0.25
   _breakSound:
     Guid:
       Data1: -1059925349
@@ -94,7 +103,7 @@ MonoBehaviour:
       Data3: -1968597847
       Data4: -432145160
     Path: event:/Gameplay/Sfx/Gems/green_gem_earn
-  _collectPitchStepSemitones: 1
+  _collectPitchStepSemitones: 0
   _collectPitchMaxSemitones: 12
   _collectPitchResetSeconds: 2
   _sizeClasses:

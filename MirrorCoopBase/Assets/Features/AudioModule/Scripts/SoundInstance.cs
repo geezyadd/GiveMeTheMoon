@@ -42,6 +42,12 @@ namespace Features.AudioModule {
                 _instance.set3DAttributes(position.To3DAttributes());
         }
 
+        // How loud it is, 0 silent to 1 as the event is mixed; on top of what the event and its bus do.
+        public void SetVolume(float volume) {
+            if (_isDisposed == false && _instance.isValid())
+                _instance.setVolume(Mathf.Clamp01(volume));
+        }
+
         // fadeOut: lets the event's own fade (AHDSR release) play out; false cuts it at once.
         public void Stop(bool fadeOut = true) {
             if (_instance.isValid())

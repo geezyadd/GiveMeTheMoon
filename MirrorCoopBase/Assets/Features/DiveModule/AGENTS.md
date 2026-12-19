@@ -64,8 +64,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   hook them. Numbers in the configuration's "Crystals out of a broken rock" block. **Counting (since 2026-12-19, local only)**: every crystal
   that goes into the local player adds one to `DiveCrystalCountModel` (plain, bound in `DataInstaller`; reset when
   `DiveCrystalCollect` is destroyed with the dive scene), and that player alone hears the configuration's `Collect Sound`
-  (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), each crystal in a row higher than the last (`DiveCrystalPitchClimb`): `Collect
-  Pitch Step Semitones` 1 (0 turns it off), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. The HUD shows it top right: `UI/DiveCrystalCounterView` on the
+  (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), always at its own pitch; it can climb with every crystal in a row (`DiveCrystalPitchClimb`), **off for now**: `Collect
+  Pitch Step Semitones` 0 (1 is a semitone a crystal), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. The HUD shows it top right: `UI/DiveCrystalCounterView` on the
   `CrystalCounter` object of `GameHudWindow.prefab` (LobbyModule) with `DiveCrystalCounterPresenter`, hidden at none,
   swelling and turning green for a moment at every crystal (`Pulse Size` 0.35, `Max Pulse Size` 0.8, `Settle Seconds`
   0.25 on the view). The count is this peer's picture: not synced, not saved, lost on a rejoin, and gives nothing. A real
@@ -140,6 +140,11 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 (0.4, 1, 0.55), plus `FlashLight`: a one-particle emitter whose Lights module lights a green point light (template
 `FlashLightTemplate`, intensity 25 (was 8) rising in 0.06 s and fading over 0.7 s, range 20 m (was 12))) at the rock's middle on every peer, scaled by `Break Flash Scale Per Meter` 0.3 (was 0.2) per
   metre of the rock's size.
+- **Shine sound** (2026-12-19): while a rock glows (past `Glow Start Damage`) `DiveAsteroidHealth` plays the
+  configuration's `Shine Sound` (`event:/Gameplay/Sfx/Rock/rock_shine`, looped, 3D up to 70 m) at the rock on every peer
+  until it breaks (`DiveRockShineSound`), as loud as the rock is bright (`DiveAsteroidHealthRule.Glow`, the light's own
+  curve, reached over `Shaft Fly Seconds`) and quieter the smaller the rock (`DiveRockGlowSize.LoudestShine`: full from
+  `Shine Full Volume Size` 13.5 m, the T4 rocks, down toward `Shine Least Volume` 0.25).
 - **Break sound** (2026-12-19): `Burst` plays the configuration's `Break Sound` (`event:/Gameplay/Sfx/Rock/rock_break`)
   once at the rock's middle on every peer. It is a 3D event, heard up to 20 m (its spatializer in FMOD Studio).
 - **Break sparks** (2026-12-17): with the flash, `Burst` plays `Break Sparks` once at the rock's middle on every peer,

@@ -33,7 +33,7 @@ namespace Features.DiveModule {
         public override void Show(float damage, DiveAsteroidFieldConfiguration configuration) {
             _configuration = configuration;
             _damage = damage;
-            _target = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(configuration.GlowStartDamage, 1f, damage));
+            _target = DiveAsteroidHealthRule.Glow(damage, configuration.GlowStartDamage);
             if (_target <= 0f)
                 Apply(1f);
         }

@@ -89,6 +89,9 @@
 		<property name="volume">
 			<value>-8.5</value>
 		</property>
+		<property name="pitch">
+			<value>-3.79999995</value>
+		</property>
 		<relationship name="effectChain">
 			<destination>{4d29b687-c3f4-4eff-a446-53e4b36d83b8}</destination>
 		</relationship>

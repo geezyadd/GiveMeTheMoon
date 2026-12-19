@@ -7,5 +7,9 @@ namespace Features.DiveModule {
     public static class DiveRockGlowSize {
         public static float Share(float rockSize, float referenceSize, float falloff) =>
             rockSize <= referenceSize ? 1f : Mathf.Pow(referenceSize / rockSize, falloff);
+
+        // The loudest a rock's shine sound gets: the bigger the rock the louder, from leastVolume up to 1 at fullSize.
+        public static float LoudestShine(float rockSize, float fullSize, float leastVolume) =>
+            Mathf.Lerp(leastVolume, 1f, rockSize / Mathf.Max(fullSize, 0.01f));
     }
 }

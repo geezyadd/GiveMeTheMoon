@@ -90,6 +90,13 @@ namespace Features.DiveModule {
         [SerializeField] private Features.VfxModule.VfxDefinition _breakSparks;
         [Tooltip("The sparks' scale per metre of the rock's size: at 1 they end just past the rock's surface.")]
         [SerializeField, Min(0f)] private float _breakSparksScalePerMeter = 1.6f;
+        [Header("Shine sound")]
+        [Tooltip("The looped sound of a rock that glows (past Glow Start Damage) until it breaks, at the rock on every peer.")]
+        [SerializeField] private FMODUnity.EventReference _shineSound;
+        [Tooltip("Rocks of this size, metres, and bigger shine at the sound's full volume just before the break; smaller ones stay quieter.")]
+        [SerializeField, Min(0.1f)] private float _shineFullVolumeSize = 13.5f;
+        [Tooltip("The loudest the tiniest rock shines, as a share of the full volume; the sizes between go evenly up to 1.")]
+        [SerializeField, Range(0f, 1f)] private float _shineLeastVolume = 0.25f;
         [Header("Break sound")]
         [Tooltip("The sound of a rock that breaks, played once at its middle on every peer.")]
         [SerializeField] private FMODUnity.EventReference _breakSound;
@@ -204,6 +211,9 @@ namespace Features.DiveModule {
         public float BreakFlashScalePerMeter => _breakFlashScalePerMeter;
         public Features.VfxModule.VfxDefinition BreakSparks => _breakSparks;
         public float BreakSparksScalePerMeter => _breakSparksScalePerMeter;
+        public FMODUnity.EventReference ShineSound => _shineSound;
+        public float ShineFullVolumeSize => _shineFullVolumeSize;
+        public float ShineLeastVolume => _shineLeastVolume;
         public FMODUnity.EventReference BreakSound => _breakSound;
         public Features.CameraModule.Contracts.CameraShakeProfile BreakShake => _breakShake;
         public float BreakReachPerMeter => _breakReachPerMeter;

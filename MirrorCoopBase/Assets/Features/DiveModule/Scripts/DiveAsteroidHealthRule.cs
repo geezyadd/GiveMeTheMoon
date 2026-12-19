@@ -3,6 +3,11 @@ using UnityEngine;
 namespace Features.DiveModule {
     // How much health an asteroid of a size has, what a hit leaves of it and how dark the damage shows it.
     public static class DiveAsteroidHealthRule {
+        // How much a rock glows at this damage: 0 up to the start, then softly to 1 at the break. The light and the
+        // shine sound both take it.
+        public static float Glow(float damage, float startDamage) =>
+            Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(startDamage, 1f, damage));
+
         public static float MaxHealth(float size, float healthPerMeter) =>
             Mathf.Max(size * healthPerMeter, 1f);
 
