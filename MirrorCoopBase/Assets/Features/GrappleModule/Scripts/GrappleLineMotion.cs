@@ -61,7 +61,8 @@ namespace Features.GrappleModule {
             float age = now - _waveStart;
             float left = Mathf.Clamp01(1f - age / _configuration.LineWaveSeconds);
             Wave = _waveAmplitude * left * left;
-            WavePhase = age * _configuration.LineWaveFrequency * 2f * Mathf.PI;
+            // Before the first shake its age is endless, and the sine of an endless phase is NaN.
+            WavePhase = left <= 0f ? 0f : age * _configuration.LineWaveFrequency * 2f * Mathf.PI;
             SwayDegrees = Mathf.Sin(now * _configuration.LineSwaySpeed * 2f * Mathf.PI) * _configuration.LineSwayDegrees;
             return isSnap;
         }

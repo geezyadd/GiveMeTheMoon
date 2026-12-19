@@ -53,6 +53,7 @@ using Features.SettingsModule;
 using Features.VfxModule;
 using Features.VoiceModule;
 using Features.HintModule.Installers;
+using Features.DiveTutorialModule.Installers;
 using Features.WeaponModule.Scripts;
 using Game.Connection;
 using Zenject;
@@ -105,6 +106,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             EmoteModuleInstaller.Install(Container);
             SpaceHazeModuleInstaller.Install(Container);
             HintModuleInstaller.Install(Container);
+            DiveTutorialModuleInstaller.Install(Container);
             CrewInviteModuleInstaller.Install(Container);
             CustomizationModuleInstaller.Install(Container);
             PirateModuleInstaller.Install(Container);

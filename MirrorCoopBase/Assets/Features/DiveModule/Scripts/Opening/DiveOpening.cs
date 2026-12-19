@@ -22,6 +22,11 @@ namespace Features.DiveModule.Opening {
         [SyncVar] private double _startTime;
         [SyncVar] private bool _isSkipped;
 
+        // This peer's player has the controls: the shot is over, or there was none.
+        public bool IsOver => _isBlown && _shot.IsOn == false;
+        // The run started at the shop, with the planet already gone.
+        public bool IsSkipped => _isSkipped;
+
         private ConnectionNetworkEvents _networkEvents;
         private DiveStartConfiguration _startConfiguration;
         private bool _isShown;

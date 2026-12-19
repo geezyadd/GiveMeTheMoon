@@ -7120,6 +7120,7 @@ GameObject:
   - component: {fileID: 1629987915}
   - component: {fileID: 1629987916}
   - component: {fileID: 1629987917}
+  - component: {fileID: 1629987930}
   m_Layer: 0
   m_Name: DiveAsteroidField
   m_TagString: Untagged
@@ -7305,6 +7306,19 @@ MonoBehaviour:
   _shot: {fileID: 1889241812}
   _reward: {fileID: 1629987917}
   _blastSeconds: 4.5
+--- !u!114 &1629987930
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629987907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1bc35130c47d1d54c99e6ebdd450fd65, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _opening: {fileID: 1629987916}
 --- !u!114 &1629987917
 MonoBehaviour:
   m_ObjectHideFlags: 0

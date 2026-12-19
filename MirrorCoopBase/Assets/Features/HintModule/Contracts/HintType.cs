@@ -33,6 +33,11 @@ namespace Features.HintModule.Contracts {
         HoldToShoot = 28,
         HoldToDrill = 29,
         Hit = 30,
-        DropOrThrow = 31
+        DropOrThrow = 31,
+        PullToRock = 32,
+        FlyToRock = 33,
+        StandOnRock = 34,
+        WalkOnRock = 35,
+        AimAtRock = 36
     }
 }

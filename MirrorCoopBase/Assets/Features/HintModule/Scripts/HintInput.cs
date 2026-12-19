@@ -4,6 +4,9 @@ namespace Features.HintModule {
         None = 0,
         Interact = 1,
         Fire = 2,
-        Release = 3
+        Release = 3,
+        Grapple = 4,
+        Move = 5,
+        Look = 6
     }
 }

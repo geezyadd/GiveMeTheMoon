@@ -35,6 +35,9 @@ namespace Features.HintModule.Editor.Tests {
                 Assert.AreEqual("E", labels.GetLabel(HintInput.Interact));
                 Assert.AreEqual("LMB", labels.GetLabel(HintInput.Fire));
                 Assert.AreEqual("Q", labels.GetLabel(HintInput.Release));
+                Assert.AreEqual("RMB", labels.GetLabel(HintInput.Grapple));
+                Assert.AreEqual("MOUSE", labels.GetLabel(HintInput.Look));
+                Assert.AreEqual("WASD", labels.GetLabel(HintInput.Move));
                 Assert.IsEmpty(labels.GetLabel(HintInput.None));
             } finally {
                 Object.DestroyImmediate(inputActions.asset);

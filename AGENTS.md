@@ -137,7 +137,7 @@ types.
   6. `Features.HandWeaponModule`, `Features.OxygenModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.HandHoldModule`, `Features.GrappleModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule), `Features.CustomizationModule`.
   7. `Features.ShopModule`, `Features.CrewInviteModule`,
-     `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
+     `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`.
   8. `Features.WatcherModule` (it needs ContractModule for the parcel).
   9. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
@@ -169,6 +169,7 @@ types.
 | [HandHoldModule](MirrorCoopBase/Assets/Features/HandHoldModule/AGENTS.md) | prototype: two players holding the right mouse button near each other grip; a soft joint between their chests on every peer and a line show it; either one lets go and both are free |
 | [GrappleModule](MirrorCoopBase/Assets/Features/GrappleModule/AGENTS.md) | prototype: the rope on the right mouse button; a press hooks where the camera aims (over the old hook), a miss lets go; the stretched rope pulls the player and a loose rock toward each other |
 | [DiveModule](MirrorCoopBase/Assets/Features/DiveModule/AGENTS.md) | the space dive's physical asteroids floating all around `DiveScene`'s platform, their health (broken by the hammer and guns, darkening as they lose it) |
+| [DiveTutorialModule](MirrorCoopBase/Assets/Features/DiveTutorialModule/AGENTS.md) | the tutorial after the dive's opening: aim at a rock, click or hold to get there, stand, walk; a marker on the rock with an arrow at the screen's edge |
 | [BackpackModule](MirrorCoopBase/Assets/Features/BackpackModule/AGENTS.md) | the player's backpack levels: bought one after another in the shop's Backpacks tab, a per-player synced level, a better one pulls the grapple rope harder |
 | [OxygenModule](MirrorCoopBase/Assets/Features/OxygenModule/AGENTS.md) | the player's air off the platforms: a per-player tank that runs down off a platform and refills on one, suffocation damage when empty, the HUD tank |
 | [EmoteModule](MirrorCoopBase/Assets/Features/EmoteModule/AGENTS.md) | the emote wheel (hold G, pick with the mouse, release) and the player's emotes, played through the animator on every peer from the replica packets |
@@ -296,6 +297,13 @@ How the sync flow, atomic models, `Scope` / `PerPlayer` registries and the gener
     `Container.BindInterfacesAndSelfTo<T>().AsSingle();`, not `Bind<T>()` plus `Bind(typeof(I...)).To<T>().FromResolve()`.
   - No `.NonLazy()` on a class that implements `IInitializable` or `ITickable`: Zenject already creates it at
     startup. `NonLazy` is only for a class with none of these interfaces that still has to exist from the start.
+- **A change of the controls changes what the game says about them, in the same change.** Whenever an input is changed
+  (what a button does, a click against a hold, which button does it, a new or removed action), update the hints
+  (`HintCatalog_Default`, the objects' `InteractionHint` lists) and the dive tutorial (its steps, `DiveTutorialStepRule`,
+  `DiveTutorialConfiguration_Default`): see [HintModule](MirrorCoopBase/Assets/Features/HintModule/AGENTS.md) and
+  [DiveTutorialModule](MirrorCoopBase/Assets/Features/DiveTutorialModule/AGENTS.md). A key's name on the screen follows
+  the binding by itself; what the button does is written by hand. If they are not updated, **tell the user so in every
+  report** until they are.
 - Verify every platform bug and feature in Play mode.
 - **All repository text is in English:** `.md` files (AGENTS.md, CLAUDE.md, docs, READMEs), code comments, commit
   messages. This holds even when the task or chat is in another language.

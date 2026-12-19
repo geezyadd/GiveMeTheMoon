@@ -16,93 +16,144 @@ MonoBehaviour:
   - _type: 1
     _text: Grab
     _input: 1
+    _press: 0
   - _type: 2
     _text: Sit
     _input: 1
+    _press: 0
   - _type: 3
     _text: Hold to move
     _input: 1
+    _press: 0
   - _type: 4
     _text: Hold to take off
     _input: 1
+    _press: 0
   - _type: 5
     _text: Needs an engine
     _input: 0
+    _press: 0
   - _type: 6
     _text: End of the route
     _input: 0
+    _press: 0
   - _type: 7
     _text: Shop
     _input: 1
+    _press: 0
   - _type: 8
     _text: Sonar
     _input: 1
+    _press: 0
   - _type: 9
     _text: Contracts
     _input: 1
+    _press: 0
   - _type: 10
     _text: Hire crew
     _input: 1
+    _press: 0
   - _type: 11
     _text: Crew is full
     _input: 0
+    _press: 0
   - _type: 12
     _text: Only at a station
     _input: 0
+    _press: 0
   - _type: 13
     _text: Steam is not running
     _input: 0
+    _press: 0
   - _type: 14
     _text: Steam overlay is off
     _input: 0
+    _press: 0
   - _type: 15
     _text: Start the run
     _input: 1
+    _press: 0
   - _type: 16
     _text: Only the host starts
     _input: 0
+    _press: 0
   - _type: 17
     _text: Start / stop
     _input: 1
+    _press: 0
   - _type: 18
     _text: Look
     _input: 1
+    _press: 0
   - _type: 19
     _text: Customize
     _input: 1
+    _press: 0
   - _type: 20
     _text: Insert card
     _input: 1
+    _press: 0
   - _type: 21
     _text: Needs a card
     _input: 0
+    _press: 0
   - _type: 22
     _text: Hold to repair
     _input: 2
+    _press: 0
   - _type: 23
     _text: Needs a wrench
     _input: 0
+    _press: 0
   - _type: 24
     _text: Needs a hammer
     _input: 0
+    _press: 0
   - _type: 25
     _text: Needs a radar
     _input: 0
+    _press: 0
   - _type: 26
     _text: Needs a turret
     _input: 0
+    _press: 0
   - _type: 27
     _text: Shoot
     _input: 2
+    _press: 0
   - _type: 28
     _text: Hold to shoot
     _input: 2
+    _press: 0
   - _type: 29
     _text: Hold to drill
     _input: 2
+    _press: 0
   - _type: 30
     _text: Hit
     _input: 2
+    _press: 0
   - _type: 31
     _text: Drop, hold to throw
     _input: 3
+    _press: 0
+  - _type: 32
+    _text: Pull closer
+    _input: 4
+    _press: 1
+  - _type: 33
+    _text: Fly there fast
+    _input: 4
+    _press: 2
+  - _type: 34
+    _text: Stand on the rock
+    _input: 4
+    _press: 2
+  - _type: 35
+    _text: Walk on the rock
+    _input: 5
+    _press: 0
+  - _type: 36
+    _text: Aim at the rock
+    _input: 6
+    _press: 0

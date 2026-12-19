@@ -36,7 +36,7 @@ namespace Features.HintModule.Editor.Tests {
         public void WhenObjectHasSeveralHints_ThenEachIsALineInOrder() {
             InteractionHint hint = AddHint(new[] { HintType.Grab, HintType.Sit }, new HintType[0], null);
 
-            IReadOnlyList<HintLine> lines = CreateService().Build(hint, true, null);
+            IReadOnlyList<HintLine> lines = CreateService().Build(new HintType[0], hint, true, null);
 
             CollectionAssert.AreEqual(new[] { "Grab", "Sit" }, lines.Select(line => line.Text));
             Assert.AreEqual(KEY, lines[0].Key);
@@ -46,7 +46,7 @@ namespace Features.HintModule.Editor.Tests {
         public void WhenObjectCannotBeUsed_ThenUnusableHintsHaveNoKey() {
             InteractionHint hint = AddHint(new[] { HintType.Grab }, new[] { HintType.NeedsWrench }, null);
 
-            IReadOnlyList<HintLine> lines = CreateService().Build(hint, false, null);
+            IReadOnlyList<HintLine> lines = CreateService().Build(new HintType[0], hint, false, null);
 
             Assert.AreEqual("Needs a wrench", lines.Single().Text);
             Assert.IsEmpty(lines.Single().Key);
@@ -56,7 +56,7 @@ namespace Features.HintModule.Editor.Tests {
         public void WhenProviderKnowsTheObject_ThenItsHintsReplaceTheObjectsOwn() {
             InteractionHint hint = AddHint(new[] { HintType.Grab }, new HintType[0], null);
 
-            IReadOnlyList<HintLine> lines = CreateService(new SitProvider()).Build(hint, true, null);
+            IReadOnlyList<HintLine> lines = CreateService(new SitProvider()).Build(new HintType[0], hint, true, null);
 
             Assert.AreEqual("Sit", lines.Single().Text);
         }
@@ -85,7 +85,7 @@ namespace Features.HintModule.Editor.Tests {
             InteractionHint hovered = AddHint(new[] { HintType.Grab }, new HintType[0], null);
             InteractionHint held = AddHint(new[] { HintType.Grab }, new HintType[0], null, HintType.NeedsWrench);
 
-            IReadOnlyList<HintLine> lines = CreateService().Build(hovered, true, held);
+            IReadOnlyList<HintLine> lines = CreateService().Build(new HintType[0], hovered, true, held);
 
             CollectionAssert.AreEqual(new[] { "Grab", "Needs a wrench" }, lines.Select(line => line.Text));
         }
@@ -94,7 +94,7 @@ namespace Features.HintModule.Editor.Tests {
         public void WhenNothingIsHovered_ThenOnlyHeldHintsAreShown() {
             InteractionHint held = AddHint(new[] { HintType.Grab }, new HintType[0], null, HintType.Sit);
 
-            Assert.AreEqual("Sit", CreateService().Build(null, false, held).Single().Text);
+            Assert.AreEqual("Sit", CreateService().Build(new HintType[0], null, false, held).Single().Text);
         }
 
         [Test]
@@ -102,7 +102,16 @@ namespace Features.HintModule.Editor.Tests {
             InteractionHint hovered = AddHint(new[] { HintType.Sit }, new HintType[0], null);
             InteractionHint held = AddHint(new[] { HintType.Grab }, new HintType[0], null, HintType.Sit);
 
-            Assert.AreEqual("Sit", CreateService().Build(hovered, true, held).Single().Text);
+            Assert.AreEqual("Sit", CreateService().Build(new HintType[0], hovered, true, held).Single().Text);
+        }
+
+        [Test]
+        public void WhenThereIsAGuide_ThenItsLineIsFirst() {
+            InteractionHint hovered = AddHint(new[] { HintType.Grab }, new HintType[0], null);
+
+            IReadOnlyList<HintLine> lines = CreateService().Build(new[] { HintType.Sit }, hovered, true, null);
+
+            CollectionAssert.AreEqual(new[] { "Sit", "Grab" }, lines.Select(line => line.Text));
         }
 
         private HintLineService CreateService(params IHintStateProvider[] providers) =>

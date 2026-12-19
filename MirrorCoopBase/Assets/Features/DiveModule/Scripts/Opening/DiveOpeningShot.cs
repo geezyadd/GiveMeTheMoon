@@ -27,6 +27,8 @@ namespace Features.DiveModule.Opening {
         private float _seconds;
         private float _secondsSinceGone;
 
+        public bool IsOn => _isOn;
+
         [Inject]
         private void InjectDependencies(CinematicCameraModel cinematicCamera, PlayerControlBlockModel controlBlock,
                                         HudVisibilityModel hudVisibility, CharacterMovableModel characterMovable) {
