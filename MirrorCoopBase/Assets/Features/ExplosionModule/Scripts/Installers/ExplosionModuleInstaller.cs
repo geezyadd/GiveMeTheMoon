@@ -1,3 +1,4 @@
+using Features.ExplosionModule.Darkness;
 using Features.ExplosionModule.Network;
 using Features.ExplosionModule.Wave;
 using Zenject;
@@ -7,6 +8,7 @@ namespace Features.ExplosionModule.Installers {
         public override void InstallBindings() {
             Container.BindInterfacesAndSelfTo<ExplosionReceiverRegistry>().AsSingle();
             Container.BindInterfacesAndSelfTo<ExplosionWaves>().AsSingle();
+            Container.BindInterfacesAndSelfTo<ExplosionDarknessPlayer>().AsSingle();
             Container.Bind<IExplosionEffects>().To<ExplosionEffects>().AsSingle();
             Container.BindInterfacesTo<ExplosionService>().AsSingle();
             Container.BindInterfacesTo<ExplosionNetworkChannel>().AsSingle();

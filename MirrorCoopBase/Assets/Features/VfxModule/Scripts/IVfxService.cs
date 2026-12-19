@@ -8,5 +8,8 @@ namespace Features.VfxModule {
 
         // An effect that follows a transform until its handle stops it or the transform is gone.
         public VfxHandle Attach(VfxDefinition effect, Transform target);
+
+        // Every playing one of this effect is gone at once, with all its particles.
+        public void StopAll(VfxDefinition effect);
     }
 }

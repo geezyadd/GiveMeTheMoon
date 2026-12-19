@@ -11,7 +11,9 @@
         "Features.VfxModule",
         "Features.ScreenShakeModule",
         "Features.AudioModule",
-        "FMODUnity"
+        "FMODUnity",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

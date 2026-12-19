@@ -1,0 +1,67 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7897524a3407a8b47a3087fd1287b49c, type: 3}
+  m_Name: ExplosionPlanet
+  m_EditorClassIdentifier: 
+  _displayName: Planet
+  _radius: 1
+  _waveSpeed: 35
+  _centerSpeed: 0
+  _falloff:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _upwardShare: 0.6
+  _knockdownSeconds: 0
+  _knockdownMinShare: 0.15
+  _effect: {fileID: 0}
+  _effectScale: 80
+  _groundEffects: []
+  _groundEffectScale: 1
+  _groundFlatRadius: 4
+  _shake: {fileID: 11400000, guid: c07e85ede83c4c90b1d3513a710baa96, type: 2}
+  _rumble: {fileID: 11400000, guid: aca62831393d4f48833033c6fa651db0, type: 2}
+  _shakeDistance: 5000
+  _impactFrame: {fileID: 11400000, guid: 7497f87b77fa4b6da7517f6861ec9954, type: 2}
+  _impactFrameScalePerMeter: 0.08
+  _darkness: {fileID: 3904817265530917264, guid: 8ceea54802e7429badce59031663cd57, type: 3}
+  _lightShare: 1
+  _lightHeight: 0
+  _usesStage: 0
+  _debugDistance: 350
+  _sound:
+    Guid:
+      Data1: 385127100
+      Data2: 1262943970
+      Data3: -1938174056
+      Data4: 1339537802
+    Path: event:/Weapon/explosion_mid

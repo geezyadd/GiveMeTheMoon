@@ -78,6 +78,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<LocalDrillBiteModel>().AsSingle();
             Container.Bind<Features.DiveModule.DiveRockBreakModel>().AsSingle();
             Container.Bind<Features.DiveModule.DiveCrystalCountModel>().AsSingle();
+            Container.Bind<Features.ExplosionModule.Stage.ExplosionStageModel>().AsSingle();
             Container.Bind<CameraShakeModel>().AsSingle();
             Container.Bind<CameraLookSettingsModel>().AsSingle();
             Container.Bind<CameraFieldOfViewModel>().AsSingle();

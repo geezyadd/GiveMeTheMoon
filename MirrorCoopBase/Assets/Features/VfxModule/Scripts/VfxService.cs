@@ -17,6 +17,11 @@ namespace Features.VfxModule {
                 ? new VfxHandle(_registry.Get(effect).Spawn(target.position, target.rotation, 1f, target))
                 : default;
 
+        public void StopAll(VfxDefinition effect) {
+            if (IsPlayable(effect))
+                _registry.Get(effect).ReleaseAll();
+        }
+
         private static bool IsPlayable(VfxDefinition effect) {
             if (effect != null && effect.Prefab != null)
                 return true;

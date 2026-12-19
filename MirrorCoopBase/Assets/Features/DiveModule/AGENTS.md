@@ -165,7 +165,32 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   20 × 2.5–3.5 m, 800 kg; Large 0 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
 
+## The planet stage (2026-12-19, a test stand)
+`DivePlanet` (`GameResources/Planet`, the ocean planet, 400 m across) stands in `DiveScene` at (0, 220, 900), ahead of
+the spawn point. The debug window's "Explode: Huge" (host) blows it up on every peer: 7 nukes at random places of the side
+that faces the platform (within 60 degrees of its middle, at least 14 apart; every peer rolls its own), at random pauses
+of 0.25 to 0.7 s, 1.4 s of quiet, then the whole planet; the next press brings it back, the one after blows it up again. The numbers are in
+`DivePlanetBlastSequence_Default`, the looks in ExplosionModule's presets.
+- The planet's own blast is a mix, not one big effect: `Bursts` in the sequence asset, each a kind of explosion with a
+  count, size, depth and delay (now one fiery burst from the centre, 6 nukes
+  outward bigger than the surface ones, 5 smaller bursts inside), rolled by `DivePlanetShotRoll`. `ExplosionPlanet` gives only the impact frame, dark, shakes and
+  sound. `ExplosionNukeSpace` is the nuke without its ground marks and with fewer clouds;
+  the debris and sparks of the bursts fly straight, without gravity. The smoke tails of the pack's `360` effects emit per
+  metre flown, so a scaled-up one emits that many times more (2 000 clouds, 60 to 25 FPS): `ExplosionBurstFiery` and
+  `ExplosionBurstSmoky` have `Rate over Distance` divided by their scale. No effect here collides, and
+  `PrepareEffects` fills their pools when the scene starts (each effect definition's `Prewarm Count`).
+- The surface nukes still playing go together with the planet (`IVfxService.StopAll`): their marks would hang in space.
+- `DivePlanetBlastStage`: the order of it, local on every peer; `DivePlanetBlastLayout`: where the blasts go off.
+- `DivePlanetView` / `DivePlanetRenderPass`: the scene's fog would hide the planet, so game cameras draw it once more
+  without fog, picked by its rendering layer (bit 128). The scene view shows it fogged.
+- Its material is our own copy of the ocean planet's without gloss (`Smoothness Smoothstep` 10, 11, past what the mask
+  reaches, so smoothness is 0). The child `Atmosphere` (1.08 of its size, `PlanetAtmosphere.shader`) is a transparent
+  shell of light along the edge, on the sun's side only; `Planet Share` is 1 / its scale.
+- A player who joins during it sees the planet whole. No sound reaches that far (the event ends at 350 m).
+
 ## Tests
+`DivePlanetBlastLayoutTests`: every planet blast on the seen side, no two nearer than the gap. `DivePlanetShotRollTests`: the mix in order of time, inside the planet.
+
 `Features.DiveModule.Editor.Tests`: `DiveAsteroidLayoutTests` (all in the ball, as many above and below as beside, a class in its distance range and mostly in its
 middle, the gap kept, a roomy field gets every
 asteroid, same seed same field, the shape index in range), `DiveAsteroidHealthRuleTests` (a bigger rock has more health,

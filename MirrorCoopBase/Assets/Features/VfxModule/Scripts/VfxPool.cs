@@ -24,6 +24,17 @@ namespace Features.VfxModule {
             return instance;
         }
 
+        // Every one playing now is gone at once, with all its particles: what it was played on is gone too.
+        public void ReleaseAll() {
+            for (int i = Active.Count - 1; i >= 0; i--) {
+                VfxInstance instance = Active[i];
+                if (instance.IsDestroyed)
+                    Forget(instance);
+                else
+                    Release(instance);
+            }
+        }
+
         public void Tick(float deltaTime) {
             for (int i = Active.Count - 1; i >= 0; i--) {
                 VfxInstance instance = Active[i];

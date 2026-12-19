@@ -22,7 +22,7 @@ explosion during the flight's world shift is not moved with the world; a wave re
   `IExplosionReceiverRegistry`, `IExplosionReachPoint` (a long receiver, a tentacle: the wave measures to its point
   nearest the explosion instead of its centre). Receivers in other modules reference only this.
 - `Features.ExplosionModule` (layer 4; references Mirror, Zenject, Contracts, `DebugModule.Contracts`, `CameraModule`,
-  `TargetModule`, `VfxModule`, `ScreenShakeModule`, `AudioModule`, `FMODUnity`). Bindings: `ExplosionModuleInstaller`, called from GameCore's
+  `TargetModule`, `VfxModule`, `ScreenShakeModule`, `AudioModule`, `FMODUnity`, the URP and render pipeline core runtimes). Bindings: `ExplosionModuleInstaller`, called from GameCore's
   `GlobalSceneInstaller`; the configuration is bound in `ConfigurationInstaller`
   (`Address.Configurations.ExplosionConfiguration_Default`).
 
@@ -60,6 +60,25 @@ explosion during the flight's world shift is not moved with the world; a wave re
   the ground look too. Each peer decides by itself, like the rest of the look. Ground looks (the user's pick, random of
   two): `ExplosionGroundV2Small / Medium / Large` and `ExplosionGroundV4...` (+ `...Vfx`), the pack's
   `vfx_StylizedExplosion_v2/v4_S/M/L` with a `ParticleSystemVfx` (Play Once). Tests: `ExplosionGroundProbeTests`.
+- **The huge one** (2026-12-19, a look only for now: its wave is 1 m and pushes nothing): preset `ExplosionHuge`, the
+  air explosion at scale 24 (was 5, then 12) and half speed (`ExplosionAirHuge`, every system's `Simulation Speed` halved), a hit and a
+  longer `Rumble` shake reaching 1400 m, an **impact frame**
+  (`ExplosionImpactFrame`, a variant of `Assets/Vefects/Easy Impact Frames`' `VFX_Impact_Frame_01`: an orange (its particle colour) and black
+  billboard with a yellow core (`ExplosionImpactFrame.mat`, our copy of the pack material);
+  a billboard at the blast over everything for 0.3 s, sized by the camera's distance, needs the opaque texture), and a **darkness** (`Darkness/ExplosionDarkness`, prefab
+  `GameResources/Effects/ExplosionDarkness`): a global volume of its own over the scene's (`ExplosionDarknessProfile`:
+  a warm coral fire over plum shadows, nearer the dive scene's blue and pink than plain orange: exposure, contrast, colour filter, shadows / midtones / highlights, vignette) starts 0.25 s later (the frame is seen first), makes the view white for 0.18 s, dark and
+  tinted for 1.1 s, then back over 3 s, while the blast's own light (700 000, 1300 m) burns out; the scene's sky and sun are
+  never touched, its fog is thinned to `Fog Share` 0.12 and given back with the light (`ExplosionFogThinner`: the dive
+  scene's fog would hide a blast 350 m off). The colours are the profile's and the prefab light's. `ExplosionDarknessPlayer` keeps one
+  instance per prefab. Debug window: "Explode: Huge", 350 m in front of the camera (the preset's `Debug Distance`).
+  Tests: `ExplosionDarknessRuleTests`.
+- **A stage for the huge one** (`Stage/IExplosionStage`, `ExplosionStageModel`, bound in `DataInstaller`): a preset with
+  `Uses Stage` (the huge one) plays the scene's stage instead of its own look when the scene has one; now only the dive
+  scene's planet ([DiveModule](../DiveModule/AGENTS.md), "The planet stage"). Its two presets, `ExplosionPlanetNuke`
+  (a nuke standing along the surface: `IExplosionEffects.PlayOnSurface`) and `ExplosionPlanet`, are a look only, not in
+  the configuration's list, so they have no debug button and are never sent. They share `ExplosionDarknessPlanet`: each
+  preset sets the light's share and height, and a blast while it is still dark stays dark until its own white moment.
 - `IExplosionService` / `ExplosionService`: `ServerExplode(centre, preset)`, server only. Sends `ExplosionMessage`
   (centre, preset index) to every client with `NetworkServer.SendToAll`; a server without a local client runs the
   wave itself.

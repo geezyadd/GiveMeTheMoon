@@ -1,3 +1,4 @@
+using Features.ExplosionModule.Darkness;
 using Features.ScreenShakeModule;
 using FMODUnity;
 using Features.VfxModule;
@@ -37,8 +38,24 @@ namespace Features.ExplosionModule.Configuration {
         [SerializeField, Min(0f)] private float _groundFlatRadius = 2f;
         [Tooltip("The screen shake of a player who sees it go off.")]
         [SerializeField] private ScreenShakeProfile _shake;
+        [Tooltip("A second, longer and weaker shake that goes on after the first. Empty: none.")]
+        [SerializeField] private ScreenShakeProfile _rumble;
         [Tooltip("The shake is full at the centre and fades to nothing at this distance from the camera, m.")]
         [SerializeField, Min(0.1f)] private float _shakeDistance = 25f;
+        [Tooltip("The impact frame: the whole view flashes black and white for a moment, its rays from the blast. Empty: none.")]
+        [SerializeField] private VfxDefinition _impactFrame;
+        [Tooltip("The impact frame's size per metre from the camera to the blast, so it fills the view at any distance.")]
+        [SerializeField, Min(0f)] private float _impactFrameScalePerMeter = 0.08f;
+        [Tooltip("The sky and the view going dark round it (a huge one only). Empty: nothing changes.")]
+        [SerializeField] private ExplosionDarkness _darkness;
+        [Tooltip("How bright the darkness' own light is for this one, as a share of the light in its prefab.")]
+        [SerializeField, Min(0f)] private float _lightShare = 1f;
+        [Tooltip("That light stands this high over the centre, m: over the surface a blast went off on.")]
+        [SerializeField, Min(0f)] private float _lightHeight;
+        [Tooltip("In a scene with a stage of its own (a planet to blow up) the stage plays instead.")]
+        [SerializeField] private bool _usesStage;
+        [Tooltip("The debug window sets this one off this far in front of the camera, m; 0: the configuration's distance.")]
+        [SerializeField, Min(0f)] private float _debugDistance;
         [Header("Sound")]
         [Tooltip("The FMOD event played where it goes off, on each peer by itself. Empty: no sound.")]
         [SerializeField] private EventReference _sound;
@@ -55,6 +72,14 @@ namespace Features.ExplosionModule.Configuration {
         public float GroundEffectScale => _groundEffectScale;
         public float GroundFlatRadius => _groundFlatRadius;
         public ScreenShakeProfile Shake => _shake;
+        public ScreenShakeProfile Rumble => _rumble;
+        public VfxDefinition ImpactFrame => _impactFrame;
+        public float ImpactFrameScalePerMeter => _impactFrameScalePerMeter;
+        public ExplosionDarkness Darkness => _darkness;
+        public float LightShare => _lightShare;
+        public float LightHeight => _lightHeight;
+        public bool UsesStage => _usesStage;
+        public float DebugDistance => _debugDistance;
         public float ShakeDistance => _shakeDistance;
         public EventReference Sound => _sound;
 
