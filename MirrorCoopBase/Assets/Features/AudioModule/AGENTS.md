@@ -21,7 +21,8 @@ already gets. Users now:
   ConstellationSearchModule: the player lined the chart up (`constellation_matching`, only that player, 2D).
 - WeaponModule's `DrillFeel`: `WeaponFeelProfile.FiringLoopSound` at the drill while its trigger is held
   (`drill_simple`, looped; the drill, the impact drill and the crusher drill share the profile).
-- DiveModule: `DiveAsteroidFieldConfiguration.BreakSound` where a dive rock bursts (`rock_break`).
+- DiveModule: `DiveAsteroidFieldConfiguration.BreakSound` where a dive rock bursts (`rock_break`); `CollectSound` when a
+  crystal goes into the local player (`green_gem_earn`, only that player, 2D).
 - GrabModule: `Grabbable.EquipSound` where an item comes into a hand (pickup or taken out of an inventory slot), played
   by `HeldItemRegistry` on every peer from the hand model's change. The four hand weapons use `weapon_equip`; any other
   item gets one by setting the field.
@@ -40,7 +41,7 @@ GameCore's `GlobalSceneInstaller`.
 
 ## Parts
 - `IAudioService` / `FmodAudioService`: `PlayOneShot(sound, position)` (3D, at a world point) and
-  `PlayOneShot2D(sound)` (no position: the event should have no spatializer in FMOD Studio). An empty reference plays
+  `PlayOneShot2D(sound, pitch)` (no position: the event should have no spatializer in FMOD Studio). An empty reference plays
   nothing.
 - `SoundInstance` (`IAudioService.CreateInstance(sound)`): a long sound (music, ambience, loops) around one FMOD
   `EventInstance`: `Start`, `Stop(fadeOut)`, `IsPlaying`, `SetPosition` (a 3D event's source, before `Start` and as it moves), `SetIntensity` (the event's own FMOD parameter `Intensity`, 0 to 1; an event without it is reported once and plays on; a snapshot fades with it too, its volume does not change its strength). The music uses it (AmbienceModule). Its owner must `Dispose` it: that stops it with its fade and

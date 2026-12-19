@@ -87,6 +87,16 @@ MonoBehaviour:
   _collectFlashSeconds: 0.2
   _collectKickDegrees: 1.2
   _collectKickSeconds: 0.18
+  _collectSound:
+    Guid:
+      Data1: -2070550578
+      Data2: 1268253592
+      Data3: -1968597847
+      Data4: -432145160
+    Path: event:/Gameplay/Sfx/Gems/green_gem_earn
+  _collectPitchStepSemitones: 0
+  _collectPitchMaxSemitones: 12
+  _collectPitchResetSeconds: 2
   _sizeClasses:
   - _name: Small
     _count: 35

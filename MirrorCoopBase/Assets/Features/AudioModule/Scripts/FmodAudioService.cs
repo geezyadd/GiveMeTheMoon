@@ -23,11 +23,12 @@ namespace Features.AudioModule {
             RuntimeManager.PlayOneShot(sound, position);
         }
 
-        public void PlayOneShot2D(EventReference sound) {
+        public void PlayOneShot2D(EventReference sound, float pitch = 1f) {
             if (sound.IsNull)
                 return;
 
             EventInstance instance = RuntimeManager.CreateInstance(sound);
+            instance.setPitch(pitch);
             instance.start();
             instance.release();
         }

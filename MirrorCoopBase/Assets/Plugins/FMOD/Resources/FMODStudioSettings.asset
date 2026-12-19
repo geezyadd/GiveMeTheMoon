@@ -406,6 +406,7 @@ MonoBehaviour:
   - Master
   Banks:
   - Ambiance
+  - GameplaySfx
   - Music
   - Player
   - Rocks

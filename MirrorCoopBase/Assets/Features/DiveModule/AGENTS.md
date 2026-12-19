@@ -63,7 +63,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   going into a player" block); a light on the body and brighter, bigger particles were tried and were too much. No collider, so the rope cannot
   hook them. Numbers in the configuration's "Crystals out of a broken rock" block. **Counting (since 2026-12-19, local only)**: every crystal
   that goes into the local player adds one to `DiveCrystalCountModel` (plain, bound in `DataInstaller`; reset when
-  `DiveCrystalCollect` is destroyed with the dive scene). The HUD shows it top right: `UI/DiveCrystalCounterView` on the
+  `DiveCrystalCollect` is destroyed with the dive scene), and that player alone hears the configuration's `Collect Sound`
+  (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), always at its own pitch. It can climb with every crystal in a row (`DiveCrystalPitchClimb`), **off for now**: `Collect
+  Pitch Step Semitones` is 0 (1 was a semitone a crystal), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. The HUD shows it top right: `UI/DiveCrystalCounterView` on the
   `CrystalCounter` object of `GameHudWindow.prefab` (LobbyModule) with `DiveCrystalCounterPresenter`, hidden at none,
   swelling and turning green for a moment at every crystal (`Pulse Size` 0.35, `Max Pulse Size` 0.8, `Settle Seconds`
   0.25 on the view). The count is this peer's picture: not synced, not saved, lost on a rejoin, and gives nothing. A real
@@ -165,5 +167,5 @@ asteroid, same seed same field, the shape index in range), `DiveAsteroidHealthRu
 a hit never goes below zero or heals, the tint goes from white to the broken tint), `DiveAsteroidBreakupLayoutTests`
 (the smaller rocks start clear of each other with no overlap and inside each other with one, and are never wider than their share of the rock, the crystals leave across
 their line), `DiveCrystalPathTests` (the throw
-slows down, the crystal backs off first and ends in the player, ever faster), `DiveCrystalBeatTests` (the bounce swings both ways, dies
+slows down, the crystal backs off first and ends in the player, ever faster), `DiveCrystalPitchClimbTests` (each crystal higher up to the limit, over after a pause), `DiveCrystalBeatTests` (the bounce swings both ways, dies
 down and keeps the volume, the glow is full on the break and at the player).

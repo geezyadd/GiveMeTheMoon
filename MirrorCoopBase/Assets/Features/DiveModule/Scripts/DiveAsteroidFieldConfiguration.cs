@@ -162,6 +162,14 @@ namespace Features.DiveModule {
         [Tooltip("How far the player's own view jolts at every crystal, degrees.")]
         [SerializeField, Min(0f)] private float _collectKickDegrees = 1.2f;
         [SerializeField, Min(0.01f)] private float _collectKickSeconds = 0.18f;
+        [Tooltip("The sound of a crystal going into the local player, heard by that player only (no position).")]
+        [SerializeField] private FMODUnity.EventReference _collectSound;
+        [Tooltip("Every crystal soon after the last one sounds this much higher, semitones; 0 is always the same pitch.")]
+        [SerializeField, Min(0f)] private float _collectPitchStepSemitones = 1f;
+        [Tooltip("The collect sound never climbs higher than this above its own pitch, semitones (12 is an octave).")]
+        [SerializeField, Min(0f)] private float _collectPitchMaxSemitones = 12f;
+        [Tooltip("After this long without a crystal the pitch starts over, seconds.")]
+        [SerializeField, Min(0f)] private float _collectPitchResetSeconds = 2f;
         [Header("Size classes")]
         [SerializeField] private DiveAsteroidSizeClass[] _sizeClasses = Array.Empty<DiveAsteroidSizeClass>();
 
@@ -227,6 +235,10 @@ namespace Features.DiveModule {
         public float CollectFlashSeconds => _collectFlashSeconds;
         public float CollectKickDegrees => _collectKickDegrees;
         public float CollectKickSeconds => _collectKickSeconds;
+        public FMODUnity.EventReference CollectSound => _collectSound;
+        public float CollectPitchStepSemitones => _collectPitchStepSemitones;
+        public float CollectPitchMaxSemitones => _collectPitchMaxSemitones;
+        public float CollectPitchResetSeconds => _collectPitchResetSeconds;
         public float CrystalBounceStretch => _crystalBounceStretch;
         public float CrystalBouncesPerSecond => _crystalBouncesPerSecond;
         public float CrystalBounceSettleSeconds => _crystalBounceSettleSeconds;

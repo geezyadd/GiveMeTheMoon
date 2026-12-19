@@ -10,7 +10,8 @@ namespace Features.AudioModule {
 
         // A fire-and-forget event with no position (UI, stingers). Its event should have no spatializer in FMOD
         // Studio: a 3D event played this way sounds from the world origin.
-        public void PlayOneShot2D(EventReference sound);
+        // pitch: 1 is the event as made, 2 an octave higher.
+        public void PlayOneShot2D(EventReference sound, float pitch = 1f);
 
         // A long sound its caller starts and stops itself; the caller disposes it to release the FMOD instance.
         public SoundInstance CreateInstance(EventReference sound);

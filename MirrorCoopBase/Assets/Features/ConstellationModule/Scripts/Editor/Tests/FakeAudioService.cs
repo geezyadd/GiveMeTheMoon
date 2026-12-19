@@ -12,7 +12,7 @@ namespace Features.ConstellationModule.Editor.Tests {
         public void PlayOneShot(EventReference sound, Vector3 position) =>
             Plays++;
 
-        public void PlayOneShot2D(EventReference sound) =>
+        public void PlayOneShot2D(EventReference sound, float pitch = 1f) =>
             Plays++;
 
         public SoundInstance CreateInstance(EventReference sound) =>
