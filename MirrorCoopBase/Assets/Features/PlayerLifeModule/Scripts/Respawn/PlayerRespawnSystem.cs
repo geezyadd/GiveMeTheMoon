@@ -43,7 +43,7 @@ namespace Features.PlayerLifeModule.Scripts {
             }
 
             if (Time.time >= time)
-                _reviver.ServerReviveAt(body.Key, _respawnModel.Place.TakePose());
+                _reviver.ServerReviveAt(body.Key, _respawnModel.Place.TakePose(body));
         }
     }
 }

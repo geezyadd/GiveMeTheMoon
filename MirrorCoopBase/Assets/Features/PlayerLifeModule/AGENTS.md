@@ -12,7 +12,7 @@ Player life, damage, death and the spectator. Read the [root AGENTS.md](../../..
 
 ## Coming back (since 2026-12-19, `Scripts/Respawn`)
 A scene that sets a place in `PlayerRespawnModel` (DiveScene's `DiveRespawnPlace`) brings its dead back by itself:
-`PlayerRespawnSystem` (server) revives each one there `Respawn Delay` 3 s after the death. There a dead crew is not sent to the
+`PlayerRespawnSystem` (server) revives each one there (the place gets the body, so it may differ per player) `Respawn Delay` 3 s after the death. There a dead crew is not sent to the
 lobby and the dead do not spectate. Without a place (the ship's loop) death is as before.
 
 ## Tests

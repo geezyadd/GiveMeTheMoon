@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.OxygenModule.Scripts.UI {
-    // The air bar on the HUD, framed like an inventory slot: a rounded fill that gets shorter as the tank empties,
-    // turning to the low colour and pulsing when little air is left.
+    // The air bar on the HUD, framed like an inventory slot: a rounded fill that slides out of its track to the left as
+    // the tank empties, turning to the low colour and pulsing when little air is left.
     public sealed class OxygenView : OxygenViewBase {
         [SerializeField] private GameObject _content;
         [SerializeField] private Image _fill;
@@ -18,9 +18,12 @@ namespace Features.OxygenModule.Scripts.UI {
             _content.SetActive(isVisible);
 
         public override void SetAir(float share, bool isLow) {
-            // By its width inside the track, not by a fill amount: the end stays rounded.
+            // Always as long as the track, whose mask cuts off what slid out: the end stays round, and a nearly empty bar
+            // is not squeezed out of the track's round corner.
+            float end = Mathf.Clamp01(share);
             RectTransform bar = _fill.rectTransform;
-            bar.anchorMax = new Vector2(Mathf.Clamp01(share), bar.anchorMax.y);
+            bar.anchorMin = new Vector2(end - 1f, bar.anchorMin.y);
+            bar.anchorMax = new Vector2(end, bar.anchorMax.y);
             _fill.enabled = share > 0f;
             _isLow = isLow;
             if (isLow == false)

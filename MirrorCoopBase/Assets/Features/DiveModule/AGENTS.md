@@ -175,7 +175,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 ## Death (2026-12-19, `Scripts/Death`)
 All on the scene object `DiveDeath` (with its own `NetworkIdentity`):
 - `DiveRespawnPlace` gives PlayerLifeModule the respawn place, `DiveShopPlaces` in front of the trader: a dead player is back
-  there after `Respawn Delay` 3 s, with full health and air, and a dead crew does not go to the lobby.
+  there after `Respawn Delay` 3 s, with full health and air (one who dies on the first flight, before ever getting to the
+  shop, is back on the start platform with the first flight's air again, since 2026-12-20), and a dead crew does not go to the lobby.
 - `DiveDroppedCrystals` (server, a `SyncList` of `DiveCrystalDrop`): the pocket of the dead falls out where they died and hangs
   there for the rest of the run. Any living player within 6 m takes as many as fit, each worth its share
   (`CrystalPocketRule.WorthOf`); the rest stays. `DiveDroppedCrystalsView` shows them on every peer, late ones included.

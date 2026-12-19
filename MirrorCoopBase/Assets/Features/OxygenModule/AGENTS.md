@@ -39,7 +39,7 @@ overboard query, PlayerLifeModule for the bodies and damage).
   `Most Blackout Alive` (0 since 2026-12-20: off, was 0.35); dead it is black and silent until the player is back. Screen-space UI is not darkened.
 - `OxygenRule` (pure): the step, the share and the empty check.
 - HUD: `OxygenView` in `GameHudWindow.prefab` (the `Oxygen` object: a bar in the top left corner, "O₂" and a
-  fill in the inventory slots' frame and background, since 2026-12-20), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
+  fill in the inventory slots' frame and background, since 2026-12-20; the fill slides left under the track's mask), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
   not full, the low colour pulsing below `LowShare`.
 - `OxygenConfiguration` (Addressables `OxygenConfiguration_Default`): `Spends Air` on since 2026-12-19 (was
   off; off: the air is never spent, the tank stays full), refill 3 s, 20 damage every 1 s, low

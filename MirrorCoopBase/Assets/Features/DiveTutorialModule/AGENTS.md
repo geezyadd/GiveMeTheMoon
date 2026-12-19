@@ -50,10 +50,11 @@ it and waits for everyone. `Scripts/Gathering`:
   the rest of the run (`DiveGatheringRule`). It starts only after the opening; not in a run that starts at the shop. Dead
   players are not waited for. Nothing hangs on `Gathered` yet: the next thing that waits for the crew listens to the model.
 - `DiveGatheringGuide` (next to it): each peer marks the platform ("Get to the platform", the same ring and edge arrow)
-  for its own player while it is not there, from the end of its tutorial (or within the start distance) until the crew has
-  gathered, again after every jump off. It goes before the tutorial's rock. Getting onto the platform ends that player's
+  for its own player only once it has flown within the start distance (the user's pick: far away nothing points there),
+  until the crew has gathered, again after every jump off. It goes before the tutorial's rock. Getting onto the platform ends that player's
   tutorial.
-- `UI/DiveAirCall*` (`DiveAirCall` in `GameHudWindow.prefab`, under the air bar): "Reach the platform before your air runs
+- `UI/DiveAirCall*` (`DiveAirCall` in `GameHudWindow.prefab`; its line `DiveAirCallLine` is a child of the air bar's content, so it
+  shows only together with the bar: once the player has left the start platform): "Reach the platform before your air runs
   out", from the end of the opening until the player first stands on the platform (`DiveGatheringMarkModel.IsFirstFlight`).
   The air for that flight is OxygenModule's `First Flight Seconds`, 150 (was 240). Measured 2026-12-20 with a scripted
   player on the first 900 m: 3 s a flight of 110-150 m, about 13 flights; about 85 s with short stops, about 230 s with long

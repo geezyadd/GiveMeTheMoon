@@ -1500,8 +1500,7 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5855581829094794581}
+  m_Children: []
   m_Father: {fileID: 5813019573677454141}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -2320,6 +2319,7 @@ GameObject:
   - component: {fileID: 8463290041722678495}
   - component: {fileID: 7565163219006724655}
   - component: {fileID: 5192487051116424060}
+  - component: {fileID: 6791952836994688868}
   m_Layer: 0
   m_Name: Track
   m_TagString: Untagged
@@ -2385,6 +2385,19 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 2.2
+--- !u!114 &6791952836994688868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3715915170215757626}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31a19414c41e5ae4aae2af33fee712f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_ShowMaskGraphic: 1
 --- !u!1 &3720575061869148007
 GameObject:
   m_ObjectHideFlags: 0
@@ -3380,7 +3393,7 @@ GameObject:
   - component: {fileID: 2212986909547652950}
   - component: {fileID: 2405380802048259164}
   m_Layer: 0
-  m_Name: Content
+  m_Name: DiveAirCallLine
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3399,11 +3412,11 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4238494847348357129}
-  m_Father: {fileID: 6591837522045489863}
+  m_Father: {fileID: 644983719498126207}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 0, y: -78}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &4061499188795946536
@@ -3591,6 +3604,7 @@ RectTransform:
   - {fileID: 3625336644713516227}
   - {fileID: 6529703824224602010}
   - {fileID: 8463290041722678495}
+  - {fileID: 5855581829094794581}
   m_Father: {fileID: 5785754267500180999}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

@@ -7,9 +7,9 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.DiveTutorialModule.Gathering {
-    // Each peer calls its own player to the platform from the opening until the whole crew has gathered, every time it
-    // leaves it too. One still learning to fly far away is left to the tutorial until it comes near; on the platform it has
-    // learned enough to get there, so its tutorial is over. Until it first gets there it is also told of the air.
+    // Each peer marks the platform for its own player once it has flown near it, until the whole crew has gathered, every
+    // time it leaves it too. On the platform it has learned enough to get there, so its tutorial is over. From the opening
+    // until it first gets there it is also told of the air.
     public sealed class DiveGatheringGuide : MonoBehaviour {
         [SerializeField] private DiveOpening _opening;
         [SerializeField] private OverboardArea _platform;
@@ -47,7 +47,7 @@ namespace Features.DiveTutorialModule.Gathering {
         private void Update() {
             CharacterMovableBase movable = _characterMovable.LocalMovable;
             bool isAway = IsCalling() && movable != null && _controlBlock.IsBlocked == false && IsOnPlatform(movable) == false;
-            _mark.SetTarget(isAway && IsLeftByTutorial(movable) ? _markedPoint : null);
+            _mark.SetTarget(isAway && IsMarkDue(movable) ? _markedPoint : null);
             _mark.SetFirstFlight(isAway && _hasArrived == false);
         }
 
@@ -64,8 +64,8 @@ namespace Features.DiveTutorialModule.Gathering {
             return true;
         }
 
-        private bool IsLeftByTutorial(CharacterMovableBase movable) =>
-            _tutorial.IsOver
+        private bool IsMarkDue(CharacterMovableBase movable) =>
+            _hasArrived
             || _platform.DistanceTo(movable.DrivenBody.Position) <= _configuration.GatheringStartDistance;
     }
 }
