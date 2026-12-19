@@ -55,14 +55,19 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   spawner) hears the break from `DiveRockBreakModel`, throws `DiveCrystal_C3..C6` (1 m long, scaled, 0.45-1.75 m by tier)
   out in a ring and each flies into the player nearest to the rock (`DiveCrystalFlight`, the way is `DiveCrystalPath`):
   the throw dies down while the crystal **bounces** like a spring and its emission pulses with it (`DiveCrystalBeat`,
-  shown by `DiveCrystalLook`), then it backs off a little and the player draws it in ever faster, with a trail, burning up to the peak.
+  shown by `DiveCrystalLook`), then it backs off a little and the player draws it in ever faster, with a trail, burning up to the peak. The trail rides with the player (since 2026-12-19: its points move by the player's own move every frame and it fades on the crystal's own object after the crystal is gone; before, it stayed in the world, and behind a crystal chasing a player who flew off it was a long cut-off streak).
   The crystals of a rock come one after another (`Crystal Gap Seconds` 0.13), each a little stronger. **Going in**
   (`DiveCrystalCollect`, next to the burst) shows a faint puff in the middle of the player on every peer
   (`DiveCrystalCollectPuff`, one per player), can flash the whole body with the crystal's glow (`Is Collect Flash On`,
   off; `IBodyFlash`, PlayerBodyModule's `PlayerBodyFlash`) and jolts the player's own view (the configuration's "A crystal
   going into a player" block); a light on the body and brighter, bigger particles were tried and were too much. No collider, so the rope cannot
-  hook them. Numbers in the configuration's "Crystals out of a broken rock" block. Counting them is not built; it has to
-  go through the server, which does not know the crystals. Checked on the host, not with two players. The rocks' glow is their own, `DiveCrystalRockGlow` (the
+  hook them. Numbers in the configuration's "Crystals out of a broken rock" block. **Counting (since 2026-12-19, local only)**: every crystal
+  that goes into the local player adds one to `DiveCrystalCountModel` (plain, bound in `DataInstaller`; reset when
+  `DiveCrystalCollect` is destroyed with the dive scene). The HUD shows it top right: `UI/DiveCrystalCounterView` on the
+  `CrystalCounter` object of `GameHudWindow.prefab` (LobbyModule) with `DiveCrystalCounterPresenter`, hidden at none,
+  swelling and turning green for a moment at every crystal (`Pulse Size` 0.35, `Max Pulse Size` 0.8, `Settle Seconds`
+  0.25 on the view). The count is this peer's picture: not synced, not saved, lost on a rejoin, and gives nothing. A real
+  count has to go through the server, which does not know the crystals. Checked on the host, not with two players. The rocks' glow is their own, `DiveCrystalRockGlow` (the
   plain rocks' is `DiveAsteroidGlow`; both are a `DiveRockGlow`, what `DiveAsteroidHealth` drives): as damage grows light
   rises out of the parts the **emission map** lights (crystal nests and veins), one shaft after another, those parts and
   the crystals burn brighter (`Vein Emission` 2.3 to 4.8 and `Crystal Emission` 2.6 to 5.4 times their materials'

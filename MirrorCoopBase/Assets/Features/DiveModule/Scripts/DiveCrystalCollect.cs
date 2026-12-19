@@ -8,7 +8,8 @@ using Zenject;
 
 namespace Features.DiveModule {
     // A crystal reaching a player is felt: on every peer a faint puff shows in the player's body (and the body
-    // flashes with the crystal's glow, if that is on), and the local player's view jolts the way the crystal flew.
+    // flashes with the crystal's glow, if that is on), and the local player's view jolts the way the crystal flew and
+    // the local count of crystals grows (DiveCrystalCountModel), starting again when the dive scene is gone.
     public sealed class DiveCrystalCollect : MonoBehaviour {
         private const float KICK_ROLL_SHARE = 0.5f;
         // A crystal from the side still lifts the view by this share of the kick.
@@ -20,10 +21,12 @@ namespace Features.DiveModule {
         private DiveAsteroidFieldConfiguration _configuration;
         private ICameraKickService _cameraKick;
         private ILocalViewDirectionSource _view;
+        private DiveCrystalCountModel _count;
 
         [Inject]
         private void InjectDependencies(DiveAsteroidFieldConfiguration configuration, ICameraKickService cameraKick,
-            ILocalViewDirectionSource view) {
+            ILocalViewDirectionSource view, DiveCrystalCountModel count) {
+            _count = count;
             _configuration = configuration;
             _cameraKick = cameraKick;
             _view = view;
@@ -34,9 +37,14 @@ namespace Features.DiveModule {
             PuffOf(player).Play(strength);
             if (_configuration.IsCollectFlashOn && player.TryGetComponent(out IBodyFlash body))
                 body.Flash(_configuration.CollectFlashColor * strength, _configuration.CollectFlashSeconds);
-            if (player.isLocalPlayer)
+            if (player.isLocalPlayer) {
                 Kick(flown, strength);
+                _count.Add(1);
+            }
         }
+
+        private void OnDestroy() =>
+            _count?.Reset();
 
         private DiveCrystalCollectPuff PuffOf(CharacterMovableBase player) {
             // A puff goes with its player.
