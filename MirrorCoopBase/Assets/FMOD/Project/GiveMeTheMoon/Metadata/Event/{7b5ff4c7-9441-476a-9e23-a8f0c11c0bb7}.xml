@@ -72,9 +72,6 @@
 		</relationship>
 	</object>
 	<object class="EventMixerMaster" id="{d9e6bd22-8ca6-493b-bb46-86623a2f4bc5}">
-		<property name="volume">
-			<value>-5</value>
-		</property>
 		<property name="pitch">
 			<value>-11.5</value>
 		</property>

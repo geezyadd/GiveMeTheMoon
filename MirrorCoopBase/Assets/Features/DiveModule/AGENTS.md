@@ -64,8 +64,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   hook them. Numbers in the configuration's "Crystals out of a broken rock" block. **Counting (since 2026-12-19, local only)**: every crystal
   that goes into the local player adds one to `DiveCrystalCountModel` (plain, bound in `DataInstaller`; reset when
   `DiveCrystalCollect` is destroyed with the dive scene), and that player alone hears the configuration's `Collect Sound`
-  (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), always at its own pitch. It can climb with every crystal in a row (`DiveCrystalPitchClimb`), **off for now**: `Collect
-  Pitch Step Semitones` is 0 (1 was a semitone a crystal), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. The HUD shows it top right: `UI/DiveCrystalCounterView` on the
+  (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), each crystal in a row higher than the last (`DiveCrystalPitchClimb`): `Collect
+  Pitch Step Semitones` 1 (0 turns it off), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. The HUD shows it top right: `UI/DiveCrystalCounterView` on the
   `CrystalCounter` object of `GameHudWindow.prefab` (LobbyModule) with `DiveCrystalCounterPresenter`, hidden at none,
   swelling and turning green for a moment at every crystal (`Pulse Size` 0.35, `Max Pulse Size` 0.8, `Settle Seconds`
   0.25 on the view). The count is this peer's picture: not synced, not saved, lost on a rejoin, and gives nothing. A real
