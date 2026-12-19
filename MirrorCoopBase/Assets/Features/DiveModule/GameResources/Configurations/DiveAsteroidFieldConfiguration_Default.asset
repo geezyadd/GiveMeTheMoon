@@ -78,6 +78,7 @@ MonoBehaviour:
   _shardOverlap: 0.3
   _shardPushApartSpeed: 4
   _maxShardShare: 0.7
+  _pocketUpgrade: {fileID: 11400000, guid: edaadd35362d9cf468d9a281909cce04, type: 2}
   _crystalSpeed: 6
   _crystalSpeedPerMeter: 0.8
   _crystalSlowdownSeconds: 0.35

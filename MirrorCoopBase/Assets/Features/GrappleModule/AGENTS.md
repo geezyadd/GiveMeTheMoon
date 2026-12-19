@@ -20,7 +20,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 
 ## Assembly
 `Features.GrappleModule` (layer 6; references Mirror, Zenject, `InputModule`, `InputModuleRalization`,
-`CharacterMovableModule`, `CameraModule`, `BackpackModule`, `NetworkModelModule`, `WeaponModule.Contracts`, `WeaponModule`,
+`CharacterMovableModule`, `CameraModule`, `BackpackModule`, `UpgradeModule`, `NetworkModelModule`, `WeaponModule.Contracts`, `WeaponModule`,
 `EntityStatsModule`,
 `ActiveRagdollModule`, `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
 `DiveAsteroid.ServerHoldSpin` / `ServerReleaseSpin`)). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
@@ -40,7 +40,8 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   player's own object; its ragdoll limbs (root `Hero`, not under the player object) are kept off by `Aim Mask`
   (everything but `PlayerRagdoll`, `Sky`, `Ignore Raycast`). Another player is hooked by its capsule as a fixed point.
 - `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass,
-  times the puller's backpack `PullMultiplier` (since 2026-12-15, [BackpackModule](../BackpackModule/AGENTS.md));
+  times the crew's rope upgrade (`Pull Upgrade` in the configuration, x1 / 1.5 / 2.2 / 3, since 2026-12-19, [UpgradeModule](../UpgradeModule/AGENTS.md))
+  and the puller's backpack `PullMultiplier` (since 2026-12-15, [BackpackModule](../BackpackModule/AGENTS.md), not sold now);
   the owner's peer pushes the player's driven body (`IMovableBody.AddAcceleration`), the server pushes a loose rigidbody
   target with the whole pull but only `Target Turn Share` (0.8 since 2026-12-17, was 1: a hooked rock spun up) of the
   turn it would get at the hook point, and while hooked the server keeps the rock's spin under (its rigidbody's `maxAngularVelocity`, put back after; a clamp before the step let a body pressed on it spin it at 8°/s) `Target Max Turn

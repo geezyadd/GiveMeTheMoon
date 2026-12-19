@@ -5,6 +5,7 @@ using Features.ShipModule.Scripts.Generated;
 using Features.ShopModule.Scripts.Configurations;
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
+using Features.UpgradeModule;
 
 namespace Features.ShopModule.Scripts.Systems {
     public sealed class ShopPurchaseSystem : IShopPurchaseSystem {
@@ -17,6 +18,7 @@ namespace Features.ShopModule.Scripts.Systems {
         private readonly IReadOnlyShipRunModel _shipRunModel;
         private readonly IShipRunBindingModel _shipRunBindingModel;
         private readonly ShopCatalog _shopCatalog;
+        private readonly CrewUpgradesBindingModel _crewUpgradesBindingModel;
         private readonly List<ShopModuleSlot> _slots = new List<ShopModuleSlot>();
         private readonly List<ShipSocket> _slotSockets = new List<ShipSocket>();
 
@@ -29,7 +31,9 @@ namespace Features.ShopModule.Scripts.Systems {
             ShopVisitModel shopVisitModel,
             IReadOnlyShipRunModel shipRunModel,
             IShipRunBindingModel shipRunBindingModel,
-            ShopCatalog shopCatalog) {
+            ShopCatalog shopCatalog,
+            CrewUpgradesBindingModel crewUpgradesBindingModel) {
+            _crewUpgradesBindingModel = crewUpgradesBindingModel;
             _shopPurchaseService = shopPurchaseService;
             _shopItemSpawnService = shopItemSpawnService;
             _shopThrowSystem = shopThrowSystem;
@@ -49,6 +53,11 @@ namespace Features.ShopModule.Scripts.Systems {
             ShopPurchaseResult result = _shopPurchaseService.Evaluate(wallet.Balance, entryIndex);
             if (result.Status != ShopPurchaseStatus.Success)
                 return;
+
+            if (_shopCatalog.TryGetUpgrade(entryIndex, out _, out int upgrade)) {
+                ServerPurchaseUpgrade(wallet, upgrade, result.Price);
+                return;
+            }
 
             if (_shopCatalog.TryGetBackpackTier(entryIndex, out int tier)) {
                 ServerPurchaseBackpack(wallet, tier, result.Price, buyer);
@@ -77,6 +86,13 @@ namespace Features.ShopModule.Scripts.Systems {
                     new ShopThrowOrder(result.ItemPrefab, visit.ThrowWindow, buyer.Identity, buyer.Position));
             else
                 _shopItemSpawnService.SpawnAtDelivery(result.ItemPrefab, visit.DeliveryPoint);
+        }
+
+        // An upgrade is the whole crew's and works at once: nothing is handed out.
+        private void ServerPurchaseUpgrade(ICrewWallet wallet, int upgrade, long price) {
+            ICrewUpgrades upgrades = _crewUpgradesBindingModel.Upgrades;
+            if (upgrades != null && wallet.ServerTrySpend(price))
+                upgrades.ServerRaise(upgrade);
         }
 
         // A backpack level is the buyer's own: it is not handed out, it goes on the buyer, only the next level after

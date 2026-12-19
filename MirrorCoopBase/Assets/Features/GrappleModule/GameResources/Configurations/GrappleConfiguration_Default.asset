@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c9568404b3e2764cba64b0b7fddc4ad, type: 3}
   m_Name: GrappleConfiguration_Default
   m_EditorClassIdentifier: 
+  _pullUpgrade: {fileID: 11400000, guid: 7556c19322f79e74d91de455423e1e23, type: 2}
   _aimMask:
     serializedVersion: 2
     m_Bits: 499

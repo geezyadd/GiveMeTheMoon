@@ -28,6 +28,9 @@ namespace Features.ShopModule.Scripts.Core {
 
             if (_shopCatalog.Backpacks != null && _shopCatalog.Backpacks.UpgradeCount > 0 && _shopCatalog.TabOfBackpacks() < 0)
                 Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, "backpacks");
+
+            if (_shopCatalog.Upgrades != null && _shopCatalog.Upgrades.Upgrades.Count > 0 && _shopCatalog.TabOfUpgrades() < 0)
+                Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, "upgrades");
         }
     }
 }

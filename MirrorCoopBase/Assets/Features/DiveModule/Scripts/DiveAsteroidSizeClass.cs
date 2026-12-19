@@ -22,8 +22,8 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _driftLinearDamping;
         [Tooltip("How fast the rock's spin dies down off the platforms (the rigidbody's angular damping there).")]
         [SerializeField, Min(0f)] private float _driftAngularDamping;
-        [Tooltip("The health of every rock of this kind, whatever its width. The drill does about 30 a second (10 bites " +
-            "of 3), so 30 breaks in 1 s of drilling. 0: by width (the field's Health Per Meter).")]
+        [Tooltip("The health of every rock of this kind, whatever its width. The drill does 10 a second (10 bites " +
+            "of 1) before its upgrades, so 30 breaks in 3 s of drilling. 0: by width (the field's Health Per Meter).")]
         [SerializeField, Min(0f)] private float _health;
         [Tooltip("The name of the kind a broken rock falls apart into; empty: it leaves no smaller rocks.")]
         [SerializeField] private string _shardClassName;

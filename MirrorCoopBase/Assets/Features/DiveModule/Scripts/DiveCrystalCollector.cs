@@ -22,5 +22,12 @@ namespace Features.DiveModule {
 
             return nearest;
         }
+
+        // How many of a rock's crystals the player has room for.
+        public static int ServerCountFitting(uint playerNetId, int crystals) =>
+            NetworkServer.spawned.TryGetValue(playerNetId, out NetworkIdentity player) &&
+            player.TryGetComponent(out PlayerCrystals pocket)
+                ? pocket.CountFitting(crystals)
+                : 0;
     }
 }

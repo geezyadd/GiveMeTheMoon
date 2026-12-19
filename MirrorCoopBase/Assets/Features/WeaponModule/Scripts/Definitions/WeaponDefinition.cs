@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Features.UpgradeModule;
 using Features.WeaponModule.Scripts.Parts.Delivery;
 using Features.WeaponModule.Scripts.Parts.Effects;
 using Features.WeaponModule.Scripts.Parts.FireModes;
@@ -16,6 +17,8 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [Tooltip("Shots per second at full readiness; the server's fire rate budget is built from it.")]
         [SerializeField, Min(0f)] private float _shotsPerSecond;
         [SerializeField, Min(0f)] private float _damagePerHit;
+        [Tooltip("The crew upgrade whose value the damage per hit is multiplied by; empty: none.")]
+        [SerializeField] private UpgradeDefinition _damageUpgrade;
         [SerializeField, Min(0f)] private float _rangeMeters;
         [SerializeReference, WeaponPartPicker] private IWeaponFireModeDefinition _fireMode;
         [SerializeReference, WeaponPartPicker] private IShotDeliveryDefinition _delivery;
@@ -48,6 +51,7 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public string DisplayName => _displayName;
         public float ShotsPerSecond => _shotsPerSecond;
         public float DamagePerHit => _damagePerHit;
+        public UpgradeDefinition DamageUpgrade => _damageUpgrade;
         public float RangeMeters => _rangeMeters;
         public IWeaponFireModeDefinition FireMode => _fireMode;
         public IShotDeliveryDefinition Delivery => _delivery;

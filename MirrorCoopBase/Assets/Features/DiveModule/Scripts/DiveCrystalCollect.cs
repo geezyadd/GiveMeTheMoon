@@ -36,14 +36,14 @@ namespace Features.DiveModule {
             _view = view;
         }
 
-        // Flown: the direction the crystal came in. Strength 1 is an average crystal, price what the trader pays for it.
-        public void Collect(CharacterMovableBase player, Vector3 flown, float strength, int price) {
+        // Flown: the direction the crystal came in. Strength 1 is an average crystal.
+        public void Collect(CharacterMovableBase player, Vector3 flown, float strength) {
             PuffOf(player).Play(strength);
             if (_configuration.IsCollectFlashOn && player.TryGetComponent(out IBodyFlash body))
                 body.Flash(_configuration.CollectFlashColor * strength, _configuration.CollectFlashSeconds);
             if (player.isLocalPlayer) {
                 Kick(flown, strength);
-                _count.Arrive(price);
+                _count.Arrive();
                 PlaySound();
             }
         }

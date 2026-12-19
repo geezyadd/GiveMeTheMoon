@@ -1,0 +1,95 @@
+using System;
+using System.Collections.Generic;
+using Features.UpgradeModule.Generated;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace Features.UpgradeModule.Editor.Tests {
+    public sealed class UpgradeLevelsServiceTests {
+        private UpgradeDefinition _drill;
+        private UpgradeDefinition _rope;
+        private UpgradeCatalog _catalog;
+        private ModelStub _model;
+        private UpgradeLevelsService _service;
+
+        [SetUp]
+        public void SetUp() {
+            _drill = CreateUpgrade("drill", (0, 1f), (10, 1.4f), (60, 2f));
+            _rope = CreateUpgrade("rope", (0, 1f), (30, 1.5f));
+            _catalog = ScriptableObject.CreateInstance<UpgradeCatalog>();
+            SerializedObject catalog = new(_catalog);
+            SerializedProperty upgrades = catalog.FindProperty("_upgrades");
+            upgrades.arraySize = 2;
+            upgrades.GetArrayElementAtIndex(0).objectReferenceValue = _drill;
+            upgrades.GetArrayElementAtIndex(1).objectReferenceValue = _rope;
+            catalog.ApplyModifiedPropertiesWithoutUndo();
+            _model = new ModelStub();
+            _service = new UpgradeLevelsService(_model, _catalog);
+        }
+
+        [TearDown]
+        public void TearDown() {
+            UnityEngine.Object.DestroyImmediate(_drill);
+            UnityEngine.Object.DestroyImmediate(_rope);
+            UnityEngine.Object.DestroyImmediate(_catalog);
+        }
+
+        [Test]
+        public void WhenNoRunIsOn_ThenEveryUpgradeIsAtItsFirstLevel() {
+            Assert.AreEqual(0, _service.LevelOf(_rope));
+            Assert.AreEqual(1f, _service.ValueOf(_rope));
+        }
+
+        [Test]
+        public void WhenALevelWasBought_ThenOnlyThatUpgradeIsWorthMore() {
+            _model.Stored.AddRange(new[] { 1, 0 });
+            Assert.AreEqual(1.4f, _service.ValueOf(_drill));
+            Assert.AreEqual(1f, _service.ValueOf(_rope));
+        }
+
+        [Test]
+        public void WhenThereIsANextLevel_ThenItIsTheOneRightAfter() {
+            _model.Stored.AddRange(new[] { 1, 0 });
+            Assert.IsTrue(_service.TryGetNext(_drill, out UpgradeLevel next));
+            Assert.AreEqual(60, next.Price);
+            Assert.AreEqual(2f, next.Value);
+        }
+
+        [Test]
+        public void WhenTheTopLevelIsBought_ThenThereIsNoNext() {
+            _model.Stored.AddRange(new[] { 0, 1 });
+            Assert.IsFalse(_service.TryGetNext(_rope, out _));
+        }
+
+        private static UpgradeDefinition CreateUpgrade(string id, params (long price, float value)[] levels) {
+            UpgradeDefinition upgrade = ScriptableObject.CreateInstance<UpgradeDefinition>();
+            SerializedObject serialized = new(upgrade);
+            serialized.FindProperty("_id").stringValue = id;
+            SerializedProperty list = serialized.FindProperty("_levels");
+            list.arraySize = levels.Length;
+            for (int i = 0; i < levels.Length; i++) {
+                list.GetArrayElementAtIndex(i).FindPropertyRelative("_price").longValue = levels[i].price;
+                list.GetArrayElementAtIndex(i).FindPropertyRelative("_value").floatValue = levels[i].value;
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            return upgrade;
+        }
+
+#pragma warning disable 67
+        private sealed class ModelStub : IReadOnlyCrewUpgradesModel {
+            public readonly List<int> Stored = new();
+            public IReadOnlyList<int> Levels => Stored;
+            public bool IsAvailable => true;
+            public event Action<int, int> OnLevelsAdded;
+            public event Action<int, int> OnLevelsRemoved;
+            public event Action<int, int> OnLevelsSet;
+            public event Action OnLevelsCleared;
+            public event Action OnLevelsChanged;
+            public event Action OnChanged;
+            public event Action OnAvailableChanged;
+        }
+#pragma warning restore 67
+    }
+}

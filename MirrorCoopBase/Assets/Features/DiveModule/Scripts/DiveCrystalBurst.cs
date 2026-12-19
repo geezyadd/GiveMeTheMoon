@@ -9,7 +9,7 @@ using Random = UnityEngine.Random;
 namespace Features.DiveModule {
     // The crystals of a broken rock, on every peer by itself: the break throws them out, then they fly
     // into the player who gets them one after another, each a little stronger. Only the look: the server pays for them at
-    // the break (DiveCrystalReward).
+    // the break (DiveCrystalReward). Those that do not fit in the pocket hang where the break threw them and go out.
     public sealed class DiveCrystalBurst : MonoBehaviour {
         private const float FIRST_STRENGTH = 0.8f;
         private const float LAST_STRENGTH = 1.3f;
@@ -65,16 +65,22 @@ namespace Features.DiveModule {
                 Random.Range(0.7f, 1f);
             float strength = Mathf.Lerp(FIRST_STRENGTH, LAST_STRENGTH,
                 (index + 1f) / rockBreak.SizeClass.CrystalCount);
-            if (player.isLocalPlayer)
+            bool isCollected = index < rockBreak.CollectedCount;
+            if (isCollected && player.isLocalPlayer)
                 _count.Expect();
-            int price = rockBreak.SizeClass.CrystalPrice;
-            crystal.Fly(new DiveCrystalThrow(origin, rockBreak.Velocity + outward * speed,
+            Vector3 velocity = rockBreak.Velocity + outward * speed;
+            Vector3 rest = DiveCrystalPath.Thrown(origin, velocity, _configuration.CrystalSlowdownSeconds, float.MaxValue);
+            crystal.Fly(new DiveCrystalThrow(origin, velocity,
                 Random.insideUnitSphere * _configuration.CrystalSpinDegreesPerSecond,
                 _configuration.CrystalSlowdownSeconds,
                 _configuration.CrystalHoldSeconds + _configuration.CrystalGapSeconds * index,
                 _configuration.CrystalFlySeconds(distance)),
-                () => player != null ? DiveCrystalTarget.Point(player) : (Vector3?)null, _configuration,
-                flown => _collect.Collect(player, flown, strength, price));
+                () => isCollected == false ? rest : player != null ? DiveCrystalTarget.Point(player) : (Vector3?)null,
+                _configuration,
+                flown => {
+                    if (isCollected)
+                        _collect.Collect(player, flown, strength);
+                });
         }
 
         private static bool TryFindPlayer(uint netId, out CharacterMovableBase player) {

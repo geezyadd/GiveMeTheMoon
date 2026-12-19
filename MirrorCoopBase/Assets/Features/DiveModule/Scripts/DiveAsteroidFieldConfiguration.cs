@@ -131,6 +131,8 @@ namespace Features.DiveModule {
         [SerializeField, Min(0.1f)] private float _shardPushApartSpeed = 4f;
         [Tooltip("A smaller rock is never wider than this share of the rock it came out of.")]
         [SerializeField, Range(0.1f, 1f)] private float _maxShardShare = 0.7f;
+        [Tooltip("The crew upgrade whose value is how many crystals a player's pocket holds.")]
+        [SerializeField] private Features.UpgradeModule.UpgradeDefinition _pocketUpgrade;
         [Header("Crystals out of a broken rock: thrown out, then into the player nearest to the rock (DiveCrystalBurst)")]
         [Tooltip("How fast the break throws the crystals out, m/s; the rock's size adds the number below.")]
         [SerializeField, Min(0f)] private float _crystalSpeed = 6f;
@@ -235,6 +237,7 @@ namespace Features.DiveModule {
         public float ShardOverlap => _shardOverlap;
         public float ShardPushApartSpeed => _shardPushApartSpeed;
         public float MaxShardShare => _maxShardShare;
+        public Features.UpgradeModule.UpgradeDefinition PocketUpgrade => _pocketUpgrade;
         public float CrystalSpeed => _crystalSpeed;
         public float CrystalSpeedPerMeter => _crystalSpeedPerMeter;
         public float CrystalSlowdownSeconds => _crystalSlowdownSeconds;

@@ -1,3 +1,4 @@
+using Features.UpgradeModule;
 using UnityEngine;
 
 namespace Features.GrappleModule {
@@ -5,6 +6,8 @@ namespace Features.GrappleModule {
         fileName = nameof(GrappleConfiguration) + "_Default",
         menuName = "Configurations/GrappleModule/" + nameof(GrappleConfiguration))]
     public sealed class GrappleConfiguration : ScriptableObject {
+        [Tooltip("The upgrade whose value the rope's pull is multiplied by.")]
+        [SerializeField] private UpgradeDefinition _pullUpgrade;
         [Tooltip("What the aim ray can hook. Leave out the ragdoll layer: a player's own limbs are not under its " +
             "player object, so only the mask keeps the ray off them.")]
         [SerializeField] private LayerMask _aimMask = Physics.DefaultRaycastLayers;
@@ -238,5 +241,8 @@ namespace Features.GrappleModule {
 
         public float LandingServerDistance =>
             _landingServerDistance;
+
+        public UpgradeDefinition PullUpgrade =>
+            _pullUpgrade;
     }
 }

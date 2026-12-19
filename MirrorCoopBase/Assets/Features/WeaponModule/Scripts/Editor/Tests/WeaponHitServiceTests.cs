@@ -43,7 +43,7 @@ namespace Features.WeaponModule.Editor.Tests {
             _targets = new WeaponTargetRegistry();
             _target = new CountingWeaponTarget();
             _targets.Register(TARGET_ID, _target);
-            _service = new WeaponHitService(new WeaponHitRule(_configuration), _targets, _catalog);
+            _service = new WeaponHitService(new WeaponHitRule(_configuration), _targets, _catalog, null);
             _holding = new ServerWeaponHolding(_minigun, MINIGUN_INDEX, _shooter, new FixedWeaponHolder());
         }
 

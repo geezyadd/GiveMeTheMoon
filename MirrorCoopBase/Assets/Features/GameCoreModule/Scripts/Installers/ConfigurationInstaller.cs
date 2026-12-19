@@ -92,6 +92,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<GrabConfiguration>(Address.Configurations.GrabConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<InventoryConfiguration>(Address.Configurations.InventoryConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<OxygenConfiguration>(Address.Configurations.OxygenConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.UpgradeModule.UpgradeCatalog>(Address.Configurations.UpgradeCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<BackpackCatalog>(Address.Configurations.BackpackCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<PlayerNameplateConfiguration>(Address.Configurations.PlayerNameplateConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CustomizationPaletteConfiguration>(Address.Configurations.CustomizationPaletteConfiguration_Default).AsSingle();

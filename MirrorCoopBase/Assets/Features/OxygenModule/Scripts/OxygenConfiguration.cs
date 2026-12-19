@@ -1,3 +1,4 @@
+using Features.UpgradeModule;
 using UnityEngine;
 
 namespace Features.OxygenModule.Scripts {
@@ -5,8 +6,8 @@ namespace Features.OxygenModule.Scripts {
     // hard a player with no air left is hurt.
     [CreateAssetMenu(menuName = "Configurations/Oxygen/OxygenConfiguration", fileName = "OxygenConfiguration")]
     public sealed class OxygenConfiguration : ScriptableObject {
-        [Tooltip("How long a full tank lasts off the platforms, seconds.")]
-        [SerializeField, Min(1f)] private float _tankSeconds = 30f;
+        [Tooltip("The upgrade whose value is how long a full tank lasts off the platforms, seconds.")]
+        [SerializeField] private UpgradeDefinition _tankUpgrade;
         [Tooltip("Off: the air is never spent, off a platform too (the tank stays full, no suffocation).")]
         [SerializeField] private bool _spendsAir;
         [Tooltip("How long a platform takes to refill an empty tank, seconds.")]
@@ -18,7 +19,7 @@ namespace Features.OxygenModule.Scripts {
         [Tooltip("The share of a full tank below which the HUD shows the air as running out.")]
         [SerializeField, Range(0f, 1f)] private float _lowShare = 0.3f;
 
-        public float TankSeconds => _tankSeconds;
+        public UpgradeDefinition TankUpgrade => _tankUpgrade;
         public bool SpendsAir => _spendsAir;
         public float RefillSeconds => _refillSeconds;
         public float SuffocationDamage => _suffocationDamage;

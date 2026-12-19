@@ -8,15 +8,21 @@ using Features.NetworkModelModule.Scripts;
 namespace Features.DiveModule.Generated {
     public sealed class PlayerCrystalsModel : NetworkModelBase, IReadOnlyPlayerCrystalsModel {
         public long Worth { get; private set; }
+        public int Count { get; private set; }
 
         public event Action OnWorthChanged;
+        public event Action OnCountChanged;
 
         internal void ApplyState(PlayerCrystalsState state) {
             bool worthChanged = EqualityComparer<long>.Default.Equals(Worth, state.Worth) == false;
+            bool countChanged = EqualityComparer<int>.Default.Equals(Count, state.Count) == false;
             Worth = state.Worth;
+            Count = state.Count;
             if (worthChanged)
                 OnWorthChanged?.Invoke();
-            if (worthChanged)
+            if (countChanged)
+                OnCountChanged?.Invoke();
+            if (worthChanged || countChanged)
                 RaiseChanged();
         }
     }

@@ -4,6 +4,9 @@ The player's backpack and its levels: a better backpack pulls the grapple rope h
 [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map). Change this module's description here, not in
 the root file.
 
+**Not sold since 2026-12-19:** `ShopCatalog_Default` has no backpack catalog; the crew's rope upgrade ([UpgradeModule](../UpgradeModule/AGENTS.md)) takes its place.
+The module and its assets stay.
+
 ## Assembly
 `Features.BackpackModule` (layer 4; references Mirror, Zenject, NetworkModelModule). Tests:
 `Features.BackpackModule.Editor.Tests`.

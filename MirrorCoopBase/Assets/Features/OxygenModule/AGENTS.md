@@ -15,13 +15,14 @@ the lobby the tank refilled to full within 3 s and the bar hid. **Not checked wi
 The lobby's islands count as platforms the same way, so a player drifting off a lobby island runs out of air too.
 
 ## Assembly
-`Features.OxygenModule` (layer 6; references Mirror, Zenject, NetworkModelModule, Mvp, UGUI, ShipModule for the
+`Features.OxygenModule` (layer 6; references UpgradeModule, Mirror, Zenject, NetworkModelModule, Mvp, UGUI, ShipModule for the
 overboard query, PlayerLifeModule for the bodies and damage).
 - Per-player synced model `PlayerOxygen` (atomic, `PerPlayer`; definition
   `NetworkModelModule/GameResources/Definitions/PlayerOxygen.asset`, generated into `Scripts/Generated`): `Oxygen`
   (seconds of air left) and `TankSeconds` (a full tank). A rejoin with the same key gets the air back.
 - `PlayerOxygen` (the bridge, on `DummyPlayer`, before `PlayerLifeBody`): on server start sets the tank size from the
-  configuration and fills a new key's tank.
+  crew's tank upgrade (`Tank Upgrade` in the configuration, 30 / 40 / 50 / 60 s, [UpgradeModule](../UpgradeModule/AGENTS.md)) and fills a new key's tank;
+  `OxygenSystem` resizes it when the crew buys the next level.
 - `OxygenSystem` (server, every frame): for every living server body, off the platforms (`IShipOverboardQuery`, the
   same "overboard" that starts the drift) the air runs down a second per second, on a platform it refills to full over
   `RefillSeconds`; with an empty tank every `SuffocationTickSeconds` the body takes `SuffocationDamage`
@@ -31,7 +32,7 @@ overboard query, PlayerLifeModule for the bodies and damage).
   bar), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
   not full, the low colour pulsing below `LowShare`.
 - `OxygenConfiguration` (Addressables `OxygenConfiguration_Default`): `Spends Air` off since 2026-12-16 (the air
-  is never spent, the tank stays full; on: spent off the platforms as below), tank 30 s, refill 3 s, 20 damage every 1 s, low
+  is never spent, the tank stays full; on: spent off the platforms as below), refill 3 s, 20 damage every 1 s, low
   below 30 %.
 
 ## Tests

@@ -78,6 +78,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             CameraModuleInstaller.Install(Container);
             GrabModuleInstaller.Install(Container);
             InventoryModuleInstaller.Install(Container);
+            Features.UpgradeModule.UpgradeModuleInstaller.Install(Container);
             OxygenModuleInstaller.Install(Container);
             ShipModuleInstaller.Install(Container);
             ShipImpactModuleInstaller.Install(Container);

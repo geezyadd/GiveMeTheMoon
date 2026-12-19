@@ -20,7 +20,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 38adfe15db6e3b04796665776253f9e7, type: 2}
   - {fileID: 11400000, guid: 9c5af7943f534484e8f0a184b87e9cd9, type: 2}
   _sellsHandWeaponsInOrder: 1
-  _backpacks: {fileID: 11400000, guid: 9d8f6ccf626930a4897cbb8ca13de19b, type: 2}
+  _backpacks: {fileID: 0}
+  _upgrades: {fileID: 11400000, guid: 76f4b291b42f1fc4385b648994af1fe9, type: 2}
   _tabs:
   - {fileID: 11400000, guid: 25a289fc4b0688348a5c3dc74078fce5, type: 2}
-  - {fileID: 11400000, guid: e7229de7fb1ba204c986978babd41a53, type: 2}
+  - {fileID: 11400000, guid: 7bd20544e36f3fe449d6a7893826f6f3, type: 2}

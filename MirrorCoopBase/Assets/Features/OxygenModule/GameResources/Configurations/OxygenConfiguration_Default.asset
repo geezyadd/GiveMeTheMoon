@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89bb77a0685805043a171562f39ddd69, type: 3}
   m_Name: OxygenConfiguration_Default
   m_EditorClassIdentifier: 
-  _tankSeconds: 30
+  _tankUpgrade: {fileID: 11400000, guid: 425bb3ea419158043b5a8927e95b3db7, type: 2}
+  _spendsAir: 0
   _refillSeconds: 3
   _suffocationDamage: 20
   _suffocationTickSeconds: 1
