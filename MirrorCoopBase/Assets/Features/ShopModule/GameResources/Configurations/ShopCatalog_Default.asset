@@ -23,6 +23,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8e1f388897c2ee04ebc11f4e71fc7d94, type: 2}
   - {fileID: 11400000, guid: 6a2884ccfb50d814e9276e33a843d980, type: 2}
   - {fileID: 11400000, guid: 9c5af7943f534484e8f0a184b87e9cd9, type: 2}
+  - {fileID: 11400000, guid: 40a7a09591ab8b74b9e8364bb70e3362, type: 2}
   _backpacks: {fileID: 11400000, guid: 9d8f6ccf626930a4897cbb8ca13de19b, type: 2}
   _tabs:
   - {fileID: 11400000, guid: 25a289fc4b0688348a5c3dc74078fce5, type: 2}

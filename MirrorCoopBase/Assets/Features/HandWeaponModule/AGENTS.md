@@ -83,6 +83,11 @@ Per Hit` 0.5 (was 0.25; each hit takes at least that share of the target's whole
 and counted by the dive rocks' `DiveAsteroidHealth`; 0 on every other weapon), so any rock on the map breaks in two hits,
 0.1-0.2 s at its 10 hits a second. It drills anywhere, like the drill. The icon is the drill's. Not checked in Play mode yet.
 
+## The sound test drill (2026-12-19, TEMPORARY)
+`SoundTestDrillHandWeapon` (10, last in the Tools tab, white body): the drill with `Damage Per Hit` 0, so a rock never
+breaks and the drill's sound can be listened to for as long as needed. It shares the drill's `DrillFeelProfile`, so it
+sounds the same. Remove it (item, weapon, tooltip, material, catalogs, GlobalScene's spawn prefabs) once the sound is done.
+
 ## The laser (2026-12-19, space dive)
 `LaserHandWeapon` (200, third in the shop's Tools tab; item `GameResources/LaserItem`, the drill's shape with a pink body
 `Materials/LaserBody` and an emitter for the bit, icon `LaserIcon`, tooltip `Tooltip_LaserWeapon`; registered in
