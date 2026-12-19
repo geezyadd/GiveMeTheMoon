@@ -11,7 +11,7 @@ folder):
 ShipImpactModule ──┐
 ShipDamageModule ──┼──> ShipModule (core + Contracts/) ──> Grab, Camera, CharacterMovable, ... (layers 1-3)
 TurretModule ──────┘
-ShipDamageModule <── ShopModule, TooltipModule        GameCoreModule ──> all of them
+ShipDamageModule <── ShopModule                      GameCoreModule ──> all of them
 ```
 The three feature modules do not reference each other: the damage module hears the impacts through
 `IShipServerImpactEvents`, the turret reads `IShipModuleCondition`, both from the core's `Contracts/`.
@@ -105,8 +105,8 @@ the scene's sceneId still matches). Code in `ShipModule/Scripts/Throttle/`, numb
 - **Look:** a dark base, two quadrant plates with a tick scale (minor every 0.1, detents coloured, the orange launch
   mark) and STOP / SLOW / HALF / FULL labels, the arm and the grip (`ShipModule/GameResources/Throttle/` marks);
   `ShipThrottleDisplay` tilts the handle from `StopAngle` to `FullAngle`: the holder's own hand at once, others the
-  synced value eased over `RemoteSmoothSeconds`. The hover tooltip (`ShipThrottleTooltipProvider` in TooltipModule)
-  names the mode and percent and, at a station, how to take off or why the ship cannot.
+  synced value eased over `RemoteSmoothSeconds`. At a station its hint
+  (`ShipThrottleHintProvider`) says how to take off or why the ship cannot.
 - **Debug:** the debug window's Ship → "Throttle = N" (`ShipThrottleDebugSystem` / `IShipThrottleDebug`, host) moves it
   as a push would; the loop tests launch through it.
 

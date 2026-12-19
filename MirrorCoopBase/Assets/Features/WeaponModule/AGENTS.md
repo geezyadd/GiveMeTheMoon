@@ -68,7 +68,7 @@ Runs on Mirror and on Unity physics (no projectile physics of its own, on purpos
 | Rocket launcher (`rocket-launcher`) | single shot, 1 / s | unlimited | `RocketProjectile`: 28 m/s straight, goes off on any impact or after 3.5 s | `ExplosionLarge` |
 
 Every hand weapon's magazine is unlimited (capacity 0) since 2026-11-26 on the user's request; the magazine, its
-reload (R) and the reload ring stay in the code for a weapon that sets a capacity. The new three are not in the shop (lobby only for now); their tooltip is still the pistol's. Models (2026-11-26): ThePolynestLab Cosmic Retro Blasters in
+reload (R) and the reload ring stay in the code for a weapon that sets a capacity. The new three are not in the shop (lobby only for now). Models (2026-11-26): ThePolynestLab Cosmic Retro Blasters in
 `Global/Packages/ThePolynestLab/Cosmic_Retro_Blasters` (only the 4 used FBX, their 8x8 palette textures imported
 with point filter, no mips, uncompressed, and side-view icons as the hand weapons' `Icon`): pistol = Blaster_1,
 knockdown gun = Blaster_11, grenade launcher = Blaster_2_5, rocket launcher = Blaster_2_12; URP materials

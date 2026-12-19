@@ -52,7 +52,7 @@ using Features.VignetteModule;
 using Features.SettingsModule;
 using Features.VfxModule;
 using Features.VoiceModule;
-using Features.TooltipModule.Scripts.Installers;
+using Features.HintModule.Installers;
 using Features.WeaponModule.Scripts;
 using Game.Connection;
 using Zenject;
@@ -104,7 +104,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             FlybyModuleInstaller.Install(Container);
             EmoteModuleInstaller.Install(Container);
             SpaceHazeModuleInstaller.Install(Container);
-            TooltipModuleInstaller.Install(Container);
+            HintModuleInstaller.Install(Container);
             CrewInviteModuleInstaller.Install(Container);
             CustomizationModuleInstaller.Install(Container);
             PirateModuleInstaller.Install(Container);

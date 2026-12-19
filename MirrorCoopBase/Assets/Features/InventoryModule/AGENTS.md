@@ -55,7 +55,7 @@ talks to it through `IHeldItemStorage`, which `PlayerInventory` binds on the han
   rejoin) are not checked in Play mode yet.
 - Slot icons are the definitions' `Icon` sprites, rendered once from the item models (256×256, transparent, 3/4 view;
   `GameResources/Icons`). The shop rows show the same icons. A new item without an icon shows its name.
-- The HUD's interaction tooltip and spectator bar were moved up (tooltip y 28 → 118, spectator y 72 → 124) to make room
+- The HUD's spectator bar was moved up (y 72 → 124) to make room
   for the bar.
 
 ## Tests

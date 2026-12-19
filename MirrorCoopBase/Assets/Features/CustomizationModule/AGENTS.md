@@ -44,7 +44,7 @@ module map). Change this module's description here, not in the root file.
   the window's preview: `CustomizationPresenter` requests this peer's own avatar (`TryGetLocalSteamId`) and the view
   puts it on the preview hero's chest.
 - **Mirror** (`GameResources/Prefabs/CustomizationMirror`, placeholder frame + glass, `Interactable` layer, outline,
-  `Tooltip_CustomizationMirror`; one in `LobbyScene` on the main island at (1.5, -0.04, 5.2), facing the spawn):
+  hint `Customize`; one in `LobbyScene` on the main island at (1.5, -0.04, 5.2), facing the spawn):
   `CustomizationMirror` opens `CustomizationWindowModel` in `OwnerUse` (nothing is sent to the server) and closes it
   when the mirror goes (`OnStopClient`).
 - **Window** (`CustomizationWindow`, prefab `GameResources/Prefabs/CustomizationWindow`, Addressables `Windows`):

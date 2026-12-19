@@ -3,7 +3,7 @@ using Mirror;
 using UnityEngine;
 
 namespace Features.ShipModule.Scripts {
-    // An empty socket's hint: its volume is aimed at only while the socket is empty, and its tooltip says what the
+    // An empty socket's hint: its volume is aimed at only while the socket is empty, and its hint says what the
     // socket takes (a bought module is installed by the shop). A socket with a module shows no hint: only the module's
     // own targets (a seat, a console) are aimed at there. Nothing is used here.
     public sealed class ShipSocketEmptyHint : InteractableBase {

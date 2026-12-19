@@ -1,5 +1,6 @@
 using Features.CameraModule.Scripts.Models;
 using Features.CameraModule.Scripts.Services;
+using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Models;
 using Features.GrabModule.Scripts.Held;
 using Features.GrabModule.Scripts.Hold;
@@ -26,6 +27,8 @@ namespace Features.GrabModule.Scripts {
         private IGameCameraService _cameras;
         private PlayerControlBlockModel _controlBlock;
         private HoldUseModel _holdUseModel;
+        private HeldItemModel _heldItemModel;
+        private CharacterMovableBase _movable;
         private CameraLookLockModel _cameraLookLockModel;
         private InteractionAim _aim;
         private InteractionHighlight _highlight;
@@ -45,17 +48,20 @@ namespace Features.GrabModule.Scripts {
             HoveredInteractableModel hoveredModel,
             PlayerControlBlockModel controlBlock,
             HoldUseModel holdUseModel,
+            HeldItemModel heldItemModel,
             CameraLookLockModel cameraLookLockModel) {
             _input = input;
             _cameras = cameras;
             _controlBlock = controlBlock;
             _holdUseModel = holdUseModel;
+            _heldItemModel = heldItemModel;
             _cameraLookLockModel = cameraLookLockModel;
             _aim = new InteractionAim(cameras, configuration);
             _highlight = new InteractionHighlight(hoveredModel);
         }
 
         public override void OnStartLocalPlayer() {
+            _movable = GetComponent<CharacterMovableBase>();
             _input.Grab.Performed += Interact;
             _input.Grab.Canceled += EndInteract;
             _input.Fire.Started += BeginHoldUse;
@@ -82,6 +88,7 @@ namespace Features.GrabModule.Scripts {
             _holdUseModel.SetProgress(0f);
             _target = default;
             _highlight.Clear();
+            _heldItemModel.SetItem(null);
         }
 
         public void Interact() {
@@ -139,9 +146,13 @@ namespace Features.GrabModule.Scripts {
         private void OnCameraMoved() {
             _target = FindTarget();
             _highlight.Show(_target);
+            _heldItemModel.SetItem(CanUseHand() ? _grab.Held : null);
             if (IsHoldTargetLost())
                 _use.RequestEndHold();
         }
+
+        private bool CanUseHand() =>
+            _controlBlock.IsBlocked == false && _movable.IsHeld == false && _movable.IsKnockedDown == false;
 
         private void BeginHeldControl(IHeldControlDriver heldControl, InteractableBase target) {
             EndHeldControl();
@@ -222,7 +233,9 @@ namespace Features.GrabModule.Scripts {
             }
 
             bool canGrab = grabbable != null && grabbable.CanBeGrabbed && _grab.CanTake(grabbable);
-            return new InteractionTarget(canGrab ? grabbable : null, usable, lookedAt, releaseUsable);
+            bool isPlainObject = grabbable == null && interactables.Length == 0;
+            return new InteractionTarget(canGrab ? grabbable : null, usable, lookedAt, releaseUsable,
+                isPlainObject ? _aim.LookedAtCollider : null);
         }
 
         private void OnHoldProgressChanged() =>

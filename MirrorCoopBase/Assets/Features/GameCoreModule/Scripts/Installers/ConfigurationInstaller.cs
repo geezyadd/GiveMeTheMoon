@@ -23,6 +23,7 @@ using Features.FlightFieldModule.Scripts.Configuration;
 using Features.FlightFieldModule.Scripts.Structures;
 using Features.GrabModule.Scripts;
 using Features.HandHoldModule;
+using Features.HintModule;
 using Features.GrappleModule;
 using Features.DiveModule;
 using Features.InventoryModule.Scripts;
@@ -75,6 +76,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ShipDamageConfiguration>(Address.Configurations.ShipDamageConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ShipHullHudConfiguration>(Address.Configurations.ShipHullHudConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ShipRockImpactConfiguration>(Address.Configurations.ShipRockImpactConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<HintCatalog>(Address.Configurations.HintCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ShipThrottleConfiguration>(Address.Configurations.ShipThrottleConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ShipOverboardConfiguration>(Address.Configurations.ShipOverboardConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<PlayerAnimationConfiguration>(Address.Configurations.PlayerAnimationConfiguration_Default).AsSingle();

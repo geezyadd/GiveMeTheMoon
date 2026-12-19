@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: Configurations
   m_GUID: ab9a7d689b0bacb49943f2e9296cf1b7
   m_SerializeEntries:
+  - m_GUID: 0350a96e3566e164a8faecfa0c024b2d
+    m_Address: HintCatalog_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 04dbe81fc7a4dce4b92f8850b48a9664
     m_Address: VignetteConfiguration_Default
     m_ReadOnly: 0

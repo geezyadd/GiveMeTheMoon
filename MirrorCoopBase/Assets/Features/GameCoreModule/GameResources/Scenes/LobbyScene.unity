@@ -17326,8 +17326,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea2e96eb0fc33df49bdad2a6927f17c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _idleData: {fileID: 11400000, guid: e5885a38837c1074d983e805d14eeddc, type: 2}
-  _readyData: {fileID: 0}
+  _hints: 11000000
+  _unusableHints: 
   _source: {fileID: 0}
 --- !u!114 &818386142
 MonoBehaviour:
@@ -39869,7 +39869,6 @@ GameObject:
   - component: {fileID: 1906093097}
   - component: {fileID: 1906093096}
   - component: {fileID: 1906093095}
-  - component: {fileID: 1906093094}
   - component: {fileID: 1906093093}
   m_Layer: 7
   m_Name: CrewInviteTerminal
@@ -39895,23 +39894,6 @@ MonoBehaviour:
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
---- !u!114 &1906093094
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1906093092}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ad27f9a42a03f34479dcf6e819e46966, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _available: {fileID: 11400000, guid: 59b18954a409ef14bb52b5e6fd2fbc01, type: 2}
-  _crewFull: {fileID: 11400000, guid: 419f102820f93e14e8facb2500c674a2, type: 2}
-  _notAtStation: {fileID: 11400000, guid: cefca024c9bfff34a8710c0737494077, type: 2}
-  _noSteam: {fileID: 11400000, guid: 7047a31319f4b6b4284b51a263d234d3, type: 2}
-  _overlayDisabled: {fileID: 11400000, guid: 4611c65caeada854392911dd9c71538c, type: 2}
 --- !u!114 &1906093095
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -39940,8 +39922,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea2e96eb0fc33df49bdad2a6927f17c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _idleData: {fileID: 11400000, guid: 59b18954a409ef14bb52b5e6fd2fbc01, type: 2}
-  _readyData: {fileID: 0}
+  _hints: 0a000000
+  _unusableHints: 
   _source: {fileID: 1906093095}
 --- !u!65 &1906093097
 BoxCollider:

@@ -1,0 +1,108 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46c4fa8326b3e2341a29d9421f676829, type: 3}
+  m_Name: HintCatalog_Default
+  m_EditorClassIdentifier: 
+  _hints:
+  - _type: 1
+    _text: Grab
+    _input: 1
+  - _type: 2
+    _text: Sit
+    _input: 1
+  - _type: 3
+    _text: Hold to move
+    _input: 1
+  - _type: 4
+    _text: Hold to take off
+    _input: 1
+  - _type: 5
+    _text: Needs an engine
+    _input: 0
+  - _type: 6
+    _text: End of the route
+    _input: 0
+  - _type: 7
+    _text: Shop
+    _input: 1
+  - _type: 8
+    _text: Sonar
+    _input: 1
+  - _type: 9
+    _text: Contracts
+    _input: 1
+  - _type: 10
+    _text: Hire crew
+    _input: 1
+  - _type: 11
+    _text: Crew is full
+    _input: 0
+  - _type: 12
+    _text: Only at a station
+    _input: 0
+  - _type: 13
+    _text: Steam is not running
+    _input: 0
+  - _type: 14
+    _text: Steam overlay is off
+    _input: 0
+  - _type: 15
+    _text: Start the run
+    _input: 1
+  - _type: 16
+    _text: Only the host starts
+    _input: 0
+  - _type: 17
+    _text: Start / stop
+    _input: 1
+  - _type: 18
+    _text: Look
+    _input: 1
+  - _type: 19
+    _text: Customize
+    _input: 1
+  - _type: 20
+    _text: Insert card
+    _input: 1
+  - _type: 21
+    _text: Needs a card
+    _input: 0
+  - _type: 22
+    _text: Hold to repair
+    _input: 2
+  - _type: 23
+    _text: Needs a wrench
+    _input: 0
+  - _type: 24
+    _text: Needs a hammer
+    _input: 0
+  - _type: 25
+    _text: Needs a radar
+    _input: 0
+  - _type: 26
+    _text: Needs a turret
+    _input: 0
+  - _type: 27
+    _text: Shoot
+    _input: 2
+  - _type: 28
+    _text: Hold to shoot
+    _input: 2
+  - _type: 29
+    _text: Hold to drill
+    _input: 2
+  - _type: 30
+    _text: Hit
+    _input: 2
+  - _type: 31
+    _text: Drop, hold to throw
+    _input: 3

@@ -1,0 +1,27 @@
+{
+    "name": "Features.HintModule",
+    "rootNamespace": "Features.HintModule",
+    "references": [
+        "Features.HintModule.Contracts",
+        "Features.GameCoreModule.Contracts",
+        "Features.GrabModule",
+        "Features.CameraModule",
+        "Features.MvpModule",
+        "InputModule",
+        "InputModuleRalization",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Mirror",
+        "Zenject"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

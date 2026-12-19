@@ -89,8 +89,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea2e96eb0fc33df49bdad2a6927f17c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _idleData: {fileID: 11400000, guid: 22558fde53a94d3a9358e7655b9c678a, type: 2}
-  _readyData: {fileID: 0}
+  _hints: 07000000
+  _unusableHints: 
   _source: {fileID: 9100000004}
 --- !u!1 &9100000101
 GameObject:
@@ -35263,7 +35263,6 @@ GameObject:
   - component: {fileID: 7311308267741321985}
   - component: {fileID: 3534669331899329816}
   - component: {fileID: 8365113082878428823}
-  - component: {fileID: 1042805817561615847}
   m_Layer: 7
   m_Name: CrewInviteTerminal
   m_TagString: Untagged
@@ -35321,8 +35320,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea2e96eb0fc33df49bdad2a6927f17c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _idleData: {fileID: 11400000, guid: 59b18954a409ef14bb52b5e6fd2fbc01, type: 2}
-  _readyData: {fileID: 0}
+  _hints: 0a000000
+  _unusableHints: 
   _source: {fileID: 8365113082878428823}
 --- !u!114 &8365113082878428823
 MonoBehaviour:
@@ -35340,23 +35339,6 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _outline: {fileID: 465046950056005515}
---- !u!114 &1042805817561615847
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5662704812414207873}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ad27f9a42a03f34479dcf6e819e46966, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _available: {fileID: 11400000, guid: 59b18954a409ef14bb52b5e6fd2fbc01, type: 2}
-  _crewFull: {fileID: 11400000, guid: 419f102820f93e14e8facb2500c674a2, type: 2}
-  _notAtStation: {fileID: 11400000, guid: cefca024c9bfff34a8710c0737494077, type: 2}
-  _noSteam: {fileID: 11400000, guid: 7047a31319f4b6b4284b51a263d234d3, type: 2}
-  _overlayDisabled: {fileID: 11400000, guid: 4611c65caeada854392911dd9c71538c, type: 2}
 --- !u!1 &5668484230294881093
 GameObject:
   m_ObjectHideFlags: 0
@@ -43484,8 +43466,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea2e96eb0fc33df49bdad2a6927f17c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _idleData: {fileID: 11400000, guid: 8aa1ffcec6320a448ae7ce56a5f88cf8, type: 2}
-  _readyData: {fileID: 0}
+  _hints: 09000000
+  _unusableHints: 
   _source: {fileID: 233908042813062781}
 --- !u!1 &7102948553130793281
 GameObject:

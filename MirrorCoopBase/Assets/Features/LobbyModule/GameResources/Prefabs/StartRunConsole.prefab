@@ -124,8 +124,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea2e96eb0fc33df49bdad2a6927f17c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _idleData: {fileID: 11400000, guid: f900585ae5deac948a1e82318e879a6f, type: 2}
-  _readyData: {fileID: 11400000, guid: 127e69aa38faa9348854abd5bb6653cf, type: 2}
+  _hints: 0f000000
+  _unusableHints: 10000000
   _source: {fileID: 7420714148861606433}
 --- !u!114 &7420714148861606433
 MonoBehaviour:

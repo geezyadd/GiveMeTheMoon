@@ -30,6 +30,9 @@ namespace Features.GrabModule.Scripts {
         private float _nearestTarget;
         private float _lastHitTime = float.NegativeInfinity;
 
+        // What the last successful TryGetLookedAt found.
+        public Collider LookedAtCollider => _cachedCollider;
+
         public InteractionAim(IGameCameraService cameras, GrabConfiguration configuration) {
             _cameras = cameras;
             _configuration = configuration;

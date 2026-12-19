@@ -91,7 +91,7 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
         [TestCase(0.02f, "Stop")]
         [TestCase(0.5f, "Half")]
         [TestCase(0.9f, "Full")]
-        public void WhenTheTooltipAsksTheMode_ThenItGetsTheNearestDetentName(float position, string expected) =>
+        public void WhenTheModeIsAsked_ThenItIsTheNearestDetentName(float position, string expected) =>
             Assert.AreEqual(expected, _detents.FindNearestName(position));
 
         private static void Settle(ShipThrottleHandle handle, float maxPosition) {

@@ -1,0 +1,30 @@
+{
+    "name": "Features.HintModule.Editor.Tests",
+    "rootNamespace": "Features.HintModule.Editor.Tests",
+    "references": [
+        "Features.HintModule",
+        "Features.HintModule.Contracts",
+        "Features.AddressablesConstantGeneratorModule",
+        "Features.AddressablesConstantGeneratorModule.EditorLoading",
+        "InputModule",
+        "InputModuleRalization",
+        "Unity.InputSystem",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -109,7 +109,7 @@ types.
      (AssetLoader), `Features.FloatingControllerModule`, `Features.MatrixModule`, `Features.PlayerProfileModule.Data`,
      `Features.CrewInviteModule.Data`, `Features.FlightFieldModule.Contracts`,
      `Features.WeaponModule.Contracts`, `Features.CameraModule.Contracts`, `Features.EffectPoolModule` (no references),
-     `Features.DebugModule.Contracts`, `Features.SonarModule.Contracts`, `Features.SonarModule.Data`,
+     `Features.DebugModule.Contracts`, `Features.HintModule.Contracts` (no references), `Features.SonarModule.Contracts`, `Features.SonarModule.Data`,
      `Features.PoolModule` (no references),
      `Features.SpaceHazeModule.Data`, `Features.VignetteModule` (Zenject), `Features.AttackModule.Contracts`, `Features.ExplosionModule.Contracts`,
      `Features.EmoteModule.Contracts`, `Features.EmoteModule.Data` (no references), `Features.CoroutineRunnerModule`,
@@ -131,12 +131,12 @@ types.
   4. `Features.ShipModule`, `Features.MenuModule` (GameFlow, Mvp, Connection), `Features.PlayerProfileModule`,
      `Features.MovingPlatformModule`, `Features.AttackModule`, `Features.ExplosionModule`, `Features.EmoteModule`,
      `Features.InventoryModule`, `Features.ConstellationSearchModule`, `Features.PoiChallengeModule`,
-     `Features.BackpackModule`.
+     `Features.BackpackModule`, `Features.HintModule`.
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
      explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`, `Features.TraderModule`, `Features.FlybyModule`, `Features.DiveModule`.
   6. `Features.HandWeaponModule`, `Features.OxygenModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.HandHoldModule`, `Features.GrappleModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule), `Features.CustomizationModule`.
-  7. `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
+  7. `Features.ShopModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
   8. `Features.WatcherModule` (it needs ContractModule for the parcel).
   9. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
@@ -211,7 +211,7 @@ types.
 | [CrewInviteModule](MirrorCoopBase/Assets/Features/CrewInviteModule/AGENTS.md) | the "Hire crew" terminal |
 | [NetworkModelModule](MirrorCoopBase/Assets/Features/NetworkModelModule/AGENTS.md) | synced models: model + bridge + generator |
 | [PlayerProfileModule](MirrorCoopBase/Assets/Features/PlayerProfileModule/AGENTS.md) | player names and nameplates |
-| [TooltipModule](MirrorCoopBase/Assets/Features/TooltipModule/AGENTS.md) | interaction tooltips |
+| [HintModule](MirrorCoopBase/Assets/Features/HintModule/AGENTS.md) | short hints of what is under the crosshair ("Grab [E]"), in the bottom right corner: a component with a list of `HintType`s on any object, texts and buttons in one catalog |
 | [CustomizationModule](MirrorCoopBase/Assets/Features/CustomizationModule/AGENTS.md) | the hero's skin and suit colours: the lobby mirror and its window (palette + custom colour), the per-player synced `PlayerAppearance` model, the local save of the pick |
 | [GameCoreModule](MirrorCoopBase/Assets/Features/GameCoreModule/AGENTS.md) | composition root (installers), shared contracts, scenes |
 | [BehaviourTreeModule](MirrorCoopBase/Assets/Features/BehaviourTreeModule/AGENTS.md) | code-built behaviour trees for future enemies: the tree, its nodes and fluent builder, a single-player and a server-only Mirror runner, the BT Inspector editor window |
@@ -291,7 +291,7 @@ How the sync flow, atomic models, `Scope` / `PerPlayer` registries and the gener
 - **Zenject bindings:**
   - Every model is bound in `DataInstaller`, including generated `<Name>ModelInstaller` calls.
   - A module binds its own `IGameplaySession` implementations in its own installer (as `ConnectionModuleInstaller`
-    and `TooltipModuleInstaller` do), not in GameCore.
+    and `HintModuleInstaller` do), not in GameCore.
   - When a class is needed both as itself and through its interfaces, use one
     `Container.BindInterfacesAndSelfTo<T>().AsSingle();`, not `Bind<T>()` plus `Bind(typeof(I...)).To<T>().FromResolve()`.
   - No `.NonLazy()` on a class that implements `IInitializable` or `ITickable`: Zenject already creates it at

@@ -8,7 +8,7 @@ The pistol and every later weapon a player holds in the hand like a tool. Read t
 ## Key places
 | What | Where |
 |---|---|
-| Hand weapons | A hand weapon is one `HandWeaponDefinition` (`GameResources/PistolHandWeapon`: id, name, icon, description, price, item prefab, the `WeaponDefinition` it fires, `MinTriggerReportSeconds`, `CrosshairLayers`), sold by the shop after the tools (`ShopCatalog.HandWeapons`). The item (`GameResources/PistolItem`: primitives, `Grabbable`, `NetworkIdentity`, `HandWeaponItem`, the feel `HandGunFeel` from WeaponModule, `InteractionTooltip` with `Tooltip_Pistol`, `ZenAutoInjecter` for the feel's camera shake) is picked up, held and dropped like the wrench, and is in the network manager's spawn prefabs. `HandWeaponItem` (an `IWeapon`; `HandDefinition` is its hand weapon, `Definition` the weapon it fires) binds the feel once, in a feel frame of its own in the item's scene (`OpenAirFeelFloor`), so a tracer does not swing with the hand. **`HandWeaponWielder`** (player prefab, every peer) watches the hand (`GrabController.Held`): while it holds a hand weapon item it equips the item on the player's `WeaponHolderSync` (`Equip`, every peer; the item is an `IWeapon`, its magazine a `WeaponMagazine` on the item), so the local player's `WeaponSystem` fires it (LMB) and reloads it (R); on the owner's peer the weapon aims from the palm (not the muzzle, which turns with it: aiming from it fed back and made a rifle pressed to the floor or a player spin every frame, fixed 2026-11-26) at the point under the crosshair (`CrosshairAim`: the view's centre ray on `CrosshairLayers`, through the holder's own body; close to the hand the aim eases over to the view's direction: fully along the view under `MinAimDistance` 1.5 m, fully at the point from 3 m, a smooth blend between, and a point beside or behind the hand fades out alike; a hard switch at 1.5 m made a lowered pistol snap), and the shot leaves the muzzle along that aim and the aim goes to the holder (`OwnerSetAim`) and out to the other peers as the view turns (`HandWeaponAimSync`: at most every `AimSendIntervalSeconds` 0.05 s, once it turned `AimSendMinDegrees` 1°; until 2026-11-26 it went only with a trigger change, so others saw the gun point at the last shot); every other peer turns the model toward the synced aim over `RemoteAimSmoothingSeconds` 0.08 s (`HandWeaponHolder`). Each item's box collider is fitted to its model. Letting go, dropping or losing the item ends all of it (`Unequip`). The old trigger latch and owner input are gone: every shot now goes to the server and to every peer as its own message (WeaponModule, "The weapon system"). |
+| Hand weapons | A hand weapon is one `HandWeaponDefinition` (`GameResources/PistolHandWeapon`: id, name, icon, description, price, item prefab, the `WeaponDefinition` it fires, `MinTriggerReportSeconds`, `CrosshairLayers`), sold by the shop after the tools (`ShopCatalog.HandWeapons`). The item (`GameResources/PistolItem`: primitives, `Grabbable`, `NetworkIdentity`, `HandWeaponItem`, the feel `HandGunFeel` from WeaponModule, `InteractionHint` with `Grab`, `ZenAutoInjecter` for the feel's camera shake) is picked up, held and dropped like the wrench, and is in the network manager's spawn prefabs. `HandWeaponItem` (an `IWeapon`; `HandDefinition` is its hand weapon, `Definition` the weapon it fires) binds the feel once, in a feel frame of its own in the item's scene (`OpenAirFeelFloor`), so a tracer does not swing with the hand. **`HandWeaponWielder`** (player prefab, every peer) watches the hand (`GrabController.Held`): while it holds a hand weapon item it equips the item on the player's `WeaponHolderSync` (`Equip`, every peer; the item is an `IWeapon`, its magazine a `WeaponMagazine` on the item), so the local player's `WeaponSystem` fires it (LMB) and reloads it (R); on the owner's peer the weapon aims from the palm (not the muzzle, which turns with it: aiming from it fed back and made a rifle pressed to the floor or a player spin every frame, fixed 2026-11-26) at the point under the crosshair (`CrosshairAim`: the view's centre ray on `CrosshairLayers`, through the holder's own body; close to the hand the aim eases over to the view's direction: fully along the view under `MinAimDistance` 1.5 m, fully at the point from 3 m, a smooth blend between, and a point beside or behind the hand fades out alike; a hard switch at 1.5 m made a lowered pistol snap), and the shot leaves the muzzle along that aim and the aim goes to the holder (`OwnerSetAim`) and out to the other peers as the view turns (`HandWeaponAimSync`: at most every `AimSendIntervalSeconds` 0.05 s, once it turned `AimSendMinDegrees` 1°; until 2026-11-26 it went only with a trigger change, so others saw the gun point at the last shot); every other peer turns the model toward the synced aim over `RemoteAimSmoothingSeconds` 0.08 s (`HandWeaponHolder`). Each item's box collider is fitted to its model. Letting go, dropping or losing the item ends all of it (`Unequip`). The old trigger latch and owner input are gone: every shot now goes to the server and to every peer as its own message (WeaponModule, "The weapon system"). |
 
 ## The hammer (2026-12-13, space dive)
 Not sold since 2026-12-19 (off the shop's catalog and Tools tab; its assets stay).
@@ -49,7 +49,7 @@ holder's view gets `CameraShake_PistolShot`. The blow is decided at the press, t
 
 ## The drill (2026-12-13, space dive)
 A hand weapon that bores rocks while the left mouse button is held (`DrillHandWeapon`, 120, second in the shop's
-Weapons tab, icon `InventoryModule/GameResources/Icons/DrillIcon.png`, tooltip `Tooltip_DrillWeapon`; item
+Weapons tab, icon `InventoryModule/GameResources/Icons/DrillIcon.png`; item
 `GameResources/DrillItem`, a copy of the hammer item built from primitives: `PoseRoot/ShakeRoot/DrillView` with a
 yellow body (`Materials/DrillBody`), a dark cap, pistol handle and chuck (`Materials/DrillDark`), a battery, and the
 `Bit` (shaft and two flutes) that spins; `PoseRoot/Muzzle` at the bit's tip; registered in GlobalScene's spawn
@@ -70,14 +70,14 @@ peer's copy comes from that peer's replay of the trigger).
 
 ## The impact drill (2026-12-19, space dive)
 `ImpactDrillHandWeapon` (250, second in the shop's Tools tab; item `GameResources/ImpactDrillItem`, a copy of the drill's
-with a red body `Materials/ImpactDrillBody`, tooltip `Tooltip_ImpactDrillWeapon`; registered in GlobalScene's spawn
+with a red body `Materials/ImpactDrillBody`; registered in GlobalScene's spawn
 prefabs). Its `ImpactDrill` weapon bores like the drill, and its `Landing Break Speed` (45 m/s since 2026-12-19, was 8: the fastest speed of the flight in; a plant from 20 m reaches 38, from 45 m 48, from 70 m 56; `WeaponDefinition`; 0 on
 every other weapon) lets GrappleModule's `GrappleLandingBreak` break the rock its holder lands on from a fast flight on
 the rope while the drill is running (left mouse button held), whatever the rock's health. The icon is the drill's.
 
 ## The crusher drill (2026-12-19, space dive)
 `CrusherDrillHandWeapon` (10, fourth in the shop's Tools tab; item `GameResources/CrusherDrillItem`, a copy of the
-drill's with a blue body `Materials/CrusherDrillBody`, tooltip `Tooltip_CrusherDrillWeapon`; registered in GlobalScene's
+drill's with a blue body `Materials/CrusherDrillBody`; registered in GlobalScene's
 spawn prefabs). Its `CrusherDrill` weapon is the drill's with one more number of `WeaponDefinition`: `Durability Share
 Per Hit` 0.5 (was 0.25; each hit takes at least that share of the target's whole durability, carried in `WeaponHit.DurabilityShare`
 and counted by the dive rocks' `DiveAsteroidHealth`; 0 on every other weapon), so any rock on the map breaks in two hits,
@@ -86,11 +86,11 @@ and counted by the dive rocks' `DiveAsteroidHealth`; 0 on every other weapon), s
 ## The sound test drill (2026-12-19, TEMPORARY)
 `SoundTestDrillHandWeapon` (10, last in the Tools tab, white body): the drill with `Damage Per Hit` 0, so a rock never
 breaks and the drill's sound can be listened to for as long as needed. It shares the drill's `DrillFeelProfile`, so it
-sounds the same. Remove it (item, weapon, tooltip, material, catalogs, GlobalScene's spawn prefabs) once the sound is done.
+sounds the same. Remove it (item, weapon, material, catalogs, GlobalScene's spawn prefabs) once the sound is done.
 
 ## The laser (2026-12-19, space dive)
 `LaserHandWeapon` (200, third in the shop's Tools tab; item `GameResources/LaserItem`, the drill's shape with a pink body
-`Materials/LaserBody` and an emitter for the bit, icon `LaserIcon`, tooltip `Tooltip_LaserWeapon`; registered in
+`Materials/LaserBody` and an emitter for the bit, icon `LaserIcon`; registered in
 GlobalScene's spawn prefabs). Its `Laser` weapon burns a rock as fast as the drill (10 shots a second of 3) but from
 any distance up to 8 m, up close too; it neither hops nor splits rocks on landing. `LaserFeel` (WeaponModule) draws the
 beam (`Beam`, a LineRenderer, material `Materials/LaserBeam`) from the muzzle to where the last shot ended: every shot

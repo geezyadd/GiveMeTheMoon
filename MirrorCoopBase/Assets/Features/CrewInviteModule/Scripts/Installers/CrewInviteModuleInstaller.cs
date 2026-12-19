@@ -7,7 +7,7 @@ namespace Features.CrewInviteModule.Scripts.Installers {
         public override void InstallBindings() {
             Container.Bind<ICrewInviteRule>().To<CrewInviteRule>().AsSingle();
             Container.Bind<ICrewInviteStatusService>().To<CrewInviteStatusService>().AsSingle();
-            Container.BindInterfacesTo<CrewInviteTooltipProvider>().AsSingle();
+            Container.BindInterfacesTo<CrewInviteHintProvider>().AsSingle();
         }
     }
 }
