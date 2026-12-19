@@ -25,7 +25,8 @@ namespace Features.WeaponModule.Scripts.Hits {
                 return WeaponHitVerdict.UnknownTarget;
 
             WeaponDefinition held = holding.Weapon;
-            WeaponHit hit = new WeaponHit(report.TargetId, report.Point, report.Normal, held.DamagePerHit, holding.Shooter, _weaponCatalog.Weapons[reportedWeaponIndex].Id);
+            WeaponHit hit = new WeaponHit(report.TargetId, report.Point, report.Normal, held.DamagePerHit, holding.Shooter, _weaponCatalog.Weapons[reportedWeaponIndex].Id,
+                held.DurabilitySharePerHit);
             WeaponHitCircumstances circumstances = new WeaponHitCircumstances(held.Id, holding.Aim.Origin, target.IsAlive, serverTimeSeconds);
             WeaponHitVerdict verdict = _weaponHitRule.Evaluate(hit, circumstances, WeaponHitLimits.CreateFor(held), holding.Budget);
             if (verdict == WeaponHitVerdict.Accepted)

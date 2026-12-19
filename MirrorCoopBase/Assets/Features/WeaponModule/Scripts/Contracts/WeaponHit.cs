@@ -11,8 +11,12 @@ namespace Features.WeaponModule.Contracts {
         public float Damage { get; }
         public PlayerKey Shooter { get; }
         public string WeaponId { get; }
+        // The least share of the target's whole durability this hit takes, for targets that count it; 0: none.
+        public float DurabilityShare { get; }
 
-        public WeaponHit(ulong targetId, Vector3 point, Vector3 normal, float damage, PlayerKey shooter, string weaponId) {
+        public WeaponHit(ulong targetId, Vector3 point, Vector3 normal, float damage, PlayerKey shooter, string weaponId,
+            float durabilityShare = 0f) {
+            DurabilityShare = durabilityShare;
             TargetId = targetId;
             Point = point;
             Normal = normal;

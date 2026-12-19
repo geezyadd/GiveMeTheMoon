@@ -74,9 +74,11 @@ namespace Features.DiveModule {
             _crackList.Callback -= OnCracksChanged;
 
         public void ServerReceiveHit(in WeaponHit hit) {
+            // A weapon that breaks by time takes a share of the rock, whatever its size.
+            float damage = Mathf.Max(hit.Damage, hit.DurabilityShare * MaxHealth);
             if (IsAlive)
-                ServerCrack(transform.InverseTransformPoint(hit.Point), hit.Damage);
-            ServerDamage(hit.Damage);
+                ServerCrack(transform.InverseTransformPoint(hit.Point), damage);
+            ServerDamage(damage);
         }
 
         [Server]

@@ -20,6 +20,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a0084fdb45563cd43b2217882a59cbea, type: 2}
   - {fileID: 11400000, guid: 14eec2a0342ee1e49ac8c1feb2659b4e, type: 2}
   - {fileID: 11400000, guid: 38adfe15db6e3b04796665776253f9e7, type: 2}
+  - {fileID: 11400000, guid: 9c5af7943f534484e8f0a184b87e9cd9, type: 2}
   _includesBackpacks: 0
   _showsCrew: 0
   _showsSale: 0

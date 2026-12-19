@@ -75,6 +75,14 @@ prefabs). Its `ImpactDrill` weapon bores like the drill, and its `Landing Break 
 every other weapon) lets GrappleModule's `GrappleLandingBreak` break the rock its holder lands on from a fast flight on
 the rope while the drill is running (left mouse button held), whatever the rock's health. The icon is the drill's.
 
+## The crusher drill (2026-12-19, space dive)
+`CrusherDrillHandWeapon` (10, fourth in the shop's Tools tab; item `GameResources/CrusherDrillItem`, a copy of the
+drill's with a blue body `Materials/CrusherDrillBody`, tooltip `Tooltip_CrusherDrillWeapon`; registered in GlobalScene's
+spawn prefabs). Its `CrusherDrill` weapon is the drill's with one more number of `WeaponDefinition`: `Durability Share
+Per Hit` 0.5 (was 0.25; each hit takes at least that share of the target's whole durability, carried in `WeaponHit.DurabilityShare`
+and counted by the dive rocks' `DiveAsteroidHealth`; 0 on every other weapon), so any rock on the map breaks in two hits,
+0.1-0.2 s at its 10 hits a second. It drills anywhere, like the drill. The icon is the drill's. Not checked in Play mode yet.
+
 ## The laser (2026-12-19, space dive)
 `LaserHandWeapon` (200, third in the shop's Tools tab; item `GameResources/LaserItem`, the drill's shape with a pink body
 `Materials/LaserBody` and an emitter for the bit, icon `LaserIcon`, tooltip `Tooltip_LaserWeapon`; registered in

@@ -36,6 +36,10 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [Tooltip("With the trigger and the grapple button both held, a holder standing on a rock flies to another rock it " +
             "aims at (the drills).")]
         [SerializeField] private bool _hopsToAimedRock;
+        [Header("Breaking a target by time")]
+        [Tooltip("Each hit takes at least this share of the target's whole durability, whatever its size, on targets " +
+            "that count it (the dive rocks): 0.25 breaks any of them in four hits. 0: only the damage per hit.")]
+        [SerializeField, Range(0f, 1f)] private float _durabilitySharePerHit;
         [Header("Projectile")]
         [Tooltip("The projectile each shot launches; empty for a weapon whose shots land at once (hitscan).")]
         [SerializeField] private ProjectileDefinition _projectile;
@@ -55,6 +59,7 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public float ImpactKnockdownSeconds => _impactKnockdownSeconds;
         public float LandingBreakSpeed => _landingBreakSpeed;
         public bool HopsToAimedRock => _hopsToAimedRock;
+        public float DurabilitySharePerHit => _durabilitySharePerHit;
         public ProjectileDefinition Projectile => _projectile;
     }
 }
