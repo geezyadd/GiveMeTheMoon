@@ -2,7 +2,10 @@
     "name": "Features.ShopModule",
     "rootNamespace": "Features.ShopModule",
     "references": [
+        "GUID:021a2eea254f42b0bcfea02111716edd",
         "GUID:0eac207b85bc4def93d3b0e6e96ba792",
+        "GUID:17165daca0228e743aa1f6386d3b5532",
+        "GUID:28f96731f5c645d89bbee8e9e47e5c58",
         "GUID:d7f99be2e6dc4cacb8f4fb4d7bc32304",
         "Unity.TextMeshPro",
         "GUID:03a835aea0a645a7b43f5f0c61e8d191",

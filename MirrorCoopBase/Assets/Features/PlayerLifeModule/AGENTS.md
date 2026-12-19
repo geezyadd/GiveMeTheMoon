@@ -10,5 +10,10 @@ Player life, damage, death and the spectator. Read the [root AGENTS.md](../../..
 |---|---|
 | Death, damage, spectator | `Assets/Features/PlayerLifeModule/`: `PlayerLifeSystem` (life state machines, all dead → lobby), `PlayerDamageable`, `PlayerLifeBody` (shows a death: suspends the player's ragdoll, `PlayerRagdollBody.SetSuspended`, before it turns off the capsule's colliders and freezes it; references PlayerBodyModule), `FallKillSystem`, `SpectatorSystem`, `PlayerLifeConfiguration`, `PlayerDamageConfiguration`; the debug window's Player → "Kill me" (`DebugLocalPlayerKillSystem`) kills the local player in editor / development builds |
 
+## Coming back (since 2026-12-19, `Scripts/Respawn`)
+A scene that sets a place in `PlayerRespawnModel` (DiveScene's `DiveRespawnPlace`) brings its dead back by itself:
+`PlayerRespawnSystem` (server) revives each one there `Respawn Delay` 3 s after the death. There a dead crew is not sent to the
+lobby and the dead do not spectate. Without a place (the ship's loop) death is as before.
+
 ## Tests
 - `Features.PlayerLifeModule.Editor.Tests`

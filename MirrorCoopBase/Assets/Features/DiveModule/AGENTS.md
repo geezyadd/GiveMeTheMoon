@@ -13,7 +13,7 @@ Prototype. Checked on the host in Play mode: 25 asteroids spawn in `DiveScene`, 
 moves them, one put over the platform falls and lies on it. **Not checked with two players.**
 
 ## Assembly
-`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, CharacterMovableModule and FloatingControllerModule for the player's body, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`, AudioModule and FMODUnity for the break sound, CameraModule, Game.Connection and GameCoreModule.Contracts for the opening shot).
+`Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, CharacterMovableModule and FloatingControllerModule for the player's body, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`, AudioModule and FMODUnity for the break sound, PlayerLifeModule (same layer, it does not know this one) for deaths and the respawn place, CameraModule, Game.Connection and GameCoreModule.Contracts for the opening shot).
 - `DiveAsteroidField` (NetworkBehaviour on the `DiveAsteroidField` scene object in `DiveScene`; refs: the
   `DiveAsteroidSpawner` next to it, which holds the shape prefabs and spawns): on the first frame the server side and the injection are both there, the server lays the field out around
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
@@ -65,10 +65,13 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   `DiveAsteroidHealth` picks the player nearest to it (`DiveCrystalCollector`) and sends the pick with the break, so every
   peer flies the crystals into the same player, and `DiveCrystalReward` (next to the spawner) adds `Crystal Count` x
   `Crystal Price` of the size class (1 / 2 / 3 / 5 / 8 from T0 to T4) to that player's pocket: `PlayerCrystals` (on
-  `DummyPlayer`), the per-player synced model `Worth`, kept over a rejoin, emptied when a run starts (`DiveOpening`). The
-  pocket has no limit yet. Opening the shop sells it all (ShopModule's `CrystalSaleSystem`). Every crystal
+  `DummyPlayer`), the per-player synced model (`Count` crystals, `Worth`), kept over a rejoin, emptied when a run starts (`DiveOpening`). The
+  pocket holds a limited number of crystals, whatever each is worth: the crew's pocket upgrade (20 / 40 / 80, [UpgradeModule](../UpgradeModule/AGENTS.md),
+  the field configuration's `Pocket Upgrade`). The server counts what fits at the break (`CrystalPocketRule`) and sends
+  the number with it: the crystals over it are not paid, hang where the break threw them and go out. A sale takes
+  crystals out by their share of the worth. Coming near the trader sells it (see the sale below). Every crystal
   that goes into the local player makes the HUD number grow (`DiveCrystalCountModel`, plain, bound in `DataInstaller`: it follows the
-  arriving crystals and ends at the synced pocket), and that player alone hears the configuration's `Collect Sound`
+  arriving crystals and ends at the synced pocket; shown as "12/20", orange while full), and that player alone hears the configuration's `Collect Sound`
   (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), always at its own pitch; it can climb with every crystal in a row (`DiveCrystalPitchClimb`), **off for now**: `Collect
   Pitch Step Semitones` 0 (1 is a semitone a crystal), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. The HUD shows it top right: `UI/DiveCrystalCounterView` on the
   `CrystalCounter` object of `GameHudWindow.prefab` (LobbyModule) with `DiveCrystalCounterPresenter`, hidden at none,
@@ -96,7 +99,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   takes the rock, `ServerReleaseSpin` when it leaves it), and the drift's spin damping (5) calms the rock.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = the size class's `Health`
-  (since 2026-12-17: Small 15, Medium 30, Large 45, so 0.5, 1 and 1.5 s of drilling at the drill's 30 a second; it reads
+  (since 2026-12-17: Small 15, Medium 30, Large 45, so 1.5, 3 and 4.5 s of drilling at the basic drill's 10 a second, a third of that at its top upgrade; it reads
   the class from its `DiveAsteroid`), or, for a class with none, `Health Per Meter` (30) × size
   (`DiveAsteroidHealthRule`; was the only rule: a 0.9 m rock took 3 hammer blows of 10 and a 6 m one 18); at no health the server
   destroys it. Just before, the rock **bursts** on every peer with the field rocks' break effect (FlightFieldModule's `IFieldRockBreakEffectPool`: chunks in the rock's own material, without its dust since 2026-12-18 (`withDust: false`; flight rocks and meteors keep it), sized by the rock's bounds, at the scene root): the host plays it at once (it shares the object with its server, so a call would arrive after the removal), the others through `RpcBreak`, sent before the removal message. Checked on the host: one burst per broken rock. The health is
@@ -168,6 +171,29 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   Small 0–0.6, Medium 0.2–1, Large 0.6–1; gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 1.5–2.5 m, 240 kg (was 0.8–1.5 m, 45 kg); Medium
   20 × 2.5–3.5 m, 800 kg; Large 0 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
+
+## Death (2026-12-19, `Scripts/Death`)
+All on the scene object `DiveDeath` (with its own `NetworkIdentity`):
+- `DiveRespawnPlace` gives PlayerLifeModule the respawn place, `DiveShopPlaces` in front of the trader: a dead player is back
+  there after `Respawn Delay` 3 s, with full health and air, and a dead crew does not go to the lobby.
+- `DiveDroppedCrystals` (server, a `SyncList` of `DiveCrystalDrop`): the pocket of the dead falls out where they died and hangs
+  there for the rest of the run. Any living player within 6 m takes as many as fit, each worth its share
+  (`CrystalPocketRule.WorthOf`); the rest stays. `DiveDroppedCrystalsView` shows them on every peer, late ones included.
+  Carried items fall out by the inventory's own drop and hang as any loose item.
+- `DiveFirstFlight`: who is on the way from the start to the shop (`DiveFirstFlightModel`, server), ended within 40 m of the
+  shop; OxygenModule gives them a bigger supply. Not begun with `Starts At Shop`.
+Crystals of a broken rock go to the nearest **living** player. Checked on the host: suffocated 90 m off with 12 crystals and
+a drill, back at the shop, returned and took all 12. **Not checked with two players.**
+
+## Selling the crystals (2026-12-19, `Scripts/Sale`)
+A living player within `Range` (8 m) of the trader's shop sells the pocket crystal by crystal: ShopModule's `CrystalTrader`
+(on `ShopKiosk`) moves the worth to the crew wallet as each crystal leaves and tells every peer to show it, so who walks away
+keeps the rest. `CrystalSaleSplit`: at most `Max Crystals` 14 a pocket, one every 0.1 s, each worth more when the pocket is
+rich. `CrystalSaleFlights` is the look: a crystal pops out of the player, flies into `CrystalWindow` (the `DiveCrystalFlight`
+of the broken rocks, its target is any point now), bursts there with the rocks' sparks, the seller hears the climbing
+collect sound, and `CrystalShopPulse` makes the van's hull (`GD000_Hull_Shell`) swell low and spring back
+(`CrystalPulseSpring`), the last crystal the hardest. All numbers are in `CrystalSaleConfiguration_Default`; tests:
+`CrystalSaleTests`. Checked on the host, not with two players.
 
 ## The layout of the run's start (2026-12-19, being built)
 The planet is the centre of `DiveScene` (the origin): `DivePlatform` with the shop and the asteroid field (up to 180 m)
@@ -246,5 +272,5 @@ asteroid, same seed same field, the shape index in range), `DiveAsteroidHealthRu
 a hit never goes below zero or heals, the tint goes from white to the broken tint), `DiveAsteroidBreakupLayoutTests`
 (the smaller rocks start clear of each other with no overlap and inside each other with one, and are never wider than their share of the rock, the crystals leave across
 their line), `DiveCrystalPathTests` (the throw
-slows down, the crystal backs off first and ends in the player, ever faster), `DiveCrystalCountModelTests` (the counter grows with the arriving crystals and ends at the pocket), `DiveCrystalPitchClimbTests` (each crystal higher up to the limit, over after a pause), `DiveCrystalBeatTests` (the bounce swings both ways, dies
+slows down, the crystal backs off first and ends in the player, ever faster), `CrystalPocketRuleTests` (what fits, what is left after a sale), `DiveCrystalCountModelTests` (the counter grows with the arriving crystals and ends at the pocket), `DiveCrystalPitchClimbTests` (each crystal higher up to the limit, over after a pause), `DiveCrystalBeatTests` (the bounce swings both ways, dies
 down and keeps the volume, the glow is full on the break and at the player).

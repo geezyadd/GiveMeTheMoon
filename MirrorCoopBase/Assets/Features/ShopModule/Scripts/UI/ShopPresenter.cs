@@ -10,6 +10,8 @@ using Features.ShopModule.Scripts.Configurations;
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.ShopModule.Scripts.Generated;
+using Features.UpgradeModule;
+using Features.UpgradeModule.Generated;
 
 namespace Features.ShopModule.Scripts.UI {
     public sealed class ShopPresenter : PresenterBehaviour<ShopViewBase> {
@@ -33,6 +35,8 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly ShopSaleOfferModel _shopSaleOfferModel;
         private readonly ShopSaleRequestEventClass _shopSaleRequestEventClass;
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
+        private readonly IReadOnlyCrewUpgradesModel _crewUpgradesModel;
+        private readonly ShopUpgradeDisplays _upgradeDisplays;
 
         // The local player's backpack: only its next level can be bought.
         private IReadOnlyPlayerBackpackModel _localBackpack;
@@ -46,7 +50,11 @@ namespace Features.ShopModule.Scripts.UI {
             ShopModel shopModel,
             ShopSaleOfferModel shopSaleOfferModel,
             ShopSaleRequestEventClass shopSaleRequestEventClass,
-            IPlayerBodyRegistry playerBodyRegistry) {
+            IPlayerBodyRegistry playerBodyRegistry,
+            IReadOnlyCrewUpgradesModel crewUpgradesModel,
+            IUpgradeLevelsService upgradeLevelsService) {
+            _crewUpgradesModel = crewUpgradesModel;
+            _upgradeDisplays = new ShopUpgradeDisplays(upgradeLevelsService);
             _playerBodyRegistry = playerBodyRegistry;
             _shopSaleOfferModel = shopSaleOfferModel;
             _shopSaleRequestEventClass = shopSaleRequestEventClass;
@@ -66,6 +74,8 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnCloseClicked += OnCloseClicked;
             View.OnSellClicked += OnSellClicked;
             _walletModel.OnBalanceChanged += OnBalanceChanged;
+            _walletModel.OnHandWeaponsBoughtChanged += OnBalanceChanged;
+            _crewUpgradesModel.OnLevelsChanged += OnUpgradesChanged;
             _shopSaleOfferModel.OnChanged += OnSaleOfferChanged;
             _playerBodyRegistry.OnClientBodiesChanged += BindLocalBackpack;
             BindLocalBackpack();
@@ -80,6 +90,8 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnCloseClicked -= OnCloseClicked;
             View.OnSellClicked -= OnSellClicked;
             _walletModel.OnBalanceChanged -= OnBalanceChanged;
+            _walletModel.OnHandWeaponsBoughtChanged -= OnBalanceChanged;
+            _crewUpgradesModel.OnLevelsChanged -= OnUpgradesChanged;
             _shopSaleOfferModel.OnChanged -= OnSaleOfferChanged;
             _playerBodyRegistry.OnClientBodiesChanged -= BindLocalBackpack;
             UnbindLocalBackpack();
@@ -121,6 +133,9 @@ namespace Features.ShopModule.Scripts.UI {
                     handWeapon.Price));
 
             AddBackpackDisplays(displays);
+            for (int i = displays.Count; i < _shopCatalog.EntryCount; i++)
+                displays.Add(UpgradeDisplay(i));
+
             return displays;
         }
 
@@ -158,6 +173,18 @@ namespace Features.ShopModule.Scripts.UI {
             }
         }
 
+        private ShopItemDisplay UpgradeDisplay(int entryIndex) {
+            _shopCatalog.TryGetUpgrade(entryIndex, out UpgradeDefinition upgrade, out _);
+            return _upgradeDisplays.Create(upgrade, _shopCatalog.TabOfUpgrades());
+        }
+
+        private void OnUpgradesChanged() {
+            for (int i = _shopCatalog.UpgradeEntryStart; i < _shopCatalog.EntryCount; i++)
+                View.SetItem(i, UpgradeDisplay(i));
+
+            OnBalanceChanged();
+        }
+
         private void OnBalanceChanged() {
             int localTier = _localBackpack != null ? _localBackpack.Tier : 0;
             int tierCount = _shopCatalog.Backpacks != null ? _shopCatalog.Backpacks.Tiers.Count : 0;
@@ -165,6 +192,10 @@ namespace Features.ShopModule.Scripts.UI {
                 bool isAffordable = _shopPurchaseService.CanAfford(_walletModel.Balance, i);
                 if (_shopCatalog.TryGetBackpackTier(i, out int tier))
                     isAffordable &= BackpackUpgradeRule.CanUpgrade(localTier, tier, tierCount);
+
+                if (_shopCatalog.TryGetHandWeapon(i, out int handWeapon))
+                    isAffordable &= ShopHandWeaponOrderRule.CanBuy(handWeapon, _walletModel.HandWeaponsBought,
+                        _shopCatalog.SellsHandWeaponsInOrder);
 
                 View.SetItemAffordable(i, isAffordable);
             }

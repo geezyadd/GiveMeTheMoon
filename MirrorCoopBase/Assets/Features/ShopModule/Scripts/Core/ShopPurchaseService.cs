@@ -3,16 +3,21 @@ using Features.HandWeaponModule.Scripts;
 using Features.ShipDamageModule.Scripts.Repair;
 using Features.ShipModule.Scripts;
 using Features.ShopModule.Scripts.Configurations;
+using Features.UpgradeModule;
 using UnityEngine;
 
 namespace Features.ShopModule.Scripts.Core {
     // Shop entry indices: the catalog's modules first, then its tools, then its hand weapons, then the backpack's
-    // levels; every bought item is a grabbable prefab, a backpack level is none.
+    // levels, then the upgrades, each at the price of its next level; every bought item is a grabbable prefab, a backpack
+    // level and an upgrade are none.
     public sealed class ShopPurchaseService : IShopPurchaseService {
         private readonly ShopCatalog _shopCatalog;
+        private readonly IUpgradeLevelsService _upgradeLevelsService;
 
-        public ShopPurchaseService(ShopCatalog shopCatalog) =>
+        public ShopPurchaseService(ShopCatalog shopCatalog, IUpgradeLevelsService upgradeLevelsService) {
             _shopCatalog = shopCatalog;
+            _upgradeLevelsService = upgradeLevelsService;
+        }
 
         public ShopPurchaseResult Evaluate(long balance, int entryIndex) {
             if (TryGetEntry(entryIndex, out long price, out Component item) == false)
@@ -33,6 +38,13 @@ namespace Features.ShopModule.Scripts.Core {
             item = null;
             if (entryIndex < 0 || entryIndex >= _shopCatalog.EntryCount)
                 return false;
+
+            // An upgrade at its top level is not sold any more.
+            if (_shopCatalog.TryGetUpgrade(entryIndex, out UpgradeDefinition upgrade, out _)) {
+                bool hasNext = _upgradeLevelsService.TryGetNext(upgrade, out UpgradeLevel next);
+                price = next.Price;
+                return hasNext;
+            }
 
             if (_shopCatalog.TryGetBackpackTier(entryIndex, out int tier)) {
                 price = _shopCatalog.Backpacks.Tiers[tier].Price;

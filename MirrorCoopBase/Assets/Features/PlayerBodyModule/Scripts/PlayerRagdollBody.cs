@@ -348,6 +348,9 @@ namespace Features.PlayerBodyModule {
 
         private void WakeUp() {
             Vector3 velocity = _capsule.isKinematic ? Vector3.zero : _capsule.linearVelocity;
+            // Put somewhere else in this very frame (a revive), the capsule took the sleeping limbs along only as
+            // transforms: their rigidbodies still are at the old place, and the offset would keep the whole way between.
+            Physics.SyncTransforms();
             _capsuleOffset = _capsule.position - _ragdoll.Root.Rigidbody.position;
             LogSplit($"wake: offset {_capsuleOffset} (len {_capsuleOffset.magnitude:F2}, rest {_restOffsetLength:F2})"
                      + $" capsule {_capsule.position} held {_movable.IsHeld} capsuleKinematic {_capsule.isKinematic}");

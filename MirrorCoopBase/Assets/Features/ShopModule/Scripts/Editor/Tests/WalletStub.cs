@@ -6,6 +6,7 @@ namespace Features.ShopModule.Editor.Tests {
     public sealed class WalletStub : ICrewWallet {
         public long Balance { get; private set; }
         public int Earnings { get; private set; }
+        public int HandWeaponsBought => 0;
 
         public WalletStub(long balance) =>
             Balance = balance;
@@ -17,6 +18,9 @@ namespace Features.ShopModule.Editor.Tests {
             Balance += amount;
             Earnings++;
         }
+
+        public void ServerRecordHandWeapon(int index) =>
+            throw new NotSupportedException();
 
         public void ServerRecordPurchase(string moduleId, int stationIndex) =>
             throw new NotSupportedException();

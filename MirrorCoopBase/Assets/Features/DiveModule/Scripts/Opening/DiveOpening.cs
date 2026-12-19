@@ -1,3 +1,4 @@
+using Features.DiveModule.Death;
 using Features.DiveModule.Planet;
 using Game.Connection;
 using Mirror;
@@ -15,6 +16,7 @@ namespace Features.DiveModule.Opening {
         [SerializeField] private DiveOpeningPlaces _shopPlaces;
         [SerializeField] private DiveOpeningShot _shot;
         [SerializeField] private DiveCrystalReward _reward;
+        [SerializeField] private DiveFirstFlight _firstFlight;
         [Tooltip("The first blast on the planet this long after the opening began, seconds. The black screen still covers " +
             "the first 1.5 s and takes 1.5 s to fade.")]
         [SerializeField, Min(0f)] private float _blastSeconds = 4.5f;
@@ -74,6 +76,8 @@ namespace Features.DiveModule.Opening {
             _isSkipped = _startConfiguration.StartsAtShop;
             (_isSkipped ? _shopPlaces : _places).ServerLineUp();
             _reward.ServerEmptyPockets();
+            if (_isSkipped == false)
+                _firstFlight.ServerBegin();
             _startTime = NetworkTime.time;
         }
     }

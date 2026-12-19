@@ -8,14 +8,16 @@ namespace Features.ShopModule.Scripts.Systems {
         public CrystalSaleSystem(ICrewWalletBindingModel crewWalletBindingModel) =>
             _crewWalletBindingModel = crewWalletBindingModel;
 
-        public void ServerSellAll(PlayerCrystals crystals) {
+        public long ServerSell(PlayerCrystals crystals, long worth) {
             // With no wallet to pay into, the player keeps them.
             if (_crewWalletBindingModel.IsBound == false)
-                return;
+                return 0;
 
-            long worth = crystals.ServerTakeAll();
-            if (worth > 0)
-                _crewWalletBindingModel.Wallet.ServerEarn(worth);
+            long sold = crystals.ServerTake(worth);
+            if (sold > 0)
+                _crewWalletBindingModel.Wallet.ServerEarn(sold);
+
+            return sold;
         }
     }
 }

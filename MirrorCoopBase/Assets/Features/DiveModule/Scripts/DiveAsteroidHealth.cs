@@ -39,6 +39,8 @@ namespace Features.DiveModule {
 
         // Server: the player who gets the crystals of the broken rock, set before ServerBroken; 0 for nobody.
         public uint ServerCollectorNetId { get; private set; }
+        // Server: how many of its crystals that player has room for.
+        public int ServerCollectedCount { get; private set; }
 
         public ulong TargetId => TARGET_ID_BASE + netId;
         public bool IsAlive => _health > 0f;
@@ -122,27 +124,30 @@ namespace Features.DiveModule {
                 return;
 
             ServerCollectorNetId = DiveCrystalCollector.ServerFindNearest(transform.position);
+            ServerCollectedCount = _asteroid != null && _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass)
+                ? DiveCrystalCollector.ServerCountFitting(ServerCollectorNetId, sizeClass.CrystalCount)
+                : 0;
             // The host shares this object with its server, so it bursts the rock now: the call below would reach it only
             // after the removal. The others get the call before the removal message, so they still have the rock.
             if (isClient)
-                Burst(ServerCollectorNetId);
-            RpcBreak(ServerCollectorNetId);
+                Burst(ServerCollectorNetId, ServerCollectedCount);
+            RpcBreak(ServerCollectorNetId, ServerCollectedCount);
             ServerBroken?.Invoke(this);
             NetworkServer.Destroy(gameObject);
         }
 
         [ClientRpc]
-        private void RpcBreak(uint collectorNetId) {
+        private void RpcBreak(uint collectorNetId, int collectedCount) {
             if (isServer == false)
-                Burst(collectorNetId);
+                Burst(collectorNetId, collectedCount);
         }
 
-        private void Burst(uint collectorNetId) {
+        private void Burst(uint collectorNetId, int collectedCount) {
             Renderer rock = _tint.Renderer;
             Bounds bounds = rock.bounds;
             float diameter = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
             _breakEffects.Play(null, bounds.center, diameter, rock.sharedMaterial, withDust: false);
-            ReportBreak(bounds.center, diameter, collectorNetId);
+            ReportBreak(bounds.center, diameter, collectorNetId, collectedCount);
             _audio?.PlayOneShot(_configuration.BreakSound, bounds.center);
             if (_vfx != null && _configuration.BreakFlash != null)
                 _vfx.Play(_configuration.BreakFlash, bounds.center, Quaternion.identity,
@@ -152,14 +157,15 @@ namespace Features.DiveModule {
                     diameter * _configuration.BreakSparksScalePerMeter);
         }
 
-        private void ReportBreak(Vector3 point, float diameter, uint collectorNetId) {
+        private void ReportBreak(Vector3 point, float diameter, uint collectorNetId, int collectedCount) {
             DiveAsteroidSizeClass sizeClass = default;
             if (_asteroid != null)
                 _asteroid.TryGetSizeClass(out sizeClass);
             Vector3 velocity = TryGetComponent(out Rigidbody body) && body.isKinematic == false
                 ? body.linearVelocity
                 : Vector3.zero;
-            _breakModel?.Report(new DiveRockBreak(point, diameter, sizeClass, velocity, collectorNetId));
+            _breakModel?.Report(new DiveRockBreak(point, diameter, sizeClass, velocity, collectorNetId,
+                collectedCount));
         }
 
         private void OnHealthChanged(float previous, float current) =>

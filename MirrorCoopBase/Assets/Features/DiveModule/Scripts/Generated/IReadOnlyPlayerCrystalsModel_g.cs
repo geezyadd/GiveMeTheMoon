@@ -6,9 +6,11 @@ using System;
 namespace Features.DiveModule.Generated {
     public interface IReadOnlyPlayerCrystalsModel {
         public long Worth { get; }
+        public int Count { get; }
         public bool IsAvailable { get; }
 
         public event Action OnWorthChanged;
+        public event Action OnCountChanged;
         public event Action OnChanged;
         public event Action OnAvailableChanged;
     }

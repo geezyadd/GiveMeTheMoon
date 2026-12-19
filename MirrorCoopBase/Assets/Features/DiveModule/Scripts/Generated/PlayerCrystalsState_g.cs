@@ -7,9 +7,10 @@ using System.Collections.Generic;
 namespace Features.DiveModule.Generated {
     public struct PlayerCrystalsState : IEquatable<PlayerCrystalsState> {
         public long Worth;
+        public int Count;
 
         public bool Equals(PlayerCrystalsState other) {
-            return EqualityComparer<long>.Default.Equals(Worth, other.Worth);
+            return EqualityComparer<long>.Default.Equals(Worth, other.Worth) && EqualityComparer<int>.Default.Equals(Count, other.Count);
         }
 
         public override bool Equals(object obj) =>
@@ -18,6 +19,7 @@ namespace Features.DiveModule.Generated {
         public override int GetHashCode() {
             HashCode hash = new HashCode();
             hash.Add(Worth);
+            hash.Add(Count);
             return hash.ToHashCode();
         }
     }

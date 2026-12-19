@@ -11,6 +11,8 @@ namespace Features.ShopModule.Scripts.UI {
 
         public abstract void SetTabs(IReadOnlyList<string> titles);
         public abstract void SetItems(IReadOnlyList<ShopItemDisplay> items);
+        // Shows the entry anew in its row (an upgrade after its level was bought).
+        public abstract void SetItem(int index, ShopItemDisplay item);
         public abstract void SetItemAffordable(int index, bool isAffordable);
         // Lists the tab's items; a crew tab shows the buy-back section, a sale tab the ship's modules instead.
         public abstract void ShowTab(int tabIndex, ShopTabSection section);

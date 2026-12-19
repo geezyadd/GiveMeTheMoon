@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Features.ShopModule.Scripts.Configurations {
     // One tab of the shop window: its title and what it lists. A catalog entry goes to the first tab of the catalog
     // that takes it: modules by their slot type, the repair tools, a hand weapon named in a tab's own list or else all
-    // hand weapons, the backpack's levels; a crew tab shows the buy-back of dead crewmates, a sale tab the modules
+    // hand weapons, the backpack's levels, the crew's upgrades; a crew tab shows the buy-back of dead crewmates, a sale tab the modules
     // installed on the ship. A new tab is a new asset in ShopCatalog's tab list, no code.
     [CreateAssetMenu(fileName = "ShopTab", menuName = "Configurations/ShopModule/" + nameof(ShopTabDefinition))]
     public sealed class ShopTabDefinition : ScriptableObject {
@@ -20,6 +20,8 @@ namespace Features.ShopModule.Scripts.Configurations {
         [SerializeField] private HandWeaponDefinition[] _handWeapons = Array.Empty<HandWeaponDefinition>();
         [Tooltip("Lists the backpack's levels.")]
         [SerializeField] private bool _includesBackpacks;
+        [Tooltip("Lists the crew's upgrades.")]
+        [SerializeField] private bool _includesUpgrades;
         [Tooltip("Shows the buy-back of dead crewmates.")]
         [SerializeField] private bool _showsCrew;
         [Tooltip("Lists the modules installed on the ship for sale.")]
@@ -29,6 +31,7 @@ namespace Features.ShopModule.Scripts.Configurations {
         public bool IncludesRepairTools => _includesRepairTools;
         public bool IncludesHandWeapons => _includesHandWeapons;
         public bool IncludesBackpacks => _includesBackpacks;
+        public bool IncludesUpgrades => _includesUpgrades;
         public bool ShowsCrew => _showsCrew;
         public bool ShowsSale => _showsSale;
 

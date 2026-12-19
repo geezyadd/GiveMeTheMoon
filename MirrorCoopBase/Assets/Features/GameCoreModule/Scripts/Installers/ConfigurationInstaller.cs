@@ -93,6 +93,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<GrabConfiguration>(Address.Configurations.GrabConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<InventoryConfiguration>(Address.Configurations.InventoryConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<OxygenConfiguration>(Address.Configurations.OxygenConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.UpgradeModule.UpgradeCatalog>(Address.Configurations.UpgradeCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<BackpackCatalog>(Address.Configurations.BackpackCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<PlayerNameplateConfiguration>(Address.Configurations.PlayerNameplateConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CustomizationPaletteConfiguration>(Address.Configurations.CustomizationPaletteConfiguration_Default).AsSingle();
@@ -106,6 +107,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<DiveTutorialConfiguration>(Address.Configurations.DiveTutorialConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<DiveAsteroidFieldConfiguration>(Address.Configurations.DiveAsteroidFieldConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.DiveModule.Opening.DiveStartConfiguration>(Address.Configurations.DiveStartConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.DiveModule.Sale.CrystalSaleConfiguration>(Address.Configurations.CrystalSaleConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CameraCatalog>(Address.Configurations.CameraCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<FirstPersonViewMotionConfiguration>(Address.Configurations.FirstPersonViewMotionConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.CameraModule.Scripts.SpeedLines.SpeedLinesConfiguration>(Address.Configurations.SpeedLinesConfiguration_Default).AsSingle();

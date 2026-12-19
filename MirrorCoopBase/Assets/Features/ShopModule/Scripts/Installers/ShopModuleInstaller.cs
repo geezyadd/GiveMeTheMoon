@@ -15,6 +15,8 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.Bind<IShopPurchaseService>().To<ShopPurchaseService>().AsSingle();
             Container.Bind<IShopItemStatsService>().To<ShopItemStatsService>().AsSingle();
             Container.Bind<IShopItemSpawnService>().To<ShopItemSpawnService>().AsSingle();
+            Container.BindInterfacesTo<ShopHeadThrowSystem>().AsSingle();
+            Container.BindInterfacesTo<ShopThrowSystem>().AsSingle();
             Container.Bind<ICrystalSaleSystem>().To<CrystalSaleSystem>().AsSingle();
             Container.Bind<IShopModuleSlotRule>().To<ShopModuleSlotRule>().AsSingle();
             Container.Bind<IShopPurchaseSystem>().To<ShopPurchaseSystem>().AsSingle();

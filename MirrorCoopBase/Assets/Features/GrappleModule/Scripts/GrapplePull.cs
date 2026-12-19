@@ -1,6 +1,7 @@
 using Features.BackpackModule;
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.DiveModule;
+using Features.UpgradeModule;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -9,20 +10,22 @@ namespace Features.GrappleModule {
     // Each physics step the stretched rope pulls both ends toward each other, each on the peer that simulates it: the
     // player's body on its owner's peer, a loose rigidbody it is hooked to on the server. Another player or anything
     // without a rigidbody is a fixed point: only the puller moves. The server lets go of a rope whose target is gone.
-    // The player's backpack makes the pull harder (its level's pull multiplier), on both ends.
+    // The crew's rope upgrade and the player's backpack make the pull harder, on both ends.
     public sealed class GrapplePull : MonoBehaviour {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private PlayerBackpack _backpack;
 
         private GrappleRope _rope;
         private GrappleConfiguration _configuration;
+        private IUpgradeLevelsService _upgrades;
         private GrappleAnchor _lastAnchor;
         private Vector3 _lastAnchorPoint;
         private Rigidbody _cappedBody;
         private float _cappedBodyMaxTurn;
 
         [Inject]
-        private void InjectDependencies(GrappleRope rope, GrappleConfiguration configuration) {
+        private void InjectDependencies(GrappleRope rope, GrappleConfiguration configuration, IUpgradeLevelsService upgrades) {
+            _upgrades = upgrades;
             _rope = rope;
             _configuration = configuration;
         }
@@ -124,7 +127,7 @@ namespace Features.GrappleModule {
         }
 
         private float PullMultiplier() =>
-            _backpack != null ? _backpack.PullMultiplier : 1f;
+            _upgrades.ValueOf(_configuration.PullUpgrade) * (_backpack != null ? _backpack.PullMultiplier : 1f);
 
         // A rigidbody the rope can move: not a player (its owner simulates it).
         private static Rigidbody FindLooseBody(NetworkIdentity target) {

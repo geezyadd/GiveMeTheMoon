@@ -2,6 +2,8 @@
     "name": "Features.DiveModule",
     "rootNamespace": "Features.DiveModule",
     "references": [
+        "Features.PlayerLifeModule",
+        "GUID:021a2eea254f42b0bcfea02111716edd",
         "GUID:3b5eff428eda466ebde9ed0aa64229c5",
         "GUID:30817c1a0e6d646d99c048fc403f5979",
         "GUID:0d8beb7f090555447a6cf5ce9e54dbb4",

@@ -75,6 +75,9 @@ namespace Features.ShopModule.Scripts.UI {
                 _rows[index].transform.SetAsLastSibling();
         }
 
+        public override void SetItem(int index, ShopItemDisplay item) =>
+            _rows[index].Bind(index, item);
+
         public override void SetItemAffordable(int index, bool isAffordable) =>
             _rows[index].SetAffordable(isAffordable);
 

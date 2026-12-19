@@ -22,6 +22,7 @@ namespace Features.PlayerLifeModule.Scripts.Spectator {
         private readonly SpectatorModel _spectatorModel;
         private readonly PlayerControlBlockModel _controlBlockModel;
         private readonly ISpectatorTargetService _targetService;
+        private readonly PlayerRespawnModel _respawnModel;
         private readonly List<Transform> _targets = new();
 
         private IReadOnlyPlayerProfileModel _watchedProfile;
@@ -44,7 +45,9 @@ namespace Features.PlayerLifeModule.Scripts.Spectator {
             GameCameraModel cameraModel,
             SpectatorModel spectatorModel,
             PlayerControlBlockModel controlBlockModel,
-            ISpectatorTargetService targetService) {
+            ISpectatorTargetService targetService,
+            PlayerRespawnModel respawnModel) {
+            _respawnModel = respawnModel;
             _life = life;
             _input = input;
             _cameras = cameras;
@@ -92,8 +95,9 @@ namespace Features.PlayerLifeModule.Scripts.Spectator {
 
         // Spectating starts on the next tick, not inside the state callback: a player who spawns dead reports Dead before
         // its own camera anchor binds the cameras to it in the same spawn, which would take the camera off the target.
+        // Whoever comes back in a moment does not spectate.
         private void RequestSpectateIfDead() =>
-            _isSpectateRequested = _life.LocalState == PlayerLifeState.Dead;
+            _isSpectateRequested = _life.LocalState == PlayerLifeState.Dead && _respawnModel.IsOn == false;
 
         private void EnterRequestedSpectate() {
             _isSpectateRequested = false;
@@ -200,7 +204,7 @@ namespace Features.PlayerLifeModule.Scripts.Spectator {
 
         private void OnLocalStateChanged(PlayerLifeState state) {
             if (state == PlayerLifeState.Dead) {
-                _isSpectateRequested = true;
+                RequestSpectateIfDead();
                 return;
             }
 

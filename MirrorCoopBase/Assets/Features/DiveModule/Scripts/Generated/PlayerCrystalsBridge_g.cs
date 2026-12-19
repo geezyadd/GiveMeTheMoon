@@ -32,6 +32,13 @@ namespace Features.DiveModule.Generated {
             AssignState(state);
         }
 
+        [Server]
+        public void ServerSetCount(int value) {
+            PlayerCrystalsState state = _state;
+            state.Count = value;
+            AssignState(state);
+        }
+
         public PlayerCrystalsState State => _state;
 
         [Server]
@@ -47,6 +54,7 @@ namespace Features.DiveModule.Generated {
         protected override void PullFromModel() {
             PlayerCrystalsState state = _state;
             state.Worth = Bound.Worth;
+            state.Count = Bound.Count;
             _state = state;
         }
 

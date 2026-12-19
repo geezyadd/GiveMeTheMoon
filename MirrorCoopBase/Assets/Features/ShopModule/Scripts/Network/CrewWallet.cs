@@ -30,6 +30,9 @@ namespace Features.ShopModule.Scripts.Network {
         public long Balance =>
             Model.Balance;
 
+        public int HandWeaponsBought =>
+            Model.HandWeaponsBought;
+
         [Inject]
         private void InjectDependencies(
             WalletConfiguration walletConfiguration,
@@ -61,6 +64,7 @@ namespace Features.ShopModule.Scripts.Network {
         public override void OnStartServer() {
             base.OnStartServer();
             ServerSetBalance(_walletConfiguration.StartingBalance);
+            ServerSetHandWeaponsBought(0);
             _crewWalletBindingModel.Bind(this);
         }
 
@@ -103,6 +107,10 @@ namespace Features.ShopModule.Scripts.Network {
             ServerSetBalance(Balance - amount);
             return true;
         }
+
+        [Server]
+        public void ServerRecordHandWeapon(int index) =>
+            ServerSetHandWeaponsBought(ShopHandWeaponOrderRule.AfterPurchase(index, HandWeaponsBought));
 
         [Server]
         public void ServerEarn(long amount) {

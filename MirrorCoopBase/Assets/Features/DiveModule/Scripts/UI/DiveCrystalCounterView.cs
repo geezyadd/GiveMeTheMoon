@@ -18,17 +18,24 @@ namespace Features.DiveModule.UI {
         [Tooltip("The number's colour at the top of a pulse; it fades back to its own.")]
         [SerializeField] private Color _pulseColor = new(0.75f, 1f, 0.2f, 1f);
 
+        [Tooltip("The number's colour while the pocket is full.")]
+        [SerializeField] private Color _fullColor = new(1f, 0.45f, 0.2f, 1f);
+
+        private Color _ownColor;
         private Color _restColor;
         private float _swell;
 
-        private void Start() =>
-            _restColor = _count.color;
+        private void Awake() =>
+            _ownColor = _restColor = _count.color;
 
         public override void SetCounterVisible(bool isVisible) =>
             _content.SetActive(isVisible);
 
-        public override void SetCount(long count) =>
-            _count.text = count.ToString();
+        public override void SetCount(int count, int capacity) {
+            _count.text = $"{count}/{capacity}";
+            _restColor = count >= capacity ? _fullColor : _ownColor;
+            _count.color = _restColor;
+        }
 
         public override void Pulse() =>
             _swell = Mathf.Min(_swell + _pulseSize, _maxPulseSize);

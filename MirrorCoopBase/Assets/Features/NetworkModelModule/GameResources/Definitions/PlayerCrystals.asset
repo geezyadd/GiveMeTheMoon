@@ -21,3 +21,6 @@ MonoBehaviour:
   - _name: Worth
     _typeName: long
     _defaultValue: 
+  - _name: Count
+    _typeName: int
+    _defaultValue: 

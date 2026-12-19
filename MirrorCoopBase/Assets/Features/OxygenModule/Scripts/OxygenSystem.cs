@@ -8,7 +8,8 @@ using Zenject;
 
 namespace Features.OxygenModule.Scripts {
     // Server: every living player's air runs down while they are off the platforms (overboard) and fills up on one;
-    // a player with an empty tank takes suffocation damage every tick until they die or get back.
+    // a player with an empty tank takes suffocation damage every tick until they die or get back. Air is spent only
+    // where the dead come back by themselves (the dive), not in the lobby.
     public sealed class OxygenSystem : IInitializable, IDisposable, ITickable {
         private sealed class Breather {
             public PlayerOxygen Oxygen;
@@ -18,10 +19,12 @@ namespace Features.OxygenModule.Scripts {
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
         private readonly IShipOverboardQuery _shipOverboardQuery;
         private readonly OxygenConfiguration _configuration;
+        private readonly PlayerRespawnModel _respawnModel;
         private readonly Dictionary<PlayerLifeBody, Breather> _breathers = new Dictionary<PlayerLifeBody, Breather>();
 
         public OxygenSystem(IPlayerBodyRegistry playerBodyRegistry, IShipOverboardQuery shipOverboardQuery,
-            OxygenConfiguration configuration) {
+            OxygenConfiguration configuration, PlayerRespawnModel respawnModel) {
+            _respawnModel = respawnModel;
             _playerBodyRegistry = playerBodyRegistry;
             _shipOverboardQuery = shipOverboardQuery;
             _configuration = configuration;
@@ -46,11 +49,18 @@ namespace Features.OxygenModule.Scripts {
 
         private void Breathe(PlayerLifeBody body, float deltaTime) {
             Breather breather = GetBreather(body);
-            if (breather == null || breather.Oxygen.Tank == null || body.Damageable.IsDead)
+            if (breather == null || breather.Oxygen.Tank == null)
                 return;
 
-            bool isOffPlatform = _configuration.SpendsAir && _shipOverboardQuery.IsOverboard(body.netIdentity);
-            float oxygen = OxygenRule.Step(breather.Oxygen.Tank.Oxygen, _configuration.TankSeconds, isOffPlatform,
+            // Who comes back breathes from a full tank.
+            if (body.Damageable.IsDead) {
+                breather.SuffocationTimer = 0f;
+                breather.Oxygen.ServerSetOxygen(breather.Oxygen.ServerSizeTank());
+                return;
+            }
+
+            bool isOffPlatform = _configuration.SpendsAir && _respawnModel.IsOn && _shipOverboardQuery.IsOverboard(body.netIdentity);
+            float oxygen = OxygenRule.Step(breather.Oxygen.Tank.Oxygen, breather.Oxygen.ServerSizeTank(), isOffPlatform,
                 _configuration.RefillSeconds, deltaTime);
             if (oxygen != breather.Oxygen.Tank.Oxygen)
                 breather.Oxygen.ServerSetOxygen(oxygen);

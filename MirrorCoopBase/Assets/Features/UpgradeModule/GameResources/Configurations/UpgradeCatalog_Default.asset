@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4f6d680d5ba53fb43af8c51ab4438792, type: 3}
+  m_Name: UpgradeCatalog_Default
+  m_EditorClassIdentifier: 
+  _upgrades:
+  - {fileID: 11400000, guid: c1f4d39febaaf044f848cc8ce8bda588, type: 2}
+  - {fileID: 11400000, guid: 425bb3ea419158043b5a8927e95b3db7, type: 2}
+  - {fileID: 11400000, guid: 7556c19322f79e74d91de455423e1e23, type: 2}
+  - {fileID: 11400000, guid: edaadd35362d9cf468d9a281909cce04, type: 2}

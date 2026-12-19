@@ -12,11 +12,27 @@ the Tools (since 2026-12-15: the drill and, since 2026-12-19 in the rock hammer'
 buyer by `ShopPurchaseSystem`), Weapons (the other hand weapons) and Crew tabs are left; the Engines, Radars, Helms, Tools and Sell
 tabs are off the list and the repair tools are not sold (their assets stay). The ship run's shop comes back from git. TurretModule's tier test reads the module
 catalog instead. What follows describes the ship run's shop.
-- **Crystals are the income (since 2026-12-19):** opening the shop sells every crystal the player carries
-  (`ShopCustomer` -> `CrystalSaleSystem`, 0.35 s after the window opens so the balance is seen growing) into the crew wallet.
+- **Upgrades tab (since 2026-12-19, in place of Backpacks):** `ShopCatalog._upgrades` is the [UpgradeModule](../UpgradeModule/AGENTS.md) catalog; its upgrades
+  are the last entries, one row each, showing "Level 1 of 4", what it gives now and next, and the next level's price
+  (`ShopUpgradeDisplays`; the row is bound anew when the crew's levels change). Buying spends the crew's money and raises the
+  crew's level at once, nothing is thrown out; at the top level the row has no price and cannot be bought.
+- **Crystals are the income (since 2026-12-19):** coming near the trader sells the crystals the player carries
+  into the crew wallet, crystal by crystal (`CrystalTrader` on the dive's `ShopKiosk` -> `CrystalSaleSystem`; the look and the
+  numbers are in [DiveModule](../DiveModule/AGENTS.md), "Selling the crystals").
   The run starts with 0 (was 460) and the drill is free. The Weapons and Crew tabs and the sound test drill are off the
-  catalog (their assets stay): only Tools (drill 0, impact drill 500, laser 800, crusher drill 1500) and Backpacks (30 / 120 /
-  400, was 150 / 400 / 900) are sold, so a dead crewmate cannot be bought back for now.
+  catalog (their assets stay): only Tools (drill 0, impact drill 500, laser 800, crusher drill 1500) and Upgrades are sold, so a dead crewmate cannot be bought back for now.
+- **The trader throws bought tools out of the window (since 2026-12-19):** a kiosk with a `Throw Window` (the dive's
+  `ShopKiosk`; its delivery pad and point are gone) has no delivery point: what a player bought waits until
+  their shop window is closed (`ShopCustomer.CmdShopClosed`; leaving the game counts too), then `ShopThrowSystem` throws it item
+  by item (`ShopThrowQueue`): `ShopItemSpawnService.ThrowToBuyer` launches the
+  item and `ShopHeadThrowSystem` steers it into the buyer's head, colliding with nothing on the way, so it always hits: the
+  head's `Target` gets a hit on every peer, the same reaction as a slap (PlayerBodyModule's `PlayerHitPush`), and the item
+  bounces back a little. With no head to hit (dead, left, too far) it comes down in front of where the buyer stood, always in
+  front of the window (`ShopThrowPath`; numbers in `ShopKioskConfiguration`). The ship run's kiosks still lay items at their delivery point.
+- **Tools are sold in order (since 2026-12-19):** with `Sells Hand Weapons In Order` on in `ShopCatalog_Default` a hand weapon can be
+  bought only after the crew has bought the one before it in the list (`ShopHandWeaponOrderRule`); the bought ones can be
+  bought again. The crew's count is `HandWeaponsBought` in the synced wallet model, 0 at a run's start; the window shows a
+  locked one like one the crew cannot afford.
 - the only income is the target balloons of the flight field (see "Target balloons" in [FlightFieldModule](../FlightFieldModule/AGENTS.md): 20 / 50 / 150 per
   balloon, 6-10 balloons per flight on loop 0, about 300 if all pop, a decent flight earns 150-250); the rest is the
   starting balance (`WalletConfiguration`, 460 since 2026-12-06: two propellers, the cheapest helm and the beeper radar; 300 since 2026-10-26, was 1 000 000; `CrewWallet` reads it at the
@@ -28,7 +44,7 @@ catalog instead. What follows describes the ship run's shop.
   `ShopTabDefinition` asset each (`GameResources/Configurations/ShopTabs/`: Weapons = turrets + hand weapons, Engines,
   Tools = repair tools, Radars = radar modules, the beeper to the tactical radar (since 2026-12-06; the asset was ShopTab_Navigation), Helms = control modules, Crew = buying back a crewmate, Sell = the ship's installed modules). A tab takes module slot types
   (`_moduleSlotTypes`), the repair tools, the hand weapons it names (`_handWeapons`, before a tab that takes all), all
-  hand weapons, the backpack's levels (`_includesBackpacks`) and / or the crew section; a new category is a new asset
+  hand weapons, the backpack's levels (`_includesBackpacks`), the crew's upgrades (`_includesUpgrades`) and / or the crew section; a new category is a new asset
   added to the catalog's list. `ShopCatalogTabsValidator` logs an error at startup for an entry no tab takes. The
   presenter passes each item's tab (`ShopItemDisplay.TabIndex`) and price (`PriceValue`: `ShopView.SetItems` stands the
   rows from the cheapest up, so a tab reads as a tier progression; the entry index stays for the purchase) and opens the first tab; `ShopView.ShowTab` shows only

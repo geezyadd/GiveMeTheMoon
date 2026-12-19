@@ -8,24 +8,24 @@ namespace Features.DiveModule.Editor.Tests {
             var model = new DiveCrystalCountModel();
             model.Expect();
             model.Expect();
-            model.SetOwned(10);
+            model.SetOwned(2, 20);
             Assert.AreEqual(0, model.Count);
 
-            model.Arrive(5);
-            Assert.AreEqual(5, model.Count);
-            model.Arrive(5);
-            Assert.AreEqual(10, model.Count);
+            model.Arrive();
+            Assert.AreEqual(1, model.Count);
+            model.Arrive();
+            Assert.AreEqual(2, model.Count);
         }
 
         [Test]
         public void WhenCrystalsAreSoldInFlight_ThenTheCounterStaysAtThePocket() {
             var model = new DiveCrystalCountModel();
-            model.SetOwned(8);
+            model.SetOwned(8, 20);
             model.Expect();
-            model.SetOwned(0);
+            model.SetOwned(0, 20);
             Assert.AreEqual(0, model.Count);
 
-            model.Arrive(5);
+            model.Arrive();
             Assert.AreEqual(0, model.Count);
         }
 
@@ -33,7 +33,7 @@ namespace Features.DiveModule.Editor.Tests {
         public void WhenTheSceneGoesWithCrystalsInFlight_ThenTheCounterShowsThePocket() {
             var model = new DiveCrystalCountModel();
             model.Expect();
-            model.SetOwned(6);
+            model.SetOwned(6, 20);
             model.ForgetFlying();
             Assert.AreEqual(6, model.Count);
         }
