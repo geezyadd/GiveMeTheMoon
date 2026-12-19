@@ -8,7 +8,8 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
 
 ## Rules
 - The third-person camera (`TPCamera.prefab`, `CinemachineFollow` locked to its target) sits `FollowOffset`
-  (0.6, 0.35, -4.4) from the look pivot: 0.6 m to the right since 2026-12-17 (was 0), over the right shoulder.
+  (0.9, 0.35, -4.4) from the look pivot: 0.9 m to the right since 2026-12-19 (0 → 0.6 on 2026-12-17, 0.6 → 0.9), over the right
+  shoulder.
 - The look's pitch goes from `Min Pitch` to `Max Pitch` in `CameraCatalog_Default`: -89 / 89 since 2026-12-17 (was
   -70 / 70), almost straight down and up; 90 would lose the yaw.
 - The camera does not know about Grab: `IGameCameraService.LookApplied` fires in `PresentNow()` after
