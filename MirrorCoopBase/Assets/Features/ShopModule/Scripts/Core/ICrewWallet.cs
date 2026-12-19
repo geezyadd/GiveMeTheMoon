@@ -1,7 +1,7 @@
 namespace Features.ShopModule.Scripts.Core {
     public interface ICrewWallet {
         public long Balance { get; }
-        // How many first hand weapons of the shop's list the crew has bought (ShopHandWeaponOrderRule).
+        // Which hand weapons of the shop's list the crew has bought, a bit each (ShopHandWeaponsBought).
         public int HandWeaponsBought { get; }
         // Server: the hand weapon of this index in the shop's list was bought.
         public void ServerRecordHandWeapon(int index);

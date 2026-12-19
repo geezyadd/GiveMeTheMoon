@@ -17,7 +17,7 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 3c2c3c6046024397814a49dc4bbef06d, type: 3}
   _description: 'A mining laser. Hold the left mouse button: it burns a rock up close
     or from up to 8 m away.'
-  _price: 800
+  _price: 40
   _itemPrefab: {fileID: 2192727742419377178, guid: 0ebb51b713810be459afbe4350fcc18c, type: 3}
   _weapon: {fileID: 11400000, guid: e5cd3770400b5b74191bf6c38deef77d, type: 2}
   _crosshairLayers:

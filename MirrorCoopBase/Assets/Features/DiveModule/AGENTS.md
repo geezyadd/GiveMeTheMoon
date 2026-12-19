@@ -45,7 +45,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   its own prefab `DiveCrystalRock_T0..T4` through the spawner's `Shape Sets` (by the class's name; a class with no set
   gets a common shape). A size class can **fall apart** when it breaks (`Shard Class Name`, `Shard Count`, `Crystal
   Count`, `Crystal Length`): T4 → 2 × T3 → 2 × T2 → 2 × T1 → 2 × T0, and 6 / 5 / 4 / 3 / 2 crystals from T4 down to T0
-  (T0 leaves crystals only). `DiveAsteroidHealth.ServerBroken` → `DiveAsteroidBreakup` (server, next to the spawner):
+  (T0 leaves crystals only). Health from T0 to T4: 15 / 150 / 450 / 1200 / 3000 (since 2026-12-20, was 15 / 25 / 35 / 50 / 75), so
+  big rocks can be drilled from the start but pay badly until the drill is upgraded. `DiveAsteroidHealth.ServerBroken` → `DiveAsteroidBreakup` (server, next to the spawner):
   the smaller rocks start a little inside each other (`Shard Overlap` 0.3, since 2026-12-19; before, just clear of each
   other), are pushed apart (`Shard Speed` 3 m/s, was 1.5; the physics pushes what overlaps at most `Shard Push Apart
   Speed` 4 m/s) to opposite sides (`DiveAsteroidBreakupLayout`) with the rock's own speed added and weightless at
@@ -68,7 +69,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   `DummyPlayer`), the per-player synced model (`Count` crystals, `Worth`), kept over a rejoin, emptied when a run starts (`DiveOpening`). The
   pocket holds a limited number of crystals, whatever each is worth: the crew's pocket upgrade (20 / 40 / 80, [UpgradeModule](../UpgradeModule/AGENTS.md),
   the field configuration's `Pocket Upgrade`). The server counts what fits at the break (`CrystalPocketRule`) and sends
-  the number with it: the crystals over it are not paid, hang where the break threw them and go out. A sale takes
+  the number with it: the crystals over it are not paid to anybody but hang at the rock until someone with room comes (`DiveDroppedCrystals`, see "Death"; since 2026-12-20, before that they went out and were lost). A sale takes
   crystals out by their share of the worth. Coming near the trader sells it (see the sale below). Every crystal
   that goes into the local player makes the HUD number grow (`DiveCrystalCountModel`, plain, bound in `DataInstaller`: it follows the
   arriving crystals and ends at the synced pocket; shown as "12/20", orange while full), and that player alone hears the configuration's `Collect Sound`
@@ -176,8 +177,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 All on the scene object `DiveDeath` (with its own `NetworkIdentity`):
 - `DiveRespawnPlace` gives PlayerLifeModule the respawn place, `DiveShopPlaces` in front of the trader: a dead player is back
   there after `Respawn Delay` 3 s, with full health and air, and a dead crew does not go to the lobby.
-- `DiveDroppedCrystals` (server, a `SyncList` of `DiveCrystalDrop`): the pocket of the dead falls out where they died and hangs
-  there for the rest of the run. Any living player within 6 m takes as many as fit, each worth its share
+- `DiveDroppedCrystals` (server, a `SyncList` of `DiveCrystalDrop`): the pocket of the dead falls out where they died, what of
+  a broken rock did not fit in the pocket stays at the rock (`DiveCrystalReward`), and both hang there for the rest of the
+  run: crystals are never lost. Any living player within 6 m (of the rock's edge) takes as many as fit, each worth its share
   (`CrystalPocketRule.WorthOf`); the rest stays. `DiveDroppedCrystalsView` shows them on every peer, late ones included.
   Carried items fall out by the inventory's own drop and hang as any loose item.
 - `DiveFirstFlight`: who is on the way from the start to the shop (`DiveFirstFlightModel`, server), ended within 40 m of the
@@ -216,7 +218,7 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
 - **The path of rocks** (`DiveRockPath`, next to `DiveAsteroidField`, which has it pick the places with the field:
   `DiveRockPathLayout`, pure): 11 crystal rocks from the spawn point to `End Distance` 205 m from the centre, 100-140 m apart
   along the straight line since 2026-12-19 (was 50-70, 23 rocks; 106-146 m really: the path winds 45 m to the sides and 20 m up and down). T3 (20 t), every fifth a
-  T4 as a landmark: lighter rocks would be pulled out of the path by the ropes. The rope hooks at any distance, so the
+  T4 as a landmark: lighter rocks would be pulled out of the path by the ropes. The rope hooks at any distance on the first flight, so the
   scene's fog sets the step: a rock is lost past about 200 m. They are the field's ordinary rocks: they can be broken.
   Never put into the planet's remains. **They fly out of the blast:** none is there until the planet blows up, then
   `DivePlanetBlastStage` has the server spawn them, one a physics step, 230 m from the centre (outside the field, inside

@@ -22,7 +22,7 @@ overboard query, PlayerLifeModule for the bodies and damage).
   `NetworkModelModule/GameResources/Definitions/PlayerOxygen.asset`, generated into `Scripts/Generated`): `Oxygen`
   (seconds of air left) and `TankSeconds` (a full tank). A rejoin with the same key gets the air back.
 - `PlayerOxygen` (the bridge, on `DummyPlayer`, before `PlayerLifeBody`): on server start sets the tank size from the
-  crew's tank upgrade (`Tank Upgrade` in the configuration, 30 / 40 / 50 / 60 s, [UpgradeModule](../UpgradeModule/AGENTS.md)) and fills a new key's tank;
+  crew's tank upgrade (`Tank Upgrade` in the configuration, 15 / 25 / 40 / 60 s since 2026-12-20, [UpgradeModule](../UpgradeModule/AGENTS.md)) and fills a new key's tank;
   `OxygenSystem` resizes it when the crew buys the next level.
 - `OxygenSystem` (server, every frame): for every living server body, off the platforms (`IShipOverboardQuery`, the
   same "overboard" that starts the drift) the air runs down a second per second, on a platform it refills to full over
@@ -32,7 +32,7 @@ overboard query, PlayerLifeModule for the bodies and damage).
   `DiveFirstFlightModel` has the player, the tank is that big.
 - What the local player sees and hears (`Scripts/AirLoss`, since 2026-12-19, no text): `AirLossSystem` drives
   `AirLossView.prefab` (two global volumes, priority 110 / 111) and `AirLossHeart` (`event:/Gameplay/Sfx/Player/player_heart`,
-  a looped 2D event only this player hears). From `Darken From Seconds` 10 the edges close in, the most at no air (the strength is the
+  a looped 2D event only this player hears). From `Darken From Seconds` 6 (since 2026-12-20, was 10) the edges close in, the most at no air (the strength is the
   profile's vignette: 0.7, was 0.75, the user's pick 2026-12-20), and the
   heart grows from `Heart Start Volume` 0.25 to 1; with no air the whole view can also fade with the lost health, up to
   `Most Blackout Alive` (0 since 2026-12-20: off, was 0.35); dead it is black and silent until the player is back. Screen-space UI is not darkened.

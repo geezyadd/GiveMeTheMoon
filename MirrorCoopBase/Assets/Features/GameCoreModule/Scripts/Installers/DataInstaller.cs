@@ -101,6 +101,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<SettingsModel>().AsSingle();
             Container.Bind<SettingsDraftModel>().AsSingle();
             Container.Bind<ShopVisitModel>().AsSingle();
+            Container.Bind<ShopTreeModel>().AsSingle();
             Container.Bind<DeadCrewModel>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Container.Bind<Features.ShipModule.Scripts.Debug.WeaponDebugTargetModel>().AsSingle();

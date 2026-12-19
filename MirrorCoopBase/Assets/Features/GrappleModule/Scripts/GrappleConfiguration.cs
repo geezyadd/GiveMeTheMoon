@@ -8,6 +8,10 @@ namespace Features.GrappleModule {
     public sealed class GrappleConfiguration : ScriptableObject {
         [Tooltip("The upgrade whose value the rope's pull is multiplied by.")]
         [SerializeField] private UpgradeDefinition _pullUpgrade;
+        [Tooltip("The upgrade whose value is how far from the player the rope can hook, metres.")]
+        [SerializeField] private UpgradeDefinition _reachUpgrade;
+        [Tooltip("The server takes a hook this much farther than the reach, metres: the body it sees lags behind.")]
+        [SerializeField, Min(0f)] private float _reachServerSlack = 10f;
         [Tooltip("What the aim ray can hook. Leave out the ragdoll layer: a player's own limbs are not under its " +
             "player object, so only the mask keeps the ray off them.")]
         [SerializeField] private LayerMask _aimMask = Physics.DefaultRaycastLayers;
@@ -244,5 +248,11 @@ namespace Features.GrappleModule {
 
         public UpgradeDefinition PullUpgrade =>
             _pullUpgrade;
+
+        public UpgradeDefinition ReachUpgrade =>
+            _reachUpgrade;
+
+        public float ReachServerSlack =>
+            _reachServerSlack;
     }
 }

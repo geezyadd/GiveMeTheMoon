@@ -11,7 +11,7 @@ using Zenject;
 
 namespace Features.GrappleModule {
     // On the owner's peer. The grapple button (the right mouse button) casts a ray from the camera: a hit hooks the
-    // rope there, over the old hook if there was one; a miss does nothing. A click only hooks: the rope pulls.
+    // rope there, over the old hook if there was one; a miss, or a hit past the rope's reach, does nothing. A click only hooks: the rope pulls.
     // Held for Plant Hold Seconds on a rock, it also plants the feet at the hook: the player flies there fast and stands
     // on the rock. The release button (Q) lets go of the rope whose hook the player looks at (GrappleReleaseAim), or of
     // the rock its feet are planted on wherever it looks; while it would, it claims the button, so the inventory does not
@@ -118,6 +118,8 @@ namespace Features.GrappleModule {
             Transform view = camera.transform;
             bool isAimed = _aim.TryExact(view, out RaycastHit hit) || _aim.TryAim(view, out hit);
             uint aimedRock = isAimed && TryGetRock(hit, out NetworkIdentity rock) ? rock.netId : 0;
+            if (isAimed && _grapple.IsInReach(hit.point) == false)
+                aimedRock = 0;
             if (_hopAim.Step(_grapple.Anchor.TargetNetId, aimedRock, Time.deltaTime, _configuration.HopAimSeconds))
                 Hook(hit, 0f);
         }
@@ -168,7 +170,7 @@ namespace Features.GrappleModule {
         }
 
         private void TryHook(Transform view) {
-            if (_aim.TryAim(view, out RaycastHit hit))
+            if (_aim.TryAim(view, out RaycastHit hit) && _grapple.IsInReach(hit.point))
                 Hook(hit, _configuration.PlantHoldSeconds);
         }
 

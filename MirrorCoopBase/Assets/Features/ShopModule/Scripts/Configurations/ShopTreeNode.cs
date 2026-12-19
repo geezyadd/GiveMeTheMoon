@@ -1,0 +1,38 @@
+using System;
+using System.Collections.Generic;
+using Features.HandWeaponModule.Scripts;
+using Features.UpgradeModule;
+using UnityEngine;
+
+namespace Features.ShopModule.Scripts.Configurations {
+    // One thing a shop tree sells: a hand weapon, or one level of an upgrade.
+    [Serializable]
+    public sealed class ShopTreeNode {
+        [Tooltip("The hand weapon this node sells; leave it empty for an upgrade's level.")]
+        [SerializeField] private HandWeaponDefinition _handWeapon;
+        [Tooltip("The upgrade this node sells a level of, when it sells no hand weapon.")]
+        [SerializeField] private UpgradeDefinition _upgrade;
+        [Tooltip("Which level of the upgrade: 1 is the first one that is bought.")]
+        [SerializeField, Min(1)] private int _level = 1;
+        [Tooltip("The tile's white icon, tinted by the node's state.")]
+        [SerializeField] private Sprite _icon;
+        [Tooltip("The colour of the branch the node is on.")]
+        [SerializeField] private Color _accent = Color.white;
+        [Tooltip("Where the node stands: column to the right, row down; negative is fine, the whole tree is centred.")]
+        [SerializeField] private Vector2 _cell;
+        [Tooltip("The nodes (their places in the list) that must all be bought before this one. A line is drawn from each.")]
+        [SerializeField] private int[] _opensAfter = Array.Empty<int>();
+
+        public HandWeaponDefinition HandWeapon => _handWeapon;
+        public UpgradeDefinition Upgrade => _upgrade;
+        public int Level => _level;
+        public Sprite Icon => _icon;
+        public Color Accent => _accent;
+        public Vector2 Cell => _cell;
+        public IReadOnlyList<int> OpensAfter => _opensAfter;
+        public bool IsHandWeapon => _handWeapon != null;
+
+        public bool SellsUpgrade(UpgradeDefinition upgrade) =>
+            IsHandWeapon == false && _upgrade != null && _upgrade.Id == upgrade.Id;
+    }
+}

@@ -9,7 +9,7 @@ hooks the rope there (over the old hook if there was one), a miss does nothing. 
 rope whose hook the player looks at; that rope is drawn in the aimed colour. Picking a rope by its hook is meant for
 the later upgrade with several ropes. The rope's length is the distance at the
 hook, so it only pulls once something moves away: the player and a loose rock are pulled toward each other, the lighter
-one moves more. No reel, no reach progression, no sound yet.
+one moves more. No reel, no sound yet.
 
 ## Status
 Prototype. Checked on the host in Play mode (DiveScene): a hook on a rock, on the platform, a miss that keeps the
@@ -25,7 +25,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 `ActiveRagdollModule`, `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
 `DiveAsteroid.ServerHoldSpin` / `ServerReleaseSpin`)). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
-  `CmdRelease`; the rope hooks at any distance (since 2026-12-16, was 12 m aim + 3 m server slack: no reach check, the
+  `CmdRelease`; the rope hooks as far as `Reach`: the crew's rope length upgrade (`Reach Upgrade`, 35 / 60 / 110 / 200 m since 2026-12-20, was any distance; a hit past it does nothing, the server allows `Reach Server Slack` 10 m more); no limit on the run's first flight (synced from the server) and in the lobby (the
   aim ray has no length and keeps up to 64 hits for the nearest; `PlayerGrappleInput` also sweeps a sphere of `Aim Assist Radius` and, nearer than the exact hit, takes what it touches closest to the crosshair, at most `Aim Assist Max Degrees` 5° off it) and the server syncs one `GrappleAnchor`
   (with `HookTime`, network time, so every peer reels the same)
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
@@ -54,7 +54,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   line shake against the body (2 cm a frame against 0.05, 2026-12-15). The aimed rope no longer turns red-orange
   (removed 2026-12-17 with `Aimed Line Color`).
 - **Standing on the rock (since 2026-12-17)**: the right mouse button held for `Plant Hold
-  Seconds` (0.2) after it hooked a rock (a `DiveAsteroid`) plants the feet at the hook, at any distance; a click only
+  Seconds` (0.2) after it hooked a rock (a `DiveAsteroid`) plants the feet at the hook, however far it is; a click only
   hooks and the rope pulls as before (since 2026-12-19; before, the drill fired at the hooked rock planted them, now the
   drill only bores). `PlayerGrappleInput` asks `PlayerGrapple.RequestPlant` with the point and normal in the rock's local
   space; the server puts it in the synced `GrappleAnchor` (`IsPlanted`, `PlantPoint`, `PlantNormal`), so a late joiner

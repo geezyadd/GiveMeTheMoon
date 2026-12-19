@@ -12,6 +12,9 @@ namespace Features.UpgradeModule {
             _catalog = catalog;
         }
 
+        public bool IsRunOn =>
+            _model.Levels.Count > 0;
+
         public int LevelOf(UpgradeDefinition upgrade) {
             int index = _catalog.IndexOf(upgrade);
             return index >= 0 && index < _model.Levels.Count

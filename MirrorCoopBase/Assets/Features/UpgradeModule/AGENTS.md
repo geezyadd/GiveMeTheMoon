@@ -17,15 +17,20 @@ tanks: the modules that use a value reference it.
 
   | Upgrade | Values | Prices | Who uses the value |
   |---|---|---|---|
-  | Drill power | x1 / 1.4 / 2 / 3 (10 / 14 / 20 / 30 damage a second) | 10 / 60 / 250 | `WeaponDefinition` `Damage Upgrade` of the drill |
-  | Oxygen tank | 30 / 40 / 50 / 60 s | 20 / 90 / 300 | `OxygenConfiguration` `Tank Upgrade`; no effect while `Spends Air` is off |
-  | Rope winch | x1 / 1.5 / 2.2 / 3 | 30 / 120 / 400 | `GrappleConfiguration` `Pull Upgrade` |
-  | Crystal pocket | 20 / 40 / 80 crystals | 40 / 200 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
+  | Drill power | x1 / 2 / 4 / 8 (10 / 20 / 40 / 80 damage a second) | 15 / 50 / 130 | `WeaponDefinition` `Damage Upgrade` of the drill, the impact drill and the laser |
+  | Oxygen tank | 15 / 25 / 40 / 60 s | 10 / 35 / 80 | `OxygenConfiguration` `Tank Upgrade`; no effect while `Spends Air` is off |
+  | Rope winch | x1 / 1.5 / 2.2 / 3 | 10 / 30 / 60 | `GrappleConfiguration` `Pull Upgrade` |
+  | Crystal pocket | 20 / 40 / 80 crystals | 25 / 60 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
+  | Rope length | 35 / 60 / 110 / 200 m | 10 / 35 / 80 | `GrappleConfiguration` `Reach Upgrade` |
+
+  These numbers are since 2026-12-20: the player starts weak (short rope, 15 s of air) and works the small rocks by the
+  shop, then goes farther. Rock health grows faster than what a rock pays ([DiveModule](../DiveModule/AGENTS.md)), so each
+  drill level makes the next rock size the best paid one; nothing is locked. The prices are estimates, not played through.
 
 - The levels are the whole crew's: the synced `CrewUpgrades` model (`Levels`, definition
   `NetworkModelModule/GameResources/Definitions/CrewUpgrades.asset`). Its bridge `CrewUpgrades` is on the `CrewWallet`
   object of `DiveScene`, so every run starts with none bought and a player who joins or rejoins gets the crew's levels.
-- `IUpgradeLevelsService` (every peer): `LevelOf`, `ValueOf`, `TryGetNext`. With no run on (the lobby) every upgrade is
+- `IUpgradeLevelsService` (every peer): `LevelOf`, `ValueOf`, `TryGetNext`, `IsRunOn`. With no run on (the lobby) every upgrade is
   at its first level.
 - The shop raises a level on the server through `CrewUpgradesBindingModel` (ShopModule, "Upgrades tab").
 

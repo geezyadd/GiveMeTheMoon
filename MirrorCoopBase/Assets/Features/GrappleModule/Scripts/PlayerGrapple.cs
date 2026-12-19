@@ -1,5 +1,7 @@
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Body;
+using Features.DiveModule;
+using Features.UpgradeModule;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -13,9 +15,13 @@ namespace Features.GrappleModule {
         [SerializeField] private CharacterMovableBase _movable;
 
         [SyncVar] private GrappleAnchor _anchor;
+        // The first flight of a run goes by rocks far apart: the rope has no reach limit on it. Only the server knows who flies it.
+        [SyncVar] private bool _isOnFirstFlight;
 
         private GrappleConfiguration _configuration;
         private GrappleRope _rope;
+        private IUpgradeLevelsService _upgrades;
+        private DiveFirstFlightModel _firstFlight;
 
         // The owner's rope and feet after its own steps over the rock, ahead of the synced anchor; used while it is the
         // same planted hook.
@@ -27,13 +33,30 @@ namespace Features.GrappleModule {
         public Vector3 Origin => _movable.DrivenBody.Position + Vector3.up * _configuration.OriginHeight;
 
         [Inject]
-        private void InjectDependencies(GrappleConfiguration configuration, GrappleRope rope) {
+        private void InjectDependencies(GrappleConfiguration configuration, GrappleRope rope, IUpgradeLevelsService upgrades,
+            DiveFirstFlightModel firstFlight) {
+            _upgrades = upgrades;
+            _firstFlight = firstFlight;
             _configuration = configuration;
             _rope = rope;
         }
 
         public override void OnStopServer() =>
             _anchor = GrappleAnchor.None;
+
+        private void Update() {
+            if (isServer)
+                _isOnFirstFlight = _firstFlight.IsOn(netId);
+        }
+
+        // How far the rope can hook, metres: the crew's upgrade. No limit on the first flight and with no run on (the lobby).
+        public float Reach =>
+            _isOnFirstFlight || _upgrades.IsRunOn == false
+                ? float.PositiveInfinity
+                : _upgrades.ValueOf(_configuration.ReachUpgrade);
+
+        public bool IsInReach(Vector3 worldPoint) =>
+            Vector3.Distance(Origin, worldPoint) <= Reach;
 
         // The point is in the target's local space, or in world space with no target.
         // The target goes as its net id, not as a NetworkIdentity: one the server has already destroyed (a rock that
@@ -103,9 +126,8 @@ namespace Features.GrappleModule {
                 return;
 
             Vector3 worldPoint = target != null ? target.transform.TransformPoint(point) : point;
-            // The rope hooks at any distance (since 2026-12-16): its length is that distance, the pull is the same.
             float distance = Vector3.Distance(Origin, worldPoint);
-            if (target == netIdentity)
+            if (target == netIdentity || distance > Reach + _configuration.ReachServerSlack)
                 return;
 
             _anchor = new GrappleAnchor(targetNetId, point, _rope.LengthAt(distance), NetworkTime.time);

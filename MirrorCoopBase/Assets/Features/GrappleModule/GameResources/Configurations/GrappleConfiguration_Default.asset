@@ -13,6 +13,8 @@ MonoBehaviour:
   m_Name: GrappleConfiguration_Default
   m_EditorClassIdentifier: 
   _pullUpgrade: {fileID: 11400000, guid: 7556c19322f79e74d91de455423e1e23, type: 2}
+  _reachUpgrade: {fileID: 11400000, guid: 9f9dc20a6dff7374e84e15e4e3f19a36, type: 2}
+  _reachServerSlack: 10
   _aimMask:
     serializedVersion: 2
     m_Bits: 499

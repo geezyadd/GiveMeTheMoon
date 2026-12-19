@@ -13,6 +13,7 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.Bind<IShopAccessService>().To<ShopAccessService>().AsSingle();
             Container.BindInterfacesTo<ShopKioskConfigurationValidator>().AsSingle();
             Container.Bind<IShopPurchaseService>().To<ShopPurchaseService>().AsSingle();
+            Container.Bind<IShopTreeService>().To<ShopTreeService>().AsSingle();
             Container.Bind<IShopItemStatsService>().To<ShopItemStatsService>().AsSingle();
             Container.Bind<IShopItemSpawnService>().To<ShopItemSpawnService>().AsSingle();
             Container.BindInterfacesTo<ShopHeadThrowSystem>().AsSingle();

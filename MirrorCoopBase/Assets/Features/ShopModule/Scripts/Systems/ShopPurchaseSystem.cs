@@ -10,6 +10,7 @@ using Features.UpgradeModule;
 namespace Features.ShopModule.Scripts.Systems {
     public sealed class ShopPurchaseSystem : IShopPurchaseSystem {
         private readonly IShopPurchaseService _shopPurchaseService;
+        private readonly IShopTreeService _shopTreeService;
         private readonly IShopItemSpawnService _shopItemSpawnService;
         private readonly IShopThrowSystem _shopThrowSystem;
         private readonly IShopAccessService _shopAccessService;
@@ -24,6 +25,7 @@ namespace Features.ShopModule.Scripts.Systems {
 
         public ShopPurchaseSystem(
             IShopPurchaseService shopPurchaseService,
+            IShopTreeService shopTreeService,
             IShopItemSpawnService shopItemSpawnService,
             IShopThrowSystem shopThrowSystem,
             IShopAccessService shopAccessService,
@@ -35,6 +37,7 @@ namespace Features.ShopModule.Scripts.Systems {
             CrewUpgradesBindingModel crewUpgradesBindingModel) {
             _crewUpgradesBindingModel = crewUpgradesBindingModel;
             _shopPurchaseService = shopPurchaseService;
+            _shopTreeService = shopTreeService;
             _shopItemSpawnService = shopItemSpawnService;
             _shopThrowSystem = shopThrowSystem;
             _shopAccessService = shopAccessService;
@@ -54,6 +57,9 @@ namespace Features.ShopModule.Scripts.Systems {
             if (result.Status != ShopPurchaseStatus.Success)
                 return;
 
+            if (_shopTreeService.IsOpen(entryIndex, wallet.HandWeaponsBought) == false)
+                return;
+
             if (_shopCatalog.TryGetUpgrade(entryIndex, out _, out int upgrade)) {
                 ServerPurchaseUpgrade(wallet, upgrade, result.Price);
                 return;
@@ -71,10 +77,6 @@ namespace Features.ShopModule.Scripts.Systems {
             }
 
             bool isHandWeapon = _shopCatalog.TryGetHandWeapon(entryIndex, out int handWeapon);
-            if (isHandWeapon && ShopHandWeaponOrderRule.CanBuy(handWeapon, wallet.HandWeaponsBought,
-                    _shopCatalog.SellsHandWeaponsInOrder) == false)
-                return;
-
             if (wallet.ServerTrySpend(result.Price) == false)
                 return;
 

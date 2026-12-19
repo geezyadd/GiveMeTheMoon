@@ -32,6 +32,7 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly IShopPurchaseService _shopPurchaseService;
         private readonly ShopPurchaseRequestEventClass _shopPurchaseRequestEventClass;
         private readonly ShopModel _shopModel;
+        private readonly ShopTreeModel _shopTreeModel;
         private readonly ShopSaleOfferModel _shopSaleOfferModel;
         private readonly ShopSaleRequestEventClass _shopSaleRequestEventClass;
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
@@ -48,6 +49,7 @@ namespace Features.ShopModule.Scripts.UI {
             IShopPurchaseService shopPurchaseService,
             ShopPurchaseRequestEventClass shopPurchaseRequestEventClass,
             ShopModel shopModel,
+            ShopTreeModel shopTreeModel,
             ShopSaleOfferModel shopSaleOfferModel,
             ShopSaleRequestEventClass shopSaleRequestEventClass,
             IPlayerBodyRegistry playerBodyRegistry,
@@ -64,6 +66,7 @@ namespace Features.ShopModule.Scripts.UI {
             _shopPurchaseService = shopPurchaseService;
             _shopPurchaseRequestEventClass = shopPurchaseRequestEventClass;
             _shopModel = shopModel;
+            _shopTreeModel = shopTreeModel;
         }
 
         protected override void OnViewSet() {
@@ -74,7 +77,6 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnCloseClicked += OnCloseClicked;
             View.OnSellClicked += OnSellClicked;
             _walletModel.OnBalanceChanged += OnBalanceChanged;
-            _walletModel.OnHandWeaponsBoughtChanged += OnBalanceChanged;
             _crewUpgradesModel.OnLevelsChanged += OnUpgradesChanged;
             _shopSaleOfferModel.OnChanged += OnSaleOfferChanged;
             _playerBodyRegistry.OnClientBodiesChanged += BindLocalBackpack;
@@ -90,7 +92,6 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnCloseClicked -= OnCloseClicked;
             View.OnSellClicked -= OnSellClicked;
             _walletModel.OnBalanceChanged -= OnBalanceChanged;
-            _walletModel.OnHandWeaponsBoughtChanged -= OnBalanceChanged;
             _crewUpgradesModel.OnLevelsChanged -= OnUpgradesChanged;
             _shopSaleOfferModel.OnChanged -= OnSaleOfferChanged;
             _playerBodyRegistry.OnClientBodiesChanged -= BindLocalBackpack;
@@ -150,6 +151,7 @@ namespace Features.ShopModule.Scripts.UI {
             if (index < 0 || index >= _shopCatalog.Tabs.Count)
                 return;
 
+            _shopTreeModel.Show(_shopCatalog.Tabs[index].Tree);
             View.ShowTab(index, SectionOf(_shopCatalog.Tabs[index]));
         }
 
@@ -175,7 +177,7 @@ namespace Features.ShopModule.Scripts.UI {
 
         private ShopItemDisplay UpgradeDisplay(int entryIndex) {
             _shopCatalog.TryGetUpgrade(entryIndex, out UpgradeDefinition upgrade, out _);
-            return _upgradeDisplays.Create(upgrade, _shopCatalog.TabOfUpgrades());
+            return _upgradeDisplays.Create(upgrade, _shopCatalog.TabOfUpgrade(upgrade));
         }
 
         private void OnUpgradesChanged() {
@@ -192,10 +194,6 @@ namespace Features.ShopModule.Scripts.UI {
                 bool isAffordable = _shopPurchaseService.CanAfford(_walletModel.Balance, i);
                 if (_shopCatalog.TryGetBackpackTier(i, out int tier))
                     isAffordable &= BackpackUpgradeRule.CanUpgrade(localTier, tier, tierCount);
-
-                if (_shopCatalog.TryGetHandWeapon(i, out int handWeapon))
-                    isAffordable &= ShopHandWeaponOrderRule.CanBuy(handWeapon, _walletModel.HandWeaponsBought,
-                        _shopCatalog.SellsHandWeaponsInOrder);
 
                 View.SetItemAffordable(i, isAffordable);
             }
@@ -232,6 +230,9 @@ namespace Features.ShopModule.Scripts.UI {
         private static ShopTabSection SectionOf(ShopTabDefinition tab) {
             if (tab.ShowsCrew)
                 return ShopTabSection.Crew;
+
+            if (tab.Tree != null)
+                return ShopTabSection.Tree;
 
             return tab.ShowsSale ? ShopTabSection.Sale : ShopTabSection.Items;
         }

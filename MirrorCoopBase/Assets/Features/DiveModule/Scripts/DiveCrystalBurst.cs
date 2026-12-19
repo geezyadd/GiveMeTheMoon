@@ -8,7 +8,7 @@ using Random = UnityEngine.Random;
 namespace Features.DiveModule {
     // The crystals of a broken rock, on every peer by itself: the break throws them out, then they fly
     // into the player who gets them one after another, each a little stronger. Only the look: the server pays for them at
-    // the break (DiveCrystalReward). Those that do not fit in the pocket hang where the break threw them and go out.
+    // the break (DiveCrystalReward). Those that do not fit in the pocket are DiveDroppedCrystals' and hang there.
     public sealed class DiveCrystalBurst : MonoBehaviour {
         private const float FIRST_STRENGTH = 0.8f;
         private const float LAST_STRENGTH = 1.3f;
@@ -47,7 +47,7 @@ namespace Features.DiveModule {
 
             float distance = Vector3.Distance(player.DrivenBody.Position, rockBreak.Point);
             Quaternion turn = Random.rotationUniform;
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < rockBreak.CollectedCount; i++)
                 Throw(rockBreak, i, turn * DiveAsteroidBreakupLayout.CrystalDirection(i, count), distance, player);
         }
 
@@ -64,22 +64,17 @@ namespace Features.DiveModule {
                 Random.Range(0.7f, 1f);
             float strength = Mathf.Lerp(FIRST_STRENGTH, LAST_STRENGTH,
                 (index + 1f) / rockBreak.SizeClass.CrystalCount);
-            bool isCollected = index < rockBreak.CollectedCount;
-            if (isCollected && player.isLocalPlayer)
+            if (player.isLocalPlayer)
                 _count.Expect();
             Vector3 velocity = rockBreak.Velocity + outward * speed;
-            Vector3 rest = DiveCrystalPath.Thrown(origin, velocity, _configuration.CrystalSlowdownSeconds, float.MaxValue);
             crystal.Fly(new DiveCrystalThrow(origin, velocity,
                 Random.insideUnitSphere * _configuration.CrystalSpinDegreesPerSecond,
                 _configuration.CrystalSlowdownSeconds,
                 _configuration.CrystalHoldSeconds + _configuration.CrystalGapSeconds * index,
                 _configuration.CrystalFlySeconds(distance)),
-                () => isCollected == false ? rest : player != null ? DiveCrystalTarget.Point(player) : (Vector3?)null,
+                () => player != null ? DiveCrystalTarget.Point(player) : (Vector3?)null,
                 _configuration,
-                flown => {
-                    if (isCollected)
-                        _collect.Collect(player, flown, strength);
-                });
+                flown => _collect.Collect(player, flown, strength));
         }
     }
 }

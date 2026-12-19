@@ -17,8 +17,6 @@ namespace Features.ShopModule.Scripts.Configurations {
         [SerializeField] private RepairToolDefinition[] _tools = Array.Empty<RepairToolDefinition>();
         [Tooltip("Weapons carried in the hand, listed in the shop after the tools.")]
         [SerializeField] private HandWeaponDefinition[] _handWeapons = Array.Empty<HandWeaponDefinition>();
-        [Tooltip("On: a hand weapon can be bought only after the crew has bought the one before it in the list.")]
-        [SerializeField] private bool _sellsHandWeaponsInOrder;
         [Tooltip("The backpack's levels, listed in the shop after the hand weapons (all but the first, which every player "
             + "starts with).")]
         [SerializeField] private BackpackCatalog _backpacks;
@@ -30,7 +28,6 @@ namespace Features.ShopModule.Scripts.Configurations {
         public IReadOnlyList<ModuleDefinition> Modules => _modules;
         public IReadOnlyList<RepairToolDefinition> Tools => _tools;
         public IReadOnlyList<HandWeaponDefinition> HandWeapons => _handWeapons;
-        public bool SellsHandWeaponsInOrder => _sellsHandWeaponsInOrder;
         public IReadOnlyList<ShopTabDefinition> Tabs => _tabs;
         public BackpackCatalog Backpacks => _backpacks;
         public UpgradeCatalog Upgrades => _upgrades;
@@ -59,6 +56,17 @@ namespace Features.ShopModule.Scripts.Configurations {
         public bool TryGetHandWeapon(int entryIndex, out int index) {
             index = entryIndex - _modules.Length - _tools.Length;
             return index >= 0 && index < _handWeapons.Length;
+        }
+
+        // The entry that sells the hand weapon, -1 when the shop does not.
+        public int EntryOfHandWeapon(HandWeaponDefinition handWeapon) {
+            int index = Array.IndexOf(_handWeapons, handWeapon);
+            return index >= 0 ? _modules.Length + _tools.Length + index : -1;
+        }
+
+        public int EntryOfUpgrade(UpgradeDefinition upgrade) {
+            int index = _upgrades != null ? _upgrades.IndexOf(upgrade) : -1;
+            return index >= 0 ? UpgradeEntryStart + index : -1;
         }
 
         // The index of the first tab that takes the entry, -1 when none does.
@@ -91,7 +99,15 @@ namespace Features.ShopModule.Scripts.Configurations {
             return -1;
         }
 
-        public int TabOfUpgrades() {
+        // A tab whose tree sells the upgrade first, else the tab that lists the upgrades.
+        public int TabOfUpgrade(UpgradeDefinition upgrade) {
+            for (int i = 0; i < _tabs.Length; i++)
+                if (_tabs[i] != null && _tabs[i].Tree != null && _tabs[i].Tree.SellsUpgrade(upgrade))
+                    return i;
+            return TabOfUpgrades();
+        }
+
+        private int TabOfUpgrades() {
             for (int i = 0; i < _tabs.Length; i++)
                 if (_tabs[i] != null && _tabs[i].IncludesUpgrades)
                     return i;

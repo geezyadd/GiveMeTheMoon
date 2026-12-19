@@ -6,12 +6,12 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.DiveModule.Death {
-    // The crystals of the dead: they fall out of the pocket where the player died and hang there until anyone alive comes
-    // near, who takes as many as fit. Synced, so a player who joins later sees them too.
+    // Crystals left in space: a dead player's pocket, and those of a broken rock that did not fit in one. They hang there
+    // until anyone alive comes near, who takes as many as fit; they are never lost. Synced, so a player who joins later sees them too.
     public sealed class DiveDroppedCrystals : NetworkBehaviour {
-        [Tooltip("A player this near takes them, metres.")]
+        [Tooltip("A player this near takes them, metres; for a broken rock's, from its edge.")]
         [SerializeField, Min(0.1f)] private float _pickUpMeters = 6f;
-        [Tooltip("Nobody takes them for this long after the death, seconds: they fly apart first.")]
+        [Tooltip("Nobody takes them for this long, seconds: they fly apart first.")]
         [SerializeField, Min(0f)] private float _restSeconds = 1f;
 
         private readonly SyncList<DiveCrystalDrop> _drops = new();
@@ -63,18 +63,25 @@ namespace Features.DiveModule.Death {
             if (count <= 0)
                 return;
 
-            _lastId++;
-            _restUntil[_lastId] = NetworkTime.time + _restSeconds;
             long worth = pocket.ServerTake(pocket.Worth);
-            _drops.Add(new DiveCrystalDrop { Id = _lastId, Point = pocket.Position, Count = count, Worth = worth });
+            ServerDrop(new DiveCrystalDrop { Point = pocket.Position, Count = count, Worth = worth });
+        }
+
+        // Leaves these crystals at their point; the id is given here.
+        [Server]
+        public void ServerDrop(DiveCrystalDrop drop) {
+            _lastId++;
+            drop.Id = _lastId;
+            _restUntil[_lastId] = NetworkTime.time + _restSeconds;
+            _drops.Add(drop);
         }
 
         [Server]
         private void ServerPickUpNear(PlayerCrystals pocket) {
             for (int i = _drops.Count - 1; i >= 0; i--) {
                 DiveCrystalDrop drop = _drops[i];
-                if (NetworkTime.time < _restUntil[drop.Id] ||
-                    (pocket.Position - drop.Point).sqrMagnitude > _pickUpMeters * _pickUpMeters)
+                float reach = _pickUpMeters + drop.StartMeters;
+                if (NetworkTime.time < _restUntil[drop.Id] || (pocket.Position - drop.Point).sqrMagnitude > reach * reach)
                     continue;
 
                 int count = pocket.CountFitting(drop.Count);

@@ -12,7 +12,7 @@ the Tools (since 2026-12-15: the drill and, since 2026-12-19 in the rock hammer'
 buyer by `ShopPurchaseSystem`), Weapons (the other hand weapons) and Crew tabs are left; the Engines, Radars, Helms, Tools and Sell
 tabs are off the list and the repair tools are not sold (their assets stay). The ship run's shop comes back from git. TurretModule's tier test reads the module
 catalog instead. What follows describes the ship run's shop.
-- **Upgrades tab (since 2026-12-19, in place of Backpacks):** `ShopCatalog._upgrades` is the [UpgradeModule](../UpgradeModule/AGENTS.md) catalog; its upgrades
+- **Upgrades list (since 2026-12-19; a tab with upgrades lists what no tree sells; the shipped Upgrades tab is a tree since 2026-12-20):** `ShopCatalog._upgrades` is the [UpgradeModule](../UpgradeModule/AGENTS.md) catalog; its upgrades
   are the last entries, one row each, showing "Level 1 of 4", what it gives now and next, and the next level's price
   (`ShopUpgradeDisplays`; the row is bound anew when the crew's levels change). Buying spends the crew's money and raises the
   crew's level at once, nothing is thrown out; at the top level the row has no price and cannot be bought.
@@ -20,7 +20,7 @@ catalog instead. What follows describes the ship run's shop.
   into the crew wallet, crystal by crystal (`CrystalTrader` on the dive's `ShopKiosk` -> `CrystalSaleSystem`; the look and the
   numbers are in [DiveModule](../DiveModule/AGENTS.md), "Selling the crystals").
   The run starts with 0 (was 460) and the drill is free. The Weapons and Crew tabs and the sound test drill are off the
-  catalog (their assets stay): only Tools (drill 0, impact drill 500, laser 800, crusher drill 1500) and Upgrades are sold, so a dead crewmate cannot be bought back for now.
+  catalog (their assets stay): only Tools (drill 0, laser 40, impact drill 80, crusher drill 150; since 2026-12-20, were 500 / 800 / 1500) and Upgrades are sold, so a dead crewmate cannot be bought back for now.
 - **The trader throws bought tools out of the window (since 2026-12-19):** a kiosk with a `Throw Window` (the dive's
   `ShopKiosk`; its delivery pad and point are gone) has no delivery point: what a player bought waits until
   their shop window is closed (`ShopCustomer.CmdShopClosed`; leaving the game counts too), then `ShopThrowSystem` throws it item
@@ -29,10 +29,23 @@ catalog instead. What follows describes the ship run's shop.
   head's `Target` gets a hit on every peer, the same reaction as a slap (PlayerBodyModule's `PlayerHitPush`), and the item
   bounces back a little. With no head to hit (dead, left, too far) it comes down in front of where the buyer stood, always in
   front of the window (`ShopThrowPath`; numbers in `ShopKioskConfiguration`). The ship run's kiosks still lay items at their delivery point.
-- **Tools are sold in order (since 2026-12-19):** with `Sells Hand Weapons In Order` on in `ShopCatalog_Default` a hand weapon can be
-  bought only after the crew has bought the one before it in the list (`ShopHandWeaponOrderRule`); the bought ones can be
-  bought again. The crew's count is `HandWeaponsBought` in the synced wallet model, 0 at a run's start; the window shows a
-  locked one like one the crew cannot afford.
+- **The shop is two trees (since 2026-12-20, was a Tools list sold in order and an Upgrades list):** a tab with a
+  `ShopTreeDefinition` shows nodes instead of rows. `ShopTree_Tools` (Tools tab): the free drill is the root, drill power
+  x2 / x4 / x8 its trunk, the laser opens after x2, the impact drill after x4, the crusher after x8. `ShopTree_Upgrades`
+  (Upgrades tab): four lines of their own, rope length, rope winch, air, the pocket; every first level is open from the start. A node sells a hand weapon or one level of an upgrade and has an icon, its branch's colour, a cell
+  (column, row; negative is fine) and the nodes bought before it. A new node, branch or tree is data only: `ShopTreeView`
+  stands the tiles, draws the lines, centres the tree and shrinks it when it has outgrown its area.
+  - **Look:** `ShopTreeNodeView` is a small tile: bought is filled, open has a bright rim and glows while the crew can pay,
+    locked is grey; dots are the upgrade's level; it grows under the pointer and jumps when bought. Name, values, description
+    and price are only in `ShopTreeDetails` on the right; its texts shrink to fit. White icons and tile pieces are in `GameResources/Tree`.
+  - The tab buttons stand in a row over the content (since 2026-12-20, was a column on the left).
+  - `ShopTreeService` tells a node's state (locked, open, bought) on every peer, and the server refuses a locked entry
+    (`ShopPurchaseSystem`). What a tree sells is in no other tab. A bought hand weapon can be bought again; which ones were
+    bought is `HandWeaponsBought` in the synced wallet model, a bit each (`ShopHandWeaponsBought`), 0 at a run's start.
+  - The view ignores clicks for `Click Pause Seconds` after one, so a double click does not buy two levels. The open tab's
+    tree is in `ShopTreeModel`.
+  - Checked on the host. **Not checked with two players or a gamepad.** Tests: `ShopTreeServiceTests` (on the shipped trees:
+    what opens what, an icon and a cell of its own for every node, every upgrade level has a node).
 - the only income is the target balloons of the flight field (see "Target balloons" in [FlightFieldModule](../FlightFieldModule/AGENTS.md): 20 / 50 / 150 per
   balloon, 6-10 balloons per flight on loop 0, about 300 if all pop, a decent flight earns 150-250); the rest is the
   starting balance (`WalletConfiguration`, 460 since 2026-12-06: two propellers, the cheapest helm and the beeper radar; 300 since 2026-10-26, was 1 000 000; `CrewWallet` reads it at the

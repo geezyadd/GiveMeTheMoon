@@ -8,7 +8,9 @@
         "GUID:297532363aab4787b83d31ec2b8a3add",
         "GUID:7c3e1a9b4d2f4e6a8b0c1d2e3f4a5b6c",
         "GUID:4078e9c51fa046bbb162e2b7ca614207",
-        "GUID:2bafac87e7f4b9b418d9448d219b01ab"
+        "GUID:2bafac87e7f4b9b418d9448d219b01ab",
+        "GUID:021a2eea254f42b0bcfea02111716edd",
+        "GUID:b07a8bb06a154c5ebc940c9f1f25fb10"
     ],
     "includePlatforms": [
         "Editor"

@@ -110,7 +110,7 @@ namespace Features.ShopModule.Scripts.Network {
 
         [Server]
         public void ServerRecordHandWeapon(int index) =>
-            ServerSetHandWeaponsBought(ShopHandWeaponOrderRule.AfterPurchase(index, HandWeaponsBought));
+            ServerSetHandWeaponsBought(ShopHandWeaponsBought.With(HandWeaponsBought, index));
 
         [Server]
         public void ServerEarn(long amount) {
