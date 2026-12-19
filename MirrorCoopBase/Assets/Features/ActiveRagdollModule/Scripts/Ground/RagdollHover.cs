@@ -55,16 +55,7 @@ namespace Features.ActiveRagdollModule {
         // sits down onto its legs instead of floating; it rises again as they come back under it. The legs are the
         // limbs off the trunk (not hovered); while one of them reaches the floor nothing drops.
         private float TrackLegReach(RagdollStandSettings settings) {
-            float lowest = float.PositiveInfinity;
-            foreach (RagdollLimb limb in _body.Limbs) {
-                if (limb.IsHovered || limb.IsRoot)
-                    continue;
-
-                foreach (Collider limbCollider in limb.Colliders)
-                    if (limbCollider != null && limbCollider.enabled)
-                        lowest = Mathf.Min(lowest, limbCollider.bounds.min.y);
-            }
-
+            float lowest = RagdollLegs.LowestPoint(_body);
             float gap = float.IsPositiveInfinity(lowest)
                 ? 0f
                 : Mathf.Max(lowest - _ground.GroundPoint.y - settings.LegReachTolerance, 0f);

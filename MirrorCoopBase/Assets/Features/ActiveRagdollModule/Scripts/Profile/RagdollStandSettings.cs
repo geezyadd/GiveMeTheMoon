@@ -17,6 +17,13 @@ namespace Features.ActiveRagdollModule {
         [Tooltip("The probe reaches the root limb's animated height plus this.")]
         public float ProbeExtraLength = 0.3f;
 
+        [Tooltip("The ground the legs last touched stays the ground while their lowest point is no higher than this above it, metres. 0: the ground is taken anew every step.")]
+        [Min(0f)]
+        public float FootGroundHoldHeight = 0.1f;
+        [Tooltip("That ground is let go after this long with no touch of the legs, seconds.")]
+        [Min(0f)]
+        public float FootGroundHoldSeconds = 0.3f;
+
         [Tooltip("After a jump the body does not stand for this long, so the hover does not cancel the jump.")]
         public float StandPauseAfterJump = 0.3f;
 

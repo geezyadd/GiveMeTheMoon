@@ -83,7 +83,15 @@ the body limp for a while and gives the control back. Not done yet: a get-up ani
   kinematic or heavy, not its own) from the `SupportProbe` cast down from the root limb (animated root height + extra)
   and from the limbs' contacts of the last simulation; with none, contacts whose normals point up on average count
   (wedged). `IsGrounded`, `GroundPoint`, `GroundNormal`, `Carrier`, `SecondsSinceGrounded`; `PauseStanding`
-  (profile `Stand Pause After Jump`, 0.3 s) turns standing off for a while so a jump is not held down.
+  (profile `Stand Pause After Jump`, 0.3 s) turns standing off for a while so a jump is not held down. The ground the
+  legs (`RagdollLegs`: limbs neither hovered nor the root) last touched stays the ground on steps with no leg touch
+  while their lowest collider point is no higher than `Foot Ground Hold Height` (0.1 m) above it, for at most `Foot
+  Ground Hold Seconds` (0.3 s), kept in the touched collider's frame (`FootGroundHold`, since 2026-12-19). Before,
+  feet on two rocks lost touch by a few centimetres, the probe found the gap 14.5 cm lower, and the ground's jump
+  down and back bounced the standing body every 0.33 s (measured in the lobby). A jump and a flight let it go, and so
+  does a step with no leg over the held point (seen from above, `RagdollLegs.IsOver`): a body stepping off a ledge
+  goes down at once instead of hanging. Not
+  covered: a hand on a high surface (the helm console) taken as the ground.
 - `Ground/RagdollHover` (−80): while grounded, pushes the hovered limbs up / down toward the height limb's animated
   height above the ground point. On the step it lands, `Ground/LandingSag` lowers that height for a moment by the
   landing speed times `Landing Sag Per Speed` (0.03 m per m/s, at most `Max Landing Sag` 0.3 m): the trunk sinks over

@@ -6,12 +6,16 @@ namespace Features.ActiveRagdollModule {
     // Decides each physics step whether the body stands and on what. Ground samples come from the support probe
     // cast down from the root limb and from every limb's contacts during the last simulation; the highest sample
     // a body can stand on wins. With no such sample, a body wedged between surfaces whose normals point up on
-    // average still counts as standing.
+    // average still counts as standing. The ground the legs last touched stays the ground while the feet are only a
+    // little off it (FootGroundHold), so the probe's lower find does not take over for a moment.
     [DefaultExecutionOrder(-85)]
     [RequireComponent(typeof(RagdollBody))]
     public sealed class RagdollGroundSensor : MonoBehaviour {
         private readonly SupportProbe _probe = new();
         private readonly List<GroundSample> _contactSamples = new();
+        private readonly FootGroundHold _footHold = new();
+        private GroundSample _highestLegContact;
+        private bool _hasLegContact;
         private RagdollBody _body;
         private Vector3 _wedgedNormalSum;
         private GroundSample _highestWedgedContact;
@@ -30,6 +34,7 @@ namespace Features.ActiveRagdollModule {
         // The body does not stand for this long (a jump takes off).
         public void PauseStanding(float seconds) {
             _standPauseLeft = Mathf.Max(_standPauseLeft, seconds);
+            _footHold.Forget();
             IsGrounded = false;
         }
 
@@ -60,6 +65,7 @@ namespace Features.ActiveRagdollModule {
             _contactSamples.Clear();
             _wedgedNormalSum = Vector3.zero;
             _hasWedgedContact = false;
+            _hasLegContact = false;
         }
 
         private bool TryFindGround(RagdollLimb root, out GroundSample ground) {
@@ -71,12 +77,35 @@ namespace Features.ActiveRagdollModule {
                 }
             }
 
-            if (found || _hasWedgedContact == false || IsStandable(_wedgedNormalSum.normalized) == false)
-                return found;
+            if (found) {
+                ground = HoldFootGround(ground);
+                return true;
+            }
+
+            if (_hasWedgedContact == false || IsStandable(_wedgedNormalSum.normalized) == false)
+                return false;
 
             ground = new GroundSample(_highestWedgedContact.Point, _wedgedNormalSum.normalized,
                 _highestWedgedContact.Collider);
             return true;
+        }
+
+        // The ground found this step, or the one the legs last touched while the feet are still close over it.
+        private GroundSample HoldFootGround(GroundSample found) {
+            if (_hasLegContact) {
+                if (_highestLegContact.Point.y >= found.Point.y)
+                    _footHold.Remember(_highestLegContact);
+
+                return found;
+            }
+
+            RagdollStandSettings settings = _body.Profile.Stand;
+            bool isLegOverIt = _footHold.TryGetPoint(out Vector3 point) && RagdollLegs.IsOver(_body, point);
+            return _footHold.TryHold(isLegOverIt, RagdollLegs.LowestPoint(_body), found.Point.y,
+                settings.FootGroundHoldHeight, settings.FootGroundHoldSeconds, Time.fixedDeltaTime,
+                out GroundSample held)
+                ? held
+                : found;
         }
 
         private bool TryProbe(RagdollLimb root, out GroundSample ground) {
@@ -101,11 +130,20 @@ namespace Features.ActiveRagdollModule {
             for (int i = 0; i < collision.contactCount; i++) {
                 ContactPoint contact = collision.GetContact(i);
                 GroundSample sample = new(contact.point, contact.normal, collision.collider);
-                if (IsStandable(contact.normal))
+                if (IsStandable(contact.normal)) {
                     _contactSamples.Add(sample);
+                    if (RagdollLegs.IsLeg(limb))
+                        AddLegContact(sample);
+                }
                 else if (contact.normal.y > 0f)
                     AddWedgedContact(sample);
             }
+        }
+
+        private void AddLegContact(GroundSample sample) {
+            if (_hasLegContact == false || sample.Point.y > _highestLegContact.Point.y)
+                _highestLegContact = sample;
+            _hasLegContact = true;
         }
 
         private void AddWedgedContact(GroundSample sample) {
@@ -125,6 +163,7 @@ namespace Features.ActiveRagdollModule {
 
         private void Fly() {
             IsGrounded = false;
+            _footHold.Forget();
             GroundNormal = Vector3.up;
             Carrier = null;
             SecondsSinceGrounded += Time.fixedDeltaTime;
