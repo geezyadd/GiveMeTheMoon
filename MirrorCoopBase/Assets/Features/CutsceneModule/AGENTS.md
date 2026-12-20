@@ -4,7 +4,8 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first. Change this module's des
 
 What every cutscene needs, so a new one is only its own picture.
 - `CutsceneStage` (`DataInstaller`): this peer's screen while a cutscene is on: the camera
-  (CameraModule's `CinematicCameraModel`), no controls, no HUD, the player turned where the cutscene says. `Begin`, then
+  (CameraModule's `CinematicCameraModel`), no controls, no HUD, the
+  session's music quiet (`MusicMuteModel.HoldQuiet`, back with a fade after `End`), the player turned where the cutscene says. `Begin`, then
   `Show` a `CutsceneFrame` every frame, then `End`. One cutscene at a time; a second `Begin` throws.
 - `NetworkCutscene` (abstract `NetworkBehaviour`): the whole crew sees it at once. The server calls `ServerPlay` (or
   `ServerSkip`: straight to the end); every peer runs it from the same moment. A peer takes the network time only to
@@ -21,7 +22,7 @@ Used by DiveModule: `DiveShopArrival` (a `NetworkCutscene`) and `DiveOpeningShot
 planet's blast and has its own clock).
 
 ## Assembly
-`Features.CutsceneModule` (layer 4: CameraModule, CharacterMovableModule, LoadingScreenModule.Contracts, MvpModule, Mirror, Zenject). Tests:
+`Features.CutsceneModule` (layer 4: AudioModule, CameraModule, CharacterMovableModule, LoadingScreenModule.Contracts, MvpModule, Mirror, Zenject). Tests:
 `Features.CutsceneModule.Editor.Tests`.
 
 ## Known limits

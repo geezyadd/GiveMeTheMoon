@@ -27,6 +27,10 @@ namespace Features.DiveModule.ShopArrival {
         // With the sway after it stands.
         public float Seconds => _shape.Seconds + _shape.SettleSeconds;
 
+        // 1 until it stands, then down to 0 while the sway dies.
+        public float EngineShareAt(float seconds) =>
+            1f - Mathf.SmoothStep(0f, 1f, (seconds - _shape.Seconds) / _shape.SettleSeconds);
+
         public Pose At(float seconds) {
             float step = Mathf.Clamp(seconds / STEP, 0f, _poses.Length - 1);
             int index = Mathf.Min((int)step, _poses.Length - 2);

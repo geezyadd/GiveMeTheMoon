@@ -226,7 +226,8 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   (on `ShopKiosk`) hides the van, the seller and the counter, flies them, and opens the shop (colliders, `CrystalTrader`)
   when it stands. The place is where the scene has the van. The smoke behind it is `GameResources/ShopArrival/ShopVanTrail`, the smoke of
   the debris in `ExplosionBurstFiery` (`SmokeOutside02`), in world space, by the metre flown. A run that starts at the
-  shop has it there at once. No sound yet.
+  shop has it there at once. `DiveShopSound` (on `ShopKiosk`): the engines (`seller_spaceship_movement`, loop, from the van,
+  quiet while it settles) and one honk (`seller_spaceship_horn`) `_hornSeconds` after the start; both are heard within 85 m.
 - **The path of rocks** (`DiveRockPath`, next to `DiveAsteroidField`, which has it pick the places with the field:
   `DiveRockPathLayout`, pure): 11 crystal rocks from the spawn point to `End Distance` 205 m from the centre, 100-140 m apart
   along the straight line since 2026-12-19 (was 50-70, 23 rocks; 106-146 m really: the path winds 45 m to the sides and 20 m up and down). T3 (20 t), every fifth a

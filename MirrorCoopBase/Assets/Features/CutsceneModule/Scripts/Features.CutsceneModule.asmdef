@@ -2,6 +2,7 @@
     "name": "Features.CutsceneModule",
     "rootNamespace": "Features.CutsceneModule",
     "references": [
+        "Features.AudioModule",
         "Features.CameraModule",
         "Features.CharacterMovableModule",
         "Features.LoadingScreenModule.Contracts",

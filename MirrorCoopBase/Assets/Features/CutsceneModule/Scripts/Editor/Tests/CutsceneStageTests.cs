@@ -1,4 +1,5 @@
 using System;
+using Features.AudioModule;
 using Features.CameraModule.Scripts.Models;
 using Features.CharacterMovableModule.Scripts.Models;
 using Features.MvpModule;
@@ -11,6 +12,7 @@ namespace Features.CutsceneModule.Editor.Tests {
         private CinematicCameraModel _camera;
         private PlayerControlBlockModel _controlBlock;
         private HudVisibilityModel _hud;
+        private MusicMuteModel _musicMute;
         private CutsceneStage _stage;
 
         [SetUp]
@@ -18,17 +20,19 @@ namespace Features.CutsceneModule.Editor.Tests {
             _camera = new CinematicCameraModel();
             _controlBlock = new PlayerControlBlockModel();
             _hud = new HudVisibilityModel();
-            _stage = new CutsceneStage(_camera, _controlBlock, _hud, new CharacterMovableModel());
+            _musicMute = new MusicMuteModel();
+            _stage = new CutsceneStage(_camera, _controlBlock, _hud, new CharacterMovableModel(), _musicMute);
         }
 
         [Test]
         public void Cutscene_TakesTheScreen_AndGivesItBack() {
             _stage.Begin(_cutscene);
             _stage.Show(_cutscene, new CutsceneFrame(Pose.identity, 50f, 1f, 0f, 0f));
-            Assert.That(_controlBlock.IsBlocked && _hud.IsHidden && _camera.IsActive, Is.True);
+            Assert.That(_controlBlock.IsBlocked && _hud.IsHidden && _camera.IsActive && _musicMute.IsQuiet, Is.True);
 
             _stage.End(_cutscene);
-            Assert.That(_controlBlock.IsBlocked || _hud.IsHidden || _camera.IsActive || _stage.IsTaken, Is.False);
+            Assert.That(_controlBlock.IsBlocked || _hud.IsHidden || _camera.IsActive || _musicMute.IsQuiet || _stage.IsTaken,
+                Is.False);
         }
 
         [Test]

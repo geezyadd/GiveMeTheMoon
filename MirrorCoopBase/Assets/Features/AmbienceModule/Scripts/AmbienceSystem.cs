@@ -12,7 +12,7 @@ namespace Features.AmbienceModule {
     // The music of the session. The idle and the tension music start together and play while SessionMusicModel is on (not in
     // the lobby, in the dive after its opening); the danger near the player moves their intensities smoothly from one to the other. During a
     // constellation search StarFindingMusic mutes them and plays its own; the same mute is held
-    // while MusicMuteModel asks for it (a dance floor plays its music). The background ambience plays under all of it, in the lobby too,
+    // while MusicMuteModel asks for it (a dance floor plays its music), and a part of it while it asks for quiet (a cutscene). The background ambience plays under all of it, in the lobby too,
     // never muted, and starts over when its event ends. Local on each peer, from its own game flow and
     // danger; the search is the synced one.
     public sealed class AmbienceSystem : IInitializable, IDisposable, ITickable {
@@ -73,9 +73,16 @@ namespace Features.AmbienceModule {
 
             PlaySessionMusic();
             bool isSearchOn = IsSearchOn;
-            bool isMuteOn = isSearchOn || _musicMuteModel.IsMuted;
-            _starFinding.Advance(isSearchOn, isMuteOn,
-                MaxDelta(isMuteOn ? _configuration.SearchFadeSeconds : _configuration.SearchEndFadeSeconds));
+            float mute = MuteIntensity(isSearchOn);
+            _starFinding.Advance(isSearchOn, mute,
+                MaxDelta(mute > 0f ? _configuration.SearchFadeSeconds : _configuration.SearchEndFadeSeconds));
+        }
+
+        private float MuteIntensity(bool isSearchOn) {
+            if (isSearchOn || _musicMuteModel.IsMuted)
+                return 1f;
+
+            return _musicMuteModel.IsQuiet ? _configuration.QuietIntensity : 0f;
         }
 
         private void PlaySessionMusic() {

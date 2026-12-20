@@ -7,6 +7,7 @@ namespace Features.DiveModule.ShopArrival {
     // of it. Until then there is no shop.
     public sealed class DiveShopArrival : NetworkCutscene {
         [SerializeField] private DiveShopCraft _shop;
+        [SerializeField] private DiveShopSound _sound;
         [Tooltip("Where the crew stands; the camera's places are in the space of this object.")]
         [SerializeField] private DiveOpeningPlaces _crew;
         [SerializeField] private DiveShopFlightShape _flight;
@@ -46,12 +47,15 @@ namespace Features.DiveModule.ShopArrival {
                 return;
             }
 
-            _shop.MoveTo(Way.At(seconds - _emptySeconds));
-            if (_isFlying)
-                return;
+            float flightSeconds = seconds - _emptySeconds;
+            _shop.MoveTo(Way.At(flightSeconds));
+            if (_isFlying == false) {
+                _isFlying = true;
+                _shop.TakeOff();
+                _sound.TakeOff(flightSeconds);
+            }
 
-            _isFlying = true;
-            _shop.TakeOff();
+            _sound.Follow(flightSeconds, Way.EngineShareAt(flightSeconds));
         }
 
         protected override void OnOver() =>
@@ -73,6 +77,7 @@ namespace Features.DiveModule.ShopArrival {
 
             _isLanded = true;
             _shop.Land();
+            _sound.Silence();
         }
     }
 }

@@ -3,6 +3,7 @@
     "rootNamespace": "Features.CutsceneModule.Editor.Tests",
     "references": [
         "Features.CutsceneModule",
+        "Features.AudioModule",
         "Features.CameraModule",
         "Features.CharacterMovableModule",
         "Features.MvpModule",

@@ -1,24 +1,29 @@
 using System;
+using Features.AudioModule;
 using Features.CameraModule.Scripts.Models;
 using Features.CharacterMovableModule.Scripts.Models;
 using Features.MvpModule;
 
 namespace Features.CutsceneModule {
-    // This peer's screen while a cutscene is on: the camera is the cutscene's, the player has no controls and no HUD.
+    // This peer's screen while a cutscene is on: the camera is the cutscene's, the player has no controls and no HUD, and
+    // the session's music is quiet.
     // One cutscene at a time.
     public sealed class CutsceneStage {
         private readonly CinematicCameraModel _camera;
         private readonly PlayerControlBlockModel _controlBlock;
         private readonly HudVisibilityModel _hudVisibility;
         private readonly CharacterMovableModel _characterMovable;
+        private readonly MusicMuteModel _musicMute;
         private object _cutscene;
 
         public CutsceneStage(CinematicCameraModel cinematicCamera, PlayerControlBlockModel controlBlock,
-                             HudVisibilityModel hudVisibility, CharacterMovableModel characterMovable) {
+                             HudVisibilityModel hudVisibility, CharacterMovableModel characterMovable,
+                             MusicMuteModel musicMute) {
             _camera = cinematicCamera;
             _controlBlock = controlBlock;
             _hudVisibility = hudVisibility;
             _characterMovable = characterMovable;
+            _musicMute = musicMute;
         }
 
         public bool IsTaken => _cutscene != null;
@@ -30,6 +35,7 @@ namespace Features.CutsceneModule {
             _cutscene = cutscene;
             _controlBlock.Request(this);
             _hudVisibility.SetHidden(this, true);
+            _musicMute.HoldQuiet(this);
         }
 
         public void Show(object cutscene, CutsceneFrame frame) {
@@ -57,6 +63,7 @@ namespace Features.CutsceneModule {
             _camera.IsActive = false;
             _controlBlock.Release(this);
             _hudVisibility.SetHidden(this, false);
+            _musicMute.Release(this);
         }
     }
 }

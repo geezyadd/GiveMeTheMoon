@@ -23,6 +23,9 @@ here, not in the root file.
   When the contract's hints start searches, decide whether the flight after a find still counts
   (`AmbienceSystem.IsSearchOn`).
 
+- **Quiet** (2026-12-20): while `MusicMuteModel.IsQuiet` (every cutscene, through CutsceneModule's stage) the same snapshot
+  goes only to `QuietIntensity` 0.4 (about -17 dB) instead of 1, at the search's fade speeds: about 0.8 s down, 3 s back.
+
 ## FMOD
 - Events `event:/Music/idle_music`, `tension_music`, `star_finding_music`: all use the parameter preset `Intensity`
   (0 to 1, starts at 0, **not global**: each instance gets its own value) on the event's master volume: 0 = -80 dB,

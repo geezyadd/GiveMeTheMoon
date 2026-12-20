@@ -13024,6 +13024,7 @@ GameObject:
   - component: {fileID: 7522582733249441982}
   - component: {fileID: 7522582733249441981}
   - component: {fileID: 7522582733249441984}
+  - component: {fileID: 7522582733249441986}
   m_Layer: 7
   m_Name: ShopKiosk
   m_TagString: Untagged
@@ -20023,6 +20024,34 @@ MonoBehaviour:
   _trails:
   - {fileID: 1672739003}
   - {fileID: 1672739004}
+--- !u!114 &7522582733249441986
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2947472939317374610}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f80df41597f642659076b25e24d2afe4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _van: {fileID: 1672738917}
+  _engineSound:
+    Guid:
+      Data1: 2144428385
+      Data2: 1266189882
+      Data3: 1066233534
+      Data4: -890486852
+    Path: event:/Gameplay/Sfx/SpaceShip/seller_spaceship_movement
+  _hornSound:
+    Guid:
+      Data1: -648443105
+      Data2: 1176540221
+      Data3: 149130147
+      Data4: -661666855
+    Path: event:/Gameplay/Sfx/SpaceShip/seller_spaceship_horn
+  _hornSeconds: 4.5
 --- !u!114 &7522582733249441985
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20042,6 +20071,7 @@ MonoBehaviour:
   _darkSeconds: 0.5
   _uncoverSeconds: 1
   _shop: {fileID: 7522582733249441984}
+  _sound: {fileID: 7522582733249441986}
   _crew: {fileID: 993874838}
   _flight:
     Start: {x: -158, y: 89, z: 124}
