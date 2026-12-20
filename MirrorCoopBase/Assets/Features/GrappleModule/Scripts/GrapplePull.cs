@@ -13,6 +13,7 @@ namespace Features.GrappleModule {
     public sealed class GrapplePull : MonoBehaviour {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private PlayerBackpack _backpack;
+        [SerializeField] private GrappleFloorLanding _floorLanding;
 
         private GrappleRope _rope;
         private GrappleConfiguration _configuration;
@@ -50,6 +51,9 @@ namespace Features.GrappleModule {
                 _lastAnchor = GrappleAnchor.None;
                 return;
             }
+
+            if (_grapple.isOwned)
+                anchorPoint = _floorLanding.PullPoint(anchorPoint);
 
             Vector3 origin = _grapple.Origin;
             Vector3 toAnchor = anchorPoint - origin;

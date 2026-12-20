@@ -63,7 +63,8 @@ one raised to the minimum along its motion, a still one toward the head).
     does not walk while held, the walk animation stays idle, and no carrier turn is added to the camera (the held
     capsule already turns the view).
   - Each frame: the sampled animation is turned to the shown look and, while the player drifts overboard, smoothly
-    tilted to fly head first (`AnimatedPoseSampler.Tilt`, `CharacterDriftHeadFirstTurn`); the local player's camera
+    tilted to fly head first (`AnimatedPoseSampler.Tilt`, `CharacterDriftHeadFirstTurn`), coming down on a floor turned feet
+    down or over in a somersault, facing where it flies (the movement's `FloorLanding`); the local player's camera
     turns with the carrier the ragdoll rides (`CameraCarryTurnModel`). The animator's parameters are set by
     `PlayerAnimationDriver` (PlayerAnimationModule).
   - `SetSuspended` (from `PlayerLifeBody` for a dead player): falls asleep at once and hides the model's renderers.

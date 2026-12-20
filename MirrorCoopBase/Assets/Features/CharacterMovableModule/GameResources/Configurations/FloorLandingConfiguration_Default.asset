@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4708a732118d97b4d814cc0236976f73, type: 3}
+  m_Name: FloorLandingConfiguration_Default
+  m_EditorClassIdentifier: 
+  _approachSeconds: 0.5
+  _floorMask:
+    serializedVersion: 2
+    m_Bits: 4294965707
+  _maxSlopeDegrees: 45
+  _standHeight: 1.25
+  _standHeightMargin: 0.35
+  _minFlightSeconds: 0.3
+  _touchSpeed: 8
+  _braking: 70
+  _maxBraking: 200
+  _turnSeconds: 0.07
+  _landSeconds: 0.35
+  _settleLeadSeconds: 0.2
+  _flipMinSpeed: 7
+  _flipMinSeconds: 0.5
+  _flipMaxSeconds: 0.85
+  _flipMaxFallSpeed: 25
+  _flipBraking: 30
+  _slideSpeed: 11
+  _flipLandSeconds: 0.5

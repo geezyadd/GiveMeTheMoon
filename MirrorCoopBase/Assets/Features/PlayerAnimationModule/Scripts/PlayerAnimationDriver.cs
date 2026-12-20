@@ -16,6 +16,7 @@ namespace Features.PlayerAnimationModule {
     // - A flight known to be long (LongFlight, from FlightSecondsLeft) shows, by chance (FlightPosePick, the same on every
     //   peer), a random flight pose (LongFlightPose) over the fall as soon as the body is off the ground, with no Fly delay; it goes out just before the body lands.
     // - Leaving a floor on the rope (the movement's IsLaunched) shows the jump start once over the flight (JumpStartPose).
+    // - Landing on a floor after a flight (the movement's FloorLanding) shows the somersault and the landing (LandingPose).
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
     //   EmotePlayer) fires through Play while the animator runs; ResetTrigger takes back one not taken yet.
     // - HoldPose: the whole pose stops for a moment (a blow's hit stop), then plays on.
@@ -35,6 +36,7 @@ namespace Features.PlayerAnimationModule {
         private AnimatorLayerFade _flyFade;
         private LongFlightPose _longFlightPose;
         private JumpStartPose _jumpStart;
+        private LandingPose _landingPose;
         private float _holdLeft;
 
         // Whether the animator runs, so an action played now shows (the ragdoll is awake).
@@ -65,6 +67,7 @@ namespace Features.PlayerAnimationModule {
             _ground = _ragdoll.GetComponent<RagdollGroundSensor>();
             _flyFade = new AnimatorLayerFade(_animator, PlayerAnimatorParameters.FlyLayerName);
             _jumpStart = new JumpStartPose(_animator);
+            _landingPose = new LandingPose(_animator);
         }
 
         private void Update() {
@@ -89,6 +92,7 @@ namespace Features.PlayerAnimationModule {
             _flyFade.Step(isFlying, _configuration.FlyBlendInSeconds, _configuration.FlyBlendOutSeconds, deltaTime);
             ShowLongFlight(isFlying, deltaTime);
             _jumpStart.Step(_movable.IsLaunched, _configuration, deltaTime);
+            _landingPose.Step(_movable.FloorLanding, _configuration, deltaTime);
         }
 
         // Fires an action's trigger (an attack's, an emote's); nothing while the animator does not run.
@@ -129,7 +133,7 @@ namespace Features.PlayerAnimationModule {
 
         // A long flight may show a flight pose over the fall from its start, until just before the body lands on something.
         private void ShowLongFlight(bool isFlying, float deltaTime) {
-            bool canDance = isFlying && FlightSecondsLeft > 0f
+            bool canDance = isFlying && FlightSecondsLeft > 0f && _movable.FloorLanding.IsActive == false
                             && FlightPosePick.IsShown(FlightSeed, _configuration.FlightPoseChance);
             Vector3 velocity = canDance ? _ragdoll.AverageVelocity : Vector3.zero;
             bool isLong = _longFlight.Step(

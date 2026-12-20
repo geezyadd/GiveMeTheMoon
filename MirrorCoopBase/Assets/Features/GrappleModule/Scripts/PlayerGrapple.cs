@@ -28,13 +28,17 @@ namespace Features.GrappleModule {
         // The owner's rope and feet after its own steps over the rock, ahead of the synced anchor; used while it is the
         // same planted hook.
         private GrappleAnchor _walkedAnchor;
+        private double _letGoPullTime = double.NaN;
 
         public GrappleAnchor Anchor =>
             isOwned && _anchor.IsPlanted && _walkedAnchor.IsSameHook(_anchor) ? _walkedAnchor : _anchor;
         public IMovableBody Body => _movable.DrivenBody;
 
         // The rope pulls now: a player who hooked it from a floor hops to the top first.
-        public bool IsPulling => NetworkTime.time >= Anchor.PullTime;
+        public bool IsPulling => IsLetGo == false && NetworkTime.time >= Anchor.PullTime;
+
+        // The owner has let go of this hook (LetGo) and the server has not answered yet.
+        public bool IsLetGo => Anchor.IsHooked && Anchor.PullTime.Equals(_letGoPullTime);
 
         // How long the rope still pulls the player to its rock; 0 with no rock, or before it pulls.
         public float FlightSecondsLeft {
@@ -90,6 +94,15 @@ namespace Features.GrappleModule {
 
         public void RequestRelease() =>
             CmdRelease();
+
+        // The owner's peer: the rope stops pulling at once, without waiting for the server.
+        public void LetGo() {
+            if (Anchor.IsHooked == false || IsLetGo)
+                return;
+
+            _letGoPullTime = Anchor.PullTime;
+            RequestRelease();
+        }
 
         // Plants the player's feet on the hooked rock, at any distance: the plant's hold flings the body there. Point and
         // normal in its local space.

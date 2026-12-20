@@ -66,6 +66,15 @@ namespace Features.PlayerAnimationModule {
         public float JumpStartBlendInSeconds => _jumpStartBlendInSeconds;
         public float JumpStartBlendOutSeconds => _jumpStartBlendOutSeconds;
 
+        [Header("Landing on a floor after a flight")]
+        [Tooltip("How long the landing or the somersault takes to fade in, seconds.")]
+        [SerializeField, Min(0f)] private float _landingBlendInSeconds = 0.1f;
+        [Tooltip("How long it takes to fade out into the walk, seconds.")]
+        [SerializeField, Min(0f)] private float _landingBlendOutSeconds = 0.2f;
+
+        public float LandingBlendInSeconds => _landingBlendInSeconds;
+        public float LandingBlendOutSeconds => _landingBlendOutSeconds;
+
         [Tooltip("How long the right hand takes to clench into a fist or open again, seconds.")]
         [SerializeField, Min(0f)] private float _fistBlendSeconds = 0.12f;
 

@@ -385,6 +385,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d78b1a304add95b4ea2a19b8e32e18d7
+    m_Address: FloorLandingConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d9b30ae71cc847d686354dc2827f1c47
     m_Address: SavingSystemConfiguration_Default
     m_ReadOnly: 0
