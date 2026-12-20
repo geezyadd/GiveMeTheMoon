@@ -17,6 +17,10 @@ namespace Features.PlayerAnimationModule {
         // The layer that shows the flight dance over the fall in a long flight; the driver fades its weight.
         public const string LongFlyLayerName = "LongFly";
 
+        // The layer that shows the push off the floor into a rope flight, over both flight layers, and its state.
+        public const string JumpStartLayerName = "JumpStart";
+        public const string JumpStartStateName = "JumpStart";
+
         // Trigger: start the slap from its first frame (again, if it is already playing).
         public const string SlapName = "Slap";
         // The layer that shows the slap over the upper body.
@@ -44,6 +48,7 @@ namespace Features.PlayerAnimationModule {
         public static readonly int MoveZ = Animator.StringToHash(MoveZName);
         public static readonly int MoveSpeed = Animator.StringToHash(MoveSpeedName);
         public static readonly int Fly = Animator.StringToHash(FlyName);
+        public static readonly int JumpStartState = Animator.StringToHash(JumpStartStateName);
         public static readonly int EmoteStop = Animator.StringToHash(EmoteStopName);
         public static readonly int MeleeSwing = Animator.StringToHash(MeleeSwingName);
         public static readonly int SwingAim = Animator.StringToHash(SwingAimName);

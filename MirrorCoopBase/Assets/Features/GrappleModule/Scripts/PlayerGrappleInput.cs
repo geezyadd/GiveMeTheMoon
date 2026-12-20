@@ -21,6 +21,7 @@ namespace Features.GrappleModule {
 
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private GrappleMiss _miss;
+        [SerializeField] private GrappleLaunch _launch;
 
         private GrappleAim _aim;
         private IInputService _inputService;
@@ -114,7 +115,7 @@ namespace Features.GrappleModule {
         private void Hook(RaycastHit hit) {
             bool isRock = TryGetRock(hit, out NetworkIdentity target);
             Vector3 point = target != null ? target.transform.InverseTransformPoint(hit.point) : hit.point;
-            _grapple.RequestHook(target, point);
+            _grapple.RequestHook(target, point, _launch.HopsTo(target, hit.point));
             _plantRock = isRock ? target : null;
             _plantPoint = point;
             _plantNormal = isRock ? target.transform.InverseTransformDirection(hit.normal) : Vector3.zero;

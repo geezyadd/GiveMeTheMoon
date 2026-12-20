@@ -20,7 +20,7 @@ namespace Features.GrappleModule {
         private Vector3 _lastSpot;
         private Vector3 _spotVelocity;
         private bool _hasSpot;
-        private double _hookTime;
+        private double _pullTime;
         // Still flying in: the hold does not damp the speed toward the rock until the body stops closing in (it hit the
         // rock) or reaches its spot.
         private bool _isLanding;
@@ -51,10 +51,10 @@ namespace Features.GrappleModule {
             }
 
             // A new hook is a new flight: the jump from the old spot to the new one is no speed.
-            double hookTime = _grapple.Anchor.HookTime;
-            if (hookTime.Equals(_hookTime) == false)
+            double pullTime = _grapple.Anchor.PullTime;
+            if (pullTime.Equals(_pullTime) == false)
                 _hasSpot = false;
-            _hookTime = hookTime;
+            _pullTime = pullTime;
 
             Vector3 spot = point + normal * _configuration.PlantStandHeight;
             float deltaTime = Time.fixedDeltaTime;

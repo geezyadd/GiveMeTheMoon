@@ -33,6 +33,9 @@ namespace Features.GrappleModule {
             isOwned && _anchor.IsPlanted && _walkedAnchor.IsSameHook(_anchor) ? _walkedAnchor : _anchor;
         public IMovableBody Body => _movable.DrivenBody;
 
+        // The rope pulls now: a player who hooked it from a floor hops to the top first.
+        public bool IsPulling => NetworkTime.time >= Anchor.PullTime;
+
         // The rope pulls the body this step (the owner's peer).
         public void ReportPull() =>
             _movable.ReportPull();
@@ -69,8 +72,9 @@ namespace Features.GrappleModule {
         // The target goes as its net id, not as a NetworkIdentity: one the server has already destroyed (a rock that
         // burst while the request was on its way) would arrive as null and turn the target-local point into a world
         // point near the origin, hooking the station.
-        public void RequestHook(NetworkIdentity target, Vector3 point) =>
-            CmdHook(target != null ? target.netId : GrappleAnchor.NO_TARGET, point);
+        // A player who hops off a floor first (GrappleLaunch) is pulled only from about the top of the hop.
+        public void RequestHook(NetworkIdentity target, Vector3 point, bool hopsFirst) =>
+            CmdHook(target != null ? target.netId : GrappleAnchor.NO_TARGET, point, hopsFirst);
 
         public void RequestRelease() =>
             CmdRelease();
@@ -90,11 +94,12 @@ namespace Features.GrappleModule {
                 CmdWalk(_walkedAnchor.TargetNetId, _walkedAnchor.PlantPoint, _walkedAnchor.PlantNormal, _walkedAnchor.Point);
         }
 
-        // Where the feet are planted on this peer: the point and the surface's normal in world space.
+        // Where the feet are planted on this peer: the point and the surface's normal in world space; none before the rope
+        // pulls.
         public bool TryGetPlant(out Vector3 point, out Vector3 normal) {
             point = default;
             normal = Vector3.up;
-            if (Anchor.IsPlanted == false || TryGetAnchorPoint(out _, out NetworkIdentity target) == false
+            if (Anchor.IsPlanted == false || IsPulling == false || TryGetAnchorPoint(out _, out NetworkIdentity target) == false
                 || target == null)
                 return false;
 
@@ -127,7 +132,7 @@ namespace Features.GrappleModule {
             _anchor = GrappleAnchor.None;
 
         [Command]
-        private void CmdHook(uint targetNetId, Vector3 point) {
+        private void CmdHook(uint targetNetId, Vector3 point, bool hopsFirst) {
             NetworkIdentity target = null;
             if (targetNetId != GrappleAnchor.NO_TARGET && TryFindSpawned(targetNetId, out target) == false)
                 return;
@@ -137,7 +142,8 @@ namespace Features.GrappleModule {
             if (target == netIdentity || distance > Reach + _configuration.ReachServerSlack)
                 return;
 
-            _anchor = new GrappleAnchor(targetNetId, point, _rope.LengthAt(distance), NetworkTime.time);
+            double pullTime = NetworkTime.time + (hopsFirst ? _configuration.LaunchPullDelaySeconds : 0f);
+            _anchor = new GrappleAnchor(targetNetId, point, _rope.LengthAt(distance), pullTime);
             _runLog.Count("hooks", connectionToClient);
         }
 

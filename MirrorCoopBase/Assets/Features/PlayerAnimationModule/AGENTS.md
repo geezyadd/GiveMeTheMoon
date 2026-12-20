@@ -32,7 +32,7 @@ constants, to build the Emote layer from the emote catalog).
     controls hold sprint and walk, 1 otherwise; damped by `PlaybackSpeedDampingSeconds` 0.15. A sprint is the walk
     clips played faster, not run clips (2026-12-14: the walk at sprint speed slid).
   - `Fly` (bool): the ragdoll's ground sensor has seen no ground for `FlyDelaySeconds` (`AirborneDelay`), so a step or
-    a bump does not turn it on; off at once on the ground; never while held.
+    a bump does not turn it on (no delay in a flight known to be long, see the flight dance); off at once on the ground; never while held.
   - An action's trigger (`Slap`) fires through `Play(triggerHash)`, called by AttackModule's `Attacker` when an
     attack starts; `CanPlay` says whether the animator runs (the ragdoll is awake), and nothing fires while it does
     not. The presses, who may attack and when are AttackModule's. An emote's trigger (EmoteModule's `EmotePlayer`) goes
@@ -43,13 +43,20 @@ constants, to build the Emote layer from the emote catalog).
 - `AirborneDelay`: the delay itself, pure.
 - On a rock's surface (`SurfaceStance.IsStanding`, GrappleModule, since 2026-12-19) the body stands and walks instead of
   flying: `Fly` is off and the walk comes from `SurfaceStance.Walk`, not from the controls.
-- The flight dance (since 2026-12-18): only while `CanDanceInFlight` is set (GrappleModule's `GrappleFlightDance`: the rope
-  is hooked to a rock; let go of it and the body flies on in the usual pose), in a long flight (`LongFlight`, pure: `Fly` on and faster than `LongFlyMinSpeed`
-  6 m/s for `LongFlyDelaySeconds` 0.4) the driver fades in the `LongFly` layer, the breakdance emote's clip over the fall
-  (`LongFlyBlendInSeconds` 0.25), whatever is in the hand. `LandingProbe` casts a sphere (`LongFlyLandingRadius` 0.5 m) along
-  the body's velocity; something on `LongFlyLandingMask` (Default, Ground, FieldRock) reached within
-  `LongFlyLandingSeconds` 0.45 stops the dance (`LongFlyBlendOutSeconds` 0.2), so the body lands in its usual pose. How the body is turned is not changed by it. Each
+- The flight dance (since 2026-12-18; from the flight's start since 2026-12-20, was after 0.3 s in the air and 0.4 s at
+  speed): whoever makes the player fly sets `FlightSecondsLeft` (GrappleModule's `GrappleFlightDance`: the rope is hooked
+  to a rock; let go of it and it is 0, the body flies on in the usual pose). With at least `LongFlyMinSeconds` 1 s to go
+  (`LongFlight`, pure) `Fly` skips its delay and the dance starts as soon as the body is off the ground, with no speed
+  needed yet; a rock in the way does not stop it (a sphere cast
+  along the way did until 2026-12-20: it saw the rock the body was just leaving, and the dance flickered). A body slower than `LongFlyMinSpeed` 6 m/s for longer than
+  `LongFlyLaunchSeconds` 0.4 is stuck: no dance until it speeds up. The driver fades in the `LongFly` layer, the breakdance emote's clip over the fall
+  (`LongFlyBlendInSeconds` 0.25), whatever is in the hand; it fades out over `LongFlyBlendOutSeconds` 0.2 when `LongFlyLandingSeconds` 0.45 are left,
+  so the body lands in its usual pose. How the body is turned is not changed by it. Each
   peer works it out for every body it simulates. `AnimatorLayerFade` fades both flight layers.
+- The jump start (since 2026-12-20): when the rope carries the body off a floor (the movement's `IsLaunched` turns on,
+  on every peer), `JumpStartPose` plays the pack's `HumanM@Jump01 - Begin` once on the `JumpStart` layer over both flight
+  layers: in over `JumpStartBlendInSeconds` 0.05, shown for `JumpStartSeconds` 0.45, out over `JumpStartBlendOutSeconds`
+  0.2 into the flight pose under it. An ordinary jump does not show it.
 - `Reach/LimbReach` (on the ragdoll's root, next to its `AnimatedPoseSampler`; refs: the sampler and its chains): lets
   any system point a limb at something over the animation (a slap's hand at a head; later a hand on an item, a hand
   dragged by something, the head looking at a thing), on any humanoid ragdoll that has the chains. A system takes a
@@ -92,7 +99,7 @@ constants, to build the Emote layer from the emote catalog).
   `ConfigurationInstaller`): `ForwardDampingSeconds` 0.125, `ForwardIdleCutoff` 0.125, `SprintPlaybackSpeed` 1.6, `PlaybackSpeedDampingSeconds` 0.15, `FlyDelaySeconds` 0.3.
 - `GameResources/PlayerAnimator.controller`: built from code, never edited by hand. Layers (the last, `RightFist`, below): `Base Layer` with
   `Locomotion` (2D freeform directional blend by `MoveX` / `MoveZ`: idle at 0, 0 and the pack's `Walk01_*` clips at
-  their directions: forward, backward, left, right and the four diagonals at 0.71; state speed = `MoveSpeed`), and `Fly` (override, weight 0 by default) with only `Fall`; `LongFly` over it, the same with only the flight dance.
+  their directions: forward, backward, left, right and the four diagonals at 0.71; state speed = `MoveSpeed`), and `Fly` (override, weight 0 by default) with only `Fall`; `LongFly` over it, the same with only the flight dance, and `JumpStart` over that, with only the jump start.
   `PlayerAnimationDriver` fades the `Fly` layer's weight to 1 while `Fly` is on (`FlyBlendInSeconds` 0.15) and back to 0
   when it is off (`FlyBlendOutSeconds` 0.2). No empty state: an empty state in an override layer freezes the layer's
   last pose (and with written defaults pulls the body to its rest pose). `Emote` (override, no mask, weight 1):

@@ -20,7 +20,7 @@ namespace Features.GrappleModule {
         private ICameraKickService _cameraKick;
         private GrappleLineMotion _motion;
         private uint _shownTarget;
-        private double _shownHookTime = double.NaN;
+        private double _shownPullTime = double.NaN;
         private Vector3 _shownPoint;
 
         [Inject]
@@ -41,7 +41,7 @@ namespace Features.GrappleModule {
             bool isShown = _grapple.TryGetAnchorPoint(out Vector3 anchorPoint, out NetworkIdentity _);
             _line.enabled = isShown;
             if (isShown == false) {
-                _shownHookTime = double.NaN;
+                _shownPullTime = double.NaN;
                 return;
             }
 
@@ -50,16 +50,16 @@ namespace Features.GrappleModule {
 
             GrappleAnchor anchor = _grapple.Anchor;
             // A walk over the rock hooks the same rope at a new point.
-            if (anchor.TargetNetId != _shownTarget || anchor.HookTime.Equals(_shownHookTime) == false
+            if (anchor.TargetNetId != _shownTarget || anchor.PullTime.Equals(_shownPullTime) == false
                 || anchor.Point != _shownPoint) {
                 _shownPoint = anchor.Point;
                 _shownTarget = anchor.TargetNetId;
-                _shownHookTime = anchor.HookTime;
+                _shownPullTime = anchor.PullTime;
                 _motion.Hook(Time.time);
             }
 
             float gap = Vector3.Distance(_grapple.Origin, anchorPoint);
-            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.HookTime,
+            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.PullTime,
                 _rope.ReelSpeedOf(_grapple.Reach));
             bool isSnap = _motion.Advance(Time.time, GrappleLineShape.Sag(gap, length - gap), gap, anchor.IsPlanted);
             if (isSnap)

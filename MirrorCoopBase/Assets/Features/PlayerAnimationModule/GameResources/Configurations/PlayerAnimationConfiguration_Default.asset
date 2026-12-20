@@ -19,13 +19,13 @@ MonoBehaviour:
   _playbackSpeedDampingSeconds: 0.15
   _flyBlendInSeconds: 0.15
   _flyBlendOutSeconds: 0.2
-  _longFlyDelaySeconds: 0.4
+  _longFlyMinSeconds: 1
+  _longFlyLaunchSeconds: 0.4
   _longFlyMinSpeed: 6
   _longFlyLandingSeconds: 0.45
-  _longFlyLandingRadius: 0.5
-  _longFlyLandingMask:
-    serializedVersion: 2
-    m_Bits: 321
   _longFlyBlendInSeconds: 0.25
   _longFlyBlendOutSeconds: 0.2
+  _jumpStartSeconds: 0.45
+  _jumpStartBlendInSeconds: 0.05
+  _jumpStartBlendOutSeconds: 0.2
   _fistBlendSeconds: 0.12

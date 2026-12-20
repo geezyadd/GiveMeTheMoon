@@ -1,21 +1,27 @@
 namespace Features.PlayerAnimationModule {
-    // Whether a flight counts as a long one: the body has flown fast for the whole delay with nothing to land on soon.
-    // It ends at once when a landing is near (before the touch, so the body is out of its flight pose by then), when the
-    // body slows down or when it no longer flies; after that the whole delay is needed again.
+    // Whether a flight shows the flight dance: at once when it starts, if what is left of it is long enough to be worth
+    // it, until just before the landing (before the touch, so the body is out of its flight pose by then). A body that
+    // has not picked up speed within the launch time is stuck, not flying, and waits for the speed.
     public sealed class LongFlight {
-        private float _secondsInFlight;
+        private bool _isLong;
+        private float _slowSeconds;
 
-        public bool Step(bool isFlying, float speed, bool isLandingSoon, float minSpeed, float delaySeconds, float deltaTime) {
-            if (isFlying == false || isLandingSoon || speed < minSpeed) {
-                _secondsInFlight = 0f;
+        // secondsLeft: how long the body still has to fly; 0 when nobody knows of a flight.
+        public bool Step(bool isFlying, float secondsLeft, float speed, LongFlightLimits limits, float deltaTime) {
+            float neededSeconds = _isLong ? limits.LandingSeconds : limits.MinSeconds;
+            if (isFlying == false || secondsLeft <= 0f || secondsLeft < neededSeconds) {
+                Reset();
                 return false;
             }
 
-            _secondsInFlight += deltaTime;
-            return _secondsInFlight >= delaySeconds;
+            _slowSeconds = speed < limits.MinSpeed ? _slowSeconds + deltaTime : 0f;
+            _isLong = _slowSeconds <= limits.LaunchSeconds;
+            return _isLong;
         }
 
-        public void Reset() =>
-            _secondsInFlight = 0f;
+        public void Reset() {
+            _isLong = false;
+            _slowSeconds = 0f;
+        }
     }
 }

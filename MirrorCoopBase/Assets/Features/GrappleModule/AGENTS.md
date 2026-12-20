@@ -27,7 +27,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
   `CmdRelease`; the rope hooks as far as `Reach`: the player's rope length upgrade (`Reach Upgrade`, 35 / 60 / 90 / 130 m since 2026-12-20, was any distance; a hit past it is a miss, the server allows `Reach Server Slack` 10 m more); no limit on the run's first flight (synced from the server) and in the lobby (the
   aim ray has no length and keeps up to 64 hits for the nearest; `PlayerGrappleInput` also sweeps a sphere of `Aim Assist Radius` and, nearer than the exact hit, takes what it touches closest to the crosshair, at most `Aim Assist Max Degrees` 5° off it) and the server syncs one `GrappleAnchor`
-  (with `HookTime`, network time, so every peer reels the same)
+  (with `PullTime`, network time, so every peer reels the same)
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
 - `PlayerGrappleInput` (on `DummyPlayer`; owner only): listens to the `HandHold` input action (the right mouse button;
@@ -97,8 +97,16 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (`GrappleLandingImpact`, pure), and the trigger is held (the drill is boring; landing without it only lands, and pressing it afterwards only bores), it
   asks the server, which checks the plant, the weapon, the trigger and the distance (`Landing
   Server Distance` 8 m) and takes the rock's whole health. The speed is the owner's word.
-- `GrappleFlightDance` (on `DummyPlayer`, every peer): allows PlayerAnimationModule's flight dance only while the rope is
-  hooked to a rock.
+- **Hop off a floor (since 2026-12-20)**: a player standing on a floor (a platform, the planet; not a rock the feet are
+  planted on) whose rope is hooked to a rock farther than `Launch Min Distance` 5 m used to be dragged over the floor by
+  the rope: gravity, the walk's brake and the hover held the body down. Now `GrappleLaunch` (on `DummyPlayer`, the owner's
+  peer, each physics step) hops it off (`GrappleHop`, pure: `Launch Hop Height` 2.4 m, braked by `Launch Hop Braking`
+  16 m/s², so 0.55 s to the top; the rope reels and pulls, and a plant flings, only from `Launch Pull Lead Seconds` 0.15
+  before it: the anchor's `PullTime`) and keeps it launched (`CharacterMovableBase.IsLaunched`: weightless, no walk, no brake, no support) until the
+  drift takes it, the rope lets go or the rock is nearer than that distance. Copies get it as `BodyStateFlags.Launched`.
+- `GrappleFlightDance` (on `DummyPlayer`, every peer): while the rope is hooked to a rock, tells PlayerAnimationModule how
+  long the flight to it still takes (`GrappleRope.FlightSeconds`: the distance at the reel's speed, or at the body's own
+  when that is higher), so a long flight dances from its start; 0 with no rock hooked.
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). A longer rope is a faster one (since 2026-12-20): it reels in its whole `Reach` within

@@ -15,6 +15,8 @@ namespace Features.PlayerAnimationModule.Editor {
     // - Fly (override): only Fall; PlayerAnimationDriver fades the layer's weight in while Fly is on, out when off;
     // - LongFly (override): only the flight dance (the breakdance emote's clip); PlayerAnimationDriver fades it in during
     //   a long flight;
+    // - JumpStart (override): only the pack's jump start; PlayerAnimationDriver shows it when the rope carries the body
+    //   off a floor;
     // - Emote (override, whole body, weight 1): Empty (an empty blend tree) and one state per emote of the emote
     //   catalog, entered from any state by the emote's trigger, back to Empty at its exit time or on EmoteStop;
     // - Slap (override, upper body mask, weight 1): Empty (an empty blend tree), the Slap trigger goes to Slap, Slap
@@ -54,6 +56,7 @@ namespace Features.PlayerAnimationModule.Editor {
         private const string FallState = "Fall";
         private const string LongFlyState = "FlightDance";
         private const string LongFlyClipPath = "Assets/Global/Packages/Mixamo/Dances/Breakdance1990.fbx";
+        private const string JumpStartClipPath = ClipsFolder + "/Movement/Jump/HumanM@Jump01 - Begin.fbx";
         private const string EmptyState = "Empty";
         private const string IntroSuffix = "Intro";
 
@@ -109,6 +112,8 @@ namespace Features.PlayerAnimationModule.Editor {
 
             AddWholeBodyPoseLayer(controller, PlayerAnimatorParameters.FlyLayerName, FallState, FallClipPath);
             AddWholeBodyPoseLayer(controller, PlayerAnimatorParameters.LongFlyLayerName, LongFlyState, LongFlyClipPath);
+            AddWholeBodyPoseLayer(controller, PlayerAnimatorParameters.JumpStartLayerName,
+                PlayerAnimatorParameters.JumpStartStateName, JumpStartClipPath);
             AddEmoteLayer(controller, LoadEmotes());
             AddSlapLayer(controller, upperBody);
             AddMeleeSwingLayer(controller, upperBody);

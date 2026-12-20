@@ -167,8 +167,10 @@ namespace Features.PlayerReplicaModule {
         private void FollowCatchSlide() =>
             _movable.FollowCatchSlide(_delayBuffer.Current.Has(BodyStateFlags.CatchSliding));
 
-        private void FollowCarried() =>
+        private void FollowCarried() {
             _movable.FollowCarried(IsOwnerCarried(_delayBuffer.Current), _delayBuffer.Current.Has(BodyStateFlags.Grounded));
+            _movable.SetLaunched(_delayBuffer.Current.Has(BodyStateFlags.Launched));
+        }
 
         // Something other than the legs carries the owner: the drift, or the rope.
         private static bool IsOwnerCarried(BodyStatePacket packet) =>

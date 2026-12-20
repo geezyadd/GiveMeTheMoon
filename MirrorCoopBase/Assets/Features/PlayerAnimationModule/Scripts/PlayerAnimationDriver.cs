@@ -13,8 +13,9 @@ namespace Features.PlayerAnimationModule {
     // - MoveSpeed: the walk clips play faster while sprinting (the same clips, no run clips).
     // - Fly: the body has been off the ground for the configured delay; never while held or standing on a rock's surface. The fall layer's weight
     //   fades in with it and out when it is off.
-    // - A long fast flight (LongFlight) while CanDanceInFlight fades the long flight layer in over the fall; it goes out just before the body
-    //   lands on something (LandingProbe).
+    // - A flight known to be long (LongFlight, from FlightSecondsLeft) fades the long flight layer in over the fall as
+    //   soon as the body is off the ground, with no Fly delay; it goes out just before the body lands.
+    // - Leaving a floor on the rope (the movement's IsLaunched) shows the jump start once over the flight (JumpStartPose).
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
     //   EmotePlayer) fires through Play while the animator runs; ResetTrigger takes back one not taken yet.
     // - HoldPose: the whole pose stops for a moment (a blow's hit stop), then plays on.
@@ -33,7 +34,7 @@ namespace Features.PlayerAnimationModule {
         private RagdollGroundSensor _ground;
         private AnimatorLayerFade _flyFade;
         private AnimatorLayerFade _longFlyFade;
-        private LandingProbe _landingProbe;
+        private JumpStartPose _jumpStart;
         private float _holdLeft;
 
         // Whether the animator runs, so an action played now shows (the ragdoll is awake).
@@ -45,8 +46,9 @@ namespace Features.PlayerAnimationModule {
         // Fly was on at the last update.
         public bool IsFlying { get; private set; }
 
-        // Whether a long flight shows the flight dance now; whoever makes the player fly sets it (the rope).
-        public bool CanDanceInFlight { get; set; }
+        // How long the body still has to fly to where it is going, seconds; 0 when it flies nowhere. Whoever makes the
+        // player fly sets it (the rope); a long enough flight shows the flight dance.
+        public float FlightSecondsLeft { get; set; }
 
         [Inject]
         private void Construct(PlayerAnimationConfiguration configuration) =>
@@ -60,7 +62,7 @@ namespace Features.PlayerAnimationModule {
             _ground = _ragdoll.GetComponent<RagdollGroundSensor>();
             _flyFade = new AnimatorLayerFade(_animator, PlayerAnimatorParameters.FlyLayerName);
             _longFlyFade = new AnimatorLayerFade(_animator, PlayerAnimatorParameters.LongFlyLayerName);
-            _landingProbe = new LandingProbe(transform, _ragdoll.transform);
+            _jumpStart = new JumpStartPose(_animator);
         }
 
         private void Update() {
@@ -77,11 +79,14 @@ namespace Features.PlayerAnimationModule {
             SetWalk(deltaTime);
             bool isInAir = _movable.IsHeld == false && _ground.IsGrounded == false
                            && _movable.SurfaceStance.IsStanding == false;
-            bool isFlying = _airborneDelay.Step(isInAir, _configuration.FlyDelaySeconds, deltaTime);
+            // A flight known to be long is no step or bump: there is nothing to wait for.
+            float flyDelay = FlightSecondsLeft >= _configuration.LongFlyMinSeconds ? 0f : _configuration.FlyDelaySeconds;
+            bool isFlying = _airborneDelay.Step(isInAir, flyDelay, deltaTime);
             IsFlying = isFlying;
             _animator.SetBool(PlayerAnimatorParameters.Fly, isFlying);
             _flyFade.Step(isFlying, _configuration.FlyBlendInSeconds, _configuration.FlyBlendOutSeconds, deltaTime);
             ShowLongFlight(isFlying, deltaTime);
+            _jumpStart.Step(_movable.IsLaunched, _configuration, deltaTime);
         }
 
         // Fires an action's trigger (an attack's, an emote's); nothing while the animator does not run.
@@ -120,16 +125,12 @@ namespace Features.PlayerAnimationModule {
                 _animator.ResetTrigger(triggerHash);
         }
 
-        // A long fast flight shows the flight dance over the fall, until just before the body lands on something.
+        // A long flight shows the flight dance over the fall from its start, until just before the body lands on something.
         private void ShowLongFlight(bool isFlying, float deltaTime) {
-            bool canDance = isFlying && CanDanceInFlight;
+            bool canDance = isFlying && FlightSecondsLeft > 0f;
             Vector3 velocity = canDance ? _ragdoll.AverageVelocity : Vector3.zero;
-            float speed = velocity.magnitude;
-            bool isLandingSoon = speed >= _configuration.LongFlyMinSpeed && _landingProbe.IsLandingSoon(
-                _ragdoll.Root.Rigidbody.position, velocity, _configuration.LongFlyLandingSeconds,
-                _configuration.LongFlyLandingRadius, _configuration.LongFlyLandingMask);
-            bool isLong = _longFlight.Step(canDance, speed, isLandingSoon, _configuration.LongFlyMinSpeed,
-                _configuration.LongFlyDelaySeconds, deltaTime);
+            bool isLong = _longFlight.Step(
+                canDance, FlightSecondsLeft, velocity.magnitude, _configuration.LongFlyLimits, deltaTime);
             _longFlyFade.Step(isLong, _configuration.LongFlyBlendInSeconds, _configuration.LongFlyBlendOutSeconds, deltaTime);
         }
 
