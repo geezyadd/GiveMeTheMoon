@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Features.ShopModule.Scripts.Network {
     // The station's shop counter. It is part of the landing pad, so it appears, moves and disappears with the pad;
     // the player's ShopCustomer decides whether this player may open the shop. A kiosk that works in flight (the
-    // trader's) skips the station-only check; alive and distance still apply.
+    // trader's) skips the station-only check; alive and distance still apply. What is in the hand does not matter.
     public sealed class ShopKioskInteractable : InteractableBase {
         private const string MISSING_CUSTOMER_ERROR = "{0} has no " + nameof(ShopCustomer) + ".";
 
@@ -29,7 +29,7 @@ namespace Features.ShopModule.Scripts.Network {
             _worksInFlight;
 
         public override bool CanUse(NetworkIdentity user, GrabController grab) =>
-            grab.IsHandFree && FindCustomer(user).CanOpenShopAt(this);
+            FindCustomer(user).CanOpenShopAt(this);
 
         public override void ServerUse(NetworkIdentity user, GrabController grab) =>
             FindCustomer(user).ServerOpenShop(this);
