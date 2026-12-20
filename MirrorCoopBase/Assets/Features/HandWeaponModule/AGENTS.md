@@ -79,9 +79,10 @@ the rope while the drill is running (left mouse button held), whatever the rock'
 `CrusherDrillHandWeapon` (10, fourth in the shop's Tools tab; item `GameResources/CrusherDrillItem`, a copy of the
 drill's with a blue body `Materials/CrusherDrillBody`; registered in GlobalScene's
 spawn prefabs). Its `CrusherDrill` weapon is the drill's with one more number of `WeaponDefinition`: `Durability Share
-Per Hit` 0.5 (was 0.25; each hit takes at least that share of the target's whole durability, carried in `WeaponHit.DurabilityShare`
-and counted by the dive rocks' `DiveAsteroidHealth`; 0 on every other weapon), so any rock on the map breaks in two hits,
-0.1-0.2 s at its 10 hits a second. It drills anywhere, like the drill. The icon is the drill's. Not checked in Play mode yet.
+Per Hit` 0.05 since 2026-12-20 (was 0.5; each hit takes at least that share of the target's whole durability, carried in `WeaponHit.DurabilityShare`
+and counted by the dive rocks' `DiveAsteroidHealth`; 0 on every other weapon), so any rock on the map breaks in 2 s of
+holding at its 10 hits a second, and the holding burns air: `Air Per Second` 5 on top of the breathing, 10 s a rock
+(OxygenModule's `WeaponAirSystem`, only off the platforms). It drills anywhere, like the drill. The icon is the drill's. Not checked in Play mode yet.
 
 ## The sound test drill (2026-12-19, TEMPORARY)
 `SoundTestDrillHandWeapon` (10, last in the Tools tab, white body): the drill with `Damage Per Hit` 0, so a rock never

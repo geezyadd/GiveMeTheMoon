@@ -81,6 +81,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.DiveTutorialModule.Gathering.DiveGatheringMarkModel>().AsSingle();
             Features.DiveTutorialModule.Gathering.Generated.DiveGatheringModelInstaller.Install(Container);
             Container.Bind<Features.HintModule.Contracts.GuideHintModel>().AsSingle();
+            Container.Bind<Features.HintModule.Contracts.FlightHintModel>().AsSingle();
             Container.Bind<Features.ExplosionModule.Stage.ExplosionStageModel>().AsSingle();
             Container.Bind<CameraShakeModel>().AsSingle();
             Container.Bind<CameraLookSettingsModel>().AsSingle();

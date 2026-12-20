@@ -69,3 +69,45 @@ MonoBehaviour:
     _accent: {r: 0.41960785, g: 0.9098039, b: 0.5411765, a: 1}
     _cell: {x: 3, y: 2.4}
     _opensAfter: 06000000
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: b4c1d7e2f3a94c6d8e5f0a1b2c3d4e5f, type: 2}
+    _level: 1
+    _icon: {fileID: 21300000, guid: c5e8a1b2d3f44e6f9a0b1c2d3e4f5a6b, type: 3}
+    _accent: {r: 1, g: 0.627451, b: 0.3019608, a: 1}
+    _cell: {x: 0, y: 3.6}
+    _opensAfter: 
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: b4c1d7e2f3a94c6d8e5f0a1b2c3d4e5f, type: 2}
+    _level: 2
+    _icon: {fileID: 21300000, guid: c5e8a1b2d3f44e6f9a0b1c2d3e4f5a6b, type: 3}
+    _accent: {r: 1, g: 0.627451, b: 0.3019608, a: 1}
+    _cell: {x: 1.5, y: 3.6}
+    _opensAfter: 08000000
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: b4c1d7e2f3a94c6d8e5f0a1b2c3d4e5f, type: 2}
+    _level: 3
+    _icon: {fileID: 21300000, guid: c5e8a1b2d3f44e6f9a0b1c2d3e4f5a6b, type: 3}
+    _accent: {r: 1, g: 0.627451, b: 0.3019608, a: 1}
+    _cell: {x: 3, y: 3.6}
+    _opensAfter: 09000000
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: a7f3c2e1d0b94a5c8d6e7f8091a2b3c4, type: 2}
+    _level: 1
+    _icon: {fileID: 21300000, guid: d6f9b2c3e4a54f7a8b1c2d3e4f5a6b7c, type: 3}
+    _accent: {r: 1, g: 0.4392157, b: 0.7058824, a: 1}
+    _cell: {x: 0, y: 4.8}
+    _opensAfter: 
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: a7f3c2e1d0b94a5c8d6e7f8091a2b3c4, type: 2}
+    _level: 2
+    _icon: {fileID: 21300000, guid: d6f9b2c3e4a54f7a8b1c2d3e4f5a6b7c, type: 3}
+    _accent: {r: 1, g: 0.4392157, b: 0.7058824, a: 1}
+    _cell: {x: 1.5, y: 4.8}
+    _opensAfter: 0b000000
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: a7f3c2e1d0b94a5c8d6e7f8091a2b3c4, type: 2}
+    _level: 3
+    _icon: {fileID: 21300000, guid: d6f9b2c3e4a54f7a8b1c2d3e4f5a6b7c, type: 3}
+    _accent: {r: 1, g: 0.4392157, b: 0.7058824, a: 1}
+    _cell: {x: 3, y: 4.8}
+    _opensAfter: 0c000000

@@ -29,7 +29,8 @@ MonoBehaviour:
   _impactPushSpeed: 0
   _impactKnockdownSeconds: 0
   _landingBreakSpeed: 0
-  _durabilitySharePerHit: 0.5
+  _durabilitySharePerHit: 0.05
+  _airPerSecond: 5
   _projectile: {fileID: 0}
   references:
     version: 2

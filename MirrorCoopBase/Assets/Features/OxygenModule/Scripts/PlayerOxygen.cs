@@ -33,6 +33,11 @@ namespace Features.OxygenModule.Scripts {
                 ServerSetOxygen(tankSeconds);
         }
 
+        // Takes air at once for something that burns it (a backpack's burst, the crusher drill).
+        [Server]
+        public void ServerSpend(float seconds) =>
+            ServerSetOxygen(Mathf.Max(0f, Bound.Oxygen - seconds));
+
         // The tank is as big as the player's upgrade makes it, bigger on the first flight of a run; gives that size in seconds of air.
         [Server]
         public float ServerSizeTank() {

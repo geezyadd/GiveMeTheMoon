@@ -1,0 +1,24 @@
+{
+    "name": "Features.BackpackFlightModule",
+    "rootNamespace": "Features.BackpackFlightModule",
+    "references": [
+        "Mirror",
+        "Zenject",
+        "Features.CharacterMovableModule",
+        "Features.CameraModule.Contracts",
+        "Features.HintModule.Contracts",
+        "Features.OxygenModule",
+        "Features.RunLogModule.Contracts",
+        "Features.UpgradeModule",
+        "NetworkModelModule"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

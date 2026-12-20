@@ -26,6 +26,7 @@ MonoBehaviour:
       Data3: -1383289161
       Data4: -1415788658
     Path: event:/Voice/player_voice2d
+  _radioUpgrade: {fileID: 11400000, guid: a7f3c2e1d0b94a5c8d6e7f8091a2b3c4, type: 2}
   _bufferSeconds: 10
   _speakerDelaySeconds: 0.06
   _distance:

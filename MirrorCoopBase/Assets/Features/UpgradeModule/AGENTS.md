@@ -4,7 +4,7 @@ What a player can make better, as data. Read the [root AGENTS.md](../../../../AG
 Change this module's description here, not in the root file.
 
 ## Assembly
-`Features.UpgradeModule` (layer 4; references Mirror, Zenject, NetworkModelModule). It knows nothing of drills, ropes or
+`Features.UpgradeModule` (layer 4; references Mirror, Zenject, NetworkModelModule, DebugModule.Contracts, RunLogModule.Contracts). It knows nothing of drills, ropes or
 tanks: the modules that use a value reference it.
 
 ## How it works (since 2026-12-19, space-dive prototype)
@@ -21,6 +21,8 @@ tanks: the modules that use a value reference it.
   | Oxygen tank | 15 / 25 / 40 / 60 s | 10 / 35 / 80 | `OxygenConfiguration` `Tank Upgrade`; no effect while `Spends Air` is off |
   | Crystal pocket | 20 / 50 / 120 crystals | 40 / 110 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
   | Rope (`rope-length`) | 35 / 60 / 90 / 130 m | 10 / 40 / 90 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
+  | Backpack (`backpack`) | burst of 0 / 18 / 26 / 36 m/s | 20 / 50 / 100 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
+  | Radio (`radio`) | 12 / 60 / 120 / 300 m | 10 / 35 / 70 | `VoiceConfiguration` `Radio Upgrade`: how far a friend sounds as if next to you |
 
   One rope upgrade since 2026-12-20 (were two, length up to 200 m and a winch that pulled harder: nobody felt the winch).
   These numbers are since 2026-12-20: the player starts weak (short rope, 15 s of air) and works the small rocks by the
@@ -41,10 +43,17 @@ tanks: the modules that use a value reference it.
 
 A new upgrade: a definition asset, a place at the end of the catalog, a reference to it where its value is used.
 
+## Values set by hand (debug, since 2026-12-20)
+`UpgradeDebugSystem` (editor / development builds) puts a slider per upgrade into the debug window: 0 to twice the shop's
+top value, for the local player only, live, whatever is bought. The value goes to the server (`PlayerUpgrades`
+`CmdSetDebugValue`, refused in a release build) into the synced list `DebugValues` (-1: none) and `UpgradeLevels.ValueOf`
+answers it before the bought level's; the levels and the shop stay as they are. "Back to what I bought" clears them. A new
+upgrade gets its slider by itself.
+
 ## Status
 Checked on the host in `DiveScene`: all four bought to the top, the money taken matches the prices, clicks past the top are
 refused, tank 60 s, drill 3 a hit, a full pocket takes only what fits. Not checked with two players.
 
 ## Tests
-`Features.UpgradeModule.Editor.Tests`: `UpgradeLevelsTests` (first level with no run, the value of a bought level,
+`Features.UpgradeModule.Editor.Tests`: `UpgradeLevelsTests` (a value set by hand, first level with no run, the value of a bought level,
 the next level, none after the top).

@@ -2,6 +2,8 @@
     "name": "Features.OxygenModule",
     "rootNamespace": "Features.OxygenModule",
     "references": [
+        "Features.RunLogModule.Contracts",
+        "Features.WeaponModule",
         "Features.AudioModule",
         "GUID:0c752da273b17c547ae705acf0f2adf2",
         "Features.DiveModule",

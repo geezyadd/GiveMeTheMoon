@@ -78,6 +78,13 @@ records a phrase and plays it later copies it out of a reader into a buffer of i
 - `VoiceEffect_Pitch`: parameter `Pitch`, neutral 1. A parameter must not be global (each player's event has its own
   value) and must be in both events. A new effect: a parameter in both events and a `VoiceEffect` asset, no code.
 
+## The radio (since 2026-12-20)
+The upgrade `radio` ([UpgradeModule](../UpgradeModule/AGENTS.md), `VoiceConfiguration` `Radio Upgrade`): 12 m with nothing
+bought, then 60 / 120 / 300. `VoiceDistanceSystem` takes the better radio of the two players off the distance
+(`VoiceRadioRule`), so within its reach a voice is as loud and clear as next to the ear, and past it fades by the same
+curves. The voice still comes from the friend's side. No radio hiss yet: it needs an effect in the FMOD project. Not
+listened to.
+
 ## Distance in FMOD Studio
 The whole falloff by distance is ours: `VoiceConfiguration_Default` > Distance holds the max distance (40 m: how far
 a player is heard) and the curves, each 0..1 by the share of the max distance; the sound of each parameter is drawn in

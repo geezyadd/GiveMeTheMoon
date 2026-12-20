@@ -15,8 +15,8 @@ MonoBehaviour:
   _drift:
     _dampingPerSecond: 1.2
     _driftSpeedMetersPerSecond: 0.6
-    _pushAcceleration: 3
-    _maxPushSpeedMetersPerSecond: 4
+    _pushAcceleration: 2
+    _maxPushSpeedMetersPerSecond: 2
     _pushTurnPerSecond: 4
     _headFirstTurnPerSecond: 2
     _headFirstMinSpeedMetersPerSecond: 0.3

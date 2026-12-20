@@ -32,7 +32,7 @@ namespace Features.RunLogModule {
                 WriteUpgrade(upgrade);
 
             foreach (HandWeaponDefinition tool in _shop.HandWeapons)
-                _log.Write("config_tool", $"id={tool.Id} price={tool.Price} damage={tool.Weapon.DamagePerHit} per_second={tool.Weapon.ShotsPerSecond} range={tool.Weapon.RangeMeters} share={tool.Weapon.DurabilitySharePerHit} landing={tool.Weapon.LandingBreakSpeed}");
+                _log.Write("config_tool", $"id={tool.Id} price={tool.Price} damage={tool.Weapon.DamagePerHit} per_second={tool.Weapon.ShotsPerSecond} range={tool.Weapon.RangeMeters} share={tool.Weapon.DurabilitySharePerHit} landing={tool.Weapon.LandingBreakSpeed} air_per_second={tool.Weapon.AirPerSecond}");
 
             foreach (DiveAsteroidSizeClass rock in _field.SizeClasses)
                 _log.Write("config_rock", $"name={rock.Name} count={rock.Count} size={rock.MinSize}-{rock.MaxSize} distance={rock.DistanceShare.x}-{rock.DistanceShare.y} health={rock.Health} crystals={rock.CrystalCount}x{rock.CrystalPrice} shards={rock.ShardCount}x{rock.ShardClassName}");

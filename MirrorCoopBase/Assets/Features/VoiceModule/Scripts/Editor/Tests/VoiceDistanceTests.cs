@@ -3,6 +3,12 @@ using NUnit.Framework;
 
 namespace Features.VoiceModule.Editor.Tests {
     public sealed class VoiceDistanceTests {
+        [TestCase(50f, 12f, 12f, 38f)]
+        [TestCase(50f, 12f, 60f, 0f)]
+        [TestCase(150f, 120f, 12f, 30f)]
+        public void TheBetterRadioOfTheTwoShortensTheDistance(float distance, float speaker, float listener, float heard) =>
+            Assert.AreEqual(heard, VoiceRadioRule.HeardDistance(distance, speaker, listener));
+
         private const float TOLERANCE = 0.001f;
         private const float STEP = 0.25f;
 

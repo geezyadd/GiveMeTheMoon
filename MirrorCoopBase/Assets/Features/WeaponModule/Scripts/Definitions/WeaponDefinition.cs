@@ -40,6 +40,9 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [Tooltip("Each hit takes at least this share of the target's whole durability, whatever its size, on targets " +
             "that count it (the dive rocks): 0.25 breaks any of them in four hits. 0: only the damage per hit.")]
         [SerializeField, Range(0f, 1f)] private float _durabilitySharePerHit;
+        [Tooltip("The air the holder burns while the trigger is held off the platforms, seconds of the tank per second, " +
+            "on top of the breathing (OxygenModule). 0: none.")]
+        [SerializeField, Min(0f)] private float _airPerSecond;
         [Header("Projectile")]
         [Tooltip("The projectile each shot launches; empty for a weapon whose shots land at once (hitscan).")]
         [SerializeField] private ProjectileDefinition _projectile;
@@ -60,6 +63,7 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public float ImpactKnockdownSeconds => _impactKnockdownSeconds;
         public float LandingBreakSpeed => _landingBreakSpeed;
         public float DurabilitySharePerHit => _durabilitySharePerHit;
+        public float AirPerSecond => _airPerSecond;
         public ProjectileDefinition Projectile => _projectile;
     }
 }

@@ -2,6 +2,7 @@
     "name": "Features.VoiceModule",
     "rootNamespace": "Features.VoiceModule",
     "references": [
+        "Features.UpgradeModule",
         "Unity.TextMeshPro",
         "Zenject",
         "Mirror",

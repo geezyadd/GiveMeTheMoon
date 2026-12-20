@@ -5,8 +5,8 @@ here, not in the root file.
 
 ## The idea
 The space-dive prototype's timer (2026-12-15): a player off the platforms breathes from a tank; back on a platform the
-tank refills. An empty tank hurts every second until the player dies or gets back. No jetpack yet: when it comes, its
-thrust spends the same air.
+tank refills. An empty tank hurts every second until the player dies or gets back. The backpack's bursts
+([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) and the crusher drill spend the same air.
 
 ## Status
 Prototype. Checked on the host in Play mode in `DiveScene`: placed 45 m off the platform the air ran down 30 → 0 in
@@ -16,7 +16,7 @@ Air is spent only in a scene with a respawn place (the dive; `PlayerRespawnModel
 lobby.
 
 ## Assembly
-`Features.OxygenModule` (layer 6; references UpgradeModule, DiveModule for the first flight, AudioModule, Mirror, Zenject, NetworkModelModule, Mvp, UGUI, ShipModule for the
+`Features.OxygenModule` (layer 6; references UpgradeModule, WeaponModule, RunLogModule.Contracts, DiveModule for the first flight, AudioModule, Mirror, Zenject, NetworkModelModule, Mvp, UGUI, ShipModule for the
 overboard query, PlayerLifeModule for the bodies and damage).
 - Per-player synced model `PlayerOxygen` (atomic, `PerPlayer`; definition
   `NetworkModelModule/GameResources/Definitions/PlayerOxygen.asset`, generated into `Scripts/Generated`): `Oxygen`
@@ -28,6 +28,8 @@ overboard query, PlayerLifeModule for the bodies and damage).
   second per second, where it does it refills to full over
   `RefillSeconds`; with an empty tank every `SuffocationTickSeconds` the body takes `SuffocationDamage`
   (`DamageType.Suffocation`). A dead body's tank is kept full, so whoever comes back breathes.
+- What else burns the air goes through `PlayerOxygen.ServerSpend`. `WeaponAirSystem` (server): while a trigger is held off
+  the platforms, the weapon's `WeaponDefinition` `Air Per Second` (the crusher drill, 5); `tool_air_s` in the run log.
 - The first flight of a run, from the start to the shop, has its own supply (`First Flight Seconds` 150 since 2026-12-20,
   was 240: enough without hurrying, see DiveTutorialModule): while DiveModule's
   `DiveFirstFlightModel` has the player, the tank is that big.
