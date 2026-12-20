@@ -32,8 +32,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   the far end), which keeps the first crystal rocks near the platform. `Chain Spread` (3 m by the platform, 13 m at the
   end) moves each one off its place: with 0.5 and 1.5 m the row looked drawn with a ruler. A rock with no room by its
   place (the shop's flight way, the remains) looks for one farther and farther off it.
-- Only the plain Small rocks lie scattered between the chains, to all sides of a ball, each kind at its own `Distance
-  Share` of the way from the inner to the outer radius (most in the middle of the range), largest first.
+- **Between the spirals** lie the plain Small rocks and `Chain Stray Share` (0.2; at 0.3 the spirals dissolve) of every chain kind's rocks: to all sides
+  of a ball, each rock at its own kind's `Distance Share` of the way from the inner to the outer radius (most in the
+  middle of the range), on the emptiest of 24 random sides, largest first. Share 0 puts them all back into the chains.
 - `DiveAsteroidLayout` (pure) puts it all together: a gap kept between sizes' spheres, a spot that does not fit after a
   number of tries is skipped, the same seed gives the same field.
 - **Size classes (2026-12-15)**: every rock belongs to one of the configuration's size classes (Small, Medium, Large),

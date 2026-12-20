@@ -21,6 +21,7 @@ MonoBehaviour:
   _chainSpiralAngle: 36
   _chainSpiralTurns: 2
   _chainStepGrowth: 10
+  _chainStrayShare: 0.2
   _minGap: 1
   _healthPerMeter: 30
   _brokenTint: {r: 1, g: 1, b: 1, a: 1}

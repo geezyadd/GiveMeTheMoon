@@ -60,6 +60,7 @@ namespace Features.DiveModule.Editor.Tests {
 
         [Test]
         public void RocksInChainsStandInARowAlongTheirSpirals() {
+            SetStrayShare(0f);
             SetSizeClasses(new DiveAsteroidSizeClass(60, 1f, 1f, new Vector2(0f, 1f), true));
             List<DiveAsteroidPlacement> placements = Build();
             int perChain = 60 / _configuration.ChainCount;
@@ -73,6 +74,7 @@ namespace Features.DiveModule.Editor.Tests {
 
         [Test]
         public void ChainLeadsFromItsNearKindToItsFarOne() {
+            SetStrayShare(0f);
             SetSizeClasses(new DiveAsteroidSizeClass(20, 4f, 4f, new Vector2(0.6f, 1f), true),
                 new DiveAsteroidSizeClass(20, 1f, 1f, new Vector2(0f, 0.4f), true));
             float farthestSmall = 0f;
@@ -86,6 +88,25 @@ namespace Features.DiveModule.Editor.Tests {
             }
 
             Assert.Less(farthestSmall, nearestLarge + _configuration.ChainSpread.y * 2f);
+        }
+
+        [Test]
+        public void StraysLeaveTheChainsForEmptierPlaces() {
+            SetSizeClasses(new DiveAsteroidSizeClass(100, 1f, 1f, new Vector2(0.4f, 1f), true));
+            SetStrayShare(0.3f);
+            List<DiveAsteroidPlacement> placements = Build();
+            Assert.AreEqual(100, placements.Count);
+            float turn = Turn();
+            int outside = 0;
+            for (int i = 70; i < 100; i++) {
+                float nearestAxis = float.PositiveInfinity;
+                for (int chain = 0; chain < _configuration.ChainCount; chain++)
+                    nearestAxis = Mathf.Min(nearestAxis, Vector3.Angle(placements[i].Position, DiveAsteroidChains.Direction(
+                        chain, _configuration.ChainCount, _configuration.ChainMaxHeight, turn)));
+                outside += nearestAxis > _configuration.ChainSpiralAngle ? 1 : 0;
+            }
+
+            Assert.GreaterOrEqual(outside, 24);
         }
 
         [Test]
@@ -168,6 +189,11 @@ namespace Features.DiveModule.Editor.Tests {
 
         private List<DiveAsteroidPlacement> Build() =>
             new DiveAsteroidLayout().Build(_configuration, Vector3.zero, 3);
+
+        private void SetStrayShare(float share) =>
+            typeof(DiveAsteroidFieldConfiguration)
+                .GetField("_chainStrayShare", BindingFlags.NonPublic | BindingFlags.Instance)
+                .SetValue(_configuration, share);
 
         private void SetSizeClasses(params DiveAsteroidSizeClass[] classes) =>
             typeof(DiveAsteroidFieldConfiguration)

@@ -5,8 +5,9 @@ using UnityEngine;
 namespace Features.DiveModule {
     // Lays the field out from its configuration. The kinds that lie in chains are dealt out to the chains in turn and
     // stand in a row along each chain's spiral (DiveAsteroidSpiral), ordered by their own distance ranges, so a chain
-    // leads from small rocks by the platform to huge ones at its far end. The others are scattered to all sides of a
-    // ball round the centre, but not in its middle, each kind in its own range of distances, largest first.
+    // leads from small rocks by the platform to huge ones at its far end. The other kinds and a share of the chains' ones
+    // (the strays) fill the space between: a ball round the centre, but not its middle, each rock in its kind's range of
+    // distances and on the side where it is emptiest, largest first.
     // All are kept apart by the gap. A spot that does not fit after a number of tries is skipped (it can also ask the
     // caller whether a spot is free: its middle and radius), so a crowded configuration gets fewer asteroids rather
     // than overlapping ones.
@@ -14,6 +15,8 @@ namespace Features.DiveModule {
         private const int TRIES_PER_ASTEROID = 30;
         // A chain's rock with no room by its place looks for one farther and farther off it, up to this many spreads.
         private const int SEARCH_SPREADS = 8;
+        // A rock between the chains takes the emptiest of this many places.
+        private const int PLACES_TO_COMPARE = 24;
 
         public List<DiveAsteroidPlacement> Build(DiveAsteroidFieldConfiguration configuration, Vector3 centre,
             int shapeCount, Func<Vector3, float, bool> isFree = null) {
@@ -33,7 +36,7 @@ namespace Features.DiveModule {
             int dealt = 0;
             for (int classIndex = 0; classIndex < configuration.SizeClasses.Length; classIndex++) {
                 DiveAsteroidSizeClass sizeClass = configuration.SizeClasses[classIndex];
-                for (int i = 0; sizeClass.IsInChains && i < sizeClass.Count; i++)
+                for (int i = Strays(configuration, sizeClass); i < sizeClass.Count; i++)
                     rows[dealt++ % rows.Length].Add(new ChainRock(classIndex,
                         RandomShare(field.Random, sizeClass.DistanceShare)));
             }
@@ -68,23 +71,42 @@ namespace Features.DiveModule {
             DiveAsteroidSizeClass[] classes = configuration.SizeClasses;
             var order = new List<int>(classes.Length);
             for (int i = 0; i < classes.Length; i++)
-                if (classes[i].IsInChains == false)
-                    order.Add(i);
+                order.Add(i);
             order.Sort((a, b) => classes[b].MaxSize.CompareTo(classes[a].MaxSize));
             foreach (int classIndex in order)
-                for (int i = 0; i < classes[classIndex].Count; i++)
-                    PlaceAnywhere(field, classes[classIndex], classIndex);
+                for (int i = 0; i < Strays(configuration, classes[classIndex]); i++)
+                    PlaceBetween(field, classes[classIndex], classIndex);
         }
 
-        private static void PlaceAnywhere(Field field, DiveAsteroidSizeClass sizeClass, int classIndex) {
+        // How many of the kind's rocks lie between the chains.
+        private static int Strays(DiveAsteroidFieldConfiguration configuration, DiveAsteroidSizeClass sizeClass) =>
+            sizeClass.IsInChains ? Mathf.RoundToInt(sizeClass.Count * configuration.ChainStrayShare) : sizeClass.Count;
+
+        private static void PlaceBetween(Field field, DiveAsteroidSizeClass sizeClass, int classIndex) {
             DiveAsteroidFieldConfiguration configuration = field.Configuration;
             float size = RandomSize(field.Random, sizeClass);
             for (int attempt = 0; attempt < TRIES_PER_ASTEROID; attempt++) {
                 float distance = Mathf.Lerp(configuration.InnerRadius + size * 0.5f, configuration.OuterRadius,
                     RandomShare(field.Random, sizeClass.DistanceShare));
-                if (field.TryAdd(RandomDirection(field.Random) * distance, size, classIndex))
+                if (field.TryAdd(EmptiestDirection(field, distance) * distance, size, classIndex))
                     return;
             }
+        }
+
+        private static Vector3 EmptiestDirection(Field field, float distance) {
+            Vector3 best = Vector3.zero;
+            float bestRoom = -1f;
+            for (int i = 0; i < PLACES_TO_COMPARE; i++) {
+                Vector3 direction = RandomDirection(field.Random);
+                float room = field.RoomAt(direction * distance);
+                if (room <= bestRoom)
+                    continue;
+
+                bestRoom = room;
+                best = direction;
+            }
+
+            return best;
         }
 
         // Every direction is as likely: the height is even over the sphere, not the angle up from its equator.
@@ -145,6 +167,14 @@ namespace Features.DiveModule {
                 Placements.Add(new DiveAsteroidPlacement(position, size, rotation,
                     Random.Next(Mathf.Max(_shapeCount, 1)), classIndex));
                 return true;
+            }
+
+            // How far the nearest rock's edge is.
+            public float RoomAt(Vector3 fromCentre) {
+                float room = float.PositiveInfinity;
+                foreach (DiveAsteroidPlacement other in Placements)
+                    room = Mathf.Min(room, Vector3.Distance(_centre + fromCentre, other.Position) - other.Size * 0.5f);
+                return room;
             }
 
             private bool IsClear(Vector3 position, float size) {

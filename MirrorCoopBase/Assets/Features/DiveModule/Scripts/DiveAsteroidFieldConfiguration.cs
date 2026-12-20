@@ -30,6 +30,9 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _chainSpiralTurns = 2f;
         [Tooltip("How many times longer the step between two rocks of a chain is at its far end than by the platform.")]
         [SerializeField, Min(0.1f)] private float _chainStepGrowth = 10f;
+        [Tooltip("This share of every chain kind's rocks leaves the chains and fills the emptiest places between them, " +
+            "at its own kind's distance. 0: all stand in the chains.")]
+        [SerializeField, Range(0f, 1f)] private float _chainStrayShare = 0.2f;
         [Tooltip("Two asteroids keep at least this gap between their sizes' spheres, metres.")]
         [SerializeField, Min(0f)] private float _minGap = 1f;
         [Tooltip("Health per metre of an asteroid's size: a 1 m rock has this much, a 6 m one six times as much.")]
@@ -205,6 +208,7 @@ namespace Features.DiveModule {
         public float ChainSpiralAngle => _chainSpiralAngle;
         public float ChainSpiralTurns => _chainSpiralTurns;
         public float ChainStepGrowth => _chainStepGrowth;
+        public float ChainStrayShare => _chainStrayShare;
         public float OuterRadius => _outerRadius;
         public float MinGap => _minGap;
         public float HealthPerMeter => _healthPerMeter;
