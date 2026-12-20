@@ -7,7 +7,8 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.OxygenModule.Scripts {
-    // Server: every living player's air runs down while they are off the platforms (overboard) and fills up on one;
+    // Server: every living player's air runs down while there is none around them and fills up where there is: inside a
+    // bubble of air, or on a platform that has no bubble (AirZones);
     // a player with an empty tank takes suffocation damage every tick until they die or get back. Air is spent only
     // where the dead come back by themselves (the dive), not in the lobby.
     public sealed class OxygenSystem : IInitializable, IDisposable, ITickable {
@@ -20,10 +21,12 @@ namespace Features.OxygenModule.Scripts {
         private readonly IShipOverboardQuery _shipOverboardQuery;
         private readonly OxygenConfiguration _configuration;
         private readonly PlayerRespawnModel _respawnModel;
+        private readonly AirZones _airZones;
         private readonly Dictionary<PlayerLifeBody, Breather> _breathers = new Dictionary<PlayerLifeBody, Breather>();
 
         public OxygenSystem(IPlayerBodyRegistry playerBodyRegistry, IShipOverboardQuery shipOverboardQuery,
-            OxygenConfiguration configuration, PlayerRespawnModel respawnModel) {
+            OxygenConfiguration configuration, PlayerRespawnModel respawnModel, AirZones airZones) {
+            _airZones = airZones;
             _respawnModel = respawnModel;
             _playerBodyRegistry = playerBodyRegistry;
             _shipOverboardQuery = shipOverboardQuery;
@@ -59,8 +62,10 @@ namespace Features.OxygenModule.Scripts {
                 return;
             }
 
-            bool isOffPlatform = _configuration.SpendsAir && _respawnModel.IsOn && _shipOverboardQuery.IsOverboard(body.netIdentity);
-            float oxygen = OxygenRule.Step(breather.Oxygen.Tank.Oxygen, breather.Oxygen.ServerSizeTank(), isOffPlatform,
+            bool isOnPlatform = _shipOverboardQuery.IsOverboard(body.netIdentity) == false;
+            bool isWithoutAir = _configuration.SpendsAir && _respawnModel.IsOn &&
+                _airZones.HasAir(body.transform.position, isOnPlatform) == false;
+            float oxygen = OxygenRule.Step(breather.Oxygen.Tank.Oxygen, breather.Oxygen.ServerSizeTank(), isWithoutAir,
                 _configuration.RefillSeconds, deltaTime);
             if (oxygen != breather.Oxygen.Tank.Oxygen)
                 breather.Oxygen.ServerSetOxygen(oxygen);

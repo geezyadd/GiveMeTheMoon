@@ -1,11 +1,11 @@
 using UnityEngine;
 
 namespace Features.OxygenModule.Scripts {
-    // The air in a tank, in seconds of breathing: off the platforms it runs down a second per second, on a platform an
+    // The air in a tank, in seconds of breathing: without air around it runs down a second per second, with air an
     // empty tank fills up over the refill time.
     public static class OxygenRule {
-        public static float Step(float oxygen, float tankSeconds, bool isOffPlatform, float refillSeconds, float deltaTime) {
-            if (isOffPlatform)
+        public static float Step(float oxygen, float tankSeconds, bool isWithoutAir, float refillSeconds, float deltaTime) {
+            if (isWithoutAir)
                 return Mathf.Max(0f, oxygen - deltaTime);
 
             return Mathf.Min(tankSeconds, oxygen + tankSeconds / refillSeconds * deltaTime);

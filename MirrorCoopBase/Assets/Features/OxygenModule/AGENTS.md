@@ -24,8 +24,8 @@ overboard query, PlayerLifeModule for the bodies and damage).
 - `PlayerOxygen` (the bridge, on `DummyPlayer`, before `PlayerLifeBody`): on server start sets the tank size from the
   crew's tank upgrade (`Tank Upgrade` in the configuration, 15 / 25 / 40 / 60 s since 2026-12-20, [UpgradeModule](../UpgradeModule/AGENTS.md)) and fills a new key's tank;
   `OxygenSystem` resizes it when the crew buys the next level.
-- `OxygenSystem` (server, every frame): for every living server body, off the platforms (`IShipOverboardQuery`, the
-  same "overboard" that starts the drift) the air runs down a second per second, on a platform it refills to full over
+- `OxygenSystem` (server, every frame): for every living server body, where `AirZones` finds no air the tank runs down a
+  second per second, where it does it refills to full over
   `RefillSeconds`; with an empty tank every `SuffocationTickSeconds` the body takes `SuffocationDamage`
   (`DamageType.Suffocation`). A dead body's tank is kept full, so whoever comes back breathes.
 - The first flight of a run, from the start to the shop, has its own supply (`First Flight Seconds` 240): while DiveModule's
@@ -40,10 +40,18 @@ overboard query, PlayerLifeModule for the bodies and damage).
 - HUD: `OxygenView` in `GameHudWindow.prefab` (the `Oxygen` object: a bar in the top left corner, "O₂" and a
   fill in the inventory slots' frame and background, since 2026-12-20), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
   not full, the low colour pulsing below `LowShare`.
+- Where there is air (since 2026-12-20, was "on a platform"): inside a bubble (`AirZone`, the sphere's own size), adrift or
+  standing. Up to `Owned Meters` 15 past its surface the bubble alone decides; farther away, at a platform with no bubble (the
+  start platform), whoever is not overboard (`IShipOverboardQuery`) breathes. Gravity and the drift still go by the
+  overboard area, not by the bubble.
+- The bubble's look (`AirBubble` under `DivePlatform` in `DiveScene`, since 2026-12-20): a see-through sphere
+  with no collider round the shop's platform, seen from both sides (`AirBubble.shader`, look in `AirBubble.mat`). It
+  breathes slowly, and `AirBubbleRipples` sends a wave from where a player goes through it (each peer by the bodies it
+  shows; brighter for a faster player).
 - `OxygenConfiguration` (Addressables `OxygenConfiguration_Default`): `Spends Air` on since 2026-12-19 (was
   off; off: the air is never spent, the tank stays full), refill 3 s, 20 damage every 1 s, low
   below 30 %.
 
 ## Tests
 `Features.OxygenModule.Editor.Tests`: `OxygenRuleTests` (runs down off a platform, stops at zero, an empty tank fills
-over the refill time, never overfills, the share, the empty check), `AirLossRuleTests` (the edges over the last seconds, the fade with the health).
+over the refill time, never overfills, the share, the empty check), `AirLossRuleTests` (the edges over the last seconds, the fade with the health), `AirBubbleCrossingTests` (a step through the surface, either way), `AirZonesTests` (inside, just outside, far away).
