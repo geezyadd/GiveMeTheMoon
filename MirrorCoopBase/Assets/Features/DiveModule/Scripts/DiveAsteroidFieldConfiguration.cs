@@ -15,13 +15,24 @@ namespace Features.DiveModule {
             "ranges stretch with it. Keep it under the overboard limits (ShipOverboardConfiguration, " +
             "900 m): past them a rock is removed and a player put back.")]
         [SerializeField, Min(0f)] private float _outerRadius = 180f;
-        [Header("Chains: lines of rocks out of the platform to all sides (DiveAsteroidChains)")]
-        [Tooltip("How many chains lead out of the platform, spread evenly to all sides, up and down too.")]
-        [SerializeField, Min(1)] private int _chainCount = 10;
-        [Tooltip("The steepest chain: the sine of its angle up or down from level (0.75 is about 49 degrees).")]
+        [Header("Chains: spirals of rocks out of the platform to all sides (DiveAsteroidChains)")]
+        [Tooltip("How many chains lead out of the platform, spread evenly to all sides, up and down too. The fewer, the " +
+            "more rocks each one gets and the clearer its shape.")]
+        [SerializeField, Min(1)] private int _chainCount = 4;
+        [Tooltip("The steepest chain: the sine of its axis' angle up or down from level (0.75 is about 49 degrees).")]
         [SerializeField, Range(0f, 1f)] private float _chainMaxHeight = 0.75f;
-        [Tooltip("How far off its chain's line a rock may lie, metres: x next to the platform, y at the far end.")]
-        [SerializeField] private Vector2 _chainSpread = new(5f, 12f);
+        [Tooltip("How far off its place on the spiral a rock may lie, metres: x next to the platform, y at the far end.")]
+        [SerializeField] private Vector2 _chainSpread = new(3f, 13f);
+        [Tooltip("How wide a chain's spiral opens by its far end: degrees off its axis, seen from the platform. 0 makes " +
+            "the chains straight lines.")]
+        [SerializeField, Range(0f, 80f)] private float _chainSpiralAngle = 36f;
+        [Tooltip("How many times a chain winds round its axis from the platform to its far end.")]
+        [SerializeField, Min(0f)] private float _chainSpiralTurns = 2f;
+        [Tooltip("How many times longer the step between two rocks of a chain is at its far end than by the platform.")]
+        [SerializeField, Min(0.1f)] private float _chainStepGrowth = 10f;
+        [Tooltip("This share of every chain kind's rocks leaves the chains and fills the emptiest places between them, " +
+            "at its own kind's distance. 0: all stand in the chains.")]
+        [SerializeField, Range(0f, 1f)] private float _chainStrayShare = 0.2f;
         [Tooltip("Two asteroids keep at least this gap between their sizes' spheres, metres.")]
         [SerializeField, Min(0f)] private float _minGap = 1f;
         [Tooltip("Health per metre of an asteroid's size: a 1 m rock has this much, a 6 m one six times as much.")]
@@ -194,6 +205,10 @@ namespace Features.DiveModule {
         public int ChainCount => _chainCount;
         public float ChainMaxHeight => _chainMaxHeight;
         public Vector2 ChainSpread => _chainSpread;
+        public float ChainSpiralAngle => _chainSpiralAngle;
+        public float ChainSpiralTurns => _chainSpiralTurns;
+        public float ChainStepGrowth => _chainStepGrowth;
+        public float ChainStrayShare => _chainStrayShare;
         public float OuterRadius => _outerRadius;
         public float MinGap => _minGap;
         public float HealthPerMeter => _healthPerMeter;

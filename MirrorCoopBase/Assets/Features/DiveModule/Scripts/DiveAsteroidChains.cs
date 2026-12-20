@@ -1,10 +1,11 @@
 using UnityEngine;
 
 namespace Features.DiveModule {
-    // The directions of the rock chains that lead out of the platform: spread evenly round it, every next one turned by
-    // the golden angle and at another height, so some lead up, some down and no two lie close.
+    // The axes of the rock chains that lead out of the platform (DiveAsteroidSpiral winds round them): spread evenly
+    // round it, every next one turned by the golden angle and at another height, so some lead up, some down and no two
+    // lie close.
     public static class DiveAsteroidChains {
-        private const float GOLDEN_ANGLE = 2.39996323f;
+        public const float GOLDEN_ANGLE = 2.39996323f;
 
         public static Vector3 Direction(int chain, int count, float maxHeight, float turn) {
             float height = count > 1 ? Mathf.Lerp(-maxHeight, maxHeight, chain / (count - 1f)) : 0f;

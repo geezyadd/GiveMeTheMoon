@@ -59,27 +59,80 @@ namespace Features.DiveModule.Editor.Tests {
         }
 
         [Test]
-        public void RocksInChainsLieNearTheirLinesAndEveryChainGetsAsMany() {
+        public void RocksInChainsStandInARowAlongTheirSpirals() {
+            SetStrayShare(0f);
             SetSizeClasses(new DiveAsteroidSizeClass(60, 1f, 1f, new Vector2(0f, 1f), true));
-            List<Vector3> lines = Lines();
-            int[] counts = new int[_configuration.ChainCount];
+            List<DiveAsteroidPlacement> placements = Build();
+            int perChain = 60 / _configuration.ChainCount;
+            Assert.AreEqual(60, placements.Count);
+            for (int i = 0; i < placements.Count; i++) {
+                var spiral = new DiveAsteroidSpiral(_configuration, i / perChain, Turn());
+                Vector3 place = spiral.Point(spiral.ShareOf(i % perChain, perChain));
+                Assert.LessOrEqual(Vector3.Distance(place, placements[i].Position), _configuration.ChainSpread.y + 0.01f);
+            }
+        }
+
+        [Test]
+        public void ChainLeadsFromItsNearKindToItsFarOne() {
+            SetStrayShare(0f);
+            SetSizeClasses(new DiveAsteroidSizeClass(20, 4f, 4f, new Vector2(0.6f, 1f), true),
+                new DiveAsteroidSizeClass(20, 1f, 1f, new Vector2(0f, 0.4f), true));
+            float farthestSmall = 0f;
+            float nearestLarge = float.PositiveInfinity;
             foreach (DiveAsteroidPlacement placement in Build()) {
-                float nearest = float.PositiveInfinity;
-                int chain = 0;
-                for (int i = 0; i < lines.Count; i++) {
-                    float off = Vector3.Cross(placement.Position, lines[i]).magnitude;
-                    if (Vector3.Dot(placement.Position, lines[i]) <= 0f || off >= nearest)
-                        continue;
-
-                    nearest = off;
-                    chain = i;
-                }
-
-                Assert.LessOrEqual(nearest, _configuration.ChainSpread.y + 0.01f);
-                counts[chain]++;
+                float distance = placement.Position.magnitude;
+                if (placement.SizeClassIndex == 1)
+                    farthestSmall = Mathf.Max(farthestSmall, distance);
+                else
+                    nearestLarge = Mathf.Min(nearestLarge, distance);
             }
 
-            Assert.That(counts, Is.All.EqualTo(6));
+            Assert.Less(farthestSmall, nearestLarge + _configuration.ChainSpread.y * 2f);
+        }
+
+        [Test]
+        public void StraysLeaveTheChainsForEmptierPlaces() {
+            SetSizeClasses(new DiveAsteroidSizeClass(100, 1f, 1f, new Vector2(0.4f, 1f), true));
+            SetStrayShare(0.3f);
+            List<DiveAsteroidPlacement> placements = Build();
+            Assert.AreEqual(100, placements.Count);
+            float turn = Turn();
+            int outside = 0;
+            for (int i = 70; i < 100; i++) {
+                float nearestAxis = float.PositiveInfinity;
+                for (int chain = 0; chain < _configuration.ChainCount; chain++)
+                    nearestAxis = Mathf.Min(nearestAxis, Vector3.Angle(placements[i].Position, DiveAsteroidChains.Direction(
+                        chain, _configuration.ChainCount, _configuration.ChainMaxHeight, turn)));
+                outside += nearestAxis > _configuration.ChainSpiralAngle ? 1 : 0;
+            }
+
+            Assert.GreaterOrEqual(outside, 24);
+        }
+
+        [Test]
+        public void SpiralOpensAndLeadsAwayAllTheWay() {
+            Vector3 axis = DiveAsteroidChains.Direction(1, _configuration.ChainCount, _configuration.ChainMaxHeight, 0f);
+            var spiral = new DiveAsteroidSpiral(_configuration, 1, 0f);
+            for (int i = 1; i <= 10; i++) {
+                Vector3 before = spiral.Point((i - 1) * 0.1f);
+                Vector3 point = spiral.Point(i * 0.1f);
+                Assert.AreEqual(_configuration.ChainSpiralAngle * i * 0.1f, Vector3.Angle(axis, point), 0.1f);
+                Assert.Greater(point.magnitude, before.magnitude);
+            }
+        }
+
+        [Test]
+        public void StepsGrowAlongTheChain() {
+            var spiral = new DiveAsteroidSpiral(_configuration, 0, 0f);
+            float last = 0f;
+            float lastStep = 0f;
+            for (int i = 0; i < 20; i++) {
+                float length = LengthTo(spiral, spiral.ShareOf(i, 20));
+                if (i > 1)
+                    Assert.Greater(length - last, lastStep - 0.1f);
+                lastStep = length - last;
+                last = length;
+            }
         }
 
         [Test]
@@ -124,17 +177,23 @@ namespace Features.DiveModule.Editor.Tests {
         }
 
         // The chains turn with the seed's first draw, as in the layout.
-        private List<Vector3> Lines() {
-            float turn = (float)new System.Random(_configuration.Seed).NextDouble() * Mathf.PI * 2f;
-            var lines = new List<Vector3>();
-            for (int i = 0; i < _configuration.ChainCount; i++)
-                lines.Add(DiveAsteroidChains.Direction(i, _configuration.ChainCount, _configuration.ChainMaxHeight, turn));
+        private float Turn() =>
+            (float)new System.Random(_configuration.Seed).NextDouble() * Mathf.PI * 2f;
 
-            return lines;
+        private static float LengthTo(DiveAsteroidSpiral spiral, float share) {
+            float length = 0f;
+            for (int i = 0; i < 400; i++)
+                length += Vector3.Distance(spiral.Point(share * i / 400f), spiral.Point(share * (i + 1) / 400f));
+            return length;
         }
 
         private List<DiveAsteroidPlacement> Build() =>
             new DiveAsteroidLayout().Build(_configuration, Vector3.zero, 3);
+
+        private void SetStrayShare(float share) =>
+            typeof(DiveAsteroidFieldConfiguration)
+                .GetField("_chainStrayShare", BindingFlags.NonPublic | BindingFlags.Instance)
+                .SetValue(_configuration, share);
 
         private void SetSizeClasses(params DiveAsteroidSizeClass[] classes) =>
             typeof(DiveAsteroidFieldConfiguration)
