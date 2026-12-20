@@ -9,10 +9,8 @@ namespace Features.ShopModule.Scripts.Network {
     public sealed class ShopKioskInteractable : InteractableBase {
         private const string MISSING_CUSTOMER_ERROR = "{0} has no " + nameof(ShopCustomer) + ".";
 
-        [Tooltip("Where bought items appear; not used with a throw window.")]
+        [Tooltip("Where bought items that are no hand weapon appear; a hand weapon goes into the buyer's inventory.")]
         [SerializeField] private Transform _deliveryPoint;
-        [Tooltip("Set: the trader throws bought items out of here to the buyer; its forward is the way out.")]
-        [SerializeField] private Transform _throwWindow;
         [Tooltip("Open in any phase, not only while the ship stands at a station (the trader's kiosk).")]
         [SerializeField] private bool _worksInFlight;
 
@@ -21,9 +19,6 @@ namespace Features.ShopModule.Scripts.Network {
 
         public Transform DeliveryPoint =>
             _deliveryPoint;
-
-        public Transform ThrowWindow =>
-            _throwWindow;
 
         public bool WorksInFlight =>
             _worksInFlight;

@@ -1,4 +1,5 @@
 using Features.NetworkModelModule.Scripts;
+using Features.UpgradeModule;
 using Features.WeaponModule.Scripts.Core;
 using Features.WeaponModule.Scripts.Definitions;
 using Features.WeaponModule.Scripts.Hits;
@@ -20,6 +21,9 @@ namespace Features.WeaponModule.Scripts.Network {
     // A body the server spawned without an owner (a lobby pirate) is its own holder on the server: the server pulls its
     // trigger, takes its shots without a command and tells every client, the host's own client included.
     public sealed class WeaponHolderSync : NetworkBehaviour {
+        [Tooltip("What this player has bought; empty on a body that buys nothing (a pirate).")]
+        [SerializeField] private PlayerUpgrades _upgrades;
+
         [SyncVar]
         private bool _isTriggerHeld;
 
@@ -55,6 +59,8 @@ namespace Features.WeaponModule.Scripts.Network {
         public bool OwnerIsTriggerHeld => _isSentTriggerHeld;
         public Vector3 AimDirection => _aimDirection;
         public IWeapon Weapon => IsAlive(_weapon) ? _weapon : null;
+        // How fast the holder must land for the held weapon to break the rock; 0 for a weapon that does not.
+        public float LandingBreakSpeed => Weapon != null ? WeaponUpgradeRule.LandingBreakSpeed(_weapon.Definition, _upgrades) : 0f;
 
         // The peer that pulls the trigger: the owner of a player's body, or the server for a body nobody owns.
         private bool IsServerHolder => isServer && connectionToClient == null;
@@ -213,7 +219,8 @@ namespace Features.WeaponModule.Scripts.Network {
             _isDebugTriggerHeld = isHeld;
 
         private void FireOwnerShot() {
-            WeaponShotOutcome outcome = _shooter.Fire(_aim.Origin, _aim.Direction, netId);
+            WeaponShotOutcome outcome = _shooter.Fire(_aim.Origin, _aim.Direction, netId,
+                WeaponUpgradeRule.RangeMeters(_weapon.Definition, _upgrades));
             WeaponShotMessage message = WeaponShotMessage.From(outcome, _weaponIndex, ++_sequence);
             _shotPresenter.Present(_weapon.Definition, _weapon.Feel, outcome, ProjectileId(message.Sequence), spawnsCopy: isServer == false,
                 _ownColliders.Colliders);

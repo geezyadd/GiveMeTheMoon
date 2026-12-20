@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Features.ShopModule.Scripts.Core {
     // Spawns a bought item at the kiosk's delivery point, above the items already lying there, so it never
-    // spawns inside one of them, or throws it out of the trader's window.
+    // spawns inside one of them.
     public sealed class ShopItemSpawnService : IShopItemSpawnService {
         private const int MAX_DELIVERY_COLLIDERS = 32;
         private const float GOLDEN_ANGLE_DEGREES = 137.5f;
@@ -28,18 +28,6 @@ namespace Features.ShopModule.Scripts.Core {
                 + Vector3.up * (itemsThere * _shopKioskConfiguration.DeliveryStackStep);
             GameObject instance = Object.Instantiate(itemPrefab.gameObject, position, deliveryPoint.rotation);
             NetworkServer.Spawn(instance);
-        }
-
-        public Rigidbody ThrowToBuyer(Grabbable itemPrefab, Transform window, Vector3 buyer) {
-            GameObject instance = Object.Instantiate(itemPrefab.gameObject, window.position, Random.rotationUniform);
-            NetworkServer.Spawn(instance);
-            Vector3 target = ShopThrowPath.Target(window.position, window.forward, buyer, _shopKioskConfiguration.ThrowShortOfBuyer,
-                _shopKioskConfiguration.ThrowLeastDistance, _shopKioskConfiguration.ThrowMostDegrees);
-            instance.GetComponent<Grabbable>().ServerLaunch(
-                ShopThrowPath.Velocity(window.position, target, _shopKioskConfiguration.ThrowSeconds, Physics.gravity));
-            Rigidbody body = instance.GetComponent<Rigidbody>();
-            body.angularVelocity = Random.onUnitSphere * (_shopKioskConfiguration.ThrowSpinDegreesPerSecond * Mathf.Deg2Rad);
-            return body;
         }
 
         private int CountItemsAt(Vector3 point) {

@@ -1,14 +1,13 @@
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.DiveModule;
 using Features.NetworkModelModule.Scripts;
-using Features.WeaponModule.Scripts.Core;
 using Features.WeaponModule.Scripts.Network;
 using Mirror;
 using UnityEngine;
 using Zenject;
 
 namespace Features.GrappleModule {
-    // A weapon with a landing break speed (the impact drill) breaks the rock its holder lands on: flown in on the rope
+    // A weapon with a landing break speed (the drill with its impact upgrade) breaks the rock its holder lands on: flown in on the rope
     // with the feet planted there, at least that fast and with the trigger held (the drill boring) as it lands; a landing
     // without it is spent, so pressing the trigger afterwards only bores. The owner's peer, which simulates the body, sees the
     // landing (GrappleLandingImpact) and asks; the server checks the plant, the weapon, its trigger and that the body is there, and
@@ -23,13 +22,7 @@ namespace Features.GrappleModule {
         private IPlayerIdentityService _playerIdentityService;
         private double _hookTime;
 
-        // How fast the holder must land for the held weapon to break the rock; 0 for a weapon that does not.
-        private float BreakSpeed {
-            get {
-                IWeapon weapon = _weaponHolder.Weapon;
-                return weapon != null ? weapon.Definition.LandingBreakSpeed : 0f;
-            }
-        }
+        private float BreakSpeed => _weaponHolder.LandingBreakSpeed;
 
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration, IPlayerIdentityService playerIdentityService) {

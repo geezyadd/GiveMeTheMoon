@@ -20,6 +20,15 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [Tooltip("The crew upgrade whose value the damage per hit is multiplied by; empty: none.")]
         [SerializeField] private UpgradeDefinition _damageUpgrade;
         [SerializeField, Min(0f)] private float _rangeMeters;
+        [Header("Beam")]
+        [Tooltip("The holder's upgrade whose value is how far the weapon reaches, metres, when that is more than its own range: " +
+            "a shot past its own range is a beam. Empty: none.")]
+        [SerializeField] private UpgradeDefinition _beamUpgrade;
+        [Tooltip("A strike farther from the hand than this is the beam's, metres: a little over the weapon's own range.")]
+        [SerializeField, Min(0f)] private float _beamFromMeters;
+        [Tooltip("The share of its damage a dive rock's plain stone takes from the beam; its veins take all of it.")]
+        [SerializeField, Range(0f, 1f)] private float _beamPlainDamageShare = 1f;
+        [Header("Parts")]
         [SerializeReference, WeaponPartPicker] private IWeaponFireModeDefinition _fireMode;
         [SerializeReference, WeaponPartPicker] private IShotDeliveryDefinition _delivery;
         [SerializeReference, WeaponPartPicker] private IHitEffect[] _hitEffects = Array.Empty<IHitEffect>();
@@ -36,15 +45,18 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [Header("Landing on a rock")]
         [Tooltip("A holder who flies in on the rope and plants on a rock at least this fast, m/s, breaks it at the landing; 0: never.")]
         [SerializeField, Min(0f)] private float _landingBreakSpeed;
+        [Tooltip("The holder's upgrade that switches the landing break on (a value over 0); empty: always on.")]
+        [SerializeField] private UpgradeDefinition _landingBreakUpgrade;
         [Header("Breaking a target by time")]
         [Tooltip("Each hit takes at least this share of the target's whole durability, whatever its size, on targets " +
             "that count it (the dive rocks): 0.25 breaks any of them in four hits. 0: only the damage per hit.")]
         [SerializeField, Range(0f, 1f)] private float _durabilitySharePerHit;
+        [Tooltip("The holder's upgrade that switches the share on (a value over 0); empty: always on.")]
+        [SerializeField] private UpgradeDefinition _crushUpgrade;
+        [Tooltip("The air such a hit burns off the platforms when the share is more than its damage, seconds of the tank (OxygenModule).")]
+        [SerializeField, Min(0f)] private float _airPerCrushingHit;
         [Tooltip("The share of its damage a dive rock's plain stone takes; its veins take all of it. 1: the same everywhere.")]
         [SerializeField, Range(0f, 1f)] private float _plainDamageShare = 1f;
-        [Tooltip("The air the holder burns while the trigger is held off the platforms, seconds of the tank per second, " +
-            "on top of the breathing (OxygenModule). 0: none.")]
-        [SerializeField, Min(0f)] private float _airPerSecond;
         [Header("Projectile")]
         [Tooltip("The projectile each shot launches; empty for a weapon whose shots land at once (hitscan).")]
         [SerializeField] private ProjectileDefinition _projectile;
@@ -66,7 +78,13 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public float LandingBreakSpeed => _landingBreakSpeed;
         public float DurabilitySharePerHit => _durabilitySharePerHit;
         public float PlainDamageShare => _plainDamageShare;
-        public float AirPerSecond => _airPerSecond;
+        public float AirPerCrushingHit => _airPerCrushingHit;
+        public UpgradeDefinition BeamUpgrade => _beamUpgrade;
+        public float BeamFromMeters => _beamFromMeters;
+        public float BeamPlainDamageShare => _beamPlainDamageShare;
+        public UpgradeDefinition LandingBreakUpgrade => _landingBreakUpgrade;
+        public UpgradeDefinition CrushUpgrade => _crushUpgrade;
+        public bool HasUpgrades => _damageUpgrade != null || _beamUpgrade != null || _landingBreakUpgrade != null || _crushUpgrade != null;
         public ProjectileDefinition Projectile => _projectile;
     }
 }

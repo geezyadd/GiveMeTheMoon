@@ -37,6 +37,7 @@ namespace Features.DiveModule {
         private Features.VfxModule.IVfxService _vfx;
         private IAudioService _audio;
         private DiveRockShineSound _shineSound;
+        private WeaponCrushModel _crush;
 
         // Server: the rock ran out of health and is about to be removed (it is still whole and in its place).
         public event System.Action<DiveAsteroidHealth> ServerBroken;
@@ -70,7 +71,9 @@ namespace Features.DiveModule {
                                         IFieldRockBreakEffectPool breakEffects,
                                         DiveRockBreakModel breakModel,
                                         Features.VfxModule.IVfxService vfx,
-                                        IAudioService audio) {
+                                        IAudioService audio,
+                                        WeaponCrushModel crush) {
+            _crush = crush;
             _configuration = configuration;
             _weaponTargetRegistry = weaponTargetRegistry;
             _breakEffects = breakEffects;
@@ -109,7 +112,10 @@ namespace Features.DiveModule {
             ServerLastShooter = hit.Shooter;
             ServerLastWeaponId = hit.WeaponId;
             // A weapon that breaks by time takes a share of the rock, whatever its size.
-            float damage = Mathf.Max(hit.Damage, hit.DurabilityShare * MaxHealth);
+            float crushed = hit.DurabilityShare * MaxHealth;
+            if (IsAlive && crushed > hit.Damage)
+                _crush.Report(hit.Shooter, hit.CrushAirSeconds);
+            float damage = Mathf.Max(hit.Damage, crushed);
             if (IsAlive && _veins != null && _veins.ServerTryHit(hit, damage)) {
                 ServerFirstHitTime = Mathf.Min(ServerFirstHitTime, Time.time);
                 return;

@@ -629,7 +629,6 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _life: {fileID: 1398678206992027593}
-  _head: {fileID: 8502467644027034660}
 --- !u!114 &7796742713216826431
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -660,6 +659,7 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
+  _upgrades: {fileID: 3058527501144875951}
 --- !u!114 &952212633973718306
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1882,12 +1882,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3797132301130579957}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.6984072, y: -0, z: -0, w: 0.71570075}
-  m_LocalPosition: {x: 0, y: -0.0034735892, z: -0.142003}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.7071067, y: -0, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: 0, y: 0.27110174, z: -0.13610289}
+  m_LocalScale: {x: 1, y: 1.0000001, z: 0.99999994}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 339345824794077033}
+  m_Father: {fileID: 3959078609494467023}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!198 &1528415663802475446
 ParticleSystem:
@@ -1962,7 +1962,7 @@ ParticleSystem:
       m_PreInfinity: 2
       m_PostInfinity: 2
       m_RotationOrder: 4
-  moveWithTransform: 1
+  moveWithTransform: 0
   moveWithCustomTransform: {fileID: 0}
   scalingMode: 1
   randomSeed: 0
@@ -2025,7 +2025,7 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 8
+      scalar: 7
       minScalar: 5
       maxCurve:
         serializedVersion: 2
@@ -2521,7 +2521,7 @@ ParticleSystem:
     serializedVersion: 6
     enabled: 1
     type: 4
-    angle: 10
+    angle: 5
     length: 5
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
@@ -2726,7 +2726,7 @@ ParticleSystem:
     rateOverTime:
       serializedVersion: 2
       minMaxState: 0
-      scalar: 80
+      scalar: 90
       minScalar: 10
       maxCurve:
         serializedVersion: 2
@@ -3933,7 +3933,7 @@ ParticleSystem:
         m_RotationOrder: 4
     inWorldSpace: 0
   InheritVelocityModule:
-    enabled: 1
+    enabled: 0
     m_Mode: 0
     m_Curve:
       serializedVersion: 2
@@ -4269,7 +4269,7 @@ ParticleSystem:
       m_Bits: 4294967295
     influenceList: []
   ClampVelocityModule:
-    enabled: 1
+    enabled: 0
     x:
       serializedVersion: 2
       minMaxState: 0
@@ -7520,7 +7520,7 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 21a54f286c767d447a82a8ee1d7807d9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2325414242667656101}
-    - targetCorrespondingSourceObject: {fileID: -3920193357489317490, guid: 21a54f286c767d447a82a8ee1d7807d9, type: 3}
+    - targetCorrespondingSourceObject: {fileID: 8925093049824960296, guid: 21a54f286c767d447a82a8ee1d7807d9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4516206261311499211}
     - targetCorrespondingSourceObject: {fileID: 3936728511809891969, guid: 21a54f286c767d447a82a8ee1d7807d9, type: 3}

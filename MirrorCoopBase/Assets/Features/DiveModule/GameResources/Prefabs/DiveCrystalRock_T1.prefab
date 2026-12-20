@@ -103,6 +103,8 @@ GameObject:
   - component: {fileID: 5578503979053555961}
   - component: {fileID: 7597085942444834840}
   - component: {fileID: 1185587447662782712}
+  - component: {fileID: 1211811800876860939}
+  - component: {fileID: 7992692713905957435}
   m_Layer: 0
   m_Name: DiveCrystalRock_T1
   m_TagString: Untagged
@@ -267,6 +269,7 @@ MonoBehaviour:
   _cracks: {fileID: 0}
   _asteroid: {fileID: 2901106628269338637}
   _glow: {fileID: 1185587447662782712}
+  _veins: {fileID: 7992692713905957435}
 --- !u!114 &1185587447662782712
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -282,7 +285,40 @@ MonoBehaviour:
   _rock: {fileID: 7772016117862585753}
   _crystals: {fileID: 4276175844831615018}
   _shafts: {fileID: 3018804071121463066}
+  _hasVeins: 1
   _innerLight: {fileID: 3023984950532496444}
+--- !u!114 &1211811800876860939
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3173013774683220817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abd5f38cf75d4923befedbe7d8782bd6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _shafts: {fileID: 3018804071121463066}
+--- !u!114 &7992692713905957435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3173013774683220817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36fcef9ad69047f4c88b52df803d8b16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _asteroid: {fileID: 2901106628269338637}
+  _health: {fileID: 7597085942444834840}
+  _light: {fileID: 1211811800876860939}
+  _shafts: {fileID: 6475616207566021388}
 --- !u!1 &4117140589975871206
 GameObject:
   m_ObjectHideFlags: 0

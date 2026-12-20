@@ -16,7 +16,11 @@ MonoBehaviour:
   _displayName: Crusher drill
   _shotsPerSecond: 10
   _damagePerHit: 3
+  _damageUpgrade: {fileID: 0}
   _rangeMeters: 3
+  _beamUpgrade: {fileID: 0}
+  _beamFromMeters: 0
+  _beamPlainDamageShare: 1
   _fireMode:
     rid: 6934439823786377568
   _delivery:
@@ -29,8 +33,11 @@ MonoBehaviour:
   _impactPushSpeed: 0
   _impactKnockdownSeconds: 0
   _landingBreakSpeed: 0
+  _landingBreakUpgrade: {fileID: 0}
   _durabilitySharePerHit: 0.05
-  _airPerSecond: 5
+  _crushUpgrade: {fileID: 0}
+  _airPerCrushingHit: 0.5
+  _plainDamageShare: 1
   _projectile: {fileID: 0}
   references:
     version: 2

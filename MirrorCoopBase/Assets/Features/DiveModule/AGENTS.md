@@ -51,7 +51,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   its own prefab `DiveCrystalRock_T0..T4` through the spawner's `Shape Sets` (by the class's name; a class with no set
   gets a common shape). A size class can **fall apart** when it breaks (`Shard Class Name`, `Shard Count`, `Crystal
   Count`, `Crystal Length`): T4 → 2 × T3 → 2 × T2 → 2 × T1 → 2 × T0, and 6 / 5 / 4 / 3 / 2 crystals from T4 down to T0
-  (T0 leaves crystals only). Health from T0 to T4: 15 / 150 / 450 / 1200 / 3000 (since 2026-12-20, was 15 / 25 / 35 / 50 / 75), so
+  (T0 leaves crystals only). Health from T0 to T4: 15 / 200 / 450 / 1200 / 3000 (since 2026-12-20, was 15 / 25 / 35 / 50 / 75), so
   big rocks can be drilled from the start but pay badly until the drill is upgraded. `DiveAsteroidHealth.ServerBroken` → `DiveAsteroidBreakup` (server, next to the spawner):
   the smaller rocks start a little inside each other (`Shard Overlap` 0.3, since 2026-12-19; before, just clear of each
   other), are pushed apart (`Shard Speed` 3 m/s, was 1.5; the physics pushes what overlaps at most `Shard Push Apart
@@ -263,17 +263,17 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   van's counter: QuickOutline writes into UV3, which the van's shader reads.
 
 ## Veins of the big rocks (2026-12-20, branch `feature/dive-veins`)
-Light shines out of a big crystal rock in the places to drill, from the start: T2 two veins, T3 three, T4 four (`Vein Count`
+Light shines out of a big crystal rock in the places to drill, from the start: T1 one vein (since 2026-12-20, with health 150 → 200), T2 two, T3 three, T4 four (`Vein Count`
 of the size class, at most 4, `DiveRockVeinLight.MAX_VEINS`). Drilling a vein breaks the rock `Damage Multiplier` (4) times
 faster than its plain stone; its light grows as it is drilled; an open vein bursts, goes dark and takes its share of the
 rock's health with it, the last one breaks the rock. The glowing orange marks of the first version are gone (2026-12-20).
-- `DiveRockVeins` (on the T2-T4 prefabs, synced list of `DiveRockVein`): at the spawn the server picks rich spots among the
+- `DiveRockVeins` (on the T1-T4 prefabs, synced list of `DiveRockVein`): at the spawn the server picks rich spots among the
   roots of the rock's light shafts, far from each other (`DiveRockVeinRule.PickSpots`); a hit within `Hit Reach Share` (0.25) is the vein's.
 - `DiveRockVeinLight`: gives the veins to `CrystalLightShaft.shader`, which then shows only the shafts within `Light Reach Share`
   (0.16) of one, whatever the rock's glow, fanned out (`_VeinFan`) so a vein reads from the front too; `Light` 1 untouched to
   3.4 about to open scales their length and brightness; their mint colour, apart from the yellow-green crystals, is the material's `Vein Color`. Rocks without veins keep the glow by damage.
-- **Tools**: the laser reaches 25 m (was 8) and does 0.35 of its damage to plain stone (`WeaponDefinition.Plain Damage
-  Share`, every rock); the impact drill's fast landing opens the nearest vein instead of the whole rock, a rock without veins
+- **The drill's upgrades**: the laser reaches 25 m and does 0.35 of the damage to plain stone (`WeaponDefinition` `Beam Plain
+  Damage Share`, every rock); a fast landing with the impact upgrade opens the nearest vein instead of the whole rock, a rock without veins
   breaks whole as before; the crusher breaks any rock in 2 s as before.
 - Run log: `vein_opened` (who, tool, how many open), `veins` count, `veins=open/all` in `rock_broken`.
 - Checked on the host with damage 4: a T3's vein opens in 2.6 s with the drill and with the laser from 18 m; 3 s on its stone take

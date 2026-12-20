@@ -89,8 +89,12 @@ namespace Features.PlayerLifeModule.Scripts {
         }
 
         [Server]
-        public void ServerSetLifeState(PlayerLifeState state) =>
+        public void ServerSetLifeState(PlayerLifeState state) {
+            bool isRevived = LifeState == PlayerLifeState.Dead && state == PlayerLifeState.Alive;
             _damageable.ServerSetLifeState(state);
+            if (isRevived)
+                _heldItemRelease.ServerTakeOut();
+        }
 
         // Every peer, the owner whose client moves the body included, jumps straight to the pose instead of
         // interpolating there from where the player died; the copies wait there for the owner's packets.
@@ -100,7 +104,7 @@ namespace Features.PlayerLifeModule.Scripts {
 
         [Server]
         public void ServerApplyDeath() {
-            _heldItemRelease.ServerDropEverything();
+            _heldItemRelease.ServerPutAway();
             _shipRiderRelease.ServerReleaseRider(netIdentity);
         }
 

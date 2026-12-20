@@ -292,6 +292,7 @@ GameObject:
   - component: {fileID: 8164678883722652624}
   - component: {fileID: 2812681457363153129}
   - component: {fileID: 4874571606723874094}
+  - component: {fileID: 6590273638722778849}
   m_Layer: 7
   m_Name: LaserItem
   m_TagString: Untagged
@@ -530,8 +531,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _muzzle: {fileID: 328818437607843555}
+  _beam: {fileID: 6590273638722778849}
+--- !u!114 &6590273638722778849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2536453138377315570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51976d24aa8d2b244b392f3ebe607583, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _muzzle: {fileID: 328818437607843555}
   _beam: {fileID: 6014148089396240536}
-  _beamWidth: 0.14
+  _fromMeters: 0
+  _beamWidth: 0.07
   _beamTremble: 0.35
   _beamHoldSeconds: 0.18
   _beamFollowSeconds: 0.05

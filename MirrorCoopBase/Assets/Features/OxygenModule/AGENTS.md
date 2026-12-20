@@ -6,7 +6,7 @@ here, not in the root file.
 ## The idea
 The space-dive prototype's timer (2026-12-15): a player off the platforms breathes from a tank; back on a platform the
 tank refills. An empty tank hurts every second until the player dies or gets back. The backpack's bursts
-([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) and the crusher drill spend the same air.
+([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) and the drill's crusher spend the same air.
 
 ## Status
 Prototype. Checked on the host in Play mode in `DiveScene`: placed 45 m off the platform the air ran down 30 → 0 in
@@ -22,14 +22,15 @@ overboard query, PlayerLifeModule for the bodies and damage).
   `NetworkModelModule/GameResources/Definitions/PlayerOxygen.asset`, generated into `Scripts/Generated`): `Oxygen`
   (seconds of air left) and `TankSeconds` (a full tank). A rejoin with the same key gets the air back.
 - `PlayerOxygen` (the bridge, on `DummyPlayer`, before `PlayerLifeBody`): on server start sets the tank size from the
-  player's tank upgrade (`Tank Upgrade` in the configuration, 15 / 25 / 40 / 60 s since 2026-12-20, [UpgradeModule](../UpgradeModule/AGENTS.md)) and fills a new key's tank;
+  player's tank upgrade (`Tank Upgrade` in the configuration, 20 / 25 / 40 / 60 s since 2026-12-20, [UpgradeModule](../UpgradeModule/AGENTS.md)) and fills a new key's tank;
   `OxygenSystem` resizes it when the crew buys the next level.
 - `OxygenSystem` (server, every frame): for every living server body, where `AirZones` finds no air the tank runs down a
   second per second, where it does it refills to full over
   `RefillSeconds`; with an empty tank every `SuffocationTickSeconds` the body takes `SuffocationDamage`
   (`DamageType.Suffocation`). A dead body's tank is kept full, so whoever comes back breathes.
-- What else burns the air goes through `PlayerOxygen.ServerSpend`. `WeaponAirSystem` (server): while a trigger is held off
-  the platforms, the weapon's `WeaponDefinition` `Air Per Second` (the crusher drill, 5); `tool_air_s` in the run log.
+- What else burns the air goes through `PlayerOxygen.ServerSpend`. `WeaponCrushAirSystem` (server): a hit that crushes a
+  rock off the platforms (`WeaponCrushModel`, reported by `DiveAsteroidHealth`) burns the weapon's `Air Per Crushing Hit` (the
+  drill's crusher, 0.5, about 5 a second); drilling that needs no crushing burns none; `tool_air_s` in the run log.
 - The first flight of a run, from the start to the shop, has its own supply (`First Flight Seconds` 150 since 2026-12-20,
   was 240: enough without hurrying, see DiveTutorialModule): while DiveModule's
   `DiveFirstFlightModel` has the player, the tank is that big.

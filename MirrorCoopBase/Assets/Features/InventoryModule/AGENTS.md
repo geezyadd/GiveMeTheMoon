@@ -44,8 +44,9 @@ talks to it through `IHeldItemStorage`, which `PlayerInventory` binds on the han
 - **The item leaves its slot** whenever it leaves the hand for the world (`GrabController.ServerReleaseHeld` asks the
   storage to forget it first): drop, throw, knockdown drop of a weapon, install / consume, destroyed under the hand. A
   stowed item that is despawned leaves its slot too (`HeldItemRegistry` → `GrabController.ServerForgetCarried`).
-- **Death** (`PlayerLifeBody.ServerApplyDeath` → `IHeldItemRelease.ServerDropEverything`) and **leaving**
-  (`PlayerInventory.OnStopServer`) drop every slot item around the hand point within `DropScatterRadius`. A rejoining
+- **Death** keeps the slots (since 2026-12-20, was: drops everything): `PlayerLifeBody.ServerApplyDeath` → `IHeldItemRelease.ServerPutAway`
+  empties the hand, the revival (`ServerTakeOut`) puts the selected item back into it; a held item that is in no slot drops.
+- **Leaving** (`PlayerInventory.OnStopServer`) drops every slot item around the hand point within `DropScatterRadius`. A rejoining
   player's entry is reset to empty on spawn (`ServerResetSlots`); nothing is saved.
 - Input is ignored while the controls are blocked (a window, death), seated (`IsHeld`) or knocked down.
 

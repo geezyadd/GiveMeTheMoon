@@ -18,8 +18,8 @@ OxygenModule, UpgradeModule, RunLogModule.Contracts, Mirror, Zenject).
   2 s), how long it pushes (0.3 s), the gap between two (0.5 s), and how far bursts in a row add up (1.5 of one).
 - `PlayerBackpackFlight` (on `DummyPlayer`): the owner's peer pushes its own body at once (`BackpackBurst`, pure; it never
   brakes a faster body), the server takes the air (`PlayerOxygen.ServerSpend`), the other peers see the jet
-  (`BackpackJet` on the chest bone: the trail of the trader's van, `ShopVanTrail`, made smaller and short; always down along
-  the body, whatever way the burst goes). No burst while standing on a rock, knocked down, or with less air than it burns.
+  (`BackpackJet` on the main bone, `Hips`: the trail of the trader's van, `ShopVanTrail`, made smaller and short; it blows straight down
+  that bone and lives in its space, so it stays along the body however it turns and whatever way the burst goes). No burst while standing on a rock, knocked down, or with less air than it burns.
 - The move keys do not push a player adrift since 2026-12-20 (`Move Keys Push` in `ShipOverboardConfiguration_Default`): out of the rope's
   reach and with no backpack a player hangs there until the air runs out. The debug window's Flight checkbox turns the push on.
 - The hint "Backpack burst" shows in the corner while a burst is possible (`BackpackHintModel` → `FlightHintModel`).

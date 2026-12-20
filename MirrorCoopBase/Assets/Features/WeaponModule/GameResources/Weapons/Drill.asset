@@ -18,6 +18,9 @@ MonoBehaviour:
   _damagePerHit: 1
   _damageUpgrade: {fileID: 11400000, guid: c1f4d39febaaf044f848cc8ce8bda588, type: 2}
   _rangeMeters: 3
+  _beamUpgrade: {fileID: 11400000, guid: 3dcc2e0a203276a43a4f4a4e85b5b748, type: 2}
+  _beamFromMeters: 4.5
+  _beamPlainDamageShare: 0.35
   _fireMode:
     rid: 6934439823786377568
   _delivery:
@@ -29,8 +32,12 @@ MonoBehaviour:
   _reloadSeconds: 1.5
   _impactPushSpeed: 0
   _impactKnockdownSeconds: 0
-  _landingBreakSpeed: 0
-  _durabilitySharePerHit: 0
+  _landingBreakSpeed: 45
+  _landingBreakUpgrade: {fileID: 11400000, guid: 8fdecd0909d555e4b88dd7515f81b737, type: 2}
+  _durabilitySharePerHit: 0.05
+  _crushUpgrade: {fileID: 11400000, guid: 9b78da3a1e6b21b4ea8face95f06bc3c, type: 2}
+  _airPerCrushingHit: 0.5
+  _plainDamageShare: 1
   _projectile: {fileID: 0}
   references:
     version: 2

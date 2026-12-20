@@ -91,7 +91,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   collider, so the feet hang over them.
 - `GrappleAim` is the crosshair's ray (the exact line, or with the aim assist).
 - **Landing that breaks the rock (since 2026-12-19)**: `GrappleLandingBreak` (NetworkBehaviour on `DummyPlayer`; refs: the
-  grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the impact drill),
+  grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the drill with its impact upgrade),
   the owner's peer watches the flight in to a planted spot; once the body came in at least that fast and is within
   `Landing Touch Distance` 1 m of its spot, or within `Landing Near Distance` 3 m and stopped by the rock
   (`GrappleLandingImpact`, pure), and the trigger is held (the drill is boring; landing without it only lands, and pressing it afterwards only bores), it

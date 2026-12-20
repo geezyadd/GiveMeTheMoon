@@ -27,7 +27,7 @@ namespace Features.GrabModule.Scripts {
             _reach = reach;
         }
 
-        // An item held at disconnect or death drops where the player was; nothing stays in an offline player's hand.
+        // An item held at disconnect drops where the player was; nothing stays in an offline player's hand.
         public override void OnStopServer() {
             if (Bound != null)
                 ServerReleaseHeld();
@@ -68,7 +68,7 @@ namespace Features.GrabModule.Scripts {
             ServerSetHeldItemNetId(0);
         }
 
-        // Death: the hand and everything the player carries drop where the player was.
+        // The hand and everything the player carries drop where the player is.
         [Server]
         public void ServerDropEverything() {
             if (_storage != null)
@@ -100,6 +100,26 @@ namespace Features.GrabModule.Scripts {
 
             ServerReleaseHeld();
             NetworkServer.Destroy(held.gameObject);
+        }
+
+        // Death: the hand is empty while dead. What lies in the player's slots stays with them, anything else drops.
+        [Server]
+        public void ServerPutAway() {
+            if (_storage == null || _storage.ServerStow() == false)
+                ServerReleaseHeld();
+        }
+
+        [Server]
+        public void ServerTakeOut() =>
+            _storage?.ServerTakeOut();
+
+        // One of the items the player has (CollectItems), in the hand or stowed, is loose again.
+        [Server]
+        public void ServerLetGo(Grabbable item) {
+            if (item == Held)
+                ServerReleaseHeld();
+            else
+                _storage?.ServerForget(item.netId);
         }
 
         // One of the items the player has (CollectItems), in the hand or stowed, is used up.

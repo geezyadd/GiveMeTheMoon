@@ -17,7 +17,7 @@ namespace Features.BackpackFlightModule {
         [SerializeField] private CharacterDrift _drift;
         [SerializeField] private PlayerUpgrades _upgrades;
         [SerializeField] private PlayerOxygen _oxygen;
-        [Tooltip("The jet on the player's back; it stands on the chest bone so that it blows down along the body.")]
+        [Tooltip("The jet on the player's back; it stands on the main bone (Hips) and lives in its space, so that it blows down along the body.")]
         [SerializeField] private ParticleSystem _jet;
 
         private BackpackFlightConfiguration _configuration;

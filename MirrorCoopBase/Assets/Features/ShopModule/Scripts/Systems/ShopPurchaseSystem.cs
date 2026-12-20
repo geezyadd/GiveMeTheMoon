@@ -13,7 +13,7 @@ namespace Features.ShopModule.Scripts.Systems {
         private readonly IShopPurchaseService _shopPurchaseService;
         private readonly IShopTreeService _shopTreeService;
         private readonly IShopItemSpawnService _shopItemSpawnService;
-        private readonly IShopThrowSystem _shopThrowSystem;
+        private readonly IShopToolHandout _shopToolHandout;
         private readonly IShopAccessService _shopAccessService;
         private readonly IShopModuleSlotRule _shopModuleSlotRule;
         private readonly ShopVisitModel _shopVisitModel;
@@ -28,7 +28,7 @@ namespace Features.ShopModule.Scripts.Systems {
             IShopPurchaseService shopPurchaseService,
             IShopTreeService shopTreeService,
             IShopItemSpawnService shopItemSpawnService,
-            IShopThrowSystem shopThrowSystem,
+            IShopToolHandout shopToolHandout,
             IShopAccessService shopAccessService,
             IShopModuleSlotRule shopModuleSlotRule,
             ShopVisitModel shopVisitModel,
@@ -40,7 +40,7 @@ namespace Features.ShopModule.Scripts.Systems {
             _shopPurchaseService = shopPurchaseService;
             _shopTreeService = shopTreeService;
             _shopItemSpawnService = shopItemSpawnService;
-            _shopThrowSystem = shopThrowSystem;
+            _shopToolHandout = shopToolHandout;
             _shopAccessService = shopAccessService;
             _shopModuleSlotRule = shopModuleSlotRule;
             _shopVisitModel = shopVisitModel;
@@ -88,13 +88,11 @@ namespace Features.ShopModule.Scripts.Systems {
                 upgrades.ServerRecordHandWeapons(ShopHandWeaponsBought.With(upgrades.HandWeaponsBought, handWeapon));
                 _runLog.Write("bought", buyer.Identity.connectionToClient, $"what={_shopCatalog.HandWeapons[handWeapon].Id} price={result.Price} balance={wallet.Balance}");
                 _runLog.Count("spent", buyer.Identity.connectionToClient, result.Price);
+                _shopToolHandout.ServerGive(_shopCatalog.HandWeapons[handWeapon], buyer);
+                return;
             }
 
-            if (visit.ThrowWindow != null)
-                _shopThrowSystem.Add(buyer.Identity.netId,
-                    new ShopThrowOrder(result.ItemPrefab, visit.ThrowWindow, buyer.Identity, buyer.Position));
-            else
-                _shopItemSpawnService.SpawnAtDelivery(result.ItemPrefab, visit.DeliveryPoint);
+            _shopItemSpawnService.SpawnAtDelivery(result.ItemPrefab, visit.DeliveryPoint);
         }
 
         // An upgrade is the buyer's own, paid from the crew's money, and works at once: nothing is handed out.

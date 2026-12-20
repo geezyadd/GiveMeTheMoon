@@ -15,9 +15,12 @@ namespace Features.WeaponModule.Contracts {
         public float DurabilityShare { get; }
         // The share of the damage the target's plain body takes, for targets with weak spots (a rock's veins); 1: all.
         public float PlainDamageShare { get; }
+        // The air the shooter burns, seconds, when the durability share is what this hit takes.
+        public float CrushAirSeconds { get; }
 
         public WeaponHit(ulong targetId, Vector3 point, Vector3 normal, float damage, PlayerKey shooter, string weaponId,
-            float durabilityShare = 0f, float plainDamageShare = 1f) {
+            float durabilityShare = 0f, float plainDamageShare = 1f, float crushAirSeconds = 0f) {
+            CrushAirSeconds = crushAirSeconds;
             PlainDamageShare = plainDamageShare;
             DurabilityShare = durabilityShare;
             TargetId = targetId;
