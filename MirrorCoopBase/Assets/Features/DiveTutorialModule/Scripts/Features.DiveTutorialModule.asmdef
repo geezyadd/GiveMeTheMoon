@@ -3,6 +3,7 @@
     "rootNamespace": "Features.DiveTutorialModule",
     "references": [
         "Features.DiveModule",
+        "Features.CutsceneModule",
         "Features.GrappleModule",
         "Features.HintModule",
         "Features.HintModule.Contracts",

@@ -88,6 +88,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<CameraFieldOfViewModel>().AsSingle();
             Container.Bind<FreeCameraModel>().AsSingle();
             Container.Bind<CinematicCameraModel>().AsSingle();
+            Container.Bind<Features.CutsceneModule.CutsceneStage>().AsSingle();
             Container.Bind<PlayerNameplateVisibilityModel>().AsSingle();
             Container.Bind<LocalAppearanceModel>().AsSingle();
             Container.Bind<CustomizationWindowModel>().AsSingle();

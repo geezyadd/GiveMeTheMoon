@@ -214,6 +214,19 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   turns the player to the planet (`CharacterMovableBase.SetOwnerLook`: blocked controls freeze the body's facing) and hides the HUD. A player who comes after the blast began gets no shot: the planet is gone and the remains stand in place
   (`ShowBlownUp`). No skip yet; other players' name plates stay. Checked on the host from the lobby's start, not with two
   players.
+- **The shop flies in** (2026-12-20, `Scripts/ShopArrival`): until the crew has gathered on `DivePlatform` (DiveTutorialModule's
+  `DiveGathering` starts it) there is no shop. Then the cutscene `DiveShopArrival` (on `DivePlatform`, a CutsceneModule
+  `NetworkCutscene`): the crew is put in a row on `DiveShopPlaces`, the trader's van flies in on one curve right onto its
+  place (`DiveShopFlight`, pure, from the numbers of `DiveShopFlightShape`), and the camera glides back to the player; about 13 s.
+  It looks heavy because nothing of the landing is drawn by hand: the body hangs on soft springs (`DiveShopSway`), its
+  own braking throws the nose down (about 3.6 degrees), the end of the fall presses it into its cushion (about 0.2 m),
+  turns lean it, and it sways calm within 3 s of standing. Its way is clear: the curve is chosen to pass the planet's
+  remains, and `DiveAsteroidField` puts no rock nearer to it than `_wayRadius` (change the curve: check the remains again;
+  a rock the players pull into it is not handled). All numbers are on the component. `DiveShopCraft`
+  (on `ShopKiosk`) hides the van, the seller and the counter, flies them, and opens the shop (colliders, `CrystalTrader`)
+  when it stands. The place is where the scene has the van. The smoke behind it is `GameResources/ShopArrival/ShopVanTrail`, the smoke of
+  the debris in `ExplosionBurstFiery` (`SmokeOutside02`), in world space, by the metre flown. A run that starts at the
+  shop has it there at once. No sound yet.
 - **The path of rocks** (`DiveRockPath`, next to `DiveAsteroidField`, which has it pick the places with the field:
   `DiveRockPathLayout`, pure): 11 crystal rocks from the spawn point to `End Distance` 205 m from the centre, 100-140 m apart
   along the straight line since 2026-12-19 (was 50-70, 23 rocks; 106-146 m really: the path winds 45 m to the sides and 20 m up and down). T3 (20 t), every fifth a

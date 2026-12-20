@@ -1,7 +1,5 @@
-using Features.CameraModule.Scripts.Models;
-using Features.CharacterMovableModule.Scripts.Models;
+using Features.CutsceneModule;
 using Features.DiveModule.Planet;
-using Features.MvpModule;
 using UnityEngine;
 using Zenject;
 
@@ -19,10 +17,7 @@ namespace Features.DiveModule.Opening {
         [Tooltip("How far up the player looks when the controls come back, degrees.")]
         [SerializeField] private float _endLookUpDegrees = 8f;
 
-        private CinematicCameraModel _camera;
-        private PlayerControlBlockModel _controlBlock;
-        private HudVisibilityModel _hudVisibility;
-        private CharacterMovableModel _characterMovable;
+        private CutsceneStage _cutsceneStage;
         private bool _isOn;
         private float _seconds;
         private float _secondsSinceGone;
@@ -30,13 +25,8 @@ namespace Features.DiveModule.Opening {
         public bool IsOn => _isOn;
 
         [Inject]
-        private void InjectDependencies(CinematicCameraModel cinematicCamera, PlayerControlBlockModel controlBlock,
-                                        HudVisibilityModel hudVisibility, CharacterMovableModel characterMovable) {
-            _camera = cinematicCamera;
-            _controlBlock = controlBlock;
-            _hudVisibility = hudVisibility;
-            _characterMovable = characterMovable;
-        }
+        private void InjectDependencies(CutsceneStage cutsceneStage) =>
+            _cutsceneStage = cutsceneStage;
 
         private void Update() {
             if (_isOn == false)
@@ -46,13 +36,13 @@ namespace Features.DiveModule.Opening {
             if (_stage.IsPlanetGone)
                 _secondsSinceGone += Time.deltaTime;
 
-            float glide = Mathf.Clamp01((_secondsSinceGone - _watchSeconds) / _glideSeconds);
-            if (glide >= 1f) {
+            float glideSeconds = _secondsSinceGone - _watchSeconds;
+            if (glideSeconds >= _glideSeconds) {
                 End();
                 return;
             }
 
-            Show(1f - Mathf.SmoothStep(0f, 1f, glide));
+            Show(CutsceneHandOver.Weight(glideSeconds, _glideSeconds));
         }
 
         private void OnDisable() =>
@@ -63,37 +53,20 @@ namespace Features.DiveModule.Opening {
             _isOn = true;
             _seconds = seconds;
             _secondsSinceGone = 0f;
-            _controlBlock.Request(this);
-            _hudVisibility.SetHidden(this, true);
+            _cutsceneStage.Begin(this);
             Show(1f);
         }
 
-        private void Show(float weight) {
-            Pose pose = _shape.At(_crew.position, _crew.rotation, _seconds);
-            _camera.Position = pose.position;
-            _camera.Rotation = pose.rotation;
-            _camera.FieldOfView = _shape.FieldOfView;
-            _camera.Weight = weight;
-            _camera.LookYaw = 0f;
-            _camera.LookPitch = -_endLookUpDegrees;
-            _camera.IsActive = true;
-            FacePlanet();
-        }
-
-        // The blocked controls freeze the body's facing where the player looked before the shot.
-        private void FacePlanet() {
-            if (_characterMovable.LocalMovable != null)
-                _characterMovable.LocalMovable.SetOwnerLook(_crew.eulerAngles.y);
-        }
+        private void Show(float weight) =>
+            _cutsceneStage.Show(this, new CutsceneFrame(_shape.At(_crew.position, _crew.rotation, _seconds),
+                _shape.FieldOfView, weight, _crew.eulerAngles.y, -_endLookUpDegrees));
 
         private void End() {
             if (_isOn == false)
                 return;
 
             _isOn = false;
-            _camera.IsActive = false;
-            _controlBlock.Release(this);
-            _hudVisibility.SetHidden(this, false);
+            _cutsceneStage.End(this);
         }
     }
 }

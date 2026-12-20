@@ -48,7 +48,7 @@ it and waits for everyone. `Scripts/Gathering`:
   on the platform, crew): the server counts its living bodies there (`DivePlatformPresence`: in the platform's
   `OverboardArea` and not drifting). All of them there together for `Gathering Together Seconds` (1 s) = `Gathered`, for
   the rest of the run (`DiveGatheringRule`). It starts only after the opening; not in a run that starts at the shop. Dead
-  players are not waited for. Nothing hangs on `Gathered` yet: the next thing that waits for the crew listens to the model.
+  players are not waited for. `Gathered` lets go of every rope and starts DiveModule's `DiveShopArrival`: the shop flies in.
 - `DiveGatheringGuide` (next to it): each peer marks the platform ("Get to the platform", the same ring and edge arrow)
   for its own player only once it has flown within the start distance (the user's pick: far away nothing points there),
   until the crew has gathered, again after every jump off. It goes before the tutorial's rock. Getting onto the platform ends that player's

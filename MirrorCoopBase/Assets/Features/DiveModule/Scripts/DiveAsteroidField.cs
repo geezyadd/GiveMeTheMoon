@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Features.DiveModule.Planet;
+using Features.DiveModule.ShopArrival;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -9,12 +10,13 @@ namespace Features.DiveModule {
     // scene starts. Late joiners get them as spawned objects. Spawned on the first frame both the server side and the
     // injection are there: Mirror starts a scene object before the scene's context has injected it, and Start runs
     // before Mirror has spawned it. The spawner next to it makes the rocks. None is put into the huge rocks that show up
-    // when the planet is gone. The path of rocks from the players' start to the field is laid out with it, but shows up only when the
+    // when the planet is gone, nor into the way the shop flies in on. The path of rocks from the players' start to the field is laid out with it, but shows up only when the
     // planet blows up.
     public sealed class DiveAsteroidField : NetworkBehaviour {
         [SerializeField] private DiveAsteroidSpawner _spawner;
         [SerializeField] private DivePlanetRemains _remains;
         [SerializeField] private DiveRockPath _path;
+        [SerializeField] private DiveShopArrival _shopArrival;
 
         private readonly DiveAsteroidLayout _layout = new();
         private DiveAsteroidFieldConfiguration _configuration;
@@ -31,11 +33,14 @@ namespace Features.DiveModule {
             _isLaidOut = true;
             List<DiveAsteroidPlacement> placements = null;
             _remains.RunAtRest(() => {
-                placements = _layout.Build(_configuration, transform.position, _spawner.ShapeCount, _remains.IsClear);
+                placements = _layout.Build(_configuration, transform.position, _spawner.ShapeCount, IsFree);
                 _path.LayOut(_configuration, transform.position, _remains.IsClear);
             });
             foreach (DiveAsteroidPlacement placement in placements)
                 _spawner.ServerSpawn(placement);
         }
+
+        private bool IsFree(Vector3 point, float radius) =>
+            _shopArrival.IsOffWay(point, radius) && _remains.IsClear(point, radius);
     }
 }

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using Features.CharacterMovableModule.Scripts;
 using Features.DiveModule.Opening;
+using Features.DiveModule.ShopArrival;
 using Features.DiveTutorialModule.Gathering.Generated;
+using Features.GrappleModule;
 using Features.PlayerLifeModule.Scripts;
 using Features.ShipModule.Scripts.Overboard;
 using UnityEngine;
@@ -9,11 +11,12 @@ using Zenject;
 
 namespace Features.DiveTutorialModule.Gathering {
     // Server: once the first player comes near the platform the whole crew is called onto it, and the gathering is over
-    // when everyone alive stood there together. Counts the server's own bodies and syncs how many are there. Not in a
+    // when everyone alive stood there together: then the shop flies in. Counts the server's own bodies and syncs how many are there. Not in a
     // run that starts at the shop.
     public sealed class DiveGathering : DiveGatheringBridge {
         [SerializeField] private DiveOpening _opening;
         [SerializeField] private OverboardArea _platform;
+        [SerializeField] private DiveShopArrival _shopArrival;
 
         private readonly Dictionary<PlayerLifeBody, CharacterMovableBase> _movables = new();
         private DiveTutorialConfiguration _configuration;
@@ -58,6 +61,17 @@ namespace Features.DiveTutorialModule.Gathering {
             DiveGatheringPhase phase = DiveGatheringRule.Next(State.Phase, isAnyoneNear, _togetherSeconds,
                 _configuration.GatheringTogetherSeconds);
             Sync(new DiveGatheringState { Phase = phase, OnPlatform = onPlatform, Crew = crew });
+            if (phase == DiveGatheringPhase.Gathered)
+                BeginShopArrival();
+        }
+
+        // Without the ropes: one still hooked would drag its player out of the row.
+        private void BeginShopArrival() {
+            foreach (PlayerLifeBody body in _bodyRegistry.ServerBodies)
+                if (body != null && body.TryGetComponent(out PlayerGrapple grapple))
+                    grapple.ServerRelease();
+
+            _shopArrival.ServerPlay();
         }
 
         private void Sync(DiveGatheringState state) {
