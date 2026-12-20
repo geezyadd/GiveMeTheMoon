@@ -176,7 +176,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 ## Death (2026-12-19, `Scripts/Death`)
 All on the scene object `DiveDeath` (with its own `NetworkIdentity`):
 - `DiveRespawnPlace` gives PlayerLifeModule the respawn place, `DiveShopPlaces` in front of the trader: a dead player is back
-  there after `Respawn Delay` 3 s, with full health and air, and a dead crew does not go to the lobby.
+  there after `Respawn Delay` 3 s, with full health and air (one who dies on the first flight, before ever getting to the
+  shop, is back on the start platform with the first flight's air again, since 2026-12-20), and a dead crew does not go to the lobby.
 - `DiveDroppedCrystals` (server, a `SyncList` of `DiveCrystalDrop`): the pocket of the dead falls out where they died, what of
   a broken rock did not fit in the pocket stays at the rock (`DiveCrystalReward`), and both hang there for the rest of the
   run: crystals are never lost. Any living player within 6 m (of the rock's edge) takes as many as fit, each worth its share
@@ -215,6 +216,20 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   turns the player to the planet (`CharacterMovableBase.SetOwnerLook`: blocked controls freeze the body's facing) and hides the HUD. A player who comes after the blast began gets no shot: the planet is gone and the remains stand in place
   (`ShowBlownUp`). No skip yet; other players' name plates stay. Checked on the host from the lobby's start, not with two
   players.
+- **The shop flies in** (2026-12-20, `Scripts/ShopArrival`): until the crew has gathered on `DivePlatform` (DiveTutorialModule's
+  `DiveGathering` starts it) there is no shop. Then the cutscene `DiveShopArrival` (on `DivePlatform`, a CutsceneModule
+  `NetworkCutscene`): the crew is put in a row on `DiveShopPlaces`, the trader's van flies in on one curve right onto its
+  place (`DiveShopFlight`, pure, from the numbers of `DiveShopFlightShape`), and the camera glides back to the player; about 13 s.
+  It looks heavy because nothing of the landing is drawn by hand: the body hangs on soft springs (`DiveShopSway`), its
+  own braking throws the nose down (about 3.6 degrees), the end of the fall presses it into its cushion (about 0.2 m),
+  turns lean it, and it sways calm within 3 s of standing. Its way is clear: the curve is chosen to pass the planet's
+  remains, and `DiveAsteroidField` puts no rock nearer to it than `_wayRadius` (change the curve: check the remains again;
+  a rock the players pull into it is not handled). All numbers are on the component. `DiveShopCraft`
+  (on `ShopKiosk`) hides the van, the seller and the counter, flies them, and opens the shop (colliders, `CrystalTrader`)
+  when it stands. The place is where the scene has the van. The smoke behind it is `GameResources/ShopArrival/ShopVanTrail`, the smoke of
+  the debris in `ExplosionBurstFiery` (`SmokeOutside02`), in world space, by the metre flown. A run that starts at the
+  shop has it there at once. `DiveShopSound` (on `ShopKiosk`): the engines (`seller_spaceship_movement`, loop, from the van,
+  quiet while it settles) and one honk (`seller_spaceship_horn`) `_hornSeconds` after the start; both are heard within 85 m.
 - **The path of rocks** (`DiveRockPath`, next to `DiveAsteroidField`, which has it pick the places with the field:
   `DiveRockPathLayout`, pure): 11 crystal rocks from the spawn point to `End Distance` 205 m from the centre, 100-140 m apart
   along the straight line since 2026-12-19 (was 50-70, 23 rocks; 106-146 m really: the path winds 45 m to the sides and 20 m up and down). T3 (20 t), every fifth a
@@ -262,7 +277,11 @@ of 0.25 to 0.7 s, 1.4 s of quiet, then the whole planet; the next press brings i
 - Its material is our own copy of the ocean planet's without gloss (`Smoothness Smoothstep` 10, 11, past what the mask
   reaches, so smoothness is 0). The child `Atmosphere` (1.08 of its size, `PlanetAtmosphere.shader`) is a transparent
   shell of light along the edge, on the sun's side only; `Planet Share` is 1 / its scale.
-- A player who joins during it sees the planet whole. No sound reaches that far (the event ends at 350 m).
+- A player who joins during it sees the planet whole. Sounds (since 2026-12-20): every blast on the
+  surface plays `event:/Weapon/nuke_planet_explosion` (`ExplosionPlanetNuke`), the whole planet `event:/Weapon/planet_explosion`
+  (`ExplosionPlanet`). The events end at 100 m and the planet is much farther, so both presets have `Max Sound Distance` 1:
+  heard from the planet's side at full volume. The session's music starts only after the opening, when the player gets the
+  controls (`DiveOpeningMusic`, at once in a run that starts at the shop).
 
 ## Tests
 `DivePlanetRemainsTests`: a rock ends at its place, ever slower, a far huge one starts wholly inside the planet; a ball in or on a mesh counts as touching.

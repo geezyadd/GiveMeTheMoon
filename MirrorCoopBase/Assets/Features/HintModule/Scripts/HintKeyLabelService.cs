@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Features.InputModule.Realization.Scripts.Generated;
 using UnityEngine.InputSystem;
 
@@ -10,6 +11,9 @@ namespace Features.HintModule {
         private const string LEFT_MOUSE_PATH = "<Mouse>/leftButton";
         private const string RIGHT_MOUSE_PATH = "<Mouse>/rightButton";
         private const string MIDDLE_MOUSE_PATH = "<Mouse>/middleButton";
+        private const string MOUSE_MOVE_PATH = "<Mouse>/delta";
+
+        private static readonly string[] MOVE_PARTS = { "up", "left", "down", "right" };
 
         private readonly InputActions _inputActions;
 
@@ -22,6 +26,9 @@ namespace Features.HintModule {
                 HintInput.Interact => ReadLabel(_inputActions.MovementMap.Grab),
                 HintInput.Fire => ReadLabel(_inputActions.MovementMap.Fire),
                 HintInput.Release => ReadLabel(_inputActions.MovementMap.Release),
+                HintInput.Grapple => ReadLabel(_inputActions.MovementMap.HandHold),
+                HintInput.Look => ReadLabel(_inputActions.MovementMap.Look),
+                HintInput.Move => ReadMoveLabel(_inputActions.MovementMap.Movement),
                 _ => throw new ArgumentOutOfRangeException(nameof(input), input, "No key label for this hint input.")
             };
 
@@ -30,11 +37,21 @@ namespace Features.HintModule {
             return bindingIndex < 0 ? string.Empty : ToLabel(action.bindings[bindingIndex].effectivePath);
         }
 
+        // The four move keys as one word.
+        private static string ReadMoveLabel(InputAction action) =>
+            string.Concat(MOVE_PARTS.Select(part => ReadPartLabel(action, part)));
+
+        private static string ReadPartLabel(InputAction action, string part) {
+            int bindingIndex = action.bindings.IndexOf(binding => binding.isPartOfComposite && binding.name == part);
+            return bindingIndex < 0 ? string.Empty : ToLabel(action.bindings[bindingIndex].effectivePath);
+        }
+
         private static string ToLabel(string path) =>
             path switch {
                 LEFT_MOUSE_PATH => "LMB",
                 RIGHT_MOUSE_PATH => "RMB",
                 MIDDLE_MOUSE_PATH => "MMB",
+                MOUSE_MOVE_PATH => "MOUSE",
                 _ => path.Substring(path.LastIndexOf('/') + 1).ToUpperInvariant()
             };
     }

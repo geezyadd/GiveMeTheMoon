@@ -28,7 +28,8 @@ overboard query, PlayerLifeModule for the bodies and damage).
   second per second, where it does it refills to full over
   `RefillSeconds`; with an empty tank every `SuffocationTickSeconds` the body takes `SuffocationDamage`
   (`DamageType.Suffocation`). A dead body's tank is kept full, so whoever comes back breathes.
-- The first flight of a run, from the start to the shop, has its own supply (`First Flight Seconds` 240): while DiveModule's
+- The first flight of a run, from the start to the shop, has its own supply (`First Flight Seconds` 150 since 2026-12-20,
+  was 240: enough without hurrying, see DiveTutorialModule): while DiveModule's
   `DiveFirstFlightModel` has the player, the tank is that big.
 - What the local player sees and hears (`Scripts/AirLoss`, since 2026-12-19, no text): `AirLossSystem` drives
   `AirLossView.prefab` (two global volumes, priority 110 / 111) and `AirLossHeart` (`event:/Gameplay/Sfx/Player/player_heart`,
@@ -38,7 +39,7 @@ overboard query, PlayerLifeModule for the bodies and damage).
   `Most Blackout Alive` (0 since 2026-12-20: off, was 0.35); dead it is black and silent until the player is back. Screen-space UI is not darkened.
 - `OxygenRule` (pure): the step, the share and the empty check.
 - HUD: `OxygenView` in `GameHudWindow.prefab` (the `Oxygen` object: a bar in the top left corner, "O₂" and a
-  fill in the inventory slots' frame and background, since 2026-12-20), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
+  fill in the inventory slots' frame and background, since 2026-12-20; the fill slides left under the track's mask), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
   not full, the low colour pulsing below `LowShare`.
 - Where there is air (since 2026-12-20, was "on a platform"): inside a bubble (`AirZone`, the sphere's own size), adrift or
   standing. Up to `Owned Meters` 15 past its surface the bubble alone decides; farther away, at a platform with no bubble (the

@@ -160,7 +160,7 @@ Next ideas: a smaller physics step or more solver iterations in the dive, a spee
 body on the reel, and checking how the ignore is put back when the plant ends.
 
 ## Tests
-`Features.GrappleModule.Editor.Tests`: `GrappleReleaseAimTests` (straight ahead, inside and outside the angle,
+`Features.GrappleModule.Editor.Tests`: `GrappleLineMotionTests` (the first throw's points are finite: they were NaN until 2026-12-19, which logged bursts of "Invalid AABB" / `IsFinite` errors), `GrappleReleaseAimTests` (straight ahead, inside and outside the angle,
 behind), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
 cap, a close hook keeps its length, a far one reels in at the speed and stops at the reeled length, the minimum length,
 `RockWalkTests` (the keys on a floor, a wall and under a rock, a direction wherever the view looks, all the way round a

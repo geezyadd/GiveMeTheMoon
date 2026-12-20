@@ -60,8 +60,9 @@ MonoBehaviour:
   _debugDistance: 350
   _sound:
     Guid:
-      Data1: 385127100
-      Data2: 1262943970
-      Data3: -1938174056
-      Data4: 1339537802
-    Path: event:/Weapon/explosion_mid
+      Data1: 2132728602
+      Data2: 1297740940
+      Data3: 1921232805
+      Data4: 1640867483
+    Path: event:/Weapon/planet_explosion
+  _maxSoundDistance: 1

@@ -4,13 +4,15 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map)
 here, not in the root file.
 
 ## How it works
-- `AmbienceSystem` (local on each peer): on entering `SessionGameFlowState` (the lobby comes first) the idle and the
-  tension music start together, both silent, and play all the time until leaving to the menu. Their targets are
+- `AmbienceSystem` (local on each peer): the idle and the tension music start together, both silent, when
+  `SessionMusicModel` (AudioModule) goes on, and stop when it goes off. Since 2026-12-20 it is off in the lobby and on in
+  the dive once its opening is over (`DiveOpeningMusic` in DiveModule); before, the music played from the lobby on. A
+  new run scene must turn it on itself (the old `GameScene` does not). Their targets are
   idle = 1 - danger and tension = danger (`DangerModel`, DangerModule), also during a search. `IntensityTrack` moves an
   intensity toward its target at a constant rate (0 to 1 in `IntensityFadeSeconds`) and sets it with
   `SoundInstance.SetIntensity` (AudioModule).
 - **Background ambience** (2026-12-19): `Ambience` of the configuration (`event:/Ambiance/simple_ambiance`, 2D, about 10
-  minutes, no loop region) plays all the session under the music, never muted by a search; the system starts it over
+  minutes, no loop region) plays all the session, the lobby too, under the music, never muted by a search; the system starts it over
   when it ends.
 - **Constellation search** (ConstellationSearchModule's synced model, `Phase` other than `None`: the lobby's whole
   training course, the time a found constellation is lit included): `StarFindingMusic` cross-fades in
@@ -20,6 +22,9 @@ here, not in the root file.
   once, so its fade-out is not heard. New music that a search must mute only needs the muted group in FMOD, no code.
   When the contract's hints start searches, decide whether the flight after a find still counts
   (`AmbienceSystem.IsSearchOn`).
+
+- **Quiet** (2026-12-20): while `MusicMuteModel.IsQuiet` (every cutscene, through CutsceneModule's stage) the same snapshot
+  goes only to `QuietIntensity` 0.4 (about -17 dB) instead of 1, at the search's fade speeds: about 0.8 s down, 3 s back.
 
 ## FMOD
 - Events `event:/Music/idle_music`, `tension_music`, `star_finding_music`: all use the parameter preset `Intensity`

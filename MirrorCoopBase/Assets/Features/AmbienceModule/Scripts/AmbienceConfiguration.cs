@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 namespace Features.AmbienceModule {
-    // The session's music, from the lobby until leaving to the menu. Every event has its own (not global) FMOD parameter "Intensity": 0 is silent, 1 is fully heard. The search snapshot has it too: 0 leaves the
+    // The session's music and background ambience. Every event has its own (not global) FMOD parameter "Intensity": 0 is silent, 1 is fully heard. The search snapshot has it too: 0 leaves the
     // mix as it is, 1 is the whole snapshot.
     [CreateAssetMenu(fileName = "AmbienceConfiguration", menuName = "Audio/Ambience Configuration")]
     public sealed class AmbienceConfiguration : ScriptableObject {
@@ -18,6 +18,8 @@ namespace Features.AmbienceModule {
         [SerializeField] private EventReference _starFindingMusic;
         [Tooltip("The FMOD snapshot that mutes the other music (its group, not the star finding music's) during a search. Empty: nothing is muted.")]
         [SerializeField] private EventReference _searchMuteSnapshot;
+        [Tooltip("The snapshot's intensity while the music must only be quiet (a cutscene): 0 leaves it as it is, 1 mutes it; 0.25 is about -10 dB, 0.5 about -22 dB.")]
+        [SerializeField, Range(0f, 1f)] private float _quietIntensity = 0.4f;
         [Tooltip("How long the idle and the tension music's intensity takes to go all the way from 0 to 1 or back, seconds.")]
         [SerializeField, Min(0f)] private float _intensityFadeSeconds = 3f;
         [Tooltip("How long the cross-fade into a search takes, seconds: the other music fades out while the star finding music fades in.")]
@@ -30,6 +32,7 @@ namespace Features.AmbienceModule {
         public EventReference TensionMusic => _tensionMusic;
         public EventReference StarFindingMusic => _starFindingMusic;
         public EventReference SearchMuteSnapshot => _searchMuteSnapshot;
+        public float QuietIntensity => _quietIntensity;
         public float IntensityFadeSeconds => _intensityFadeSeconds;
         public float SearchFadeSeconds => _searchFadeSeconds;
         public float SearchEndFadeSeconds => _searchEndFadeSeconds;

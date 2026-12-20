@@ -21,7 +21,7 @@ namespace Features.OxygenModule.Scripts {
         [SerializeField, Range(0f, 1f)] private float _lowShare = 0.3f;
 
         [Tooltip("The air for the first flight, from the start of a run to the shop, seconds; then the tank is the upgrade's.")]
-        [SerializeField, Min(1f)] private float _firstFlightSeconds = 240f;
+        [SerializeField, Min(1f)] private float _firstFlightSeconds = 150f;
         [Header("What the local player sees and hears as the air runs out")]
         [SerializeField] private AirLossView _airLossView;
         [Tooltip("The edges start to close in with this much air left, seconds.")]

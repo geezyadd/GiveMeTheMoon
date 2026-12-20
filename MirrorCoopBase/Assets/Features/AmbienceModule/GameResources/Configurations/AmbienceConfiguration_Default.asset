@@ -47,6 +47,7 @@ MonoBehaviour:
       Data3: 1811816096
       Data4: 303800209
     Path: snapshot:/IdleMusicMute
+  _quietIntensity: 0.4
   _intensityFadeSeconds: 3
   _searchFadeSeconds: 2
   _searchEndFadeSeconds: 8

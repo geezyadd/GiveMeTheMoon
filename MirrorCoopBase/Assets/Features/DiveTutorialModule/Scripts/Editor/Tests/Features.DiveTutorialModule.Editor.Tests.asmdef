@@ -1,0 +1,27 @@
+{
+    "name": "Features.DiveTutorialModule.Editor.Tests",
+    "rootNamespace": "Features.DiveTutorialModule.Editor.Tests",
+    "references": [
+        "Features.DiveTutorialModule",
+        "Features.HintModule.Contracts",
+        "Features.AddressablesConstantGeneratorModule",
+        "Features.AddressablesConstantGeneratorModule.EditorLoading",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

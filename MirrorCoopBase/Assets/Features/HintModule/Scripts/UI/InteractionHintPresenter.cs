@@ -7,10 +7,11 @@ using Features.MvpModule;
 using UnityEngine;
 
 namespace Features.HintModule.UI {
-    // Shows the hints of what the crosshair is on and of the item in the hand; nothing while a window has the cursor (the shop).
+    // Shows the guide's hints, the hints of what the crosshair is on and of the item in the hand; nothing while a window has the cursor (the shop).
     public sealed class InteractionHintPresenter : PresenterBehaviour<InteractionHintViewBase> {
         private readonly HoveredInteractableModel _hoveredInteractableModel;
         private readonly HeldItemModel _heldItemModel;
+        private readonly GuideHintModel _guideHintModel;
         private readonly CursorModel _cursorModel;
         private readonly IHintLineService _hintLineService;
         private readonly List<IHintStateProvider> _hintStateProviders;
@@ -18,11 +19,13 @@ namespace Features.HintModule.UI {
         public InteractionHintPresenter(
             HoveredInteractableModel hoveredInteractableModel,
             HeldItemModel heldItemModel,
+            GuideHintModel guideHintModel,
             CursorModel cursorModel,
             IHintLineService hintLineService,
             List<IHintStateProvider> hintStateProviders) {
             _hoveredInteractableModel = hoveredInteractableModel;
             _heldItemModel = heldItemModel;
+            _guideHintModel = guideHintModel;
             _cursorModel = cursorModel;
             _hintLineService = hintLineService;
             _hintStateProviders = hintStateProviders;
@@ -31,6 +34,7 @@ namespace Features.HintModule.UI {
         protected override void OnViewSet() {
             _hoveredInteractableModel.OnHoverChanged += Refresh;
             _heldItemModel.OnItemChanged += Refresh;
+            _guideHintModel.OnHintsChanged += Refresh;
             _cursorModel.OnFreeCursorRequestedChanged += Refresh;
             foreach (IHintStateProvider provider in _hintStateProviders)
                 provider.OnStateChanged += Refresh;
@@ -41,6 +45,7 @@ namespace Features.HintModule.UI {
         protected override void OnDisposed() {
             _hoveredInteractableModel.OnHoverChanged -= Refresh;
             _heldItemModel.OnItemChanged -= Refresh;
+            _guideHintModel.OnHintsChanged -= Refresh;
             _cursorModel.OnFreeCursorRequestedChanged -= Refresh;
             foreach (IHintStateProvider provider in _hintStateProviders)
                 provider.OnStateChanged -= Refresh;
@@ -64,7 +69,8 @@ namespace Features.HintModule.UI {
                 return Array.Empty<HintLine>();
 
             _hoveredInteractableModel.TryGetCurrent(out Component source, out bool isUsable);
-            return _hintLineService.Build(InteractionHint.FindFor(source), isUsable, InteractionHint.FindFor(_heldItemModel.Item));
+            return _hintLineService.Build(_guideHintModel.Hints, InteractionHint.FindFor(source), isUsable,
+                InteractionHint.FindFor(_heldItemModel.Item));
         }
     }
 }

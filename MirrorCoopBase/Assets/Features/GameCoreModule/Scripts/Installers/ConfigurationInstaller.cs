@@ -26,6 +26,7 @@ using Features.HandHoldModule;
 using Features.HintModule;
 using Features.GrappleModule;
 using Features.DiveModule;
+using Features.DiveTutorialModule;
 using Features.InventoryModule.Scripts;
 using Features.OxygenModule.Scripts;
 using Features.BackpackModule;
@@ -103,6 +104,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ReplicaConfiguration>(Address.Configurations.ReplicaConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<HandHoldConfiguration>(Address.Configurations.HandHoldConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<GrappleConfiguration>(Address.Configurations.GrappleConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<DiveTutorialConfiguration>(Address.Configurations.DiveTutorialConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<DiveAsteroidFieldConfiguration>(Address.Configurations.DiveAsteroidFieldConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.DiveModule.Opening.DiveStartConfiguration>(Address.Configurations.DiveStartConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.DiveModule.Sale.CrystalSaleConfiguration>(Address.Configurations.CrystalSaleConfiguration_Default).AsSingle();

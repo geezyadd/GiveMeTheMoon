@@ -1,0 +1,28 @@
+{
+    "name": "Features.CutsceneModule.Editor.Tests",
+    "rootNamespace": "Features.CutsceneModule.Editor.Tests",
+    "references": [
+        "Features.CutsceneModule",
+        "Features.AudioModule",
+        "Features.CameraModule",
+        "Features.CharacterMovableModule",
+        "Features.MvpModule",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

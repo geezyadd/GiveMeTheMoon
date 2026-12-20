@@ -3,6 +3,9 @@ using Features.HintModule.Contracts;
 
 namespace Features.HintModule {
     public sealed class HintLineService : IHintLineService {
+        private const string CLICK_LABEL = "CLICK";
+        private const string HOLD_LABEL = "HOLD";
+
         private readonly HintCatalog _hintCatalog;
         private readonly IHintKeyLabelService _hintKeyLabelService;
         private readonly List<IHintStateProvider> _hintStateProviders;
@@ -18,21 +21,31 @@ namespace Features.HintModule {
             _hintStateProviders = hintStateProviders;
         }
 
-        public IReadOnlyList<HintLine> Build(InteractionHint hovered, bool isUsable, InteractionHint held) {
+        public IReadOnlyList<HintLine> Build(IReadOnlyList<HintType> guide, InteractionHint hovered, bool isUsable, InteractionHint held) {
             _selectedHints.Clear();
             if (hovered != null && TrySelectByState(hovered) == false)
                 _selectedHints.AddRange(hovered.Select(isUsable));
+
+            _selectedHints.InsertRange(0, guide);
 
             if (held != null)
                 AddMissing(held.HeldHints);
 
             _lines.Clear();
-            foreach (HintType type in _selectedHints) {
-                HintDefinition definition = _hintCatalog.Get(type);
-                _lines.Add(new HintLine(definition.Text, _hintKeyLabelService.GetLabel(definition.Input)));
-            }
+            foreach (HintType type in _selectedHints)
+                _lines.Add(Build(type));
 
             return _lines;
+        }
+
+        public HintLine Build(HintType hint) {
+            HintDefinition definition = _hintCatalog.Get(hint);
+            string key = _hintKeyLabelService.GetLabel(definition.Input);
+            return new HintLine(definition.Text, definition.Press switch {
+                HintPress.Click => $"{CLICK_LABEL} {key}",
+                HintPress.Hold => $"{HOLD_LABEL} {key}",
+                _ => key
+            });
         }
 
         private void AddMissing(IReadOnlyList<HintType> hints) {
