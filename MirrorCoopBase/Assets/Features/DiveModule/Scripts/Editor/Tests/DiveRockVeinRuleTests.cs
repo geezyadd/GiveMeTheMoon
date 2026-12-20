@@ -6,23 +6,32 @@ using UnityEngine;
 namespace Features.DiveModule.Editor.Tests {
     public sealed class DiveRockVeinRuleTests {
         [TestCase(2)]
-        [TestCase(3)]
         [TestCase(4)]
-        public void WhenVeinsAreLaid_ThenNoTwoAreOnTheSameSide(int count) {
+        public void WhenSpotsArePicked_ThenTheyAreRichAndOnDifferentSides(int count) {
+            Vector3[] nests = { Vector3.up, Vector3.down, Vector3.left, Vector3.right };
+            var roots = new List<Vector3> { Vector3.forward };
+            foreach (Vector3 nest in nests) {
+                for (int i = 0; i < 5; i++)
+                    roots.Add(nest + Vector3.one * (i * 0.01f));
+            }
+
+            var spots = new List<Vector3>();
+            DiveRockVeinRule.PickSpots(roots, count, 0.2f, 0.3f, spots);
+
+            Assert.That(spots.Count, Is.EqualTo(count));
+            Assert.That(spots, Has.No.Member(Vector3.forward));
             for (int i = 0; i < count; i++) {
-                Assert.That(DiveRockVeinRule.Direction(i, count).magnitude, Is.EqualTo(1f).Within(0.001f));
                 for (int j = i + 1; j < count; j++)
-                    Assert.That(Vector3.Angle(DiveRockVeinRule.Direction(i, count), DiveRockVeinRule.Direction(j, count)),
-                        Is.GreaterThan(60f));
+                    Assert.That(Vector3.Distance(spots[i], spots[j]), Is.GreaterThan(1f));
             }
         }
 
         [Test]
         public void WhenHitIsNearAVein_ThenTheNearestClosedOneTakesIt() {
             var veins = new List<DiveRockVein> {
-                new(Vector3.right, Vector3.right, 0f),
-                new(Vector3.up, Vector3.up, 0.5f),
-                new(Vector3.left, Vector3.left, 1f)
+                new(Vector3.right, 0f),
+                new(Vector3.up, 0.5f),
+                new(Vector3.left, 1f)
             };
 
             Assert.That(DiveRockVeinRule.ClosedVeinAt(veins, Vector3.up * 0.9f, 0.2f), Is.EqualTo(1));

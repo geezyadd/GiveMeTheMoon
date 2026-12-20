@@ -3,6 +3,7 @@
 // the shaft's root on the surface (position), its axis (normal), its side's direction (tangent), uv0 = across the side
 // and root to tip, uv1 = the glow it comes out at and its share of the full length. The box is put together here, so
 // its length and width are the material's, as shares of the rock's width.
+// A rock with veins (DiveRockVeinLight) shows only the shafts near one, whatever the glow, as long and bright as its strength.
 // _Glow (how near the break), _Brightness (the flicker) and _LengthShare (smaller on a bigger rock) are set per rock by DiveCrystalRockGlow.
 Shader "Features/DiveModule/CrystalLightShaft" {
     Properties {
@@ -16,6 +17,7 @@ Shader "Features/DiveModule/CrystalLightShaft" {
         _TipWidening ("Tip Widening", Float) = 1.8
         _EdgePower ("Edge-on Fade Power", Float) = 2.5
         _TipPower ("Tip Fade Power", Float) = 2.2
+        _VeinFan ("Vein Fan (how far a vein's shafts spread)", Float) = 0.8
     }
     SubShader {
         Tags { "RenderType" = "Transparent" "Queue" = "Transparent+1" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
@@ -47,7 +49,30 @@ Shader "Features/DiveModule/CrystalLightShaft" {
                 float _TipWidening;
                 float _EdgePower;
                 float _TipPower;
+                float _VeinFan;
             CBUFFER_END
+
+            // Set per rock; none on a rock without veins. A vein: its place in the rock's space and its strength.
+            #define MAX_VEINS 4
+            float _VeinCount;
+            float _VeinReach;
+            float4 _Veins[MAX_VEINS];
+
+            // The strongest vein this near the shaft's root, fading toward the edge of its reach. The shaft leans away from the
+            // vein's middle, so the vein is a burst of light from the front too, where straight shafts are seen end-on.
+            float VeinStrength(float3 rootOS, inout float3 axisOS) {
+                float strength = 0.0;
+                float3 lean = 0.0;
+                for (int i = 0; i < MAX_VEINS; i++) {
+                    float isVein = step(i + 0.5, _VeinCount);
+                    float near = 1.0 - smoothstep(_VeinReach * 0.5, _VeinReach, distance(rootOS, _Veins[i].xyz));
+                    float shaftStrength = isVein * near * _Veins[i].w;
+                    lean = shaftStrength > strength ? (rootOS - _Veins[i].xyz) / _VeinReach : lean;
+                    strength = max(strength, shaftStrength);
+                }
+                axisOS = normalize(axisOS + lean * _VeinFan);
+                return strength;
+            }
 
             struct Attributes {
                 float3 rootOS : POSITION;
@@ -67,15 +92,19 @@ Shader "Features/DiveModule/CrystalLightShaft" {
             Varyings Vert(Attributes input) {
                 Varyings output;
                 float shown = smoothstep(0.0, 1.0, saturate((_Glow - input.shaft.x * (1.0 - RISE)) / RISE));
+                float3 axisOS = input.axisOS;
+                if (_VeinCount > 0.5)
+                    shown = VeinStrength(input.rootOS, axisOS);
+                float3 sideOS = normalize(input.sideOS.xyz - axisOS * dot(input.sideOS.xyz, axisOS));
                 float halfWidth = _Width * 0.5 * lerp(1.0, _TipWidening, input.uv.y);
-                float3 across = cross(input.axisOS, input.sideOS.xyz);
+                float3 across = cross(axisOS, sideOS);
                 float3 positionOS = input.rootOS
-                    + input.axisOS * lerp(-_Sink, _Length * _LengthShare * input.shaft.y * shown, input.uv.y)
-                    + input.sideOS.xyz * halfWidth
+                    + axisOS * lerp(-_Sink, _Length * _LengthShare * input.shaft.y * shown, input.uv.y)
+                    + sideOS * halfWidth
                     + across * ((input.uv.x * 2.0 - 1.0) * halfWidth);
                 float3 positionWS = TransformObjectToWorld(positionOS);
                 output.positionCS = TransformWorldToHClip(positionWS);
-                output.normalWS = TransformObjectToWorldNormal(input.sideOS.xyz);
+                output.normalWS = TransformObjectToWorldNormal(sideOS);
                 output.viewWS = GetWorldSpaceViewDir(positionWS);
                 output.uvShown = float3(input.uv, shown);
                 return output;

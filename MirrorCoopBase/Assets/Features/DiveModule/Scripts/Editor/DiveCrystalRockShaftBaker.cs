@@ -121,8 +121,8 @@ namespace Features.DiveModule.Editor {
             mesh.SetUVs(0, uvs);
             mesh.SetUVs(1, starts);
             mesh.SetTriangles(triangles, 0);
-            // The shader stretches the shafts out of their roots: room for shafts as long as the rock is wide.
-            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 3f);
+            // The shader stretches the shafts out of their roots: room for the shafts of a vein about to open.
+            mesh.bounds = new Bounds(Vector3.zero, Vector3.one * 4f);
         }
 
         private static Vector3 Blend(Vector3 a, Vector3 b, Vector3 c, Vector3 weights) =>

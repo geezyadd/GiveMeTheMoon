@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Features.RunLogModule.Contracts;
 using Features.VfxModule;
 using Features.WeaponModule.Contracts;
@@ -6,15 +7,18 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.DiveModule.Veins {
-    // A big rock's veins: glowing spots where it breaks much faster than through its plain stone. The server lays them
-    // over the surface at the spawn and takes the hits near one; an open vein takes its share of the rock's health with it,
-    // so the last one breaks the rock. Synced; every peer shows them through the marks on the prefab.
+    // A big rock's veins: spots light comes out of, where it breaks much faster than through its plain stone. The server picks
+    // them among the roots of the rock's light shafts at the spawn and takes the hits near one; an open vein takes its share
+    // of the rock's health with it, so the last one breaks the rock. Synced; DiveRockVeinLight shows them on every peer.
     public sealed class DiveRockVeins : NetworkBehaviour {
+        // Four sides of four corners: see DiveCrystalRockShaftBaker.
+        private const int VERTICES_PER_SHAFT = 16;
+
         [SerializeField] private DiveAsteroid _asteroid;
         [SerializeField] private DiveAsteroidHealth _health;
-        [SerializeField] private Collider _surface;
-        [Tooltip("The looks, one per vein; the spare ones stay off. A size class never gets more veins than these.")]
-        [SerializeField] private DiveRockVeinMark[] _marks;
+        [SerializeField] private DiveRockVeinLight _light;
+        [Tooltip("The rock's light shafts (its mesh is baked by Tools/Dive/Bake crystal rock shafts): the veins are where they stand.")]
+        [SerializeField] private MeshFilter _shafts;
 
         private readonly SyncList<DiveRockVein> _veins = new();
 
@@ -37,27 +41,25 @@ namespace Features.DiveModule.Veins {
             if (_asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) == false)
                 return;
 
-            // The rock got its size after it was made: its collider must have it before the veins are laid on it.
-            Physics.SyncTransforms();
-            int count = Mathf.Min(sizeClass.VeinCount, _marks.Length);
-            Quaternion turn = Random.rotationUniform;
-            Vector3 centre = _surface.bounds.center;
-            for (int i = 0; i < count; i++) {
-                if (DiveRockSurface.Project(_surface, centre + turn * DiveRockVeinRule.Direction(i, count), out Vector3 point,
-                        out Vector3 normal))
-                    _veins.Add(new DiveRockVein(transform.InverseTransformPoint(point),
-                        transform.InverseTransformDirection(normal), 1f));
-            }
+            var spots = new List<Vector3>();
+            DiveRockVeinRule.PickSpots(ShaftRoots(), Mathf.Min(sizeClass.VeinCount, DiveRockVeinLight.MAX_VEINS),
+                _configuration.LightReachShare, Random.value, spots);
+            foreach (Vector3 spot in spots)
+                _veins.Add(new DiveRockVein(spot, 1f));
+        }
+
+        // Every vertex of a shaft lies at its root, in the rock's own space.
+        private List<Vector3> ShaftRoots() {
+            Vector3[] vertices = _shafts.sharedMesh.vertices;
+            var roots = new List<Vector3>(vertices.Length / VERTICES_PER_SHAFT);
+            for (int i = 0; i < vertices.Length; i += VERTICES_PER_SHAFT)
+                roots.Add(vertices[i]);
+            return roots;
         }
 
         public override void OnStartClient() {
             _veins.Callback += OnVeinsChanged;
-            for (int i = 0; i < _marks.Length; i++) {
-                if (i < _veins.Count)
-                    _marks[i].Place(_veins[i], _surface, transform.lossyScale.x, (int)netId * 31 + i, _configuration);
-                else
-                    _marks[i].Hide();
-            }
+            _light.Place(_veins, _configuration);
         }
 
         public override void OnStopClient() =>
@@ -91,7 +93,7 @@ namespace Features.DiveModule.Veins {
 
         private void ServerSetHealth(int index, float healthShare) {
             DiveRockVein vein = _veins[index];
-            _veins[index] = new DiveRockVein(vein.LocalPoint, vein.LocalNormal, healthShare);
+            _veins[index] = new DiveRockVein(vein.LocalPoint, healthShare);
             if (healthShare > 0f)
                 return;
 
@@ -104,17 +106,17 @@ namespace Features.DiveModule.Veins {
 
         private void OnVeinsChanged(SyncList<DiveRockVein>.Operation operation, int index, DiveRockVein previous,
             DiveRockVein current) {
-            if (operation != SyncList<DiveRockVein>.Operation.OP_SET || index >= _marks.Length)
+            if (operation != SyncList<DiveRockVein>.Operation.OP_SET)
                 return;
 
-            _marks[index].Show(current.HealthShare);
+            _light.Show(index, current);
             if (current.IsOpen && previous.IsOpen == false)
-                PlayOpening(transform.TransformPoint(current.LocalPoint), transform.TransformDirection(current.LocalNormal));
+                PlayOpening(transform.TransformPoint(current.LocalPoint), transform.TransformDirection(current.LocalPoint));
         }
 
-        private void PlayOpening(Vector3 point, Vector3 normal) {
+        private void PlayOpening(Vector3 point, Vector3 outOfRock) {
             float size = transform.lossyScale.x * _configuration.OpenEffectShare;
-            Quaternion outward = Quaternion.LookRotation(normal);
+            Quaternion outward = Quaternion.LookRotation(outOfRock);
             if (_configuration.OpenFlash != null)
                 _vfx.Play(_configuration.OpenFlash, point, outward, size * _health.BreakFlashScalePerMeter);
             if (_configuration.OpenSparks != null)

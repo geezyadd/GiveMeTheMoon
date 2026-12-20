@@ -263,13 +263,15 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   van's counter: QuickOutline writes into UV3, which the van's shader reads.
 
 ## Veins of the big rocks (2026-12-20, branch `feature/dive-veins`)
-A big crystal rock has glowing orange veins, the green being its crystals: T2 two, T3 three, T4 four (`Vein Count` of the size class,
-at most the 4 marks on the prefab). Drilling a vein breaks the rock `Damage Multiplier` (4) times faster than its plain
-stone; an open vein bursts, goes dark and takes its share of the rock's health with it, the last one breaks the rock.
-- `DiveRockVeins` (on the T2-T4 prefabs, synced list of `DiveRockVein`): the server lays them evenly around at the spawn;
-  `DiveAsteroidHealth.ServerReceiveHit` gives it each hit first, a hit within `Hit Reach Share` of the rock's size strikes.
-- `DiveRockVeinMark`: a vein's look on each peer (core, lines over the stone, glow turned to the camera); it beats faster and
-  grows as it is drilled. Numbers in `DiveRockVeinConfiguration_Default`.
+Light shines out of a big crystal rock in the places to drill, from the start: T2 two veins, T3 three, T4 four (`Vein Count`
+of the size class, at most 4, `DiveRockVeinLight.MAX_VEINS`). Drilling a vein breaks the rock `Damage Multiplier` (4) times
+faster than its plain stone; its light grows as it is drilled; an open vein bursts, goes dark and takes its share of the
+rock's health with it, the last one breaks the rock. The glowing orange marks of the first version are gone (2026-12-20).
+- `DiveRockVeins` (on the T2-T4 prefabs, synced list of `DiveRockVein`): at the spawn the server picks rich spots among the
+  roots of the rock's light shafts, far from each other (`DiveRockVeinRule.PickSpots`); a hit within `Hit Reach Share` (0.25) is the vein's.
+- `DiveRockVeinLight`: gives the veins to `CrystalLightShaft.shader`, which then shows only the shafts within `Light Reach Share`
+  (0.16) of one, whatever the rock's glow, fanned out (`_VeinFan`) so a vein reads from the front too; `Light` 1.8 untouched to
+  3.6 about to open scales their length and brightness. Rocks without veins keep the glow by damage.
 - **Tools**: the laser reaches 25 m (was 8) and does 0.35 of its damage to plain stone (`WeaponDefinition.Plain Damage
   Share`, every rock); the impact drill's fast landing opens the nearest vein instead of the whole rock, a rock without veins
   breaks whole as before; the crusher breaks any rock in 2 s as before.
