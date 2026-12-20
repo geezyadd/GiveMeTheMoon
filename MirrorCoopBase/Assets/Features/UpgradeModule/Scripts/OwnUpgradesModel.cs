@@ -10,6 +10,9 @@ namespace Features.UpgradeModule {
 
         public IUpgradeLevels Levels { get; private set; }
 
+        // The player's own bridge, for what is asked of the server.
+        public PlayerUpgrades Player { get; private set; }
+
         public event Action OnChanged;
 
         public OwnUpgradesModel(UpgradeCatalog catalog, UpgradeRunModel run) {
@@ -18,7 +21,8 @@ namespace Features.UpgradeModule {
             Levels = new UpgradeLevels(null, catalog, run);
         }
 
-        public void Set(IReadOnlyPlayerUpgradesModel model) {
+        public void Set(IReadOnlyPlayerUpgradesModel model, PlayerUpgrades player) {
+            Player = player;
             if (_model == model)
                 return;
 

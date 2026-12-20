@@ -40,7 +40,7 @@ namespace Features.ShopModule.Scripts.Systems {
 
         public void Initialize() =>
             _registration = _debugActionRegistry.Register(new DebugActionDefinition(
-                DebugSections.SHOP,
+                DebugSections.UPGRADES,
                 string.Format(GRANT_LABEL_FORMAT, _walletConfiguration.DebugGrantAmount),
                 GRANT_DESCRIPTION,
                 ReadUnavailableReason,

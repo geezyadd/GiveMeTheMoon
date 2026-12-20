@@ -31,8 +31,13 @@ namespace Features.UpgradeModule {
                 : 0;
         }
 
-        public float ValueOf(UpgradeDefinition upgrade) =>
-            upgrade.Levels[LevelOf(upgrade)].Value;
+        // A value set by hand in the debug window goes before the bought level's.
+        public float ValueOf(UpgradeDefinition upgrade) {
+            int index = _catalog.IndexOf(upgrade);
+            return HasRecord && index >= 0 && index < _model.DebugValues.Count && _model.DebugValues[index] >= 0f
+                ? _model.DebugValues[index]
+                : upgrade.Levels[LevelOf(upgrade)].Value;
+        }
 
         public bool TryGetNext(UpgradeDefinition upgrade, out UpgradeLevel next) {
             IReadOnlyList<UpgradeLevel> levels = upgrade.Levels;

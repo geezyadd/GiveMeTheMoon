@@ -1,11 +1,16 @@
 using Features.UpgradeModule.Generated;
+using Features.RunLogModule.Contracts;
 using Mirror;
+using UnityEngine;
 using Zenject;
 
 namespace Features.UpgradeModule {
     // What this player has bought: their own upgrades and tools. They live in the per-player PlayerUpgrades model, so a
     // rejoin with the same key gets them back; a record of an earlier run starts over. The shop raises them on the server.
     public sealed class PlayerUpgrades : PlayerUpgradesBridge, IUpgradeLevels {
+        private const float NO_DEBUG_VALUE = -1f;
+
+        private IRunLog _runLog;
         private UpgradeCatalog _catalog;
         private UpgradeRunModel _run;
         private OwnUpgradesModel _own;
@@ -27,7 +32,8 @@ namespace Features.UpgradeModule {
         }
 
         [Inject]
-        private void InjectDependencies(UpgradeCatalog catalog, UpgradeRunModel run, OwnUpgradesModel own) {
+        private void InjectDependencies(UpgradeCatalog catalog, UpgradeRunModel run, OwnUpgradesModel own, IRunLog runLog) {
+            _runLog = runLog;
             _catalog = catalog;
             _run = run;
             _own = own;
@@ -54,6 +60,20 @@ namespace Features.UpgradeModule {
             ServerSetHandWeaponsBought(handWeaponsBought);
         }
 
+        // The debug window: this player's own value of an upgrade whatever is bought; below zero takes it back.
+        public void RequestDebugValue(int index, float value) =>
+            CmdSetDebugValue(index, value);
+
+        [Command]
+        private void CmdSetDebugValue(int index, float value) {
+            if (Debug.isDebugBuild == false || _run.IsOn == false || index < 0 || index >= _catalog.Upgrades.Count)
+                return;
+
+            ServerKeepToRun();
+            ServerSetDebugValues(index, value);
+            _runLog.Count("debug_changes", connectionToClient);
+        }
+
         private void Update() {
             if (Bound == null)
                 return;
@@ -62,7 +82,7 @@ namespace Features.UpgradeModule {
                 ServerKeepToRun();
 
             if (isLocalPlayer)
-                _own.Set(Bound);
+                _own.Set(Bound, this);
         }
 
         private void ServerKeepToRun() {
@@ -74,6 +94,10 @@ namespace Features.UpgradeModule {
             ServerClearLevels();
             for (int i = 0; i < _catalog.Upgrades.Count; i++)
                 ServerAddLevels(0);
+
+            ServerClearDebugValues();
+            for (int i = 0; i < _catalog.Upgrades.Count; i++)
+                ServerAddDebugValues(NO_DEBUG_VALUE);
         }
     }
 }

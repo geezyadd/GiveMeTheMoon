@@ -67,6 +67,15 @@ namespace Features.UpgradeModule.Editor.Tests {
             Assert.IsFalse(_service.TryGetNext(_rope, out _));
         }
 
+        [Test]
+        public void WhenAValueIsSetByHand_ThenItGoesBeforeTheBoughtOneAndTheOthersStay() {
+            _model.Stored.AddRange(new[] { 1, 1 });
+            _model.Debug.AddRange(new[] { 7f, -1f });
+            Assert.AreEqual(7f, _service.ValueOf(_drill));
+            Assert.AreEqual(1.5f, _service.ValueOf(_rope));
+            Assert.AreEqual(1, _service.LevelOf(_drill));
+        }
+
         private static UpgradeDefinition CreateUpgrade(string id, params (long price, float value)[] levels) {
             UpgradeDefinition upgrade = ScriptableObject.CreateInstance<UpgradeDefinition>();
             SerializedObject serialized = new(upgrade);
@@ -86,6 +95,8 @@ namespace Features.UpgradeModule.Editor.Tests {
         private sealed class ModelStub : IReadOnlyPlayerUpgradesModel {
             public readonly List<int> Stored = new();
             public IReadOnlyList<int> Levels => Stored;
+            public readonly List<float> Debug = new();
+            public IReadOnlyList<float> DebugValues => Debug;
             public int HandWeaponsBought => 0;
             public int Run => 1;
             public bool IsAvailable => true;
@@ -96,6 +107,11 @@ namespace Features.UpgradeModule.Editor.Tests {
             public event Action<int, int> OnLevelsSet;
             public event Action OnLevelsCleared;
             public event Action OnLevelsChanged;
+            public event Action<int, float> OnDebugValuesAdded;
+            public event Action<int, float> OnDebugValuesRemoved;
+            public event Action<int, float> OnDebugValuesSet;
+            public event Action OnDebugValuesCleared;
+            public event Action OnDebugValuesChanged;
             public event Action OnChanged;
             public event Action OnAvailableChanged;
         }

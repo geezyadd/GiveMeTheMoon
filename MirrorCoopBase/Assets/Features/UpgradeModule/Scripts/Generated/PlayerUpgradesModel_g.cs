@@ -10,6 +10,8 @@ namespace Features.UpgradeModule.Generated {
         private readonly List<int> _levels = new();
         public IReadOnlyList<int> Levels => _levels;
         public int HandWeaponsBought { get; private set; }
+        private readonly List<float> _debugValues = new();
+        public IReadOnlyList<float> DebugValues => _debugValues;
         public int Run { get; private set; }
 
         public event Action<int, int> OnLevelsAdded;
@@ -18,6 +20,11 @@ namespace Features.UpgradeModule.Generated {
         public event Action OnLevelsCleared;
         public event Action OnLevelsChanged;
         public event Action OnHandWeaponsBoughtChanged;
+        public event Action<int, float> OnDebugValuesAdded;
+        public event Action<int, float> OnDebugValuesRemoved;
+        public event Action<int, float> OnDebugValuesSet;
+        public event Action OnDebugValuesCleared;
+        public event Action OnDebugValuesChanged;
         public event Action OnRunChanged;
 
         internal void ApplyHandWeaponsBought(int value) {
@@ -95,6 +102,69 @@ namespace Features.UpgradeModule.Generated {
 
             for (int i = 0; i < _levels.Count; i++) {
                 if (EqualityComparer<int>.Default.Equals(_levels[i], values[i]) == false)
+                    return false;
+            }
+
+            return true;
+        }
+
+        internal void AddDebugValues(int index, float value) {
+            _debugValues.Insert(index, value);
+            OnDebugValuesAdded?.Invoke(index, value);
+            OnDebugValuesChanged?.Invoke();
+            RaiseChanged();
+        }
+
+        internal void SetDebugValues(int index, float value) {
+            if (EqualityComparer<float>.Default.Equals(_debugValues[index], value))
+                return;
+
+            _debugValues[index] = value;
+            OnDebugValuesSet?.Invoke(index, value);
+            OnDebugValuesChanged?.Invoke();
+            RaiseChanged();
+        }
+
+        internal void RemoveDebugValuesAt(int index, float removed) {
+            if (index >= 0 && index < _debugValues.Count)
+                _debugValues.RemoveAt(index);
+
+            OnDebugValuesRemoved?.Invoke(index, removed);
+            OnDebugValuesChanged?.Invoke();
+            RaiseChanged();
+        }
+
+        internal void ClearDebugValues() {
+            if (_debugValues.Count == 0)
+                return;
+
+            _debugValues.Clear();
+            OnDebugValuesCleared?.Invoke();
+            OnDebugValuesChanged?.Invoke();
+            RaiseChanged();
+        }
+
+        internal void ReplaceDebugValues(IReadOnlyList<float> values) {
+            if (DebugValuesMatch(values))
+                return;
+
+            _debugValues.Clear();
+            OnDebugValuesCleared?.Invoke();
+            for (int i = 0; i < values.Count; i++) {
+                float value = values[i];
+                _debugValues.Add(value);
+                OnDebugValuesAdded?.Invoke(i, value);
+            }
+            OnDebugValuesChanged?.Invoke();
+            RaiseChanged();
+        }
+
+        private bool DebugValuesMatch(IReadOnlyList<float> values) {
+            if (_debugValues.Count != values.Count)
+                return false;
+
+            for (int i = 0; i < _debugValues.Count; i++) {
+                if (EqualityComparer<float>.Default.Equals(_debugValues[i], values[i]) == false)
                     return false;
             }
 

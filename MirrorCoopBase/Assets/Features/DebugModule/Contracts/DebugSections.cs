@@ -13,5 +13,11 @@ namespace Features.DebugModule.Contracts {
         public const string HINT_CHART = "Hint chart";
         public const string DANGER = "Danger";
         public const string DIRECTOR = "Director";
+        // The only section the panel shows (since 2026-12-20): the values to feel the progression with. The actions of
+        // the others stay registered for the tests; add a section here to see it again.
+        public const string UPGRADES = "Upgrades";
+
+        public static bool IsShown(string section) =>
+            section == UPGRADES;
     }
 }

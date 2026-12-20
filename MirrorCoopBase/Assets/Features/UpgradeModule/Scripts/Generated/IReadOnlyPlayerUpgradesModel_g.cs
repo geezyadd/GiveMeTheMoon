@@ -8,6 +8,7 @@ namespace Features.UpgradeModule.Generated {
     public interface IReadOnlyPlayerUpgradesModel {
         public IReadOnlyList<int> Levels { get; }
         public int HandWeaponsBought { get; }
+        public IReadOnlyList<float> DebugValues { get; }
         public int Run { get; }
         public bool IsAvailable { get; }
 
@@ -17,6 +18,11 @@ namespace Features.UpgradeModule.Generated {
         public event Action OnLevelsCleared;
         public event Action OnLevelsChanged;
         public event Action OnHandWeaponsBoughtChanged;
+        public event Action<int, float> OnDebugValuesAdded;
+        public event Action<int, float> OnDebugValuesRemoved;
+        public event Action<int, float> OnDebugValuesSet;
+        public event Action OnDebugValuesCleared;
+        public event Action OnDebugValuesChanged;
         public event Action OnRunChanged;
         public event Action OnChanged;
         public event Action OnAvailableChanged;

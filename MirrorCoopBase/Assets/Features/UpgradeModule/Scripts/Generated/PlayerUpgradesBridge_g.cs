@@ -29,6 +29,7 @@ namespace Features.UpgradeModule.Generated {
         [SyncVar(hook = nameof(OnRunSynced))]
         private int _run;
         private readonly SyncList<int> _levels = new();
+        private readonly SyncList<float> _debugValues = new();
 
         [Server]
         public void ServerSetHandWeaponsBought(int value) {
@@ -68,6 +69,30 @@ namespace Features.UpgradeModule.Generated {
         public void ServerClearLevels() =>
             _levels.Clear();
 
+        [Server]
+        public void ServerAddDebugValues(float value) =>
+            _debugValues.Add(value);
+
+        [Server]
+        public void ServerInsertDebugValues(int index, float value) =>
+            _debugValues.Insert(index, value);
+
+        [Server]
+        public void ServerSetDebugValues(int index, float value) =>
+            _debugValues[index] = value;
+
+        [Server]
+        public bool ServerRemoveDebugValues(float value) =>
+            _debugValues.Remove(value);
+
+        [Server]
+        public void ServerRemoveDebugValuesAt(int index) =>
+            _debugValues.RemoveAt(index);
+
+        [Server]
+        public void ServerClearDebugValues() =>
+            _debugValues.Clear();
+
         protected override void PullFromModel() {
             _handWeaponsBought = Bound.HandWeaponsBought;
             _run = Bound.Run;
@@ -75,12 +100,17 @@ namespace Features.UpgradeModule.Generated {
             for (int i = 0; i < Bound.Levels.Count; i++) {
                 _levels.Add(Bound.Levels[i]);
             }
+            _debugValues.Clear();
+            for (int i = 0; i < Bound.DebugValues.Count; i++) {
+                _debugValues.Add(Bound.DebugValues[i]);
+            }
         }
 
         protected override void PushFullState() {
             Bound.ApplyHandWeaponsBought(_handWeaponsBought);
             Bound.ApplyRun(_run);
             Bound.ReplaceLevels(_levels);
+            Bound.ReplaceDebugValues(_debugValues);
         }
 
         protected override PlayerUpgradesModel BindServer(PlayerKey key) =>
@@ -97,10 +127,12 @@ namespace Features.UpgradeModule.Generated {
 
         protected override void BindCallbacks() {
             _levels.Callback += HandleLevelsChanged;
+            _debugValues.Callback += HandleDebugValuesChanged;
         }
 
         protected override void ReleaseCallbacks() {
             _levels.Callback -= HandleLevelsChanged;
+            _debugValues.Callback -= HandleDebugValuesChanged;
         }
 
         private void OnHandWeaponsBoughtSynced(int previous, int current) {
@@ -134,6 +166,29 @@ namespace Features.UpgradeModule.Generated {
                     break;
                 case SyncList<int>.Operation.OP_CLEAR:
                     Bound.ClearLevels();
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(operation), operation, null);
+            }
+        }
+
+        private void HandleDebugValuesChanged(SyncList<float>.Operation operation, int index, float oldValue, float newValue) {
+            if (Bound == null || SuppressModelWrites)
+                return;
+
+            switch (operation) {
+                case SyncList<float>.Operation.OP_ADD:
+                case SyncList<float>.Operation.OP_INSERT:
+                    Bound.AddDebugValues(index, newValue);
+                    break;
+                case SyncList<float>.Operation.OP_SET:
+                    Bound.SetDebugValues(index, newValue);
+                    break;
+                case SyncList<float>.Operation.OP_REMOVEAT:
+                    Bound.RemoveDebugValuesAt(index, oldValue);
+                    break;
+                case SyncList<float>.Operation.OP_CLEAR:
+                    Bound.ClearDebugValues();
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(operation), operation, null);

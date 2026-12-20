@@ -24,6 +24,9 @@ MonoBehaviour:
   - _name: HandWeaponsBought
     _typeName: int
     _defaultValue: 
+  - _name: DebugValues
+    _typeName: List<float>
+    _defaultValue: 
   - _name: Run
     _typeName: int
     _defaultValue: 

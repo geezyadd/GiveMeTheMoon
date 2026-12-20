@@ -11,6 +11,7 @@ namespace Features.DebugModule.Scripts.UI {
     public sealed class DebugActionRowItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler {
         private const string HINT_FORMAT = "{0}\n<color=#FF9A7A>{1}</color>";
         private const string SLIDER_LABEL_FORMAT = "{0} {1:0.##}";
+        private const float FOLLOW_AFTER_SECONDS = 0.5f;
 
         [SerializeField] private Button _button;
         [SerializeField] private Text _label;
@@ -23,6 +24,8 @@ namespace Features.DebugModule.Scripts.UI {
 
         private DebugActionDefinition _action;
         private string _unavailableReason;
+        private float _movedTime = float.NegativeInfinity;
+        private float _shownValue = float.NaN;
 
         public DebugActionDefinition Action => _action;
         public string Hint => _unavailableReason == null ? _action.Description : string.Format(HINT_FORMAT, _action.Description, _unavailableReason);
@@ -43,6 +46,22 @@ namespace Features.DebugModule.Scripts.UI {
         private void OnDisable() {
             _button.onClick.RemoveListener(OnButtonClicked);
             _valueSlider.onValueChanged.RemoveListener(OnSliderMoved);
+        }
+
+        // The slider follows a value changed elsewhere (bought, put back), but not while it is being moved: on a client
+        // the new value comes back from the server a moment later.
+        private void Update() {
+            if (_action == null || _action.HasValue == false || _action.Value.HasRange == false
+                || Time.unscaledTime < _movedTime + FOLLOW_AFTER_SECONDS)
+                return;
+
+            float current = _action.Value.ShownValue;
+            if (current.Equals(_shownValue))
+                return;
+
+            _shownValue = current;
+            _valueSlider.SetValueWithoutNotify(current);
+            ShowSliderValue(current);
         }
 
         public void Show(DebugActionDefinition action) {
@@ -87,6 +106,8 @@ namespace Features.DebugModule.Scripts.UI {
             if (_action == null || _action.HasValue == false || _action.Value.HasRange == false)
                 return;
 
+            _movedTime = Time.unscaledTime;
+            _shownValue = value;
             ShowSliderValue(value);
             if (_unavailableReason == null)
                 OnRunClicked?.Invoke(_action, value);

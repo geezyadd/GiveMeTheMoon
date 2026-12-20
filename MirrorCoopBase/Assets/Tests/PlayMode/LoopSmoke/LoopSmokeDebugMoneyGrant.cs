@@ -48,7 +48,7 @@ namespace Tests.PlayMode.LoopSmoke {
         }
 
         private static DebugActionRowItem FindRow(string label) {
-            Assert.IsTrue(SessionQueries.Resolve<DebugActionsModel>().TryFind(DebugSections.SHOP, label, out DebugActionDefinition action), $"Money: no \"{label}\" debug action registered.");
+            Assert.IsTrue(SessionQueries.Resolve<DebugActionsModel>().TryFind(DebugSections.UPGRADES, label, out DebugActionDefinition action), $"Money: no \"{label}\" debug action registered.");
             DebugPanelView view = Object.FindAnyObjectByType<DebugPanelView>();
             Assert.IsNotNull(view, "Money: no debug panel in the debug window.");
             Assert.IsTrue(view.TryGetDebugRow(action, out DebugActionRowItem row), $"Money: the debug panel shows no \"{label}\" button.");
