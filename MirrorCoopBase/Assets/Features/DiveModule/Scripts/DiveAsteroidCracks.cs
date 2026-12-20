@@ -58,7 +58,7 @@ namespace Features.DiveModule {
         }
 
         private DiveAsteroidCrackPattern Lay(Vector3 hit, int seed, float size, DiveAsteroidFieldConfiguration configuration) {
-            if (Project(hit, out Vector3 start, out Vector3 normal) == false)
+            if (DiveRockSurface.Project(_surface, hit, out Vector3 start, out Vector3 normal) == false)
                 return null;
 
             // Laid out in this object's space, so the cracks stay on the rock as it moves and turns.
@@ -69,30 +69,8 @@ namespace Features.DiveModule {
                 configuration.CrackArmShare * size / scale, configuration.CrackStepShare * size / scale, ProjectLocal);
         }
 
-        private bool ProjectLocal(Vector3 near, out Vector3 point, out Vector3 normal) {
-            bool found = Project(transform.TransformPoint(near), out Vector3 worldPoint, out Vector3 worldNormal);
-            point = transform.InverseTransformPoint(worldPoint);
-            normal = transform.InverseTransformDirection(worldNormal).normalized;
-            return found;
-        }
-
-        // The surface point over a point near it, seen from outside the rock along the line through its middle.
-        private bool Project(Vector3 near, out Vector3 point, out Vector3 normal) {
-            Bounds bounds = _surface.bounds;
-            float reach = bounds.extents.magnitude * 2f;
-            Vector3 outward = near - bounds.center;
-            if (outward.sqrMagnitude < 0.000001f)
-                outward = Vector3.up;
-            var ray = new Ray(bounds.center + outward.normalized * reach, -outward.normalized);
-            if (_surface.Raycast(ray, out RaycastHit hit, reach * 2f)) {
-                point = hit.point;
-                normal = hit.normal;
-                return true;
-            }
-            point = near;
-            normal = outward.normalized;
-            return false;
-        }
+        private bool ProjectLocal(Vector3 near, out Vector3 point, out Vector3 normal) =>
+            DiveRockSurface.ProjectIn(transform, _surface, near, out point, out normal);
 
         private void OnDestroy() {
             if (_mesh != null)

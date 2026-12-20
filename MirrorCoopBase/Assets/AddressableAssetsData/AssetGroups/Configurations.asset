@@ -130,6 +130,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e6f200fdec20ae408b523a6a09509a9
+    m_Address: DiveRockVeinConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 57736520f123ae049a41624ad673a514
     m_Address: WatcherConfiguration_Default
     m_ReadOnly: 0

@@ -262,6 +262,22 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   `ShopKiosk` keeps its network object, interaction box and delivery pad. Its `Outline` is on a thin box hidden in the
   van's counter: QuickOutline writes into UV3, which the van's shader reads.
 
+## Veins of the big rocks (2026-12-20, branch `feature/dive-veins`)
+A big crystal rock has glowing orange veins, the green being its crystals: T2 two, T3 three, T4 four (`Vein Count` of the size class,
+at most the 4 marks on the prefab). Drilling a vein breaks the rock `Damage Multiplier` (4) times faster than its plain
+stone; an open vein bursts, goes dark and takes its share of the rock's health with it, the last one breaks the rock.
+- `DiveRockVeins` (on the T2-T4 prefabs, synced list of `DiveRockVein`): the server lays them evenly around at the spawn;
+  `DiveAsteroidHealth.ServerReceiveHit` gives it each hit first, a hit within `Hit Reach Share` of the rock's size strikes.
+- `DiveRockVeinMark`: a vein's look on each peer (core, lines over the stone, glow turned to the camera); it beats faster and
+  grows as it is drilled. Numbers in `DiveRockVeinConfiguration_Default`.
+- **Tools**: the laser reaches 25 m (was 8) and does 0.35 of its damage to plain stone (`WeaponDefinition.Plain Damage
+  Share`, every rock); the impact drill's fast landing opens the nearest vein instead of the whole rock, a rock without veins
+  breaks whole as before; the crusher breaks any rock in 2 s as before.
+- Run log: `vein_opened` (who, tool, how many open), `veins` count, `veins=open/all` in `rock_broken`.
+- Checked on the host with damage 4: a T3's vein opens in 2.6 s with the drill and with the laser from 18 m; 3 s on its stone take
+  116 of 1200 with the drill and 41 with the laser. An opening has no sound of its own yet. Two players unchecked.
+Tests: `DiveRockVeinRuleTests`.
+
 ## The planet stage (2026-12-19, a test stand)
 `DivePlanet` (`GameResources/Planet`, the ocean planet, 900 m across in the scene) stands in the middle of `DiveScene`, 1.6 km
 from the spawn point. The debug window's "Explode: Huge" (host) blows it up on every peer: 7 nukes at random places of the side

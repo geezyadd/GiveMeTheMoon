@@ -96,7 +96,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   `Landing Touch Distance` 1 m of its spot, or within `Landing Near Distance` 3 m and stopped by the rock
   (`GrappleLandingImpact`, pure), and the trigger is held (the drill is boring; landing without it only lands, and pressing it afterwards only bores), it
   asks the server, which checks the plant, the weapon, the trigger and the distance (`Landing
-  Server Distance` 8 m) and takes the rock's whole health. The speed is the owner's word.
+  Server Distance` 8 m) and breaks the rock (`DiveAsteroidHealth.ServerBreakByLanding`; a rock with veins only opens the nearest one). The speed is the owner's word.
 - `GrappleFlightDance` (on `DummyPlayer`, every peer): allows PlayerAnimationModule's flight dance only while the rope is
   hooked to a rock.
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only

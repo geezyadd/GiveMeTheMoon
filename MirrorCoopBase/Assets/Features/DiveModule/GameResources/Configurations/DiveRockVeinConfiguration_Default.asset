@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e462363df6a18b44c8b1a3b4e59273cb, type: 3}
+  m_Name: DiveRockVeinConfiguration_Default
+  m_EditorClassIdentifier: 
+  _damageMultiplier: 4
+  _hitReachShare: 0.15
+  _coreRadiusShare: 0.05
+  _haloShare: 0.5
+  _armShare: 0.42
+  _armBunches: 2
+  _armStepShare: 0.03
+  _armWidthShare: 0.045
+  _armLift: 0.04
+  _leastArms: 0.6
+  _coreColor: {r: 3, g: 0.35, b: 0.04, a: 1}
+  _haloColor: {r: 1, g: 0.2, b: 0.03, a: 1}
+  _openColor: {r: 0.02, g: 0.015, b: 0.02, a: 1}
+  _pulsesPerSecond: {x: 0.8, y: 5}
+  _pulseDepth: 0.45
+  _swollenScale: 1.6
+  _openFlash: {fileID: 11400000, guid: 48b8232b5f1530449a406dbaba6d1ed2, type: 2}
+  _openSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
+  _openEffectShare: 0.45

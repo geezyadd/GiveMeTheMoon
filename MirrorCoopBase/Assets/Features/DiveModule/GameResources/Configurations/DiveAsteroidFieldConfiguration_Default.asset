@@ -201,6 +201,7 @@ MonoBehaviour:
     _crystalCount: 4
     _crystalLength: {x: 0.6, y: 1}
     _crystalPrice: 3
+    _veinCount: 2
   - _name: Crystal T3
     _count: 10
     _minSize: 9
@@ -216,6 +217,7 @@ MonoBehaviour:
     _crystalCount: 5
     _crystalLength: {x: 0.75, y: 1.25}
     _crystalPrice: 5
+    _veinCount: 3
   - _name: Crystal T4
     _count: 10
     _minSize: 13.5
@@ -231,3 +233,4 @@ MonoBehaviour:
     _crystalCount: 6
     _crystalLength: {x: 1, y: 1.75}
     _crystalPrice: 8
+    _veinCount: 4

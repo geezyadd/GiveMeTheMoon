@@ -1,5 +1,6 @@
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.DiveModule;
+using Features.NetworkModelModule.Scripts;
 using Features.WeaponModule.Scripts.Core;
 using Features.WeaponModule.Scripts.Network;
 using Mirror;
@@ -11,7 +12,7 @@ namespace Features.GrappleModule {
     // with the feet planted there, at least that fast and with the trigger held (the drill boring) as it lands; a landing
     // without it is spent, so pressing the trigger afterwards only bores. The owner's peer, which simulates the body, sees the
     // landing (GrappleLandingImpact) and asks; the server checks the plant, the weapon, its trigger and that the body is there, and
-    // takes the rock's whole health. The speed itself is the owner's word.
+    // breaks the rock, or opens the nearest vein of one that has them. The speed itself is the owner's word.
     public sealed class GrappleLandingBreak : NetworkBehaviour {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private WeaponHolderSync _weaponHolder;
@@ -19,6 +20,7 @@ namespace Features.GrappleModule {
         private readonly GrappleLandingImpact _impact = new();
 
         private GrappleConfiguration _configuration;
+        private IPlayerIdentityService _playerIdentityService;
         private double _hookTime;
 
         // How fast the holder must land for the held weapon to break the rock; 0 for a weapon that does not.
@@ -30,8 +32,10 @@ namespace Features.GrappleModule {
         }
 
         [Inject]
-        private void InjectDependencies(GrappleConfiguration configuration) =>
+        private void InjectDependencies(GrappleConfiguration configuration, IPlayerIdentityService playerIdentityService) {
             _configuration = configuration;
+            _playerIdentityService = playerIdentityService;
+        }
 
         private void FixedUpdate() {
             if (_configuration == null || isOwned == false)
@@ -71,7 +75,7 @@ namespace Features.GrappleModule {
                 || rock.TryGetComponent(out DiveAsteroidHealth health) == false)
                 return;
 
-            health.ServerDamage(health.Health);
+            health.ServerBreakByLanding(point, _playerIdentityService.GetKey(connectionToClient), _weaponHolder.Weapon.Definition.Id);
         }
     }
 }

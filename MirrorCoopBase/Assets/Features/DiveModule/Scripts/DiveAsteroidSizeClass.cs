@@ -38,6 +38,9 @@ namespace Features.DiveModule {
         [Tooltip("What the trader pays for one crystal out of this rock.")]
         [SerializeField, Min(0)] private int _crystalPrice;
 
+        [Tooltip("How many veins glow on the rock: hitting one breaks it much faster (DiveRockVeinConfiguration). 0: none.")]
+        [SerializeField, Min(0)] private int _veinCount;
+
         public DiveAsteroidSizeClass(int count, float minSize, float maxSize) :
             this(count, minSize, maxSize, new Vector2(0f, 1f)) { }
 
@@ -66,6 +69,7 @@ namespace Features.DiveModule {
             _crystalCount = 0;
             _crystalLength = Vector2.zero;
             _crystalPrice = 0;
+            _veinCount = 0;
         }
 
         public string Name => _name;
@@ -83,5 +87,6 @@ namespace Features.DiveModule {
         public int CrystalCount => _crystalCount;
         public Vector2 CrystalLength => _crystalLength;
         public int CrystalPrice => _crystalPrice;
+        public int VeinCount => _veinCount;
     }
 }

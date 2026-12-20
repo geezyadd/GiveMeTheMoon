@@ -73,7 +73,8 @@ peer's copy comes from that peer's replay of the trigger).
 with a red body `Materials/ImpactDrillBody`; registered in GlobalScene's spawn
 prefabs). Its `ImpactDrill` weapon bores like the drill, and its `Landing Break Speed` (45 m/s since 2026-12-19, was 8: the fastest speed of the flight in; a plant from 20 m reaches 38, from 45 m 48, from 70 m 56; `WeaponDefinition`; 0 on
 every other weapon) lets GrappleModule's `GrappleLandingBreak` break the rock its holder lands on from a fast flight on
-the rope while the drill is running (left mouse button held), whatever the rock's health. The icon is the drill's.
+the rope while the drill is running (left mouse button held), whatever the rock's health; of a rock with veins it opens one, the
+nearest (DiveModule). The icon is the drill's.
 
 ## The crusher drill (2026-12-19, space dive)
 `CrusherDrillHandWeapon` (10, fourth in the shop's Tools tab; item `GameResources/CrusherDrillItem`, a copy of the
@@ -93,7 +94,8 @@ sounds the same. Remove it (item, weapon, material, catalogs, GlobalScene's spaw
 `LaserHandWeapon` (200, third in the shop's Tools tab; item `GameResources/LaserItem`, the drill's shape with a pink body
 `Materials/LaserBody` and an emitter for the bit, icon `LaserIcon`; registered in
 GlobalScene's spawn prefabs). Its `Laser` weapon burns a rock as fast as the drill (10 shots a second of 3) but from
-any distance up to 8 m, up close too; it neither hops nor splits rocks on landing. `LaserFeel` (WeaponModule) draws the
+any distance up to 25 m (since 2026-12-20, was 8), up close too, but does only 0.35 of its damage to plain stone and all of it to
+a vein (`Plain Damage Share`, DiveModule); it neither hops nor splits rocks on landing. `LaserFeel` (WeaponModule) draws the
 beam (`Beam`, a LineRenderer, material `Materials/LaserBeam`) from the muzzle to where the last shot ended: every shot
 renews it, so it goes out by itself. No sound. Not checked with two players.
 

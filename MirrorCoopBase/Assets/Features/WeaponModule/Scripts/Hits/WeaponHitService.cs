@@ -30,7 +30,7 @@ namespace Features.WeaponModule.Scripts.Hits {
 
             WeaponDefinition held = holding.Weapon;
             WeaponHit hit = new WeaponHit(report.TargetId, report.Point, report.Normal, DamageOf(held, holding.Shooter), holding.Shooter, _weaponCatalog.Weapons[reportedWeaponIndex].Id,
-                held.DurabilitySharePerHit);
+                held.DurabilitySharePerHit, held.PlainDamageShare);
             WeaponHitCircumstances circumstances = new WeaponHitCircumstances(held.Id, holding.Aim.Origin, target.IsAlive, serverTimeSeconds);
             WeaponHitVerdict verdict = _weaponHitRule.Evaluate(hit, circumstances, WeaponHitLimits.CreateFor(held), holding.Budget);
             if (verdict == WeaponHitVerdict.Accepted)

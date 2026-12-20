@@ -107,6 +107,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<GrappleConfiguration>(Address.Configurations.GrappleConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<DiveTutorialConfiguration>(Address.Configurations.DiveTutorialConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<DiveAsteroidFieldConfiguration>(Address.Configurations.DiveAsteroidFieldConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.DiveModule.Veins.DiveRockVeinConfiguration>(Address.Configurations.DiveRockVeinConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.DiveModule.Opening.DiveStartConfiguration>(Address.Configurations.DiveStartConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.DiveModule.Sale.CrystalSaleConfiguration>(Address.Configurations.CrystalSaleConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CameraCatalog>(Address.Configurations.CameraCatalog_Default).AsSingle();

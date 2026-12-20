@@ -1,4 +1,5 @@
 using Features.AudioModule;
+using Features.DiveModule.Veins;
 using Features.FlightFieldModule.Scripts.Rocks;
 using Features.NetworkModelModule.Scripts;
 using Features.WeaponModule.Contracts;
@@ -22,6 +23,8 @@ namespace Features.DiveModule {
         [SerializeField] private DiveAsteroidCracks _cracks;
         [SerializeField] private DiveAsteroid _asteroid;
         [SerializeField] private DiveRockGlow _glow;
+        [Tooltip("The veins of a big rock; empty on one without.")]
+        [SerializeField] private DiveRockVeins _veins;
 
         private readonly SyncList<DiveAsteroidCrack> _crackList = new();
 
@@ -51,6 +54,10 @@ namespace Features.DiveModule {
         public ulong TargetId => TARGET_ID_BASE + netId;
         public bool IsAlive => _health > 0f;
         public float Health => _health;
+        public int VeinCount => _veins != null ? _veins.Count : 0;
+        public int OpenVeinCount => _veins != null ? _veins.OpenCount : 0;
+        public float BreakFlashScalePerMeter => _configuration.BreakFlashScalePerMeter;
+        public float BreakSparksScalePerMeter => _configuration.BreakSparksScalePerMeter;
         // The size class's health (the same for every rock of the kind), or by width when the class gives none.
         public float MaxHealth =>
             _asteroid != null && _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) && sizeClass.Health > 0f
@@ -103,9 +110,25 @@ namespace Features.DiveModule {
             ServerLastWeaponId = hit.WeaponId;
             // A weapon that breaks by time takes a share of the rock, whatever its size.
             float damage = Mathf.Max(hit.Damage, hit.DurabilityShare * MaxHealth);
+            if (IsAlive && _veins != null && _veins.ServerTryHit(hit, damage)) {
+                ServerFirstHitTime = Mathf.Min(ServerFirstHitTime, Time.time);
+                return;
+            }
+
+            damage *= hit.PlainDamageShare;
             if (IsAlive)
                 ServerCrack(transform.InverseTransformPoint(hit.Point), damage);
             ServerDamage(damage);
+        }
+
+        // A holder of a weapon that breaks rocks by landing on them: a rock with veins opens its nearest one, any other
+        // breaks whole.
+        [Server]
+        public void ServerBreakByLanding(Vector3 point, PlayerKey holder, string weaponId) {
+            ServerLastShooter = holder;
+            ServerLastWeaponId = weaponId;
+            if (IsAlive && (_veins == null || _veins.ServerOpenNearest(point) == false))
+                ServerDamage(_health);
         }
 
         [Server]
