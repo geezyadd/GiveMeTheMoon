@@ -121,6 +121,10 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _plantMaxBrake = 400f;
         [Tooltip("How long the body and the view take to turn feet to the rock and back upright, seconds.")]
         [SerializeField, Min(0.01f)] private float _plantTurnSeconds = 0.25f;
+        [Tooltip("A body flying to its standing spot flies head first until this long before the rock, seconds, then flips its feet to it.")]
+        [SerializeField, Min(0f)] private float _plantLandingTurnSeconds = 0.3f;
+        [Tooltip("How fast the body goes head first on the way and makes that flip: the time constant, seconds.")]
+        [SerializeField, Min(0f)] private float _plantPoseTurnSeconds = 0.1f;
         [Tooltip("Whether the view turns with the body standing on a rock's side. Off: the view stays level, only the " +
             "body turns.")]
         [SerializeField] private bool _plantTurnsView;
@@ -246,6 +250,8 @@ namespace Features.GrappleModule {
         public float PlantMaxBrake =>
             _plantMaxBrake;
 
+        public float PlantLandingTurnSeconds => _plantLandingTurnSeconds;
+        public float PlantPoseTurnSeconds => _plantPoseTurnSeconds;
         public float PlantTurnSeconds =>
             _plantTurnSeconds;
 

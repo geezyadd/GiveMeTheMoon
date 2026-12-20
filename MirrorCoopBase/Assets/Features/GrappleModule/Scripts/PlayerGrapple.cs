@@ -36,6 +36,18 @@ namespace Features.GrappleModule {
         // The rope pulls now: a player who hooked it from a floor hops to the top first.
         public bool IsPulling => NetworkTime.time >= Anchor.PullTime;
 
+        // How long the rope still pulls the player to its rock; 0 with no rock, or before it pulls.
+        public float FlightSecondsLeft {
+            get {
+                if (IsPulling == false || TryGetAnchorPoint(out Vector3 point, out NetworkIdentity rock) == false || rock == null)
+                    return 0f;
+
+                Vector3 toAnchor = point - Origin;
+                float closingSpeed = Vector3.Dot(Body.Velocity, toAnchor.normalized);
+                return GrappleRope.FlightSeconds(toAnchor.magnitude, closingSpeed, _rope.ReelSpeedOf(Reach));
+            }
+        }
+
         // The rope pulls the body this step (the owner's peer).
         public void ReportPull() =>
             _movable.ReportPull();

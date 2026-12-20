@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.PlayerAnimationModule {
@@ -28,6 +29,8 @@ namespace Features.PlayerAnimationModule {
         [SerializeField, Min(0f)] private float _flyBlendOutSeconds = 0.2f;
 
         [Header("Long flight")]
+        [Tooltip("The poses a long flight shows, a random one each flight, each turned so that its head is up: in flight the body turns its head toward where it flies. After changing the list or a turn run Tools > Animation > Build Player Animator.")]
+        [SerializeField] private FlightPose[] _flightPoses = System.Array.Empty<FlightPose>();
         [Tooltip("The flight dance starts at once when the flight still has at least this long to go, seconds; a shorter one shows the usual flight pose.")]
         [SerializeField, Min(0f)] private float _longFlyMinSeconds = 1f;
         [Tooltip("How long the body may take to get up to the speed below, seconds; still slower after it, it is stuck and the dance stops.")]
@@ -43,6 +46,7 @@ namespace Features.PlayerAnimationModule {
 
         public LongFlightLimits LongFlyLimits =>
             new(_longFlyMinSeconds, _longFlyLandingSeconds, _longFlyMinSpeed, _longFlyLaunchSeconds);
+        public IReadOnlyList<FlightPose> FlightPoses => _flightPoses;
         public float LongFlyMinSeconds => _longFlyMinSeconds;
         public float LongFlyBlendInSeconds => _longFlyBlendInSeconds;
         public float LongFlyBlendOutSeconds => _longFlyBlendOutSeconds;

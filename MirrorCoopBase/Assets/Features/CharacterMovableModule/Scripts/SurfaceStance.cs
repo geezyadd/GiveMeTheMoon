@@ -10,6 +10,10 @@ namespace Features.CharacterMovableModule.Scripts {
         public bool IsStanding { get; private set; }
         public Vector3 Walk { get; private set; }
         public Quaternion Tilt { get; private set; } = Quaternion.identity;
+        // Still far from the surface: the pose flies head first and takes the tilt only for the landing.
+        public bool IsFlyingIn { get; private set; }
+        // How fast the pose goes head first on the way and then turns to the tilt: the time constant, seconds.
+        public float PoseTurnSeconds { get; private set; }
 
         public void Set(bool isActive, bool isStanding, Quaternion tilt) {
             IsActive = isActive;
@@ -17,11 +21,17 @@ namespace Features.CharacterMovableModule.Scripts {
             Tilt = tilt;
         }
 
+        public void SetFlyingIn(bool isFlyingIn, float poseTurnSeconds) {
+            IsFlyingIn = isFlyingIn;
+            PoseTurnSeconds = poseTurnSeconds;
+        }
+
         public void SetWalk(Vector3 walk) =>
             Walk = walk;
 
         public void Clear() {
             Set(false, false, Quaternion.identity);
+            SetFlyingIn(false, 0f);
             Walk = Vector3.zero;
         }
     }

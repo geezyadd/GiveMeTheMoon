@@ -53,6 +53,8 @@ namespace Features.PlayerBodyModule {
         private bool _isAwake;
         private bool _isSuspended;
         private bool _wasHeld;
+        // The pose has turned all the way to the rock its feet are bound for.
+        private bool _isOnStance;
         private CameraCarryTurnModel _cameraCarryTurnModel;
         private bool _hasDrawnYaw;
         private float _lastDrawnYaw;
@@ -413,22 +415,39 @@ namespace Features.PlayerBodyModule {
         // PlayerAnimationModule's (PlayerAnimationDriver).
         private void DrivePose() {
             _parts.Sampler.FacingYaw = _movable.ShownLookYaw;
+            _parts.Drag.IsHeldStanding = _movable.IsHeld || _movable.SurfaceStance.IsStanding;
             TurnHeadFirstWhileDrifting();
         }
 
+        // From the flight's tilt to the surface's, then exactly with it.
+        private Quaternion TurnToStance(Quaternion shown, SurfaceStance stance) {
+            const float caughtUpDegrees = 2f;
+            _isOnStance |= Quaternion.Angle(shown, stance.Tilt) < caughtUpDegrees;
+            if (_isOnStance)
+                return stance.Tilt;
+
+            float share = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(stance.PoseTurnSeconds, 0.0001f));
+            return Quaternion.Slerp(shown, stance.Tilt, share);
+        }
+
         // A drifting body turns smoothly to fly head first; caught by a carrier or back on its feet it stands upright
-        // again. Each peer shows it on its own from the body's velocity. A body standing on a rock's side shows the
-        // stance's tilt instead, and flies on from it.
+        // again. Each peer shows it on its own from the body's velocity. A body landing or standing on a rock's side turns
+        // to the stance's tilt instead, and flies on from it.
         private void TurnHeadFirstWhileDrifting() {
             SurfaceStance stance = _movable.SurfaceStance;
-            if (stance.IsActive) {
-                _headFirstTurn.Hold(stance.Tilt);
-                _parts.Sampler.Tilt = stance.Tilt;
+            if (stance.IsActive && stance.IsFlyingIn == false) {
+                _parts.Sampler.Tilt = TurnToStance(_parts.Sampler.Tilt, stance);
+                _headFirstTurn.Hold(_parts.Sampler.Tilt);
                 return;
             }
 
+            _isOnStance = false;
             bool isFlying = _drift.IsDrifting && (_parts.Ride == null || _parts.Ride.Carrier == null);
-            _parts.Sampler.Tilt = _headFirstTurn.Step(isFlying, _ragdoll.AverageVelocity, _drift.Settings, Time.deltaTime);
+            // A flight to a rock's side is over in about a second: the body goes head first as fast as it flips to land.
+            _parts.Sampler.Tilt = stance.IsFlyingIn && _drift.Settings != null
+                ? _headFirstTurn.Step(isFlying, _ragdoll.AverageVelocity, _drift.Settings,
+                    Mathf.Max(1f / Mathf.Max(stance.PoseTurnSeconds, 0.01f), _drift.Settings.HeadFirstTurnPerSecond), Time.deltaTime)
+                : _headFirstTurn.Step(isFlying, _ragdoll.AverageVelocity, _drift.Settings, Time.deltaTime);
         }
     }
 }

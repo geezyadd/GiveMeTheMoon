@@ -73,6 +73,11 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   limbs the hold pressed on the rock kept spinning it at about 9°/s past the 2°/s cap. Since 2026-12-17 the rock turns
   non-solid only once the body is within `Plant Collision Off Distance` (0.6 m) of its standing spot, and stays so
   for the rest of the plant: a plant made from afar used to let the hold pull the body through the rock with no hit.
+- **Head first to the rock (since 2026-12-20)**: a planted body used to turn its feet to the rock at once and flew there
+  feet first in whatever flight pose it had. Now the pose flies head first like on a click and flips its feet to the rock
+  `Plant Landing Turn Seconds` 0.3 before it (`PlayerGrapple.FlightSecondsLeft`); both turns take `Plant Pose Turn Seconds`
+  0.1 (the time constant). Only the pose: `GrapplePlantTilt` says it through `SurfaceStance.IsFlyingIn`, the tilt the eye and
+  the look read turns to the rock at once as before; `PlayerRagdollBody` shows it.
 - **Walking on the rock (since 2026-12-19)**: once landed (`SurfaceStance.IsStanding`, from `GrapplePlantCollision`) the
   walk keys move the planted point over the rock like over a small planet. `GrappleRockWalk` (on `DummyPlayer`; refs: the
   grapple, the movement, the `PlayerStatEntity`), owner's physics step: the keys' direction along the surface as seen on
@@ -106,7 +111,8 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   drift takes it, the rope lets go or the rock is nearer than that distance. Copies get it as `BodyStateFlags.Launched`.
 - `GrappleFlightDance` (on `DummyPlayer`, every peer): while the rope is hooked to a rock, tells PlayerAnimationModule how
   long the flight to it still takes (`GrappleRope.FlightSeconds`: the distance at the reel's speed, or at the body's own
-  when that is higher), so a long flight dances from its start; 0 with no rock hooked.
+  when that is higher), so a long flight shows a flight pose from its start, and sets `FlightSeed` from the hook's
+  `PullTime`, which picks the random pose; 0 seconds with no rock hooked.
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). A longer rope is a faster one (since 2026-12-20): it reels in its whole `Reach` within

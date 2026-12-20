@@ -69,6 +69,8 @@ MonoBehaviour:
   _plantApproachEndSpeed: 30
   _plantMaxBrake: 400
   _plantTurnSeconds: 0.25
+  _plantLandingTurnSeconds: 0.3
+  _plantPoseTurnSeconds: 0.1
   _plantTurnsView: 0
   _plantViewTurnSeconds: 0.6
   _walkRopeStep: 1.5

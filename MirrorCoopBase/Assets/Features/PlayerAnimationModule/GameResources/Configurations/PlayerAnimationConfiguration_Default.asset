@@ -19,6 +19,21 @@ MonoBehaviour:
   _playbackSpeedDampingSeconds: 0.15
   _flyBlendInSeconds: 0.15
   _flyBlendOutSeconds: 0.2
+  _flightPoses:
+  - Clip: {fileID: -203655887218126122, guid: 8a522f21b25964c45988f3297422a070, type: 3}
+    Turn: {x: 180, y: 0, z: 0}
+  - Clip: {fileID: -203655887218126122, guid: 54b81af6a8743e04c846dae1f9f4487e, type: 3}
+    Turn: {x: -90, y: 0, z: 0}
+  - Clip: {fileID: -203655887218126122, guid: 84113724984e5574faf4ded01d0f119c, type: 3}
+    Turn: {x: 0, y: -90, z: 90}
+  - Clip: {fileID: -203655887218126122, guid: 2c661ce84dfee0643a037ea02008887f, type: 3}
+    Turn: {x: 27, y: -10, z: -38}
+  - Clip: {fileID: -203655887218126122, guid: cdd0678af88751d4ebc2103a38cdd661, type: 3}
+    Turn: {x: 0, y: 0, z: 0}
+  - Clip: {fileID: -203655887218126122, guid: a5752b9d27c22da46b79dd5d969c056c, type: 3}
+    Turn: {x: 0, y: 0, z: 0}
+  - Clip: {fileID: -203655887218126122, guid: 7dd3d5866a41fde4a8c08798d8b848f5, type: 3}
+    Turn: {x: -50, y: 0, z: 0}
   _longFlyMinSeconds: 1
   _longFlyLaunchSeconds: 0.4
   _longFlyMinSpeed: 6

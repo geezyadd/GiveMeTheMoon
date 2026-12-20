@@ -13,8 +13,8 @@ namespace Features.PlayerAnimationModule {
     // - MoveSpeed: the walk clips play faster while sprinting (the same clips, no run clips).
     // - Fly: the body has been off the ground for the configured delay; never while held or standing on a rock's surface. The fall layer's weight
     //   fades in with it and out when it is off.
-    // - A flight known to be long (LongFlight, from FlightSecondsLeft) fades the long flight layer in over the fall as
-    //   soon as the body is off the ground, with no Fly delay; it goes out just before the body lands.
+    // - A flight known to be long (LongFlight, from FlightSecondsLeft) shows a random flight pose (LongFlightPose) over the
+    //   fall as soon as the body is off the ground, with no Fly delay; it goes out just before the body lands.
     // - Leaving a floor on the rope (the movement's IsLaunched) shows the jump start once over the flight (JumpStartPose).
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
     //   EmotePlayer) fires through Play while the animator runs; ResetTrigger takes back one not taken yet.
@@ -33,7 +33,7 @@ namespace Features.PlayerAnimationModule {
         private Animator _animator;
         private RagdollGroundSensor _ground;
         private AnimatorLayerFade _flyFade;
-        private AnimatorLayerFade _longFlyFade;
+        private LongFlightPose _longFlightPose;
         private JumpStartPose _jumpStart;
         private float _holdLeft;
 
@@ -50,6 +50,9 @@ namespace Features.PlayerAnimationModule {
         // player fly sets it (the rope); a long enough flight shows the flight dance.
         public float FlightSecondsLeft { get; set; }
 
+        // Tells one flight from another, the same on every peer: it picks the flight's random pose.
+        public int FlightSeed { get; set; }
+
         [Inject]
         private void Construct(PlayerAnimationConfiguration configuration) =>
             _configuration = configuration;
@@ -61,7 +64,6 @@ namespace Features.PlayerAnimationModule {
                 : _ragdoll.GetComponentInChildren<Animator>();
             _ground = _ragdoll.GetComponent<RagdollGroundSensor>();
             _flyFade = new AnimatorLayerFade(_animator, PlayerAnimatorParameters.FlyLayerName);
-            _longFlyFade = new AnimatorLayerFade(_animator, PlayerAnimatorParameters.LongFlyLayerName);
             _jumpStart = new JumpStartPose(_animator);
         }
 
@@ -125,13 +127,15 @@ namespace Features.PlayerAnimationModule {
                 _animator.ResetTrigger(triggerHash);
         }
 
-        // A long flight shows the flight dance over the fall from its start, until just before the body lands on something.
+        // A long flight shows a flight pose over the fall from its start, until just before the body lands on something.
         private void ShowLongFlight(bool isFlying, float deltaTime) {
             bool canDance = isFlying && FlightSecondsLeft > 0f;
             Vector3 velocity = canDance ? _ragdoll.AverageVelocity : Vector3.zero;
             bool isLong = _longFlight.Step(
                 canDance, FlightSecondsLeft, velocity.magnitude, _configuration.LongFlyLimits, deltaTime);
-            _longFlyFade.Step(isLong, _configuration.LongFlyBlendInSeconds, _configuration.LongFlyBlendOutSeconds, deltaTime);
+            // The configuration comes after Awake, so the pose is made here.
+            _longFlightPose ??= new LongFlightPose(_animator, _configuration.FlightPoses.Count);
+            _longFlightPose.Step(isLong, FlightSeed, _configuration, deltaTime);
         }
 
         private void SetWalk(float deltaTime) {
