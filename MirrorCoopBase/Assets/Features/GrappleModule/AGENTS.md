@@ -5,15 +5,15 @@ here, not in the root file.
 
 ## The idea
 The space-dive prototype's rope (2026-12-13). A press of the right mouse button casts a ray from the camera: a hit
-hooks the rope there (over the old hook if there was one), a miss does nothing. The release button (Q) lets go of the
-rope whose hook the player looks at; that rope is drawn in the aimed colour. Picking a rope by its hook is meant for
-the later upgrade with several ropes. The rope's length is the distance at the
+hooks the rope there (over the old hook if there was one). **R lets go of the rope at once**, wherever it is hooked and
+wherever the player looks (since 2026-12-20, was Q on a hook the player aimed at; Q only drops the item in the hand now).
+A shot that hooks nothing, too far or into the empty, throws the rope out and back (`GrappleMiss`). The rope's length is the distance at the
 hook, so it only pulls once something moves away: the player and a loose rock are pulled toward each other, the lighter
 one moves more. No reel, no sound yet.
 
 ## Status
 Prototype. Checked on the host in Play mode (DiveScene): a hook on a rock, on the platform, a miss that keeps the
-hook, Q on the aimed hook (the line in the aimed colour, the button claimed), a rock
+hook, a rock
 flung away is held and comes back, a player thrown off the platform is pulled back. **Not checked with two players.**
 The hook is not stored in a player model: a player who rejoins starts unhooked. The rope's feel numbers are first
 guesses (the spring is underdamped: a rock bounces back on a caught rope).
@@ -25,18 +25,20 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 `ActiveRagdollModule`, `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
 `DiveAsteroid.ServerHoldSpin` / `ServerReleaseSpin`)). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
-  `CmdRelease`; the rope hooks as far as `Reach`: the player's rope length upgrade (`Reach Upgrade`, 35 / 60 / 110 / 200 m since 2026-12-20, was any distance; a hit past it does nothing, the server allows `Reach Server Slack` 10 m more); no limit on the run's first flight (synced from the server) and in the lobby (the
+  `CmdRelease`; the rope hooks as far as `Reach`: the player's rope length upgrade (`Reach Upgrade`, 35 / 60 / 110 / 200 m since 2026-12-20, was any distance; a hit past it is a miss, the server allows `Reach Server Slack` 10 m more); no limit on the run's first flight (synced from the server) and in the lobby (the
   aim ray has no length and keeps up to 64 hits for the nearest; `PlayerGrappleInput` also sweeps a sphere of `Aim Assist Radius` and, nearer than the exact hit, takes what it touches closest to the crosshair, at most `Aim Assist Max Degrees` 5° off it) and the server syncs one `GrappleAnchor`
   (with `HookTime`, network time, so every peer reels the same)
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
 - `PlayerGrappleInput` (on `DummyPlayer`; owner only): listens to the `HandHold` input action (the right mouse button;
-  the generated input is not renamed) and the `Release` action (Q); refused while the controls are blocked or the
-  cursor is free. While the right button stays held and the rope is gone (the hooked rock broke), it hooks whatever
-  the crosshair finds next without a new press (since 2026-12-17; one request per 0.25 s while the server answers;
-  letting go with Q stops it until the next press). Every frame it works out `IsReleaseAimed` (`GrappleReleaseAim`: the hook in front of the camera and
-  at most `Release Aim Angle` off the crosshair) and puts it in CharacterMovable's `ReleaseButtonClaimModel` (bound in
-  `DataInstaller`): while it is claimed InventoryModule's `LocalInventoryInput` does not drop or throw on Q. The ray skips the
+  the generated input is not renamed) and the `Reload` action (R; nothing in the dive has a magazine, and a weapon
+  without one ignores it); refused while the controls are blocked or the cursor is free. **Every hook takes a press of its
+  own** (since 2026-12-20: a held button used to hook whatever the crosshair found once the rock broke, and to hop to
+  another rock while drilling; players were carried off to rocks they did not choose).
+- `GrappleMiss` (NetworkBehaviour on `DummyPlayer`, its line is the child `GrappleMissLine`; since 2026-12-20): the rope
+  flies out to its `Reach` (at most `Miss Max Length` 130 m), hangs, and is sucked back, 0.18 + 0.12 + 0.25 s
+  (`GrappleMissMotion`, pure); no new shot meanwhile. The owner sees it at once, the others by an RPC. A rope already
+  hooked stays hooked. The ray skips the
   player's own object; its ragdoll limbs (root `Hero`, not under the player object) are kept off by `Aim Mask`
   (everything but `PlayerRagdoll`, `Sky`, `Ignore Raycast`). Another player is hooked by its capsule as a fixed point.
 - `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass,
@@ -59,8 +61,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   drill only bores). `PlayerGrappleInput` asks `PlayerGrapple.RequestPlant` with the point and normal in the rock's local
   space; the server puts it in the synced `GrappleAnchor` (`IsPlanted`, `PlantPoint`, `PlantNormal`), so a late joiner
   sees it. The plant's hold flings the body there, faster than the rope's reel; letting go of the button on the way
-  changes nothing. Q lets go of a planted rope wherever the player looks (and is claimed from the inventory's drop
-  meanwhile); hooking anew ends the plant. While planted the rope
+  changes nothing. Hooking anew ends the plant. While planted the rope
   does not pull (`GrapplePull`); `GrapplePlantHold` (owner, each physics step) holds the body at the planted point plus
   `Plant Stand Height` along the normal with a damped spring riding the rock (`GrapplePlantSpring`); `GrapplePlantTilt`
   (every peer, each frame) turns the body's up to the normal by the least turn and back upright after
@@ -88,11 +89,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   screen every step, W got stuck where the view looks away from the surface. The owner's camera is kept out of the rock
   by CameraModule's `CameraObstacleAvoidance` (the rock's colliders go into `CameraObstacleModel` while standing). No jump on the rock; the craters in a rock's mesh are not in its convex
   collider, so the feet hang over them.
-- **Hopping with a drill (2026-12-19)**: standing on a rock with the grapple button still held and the trigger of a weapon
-  with `Hops To Aimed Rock` (`WeaponDefinition`: the drill and the impact drill) held, the player flies to another rock
-  kept under the crosshair for `Hop Aim Seconds` 0.15 and stands on it; with the crosshair on the rock underfoot it goes
-  on boring that one (`PlayerGrappleInput.HopWhileDrilling`, `GrappleHopAim`, pure, tested). `GrappleAim` is the
-  crosshair's ray (the exact line, or with the aim assist).
+- `GrappleAim` is the crosshair's ray (the exact line, or with the aim assist).
 - **Landing that breaks the rock (since 2026-12-19)**: `GrappleLandingBreak` (NetworkBehaviour on `DummyPlayer`; refs: the
   grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the impact drill),
   the owner's peer watches the flight in to a planted spot; once the body came in at least that fast and is within
@@ -118,7 +115,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   speed (`GrapplePlantSpring.Landing`): the full damping slowed every drill plant to a soft touch whatever the end
   speed. The rock stays solid until the body is within `Plant Collision Off Distance` and moves slower than `Plant
   Collision Off Speed` 1.5 m/s against it, so the ragdoll hits the rock first (since 2026-12-17), `Aim Mask`, `Aim Assist Radius` 0.8 m (since 2026-12-17: the hook also takes something nearer just off the aim line, a sphere sweep, so small rocks are easier to hook), `Origin Height` 0.3 m, `Min Length` 1.5 m, `Stiffness` 40, `Damping` 8,
-  `Max Acceleration` 150 (60 → 150 on 2026-12-16: a far hook pulls harder; a close one is far below the cap) (all on the reduced mass), `Release Aim Angle` 15°.
+  `Max Acceleration` 150 (60 → 150 on 2026-12-16: a far hook pulls harder; a close one is far below the cap) (all on the reduced mass).
 
 `GrappleRockBreakReaction` (on `DummyPlayer`, owner's peer; since 2026-12-17; refs: the grapple, the
 `PlayerAnimationDriver`): a dive rock bursting within `Break Reach Per Meter` × its size pushes the body away from it
@@ -160,8 +157,7 @@ Next ideas: a smaller physics step or more solver iterations in the dive, a spee
 body on the reel, and checking how the ignore is put back when the plant ends.
 
 ## Tests
-`Features.GrappleModule.Editor.Tests`: `GrappleLineMotionTests` (the first throw's points are finite: they were NaN until 2026-12-19, which logged bursts of "Invalid AABB" / `IsFinite` errors), `GrappleReleaseAimTests` (straight ahead, inside and outside the angle,
-behind), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
+`Features.GrappleModule.Editor.Tests`: `GrappleLineMotionTests` (the first throw's points are finite: they were NaN until 2026-12-19, which logged bursts of "Invalid AABB" / `IsFinite` errors), `GrappleMissMotionTests` (out, hangs, back), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
 cap, a close hook keeps its length, a far one reels in at the speed and stops at the reeled length, the minimum length,
 `RockWalkTests` (the keys on a floor, a wall and under a rock, a direction wherever the view looks, all the way round a
 cube with no jump of the normal, a held key going round under a level view and turning with the view), `GrapplePlantTests` (the hold's spring, damping on the rock's speed and cap; the turn to a side and an under normal and back), reduced mass of a fixed point and of equal masses).

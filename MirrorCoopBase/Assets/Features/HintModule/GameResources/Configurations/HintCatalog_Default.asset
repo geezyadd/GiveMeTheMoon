@@ -161,3 +161,7 @@ MonoBehaviour:
     _text: Get to the platform
     _input: 0
     _press: 0
+  - _type: 38
+    _text: Let go of the rope
+    _input: 7
+    _press: 0

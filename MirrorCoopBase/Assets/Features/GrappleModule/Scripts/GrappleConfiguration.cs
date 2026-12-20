@@ -20,9 +20,20 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _aimAssistRadius = 0.8f;
         [Tooltip("The aim assist takes a hit at most this many degrees off the crosshair (the one closest to it).")]
         [SerializeField, Range(0f, 30f)] private float _aimAssistMaxDegrees = 5f;
-        [Tooltip("The release button lets go of the rope whose hook is nearest the crosshair, at most this many " +
-            "degrees off it.")]
-        [SerializeField, Range(0f, 90f)] private float _releaseAimAngle = 15f;
+        [Header("A shot that hooks nothing (too far, or into the empty)")]
+        [Tooltip("The rope flies out this far at most where its reach has no limit (the lobby, the first flight), metres.")]
+        [SerializeField, Min(1f)] private float _missMaxLength = 130f;
+        [Tooltip("It flies out to its whole length over this long, seconds...")]
+        [SerializeField, Min(0.01f)] private float _missFlySeconds = 0.18f;
+        [Tooltip("...hangs there this long...")]
+        [SerializeField, Min(0f)] private float _missHangSeconds = 0.12f;
+        [Tooltip("...and is sucked back over this long. No new shot until it is back.")]
+        [SerializeField, Min(0.01f)] private float _missBackSeconds = 0.25f;
+        [Tooltip("How deep the rope sags as it hangs, as a share of its length, and at most, metres.")]
+        [SerializeField, Min(0f)] private float _missSagShare = 0.12f;
+        [SerializeField, Min(0f)] private float _missMaxSag = 6f;
+        [Tooltip("How far the rope whips sideways on its way back, metres.")]
+        [SerializeField, Min(0f)] private float _missBackWave = 1.2f;
         [Header("Rope look (drawn on each peer on its own)")]
         [Tooltip("How many points the drawn rope bends through.")]
         [SerializeField, Range(2, 64)] private int _linePoints = 16;
@@ -79,9 +90,6 @@ namespace Features.GrappleModule {
         [Tooltip("The grapple button held this long after the hook flies the player to the rock and stands it there, " +
             "seconds; let go sooner, the rope only pulls.")]
         [SerializeField, Min(0f)] private float _plantHoldSeconds = 0.2f;
-        [Tooltip("Standing on a rock with the grapple button held and a drill running, another rock kept under the " +
-            "crosshair this long is hopped to, seconds.")]
-        [SerializeField, Min(0f)] private float _hopAimSeconds = 0.15f;
         [Tooltip("The body's centre is held this far out from the planted point along the surface's normal, metres.")]
         [SerializeField, Min(0f)] private float _plantStandHeight = 0.8f;
         [Tooltip("The body stops colliding with the rock it stands on only once it is this close to its standing spot, " +
@@ -136,9 +144,13 @@ namespace Features.GrappleModule {
         public float AimAssistMaxDegrees =>
             _aimAssistMaxDegrees;
 
-        public float ReleaseAimAngle =>
-            _releaseAimAngle;
-
+        public float MissMaxLength => _missMaxLength;
+        public float MissFlySeconds => _missFlySeconds;
+        public float MissHangSeconds => _missHangSeconds;
+        public float MissBackSeconds => _missBackSeconds;
+        public float MissSagShare => _missSagShare;
+        public float MissMaxSag => _missMaxSag;
+        public float MissBackWave => _missBackWave;
         public int LinePoints => _linePoints;
         public float LineSagShare => _lineSagShare;
         public float LineMaxSag => _lineMaxSag;
@@ -188,9 +200,6 @@ namespace Features.GrappleModule {
 
         public float PlantHoldSeconds =>
             _plantHoldSeconds;
-
-        public float HopAimSeconds =>
-            _hopAimSeconds;
 
         public float PlantStandHeight =>
             _plantStandHeight;

@@ -36,9 +36,6 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [Header("Landing on a rock")]
         [Tooltip("A holder who flies in on the rope and plants on a rock at least this fast, m/s, breaks it at the landing; 0: never.")]
         [SerializeField, Min(0f)] private float _landingBreakSpeed;
-        [Tooltip("With the trigger and the grapple button both held, a holder standing on a rock flies to another rock it " +
-            "aims at (the drills).")]
-        [SerializeField] private bool _hopsToAimedRock;
         [Header("Breaking a target by time")]
         [Tooltip("Each hit takes at least this share of the target's whole durability, whatever its size, on targets " +
             "that count it (the dive rocks): 0.25 breaks any of them in four hits. 0: only the damage per hit.")]
@@ -62,7 +59,6 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public float ImpactPushSpeed => _impactPushSpeed;
         public float ImpactKnockdownSeconds => _impactKnockdownSeconds;
         public float LandingBreakSpeed => _landingBreakSpeed;
-        public bool HopsToAimedRock => _hopsToAimedRock;
         public float DurabilitySharePerHit => _durabilitySharePerHit;
         public ProjectileDefinition Projectile => _projectile;
     }

@@ -39,6 +39,7 @@ namespace Features.HintModule.Contracts {
         StandOnRock = 34,
         WalkOnRock = 35,
         AimAtRock = 36,
-        GetToPlatform = 37
+        GetToPlatform = 37,
+        LetGoOfRope = 38
     }
 }

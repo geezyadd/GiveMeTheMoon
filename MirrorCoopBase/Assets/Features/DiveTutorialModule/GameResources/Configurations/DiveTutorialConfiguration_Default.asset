@@ -26,7 +26,7 @@ MonoBehaviour:
     _hints: 22000000
     _marksRock: 1
   - _step: 4
-    _hints: 23000000
+    _hints: 2300000026000000
     _marksRock: 0
   _minRockSize: 6
   _rockSearchSeconds: 0.5

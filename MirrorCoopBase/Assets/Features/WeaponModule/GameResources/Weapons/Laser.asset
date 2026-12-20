@@ -30,7 +30,6 @@ MonoBehaviour:
   _impactPushSpeed: 0
   _impactKnockdownSeconds: 0
   _landingBreakSpeed: 0
-  _hopsToAimedRock: 0
   _durabilitySharePerHit: 0
   _projectile: {fileID: 0}
   references:

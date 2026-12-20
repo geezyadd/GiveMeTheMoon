@@ -25,7 +25,6 @@ namespace Features.InventoryModule.Scripts {
 
         private IInputService _inputService;
         private PlayerControlBlockModel _playerControlBlockModel;
-        private ReleaseButtonClaimModel _releaseButtonClaimModel;
         private IGameCameraService _gameCameraService;
         private ReleasePress _releasePress;
 
@@ -33,12 +32,10 @@ namespace Features.InventoryModule.Scripts {
         private void InjectDependencies(
             IInputService inputService,
             PlayerControlBlockModel playerControlBlockModel,
-            ReleaseButtonClaimModel releaseButtonClaimModel,
             IGameCameraService gameCameraService,
             InventoryConfiguration inventoryConfiguration) {
             _inputService = inputService;
             _playerControlBlockModel = playerControlBlockModel;
-            _releaseButtonClaimModel = releaseButtonClaimModel;
             _gameCameraService = gameCameraService;
             _releasePress = new ReleasePress(inventoryConfiguration.ThrowHoldSeconds);
         }
@@ -106,7 +103,7 @@ namespace Features.InventoryModule.Scripts {
         }
 
         private void BeginRelease() {
-            if (IsInputAllowed() && _grab.IsHolding && _releaseButtonClaimModel.IsClaimed == false)
+            if (IsInputAllowed() && _grab.IsHolding)
                 _releasePress.Press(Time.time);
         }
 

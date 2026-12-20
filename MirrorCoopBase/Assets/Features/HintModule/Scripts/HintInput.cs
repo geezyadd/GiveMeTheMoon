@@ -7,6 +7,7 @@ namespace Features.HintModule {
         Release = 3,
         Grapple = 4,
         Move = 5,
-        Look = 6
+        Look = 6,
+        ReleaseRope = 7
     }
 }

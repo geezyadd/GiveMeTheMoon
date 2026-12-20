@@ -20,7 +20,13 @@ MonoBehaviour:
     m_Bits: 499
   _aimAssistRadius: 0.8
   _aimAssistMaxDegrees: 5
-  _releaseAimAngle: 15
+  _missMaxLength: 130
+  _missFlySeconds: 0.18
+  _missHangSeconds: 0.12
+  _missBackSeconds: 0.25
+  _missSagShare: 0.12
+  _missMaxSag: 6
+  _missBackWave: 1.2
   _linePoints: 16
   _lineSagShare: 1
   _lineMaxSag: 3
@@ -49,7 +55,6 @@ MonoBehaviour:
   _targetTurnShare: 0.8
   _targetMaxTurnDegreesPerSecond: 2
   _plantHoldSeconds: 0.2
-  _hopAimSeconds: 0.15
   _plantStandHeight: 1.2
   _plantCollisionOffDistance: 0.6
   _plantCollisionOffSpeed: 1.5
