@@ -1,4 +1,5 @@
 using Features.AudioModule;
+using Features.DiveModule.Veins;
 using Features.FlightFieldModule.Scripts.Rocks;
 using Features.NetworkModelModule.Scripts;
 using Features.WeaponModule.Contracts;
@@ -22,6 +23,8 @@ namespace Features.DiveModule {
         [SerializeField] private DiveAsteroidCracks _cracks;
         [SerializeField] private DiveAsteroid _asteroid;
         [SerializeField] private DiveRockGlow _glow;
+        [Tooltip("The veins of a big rock; empty on one without.")]
+        [SerializeField] private DiveRockVeins _veins;
 
         private readonly SyncList<DiveAsteroidCrack> _crackList = new();
 
@@ -34,6 +37,7 @@ namespace Features.DiveModule {
         private Features.VfxModule.IVfxService _vfx;
         private IAudioService _audio;
         private DiveRockShineSound _shineSound;
+        private WeaponCrushModel _crush;
 
         // Server: the rock ran out of health and is about to be removed (it is still whole and in its place).
         public event System.Action<DiveAsteroidHealth> ServerBroken;
@@ -51,6 +55,10 @@ namespace Features.DiveModule {
         public ulong TargetId => TARGET_ID_BASE + netId;
         public bool IsAlive => _health > 0f;
         public float Health => _health;
+        public int VeinCount => _veins != null ? _veins.Count : 0;
+        public int OpenVeinCount => _veins != null ? _veins.OpenCount : 0;
+        public float BreakFlashScalePerMeter => _configuration.BreakFlashScalePerMeter;
+        public float BreakSparksScalePerMeter => _configuration.BreakSparksScalePerMeter;
         // The size class's health (the same for every rock of the kind), or by width when the class gives none.
         public float MaxHealth =>
             _asteroid != null && _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) && sizeClass.Health > 0f
@@ -63,7 +71,9 @@ namespace Features.DiveModule {
                                         IFieldRockBreakEffectPool breakEffects,
                                         DiveRockBreakModel breakModel,
                                         Features.VfxModule.IVfxService vfx,
-                                        IAudioService audio) {
+                                        IAudioService audio,
+                                        WeaponCrushModel crush) {
+            _crush = crush;
             _configuration = configuration;
             _weaponTargetRegistry = weaponTargetRegistry;
             _breakEffects = breakEffects;
@@ -102,18 +112,29 @@ namespace Features.DiveModule {
             ServerLastShooter = hit.Shooter;
             ServerLastWeaponId = hit.WeaponId;
             // A weapon that breaks by time takes a share of the rock, whatever its size.
-            float damage = Mathf.Max(hit.Damage, hit.DurabilityShare * MaxHealth);
+            float crushed = hit.DurabilityShare * MaxHealth;
+            if (IsAlive && crushed > hit.Damage)
+                _crush.Report(hit.Shooter, hit.CrushAirSeconds);
+            float damage = Mathf.Max(hit.Damage, crushed);
+            if (IsAlive && _veins != null && _veins.ServerTryHit(hit, damage)) {
+                ServerFirstHitTime = Mathf.Min(ServerFirstHitTime, Time.time);
+                return;
+            }
+
+            damage *= hit.PlainDamageShare;
             if (IsAlive)
                 ServerCrack(transform.InverseTransformPoint(hit.Point), damage);
             ServerDamage(damage);
         }
 
-        // The holder of a weapon that breaks rocks by landing on them broke this one.
+        // A holder of a weapon that breaks rocks by landing on them: a rock with veins opens its nearest one, any other
+        // breaks whole.
         [Server]
-        public void ServerBreakByLanding(PlayerKey holder, string weaponId) {
+        public void ServerBreakByLanding(Vector3 point, PlayerKey holder, string weaponId) {
             ServerLastShooter = holder;
             ServerLastWeaponId = weaponId;
-            ServerDamage(_health);
+            if (IsAlive && (_veins == null || _veins.ServerOpenNearest(point) == false))
+                ServerDamage(_health);
         }
 
         [Server]

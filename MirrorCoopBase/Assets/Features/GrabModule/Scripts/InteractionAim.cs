@@ -28,6 +28,8 @@ namespace Features.GrabModule.Scripts {
         private Rigidbody _cachedCarrierBody;
         private float _nearestBlocker;
         private float _nearestTarget;
+        private Collider _itemTarget;
+        private float _nearestItem;
         private float _lastHitTime = float.NegativeInfinity;
 
         // What the last successful TryGetLookedAt found.
@@ -85,10 +87,18 @@ namespace Features.GrabModule.Scripts {
             Ray ray = new(view.position + direction * behindEye, direction);
             _nearestBlocker = float.MaxValue;
             _nearestTarget = float.MaxValue;
+            _itemTarget = null;
+            _nearestItem = float.MaxValue;
             Rigidbody carrier = FindCarrierBody(player);
             Cast(player, ray, carrier, false, ref target);
             if (carrier != null)
                 Cast(player, MoveToPhysicsPose(ray, carrier), carrier, true, ref target);
+
+            // A zone to use (a shop's counter) does not hide an item that lies in it.
+            if (target != null && target.isTrigger && _itemTarget != null && _nearestItem <= _nearestBlocker) {
+                target = _itemTarget;
+                return true;
+            }
 
             return target != null && _nearestTarget <= _nearestBlocker;
         }
@@ -109,6 +119,10 @@ namespace Features.GrabModule.Scripts {
                     if (hit.distance < _nearestTarget) {
                         _nearestTarget = hit.distance;
                         target = collider;
+                    }
+                    if (collider.isTrigger == false && hit.distance < _nearestItem && collider.GetComponentInParent<Grabbable>() != null) {
+                        _nearestItem = hit.distance;
+                        _itemTarget = collider;
                     }
                 } else if (collider.isTrigger == false && hit.distance < _nearestBlocker) {
                     _nearestBlocker = hit.distance;

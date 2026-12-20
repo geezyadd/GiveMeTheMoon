@@ -18,6 +18,8 @@ namespace Features.WeaponModule.Scripts.Feel {
         [SerializeField] private Transform _muzzle;
         [Tooltip("The bit: spins round its own forward axis.")]
         [SerializeField] private Transform _bit;
+        [Tooltip("The beam of shots past the bit's own reach; empty: none.")]
+        [SerializeField] private WeaponBeam _beam;
         [SerializeField, Min(0f)] private float _fullSpinDegreesPerSecond = 1800f;
         [Header("The arm while drilling")]
         [Tooltip("How long the arm's shake takes to fade in when drilling starts and to settle after it, seconds.")]
@@ -93,13 +95,16 @@ namespace Features.WeaponModule.Scripts.Feel {
         }
 
         public void PresentShot(in WeaponShotOutcome outcome) {
+            bool isBeam = _beam != null && _beam.TryShow(outcome);
             if (outcome.IsImpact == false)
                 return;
 
-            if (_isViewOwned)
+            // The beam does not jerk the holder.
+            bool isFelt = _isViewOwned && isBeam == false;
+            if (isFelt)
                 _biteModel?.Report(outcome.EndPoint, outcome.Normal);
 
-            if (_isViewOwned && _profile.ShotShake != null)
+            if (isFelt && _profile.ShotShake != null)
                 _cameraShakeService.AddShake(_profile.ShotShake, 1f);
 
             VfxDefinition effect = _profile.ImpactEffect;

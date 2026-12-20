@@ -10,6 +10,8 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
         [SerializeField, Min(0f)] private float _dampingPerSecond = 1.2f;
         [Tooltip("The slow drift the exit velocity fades to, meters per second; a slower drift keeps its speed.")]
         [SerializeField, Min(0f)] private float _driftSpeedMetersPerSecond = 0.6f;
+        [Tooltip("The move keys push a player adrift. Off: only the rope and the backpack move them (an AI body still steers itself).")]
+        [SerializeField] private bool _moveKeysPush = true;
         [Tooltip("The move keys' push, meters per second squared: a way to nudge, not to fly.")]
         [SerializeField, Min(0f)] private float _pushAcceleration = 3f;
         [Tooltip("The move keys never push faster than this, meters per second.")]
@@ -28,6 +30,7 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
         public float HeadFirstMinSpeedMetersPerSecond => _headFirstMinSpeedMetersPerSecond;
         public float HeadFirstFullSpeedMetersPerSecond => _headFirstFullSpeedMetersPerSecond;
         public float DriftSpeedMetersPerSecond => _driftSpeedMetersPerSecond;
+        public bool MoveKeysPush => _moveKeysPush;
         public float PushAcceleration => _pushAcceleration;
         public float MaxPushSpeedMetersPerSecond => _maxPushSpeedMetersPerSecond;
         public float PushTurnPerSecond => _pushTurnPerSecond;

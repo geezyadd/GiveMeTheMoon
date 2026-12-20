@@ -9,7 +9,7 @@ namespace Features.InventoryModule.Scripts {
     // A player's inventory slots (the PlayerInventory model, one per player) and the storage of the player's hand.
     // The hand holds the selected slot's item; every other carried item is stowed by HeldItemRegistry on every peer,
     // from this model. Only the server changes the slots: a pickup, a slot switch, a throw. A rejoining player starts
-    // empty: everything carried drops on death or on leaving.
+    // empty: everything carried drops on leaving. A dead player keeps the slots, with an empty hand.
     public sealed class PlayerInventory : PlayerInventoryBridge, IHeldItemStorage {
         private const float MIN_DIRECTION_SQR_MAGNITUDE = 0.0001f;
 
@@ -135,6 +135,21 @@ namespace Features.InventoryModule.Scripts {
                 ServerDrop(_droppedItemNetIds[i]);
 
             ServerSetIsStowed(false);
+        }
+
+        [Server]
+        public bool ServerStow() {
+            if (Bound == null || IsHoldingForeignItem())
+                return false;
+
+            ServerApplySelection(new InventorySelection(Bound.SelectedSlot, true));
+            return true;
+        }
+
+        [Server]
+        public void ServerTakeOut() {
+            if (Bound != null && Bound.IsStowed && IsHoldingForeignItem() == false)
+                ServerApplySelection(new InventorySelection(Bound.SelectedSlot, false));
         }
 
         protected override void BindCallbacks() {

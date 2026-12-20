@@ -17,7 +17,7 @@ MonoBehaviour:
   _shotsPerSecond: 10
   _damagePerHit: 1
   _damageUpgrade: {fileID: 11400000, guid: c1f4d39febaaf044f848cc8ce8bda588, type: 2}
-  _rangeMeters: 8
+  _rangeMeters: 25
   _fireMode:
     rid: 6934439823786377568
   _delivery:
@@ -31,6 +31,7 @@ MonoBehaviour:
   _impactKnockdownSeconds: 0
   _landingBreakSpeed: 0
   _durabilitySharePerHit: 0
+  _plainDamageShare: 0.35
   _projectile: {fileID: 0}
   references:
     version: 2

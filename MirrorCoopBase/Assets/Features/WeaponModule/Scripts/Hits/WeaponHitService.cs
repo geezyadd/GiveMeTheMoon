@@ -1,9 +1,9 @@
-using Features.NetworkModelModule.Scripts;
 using Features.UpgradeModule;
 using Features.WeaponModule.Contracts;
 using Features.WeaponModule.Scripts.Definitions;
 using Features.WeaponModule.Scripts.Network;
 using Features.WeaponModule.Scripts.Targets;
+using UnityEngine;
 
 namespace Features.WeaponModule.Scripts.Hits {
     // The server end of every weapon's hit path: a reported hit on a known target passes the hit rule, then each hit
@@ -29,18 +29,19 @@ namespace Features.WeaponModule.Scripts.Hits {
                 return WeaponHitVerdict.UnknownTarget;
 
             WeaponDefinition held = holding.Weapon;
-            WeaponHit hit = new WeaponHit(report.TargetId, report.Point, report.Normal, DamageOf(held, holding.Shooter), holding.Shooter, _weaponCatalog.Weapons[reportedWeaponIndex].Id,
-                held.DurabilitySharePerHit);
+            IUpgradeLevels shooter = held.HasUpgrades ? _upgrades.Of(holding.Shooter) : null;
+            // The beam only damages: what the bit does to a rock it does up close.
+            bool isBeam = WeaponUpgradeRule.IsBeam(held, Vector3.Distance(holding.Aim.Origin, report.Point));
+            WeaponHit hit = new WeaponHit(report.TargetId, report.Point, report.Normal, WeaponUpgradeRule.Damage(held, shooter), holding.Shooter, _weaponCatalog.Weapons[reportedWeaponIndex].Id,
+                isBeam ? 0f : WeaponUpgradeRule.DurabilitySharePerHit(held, shooter), isBeam ? held.BeamPlainDamageShare : held.PlainDamageShare,
+                held.AirPerCrushingHit);
             WeaponHitCircumstances circumstances = new WeaponHitCircumstances(held.Id, holding.Aim.Origin, target.IsAlive, serverTimeSeconds);
-            WeaponHitVerdict verdict = _weaponHitRule.Evaluate(hit, circumstances, WeaponHitLimits.CreateFor(held), holding.Budget);
+            WeaponHitVerdict verdict = _weaponHitRule.Evaluate(hit, circumstances, WeaponHitLimits.CreateFor(held, WeaponUpgradeRule.RangeMeters(held, shooter)), holding.Budget);
             if (verdict == WeaponHitVerdict.Accepted)
                 ApplyEffects(held, hit, target);
 
             return verdict;
         }
-
-        private float DamageOf(WeaponDefinition weapon, PlayerKey shooter) =>
-            weapon.DamageUpgrade != null ? weapon.DamagePerHit * _upgrades.Of(shooter).ValueOf(weapon.DamageUpgrade) : weapon.DamagePerHit;
 
         private static void ApplyEffects(WeaponDefinition weapon, in WeaponHit hit, IWeaponTarget target) {
             for (int i = 0; i < weapon.HitEffects.Count; i++)

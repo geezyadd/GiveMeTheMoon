@@ -126,6 +126,7 @@ MonoBehaviour:
     _crystalCount: 0
     _crystalLength: {x: 0, y: 0}
     _crystalPrice: 0
+    _veinCount: 0
   - _name: Medium
     _count: 20
     _minSize: 2.5
@@ -141,6 +142,7 @@ MonoBehaviour:
     _crystalCount: 0
     _crystalLength: {x: 0, y: 0}
     _crystalPrice: 0
+    _veinCount: 0
   - _name: Large
     _count: 0
     _minSize: 5
@@ -156,6 +158,7 @@ MonoBehaviour:
     _crystalCount: 0
     _crystalLength: {x: 0, y: 0}
     _crystalPrice: 0
+    _veinCount: 0
   - _name: Crystal T0
     _count: 30
     _minSize: 2.5
@@ -171,6 +174,7 @@ MonoBehaviour:
     _crystalCount: 2
     _crystalLength: {x: 0.45, y: 0.65}
     _crystalPrice: 1
+    _veinCount: 0
   - _name: Crystal T1
     _count: 20
     _minSize: 4
@@ -180,12 +184,13 @@ MonoBehaviour:
     _mass: 800
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
-    _health: 150
+    _health: 200
     _shardClassName: Crystal T0
     _shardCount: 2
     _crystalCount: 3
     _crystalLength: {x: 0.5, y: 0.75}
     _crystalPrice: 2
+    _veinCount: 1
   - _name: Crystal T2
     _count: 20
     _minSize: 6
@@ -201,6 +206,7 @@ MonoBehaviour:
     _crystalCount: 4
     _crystalLength: {x: 0.6, y: 1}
     _crystalPrice: 3
+    _veinCount: 2
   - _name: Crystal T3
     _count: 10
     _minSize: 9
@@ -216,6 +222,7 @@ MonoBehaviour:
     _crystalCount: 5
     _crystalLength: {x: 0.75, y: 1.25}
     _crystalPrice: 5
+    _veinCount: 3
   - _name: Crystal T4
     _count: 10
     _minSize: 13.5
@@ -231,3 +238,4 @@ MonoBehaviour:
     _crystalCount: 6
     _crystalLength: {x: 1, y: 1.75}
     _crystalPrice: 8
+    _veinCount: 4

@@ -96,12 +96,12 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   collider, so the feet hang over them.
 - `GrappleAim` is the crosshair's ray (the exact line, or with the aim assist).
 - **Landing that breaks the rock (since 2026-12-19)**: `GrappleLandingBreak` (NetworkBehaviour on `DummyPlayer`; refs: the
-  grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the impact drill),
+  grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the drill with its impact upgrade),
   the owner's peer watches the flight in to a planted spot; once the body came in at least that fast and is within
   `Landing Touch Distance` 1 m of its spot, or within `Landing Near Distance` 3 m and stopped by the rock
   (`GrappleLandingImpact`, pure), and the trigger is held (the drill is boring; landing without it only lands, and pressing it afterwards only bores), it
   asks the server, which checks the plant, the weapon, the trigger and the distance (`Landing
-  Server Distance` 8 m) and takes the rock's whole health. The speed is the owner's word.
+  Server Distance` 8 m) and breaks the rock (`DiveAsteroidHealth.ServerBreakByLanding`; a rock with veins only opens the nearest one). The speed is the owner's word.
 - **Hop off a floor (since 2026-12-20)**: a player standing on a floor (a platform, the planet; not a rock the feet are
   planted on) whose rope is hooked to a rock farther than `Launch Min Distance` 5 m used to be dragged over the floor by
   the rope: gravity, the walk's brake and the hover held the body down. Now `GrappleLaunch` (on `DummyPlayer`, the owner's

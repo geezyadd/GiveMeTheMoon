@@ -10,7 +10,7 @@ namespace Features.DiveModule {
             float elevation = Mathf.Asin(Mathf.Clamp(offset.normalized.y, -1f, 1f)) * Mathf.Rad2Deg;
             float seconds = Mathf.Max(0f, Time.time - rock.ServerFirstHitTime);
             int left = sizeClass.CrystalCount - rock.ServerCollectedCount;
-            log.Write("rock_broken", rock.ServerLastShooter, $"rock={sizeClass.Name} tool={rock.ServerLastWeaponId} seconds={seconds:0.0} health={rock.MaxHealth:0} worth={sizeClass.CrystalCount * sizeClass.CrystalPrice} crystals={sizeClass.CrystalCount} left={left} distance={offset.magnitude:0} elevation={elevation:0}");
+            log.Write("rock_broken", rock.ServerLastShooter, $"rock={sizeClass.Name} tool={rock.ServerLastWeaponId} seconds={seconds:0.0} health={rock.MaxHealth:0} worth={sizeClass.CrystalCount * sizeClass.CrystalPrice} crystals={sizeClass.CrystalCount} left={left} veins={rock.OpenVeinCount}/{rock.VeinCount} distance={offset.magnitude:0} elevation={elevation:0}");
             log.Count("rocks_" + sizeClass.Name, rock.ServerLastShooter);
             if (NetworkServer.spawned.TryGetValue(rock.ServerCollectorNetId, out NetworkIdentity collector))
                 log.Count("got_worth", collector.connectionToClient, rock.ServerCollectedCount * sizeClass.CrystalPrice);

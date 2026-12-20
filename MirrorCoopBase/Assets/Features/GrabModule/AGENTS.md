@@ -16,7 +16,8 @@ Aim, grab, use and hold-to-use interaction. Read the [root AGENTS.md](../../../.
 offer. `HeldItemRegistry.SetCarried` gets each holder's slot items: one outside the hand is stowed (`Grabbable.ApplyStow`:
 held out of sight, hidden renderers and colliders), and the hand moving between carried items never releases one. The
 release button (Q, drop / throw) is handled by InventoryModule's `LocalInventoryInput`; `LocalPlayerInteraction.ReleaseHeld`
-is the drop it calls. Death drops the hand and everything carried (`IHeldItemRelease.ServerDropEverything`). See
+is the drop it calls. Death only empties the hand (`IHeldItemRelease.ServerPutAway`), the slots stay; a trigger zone (the shop's counter) does not hide an item
+that lies in it from the aim (`InteractionAim`). See
 [InventoryModule](../InventoryModule/AGENTS.md).
 
 An item leaving a hand fires `HeldItemRegistry.OnItemReleased` on that peer (the flying ship's deck catches an item let

@@ -17,15 +17,18 @@ tanks: the modules that use a value reference it.
 
   | Upgrade | Values | Prices | Who uses the value |
   |---|---|---|---|
-  | Drill power | x1 / 2 / 4 / 8 (10 / 20 / 40 / 80 damage a second) | 15 / 50 / 130 | `WeaponDefinition` `Damage Upgrade` of the drill, the impact drill and the laser |
-  | Oxygen tank | 15 / 25 / 40 / 60 s | 10 / 35 / 80 | `OxygenConfiguration` `Tank Upgrade`; no effect while `Spends Air` is off |
+  | Drill power | x1 / 2 / 4 / 8 (10 / 20 / 40 / 80 damage a second) | 15 / 50 / 130 | `WeaponDefinition` `Damage Upgrade` of the drill |
+  | Drill laser (`drill-beam`) | reach of 3 / 25 m | 40 | `WeaponDefinition` `Beam Upgrade` |
+  | Impact landing (`drill-impact`) | off / on | 80 | `WeaponDefinition` `Landing Break Upgrade` |
+  | Crusher (`drill-crusher`) | off / on | 150 | `WeaponDefinition` `Crush Upgrade` |
+  | Oxygen tank | 20 / 25 / 40 / 60 s (first level 15 → 20 on 2026-12-20) | 10 / 35 / 80 | `OxygenConfiguration` `Tank Upgrade`; no effect while `Spends Air` is off |
   | Crystal pocket | 20 / 50 / 120 crystals | 40 / 110 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
-  | Rope (`rope-length`) | 35 / 60 / 90 / 130 m | 10 / 40 / 90 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
+  | Rope (`rope-length`) | 45 / 60 / 90 / 130 m (first level 35 → 45 on 2026-12-20) | 10 / 40 / 90 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
   | Backpack (`backpack`) | burst of 0 / 18 / 26 / 36 m/s | 20 / 50 / 100 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
   | Radio (`radio`) | 12 / 60 / 120 / 300 m | 10 / 35 / 70 | `VoiceConfiguration` `Radio Upgrade`: how far a friend sounds as if next to you |
 
   One rope upgrade since 2026-12-20 (were two, length up to 200 m and a winch that pulled harder: nobody felt the winch).
-  These numbers are since 2026-12-20: the player starts weak (short rope, 15 s of air) and works the small rocks by the
+  These numbers are since 2026-12-20: the player starts weak (short rope, 20 s of air) and works the small rocks by the
   shop, then goes farther. Rock health grows faster than what a rock pays ([DiveModule](../DiveModule/AGENTS.md)), so each
   drill level makes the next rock size the best paid one; nothing is locked. The prices are estimates, not played through.
 

@@ -18,6 +18,8 @@ namespace Features.DiveModule {
         [SerializeField] private Renderer _crystals;
         [Tooltip("The light shafts' renderer (its mesh is baked by Tools/Dive/Bake crystal rock shafts).")]
         [SerializeField] private Renderer _shafts;
+        [Tooltip("The rock has veins: its shafts shine out of them all the time (DiveRockVeinLight).")]
+        [SerializeField] private bool _hasVeins;
         [Tooltip("The light inside the rock, off until the rock glows.")]
         [SerializeField] private Light _innerLight;
 
@@ -64,7 +66,7 @@ namespace Features.DiveModule {
             ShowEmission(_rock, _configuration.VeinEmission, glow);
             ShowEmission(_crystals, _configuration.CrystalEmission, glow);
 
-            _shafts.enabled = _shown > 0f;
+            _shafts.enabled = _shown > 0f || _hasVeins;
             _shafts.GetPropertyBlock(_block);
             _block.SetFloat(GLOW, _shown);
             _block.SetFloat(BRIGHTNESS, flicker);

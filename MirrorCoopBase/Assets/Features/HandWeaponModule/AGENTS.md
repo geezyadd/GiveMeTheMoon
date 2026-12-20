@@ -68,12 +68,19 @@ Checked on the host in Play mode: held 0.9 s against a 1.46 m asteroid, 44 → 2
 spun up in 0.15 s and stopped after the release. Not checked by eye nor with two players (the bit's spin on another
 peer's copy comes from that peer's replay of the trigger).
 
+## One drill with upgrades (2026-12-20)
+The laser, the impact drill and the crusher below are not sold any more: they are upgrades of the one drill
+([UpgradeModule](../UpgradeModule/AGENTS.md), numbers on the `Drill` weapon). Their items and weapons stay as unsold assets, and the
+sections below describe what each does. `DrillItem` has a `WeaponBeam` for the laser and a `DissolvingItem`: when its player takes a
+new drill, this one shrinks away in sparks in 0.5 s on every peer and is removed.
+
 ## The impact drill (2026-12-19, space dive)
 `ImpactDrillHandWeapon` (250, second in the shop's Tools tab; item `GameResources/ImpactDrillItem`, a copy of the drill's
 with a red body `Materials/ImpactDrillBody`; registered in GlobalScene's spawn
 prefabs). Its `ImpactDrill` weapon bores like the drill, and its `Landing Break Speed` (45 m/s since 2026-12-19, was 8: the fastest speed of the flight in; a plant from 20 m reaches 38, from 45 m 48, from 70 m 56; `WeaponDefinition`; 0 on
 every other weapon) lets GrappleModule's `GrappleLandingBreak` break the rock its holder lands on from a fast flight on
-the rope while the drill is running (left mouse button held), whatever the rock's health. The icon is the drill's.
+the rope while the drill is running (left mouse button held), whatever the rock's health; of a rock with veins it opens one, the
+nearest (DiveModule). The icon is the drill's.
 
 ## The crusher drill (2026-12-19, space dive)
 `CrusherDrillHandWeapon` (10, fourth in the shop's Tools tab; item `GameResources/CrusherDrillItem`, a copy of the
@@ -93,7 +100,8 @@ sounds the same. Remove it (item, weapon, material, catalogs, GlobalScene's spaw
 `LaserHandWeapon` (200, third in the shop's Tools tab; item `GameResources/LaserItem`, the drill's shape with a pink body
 `Materials/LaserBody` and an emitter for the bit, icon `LaserIcon`; registered in
 GlobalScene's spawn prefabs). Its `Laser` weapon burns a rock as fast as the drill (10 shots a second of 3) but from
-any distance up to 8 m, up close too; it neither hops nor splits rocks on landing. `LaserFeel` (WeaponModule) draws the
+any distance up to 25 m (since 2026-12-20, was 8), up close too, but does only 0.35 of its damage to plain stone and all of it to
+a vein (`Plain Damage Share`, DiveModule); it neither hops nor splits rocks on landing. `LaserFeel` (WeaponModule) draws the
 beam (`Beam`, a LineRenderer, material `Materials/LaserBeam`) from the muzzle to where the last shot ended: every shot
 renews it, so it goes out by itself. No sound. Not checked with two players.
 
