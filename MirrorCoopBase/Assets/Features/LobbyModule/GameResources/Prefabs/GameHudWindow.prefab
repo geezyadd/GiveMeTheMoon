@@ -5919,6 +5919,8 @@ MonoBehaviour:
   _normalColor: {r: 0.55, g: 0.85, b: 1, a: 1}
   _lowColor: {r: 1, g: 0.3, b: 0.3, a: 1}
   _lowPulseRate: 2.5
+  _widthPerExtraSecond: 8
+  _maxWidth: 760
 --- !u!1 &9100111222334455001
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,28 +1,36 @@
 using Features.MvpModule;
 using Features.OxygenModule.Scripts.Generated;
 using Features.PlayerLifeModule.Scripts;
+using Features.UpgradeModule;
 
 namespace Features.OxygenModule.Scripts.UI {
     // The local player's air as the HUD bar, shown only while the tank is not full (off a platform or refilling).
-    // No local player body yet: no bar.
+    // No local player body yet: no bar. The bar is as long as the player's tank upgrade makes it; the first flight's
+    // bigger supply is not an upgrade and keeps the length.
     public sealed class OxygenPresenter : PresenterBehaviour<OxygenViewBase> {
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
         private readonly OxygenConfiguration _configuration;
+        private readonly OwnUpgradesModel _ownUpgrades;
 
         private IReadOnlyPlayerOxygenModel _tank;
 
-        public OxygenPresenter(IPlayerBodyRegistry playerBodyRegistry, OxygenConfiguration configuration) {
+        public OxygenPresenter(IPlayerBodyRegistry playerBodyRegistry, OxygenConfiguration configuration,
+                               OwnUpgradesModel ownUpgrades) {
             _playerBodyRegistry = playerBodyRegistry;
             _configuration = configuration;
+            _ownUpgrades = ownUpgrades;
         }
 
         protected override void OnViewSet() {
             _playerBodyRegistry.OnClientBodiesChanged += Rebind;
+            _ownUpgrades.OnChanged += RefreshLength;
             Rebind();
+            RefreshLength();
         }
 
         protected override void OnDisposed() {
             _playerBodyRegistry.OnClientBodiesChanged -= Rebind;
+            _ownUpgrades.OnChanged -= RefreshLength;
             Unbind();
         }
 
@@ -48,6 +56,11 @@ namespace Features.OxygenModule.Scripts.UI {
                 _tank.OnChanged -= Refresh;
 
             _tank = null;
+        }
+
+        private void RefreshLength() {
+            UpgradeDefinition tankUpgrade = _configuration.TankUpgrade;
+            View.SetExtraTankSeconds(_ownUpgrades.Levels.ValueOf(tankUpgrade) - tankUpgrade.Levels[0].Value);
         }
 
         private void Refresh() {

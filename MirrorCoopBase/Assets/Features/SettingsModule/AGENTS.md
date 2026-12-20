@@ -63,7 +63,7 @@ module they change:
 |---|---|---|
 | window mode, resolution | `DisplayModeSettingsApplier`: `Screen.SetResolution`; an empty or unsupported resolution keeps the startup one | SettingsModule (`Scripts/Video`) |
 | VSync, FPS limit | `FrameRateSettingsApplier`: `QualitySettings.vSyncCount`, `Application.targetFrameRate` (ignored by the engine while VSync is on); the startup values come back on dispose | SettingsModule |
-| shadows, MSAA, render scale | `RenderPipelineSettingsApplier`: on a runtime copy of the URP asset set as the quality level's pipeline (changing `PC_RPAsset` itself in the editor would write the asset file); the project's asset comes back on dispose. Shadows "off" = shadow distance 0 (`supportsMainLightShadows` has no public setter) | SettingsModule |
+| shadows, MSAA, render scale | `RenderPipelineSettingsApplier`: on a runtime copy of the URP asset set as the quality level's pipeline (changing `PC_RPAsset` itself in the editor would write the asset file); the project's asset comes back on dispose. Shadows "off" = shadow distance 0 (`supportsMainLightShadows` has no public setter). `PC_RPAsset` itself keeps `Normal Bias` 0 and `Depth Bias` 0.5 since 2026-12-20 (was 0.5 and 0.1): the normal bias pulls every face inward, so models with hard edges, the hero first of all, cast shadows full of holes | SettingsModule |
 | field of view, mouse sensitivity, invert Y, camera shake | `CameraFieldOfViewSettingApplier`, `CameraLookSettingsApplier`, `CameraShakeStrengthSettingApplier` | CameraModule (see its file) |
 | screen shake (explosions) | `ScreenShakeStrengthSettingApplier` | ScreenShakeModule |
 | player names | `NameplateSettingApplier` | PlayerProfileModule |

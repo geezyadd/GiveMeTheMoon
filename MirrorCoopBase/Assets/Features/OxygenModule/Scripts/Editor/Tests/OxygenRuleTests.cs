@@ -30,6 +30,14 @@ namespace Features.OxygenModule.Editor.Tests {
             Assert.That(OxygenRule.Share(5f, 0f), Is.EqualTo(0f));
         }
 
+        [TestCase(0f, 300f)]
+        [TestCase(5f, 340f)]
+        [TestCase(40f, 620f)]
+        [TestCase(1000f, 760f)]
+        [TestCase(-20f, 300f)]
+        public void TheBarGrowsWithTheTankUpToItsMaximum(float extraSeconds, float expectedWidth) =>
+            Assert.That(OxygenRule.BarWidth(300f, extraSeconds, 8f, 760f), Is.EqualTo(expectedWidth).Within(0.001f));
+
         [Test]
         public void OnlyANoAirTankIsEmpty() {
             Assert.That(OxygenRule.IsEmpty(0f), Is.True);

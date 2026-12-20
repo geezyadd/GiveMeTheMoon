@@ -42,7 +42,9 @@ overboard query, PlayerLifeModule for the bodies and damage).
   `Most Blackout Alive` (0 since 2026-12-20: off, was 0.35); dead it is black and silent until the player is back. Screen-space UI is not darkened.
 - `OxygenRule` (pure): the step, the share and the empty check.
 - HUD: `OxygenView` in `GameHudWindow.prefab` (the `Oxygen` object: a bar in the top left corner, "O₂" and a
-  fill in the inventory slots' frame and background, since 2026-12-20; the fill slides left under the track's mask), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
+  fill in the inventory slots' frame and background, since 2026-12-20; the fill slides left under the track's mask; since
+  2026-12-20 a better tank is a longer bar: 300 wide for the first tank plus `Width Per Extra Second` 8, so 300 / 340 / 460 / 620
+  over the upgrade's levels, `Max Width` 760; the first flight's bigger supply keeps the length), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
   not full, the low colour pulsing below `LowShare`.
 - Where there is air (since 2026-12-20, was "on a platform"): inside a bubble (`AirZone`, the sphere's own size), adrift or
   standing. Up to `Owned Meters` 15 past its surface the bubble alone decides; farther away, at a platform with no bubble (the
@@ -59,4 +61,4 @@ overboard query, PlayerLifeModule for the bodies and damage).
 
 ## Tests
 `Features.OxygenModule.Editor.Tests`: `OxygenRuleTests` (runs down off a platform, stops at zero, an empty tank fills
-over the refill time, never overfills, the share, the empty check), `AirLossRuleTests` (the edges over the last seconds, the fade with the health), `AirBubbleCrossingTests` (a step through the surface, either way), `AirZonesTests` (inside, just outside, far away).
+over the refill time, never overfills, the share, the empty check, the bar's width), `AirLossRuleTests` (the edges over the last seconds, the fade with the health), `AirBubbleCrossingTests` (a step through the surface, either way), `AirZonesTests` (inside, just outside, far away).
