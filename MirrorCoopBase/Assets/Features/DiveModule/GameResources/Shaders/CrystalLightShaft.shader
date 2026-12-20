@@ -8,6 +8,7 @@
 Shader "Features/DiveModule/CrystalLightShaft" {
     Properties {
         [HDR] _Color ("Color", Color) = (0.9, 1.7, 0.1, 1)
+        [HDR] _VeinColor ("Vein Color", Color) = (0.05, 1.05, 0.6, 1)
         _Glow ("Glow", Range(0, 1)) = 1
         _Brightness ("Brightness", Float) = 1
         _LengthShare ("Length Share", Float) = 1
@@ -40,6 +41,7 @@ Shader "Features/DiveModule/CrystalLightShaft" {
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
+                half4 _VeinColor;
                 float _Glow;
                 float _Brightness;
                 float _LengthShare;
@@ -115,7 +117,8 @@ Shader "Features/DiveModule/CrystalLightShaft" {
                 float edgeOn = pow(saturate(facing), _EdgePower);
                 float across = sin(saturate(input.uvShown.x) * PI);
                 float along = pow(saturate(1.0 - input.uvShown.y), _TipPower);
-                return half4(_Color.rgb * (edgeOn * across * along * input.uvShown.z * _Brightness), 1);
+                half3 color = _VeinCount > 0.5 ? _VeinColor.rgb : _Color.rgb;
+                return half4(color * (edgeOn * across * along * input.uvShown.z * _Brightness), 1);
             }
             ENDHLSL
         }

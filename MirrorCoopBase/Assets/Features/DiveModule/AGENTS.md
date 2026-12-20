@@ -270,8 +270,8 @@ rock's health with it, the last one breaks the rock. The glowing orange marks of
 - `DiveRockVeins` (on the T2-T4 prefabs, synced list of `DiveRockVein`): at the spawn the server picks rich spots among the
   roots of the rock's light shafts, far from each other (`DiveRockVeinRule.PickSpots`); a hit within `Hit Reach Share` (0.25) is the vein's.
 - `DiveRockVeinLight`: gives the veins to `CrystalLightShaft.shader`, which then shows only the shafts within `Light Reach Share`
-  (0.16) of one, whatever the rock's glow, fanned out (`_VeinFan`) so a vein reads from the front too; `Light` 1.8 untouched to
-  3.6 about to open scales their length and brightness. Rocks without veins keep the glow by damage.
+  (0.16) of one, whatever the rock's glow, fanned out (`_VeinFan`) so a vein reads from the front too; `Light` 1 untouched to
+  3.4 about to open scales their length and brightness; their mint colour, apart from the yellow-green crystals, is the material's `Vein Color`. Rocks without veins keep the glow by damage.
 - **Tools**: the laser reaches 25 m (was 8) and does 0.35 of its damage to plain stone (`WeaponDefinition.Plain Damage
   Share`, every rock); the impact drill's fast landing opens the nearest vein instead of the whole rock, a rock without veins
   breaks whole as before; the crusher breaks any rock in 2 s as before.

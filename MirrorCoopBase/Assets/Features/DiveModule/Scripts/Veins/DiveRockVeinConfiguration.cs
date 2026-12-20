@@ -15,7 +15,7 @@ namespace Features.DiveModule.Veins {
         [Tooltip("The rock's light shafts this near a vein are its light, a share of the rock's size.")]
         [SerializeField, Range(0.01f, 0.5f)] private float _lightReachShare = 0.16f;
         [Tooltip("How long and bright a vein's shafts are, times the usual: x on an untouched vein, y on one about to open.")]
-        [SerializeField] private Vector2 _light = new(1.8f, 3.6f);
+        [SerializeField] private Vector2 _light = new(1f, 3.4f);
         [Tooltip("How fast the light follows the drilling, its strength a second.")]
         [SerializeField, Min(0.1f)] private float _lightSpeed = 4f;
 
