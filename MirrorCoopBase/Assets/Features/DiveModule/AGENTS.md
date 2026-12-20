@@ -19,17 +19,23 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
   be the active scene). Not in `OnStartServer` / `Start`: Mirror starts a scene object before the scene context injects
   it, and `Start` runs before Mirror spawns it.
-- **The field is ten chains of rocks (since 2026-12-20, was an even ball: from the platform it looked like noise and the
-  crew worked only the rocks at eye level).** `DiveAsteroidChains` (pure): `Chain Count` lines out of the platform, each
-  next one turned by the golden angle and at another height, up to `Chain Max Height` (about 49 degrees) up and down. A
-  size class with `Is In Chains` is dealt out to them in turn, off the line by up to `Chain Spread` (5 m by the platform,
-  12 m at the end), so every chain goes from small rocks to a huge one at its far end and the next rock is always a short
-  hop on. A rock with no room in its chain goes to the next (the shop's flight way). Only the plain Small rocks lie
-  scattered between them.
-- `DiveAsteroidLayout` (pure): each size class's count in a ball around the platform (`Inner / Outer Radius`), largest first,
-  each class in its own range of distances (`Distance Share`, shares of the way from the inner to the outer radius; most
-  rocks in the middle of the range, few at its ends), so the farther out, the bigger the rocks, and the ranges overlap,
-  a gap kept between sizes' spheres; a spot that does not fit in 30 tries is skipped; the same seed gives the same field.
+- **The field is four spirals of rocks (since 2026-12-20; before that day's change ten straight chains, whose far rocks
+  hid behind the near ones seen from the station, and first an even ball, which looked like noise).**
+  `DiveAsteroidChains` (pure) gives the axes: `Chain Count` directions out of the platform, each next one turned by the
+  golden angle and at another height, up to `Chain Max Height` (about 49 degrees) up and down. `DiveAsteroidSpiral`
+  (pure) winds each chain round its axis: seen from the platform it opens evenly to `Chain Spiral Angle` (36 degrees off
+  the axis) in `Chain Spiral Turns` (2), so every turn lies outside the one before it, while it leads from the inner to
+  the outer radius. Angle 0 gives straight lines back.
+- A size class with `Is In Chains` is dealt out to the chains in turn; a chain's rocks stand in a row along its curve,
+  ordered by a random draw from their class's `Distance Share` (here only the order, not the distance itself), so it goes
+  from small rocks to huge ones. The step between two rocks grows along the way (`Chain Step Growth`, 10 times longer at
+  the far end), which keeps the first crystal rocks near the platform. `Chain Spread` (3 m by the platform, 13 m at the
+  end) moves each one off its place: with 0.5 and 1.5 m the row looked drawn with a ruler. A rock with no room by its
+  place (the shop's flight way, the remains) looks for one farther and farther off it.
+- Only the plain Small rocks lie scattered between the chains, to all sides of a ball, each kind at its own `Distance
+  Share` of the way from the inner to the outer radius (most in the middle of the range), largest first.
+- `DiveAsteroidLayout` (pure) puts it all together: a gap kept between sizes' spheres, a spot that does not fit after a
+  number of tries is skipped, the same seed gives the same field.
 - **Size classes (2026-12-15)**: every rock belongs to one of the configuration's size classes (Small, Medium, Large),
   so how the rope pulls it is tuned per class: the class's `Mass` (the same for every rock of the class, whatever its
   width; was `Density` 30 × size³, a 0.8 m rock 7 times lighter than a 1.5 m one) and its `Drift Linear / Angular

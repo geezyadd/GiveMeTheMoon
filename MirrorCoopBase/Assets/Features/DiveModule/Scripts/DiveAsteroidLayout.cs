@@ -1,0 +1,161 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Features.DiveModule {
+    // Lays the field out from its configuration. The kinds that lie in chains are dealt out to the chains in turn and
+    // stand in a row along each chain's spiral (DiveAsteroidSpiral), ordered by their own distance ranges, so a chain
+    // leads from small rocks by the platform to huge ones at its far end. The others are scattered to all sides of a
+    // ball round the centre, but not in its middle, each kind in its own range of distances, largest first.
+    // All are kept apart by the gap. A spot that does not fit after a number of tries is skipped (it can also ask the
+    // caller whether a spot is free: its middle and radius), so a crowded configuration gets fewer asteroids rather
+    // than overlapping ones.
+    public sealed class DiveAsteroidLayout {
+        private const int TRIES_PER_ASTEROID = 30;
+        // A chain's rock with no room by its place looks for one farther and farther off it, up to this many spreads.
+        private const int SEARCH_SPREADS = 8;
+
+        public List<DiveAsteroidPlacement> Build(DiveAsteroidFieldConfiguration configuration, Vector3 centre,
+            int shapeCount, Func<Vector3, float, bool> isFree = null) {
+            var random = new System.Random(configuration.Seed);
+            float turn = Range(random, 0f, Mathf.PI * 2f);
+            var field = new Field(random, configuration, centre, shapeCount, isFree);
+            PlaceChains(field, turn);
+            PlaceScattered(field);
+            return field.Placements;
+        }
+
+        private static void PlaceChains(Field field, float turn) {
+            DiveAsteroidFieldConfiguration configuration = field.Configuration;
+            var rows = new List<ChainRock>[configuration.ChainCount];
+            for (int i = 0; i < rows.Length; i++)
+                rows[i] = new List<ChainRock>();
+            int dealt = 0;
+            for (int classIndex = 0; classIndex < configuration.SizeClasses.Length; classIndex++) {
+                DiveAsteroidSizeClass sizeClass = configuration.SizeClasses[classIndex];
+                for (int i = 0; sizeClass.IsInChains && i < sizeClass.Count; i++)
+                    rows[dealt++ % rows.Length].Add(new ChainRock(classIndex,
+                        RandomShare(field.Random, sizeClass.DistanceShare)));
+            }
+
+            for (int chain = 0; chain < rows.Length; chain++) {
+                List<ChainRock> row = rows[chain];
+                row.Sort((a, b) => a.Order.CompareTo(b.Order));
+                var spiral = new DiveAsteroidSpiral(configuration, chain, turn);
+                for (int i = 0; i < row.Count; i++)
+                    PlaceInChain(field, spiral, spiral.ShareOf(i, row.Count), row[i].ClassIndex);
+            }
+        }
+
+        private static void PlaceInChain(Field field, DiveAsteroidSpiral spiral, float share, int classIndex) {
+            DiveAsteroidFieldConfiguration configuration = field.Configuration;
+            float size = RandomSize(field.Random, configuration.SizeClasses[classIndex]);
+            Vector3 place = spiral.Point(share);
+            float spread = Mathf.Lerp(configuration.ChainSpread.x, configuration.ChainSpread.y, share);
+            int tries = TRIES_PER_ASTEROID * SEARCH_SPREADS;
+            for (int attempt = 0; attempt < tries; attempt++) {
+                float reach = spread * (1 + attempt / TRIES_PER_ASTEROID) * (float)field.Random.NextDouble();
+                Vector3 point = place + RandomDirection(field.Random) * reach;
+                float distance = Mathf.Clamp(point.magnitude, configuration.InnerRadius + size * 0.5f,
+                    configuration.OuterRadius);
+                if (field.TryAdd(point.normalized * distance, size, classIndex))
+                    return;
+            }
+        }
+
+        private static void PlaceScattered(Field field) {
+            DiveAsteroidFieldConfiguration configuration = field.Configuration;
+            DiveAsteroidSizeClass[] classes = configuration.SizeClasses;
+            var order = new List<int>(classes.Length);
+            for (int i = 0; i < classes.Length; i++)
+                if (classes[i].IsInChains == false)
+                    order.Add(i);
+            order.Sort((a, b) => classes[b].MaxSize.CompareTo(classes[a].MaxSize));
+            foreach (int classIndex in order)
+                for (int i = 0; i < classes[classIndex].Count; i++)
+                    PlaceAnywhere(field, classes[classIndex], classIndex);
+        }
+
+        private static void PlaceAnywhere(Field field, DiveAsteroidSizeClass sizeClass, int classIndex) {
+            DiveAsteroidFieldConfiguration configuration = field.Configuration;
+            float size = RandomSize(field.Random, sizeClass);
+            for (int attempt = 0; attempt < TRIES_PER_ASTEROID; attempt++) {
+                float distance = Mathf.Lerp(configuration.InnerRadius + size * 0.5f, configuration.OuterRadius,
+                    RandomShare(field.Random, sizeClass.DistanceShare));
+                if (field.TryAdd(RandomDirection(field.Random) * distance, size, classIndex))
+                    return;
+            }
+        }
+
+        // Every direction is as likely: the height is even over the sphere, not the angle up from its equator.
+        private static Vector3 RandomDirection(System.Random random) {
+            float height = Range(random, -1f, 1f);
+            float flat = Mathf.Sqrt(1f - height * height);
+            float angle = Range(random, 0f, Mathf.PI * 2f);
+            return new Vector3(Mathf.Cos(angle) * flat, height, Mathf.Sin(angle) * flat);
+        }
+
+        // The mean of two even draws: most often in the middle of the range, seldom at its ends.
+        private static float RandomShare(System.Random random, Vector2 range) =>
+            (Range(random, range.x, range.y) + Range(random, range.x, range.y)) * 0.5f;
+
+        private static float RandomSize(System.Random random, DiveAsteroidSizeClass sizeClass) =>
+            Range(random, sizeClass.MinSize, sizeClass.MaxSize);
+
+        private static float Range(System.Random random, float min, float max) =>
+            min + (float)random.NextDouble() * (max - min);
+
+        // A rock of a chain before it has its place: the smaller the order, the nearer to the platform it stands.
+        private readonly struct ChainRock {
+            public readonly int ClassIndex;
+            public readonly float Order;
+
+            public ChainRock(int classIndex, float order) {
+                ClassIndex = classIndex;
+                Order = order;
+            }
+        }
+
+        // The field while it is laid out: the rocks placed so far and whether one more fits.
+        private sealed class Field {
+            public readonly System.Random Random;
+            public readonly DiveAsteroidFieldConfiguration Configuration;
+            public readonly List<DiveAsteroidPlacement> Placements = new();
+            private readonly Vector3 _centre;
+            private readonly int _shapeCount;
+            private readonly Func<Vector3, float, bool> _isFree;
+
+            public Field(System.Random random, DiveAsteroidFieldConfiguration configuration, Vector3 centre,
+                int shapeCount, Func<Vector3, float, bool> isFree) {
+                Random = random;
+                Configuration = configuration;
+                _centre = centre;
+                _shapeCount = shapeCount;
+                _isFree = isFree;
+            }
+
+            public bool TryAdd(Vector3 fromCentre, float size, int classIndex) {
+                Vector3 position = _centre + fromCentre;
+                if (IsClear(position, size) == false
+                    || (_isFree != null && _isFree(position, size * 0.5f + Configuration.MinGap) == false))
+                    return false;
+
+                Quaternion rotation = Quaternion.Euler(Range(Random, 0f, 360f), Range(Random, 0f, 360f),
+                    Range(Random, 0f, 360f));
+                Placements.Add(new DiveAsteroidPlacement(position, size, rotation,
+                    Random.Next(Mathf.Max(_shapeCount, 1)), classIndex));
+                return true;
+            }
+
+            private bool IsClear(Vector3 position, float size) {
+                foreach (DiveAsteroidPlacement other in Placements) {
+                    float minDistance = (size + other.Size) * 0.5f + Configuration.MinGap;
+                    if ((other.Position - position).sqrMagnitude < minDistance * minDistance)
+                        return false;
+                }
+
+                return true;
+            }
+        }
+    }
+}

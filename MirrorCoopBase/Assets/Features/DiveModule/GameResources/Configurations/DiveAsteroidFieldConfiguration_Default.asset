@@ -15,9 +15,12 @@ MonoBehaviour:
   _seed: 171
   _innerRadius: 20
   _outerRadius: 140
-  _chainCount: 10
+  _chainCount: 4
   _chainMaxHeight: 0.75
-  _chainSpread: {x: 5, y: 12}
+  _chainSpread: {x: 3, y: 13}
+  _chainSpiralAngle: 36
+  _chainSpiralTurns: 2
+  _chainStepGrowth: 10
   _minGap: 1
   _healthPerMeter: 30
   _brokenTint: {r: 1, g: 1, b: 1, a: 1}
