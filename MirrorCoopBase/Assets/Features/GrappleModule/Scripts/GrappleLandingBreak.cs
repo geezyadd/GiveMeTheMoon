@@ -1,5 +1,6 @@
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.DiveModule;
+using Features.NetworkModelModule.Scripts;
 using Features.WeaponModule.Scripts.Core;
 using Features.WeaponModule.Scripts.Network;
 using Mirror;
@@ -19,6 +20,7 @@ namespace Features.GrappleModule {
         private readonly GrappleLandingImpact _impact = new();
 
         private GrappleConfiguration _configuration;
+        private IPlayerIdentityService _playerIdentityService;
         private double _hookTime;
 
         // How fast the holder must land for the held weapon to break the rock; 0 for a weapon that does not.
@@ -30,8 +32,10 @@ namespace Features.GrappleModule {
         }
 
         [Inject]
-        private void InjectDependencies(GrappleConfiguration configuration) =>
+        private void InjectDependencies(GrappleConfiguration configuration, IPlayerIdentityService playerIdentityService) {
             _configuration = configuration;
+            _playerIdentityService = playerIdentityService;
+        }
 
         private void FixedUpdate() {
             if (_configuration == null || isOwned == false)
@@ -71,7 +75,7 @@ namespace Features.GrappleModule {
                 || rock.TryGetComponent(out DiveAsteroidHealth health) == false)
                 return;
 
-            health.ServerDamage(health.Health);
+            health.ServerBreakByLanding(_playerIdentityService.GetKey(connectionToClient), _weaponHolder.Weapon.Definition.Id);
         }
     }
 }

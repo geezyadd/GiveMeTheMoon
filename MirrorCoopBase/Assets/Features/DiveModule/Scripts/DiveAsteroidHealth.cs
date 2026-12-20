@@ -108,6 +108,14 @@ namespace Features.DiveModule {
             ServerDamage(damage);
         }
 
+        // The holder of a weapon that breaks rocks by landing on them broke this one.
+        [Server]
+        public void ServerBreakByLanding(PlayerKey holder, string weaponId) {
+            ServerLastShooter = holder;
+            ServerLastWeaponId = weaponId;
+            ServerDamage(_health);
+        }
+
         [Server]
         private void ServerCrack(Vector3 localPoint, float damage) {
             // The rock's own space is scaled by its size, so a share of the size is that distance in it.
