@@ -1,6 +1,7 @@
 using Features.DiveModule.Death;
 using Features.DiveModule.Planet;
 using Features.DiveModule.ShopArrival;
+using Features.RunLogModule.Contracts;
 using Game.Connection;
 using Mirror;
 using UnityEngine;
@@ -36,9 +37,13 @@ namespace Features.DiveModule.Opening {
         private DiveStartConfiguration _startConfiguration;
         private bool _isShown;
         private bool _isBlown;
+        private IRunLog _runLog;
+        private bool _isOverLogged;
 
         [Inject]
-        private void InjectDependencies(ConnectionNetworkEvents networkEvents, DiveStartConfiguration startConfiguration) {
+        private void InjectDependencies(ConnectionNetworkEvents networkEvents, DiveStartConfiguration startConfiguration,
+            IRunLog runLog) {
+            _runLog = runLog;
             _startConfiguration = startConfiguration;
             _networkEvents = networkEvents;
             _networkEvents.MapReady += OnMapReady;
@@ -50,6 +55,11 @@ namespace Features.DiveModule.Opening {
         }
 
         private void Update() {
+            if (isServer && IsOver && _isOverLogged == false) {
+                _isOverLogged = true;
+                _runLog.Write("opening_over", $"skipped={_isSkipped}");
+            }
+
             if (isClient == false || _startTime <= 0d || _isBlown)
                 return;
 

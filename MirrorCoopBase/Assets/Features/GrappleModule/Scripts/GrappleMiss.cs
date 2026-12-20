@@ -1,3 +1,4 @@
+using Features.RunLogModule.Contracts;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -13,6 +14,7 @@ namespace Features.GrappleModule {
         [SerializeField] private Transform _drawnBody;
 
         private GrappleConfiguration _configuration;
+        private IRunLog _runLog;
         private float _shotTime = float.NegativeInfinity;
         private Vector3 _direction;
         private float _length;
@@ -22,8 +24,10 @@ namespace Features.GrappleModule {
             _configuration != null && Time.time < _shotTime + GrappleMissMotion.Seconds(_configuration);
 
         [Inject]
-        private void InjectDependencies(GrappleConfiguration configuration) =>
+        private void InjectDependencies(GrappleConfiguration configuration, IRunLog runLog) {
             _configuration = configuration;
+            _runLog = runLog;
+        }
 
         private void Awake() {
             _line.useWorldSpace = true;
@@ -39,6 +43,7 @@ namespace Features.GrappleModule {
 
         [Command]
         private void CmdShoot(Vector3 direction, float length) {
+            _runLog.Count("rope_misses", connectionToClient);
             if (direction.sqrMagnitude > 0.0001f)
                 RpcShoot(direction.normalized, Mathf.Min(length, _configuration.MissMaxLength));
         }

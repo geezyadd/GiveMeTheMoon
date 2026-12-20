@@ -110,7 +110,7 @@ types.
      `Features.CrewInviteModule.Data`, `Features.FlightFieldModule.Contracts`,
      `Features.WeaponModule.Contracts`, `Features.CameraModule.Contracts`, `Features.EffectPoolModule` (no references),
      `Features.DebugModule.Contracts`, `Features.HintModule.Contracts` (no references), `Features.SonarModule.Contracts`, `Features.SonarModule.Data`,
-     `Features.PoolModule` (no references),
+     `Features.PoolModule` (no references), `Features.RunLogModule.Contracts` (NetworkModel),
      `Features.SpaceHazeModule.Data`, `Features.VignetteModule` (Zenject), `Features.AttackModule.Contracts`, `Features.ExplosionModule.Contracts`,
      `Features.EmoteModule.Contracts`, `Features.EmoteModule.Data` (no references), `Features.CoroutineRunnerModule`,
      `Features.LoadingScreenModule.Contracts` (no references), `Features.SettingsModule.Data` (no references),
@@ -138,7 +138,7 @@ types.
      WeaponModule), `Features.CustomizationModule`.
   7. `Features.ShopModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`.
-  8. `Features.WatcherModule` (it needs ContractModule for the parcel).
+  8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope).
   9. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
   `NetworkModelModule.Editor.Tests`); its file says what they cover. The loop and coop tests in `Assets/Tests` have
@@ -172,6 +172,7 @@ types.
 | [DiveTutorialModule](MirrorCoopBase/Assets/Features/DiveTutorialModule/AGENTS.md) | the tutorial after the dive's opening: aim at a rock, click or hold to get there, stand, walk; a marker on the rock with an arrow at the screen's edge; then the crew gathers on the platform (marker, a synced count on the HUD) |
 | [BackpackModule](MirrorCoopBase/Assets/Features/BackpackModule/AGENTS.md) | the player's backpack levels: bought one after another in the shop's Backpacks tab, a per-player synced level, a better one pulls the grapple rope harder |
 | [UpgradeModule](MirrorCoopBase/Assets/Features/UpgradeModule/AGENTS.md) | the players' upgrades as data (drill damage, oxygen tank, rope, crystal pocket): levels with a price and a value, each player's own synced levels and bought tools, the service whoever uses a value asks |
+| [RunLogModule](MirrorCoopBase/Assets/Features/RunLogModule/AGENTS.md) | the diary of a dive run on the host: purchases, sales, broken rocks, trips, deaths, the numbers it was played with; `[Run]` lines in Player.log and a file per run |
 | [OxygenModule](MirrorCoopBase/Assets/Features/OxygenModule/AGENTS.md) | the player's air off the platforms: a per-player tank that runs down off a platform and refills on one, suffocation damage when empty, the HUD tank |
 | [EmoteModule](MirrorCoopBase/Assets/Features/EmoteModule/AGENTS.md) | the emote wheel (hold G, pick with the mouse, release) and the player's emotes, played through the animator on every peer from the replica packets |
 | [LoadingScreenModule](MirrorCoopBase/Assets/Features/LoadingScreenModule/AGENTS.md) | the screen that covers scene changes: fade in / fade out with an action after, on host / join, lobby ↔ game, leave to the menu |

@@ -1,5 +1,6 @@
 using Features.AudioModule;
 using Features.FlightFieldModule.Scripts.Rocks;
+using Features.NetworkModelModule.Scripts;
 using Features.WeaponModule.Contracts;
 using Mirror;
 using UnityEngine;
@@ -41,6 +42,11 @@ namespace Features.DiveModule {
         public uint ServerCollectorNetId { get; private set; }
         // Server: how many of its crystals that player has room for.
         public int ServerCollectedCount { get; private set; }
+
+        // Server: who hit the rock last and with what, and when it was first hit, for the run's log.
+        public PlayerKey ServerLastShooter { get; private set; }
+        public string ServerLastWeaponId { get; private set; } = string.Empty;
+        public float ServerFirstHitTime { get; private set; } = float.PositiveInfinity;
 
         public ulong TargetId => TARGET_ID_BASE + netId;
         public bool IsAlive => _health > 0f;
@@ -93,6 +99,8 @@ namespace Features.DiveModule {
             _shineSound?.Dispose();
 
         public void ServerReceiveHit(in WeaponHit hit) {
+            ServerLastShooter = hit.Shooter;
+            ServerLastWeaponId = hit.WeaponId;
             // A weapon that breaks by time takes a share of the rock, whatever its size.
             float damage = Mathf.Max(hit.Damage, hit.DurabilityShare * MaxHealth);
             if (IsAlive)
@@ -119,6 +127,7 @@ namespace Features.DiveModule {
             if (IsAlive == false)
                 return;
 
+            ServerFirstHitTime = Mathf.Min(ServerFirstHitTime, Time.time);
             _health = DiveAsteroidHealthRule.AfterHit(_health, damage);
             if (IsAlive)
                 return;

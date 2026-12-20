@@ -1,12 +1,16 @@
 using Features.DiveModule;
+using Features.RunLogModule.Contracts;
 using Features.ShopModule.Scripts.Core;
 
 namespace Features.ShopModule.Scripts.Systems {
     public sealed class CrystalSaleSystem : ICrystalSaleSystem {
         private readonly ICrewWalletBindingModel _crewWalletBindingModel;
+        private readonly IRunLog _runLog;
 
-        public CrystalSaleSystem(ICrewWalletBindingModel crewWalletBindingModel) =>
+        public CrystalSaleSystem(ICrewWalletBindingModel crewWalletBindingModel, IRunLog runLog) {
             _crewWalletBindingModel = crewWalletBindingModel;
+            _runLog = runLog;
+        }
 
         public long ServerSell(PlayerCrystals crystals, long worth) {
             // With no wallet to pay into, the player keeps them.
@@ -14,8 +18,10 @@ namespace Features.ShopModule.Scripts.Systems {
                 return 0;
 
             long sold = crystals.ServerTake(worth);
-            if (sold > 0)
+            if (sold > 0) {
                 _crewWalletBindingModel.Wallet.ServerEarn(sold);
+                _runLog.Count("sold_worth", crystals.connectionToClient, sold);
+            }
 
             return sold;
         }

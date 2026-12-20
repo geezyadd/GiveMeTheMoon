@@ -1,6 +1,8 @@
 using Features.CutsceneModule;
 using Features.DiveModule.Opening;
+using Features.RunLogModule.Contracts;
 using UnityEngine;
+using Zenject;
 
 namespace Features.DiveModule.ShopArrival {
     // The cutscene of the shop: the crew stands in a row on the platform and the trader's van flies in and lands in front
@@ -22,6 +24,7 @@ namespace Features.DiveModule.ShopArrival {
         [Tooltip("How far up the player looks when the controls come back, degrees.")]
         [SerializeField] private float _endLookUpDegrees = 3f;
 
+        private IRunLog _runLog;
         private DiveShopFlight _way;
         private bool _isFlying;
         private bool _isLanded;
@@ -30,6 +33,10 @@ namespace Features.DiveModule.ShopArrival {
         private float LandedSeconds => _emptySeconds + Way.Seconds;
 
         protected override float Duration => LandedSeconds + _watchSeconds + _glideSeconds;
+
+        [Inject]
+        private void InjectRunLog(IRunLog runLog) =>
+            _runLog = runLog;
 
         // Whether a ball is out of the van's way.
         public bool IsOffWay(Vector3 point, float radius) =>
@@ -78,6 +85,8 @@ namespace Features.DiveModule.ShopArrival {
             _isLanded = true;
             _shop.Land();
             _sound.Silence();
+            if (isServer)
+                _runLog.Write("shop_landed", $"");
         }
     }
 }

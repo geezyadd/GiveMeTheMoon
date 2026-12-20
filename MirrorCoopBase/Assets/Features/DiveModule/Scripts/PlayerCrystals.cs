@@ -24,7 +24,7 @@ namespace Features.DiveModule {
         public int Carried =>
             Bound != null ? Bound.Count : 0;
 
-        private int Capacity =>
+        public int Capacity =>
             Mathf.RoundToInt(_upgrades.ValueOf(_configuration.PocketUpgrade));
 
         public Vector3 Position =>

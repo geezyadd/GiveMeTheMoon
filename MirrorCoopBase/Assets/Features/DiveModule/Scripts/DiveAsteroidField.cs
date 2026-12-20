@@ -23,8 +23,10 @@ namespace Features.DiveModule {
         private bool _isLaidOut;
 
         [Inject]
-        private void InjectDependencies(DiveAsteroidFieldConfiguration configuration) =>
+        private void InjectDependencies(DiveAsteroidFieldConfiguration configuration, DiveFieldPlaceModel place) {
             _configuration = configuration;
+            place.Centre = transform.position;
+        }
 
         private void Update() {
             if (_isLaidOut || isServer == false || _configuration == null)

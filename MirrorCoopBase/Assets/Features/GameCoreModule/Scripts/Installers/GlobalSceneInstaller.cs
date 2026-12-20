@@ -108,6 +108,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             SpaceHazeModuleInstaller.Install(Container);
             HintModuleInstaller.Install(Container);
             DiveTutorialModuleInstaller.Install(Container);
+            Features.RunLogModule.RunLogModuleInstaller.Install(Container);
             CrewInviteModuleInstaller.Install(Container);
             CustomizationModuleInstaller.Install(Container);
             PirateModuleInstaller.Install(Container);

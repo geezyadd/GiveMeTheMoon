@@ -2,6 +2,7 @@
     "name": "Features.DiveModule",
     "rootNamespace": "Features.DiveModule",
     "references": [
+        "Features.RunLogModule.Contracts",
         "Features.PlayerLifeModule",
         "Features.CutsceneModule",
         "GUID:021a2eea254f42b0bcfea02111716edd",

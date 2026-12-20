@@ -119,6 +119,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             PlayerOxygenModelInstaller.Install(Container);
             PlayerBackpackModelInstaller.Install(Container);
             Features.UpgradeModule.Generated.PlayerUpgradesModelInstaller.Install(Container);
+            Container.Bind<Features.DiveModule.DiveFieldPlaceModel>().AsSingle();
             Container.Bind<Features.UpgradeModule.UpgradeRunModel>().AsSingle();
             Container.Bind<Features.UpgradeModule.OwnUpgradesModel>().AsSingle();
             Features.DiveModule.Generated.PlayerCrystalsModelInstaller.Install(Container);

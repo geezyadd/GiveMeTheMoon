@@ -1,0 +1,28 @@
+{
+    "name": "Features.RunLogModule",
+    "rootNamespace": "Features.RunLogModule",
+    "references": [
+        "Features.RunLogModule.Contracts",
+        "Mirror",
+        "Zenject",
+        "NetworkModelModule",
+        "Features.DiveModule",
+        "Features.OxygenModule",
+        "Features.GrappleModule",
+        "Features.ShopModule",
+        "Features.HandWeaponModule",
+        "Features.WeaponModule",
+        "Features.UpgradeModule",
+        "Features.PlayerLifeModule",
+        "Features.ShipModule"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

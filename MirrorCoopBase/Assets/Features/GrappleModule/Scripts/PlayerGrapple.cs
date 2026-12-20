@@ -1,6 +1,7 @@
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.DiveModule;
+using Features.RunLogModule.Contracts;
 using Features.UpgradeModule;
 using Mirror;
 using UnityEngine;
@@ -22,6 +23,7 @@ namespace Features.GrappleModule {
         private GrappleConfiguration _configuration;
         private GrappleRope _rope;
         private DiveFirstFlightModel _firstFlight;
+        private IRunLog _runLog;
 
         // The owner's rope and feet after its own steps over the rock, ahead of the synced anchor; used while it is the
         // same planted hook.
@@ -34,7 +36,8 @@ namespace Features.GrappleModule {
 
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration, GrappleRope rope,
-            DiveFirstFlightModel firstFlight) {
+            DiveFirstFlightModel firstFlight, IRunLog runLog) {
+            _runLog = runLog;
             _firstFlight = firstFlight;
             _configuration = configuration;
             _rope = rope;
@@ -130,11 +133,16 @@ namespace Features.GrappleModule {
                 return;
 
             _anchor = new GrappleAnchor(targetNetId, point, _rope.LengthAt(distance), NetworkTime.time);
+            _runLog.Count("hooks", connectionToClient);
         }
 
         [Command]
-        private void CmdRelease() =>
+        private void CmdRelease() {
+            if (_anchor.IsHooked)
+                _runLog.Count("releases", connectionToClient);
+
             _anchor = GrappleAnchor.None;
+        }
 
         [Command]
         private void CmdPlant(Vector3 point, Vector3 normal) {
@@ -143,6 +151,7 @@ namespace Features.GrappleModule {
                 return;
 
             _anchor = _anchor.WithPlant(point, normal.normalized);
+            _runLog.Count("plants", connectionToClient);
         }
 
         // Where the owner's feet are on the rock now; the place is the owner's word, like its body.

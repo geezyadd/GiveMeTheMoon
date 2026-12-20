@@ -1,6 +1,8 @@
 using Features.DiveModule.Death;
+using Features.RunLogModule.Contracts;
 using Mirror;
 using UnityEngine;
+using Zenject;
 
 namespace Features.DiveModule {
     // The server's side of a broken rock's crystals: they go into the pocket of the player who gets them, at once; the
@@ -9,11 +11,21 @@ namespace Features.DiveModule {
     public sealed class DiveCrystalReward : MonoBehaviour {
         [SerializeField] private DiveDroppedCrystals _dropped;
 
+        private IRunLog _runLog;
+        private DiveFieldPlaceModel _place;
+
+        [Inject]
+        private void InjectDependencies(IRunLog runLog, DiveFieldPlaceModel place) {
+            _runLog = runLog;
+            _place = place;
+        }
+
         public void ServerPay(DiveAsteroidHealth rock) {
             if (rock.TryGetComponent(out DiveAsteroid asteroid) == false ||
                 asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) == false)
                 return;
 
+            DiveRockBreakLog.Write(_runLog, rock, sizeClass, _place.Centre);
             int collected = rock.ServerCollectedCount;
             if (collected > 0 &&
                 NetworkServer.spawned.TryGetValue(rock.ServerCollectorNetId, out NetworkIdentity collector) &&

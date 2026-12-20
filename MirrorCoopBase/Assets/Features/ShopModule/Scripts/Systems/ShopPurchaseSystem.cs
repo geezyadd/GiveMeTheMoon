@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Features.BackpackModule;
+using Features.RunLogModule.Contracts;
 using Features.ShipModule.Scripts;
 using Features.ShipModule.Scripts.Generated;
 using Features.ShopModule.Scripts.Configurations;
@@ -19,6 +20,7 @@ namespace Features.ShopModule.Scripts.Systems {
         private readonly IReadOnlyShipRunModel _shipRunModel;
         private readonly IShipRunBindingModel _shipRunBindingModel;
         private readonly ShopCatalog _shopCatalog;
+        private readonly IRunLog _runLog;
         private readonly List<ShopModuleSlot> _slots = new List<ShopModuleSlot>();
         private readonly List<ShipSocket> _slotSockets = new List<ShipSocket>();
 
@@ -32,7 +34,9 @@ namespace Features.ShopModule.Scripts.Systems {
             ShopVisitModel shopVisitModel,
             IReadOnlyShipRunModel shipRunModel,
             IShipRunBindingModel shipRunBindingModel,
-            ShopCatalog shopCatalog) {
+            ShopCatalog shopCatalog,
+            IRunLog runLog) {
+            _runLog = runLog;
             _shopPurchaseService = shopPurchaseService;
             _shopTreeService = shopTreeService;
             _shopItemSpawnService = shopItemSpawnService;
@@ -52,14 +56,16 @@ namespace Features.ShopModule.Scripts.Systems {
                 return;
 
             ShopPurchaseResult result = _shopPurchaseService.Evaluate(wallet.Balance, entryIndex, upgrades);
-            if (result.Status != ShopPurchaseStatus.Success)
+            if (result.Status != ShopPurchaseStatus.Success) {
+                _runLog.Write("not_bought", buyer.Identity.connectionToClient, $"entry={entryIndex} why={result.Status} price={result.Price} balance={wallet.Balance}");
                 return;
+            }
 
             if (_shopTreeService.IsOpen(entryIndex, upgrades) == false)
                 return;
 
-            if (_shopCatalog.TryGetUpgrade(entryIndex, out _, out int upgrade)) {
-                ServerPurchaseUpgrade(wallet, upgrade, result.Price, upgrades);
+            if (_shopCatalog.TryGetUpgrade(entryIndex, out UpgradeDefinition definition, out int upgrade)) {
+                ServerPurchaseUpgrade(wallet, definition, upgrade, result.Price, upgrades);
                 return;
             }
 
@@ -78,8 +84,11 @@ namespace Features.ShopModule.Scripts.Systems {
             if (wallet.ServerTrySpend(result.Price) == false)
                 return;
 
-            if (isHandWeapon)
+            if (isHandWeapon) {
                 upgrades.ServerRecordHandWeapons(ShopHandWeaponsBought.With(upgrades.HandWeaponsBought, handWeapon));
+                _runLog.Write("bought", buyer.Identity.connectionToClient, $"what={_shopCatalog.HandWeapons[handWeapon].Id} price={result.Price} balance={wallet.Balance}");
+                _runLog.Count("spent", buyer.Identity.connectionToClient, result.Price);
+            }
 
             if (visit.ThrowWindow != null)
                 _shopThrowSystem.Add(buyer.Identity.netId,
@@ -89,9 +98,14 @@ namespace Features.ShopModule.Scripts.Systems {
         }
 
         // An upgrade is the buyer's own, paid from the crew's money, and works at once: nothing is handed out.
-        private static void ServerPurchaseUpgrade(ICrewWallet wallet, int upgrade, long price, PlayerUpgrades upgrades) {
-            if (wallet.ServerTrySpend(price))
-                upgrades.ServerRaise(upgrade);
+        private void ServerPurchaseUpgrade(ICrewWallet wallet, UpgradeDefinition definition, int upgrade, long price,
+            PlayerUpgrades upgrades) {
+            if (wallet.ServerTrySpend(price) == false)
+                return;
+
+            upgrades.ServerRaise(upgrade);
+            _runLog.Write("bought", upgrades.connectionToClient, $"what={definition.Id} level={upgrades.LevelOf(definition)} value={upgrades.ValueOf(definition)} price={price} balance={wallet.Balance}");
+            _runLog.Count("spent", upgrades.connectionToClient, price);
         }
 
         // A backpack level is the buyer's own: it is not handed out, it goes on the buyer, only the next level after

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Features.PlayerLifeModule.Scripts;
+using Features.RunLogModule.Contracts;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -17,6 +18,7 @@ namespace Features.DiveModule.Death {
         private readonly SyncList<DiveCrystalDrop> _drops = new();
         private readonly Dictionary<int, double> _restUntil = new();
         private IPlayerBodyRegistry _playerBodyRegistry;
+        private IRunLog _runLog;
         private int _lastId;
 
         public IReadOnlyList<DiveCrystalDrop> Drops => _drops;
@@ -27,8 +29,10 @@ namespace Features.DiveModule.Death {
         public event Action<int, int, uint> PickedUp;
 
         [Inject]
-        private void InjectDependencies(IPlayerBodyRegistry playerBodyRegistry) =>
+        private void InjectDependencies(IPlayerBodyRegistry playerBodyRegistry, IRunLog runLog) {
             _playerBodyRegistry = playerBodyRegistry;
+            _runLog = runLog;
+        }
 
         public override void OnStartClient() {
             _drops.OnAdd += OnDropAdded;
@@ -64,6 +68,7 @@ namespace Features.DiveModule.Death {
                 return;
 
             long worth = pocket.ServerTake(pocket.Worth);
+            _runLog.Write("pocket_dropped", pocket.connectionToClient, $"crystals={count} worth={worth}");
             ServerDrop(new DiveCrystalDrop { Point = pocket.Position, Count = count, Worth = worth });
         }
 
@@ -95,6 +100,7 @@ namespace Features.DiveModule.Death {
             DiveCrystalDrop drop = _drops[index];
             long worth = CrystalPocketRule.WorthOf(count, drop.Count, drop.Worth);
             pocket.ServerAdd(count, worth);
+            _runLog.Write("picked_up", pocket.connectionToClient, $"crystals={count} worth={worth}");
             RpcPickUp(drop.Id, count, pocket.netId);
             drop.Count -= count;
             drop.Worth -= worth;

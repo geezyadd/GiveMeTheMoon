@@ -1,4 +1,5 @@
 using Features.PlayerLifeModule.Scripts;
+using Features.RunLogModule.Contracts;
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.TargetModule;
@@ -19,6 +20,7 @@ namespace Features.ShopModule.Scripts.Network {
         private ShopVisitModel _shopVisitModel;
         private IShopAccessService _shopAccessService;
         private IShopThrowSystem _shopThrowSystem;
+        private IRunLog _runLog;
 
         public NetworkIdentity Identity =>
             netIdentity;
@@ -31,7 +33,8 @@ namespace Features.ShopModule.Scripts.Network {
 
         [Inject]
         private void InjectDependencies(ShopModel shopModel, ShopVisitModel shopVisitModel, IShopAccessService shopAccessService,
-                                        IShopThrowSystem shopThrowSystem) {
+                                        IShopThrowSystem shopThrowSystem, IRunLog runLog) {
+            _runLog = runLog;
             _shopThrowSystem = shopThrowSystem;
             _shopModel = shopModel;
             _shopVisitModel = shopVisitModel;
@@ -54,8 +57,10 @@ namespace Features.ShopModule.Scripts.Network {
         }
 
         [Command]
-        private void CmdShopClosed() =>
+        private void CmdShopClosed() {
             _shopThrowSystem.CloseShop(netId);
+            _runLog.Write("shop_closed", connectionToClient, $"");
+        }
 
         public override void OnStopServer() {
             _shopThrowSystem.CloseShop(netId);
@@ -73,6 +78,7 @@ namespace Features.ShopModule.Scripts.Network {
 
             _shopVisitModel.SetVisit(netIdentity, new ShopKioskVisit(kiosk.transform, kiosk.DeliveryPoint, kiosk.ThrowWindow, kiosk.WorksInFlight));
             _shopThrowSystem.OpenShop(netId);
+            _runLog.Write("shop_opened", connectionToClient, $"");
             TargetOpenShop(kiosk);
         }
 
