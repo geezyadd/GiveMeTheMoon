@@ -59,6 +59,43 @@ namespace Features.DiveModule.Editor.Tests {
         }
 
         [Test]
+        public void RocksInChainsLieNearTheirLinesAndEveryChainGetsAsMany() {
+            SetSizeClasses(new DiveAsteroidSizeClass(60, 1f, 1f, new Vector2(0f, 1f), true));
+            List<Vector3> lines = Lines();
+            int[] counts = new int[_configuration.ChainCount];
+            foreach (DiveAsteroidPlacement placement in Build()) {
+                float nearest = float.PositiveInfinity;
+                int chain = 0;
+                for (int i = 0; i < lines.Count; i++) {
+                    float off = Vector3.Cross(placement.Position, lines[i]).magnitude;
+                    if (Vector3.Dot(placement.Position, lines[i]) <= 0f || off >= nearest)
+                        continue;
+
+                    nearest = off;
+                    chain = i;
+                }
+
+                Assert.LessOrEqual(nearest, _configuration.ChainSpread.y + 0.01f);
+                counts[chain]++;
+            }
+
+            Assert.That(counts, Is.All.EqualTo(6));
+        }
+
+        [Test]
+        public void ChainsLeadUpAndDownAndNoTwoLieClose() {
+            int up = 0;
+            for (int i = 0; i < 10; i++) {
+                Vector3 line = DiveAsteroidChains.Direction(i, 10, 0.75f, 0f);
+                up += line.y > 0.2f ? 1 : 0;
+                for (int j = 0; j < i; j++)
+                    Assert.Greater(Vector3.Angle(line, DiveAsteroidChains.Direction(j, 10, 0.75f, 0f)), 35f);
+            }
+
+            Assert.AreEqual(4, up);
+        }
+
+        [Test]
         public void AsteroidsKeepTheGap() {
             List<DiveAsteroidPlacement> placements = Build();
             for (int i = 0; i < placements.Count; i++)
@@ -84,6 +121,16 @@ namespace Features.DiveModule.Editor.Tests {
         public void ShapeIndexStaysInRange() {
             foreach (DiveAsteroidPlacement placement in Build())
                 Assert.That(placement.ShapeIndex, Is.InRange(0, 2));
+        }
+
+        // The chains turn with the seed's first draw, as in the layout.
+        private List<Vector3> Lines() {
+            float turn = (float)new System.Random(_configuration.Seed).NextDouble() * Mathf.PI * 2f;
+            var lines = new List<Vector3>();
+            for (int i = 0; i < _configuration.ChainCount; i++)
+                lines.Add(DiveAsteroidChains.Direction(i, _configuration.ChainCount, _configuration.ChainMaxHeight, turn));
+
+            return lines;
         }
 
         private List<DiveAsteroidPlacement> Build() =>

@@ -22,9 +22,11 @@ namespace Features.DiveModule {
         }
     }
 
-    // Lays the field out from its configuration: every size class's count in a ball around the centre (above and
-    // below it as well as beside it), but not in its middle, each class in its own
-    // range of distances, largest first, each kept apart from the others by the gap. A spot that does not fit after a
+    // Lays the field out from its configuration: every size class's count in a ball around the centre, but not in its
+    // middle, each class in its own range of distances. A kind that lies in chains is dealt out to the chains in turn
+    // (DiveAsteroidChains), so each leads from small rocks by the platform to a huge one at its far end; a rock that
+    // finds no room in its chain goes to the next. The others are scattered to all sides, above and below too.
+    // Largest first, each kept apart from the others by the gap. A spot that does not fit after a
     // number of tries is skipped (it can also ask the caller whether a spot is free: its middle and radius), so a crowded configuration gets fewer asteroids rather than overlapping ones.
     public sealed class DiveAsteroidLayout {
         private const int TRIES_PER_ASTEROID = 30;
@@ -37,12 +39,13 @@ namespace Features.DiveModule {
             var order = new List<int>(classes.Length);
             for (int i = 0; i < classes.Length; i++)
                 order.Add(i);
+            float turn = Range(random, 0f, Mathf.PI * 2f);
             order.Sort((a, b) => classes[b].MaxSize.CompareTo(classes[a].MaxSize));
             foreach (int classIndex in order) {
                 DiveAsteroidSizeClass sizeClass = classes[classIndex];
                 for (int i = 0; i < sizeClass.Count; i++) {
                     float size = Range(random, sizeClass.MinSize, sizeClass.MaxSize);
-                    if (TryFindSpot(random, configuration, centre, size, sizeClass.DistanceShare, placements, isFree,
+                    if (TryFindSpot(random, configuration, centre, size, sizeClass, i, turn, placements, isFree,
                             out Vector3 position))
                         placements.Add(new DiveAsteroidPlacement(position, size, RandomRotation(random),
                             random.Next(Mathf.Max(shapeCount, 1)), classIndex));
@@ -53,12 +56,18 @@ namespace Features.DiveModule {
         }
 
         private static bool TryFindSpot(System.Random random, DiveAsteroidFieldConfiguration configuration,
-            Vector3 centre, float size, Vector2 distanceShare, List<DiveAsteroidPlacement> placed,
-            Func<Vector3, float, bool> isFree, out Vector3 position) {
-            for (int attempt = 0; attempt < TRIES_PER_ASTEROID; attempt++) {
-                float distance = Mathf.Lerp(configuration.InnerRadius + size * 0.5f, configuration.OuterRadius,
-                    RandomShare(random, distanceShare));
-                position = centre + RandomDirection(random) * distance;
+            Vector3 centre, float size, DiveAsteroidSizeClass sizeClass, int index, float turn,
+            List<DiveAsteroidPlacement> placed, Func<Vector3, float, bool> isFree, out Vector3 position) {
+            int chains = configuration.ChainCount;
+            int tries = sizeClass.IsInChains ? TRIES_PER_ASTEROID * chains : TRIES_PER_ASTEROID;
+            for (int attempt = 0; attempt < tries; attempt++) {
+                float share = RandomShare(random, sizeClass.DistanceShare);
+                float distance = Mathf.Lerp(configuration.InnerRadius + size * 0.5f, configuration.OuterRadius, share);
+                int chain = (index + attempt / TRIES_PER_ASTEROID) % chains;
+                Vector3 direction = sizeClass.IsInChains
+                    ? ChainDirection(random, configuration, chain, turn, share, distance)
+                    : RandomDirection(random);
+                position = centre + direction * distance;
                 if (IsClear(position, size, configuration.MinGap, placed)
                     && (isFree == null || isFree(position, size * 0.5f + configuration.MinGap)))
                     return true;
@@ -66,6 +75,14 @@ namespace Features.DiveModule {
 
             position = default;
             return false;
+        }
+
+        // Off the chain's line by up to its spread there.
+        private static Vector3 ChainDirection(System.Random random, DiveAsteroidFieldConfiguration configuration,
+            int chain, float turn, float share, float distance) {
+            Vector3 line = DiveAsteroidChains.Direction(chain, configuration.ChainCount, configuration.ChainMaxHeight, turn);
+            float spread = Mathf.Lerp(configuration.ChainSpread.x, configuration.ChainSpread.y, share);
+            return (line * distance + RandomDirection(random) * (spread * (float)random.NextDouble())).normalized;
         }
 
         // Every direction is as likely: the height is even over the sphere, not the angle up from its equator.

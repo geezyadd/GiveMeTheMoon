@@ -15,6 +15,13 @@ namespace Features.DiveModule {
             "ranges stretch with it. Keep it under the overboard limits (ShipOverboardConfiguration, " +
             "900 m): past them a rock is removed and a player put back.")]
         [SerializeField, Min(0f)] private float _outerRadius = 180f;
+        [Header("Chains: lines of rocks out of the platform to all sides (DiveAsteroidChains)")]
+        [Tooltip("How many chains lead out of the platform, spread evenly to all sides, up and down too.")]
+        [SerializeField, Min(1)] private int _chainCount = 10;
+        [Tooltip("The steepest chain: the sine of its angle up or down from level (0.75 is about 49 degrees).")]
+        [SerializeField, Range(0f, 1f)] private float _chainMaxHeight = 0.75f;
+        [Tooltip("How far off its chain's line a rock may lie, metres: x next to the platform, y at the far end.")]
+        [SerializeField] private Vector2 _chainSpread = new(5f, 12f);
         [Tooltip("Two asteroids keep at least this gap between their sizes' spheres, metres.")]
         [SerializeField, Min(0f)] private float _minGap = 1f;
         [Tooltip("Health per metre of an asteroid's size: a 1 m rock has this much, a 6 m one six times as much.")]
@@ -184,6 +191,9 @@ namespace Features.DiveModule {
 
         public int Seed => _seed;
         public float InnerRadius => _innerRadius;
+        public int ChainCount => _chainCount;
+        public float ChainMaxHeight => _chainMaxHeight;
+        public Vector2 ChainSpread => _chainSpread;
         public float OuterRadius => _outerRadius;
         public float MinGap => _minGap;
         public float HealthPerMeter => _healthPerMeter;

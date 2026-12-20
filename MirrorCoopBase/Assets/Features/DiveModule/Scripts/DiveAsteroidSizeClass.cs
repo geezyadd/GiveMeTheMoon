@@ -16,6 +16,8 @@ namespace Features.DiveModule {
         [Tooltip("Where in the field the kind lies, as shares of the way from its inner radius (0) to its outer (1): most " +
             "rocks in the middle of the range, fewer and fewer toward its ends. Ranges of two kinds may overlap.")]
         [SerializeField] private Vector2 _distanceShare;
+        [Tooltip("The kind lies in the chains that lead out of the platform; off: scattered to all sides between them.")]
+        [SerializeField] private bool _isInChains;
         [Tooltip("The mass of every rock of this kind, kg, whatever its width. The player's body weighs about 305.")]
         [SerializeField, Min(1f)] private float _mass;
         [Tooltip("How fast the rock's drift dies down off the platforms (the rigidbody's linear damping there).")]
@@ -43,6 +45,10 @@ namespace Features.DiveModule {
             this(string.Empty, count, minSize, maxSize, 1f, 0f, 0f) =>
             _distanceShare = distanceShare;
 
+        public DiveAsteroidSizeClass(int count, float minSize, float maxSize, Vector2 distanceShare, bool isInChains) :
+            this(count, minSize, maxSize, distanceShare) =>
+            _isInChains = isInChains;
+
         public DiveAsteroidSizeClass(string name, int count, float minSize, float maxSize, float mass,
             float driftLinearDamping, float driftAngularDamping) {
             _name = name;
@@ -50,6 +56,7 @@ namespace Features.DiveModule {
             _minSize = minSize;
             _maxSize = maxSize;
             _distanceShare = new Vector2(0f, 1f);
+            _isInChains = false;
             _mass = mass;
             _driftLinearDamping = driftLinearDamping;
             _driftAngularDamping = driftAngularDamping;
@@ -66,6 +73,7 @@ namespace Features.DiveModule {
         public float MinSize => _minSize;
         public float MaxSize => _maxSize;
         public Vector2 DistanceShare => _distanceShare;
+        public bool IsInChains => _isInChains;
         public float Mass => _mass;
         public float DriftLinearDamping => _driftLinearDamping;
         public float DriftAngularDamping => _driftAngularDamping;

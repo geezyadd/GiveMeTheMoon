@@ -19,8 +19,14 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
   be the active scene). Not in `OnStartServer` / `Start`: Mirror starts a scene object before the scene context injects
   it, and `Start` runs before Mirror spawns it.
-- `DiveAsteroidLayout` (pure): each size class's count in a ball around the platform, above and below it as
-  much as beside it (`Inner / Outer Radius`; since 2026-12-18, was a flat ring), largest first,
+- **The field is ten chains of rocks (since 2026-12-20, was an even ball: from the platform it looked like noise and the
+  crew worked only the rocks at eye level).** `DiveAsteroidChains` (pure): `Chain Count` lines out of the platform, each
+  next one turned by the golden angle and at another height, up to `Chain Max Height` (about 49 degrees) up and down. A
+  size class with `Is In Chains` is dealt out to them in turn, off the line by up to `Chain Spread` (5 m by the platform,
+  12 m at the end), so every chain goes from small rocks to a huge one at its far end and the next rock is always a short
+  hop on. A rock with no room in its chain goes to the next (the shop's flight way). Only the plain Small rocks lie
+  scattered between them.
+- `DiveAsteroidLayout` (pure): each size class's count in a ball around the platform (`Inner / Outer Radius`), largest first,
   each class in its own range of distances (`Distance Share`, shares of the way from the inner to the outer radius; most
   rocks in the middle of the range, few at its ends), so the farther out, the bigger the rocks, and the ranges overlap,
   a gap kept between sizes' spheres; a spot that does not fit in 30 tries is skipped; the same seed gives the same field.
@@ -165,11 +171,11 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
   Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's
   spawn prefabs (`GlobalScene`).
-- `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 171 (since 2026-12-18, was 1: as many rocks above as below), ball 20–180 m from the platform's
+- `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 171 (since 2026-12-18, was 1: as many rocks above as below), ball 20–140 m (since 2026-12-20, was 180) from the platform's
   centre (since 2026-12-18, was a ring 15–80 m, height ±15 m; the inner radius counts to a rock's edge and keeps the
   rocks out of the platform's gravity, 8 m over its floor; keep the outer one under the overboard limits, 900 m since 2026-12-19, was 220, past which rocks are removed and players put back); distance
-  shares T0 0–0.35, T1 0.1–0.55, T2 0.25–0.72, T3 0.42–0.88, T4 0.6–1 (about 20–76, 36–108, 60–135, 88–161 and 116–180 m),
-  Small 0–0.6, Medium 0.2–1, Large 0.6–1; gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 1.5–2.5 m, 240 kg (was 0.8–1.5 m, 45 kg); Medium
+  shares T0 0–0.35, T1 0.1–0.5, T2 0.28–0.7, T3 0.52–0.85, T4 0.82–1 (counts 30 / 20 / 20 / 10 / 10, since 2026-12-20),
+  Small 0–1 (20, scattered), Medium 0.15–0.9 (20, in the chains); gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 1.5–2.5 m, 240 kg (was 0.8–1.5 m, 45 kg); Medium
   20 × 2.5–3.5 m, 800 kg; Large 0 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
 
