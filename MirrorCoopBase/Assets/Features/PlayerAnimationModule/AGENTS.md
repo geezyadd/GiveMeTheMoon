@@ -54,7 +54,7 @@ constants, to build the Emote layer from the emote catalog).
   (`LongFlyBlendInSeconds` 0.12, was 0.25), whatever is in the hand; it fades out over `LongFlyBlendOutSeconds` 0.15 (was 0.2) when `LongFlyLandingSeconds` 0.2 (was 0.45) are left,
   so the body lands in its usual pose. How the body is turned is not changed by it. Each
   peer works it out for every body it simulates. `AnimatorLayerFade` fades both flight layers.
-- Not every flight shows a pose: `FlightPoseChance` 0.6 of them do (`FlightPosePick.IsShown`, by the same seed as the pose,
+- Not every flight shows a pose: `FlightPoseChance` 0.8 of them do (`FlightPosePick.IsShown`, by the same seed as the pose,
   so all peers agree), the others keep the usual flight pose.
 - The flight poses (since 2026-12-20, was only the breakdance): `PlayerAnimationConfiguration.FlightPoses`, now the
   breakdance emote's clip and six Mixamo ones (`Global/Packages/Mixamo/Flight/`, Humanoid without the jaw and the eyes, which

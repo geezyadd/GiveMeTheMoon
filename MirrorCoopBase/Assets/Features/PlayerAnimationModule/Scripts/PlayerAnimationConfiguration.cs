@@ -32,7 +32,7 @@ namespace Features.PlayerAnimationModule {
         [Tooltip("The poses a long flight shows, a random one each flight, each turned so that its head is up: in flight the body turns its head toward where it flies. After changing the list or a turn run Tools > Animation > Build Player Animator.")]
         [SerializeField] private FlightPose[] _flightPoses = System.Array.Empty<FlightPose>();
         [Tooltip("The share of flights that show a flight pose, 0 to 1; the others keep the usual one. Every player sees the same.")]
-        [SerializeField, Range(0f, 1f)] private float _flightPoseChance = 0.6f;
+        [SerializeField, Range(0f, 1f)] private float _flightPoseChance = 0.8f;
         [Tooltip("The flight pose starts at once when the flight still has at least this long to go, seconds; a shorter one shows the usual flight pose. A better rope flies faster, so the same time is a longer way: 0.45 s is 11 m on the first rope and 32 m on the last.")]
         [SerializeField, Min(0f)] private float _longFlyMinSeconds = 0.45f;
         [Tooltip("How long the body may take to get up to the speed below, seconds; still slower after it, it is stuck and the dance stops.")]

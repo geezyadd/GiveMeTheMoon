@@ -34,7 +34,7 @@ MonoBehaviour:
     Turn: {x: 0, y: 0, z: 0}
   - Clip: {fileID: -203655887218126122, guid: 7dd3d5866a41fde4a8c08798d8b848f5, type: 3}
     Turn: {x: -50, y: 0, z: 0}
-  _flightPoseChance: 0.6
+  _flightPoseChance: 0.8
   _longFlyMinSeconds: 0.45
   _longFlyLaunchSeconds: 0.4
   _longFlyMinSpeed: 6
