@@ -93,6 +93,7 @@ namespace Features.AddressablesConstantsGenerator.Generated {
             public const string ShopCatalog_Default = "ShopCatalog_Default";
             public const string ModuleCatalog_Default = "ModuleCatalog_Default";
             public const string PoiPathConfiguration_Default = "PoiPathConfiguration_Default";
+            public const string FloorLandingConfiguration_Default = "FloorLandingConfiguration_Default";
             public const string GrappleConfiguration_Default = "GrappleConfiguration_Default";
             public const string FieldStructureCatalog_Default = "FieldStructureCatalog_Default";
             public const string CelestialSkyFrameConfiguration_LobbySky = "CelestialSkyFrameConfiguration_LobbySky";

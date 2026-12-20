@@ -109,6 +109,11 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   16 m/s², so 0.55 s to the top; the rope reels and pulls, and a plant flings, only from `Launch Pull Lead Seconds` 0.15
   before it: the anchor's `PullTime`) and keeps it launched (`CharacterMovableBase.IsLaunched`: weightless, no walk, no brake, no support) until the
   drift takes it, the rope lets go or the rock is nearer than that distance. Copies get it as `BodyStateFlags.Launched`.
+- `GrappleFloorLanding` (on `DummyPlayer`, since 2026-12-20): a player flying in to a platform used to be dragged over its
+  floor by the rope, which stayed hooked. Now a rope on still ground lets go on the owner's peer as soon as the movement's
+  `FloorLanding` starts (`PlayerGrapple.LetGo`: at once, without waiting for the server), and while the player flies to a
+  hook on a floor the rope pulls to a standing height over it. A rope on something that moves (a rock, a player) turns the
+  floor landing off.
 - `GrappleFlightDance` (on `DummyPlayer`, every peer): while the rope is hooked to a rock, tells PlayerAnimationModule how
   long the flight to it still takes (`GrappleRope.FlightSeconds`: the distance at the reel's speed, or at the body's own
   when that is higher), so a long flight shows a flight pose from its start, and sets `FlightSeed` from the hook's

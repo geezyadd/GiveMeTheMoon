@@ -1,0 +1,49 @@
+using Features.CharacterMovableModule.Scripts.Landing;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Features.CharacterMovableModule.Editor.Tests {
+    public sealed class FloorLandingTests {
+        private const float TOLERANCE = 0.01f;
+        private const float STEP_SECONDS = 0.02f;
+
+        [Test]
+        public void WhenBrakedAtTheAllowedSpeedAllTheWay_ThenTouchesAtTheTouchSpeed() {
+            Assert.AreEqual(8f, FloorLandingRule.AllowedSpeed(0f, 8f, 70f), TOLERANCE);
+            Assert.Greater(FloorLandingRule.AllowedSpeed(3f, 8f, 70f), 8f);
+        }
+
+        [Test]
+        public void WhenSlowerThanAllowed_ThenDoesNotBrake() =>
+            Assert.AreEqual(Vector3.zero, FloorLandingRule.Brake(Vector3.right * 5f, 8f, 200f, STEP_SECONDS));
+
+        [Test]
+        public void WhenFarTooFast_ThenBrakesNoHarderThanTheLimit() =>
+            Assert.AreEqual(-4f, FloorLandingRule.Brake(Vector3.right * 25f, 8f, 200f, STEP_SECONDS).x, TOLERANCE);
+
+        [Test]
+        public void WhenFlyingASomersault_ThenComesDownToTheTouchHeightAtItsEnd() {
+            var flip = new FloorFlip();
+            flip.Begin(0.6f, 1.25f);
+            float height = 9f;
+            while (flip.IsOver == false) {
+                height += flip.VerticalSpeed(height, 100f) * STEP_SECONDS;
+                flip.Tick(STEP_SECONDS);
+            }
+
+            Assert.AreEqual(1.25f, height, 0.1f);
+            Assert.AreEqual(1f, flip.Share, TOLERANCE);
+        }
+
+        [Test]
+        public void WhenASomersaultStartsFromAHeadFirstFlight_ThenGoesOnForwardFromItAndEndsUpright() {
+            var turn = new FloorFlipTurn();
+            Quaternion headFirst = Quaternion.FromToRotation(Vector3.up, Vector3.forward);
+            turn.Begin(headFirst, 30f, 0f);
+
+            Assert.Less(Quaternion.Angle(headFirst * Quaternion.Euler(0f, 30f, 0f), turn.Rotation(0f)), 1f);
+            Assert.Less((turn.Rotation(0.25f) * Vector3.up).y, -0.2f);
+            Assert.Less(Quaternion.Angle(Quaternion.identity, turn.Rotation(1f)), 1f);
+        }
+    }
+}

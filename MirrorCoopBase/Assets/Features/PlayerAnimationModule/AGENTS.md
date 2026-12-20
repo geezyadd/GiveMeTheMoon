@@ -66,6 +66,10 @@ constants, to build the Emote layer from the emote catalog).
   on every peer), `JumpStartPose` plays the pack's `HumanM@Jump01 - Begin` once on the `JumpStart` layer over both flight
   layers: in over `JumpStartBlendInSeconds` 0.05, shown for `JumpStartSeconds` 0.45, out over `JumpStartBlendOutSeconds`
   0.2 into the flight pose under it. An ordinary jump does not show it.
+- The landing on a floor after a flight (since 2026-12-20, the movement's `FloorLanding`): `LandingPose` on the `Landing`
+  layer over the jump start shows the somersault's tuck (`PlayerLandingFlip.anim`, as far as the somersault is; made once
+  by `FlipClipDraft`, then edited by hand; it holds no turn, PlayerBodyModule turns the body), then the pack's
+  `HumanM@Jump01 - Land` once, begun just before the touchdown.
 - `Reach/LimbReach` (on the ragdoll's root, next to its `AnimatedPoseSampler`; refs: the sampler and its chains): lets
   any system point a limb at something over the animation (a slap's hand at a head; later a hand on an item, a hand
   dragged by something, the head looking at a thing), on any humanoid ragdoll that has the chains. A system takes a

@@ -2,6 +2,7 @@ using Features.ActiveRagdollModule;
 using Features.CameraModule.Scripts.Models;
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Drift;
+using Features.CharacterMovableModule.Scripts.Landing;
 using Features.FloatingControllerModule;
 using Features.GameCoreModule.Contracts;
 using Features.PlayerReplicaModule;
@@ -56,14 +57,20 @@ namespace Features.PlayerBodyModule {
         // The pose has turned all the way to the rock its feet are bound for.
         private bool _isOnStance;
         private CameraCarryTurnModel _cameraCarryTurnModel;
+        private FloorLandingConfiguration _landingConfiguration;
+        private readonly FloorFlipTurn _flipTurn = new();
+        private bool _isShowingFlip;
+        private float _shownYaw;
         private bool _hasDrawnYaw;
         private float _lastDrawnYaw;
 
         public bool IsAwake => _isAwake;
 
         [Inject]
-        private void Construct(CameraCarryTurnModel cameraCarryTurnModel) =>
+        private void Construct(CameraCarryTurnModel cameraCarryTurnModel, FloorLandingConfiguration landingConfiguration) {
             _cameraCarryTurnModel = cameraCarryTurnModel;
+            _landingConfiguration = landingConfiguration;
+        }
 
         private void Awake() {
             _channel = _movable.GetComponent<BodyStateChannel>();
@@ -414,7 +421,14 @@ namespace Features.PlayerBodyModule {
         // How the pose is turned: toward the shown look, and head first while drifting. The animator's parameters are
         // PlayerAnimationModule's (PlayerAnimationDriver).
         private void DrivePose() {
-            _parts.Sampler.FacingYaw = _movable.ShownLookYaw;
+            FloorLanding landing = _movable.FloorLanding;
+            float yaw = landing.FacingYaw ?? _movable.ShownLookYaw;
+            if (landing.IsFlipping && _isShowingFlip == false)
+                _flipTurn.Begin(_parts.Sampler.Tilt, _shownYaw, yaw);
+
+            _isShowingFlip = landing.IsFlipping;
+            _shownYaw = yaw;
+            _parts.Sampler.FacingYaw = yaw;
             _parts.Drag.IsHeldStanding = _movable.IsHeld || _movable.SurfaceStance.IsStanding;
             TurnHeadFirstWhileDrifting();
         }
@@ -430,8 +444,8 @@ namespace Features.PlayerBodyModule {
             return Quaternion.Slerp(shown, stance.Tilt, share);
         }
 
-        // A drifting body turns smoothly to fly head first; caught by a carrier or back on its feet it stands upright
-        // again. Each peer shows it on its own from the body's velocity. A body landing or standing on a rock's side turns
+        // A drifting body turns smoothly to fly head first; caught by a carrier, coming down on a floor (quickly, or
+        // over in a somersault: FloorLanding) or back on its feet it stands upright again. Each peer shows it on its own from the body's velocity. A body landing or standing on a rock's side turns
         // to the stance's tilt instead, and flies on from it.
         private void TurnHeadFirstWhileDrifting() {
             SurfaceStance stance = _movable.SurfaceStance;
@@ -442,6 +456,18 @@ namespace Features.PlayerBodyModule {
             }
 
             _isOnStance = false;
+            if (_isShowingFlip) {
+                _parts.Sampler.Tilt = _flipTurn.Rotation(_movable.FloorLanding.FlipShare);
+                _headFirstTurn.Hold(_parts.Sampler.Tilt);
+                return;
+            }
+
+            if (_movable.FloorLanding.IsActive && _drift.Settings != null) {
+                _parts.Sampler.Tilt = _headFirstTurn.Step(false, Vector3.zero, _drift.Settings,
+                    1f / _landingConfiguration.TurnSeconds, Time.deltaTime);
+                return;
+            }
+
             bool isFlying = _drift.IsDrifting && (_parts.Ride == null || _parts.Ride.Carrier == null);
             // A flight to a rock's side is over in about a second: the body goes head first as fast as it flips to land.
             _parts.Sampler.Tilt = stance.IsFlyingIn && _drift.Settings != null

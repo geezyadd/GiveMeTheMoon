@@ -24,6 +24,7 @@ using Features.FlightFieldModule.Scripts.Structures;
 using Features.GrabModule.Scripts;
 using Features.HandHoldModule;
 using Features.HintModule;
+using Features.CharacterMovableModule.Scripts.Landing;
 using Features.GrappleModule;
 using Features.DiveModule;
 using Features.DiveTutorialModule;
@@ -104,6 +105,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ReplicaConfiguration>(Address.Configurations.ReplicaConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<HandHoldConfiguration>(Address.Configurations.HandHoldConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.BackpackFlightModule.BackpackFlightConfiguration>(Address.Configurations.BackpackFlightConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<FloorLandingConfiguration>(Address.Configurations.FloorLandingConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<GrappleConfiguration>(Address.Configurations.GrappleConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<DiveTutorialConfiguration>(Address.Configurations.DiveTutorialConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<DiveAsteroidFieldConfiguration>(Address.Configurations.DiveAsteroidFieldConfiguration_Default).AsSingle();

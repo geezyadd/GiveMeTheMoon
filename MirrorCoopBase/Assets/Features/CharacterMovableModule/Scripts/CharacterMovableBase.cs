@@ -1,4 +1,5 @@
 using Features.CharacterMovableModule.Scripts.Body;
+using Features.CharacterMovableModule.Scripts.Landing;
 using Features.CharacterMovableModule.Scripts.MovementControls;
 using Features.CharacterMovableModule.Scripts.PlayerStats;
 using Features.FloatingControllerModule;
@@ -59,6 +60,9 @@ namespace Features.CharacterMovableModule.Scripts {
 
         // The surface the body stands on when it is not a floor; the look is taken in its tilted frame.
         public SurfaceStance SurfaceStance { get; } = new();
+
+        // The body comes down on a floor after a flight.
+        public FloorLanding FloorLanding { get; } = new();
 
         // Whether the body stands on something right now (the float probe's support).
         public bool IsSupported => HasSupport();
@@ -121,7 +125,18 @@ namespace Features.CharacterMovableModule.Scripts {
             DrivenBody.SetWeightless(IsWeightless);
         }
 
-        private bool IsWeightless => IsDrifting || IsLaunched;
+        // The body goes over in a somersault onto a floor (FloorLandingWatch moves it): weightless, no walk, no support.
+        public bool IsFlipping { get; private set; }
+
+        public void SetFlipping(bool isFlipping) {
+            if (IsFlipping == isFlipping)
+                return;
+
+            IsFlipping = isFlipping;
+            DrivenBody.SetWeightless(IsWeightless);
+        }
+
+        private bool IsWeightless => IsDrifting || IsLaunched || IsFlipping;
 
         // How the slide after a catch brakes: at this deceleration for up to these seconds. Set on every peer, so a
         // copy slides like its owner.

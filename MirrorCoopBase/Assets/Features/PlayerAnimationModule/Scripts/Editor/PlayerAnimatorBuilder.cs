@@ -17,6 +17,8 @@ namespace Features.PlayerAnimationModule.Editor {
     //   fades the layer in during a long flight;
     // - JumpStart (override): only the pack's jump start; PlayerAnimationDriver shows it when the rope carries the body
     //   off a floor;
+    // - Landing (override): the pack's jump landing and the somersault's tuck (FlipClipDraft); LandingPose plays them when the
+    //   body comes down on a floor after a flight;
     // - Emote (override, whole body, weight 1): Empty (an empty blend tree) and one state per emote of the emote
     //   catalog, entered from any state by the emote's trigger, back to Empty at its exit time or on EmoteStop;
     // - Slap (override, upper body mask, weight 1): Empty (an empty blend tree), the Slap trigger goes to Slap, Slap
@@ -55,6 +57,8 @@ namespace Features.PlayerAnimationModule.Editor {
         private const string LocomotionState = "Locomotion";
         private const string FallState = "Fall";
         private const string JumpStartClipPath = ClipsFolder + "/Movement/Jump/HumanM@Jump01 - Begin.fbx";
+        private const string LandClipPath = ClipsFolder + "/Movement/Jump/HumanM@Jump01 - Land.fbx";
+        private const string FlipClipPath = ResourcesFolder + "/Animations/PlayerLandingFlip.anim";
         // The flight poses' clips, made by FlightClipBaker, one per state.
         private const string FlightClipsPath = ResourcesFolder + "/Animations/Player";
         private const string EmptyState = "Empty";
@@ -114,6 +118,7 @@ namespace Features.PlayerAnimationModule.Editor {
             AddFlightPosesLayer(controller, LoadFlightPoses());
             AddWholeBodyPoseLayer(controller, PlayerAnimatorParameters.JumpStartLayerName,
                 PlayerAnimatorParameters.JumpStartStateName, JumpStartClipPath);
+            AddLandingLayer(controller);
             AddEmoteLayer(controller, LoadEmotes());
             AddSlapLayer(controller, upperBody);
             AddMeleeSwingLayer(controller, upperBody);
@@ -148,6 +153,16 @@ namespace Features.PlayerAnimationModule.Editor {
             AnimatorState state = machine.AddState(stateName);
             state.motion = LoadClip(clipPath);
             machine.defaultState = state;
+        }
+
+        // The same kind of layer with the landing on the feet and the somersault's tuck: LandingPose plays them.
+        private static void AddLandingLayer(AnimatorController controller) {
+            AnimatorStateMachine machine = AddHiddenWholeBodyLayer(controller, PlayerAnimatorParameters.LandingLayerName);
+            AnimatorState land = machine.AddState(PlayerAnimatorParameters.LandStateName);
+            land.motion = LoadClip(LandClipPath);
+            machine.defaultState = land;
+            machine.AddState(PlayerAnimatorParameters.FlipStateName).motion =
+                FlipClipDraft.LoadOrCreate(FlipClipPath, LoadClip(IdleClipPath));
         }
 
         // The same kind of layer with a state per flight pose and no transitions: LongFlightPose plays the one it picks.
