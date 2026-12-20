@@ -20,8 +20,8 @@ OxygenModule, UpgradeModule, RunLogModule.Contracts, Mirror, Zenject).
   brakes a faster body), the server takes the air (`PlayerOxygen.ServerSpend`), the other peers see the jet
   (`BackpackJet` on the chest bone: the trail of the trader's van, `ShopVanTrail`, made smaller and short; always down along
   the body, whatever way the burst goes). No burst while standing on a rock, knocked down, or with less air than it burns.
-- The free push of the move keys adrift (`ShipOverboardConfiguration_Default`) went down with it: acceleration 3 → 2, top
-  speed 4 → 2 m/s. It stays so that nobody is stranded.
+- The move keys do not push a player adrift since 2026-12-20 (`Move Keys Push` in `ShipOverboardConfiguration_Default`): out of the rope's
+  reach and with no backpack a player hangs there until the air runs out. The debug window's Flight checkbox turns the push on.
 - The hint "Backpack burst" shows in the corner while a burst is possible (`BackpackHintModel` → `FlightHintModel`).
 - The run log counts `bursts` and `burst_air_s`.
 
