@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: RopelengthUpgrade
   m_EditorClassIdentifier: 
   _id: rope-length
-  _displayName: Rope length
-  _description: The rope hooks farther away.
+  _displayName: Rope
+  _description: Hooks farther and flies you there faster.
   _valueFormat: '{0:0} m'
   _icon: {fileID: 0}
   _levels:
@@ -22,7 +22,7 @@ MonoBehaviour:
     _value: 35
   - _price: 10
     _value: 60
-  - _price: 35
-    _value: 110
-  - _price: 80
-    _value: 200
+  - _price: 40
+    _value: 90
+  - _price: 90
+    _value: 130

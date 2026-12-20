@@ -16,6 +16,7 @@ namespace Features.GrappleModule {
         [SerializeField] private PlayerGrapple _grapple;
 
         private GrappleConfiguration _configuration;
+        private GrappleRope _rope;
         private Vector3 _lastSpot;
         private Vector3 _spotVelocity;
         private bool _hasSpot;
@@ -25,8 +26,10 @@ namespace Features.GrappleModule {
         private bool _isLanding;
 
         [Inject]
-        private void InjectDependencies(GrappleConfiguration configuration) =>
+        private void InjectDependencies(GrappleConfiguration configuration, GrappleRope rope) {
             _configuration = configuration;
+            _rope = rope;
+        }
 
         private void OnDisable() {
             _hasSpot = false;
@@ -78,8 +81,12 @@ namespace Features.GrappleModule {
                 : GrapplePlantSpring.Acceleration(body.Position, body.Velocity, spot, _spotVelocity,
                     _configuration.PlantStiffness, _configuration.PlantDamping, _configuration.PlantMaxAcceleration);
             body.AddAcceleration(GrapplePlantSpring.Brake(body.Position, body.Velocity, spot, _spotVelocity, hold,
-                _configuration.PlantApproachBraking, _configuration.PlantApproachEndSpeed,
+                _configuration.PlantApproachBraking * FlightPace(), _configuration.PlantApproachEndSpeed,
                 _configuration.PlantMaxBrake, deltaTime));
         }
+
+        // A faster rope flies the body faster too: it brakes later and harder, and lands at the same speed as ever.
+        private float FlightPace() =>
+            _rope.ReelSpeedOf(_grapple.Reach) / _configuration.ReelSpeed;
     }
 }

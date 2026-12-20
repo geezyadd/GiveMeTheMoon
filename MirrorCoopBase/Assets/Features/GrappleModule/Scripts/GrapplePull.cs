@@ -1,7 +1,6 @@
 using Features.BackpackModule;
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.DiveModule;
-using Features.UpgradeModule;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -10,11 +9,10 @@ namespace Features.GrappleModule {
     // Each physics step the stretched rope pulls both ends toward each other, each on the peer that simulates it: the
     // player's body on its owner's peer, a loose rigidbody it is hooked to on the server. Another player or anything
     // without a rigidbody is a fixed point: only the puller moves. The server lets go of a rope whose target is gone.
-    // The player's rope upgrade and the player's backpack make the pull harder, on both ends.
+    // The player's backpack makes the pull harder, on both ends; the player's rope upgrade reels in faster.
     public sealed class GrapplePull : MonoBehaviour {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private PlayerBackpack _backpack;
-        [SerializeField] private PlayerUpgrades _upgrades;
 
         private GrappleRope _rope;
         private GrappleConfiguration _configuration;
@@ -70,7 +68,8 @@ namespace Features.GrappleModule {
             float stretchSpeed = Vector3.Dot(anchorVelocity - body.Velocity, toAnchor / distance);
             Rigidbody targetBody = FindLooseBody(target);
             float reducedMass = GrappleRope.ReducedMass(body.Mass, targetBody != null ? targetBody.mass : 0f);
-            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.HookTime);
+            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.HookTime,
+                _rope.ReelSpeedOf(_grapple.Reach));
             float tension = _rope.Tension(distance, stretchSpeed, length, reducedMass) * PullMultiplier();
             if (tension <= 0f)
                 return;
@@ -126,7 +125,7 @@ namespace Features.GrappleModule {
         }
 
         private float PullMultiplier() =>
-            _upgrades.ValueOf(_configuration.PullUpgrade) * (_backpack != null ? _backpack.PullMultiplier : 1f);
+            _backpack != null ? _backpack.PullMultiplier : 1f;
 
         // A rigidbody the rope can move: not a player (its owner simulates it).
         private static Rigidbody FindLooseBody(NetworkIdentity target) {

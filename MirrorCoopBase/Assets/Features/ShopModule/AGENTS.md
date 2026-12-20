@@ -32,7 +32,7 @@ catalog instead. What follows describes the ship run's shop.
 - **The shop is two trees (since 2026-12-20, was a Tools list sold in order and an Upgrades list):** a tab with a
   `ShopTreeDefinition` shows nodes instead of rows. `ShopTree_Tools` (Tools tab): the free drill is the root, drill power
   x2 / x4 / x8 its trunk, the laser opens after x2, the impact drill after x4, the crusher after x8. `ShopTree_Upgrades`
-  (Upgrades tab): four lines of their own, rope length, rope winch, air, the pocket; every first level is open from the start. A node sells a hand weapon or one level of an upgrade and has an icon, its branch's colour, a cell
+  (Upgrades tab): the rope, the air, the pocket; the rope and the air are open from the start, the pocket opens after the first tank. A node sells a hand weapon or one level of an upgrade and has an icon, its branch's colour, a cell
   (column, row; negative is fine) and the nodes bought before it. A new node, branch or tree is data only: `ShopTreeView`
   stands the tiles, draws the lines, centres the tree and shrinks it when it has outgrown its area.
   - **Look:** `ShopTreeNodeView` is a small tile: bought is filled, open has a bright rim and glows while the crew can pay,

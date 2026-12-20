@@ -14,11 +14,18 @@ namespace Features.GrappleModule {
         public float LengthAt(float distance) =>
             Mathf.Max(distance, _configuration.MinLength);
 
+        // How fast the rope reels in, metres per second: a longer rope (how far it reaches) is a faster one, so the
+        // farthest hook it makes reels in within Longest Reel Seconds. A rope with no limit has the plain speed.
+        public float ReelSpeedOf(float reach) =>
+            float.IsPositiveInfinity(reach)
+                ? _configuration.ReelSpeed
+                : Mathf.Max(_configuration.ReelSpeed, reach / _configuration.LongestReelSeconds);
+
         // The rope's length some time after it hooked: a far hook reels in to the reeled length at the reel speed,
         // a hook within the reeled length keeps its length.
-        public float LengthAfter(float hookLength, double secondsSinceHook) {
+        public float LengthAfter(float hookLength, double secondsSinceHook, float reelSpeed) {
             float reeled = Mathf.Min(hookLength, Mathf.Max(_configuration.ReeledLength, _configuration.MinLength));
-            float reeledIn = hookLength - _configuration.ReelSpeed * (float)System.Math.Max(secondsSinceHook, 0d);
+            float reeledIn = hookLength - reelSpeed * (float)System.Math.Max(secondsSinceHook, 0d);
             return Mathf.Max(reeled, reeledIn);
         }
 

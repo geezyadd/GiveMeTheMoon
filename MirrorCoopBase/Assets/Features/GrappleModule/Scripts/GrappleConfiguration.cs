@@ -6,8 +6,6 @@ namespace Features.GrappleModule {
         fileName = nameof(GrappleConfiguration) + "_Default",
         menuName = "Configurations/GrappleModule/" + nameof(GrappleConfiguration))]
     public sealed class GrappleConfiguration : ScriptableObject {
-        [Tooltip("The upgrade whose value the rope's pull is multiplied by.")]
-        [SerializeField] private UpgradeDefinition _pullUpgrade;
         [Tooltip("The upgrade whose value is how far from the player the rope can hook, metres.")]
         [SerializeField] private UpgradeDefinition _reachUpgrade;
         [Tooltip("The server takes a hook this much farther than the reach, metres: the body it sees lags behind.")]
@@ -75,6 +73,8 @@ namespace Features.GrappleModule {
         [Tooltip("How fast a far hook's rope reels in to its reeled length, metres a second. The stretched rope then " +
             "pulls both ends by their masses: the player toward a heavy rock, a light rock toward the player.")]
         [SerializeField, Min(0f)] private float _reelSpeed = 10f;
+        [Tooltip("A longer rope reels in faster than that, so a hook at its whole length reels in within this time, seconds.")]
+        [SerializeField, Min(0.1f)] private float _longestReelSeconds = 1.8f;
         [Tooltip("Pull per metre the rope is stretched past its length, m/s² on the pair's reduced mass.")]
         [SerializeField, Min(0f)] private float _stiffness = 40f;
         [Tooltip("Pull per m/s the rope stretches at, m/s² on the pair's reduced mass.")]
@@ -182,6 +182,9 @@ namespace Features.GrappleModule {
         public float ReelSpeed =>
             _reelSpeed;
 
+        public float LongestReelSeconds =>
+            _longestReelSeconds;
+
         public float Stiffness =>
             _stiffness;
 
@@ -254,9 +257,6 @@ namespace Features.GrappleModule {
 
         public float LandingServerDistance =>
             _landingServerDistance;
-
-        public UpgradeDefinition PullUpgrade =>
-            _pullUpgrade;
 
         public UpgradeDefinition ReachUpgrade =>
             _reachUpgrade;

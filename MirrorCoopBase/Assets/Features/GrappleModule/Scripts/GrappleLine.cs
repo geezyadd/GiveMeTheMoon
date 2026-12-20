@@ -59,7 +59,8 @@ namespace Features.GrappleModule {
             }
 
             float gap = Vector3.Distance(_grapple.Origin, anchorPoint);
-            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.HookTime);
+            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.HookTime,
+                _rope.ReelSpeedOf(_grapple.Reach));
             bool isSnap = _motion.Advance(Time.time, GrappleLineShape.Sag(gap, length - gap), gap, anchor.IsPlanted);
             if (isSnap)
                 KickView();

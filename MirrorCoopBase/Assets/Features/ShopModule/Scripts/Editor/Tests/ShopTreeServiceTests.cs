@@ -34,9 +34,9 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenNothingIsBought_ThenTheFirstLevelOfEveryUpgradeIsOpen() {
+        public void WhenNothingIsBought_ThenOnlyTheUpgradesThatWaitForNothingAreOpen() {
             for (int i = 0; i < _upgrades.Nodes.Count; i++) {
-                ShopTreeNodeState expected = _upgrades.Nodes[i].Level == 1 ? ShopTreeNodeState.Open : ShopTreeNodeState.Locked;
+                ShopTreeNodeState expected = _upgrades.Nodes[i].OpensAfter.Count == 0 ? ShopTreeNodeState.Open : ShopTreeNodeState.Locked;
                 Assert.AreEqual(expected, _service.StateOf(_upgrades, i, _levels));
             }
         }

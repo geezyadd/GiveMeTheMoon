@@ -19,10 +19,10 @@ tanks: the modules that use a value reference it.
   |---|---|---|---|
   | Drill power | x1 / 2 / 4 / 8 (10 / 20 / 40 / 80 damage a second) | 15 / 50 / 130 | `WeaponDefinition` `Damage Upgrade` of the drill, the impact drill and the laser |
   | Oxygen tank | 15 / 25 / 40 / 60 s | 10 / 35 / 80 | `OxygenConfiguration` `Tank Upgrade`; no effect while `Spends Air` is off |
-  | Rope winch | x1 / 1.5 / 2.2 / 3 | 10 / 30 / 60 | `GrappleConfiguration` `Pull Upgrade` |
-  | Crystal pocket | 20 / 40 / 80 crystals | 25 / 60 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
-  | Rope length | 35 / 60 / 110 / 200 m | 10 / 35 / 80 | `GrappleConfiguration` `Reach Upgrade` |
+  | Crystal pocket | 20 / 50 / 120 crystals | 40 / 110 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
+  | Rope (`rope-length`) | 35 / 60 / 90 / 130 m | 10 / 40 / 90 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
 
+  One rope upgrade since 2026-12-20 (were two, length up to 200 m and a winch that pulled harder: nobody felt the winch).
   These numbers are since 2026-12-20: the player starts weak (short rope, 15 s of air) and works the small rocks by the
   shop, then goes farther. Rock health grows faster than what a rock pays ([DiveModule](../DiveModule/AGENTS.md)), so each
   drill level makes the next rock size the best paid one; nothing is locked. The prices are estimates, not played through.
@@ -43,7 +43,7 @@ A new upgrade: a definition asset, a place at the end of the catalog, a referenc
 
 ## Status
 Checked on the host in `DiveScene`: all four bought to the top, the money taken matches the prices, clicks past the top are
-refused, tank 60 s, pull x3, drill 3 a hit, a full pocket takes only what fits. Not checked with two players.
+refused, tank 60 s, drill 3 a hit, a full pocket takes only what fits. Not checked with two players.
 
 ## Tests
 `Features.UpgradeModule.Editor.Tests`: `UpgradeLevelsTests` (first level with no run, the value of a bought level,

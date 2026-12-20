@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c9568404b3e2764cba64b0b7fddc4ad, type: 3}
   m_Name: GrappleConfiguration_Default
   m_EditorClassIdentifier: 
-  _pullUpgrade: {fileID: 11400000, guid: 7556c19322f79e74d91de455423e1e23, type: 2}
   _reachUpgrade: {fileID: 11400000, guid: 9f9dc20a6dff7374e84e15e4e3f19a36, type: 2}
   _reachServerSlack: 10
   _aimMask:
@@ -49,6 +48,7 @@ MonoBehaviour:
   _minLength: 1.5
   _reeledLength: 3
   _reelSpeed: 25
+  _longestReelSeconds: 1.8
   _stiffness: 40
   _damping: 8
   _maxAcceleration: 150
