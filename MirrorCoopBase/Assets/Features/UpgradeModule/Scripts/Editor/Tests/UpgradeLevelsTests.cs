@@ -6,12 +6,13 @@ using UnityEditor;
 using UnityEngine;
 
 namespace Features.UpgradeModule.Editor.Tests {
-    public sealed class UpgradeLevelsServiceTests {
+    public sealed class UpgradeLevelsTests {
         private UpgradeDefinition _drill;
         private UpgradeDefinition _rope;
         private UpgradeCatalog _catalog;
         private ModelStub _model;
-        private UpgradeLevelsService _service;
+        private UpgradeRunModel _run;
+        private UpgradeLevels _service;
 
         [SetUp]
         public void SetUp() {
@@ -25,7 +26,9 @@ namespace Features.UpgradeModule.Editor.Tests {
             upgrades.GetArrayElementAtIndex(1).objectReferenceValue = _rope;
             catalog.ApplyModifiedPropertiesWithoutUndo();
             _model = new ModelStub();
-            _service = new UpgradeLevelsService(_model, _catalog);
+            _run = new UpgradeRunModel();
+            _run.Begin();
+            _service = new UpgradeLevels(_model, _catalog, _run);
         }
 
         [TearDown]
@@ -37,6 +40,8 @@ namespace Features.UpgradeModule.Editor.Tests {
 
         [Test]
         public void WhenNoRunIsOn_ThenEveryUpgradeIsAtItsFirstLevel() {
+            _model.Stored.AddRange(new[] { 1, 1 });
+            _run.End();
             Assert.AreEqual(0, _service.LevelOf(_rope));
             Assert.AreEqual(1f, _service.ValueOf(_rope));
         }
@@ -78,10 +83,14 @@ namespace Features.UpgradeModule.Editor.Tests {
         }
 
 #pragma warning disable 67
-        private sealed class ModelStub : IReadOnlyCrewUpgradesModel {
+        private sealed class ModelStub : IReadOnlyPlayerUpgradesModel {
             public readonly List<int> Stored = new();
             public IReadOnlyList<int> Levels => Stored;
+            public int HandWeaponsBought => 0;
+            public int Run => 1;
             public bool IsAvailable => true;
+            public event Action OnHandWeaponsBoughtChanged;
+            public event Action OnRunChanged;
             public event Action<int, int> OnLevelsAdded;
             public event Action<int, int> OnLevelsRemoved;
             public event Action<int, int> OnLevelsSet;

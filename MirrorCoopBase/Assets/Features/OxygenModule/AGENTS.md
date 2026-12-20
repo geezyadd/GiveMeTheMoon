@@ -22,7 +22,7 @@ overboard query, PlayerLifeModule for the bodies and damage).
   `NetworkModelModule/GameResources/Definitions/PlayerOxygen.asset`, generated into `Scripts/Generated`): `Oxygen`
   (seconds of air left) and `TankSeconds` (a full tank). A rejoin with the same key gets the air back.
 - `PlayerOxygen` (the bridge, on `DummyPlayer`, before `PlayerLifeBody`): on server start sets the tank size from the
-  crew's tank upgrade (`Tank Upgrade` in the configuration, 15 / 25 / 40 / 60 s since 2026-12-20, [UpgradeModule](../UpgradeModule/AGENTS.md)) and fills a new key's tank;
+  player's tank upgrade (`Tank Upgrade` in the configuration, 15 / 25 / 40 / 60 s since 2026-12-20, [UpgradeModule](../UpgradeModule/AGENTS.md)) and fills a new key's tank;
   `OxygenSystem` resizes it when the crew buys the next level.
 - `OxygenSystem` (server, every frame): for every living server body, where `AirZones` finds no air the tank runs down a
   second per second, where it does it refills to full over

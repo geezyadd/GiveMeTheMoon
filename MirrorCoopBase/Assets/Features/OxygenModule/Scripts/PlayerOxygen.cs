@@ -9,19 +9,19 @@ namespace Features.OxygenModule.Scripts {
     // The player's air tank. It lives in the per-player PlayerOxygen model, so a rejoin with the same key gets it back;
     // the server's OxygenSystem spends and refills it.
     public sealed class PlayerOxygen : PlayerOxygenBridge {
+        [SerializeField] private PlayerUpgrades _upgrades;
+
         private OxygenConfiguration _configuration;
-        private IUpgradeLevelsService _upgrades;
         private DiveFirstFlightModel _firstFlight;
 
         public IReadOnlyPlayerOxygenModel Tank =>
             Bound;
 
         [Inject]
-        private void InjectDependencies(OxygenConfiguration configuration, IUpgradeLevelsService upgrades,
+        private void InjectDependencies(OxygenConfiguration configuration,
             DiveFirstFlightModel firstFlight) {
             _firstFlight = firstFlight;
             _configuration = configuration;
-            _upgrades = upgrades;
         }
 
         public override void OnStartServer() {
@@ -33,7 +33,7 @@ namespace Features.OxygenModule.Scripts {
                 ServerSetOxygen(tankSeconds);
         }
 
-        // The tank is as big as the crew's upgrade makes it, bigger on the first flight of a run; gives that size in seconds of air.
+        // The tank is as big as the player's upgrade makes it, bigger on the first flight of a run; gives that size in seconds of air.
         [Server]
         public float ServerSizeTank() {
             float tankSeconds = _upgrades.ValueOf(_configuration.TankUpgrade);

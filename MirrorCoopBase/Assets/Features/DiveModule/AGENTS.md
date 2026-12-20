@@ -67,7 +67,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   peer flies the crystals into the same player, and `DiveCrystalReward` (next to the spawner) adds `Crystal Count` x
   `Crystal Price` of the size class (1 / 2 / 3 / 5 / 8 from T0 to T4) to that player's pocket: `PlayerCrystals` (on
   `DummyPlayer`), the per-player synced model (`Count` crystals, `Worth`), kept over a rejoin, emptied when a run starts (`DiveOpening`). The
-  pocket holds a limited number of crystals, whatever each is worth: the crew's pocket upgrade (20 / 40 / 80, [UpgradeModule](../UpgradeModule/AGENTS.md),
+  pocket holds a limited number of crystals, whatever each is worth: the player's pocket upgrade (20 / 40 / 80, [UpgradeModule](../UpgradeModule/AGENTS.md),
   the field configuration's `Pocket Upgrade`). The server counts what fits at the break (`CrystalPocketRule`) and sends
   the number with it: the crystals over it are not paid to anybody but hang at the rock until someone with room comes (`DiveDroppedCrystals`, see "Death"; since 2026-12-20, before that they went out and were lost). A sale takes
   crystals out by their share of the worth. Coming near the trader sells it (see the sale below). Every crystal

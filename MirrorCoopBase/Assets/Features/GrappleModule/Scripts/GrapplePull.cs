@@ -10,22 +10,21 @@ namespace Features.GrappleModule {
     // Each physics step the stretched rope pulls both ends toward each other, each on the peer that simulates it: the
     // player's body on its owner's peer, a loose rigidbody it is hooked to on the server. Another player or anything
     // without a rigidbody is a fixed point: only the puller moves. The server lets go of a rope whose target is gone.
-    // The crew's rope upgrade and the player's backpack make the pull harder, on both ends.
+    // The player's rope upgrade and the player's backpack make the pull harder, on both ends.
     public sealed class GrapplePull : MonoBehaviour {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private PlayerBackpack _backpack;
+        [SerializeField] private PlayerUpgrades _upgrades;
 
         private GrappleRope _rope;
         private GrappleConfiguration _configuration;
-        private IUpgradeLevelsService _upgrades;
         private GrappleAnchor _lastAnchor;
         private Vector3 _lastAnchorPoint;
         private Rigidbody _cappedBody;
         private float _cappedBodyMaxTurn;
 
         [Inject]
-        private void InjectDependencies(GrappleRope rope, GrappleConfiguration configuration, IUpgradeLevelsService upgrades) {
-            _upgrades = upgrades;
+        private void InjectDependencies(GrappleRope rope, GrappleConfiguration configuration) {
             _rope = rope;
             _configuration = configuration;
         }

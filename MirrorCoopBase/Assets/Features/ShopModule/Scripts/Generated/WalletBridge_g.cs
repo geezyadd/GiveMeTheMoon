@@ -8,8 +8,6 @@ namespace Features.ShopModule.Scripts.Generated {
     public class WalletBridge : NetworkModelBridge<WalletModel> {
         [SyncVar(hook = nameof(OnBalanceSynced))]
         private long _balance;
-        [SyncVar(hook = nameof(OnHandWeaponsBoughtSynced))]
-        private int _handWeaponsBought;
 
         [Server]
         public void ServerSetBalance(long value) {
@@ -18,27 +16,15 @@ namespace Features.ShopModule.Scripts.Generated {
                 Model.ApplyBalance(value);
         }
 
-        [Server]
-        public void ServerSetHandWeaponsBought(int value) {
-            _handWeaponsBought = value;
-            if (NetworkServer.activeHost == false)
-                Model.ApplyHandWeaponsBought(value);
-        }
-
         protected override void PushFullState() {
             Model.ApplyBalance(_balance);
-            Model.ApplyHandWeaponsBought(_handWeaponsBought);
         }
 
         protected override void ClearLocal() {
             Model.ApplyBalance(default);
-            Model.ApplyHandWeaponsBought(default);
         }
 
         private void OnBalanceSynced(long previous, long current) =>
             Model.ApplyBalance(current);
-
-        private void OnHandWeaponsBoughtSynced(int previous, int current) =>
-            Model.ApplyHandWeaponsBought(current);
     }
 }

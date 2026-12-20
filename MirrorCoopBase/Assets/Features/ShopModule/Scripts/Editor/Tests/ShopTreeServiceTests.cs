@@ -15,7 +15,6 @@ namespace Features.ShopModule.Editor.Tests {
         private ShopTreeDefinition _upgrades;
         private LevelsStub _levels;
         private ShopTreeService _service;
-        private int _bought;
 
         [SetUp]
         public void SetUp() {
@@ -23,8 +22,7 @@ namespace Features.ShopModule.Editor.Tests {
             _tools = _catalog.Tabs[0].Tree;
             _upgrades = _catalog.Tabs[1].Tree;
             _levels = new LevelsStub();
-            _service = new ShopTreeService(_catalog, _levels);
-            _bought = 0;
+            _service = new ShopTreeService(_catalog);
         }
 
         [Test]
@@ -39,14 +37,14 @@ namespace Features.ShopModule.Editor.Tests {
         public void WhenNothingIsBought_ThenTheFirstLevelOfEveryUpgradeIsOpen() {
             for (int i = 0; i < _upgrades.Nodes.Count; i++) {
                 ShopTreeNodeState expected = _upgrades.Nodes[i].Level == 1 ? ShopTreeNodeState.Open : ShopTreeNodeState.Locked;
-                Assert.AreEqual(expected, _service.StateOf(_upgrades, i, _bought));
+                Assert.AreEqual(expected, _service.StateOf(_upgrades, i, _levels));
             }
         }
 
         [Test]
         public void WhenNothingIsBought_ThenNoOtherEntryOfTheToolsCanBeBought() {
             foreach (ShopTreeNode node in _tools.Nodes)
-                Assert.AreEqual(node.IsHandWeapon && node.HandWeapon.Price == 0, _service.IsOpen(_service.EntryOf(node), _bought));
+                Assert.AreEqual(node.IsHandWeapon && node.HandWeapon.Price == 0, _service.IsOpen(_service.EntryOf(node), _levels));
         }
 
         [Test]
@@ -59,7 +57,7 @@ namespace Features.ShopModule.Editor.Tests {
             }
 
             for (int i = 0; i < tree.Nodes.Count; i++)
-                Assert.AreEqual(ShopTreeNodeState.Bought, _service.StateOf(tree, i, _bought));
+                Assert.AreEqual(ShopTreeNodeState.Bought, _service.StateOf(tree, i, _levels));
         }
 
         [Test]
@@ -67,7 +65,7 @@ namespace Features.ShopModule.Editor.Tests {
             ShopTreeNode drill = _tools.Nodes[OpenNodes(_tools)[0]];
             Buy(drill);
 
-            Assert.IsTrue(_service.IsOpen(_service.EntryOf(drill), _bought));
+            Assert.IsTrue(_service.IsOpen(_service.EntryOf(drill), _levels));
         }
 
         [Test]
@@ -102,7 +100,7 @@ namespace Features.ShopModule.Editor.Tests {
         private List<int> OpenNodes(ShopTreeDefinition tree) {
             List<int> open = new();
             for (int i = 0; i < tree.Nodes.Count; i++)
-                if (_service.StateOf(tree, i, _bought) == ShopTreeNodeState.Open)
+                if (_service.StateOf(tree, i, _levels) == ShopTreeNodeState.Open)
                     open.Add(i);
 
             return open;
@@ -110,17 +108,18 @@ namespace Features.ShopModule.Editor.Tests {
 
         private void Buy(ShopTreeNode node) {
             int entry = _service.EntryOf(node);
-            Assert.IsTrue(_service.IsOpen(entry, _bought));
+            Assert.IsTrue(_service.IsOpen(entry, _levels));
             if (_catalog.TryGetHandWeapon(entry, out int index))
-                _bought = ShopHandWeaponsBought.With(_bought, index);
+                _levels.HandWeaponsBought = ShopHandWeaponsBought.With(_levels.HandWeaponsBought, index);
             else
                 _levels.Raise(node.Upgrade);
         }
 
-        private sealed class LevelsStub : IUpgradeLevelsService {
+        private sealed class LevelsStub : IUpgradeLevels {
             private readonly Dictionary<string, int> _levels = new();
 
             public bool IsRunOn => true;
+            public int HandWeaponsBought { get; set; }
 
             public void Raise(UpgradeDefinition upgrade) =>
                 _levels[upgrade.Id] = LevelOf(upgrade) + 1;

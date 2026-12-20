@@ -6,15 +6,37 @@ using System.Collections.Generic;
 using Features.NetworkModelModule.Scripts;
 
 namespace Features.UpgradeModule.Generated {
-    public sealed class CrewUpgradesModel : NetworkModelBase, IReadOnlyCrewUpgradesModel {
+    public sealed class PlayerUpgradesModel : NetworkModelBase, IReadOnlyPlayerUpgradesModel {
         private readonly List<int> _levels = new();
         public IReadOnlyList<int> Levels => _levels;
+        public int HandWeaponsBought { get; private set; }
+        public int Run { get; private set; }
 
         public event Action<int, int> OnLevelsAdded;
         public event Action<int, int> OnLevelsRemoved;
         public event Action<int, int> OnLevelsSet;
         public event Action OnLevelsCleared;
         public event Action OnLevelsChanged;
+        public event Action OnHandWeaponsBoughtChanged;
+        public event Action OnRunChanged;
+
+        internal void ApplyHandWeaponsBought(int value) {
+            if (EqualityComparer<int>.Default.Equals(HandWeaponsBought, value))
+                return;
+
+            HandWeaponsBought = value;
+            OnHandWeaponsBoughtChanged?.Invoke();
+            RaiseChanged();
+        }
+
+        internal void ApplyRun(int value) {
+            if (EqualityComparer<int>.Default.Equals(Run, value))
+                return;
+
+            Run = value;
+            OnRunChanged?.Invoke();
+            RaiseChanged();
+        }
 
         internal void AddLevels(int index, int value) {
             _levels.Insert(index, value);

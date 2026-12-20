@@ -1,22 +1,22 @@
 using Features.UpgradeModule;
 
 namespace Features.ShopModule.Scripts.UI {
-    // An upgrade's row in the shop window: the level the crew has and what the next one gives.
+    // An upgrade's row in the shop window: the level this player has and what the next one gives.
     public sealed class ShopUpgradeDisplays {
         private const string LEVEL_FORMAT = "Level {0} of {1}";
         private const string NEXT_FORMAT = "Now {0}   Next {1}";
         private const string TOP_FORMAT = "Now {0}";
         private const string PRICE_FORMAT = "{0:N0}";
 
-        private readonly IUpgradeLevelsService _upgradeLevelsService;
+        private readonly OwnUpgradesModel _ownUpgrades;
 
-        public ShopUpgradeDisplays(IUpgradeLevelsService upgradeLevelsService) =>
-            _upgradeLevelsService = upgradeLevelsService;
+        public ShopUpgradeDisplays(OwnUpgradesModel ownUpgrades) =>
+            _ownUpgrades = ownUpgrades;
 
         // No price to sort by: the rows keep the catalog's order while the prices grow.
         public ShopItemDisplay Create(UpgradeDefinition upgrade, int tab) {
-            int level = _upgradeLevelsService.LevelOf(upgrade);
-            bool hasNext = _upgradeLevelsService.TryGetNext(upgrade, out UpgradeLevel next);
+            int level = _ownUpgrades.Levels.LevelOf(upgrade);
+            bool hasNext = _ownUpgrades.Levels.TryGetNext(upgrade, out UpgradeLevel next);
             string now = upgrade.FormatValue(level);
             return new ShopItemDisplay(
                 upgrade.DisplayName,

@@ -14,8 +14,8 @@ tabs are off the list and the repair tools are not sold (their assets stay). The
 catalog instead. What follows describes the ship run's shop.
 - **Upgrades list (since 2026-12-19; a tab with upgrades lists what no tree sells; the shipped Upgrades tab is a tree since 2026-12-20):** `ShopCatalog._upgrades` is the [UpgradeModule](../UpgradeModule/AGENTS.md) catalog; its upgrades
   are the last entries, one row each, showing "Level 1 of 4", what it gives now and next, and the next level's price
-  (`ShopUpgradeDisplays`; the row is bound anew when the crew's levels change). Buying spends the crew's money and raises the
-  crew's level at once, nothing is thrown out; at the top level the row has no price and cannot be bought.
+  (`ShopUpgradeDisplays`; the row is bound anew when the player's levels change). Buying spends the crew's money and raises the
+  buyer's level at once, nothing is thrown out; at the top level the row has no price and cannot be bought.
 - **Crystals are the income (since 2026-12-19):** coming near the trader sells the crystals the player carries
   into the crew wallet, crystal by crystal (`CrystalTrader` on the dive's `ShopKiosk` -> `CrystalSaleSystem`; the look and the
   numbers are in [DiveModule](../DiveModule/AGENTS.md), "Selling the crystals").
@@ -41,7 +41,8 @@ catalog instead. What follows describes the ship run's shop.
   - The tab buttons stand in a row over the content (since 2026-12-20, was a column on the left).
   - `ShopTreeService` tells a node's state (locked, open, bought) on every peer, and the server refuses a locked entry
     (`ShopPurchaseSystem`). What a tree sells is in no other tab. A bought hand weapon can be bought again; which ones were
-    bought is `HandWeaponsBought` in the synced wallet model, a bit each (`ShopHandWeaponsBought`), 0 at a run's start.
+    bought is `HandWeaponsBought` in the buyer's `PlayerUpgrades` model, a bit each (`ShopHandWeaponsBought`), 0 at a run's start.
+  - **Every player climbs a tree of their own (since 2026-12-20): levels and tools are the buyer's, the money is shared.**
   - The view ignores clicks for `Click Pause Seconds` after one, so a double click does not buy two levels. The open tab's
     tree is in `ShopTreeModel`.
   - Checked on the host. **Not checked with two players or a gamepad.** Tests: `ShopTreeServiceTests` (on the shipped trees:
@@ -57,7 +58,7 @@ catalog instead. What follows describes the ship run's shop.
   `ShopTabDefinition` asset each (`GameResources/Configurations/ShopTabs/`: Weapons = turrets + hand weapons, Engines,
   Tools = repair tools, Radars = radar modules, the beeper to the tactical radar (since 2026-12-06; the asset was ShopTab_Navigation), Helms = control modules, Crew = buying back a crewmate, Sell = the ship's installed modules). A tab takes module slot types
   (`_moduleSlotTypes`), the repair tools, the hand weapons it names (`_handWeapons`, before a tab that takes all), all
-  hand weapons, the backpack's levels (`_includesBackpacks`), the crew's upgrades (`_includesUpgrades`) and / or the crew section; a new category is a new asset
+  hand weapons, the backpack's levels (`_includesBackpacks`), the upgrades (`_includesUpgrades`) and / or the crew section; a new category is a new asset
   added to the catalog's list. `ShopCatalogTabsValidator` logs an error at startup for an entry no tab takes. The
   presenter passes each item's tab (`ShopItemDisplay.TabIndex`) and price (`PriceValue`: `ShopView.SetItems` stands the
   rows from the cheapest up, so a tab reads as a tier progression; the entry index stays for the purchase) and opens the first tab; `ShopView.ShowTab` shows only

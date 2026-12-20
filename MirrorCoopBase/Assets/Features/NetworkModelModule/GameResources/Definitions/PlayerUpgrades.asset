@@ -10,14 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4f8a2c1e9b7d4a6e8c0f1a2b3c4d5e6f, type: 3}
-  m_Name: CrewUpgrades
+  m_Name: PlayerUpgrades
   m_EditorClassIdentifier: 
-  _modelName: CrewUpgrades
+  _modelName: PlayerUpgrades
   _namespace: Features.UpgradeModule.Generated
   _folder: Assets/Features/UpgradeModule/Scripts/Generated
   _atomic: 0
-  _scope: 0
+  _scope: 1
   _fields:
   - _name: Levels
     _typeName: List<int>
+    _defaultValue: 
+  - _name: HandWeaponsBought
+    _typeName: int
+    _defaultValue: 
+  - _name: Run
+    _typeName: int
     _defaultValue: 

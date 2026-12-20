@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.UpgradeModule {
-    // One thing the crew can make better, as data: its levels in order, each bought after the one before it. Whoever
-    // uses the value refers to this asset and asks IUpgradeLevelsService for it, so what the value means is up to them.
+    // One thing a player can make better, as data: its levels in order, each bought after the one before it. Whoever
+    // uses the value refers to this asset and asks that player's IUpgradeLevels for it, so what the value means is up to them.
     [CreateAssetMenu(menuName = "Game/Upgrade Definition", fileName = "UpgradeDefinition")]
     public sealed class UpgradeDefinition : ScriptableObject {
         [Tooltip("Stable id; a build may hold several copies of this asset, so upgrades are told apart by it.")]

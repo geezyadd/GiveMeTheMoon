@@ -8,10 +8,8 @@ using Features.NetworkModelModule.Scripts;
 namespace Features.ShopModule.Scripts.Generated {
     public sealed class WalletModel : NetworkModelBase, IReadOnlyWalletModel {
         public long Balance { get; private set; }
-        public int HandWeaponsBought { get; private set; }
 
         public event Action OnBalanceChanged;
-        public event Action OnHandWeaponsBoughtChanged;
 
         internal void ApplyBalance(long value) {
             if (EqualityComparer<long>.Default.Equals(Balance, value))
@@ -19,15 +17,6 @@ namespace Features.ShopModule.Scripts.Generated {
 
             Balance = value;
             OnBalanceChanged?.Invoke();
-            RaiseChanged();
-        }
-
-        internal void ApplyHandWeaponsBought(int value) {
-            if (EqualityComparer<int>.Default.Equals(HandWeaponsBought, value))
-                return;
-
-            HandWeaponsBought = value;
-            OnHandWeaponsBoughtChanged?.Invoke();
             RaiseChanged();
         }
     }

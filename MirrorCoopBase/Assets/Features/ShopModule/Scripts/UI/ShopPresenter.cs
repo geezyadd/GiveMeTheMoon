@@ -11,7 +11,6 @@ using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.ShopModule.Scripts.Generated;
 using Features.UpgradeModule;
-using Features.UpgradeModule.Generated;
 
 namespace Features.ShopModule.Scripts.UI {
     public sealed class ShopPresenter : PresenterBehaviour<ShopViewBase> {
@@ -36,7 +35,7 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly ShopSaleOfferModel _shopSaleOfferModel;
         private readonly ShopSaleRequestEventClass _shopSaleRequestEventClass;
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
-        private readonly IReadOnlyCrewUpgradesModel _crewUpgradesModel;
+        private readonly OwnUpgradesModel _ownUpgrades;
         private readonly ShopUpgradeDisplays _upgradeDisplays;
 
         // The local player's backpack: only its next level can be bought.
@@ -53,10 +52,9 @@ namespace Features.ShopModule.Scripts.UI {
             ShopSaleOfferModel shopSaleOfferModel,
             ShopSaleRequestEventClass shopSaleRequestEventClass,
             IPlayerBodyRegistry playerBodyRegistry,
-            IReadOnlyCrewUpgradesModel crewUpgradesModel,
-            IUpgradeLevelsService upgradeLevelsService) {
-            _crewUpgradesModel = crewUpgradesModel;
-            _upgradeDisplays = new ShopUpgradeDisplays(upgradeLevelsService);
+            OwnUpgradesModel ownUpgrades) {
+            _ownUpgrades = ownUpgrades;
+            _upgradeDisplays = new ShopUpgradeDisplays(ownUpgrades);
             _playerBodyRegistry = playerBodyRegistry;
             _shopSaleOfferModel = shopSaleOfferModel;
             _shopSaleRequestEventClass = shopSaleRequestEventClass;
@@ -77,7 +75,7 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnCloseClicked += OnCloseClicked;
             View.OnSellClicked += OnSellClicked;
             _walletModel.OnBalanceChanged += OnBalanceChanged;
-            _crewUpgradesModel.OnLevelsChanged += OnUpgradesChanged;
+            _ownUpgrades.OnChanged += OnUpgradesChanged;
             _shopSaleOfferModel.OnChanged += OnSaleOfferChanged;
             _playerBodyRegistry.OnClientBodiesChanged += BindLocalBackpack;
             BindLocalBackpack();
@@ -92,7 +90,7 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnCloseClicked -= OnCloseClicked;
             View.OnSellClicked -= OnSellClicked;
             _walletModel.OnBalanceChanged -= OnBalanceChanged;
-            _crewUpgradesModel.OnLevelsChanged -= OnUpgradesChanged;
+            _ownUpgrades.OnChanged -= OnUpgradesChanged;
             _shopSaleOfferModel.OnChanged -= OnSaleOfferChanged;
             _playerBodyRegistry.OnClientBodiesChanged -= BindLocalBackpack;
             UnbindLocalBackpack();
@@ -191,7 +189,7 @@ namespace Features.ShopModule.Scripts.UI {
             int localTier = _localBackpack != null ? _localBackpack.Tier : 0;
             int tierCount = _shopCatalog.Backpacks != null ? _shopCatalog.Backpacks.Tiers.Count : 0;
             for (int i = 0; i < _shopCatalog.EntryCount; i++) {
-                bool isAffordable = _shopPurchaseService.CanAfford(_walletModel.Balance, i);
+                bool isAffordable = _shopPurchaseService.CanAfford(_walletModel.Balance, i, _ownUpgrades.Levels);
                 if (_shopCatalog.TryGetBackpackTier(i, out int tier))
                     isAffordable &= BackpackUpgradeRule.CanUpgrade(localTier, tier, tierCount);
 

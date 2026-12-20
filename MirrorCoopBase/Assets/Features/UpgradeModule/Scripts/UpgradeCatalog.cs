@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.UpgradeModule {
-    // The upgrades the crew can buy. The place in the list is the place of the level in the synced CrewUpgrades model.
+    // The upgrades a player can buy. The place in the list is the place of the level in the synced PlayerUpgrades model.
     [CreateAssetMenu(
         fileName = nameof(UpgradeCatalog) + "_Default",
         menuName = "Configurations/UpgradeModule/" + nameof(UpgradeCatalog))]

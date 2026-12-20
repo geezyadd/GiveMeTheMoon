@@ -25,7 +25,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 `ActiveRagdollModule`, `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
 `DiveAsteroid.ServerHoldSpin` / `ServerReleaseSpin`)). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
-  `CmdRelease`; the rope hooks as far as `Reach`: the crew's rope length upgrade (`Reach Upgrade`, 35 / 60 / 110 / 200 m since 2026-12-20, was any distance; a hit past it does nothing, the server allows `Reach Server Slack` 10 m more); no limit on the run's first flight (synced from the server) and in the lobby (the
+  `CmdRelease`; the rope hooks as far as `Reach`: the player's rope length upgrade (`Reach Upgrade`, 35 / 60 / 110 / 200 m since 2026-12-20, was any distance; a hit past it does nothing, the server allows `Reach Server Slack` 10 m more); no limit on the run's first flight (synced from the server) and in the lobby (the
   aim ray has no length and keeps up to 64 hits for the nearest; `PlayerGrappleInput` also sweeps a sphere of `Aim Assist Radius` and, nearer than the exact hit, takes what it touches closest to the crosshair, at most `Aim Assist Max Degrees` 5° off it) and the server syncs one `GrappleAnchor`
   (with `HookTime`, network time, so every peer reels the same)
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
@@ -40,7 +40,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   player's own object; its ragdoll limbs (root `Hero`, not under the player object) are kept off by `Aim Mask`
   (everything but `PlayerRagdoll`, `Sky`, `Ignore Raycast`). Another player is hooked by its capsule as a fixed point.
 - `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass,
-  times the crew's rope upgrade (`Pull Upgrade` in the configuration, x1 / 1.5 / 2.2 / 3, since 2026-12-19, [UpgradeModule](../UpgradeModule/AGENTS.md))
+  times the player's rope upgrade (`Pull Upgrade` in the configuration, x1 / 1.5 / 2.2 / 3, since 2026-12-19, [UpgradeModule](../UpgradeModule/AGENTS.md))
   and the puller's backpack `PullMultiplier` (since 2026-12-15, [BackpackModule](../BackpackModule/AGENTS.md), not sold now);
   the owner's peer pushes the player's driven body (`IMovableBody.AddAcceleration`), the server pushes a loose rigidbody
   target with the whole pull but only `Target Turn Share` (0.8 since 2026-12-17, was 1: a hooked rock spun up) of the

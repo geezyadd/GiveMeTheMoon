@@ -5,8 +5,10 @@ using System;
 using System.Collections.Generic;
 
 namespace Features.UpgradeModule.Generated {
-    public interface IReadOnlyCrewUpgradesModel {
+    public interface IReadOnlyPlayerUpgradesModel {
         public IReadOnlyList<int> Levels { get; }
+        public int HandWeaponsBought { get; }
+        public int Run { get; }
         public bool IsAvailable { get; }
 
         public event Action<int, int> OnLevelsAdded;
@@ -14,6 +16,8 @@ namespace Features.UpgradeModule.Generated {
         public event Action<int, int> OnLevelsSet;
         public event Action OnLevelsCleared;
         public event Action OnLevelsChanged;
+        public event Action OnHandWeaponsBoughtChanged;
+        public event Action OnRunChanged;
         public event Action OnChanged;
         public event Action OnAvailableChanged;
     }

@@ -119,8 +119,9 @@ namespace Features.GameCoreModule.Scripts.Installers {
             PlayerInventoryModelInstaller.Install(Container);
             PlayerOxygenModelInstaller.Install(Container);
             PlayerBackpackModelInstaller.Install(Container);
-            Features.UpgradeModule.Generated.CrewUpgradesModelInstaller.Install(Container);
-            Container.Bind<Features.UpgradeModule.CrewUpgradesBindingModel>().AsSingle();
+            Features.UpgradeModule.Generated.PlayerUpgradesModelInstaller.Install(Container);
+            Container.Bind<Features.UpgradeModule.UpgradeRunModel>().AsSingle();
+            Container.Bind<Features.UpgradeModule.OwnUpgradesModel>().AsSingle();
             Features.DiveModule.Generated.PlayerCrystalsModelInstaller.Install(Container);
             PlayerProfileModelInstaller.Install(Container);
             PlayerVoiceModelInstaller.Install(Container);

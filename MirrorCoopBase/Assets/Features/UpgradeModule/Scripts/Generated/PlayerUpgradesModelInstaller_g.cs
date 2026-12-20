@@ -4,8 +4,8 @@
 using Zenject;
 
 namespace Features.UpgradeModule.Generated {
-    public static class CrewUpgradesModelInstaller {
+    public static class PlayerUpgradesModelInstaller {
         public static void Install(DiContainer container) =>
-            container.BindInterfacesAndSelfTo<CrewUpgradesModel>().AsSingle();
+            container.BindInterfacesAndSelfTo<PlayerUpgradesRegistry>().AsSingle();
     }
 }

@@ -12,15 +12,12 @@ namespace Features.ShopModule.Scripts.Core {
     // level and an upgrade are none.
     public sealed class ShopPurchaseService : IShopPurchaseService {
         private readonly ShopCatalog _shopCatalog;
-        private readonly IUpgradeLevelsService _upgradeLevelsService;
 
-        public ShopPurchaseService(ShopCatalog shopCatalog, IUpgradeLevelsService upgradeLevelsService) {
+        public ShopPurchaseService(ShopCatalog shopCatalog) =>
             _shopCatalog = shopCatalog;
-            _upgradeLevelsService = upgradeLevelsService;
-        }
 
-        public ShopPurchaseResult Evaluate(long balance, int entryIndex) {
-            if (TryGetEntry(entryIndex, out long price, out Component item) == false)
+        public ShopPurchaseResult Evaluate(long balance, int entryIndex, IUpgradeLevels buyer) {
+            if (TryGetEntry(entryIndex, buyer, out long price, out Component item) == false)
                 return new ShopPurchaseResult(ShopPurchaseStatus.UnknownItem, 0, null);
 
             Grabbable itemPrefab = item != null ? item.GetComponent<Grabbable>() : null;
@@ -30,10 +27,10 @@ namespace Features.ShopModule.Scripts.Core {
             return new ShopPurchaseResult(ShopPurchaseStatus.Success, price, itemPrefab);
         }
 
-        public bool CanAfford(long balance, int entryIndex) =>
-            TryGetEntry(entryIndex, out long price, out _) && balance >= price;
+        public bool CanAfford(long balance, int entryIndex, IUpgradeLevels buyer) =>
+            TryGetEntry(entryIndex, buyer, out long price, out _) && balance >= price;
 
-        private bool TryGetEntry(int entryIndex, out long price, out Component item) {
+        private bool TryGetEntry(int entryIndex, IUpgradeLevels buyer, out long price, out Component item) {
             price = 0;
             item = null;
             if (entryIndex < 0 || entryIndex >= _shopCatalog.EntryCount)
@@ -41,7 +38,7 @@ namespace Features.ShopModule.Scripts.Core {
 
             // An upgrade at its top level is not sold any more.
             if (_shopCatalog.TryGetUpgrade(entryIndex, out UpgradeDefinition upgrade, out _)) {
-                bool hasNext = _upgradeLevelsService.TryGetNext(upgrade, out UpgradeLevel next);
+                bool hasNext = buyer.TryGetNext(upgrade, out UpgradeLevel next);
                 price = next.Price;
                 return hasNext;
             }

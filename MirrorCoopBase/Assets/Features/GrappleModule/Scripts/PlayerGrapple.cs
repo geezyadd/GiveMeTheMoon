@@ -13,6 +13,7 @@ namespace Features.GrappleModule {
     public sealed class PlayerGrapple : NetworkBehaviour {
 
         [SerializeField] private CharacterMovableBase _movable;
+        [SerializeField] private PlayerUpgrades _upgrades;
 
         [SyncVar] private GrappleAnchor _anchor;
         // The first flight of a run goes by rocks far apart: the rope has no reach limit on it. Only the server knows who flies it.
@@ -20,7 +21,6 @@ namespace Features.GrappleModule {
 
         private GrappleConfiguration _configuration;
         private GrappleRope _rope;
-        private IUpgradeLevelsService _upgrades;
         private DiveFirstFlightModel _firstFlight;
 
         // The owner's rope and feet after its own steps over the rock, ahead of the synced anchor; used while it is the
@@ -33,9 +33,8 @@ namespace Features.GrappleModule {
         public Vector3 Origin => _movable.DrivenBody.Position + Vector3.up * _configuration.OriginHeight;
 
         [Inject]
-        private void InjectDependencies(GrappleConfiguration configuration, GrappleRope rope, IUpgradeLevelsService upgrades,
+        private void InjectDependencies(GrappleConfiguration configuration, GrappleRope rope,
             DiveFirstFlightModel firstFlight) {
-            _upgrades = upgrades;
             _firstFlight = firstFlight;
             _configuration = configuration;
             _rope = rope;
@@ -49,7 +48,7 @@ namespace Features.GrappleModule {
                 _isOnFirstFlight = _firstFlight.IsOn(netId);
         }
 
-        // How far the rope can hook, metres: the crew's upgrade. No limit on the first flight and with no run on (the lobby).
+        // How far the rope can hook, metres: the player's upgrade. No limit on the first flight and with no run on (the lobby).
         public float Reach =>
             _isOnFirstFlight || _upgrades.IsRunOn == false
                 ? float.PositiveInfinity

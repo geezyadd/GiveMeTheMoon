@@ -20,6 +20,3 @@ MonoBehaviour:
   - _name: Balance
     _typeName: long
     _defaultValue: 
-  - _name: HandWeaponsBought
-    _typeName: int
-    _defaultValue:

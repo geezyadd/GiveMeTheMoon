@@ -19,7 +19,6 @@ namespace Features.ShopModule.Scripts.Systems {
         private readonly IReadOnlyShipRunModel _shipRunModel;
         private readonly IShipRunBindingModel _shipRunBindingModel;
         private readonly ShopCatalog _shopCatalog;
-        private readonly CrewUpgradesBindingModel _crewUpgradesBindingModel;
         private readonly List<ShopModuleSlot> _slots = new List<ShopModuleSlot>();
         private readonly List<ShipSocket> _slotSockets = new List<ShipSocket>();
 
@@ -33,9 +32,7 @@ namespace Features.ShopModule.Scripts.Systems {
             ShopVisitModel shopVisitModel,
             IReadOnlyShipRunModel shipRunModel,
             IShipRunBindingModel shipRunBindingModel,
-            ShopCatalog shopCatalog,
-            CrewUpgradesBindingModel crewUpgradesBindingModel) {
-            _crewUpgradesBindingModel = crewUpgradesBindingModel;
+            ShopCatalog shopCatalog) {
             _shopPurchaseService = shopPurchaseService;
             _shopTreeService = shopTreeService;
             _shopItemSpawnService = shopItemSpawnService;
@@ -50,18 +47,19 @@ namespace Features.ShopModule.Scripts.Systems {
 
         // The client is not trusted: its window may have stayed open, or the command was sent by hand.
         public void ServerPurchase(ICrewWallet wallet, int entryIndex, IShopBuyer buyer) {
-            if (TryGetReachableVisit(buyer, out ShopKioskVisit visit) == false)
+            if (TryGetReachableVisit(buyer, out ShopKioskVisit visit) == false
+                || buyer.Identity.TryGetComponent(out PlayerUpgrades upgrades) == false)
                 return;
 
-            ShopPurchaseResult result = _shopPurchaseService.Evaluate(wallet.Balance, entryIndex);
+            ShopPurchaseResult result = _shopPurchaseService.Evaluate(wallet.Balance, entryIndex, upgrades);
             if (result.Status != ShopPurchaseStatus.Success)
                 return;
 
-            if (_shopTreeService.IsOpen(entryIndex, wallet.HandWeaponsBought) == false)
+            if (_shopTreeService.IsOpen(entryIndex, upgrades) == false)
                 return;
 
             if (_shopCatalog.TryGetUpgrade(entryIndex, out _, out int upgrade)) {
-                ServerPurchaseUpgrade(wallet, upgrade, result.Price);
+                ServerPurchaseUpgrade(wallet, upgrade, result.Price, upgrades);
                 return;
             }
 
@@ -81,7 +79,7 @@ namespace Features.ShopModule.Scripts.Systems {
                 return;
 
             if (isHandWeapon)
-                wallet.ServerRecordHandWeapon(handWeapon);
+                upgrades.ServerRecordHandWeapons(ShopHandWeaponsBought.With(upgrades.HandWeaponsBought, handWeapon));
 
             if (visit.ThrowWindow != null)
                 _shopThrowSystem.Add(buyer.Identity.netId,
@@ -90,10 +88,9 @@ namespace Features.ShopModule.Scripts.Systems {
                 _shopItemSpawnService.SpawnAtDelivery(result.ItemPrefab, visit.DeliveryPoint);
         }
 
-        // An upgrade is the whole crew's and works at once: nothing is handed out.
-        private void ServerPurchaseUpgrade(ICrewWallet wallet, int upgrade, long price) {
-            ICrewUpgrades upgrades = _crewUpgradesBindingModel.Upgrades;
-            if (upgrades != null && wallet.ServerTrySpend(price))
+        // An upgrade is the buyer's own, paid from the crew's money, and works at once: nothing is handed out.
+        private static void ServerPurchaseUpgrade(ICrewWallet wallet, int upgrade, long price, PlayerUpgrades upgrades) {
+            if (wallet.ServerTrySpend(price))
                 upgrades.ServerRaise(upgrade);
         }
 

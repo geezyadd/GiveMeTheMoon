@@ -1,3 +1,4 @@
+using Features.NetworkModelModule.Scripts;
 using Features.UpgradeModule;
 using Features.WeaponModule.Contracts;
 using Features.WeaponModule.Scripts.Definitions;
@@ -28,7 +29,7 @@ namespace Features.WeaponModule.Scripts.Hits {
                 return WeaponHitVerdict.UnknownTarget;
 
             WeaponDefinition held = holding.Weapon;
-            WeaponHit hit = new WeaponHit(report.TargetId, report.Point, report.Normal, DamageOf(held), holding.Shooter, _weaponCatalog.Weapons[reportedWeaponIndex].Id,
+            WeaponHit hit = new WeaponHit(report.TargetId, report.Point, report.Normal, DamageOf(held, holding.Shooter), holding.Shooter, _weaponCatalog.Weapons[reportedWeaponIndex].Id,
                 held.DurabilitySharePerHit);
             WeaponHitCircumstances circumstances = new WeaponHitCircumstances(held.Id, holding.Aim.Origin, target.IsAlive, serverTimeSeconds);
             WeaponHitVerdict verdict = _weaponHitRule.Evaluate(hit, circumstances, WeaponHitLimits.CreateFor(held), holding.Budget);
@@ -38,8 +39,8 @@ namespace Features.WeaponModule.Scripts.Hits {
             return verdict;
         }
 
-        private float DamageOf(WeaponDefinition weapon) =>
-            weapon.DamageUpgrade != null ? weapon.DamagePerHit * _upgrades.ValueOf(weapon.DamageUpgrade) : weapon.DamagePerHit;
+        private float DamageOf(WeaponDefinition weapon, PlayerKey shooter) =>
+            weapon.DamageUpgrade != null ? weapon.DamagePerHit * _upgrades.Of(shooter).ValueOf(weapon.DamageUpgrade) : weapon.DamagePerHit;
 
         private static void ApplyEffects(WeaponDefinition weapon, in WeaponHit hit, IWeaponTarget target) {
             for (int i = 0; i < weapon.HitEffects.Count; i++)

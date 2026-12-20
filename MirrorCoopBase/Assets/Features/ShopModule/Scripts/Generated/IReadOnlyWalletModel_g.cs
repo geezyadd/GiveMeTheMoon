@@ -6,11 +6,9 @@ using System;
 namespace Features.ShopModule.Scripts.Generated {
     public interface IReadOnlyWalletModel {
         public long Balance { get; }
-        public int HandWeaponsBought { get; }
         public bool IsAvailable { get; }
 
         public event Action OnBalanceChanged;
-        public event Action OnHandWeaponsBoughtChanged;
         public event Action OnChanged;
         public event Action OnAvailableChanged;
     }

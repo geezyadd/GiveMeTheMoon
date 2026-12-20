@@ -1,6 +1,6 @@
-# UpgradeModule — the crew's upgrades
+# UpgradeModule — the players' upgrades
 
-What the crew can make better, as data. Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map).
+What a player can make better, as data. Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map).
 Change this module's description here, not in the root file.
 
 ## Assembly
@@ -27,12 +27,17 @@ tanks: the modules that use a value reference it.
   shop, then goes farther. Rock health grows faster than what a rock pays ([DiveModule](../DiveModule/AGENTS.md)), so each
   drill level makes the next rock size the best paid one; nothing is locked. The prices are estimates, not played through.
 
-- The levels are the whole crew's: the synced `CrewUpgrades` model (`Levels`, definition
-  `NetworkModelModule/GameResources/Definitions/CrewUpgrades.asset`). Its bridge `CrewUpgrades` is on the `CrewWallet`
-  object of `DiveScene`, so every run starts with none bought and a player who joins or rejoins gets the crew's levels.
-- `IUpgradeLevelsService` (every peer): `LevelOf`, `ValueOf`, `TryGetNext`, `IsRunOn`. With no run on (the lobby) every upgrade is
-  at its first level.
-- The shop raises a level on the server through `CrewUpgradesBindingModel` (ShopModule, "Upgrades tab").
+- **Every player has upgrades of their own (since 2026-12-20, were the whole crew's); the money is the crew's.** The
+  per-player synced model `PlayerUpgrades` (`Levels`, `HandWeaponsBought`: the tools this player has bought, `Run`) lives
+  on the server by the stable player key, so a rejoin gets everything back. Its bridge `PlayerUpgrades` is on
+  `DummyPlayer` and is that player's `IUpgradeLevels` (`LevelOf`, `ValueOf`, `TryGetNext`, `IsRunOn`,
+  `HandWeaponsBought`): what stands on the player (rope, tank, pocket) has a reference to it.
+- `UpgradeRun` (on the `CrewWallet` object of `DiveScene`) begins a run in `UpgradeRunModel`: while the scene is there the
+  upgrades count, and a record of an earlier run starts over with nothing bought. With no run on (the lobby) every upgrade
+  is at its first level.
+- `IUpgradeLevelsService.Of(PlayerKey)`: for whoever has only the key (`WeaponHitService`, the shooter's damage).
+  `OwnUpgradesModel`: what the player of this peer has bought, for the shop window.
+- The shop raises the buyer's level on the server (`PlayerUpgrades.ServerRaise`, ShopModule).
 
 A new upgrade: a definition asset, a place at the end of the catalog, a reference to it where its value is used.
 
@@ -41,5 +46,5 @@ Checked on the host in `DiveScene`: all four bought to the top, the money taken 
 refused, tank 60 s, pull x3, drill 3 a hit, a full pocket takes only what fits. Not checked with two players.
 
 ## Tests
-`Features.UpgradeModule.Editor.Tests`: `UpgradeLevelsServiceTests` (first level with no run, the value of a bought level,
+`Features.UpgradeModule.Editor.Tests`: `UpgradeLevelsTests` (first level with no run, the value of a bought level,
 the next level, none after the top).

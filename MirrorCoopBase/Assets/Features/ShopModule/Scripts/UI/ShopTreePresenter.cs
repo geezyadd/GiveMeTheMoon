@@ -6,7 +6,6 @@ using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.ShopModule.Scripts.Generated;
 using Features.UpgradeModule;
-using Features.UpgradeModule.Generated;
 
 namespace Features.ShopModule.Scripts.UI {
     // The tree of the open shop tab: a node per hand weapon or upgrade level. The server checks every purchase again.
@@ -19,19 +18,19 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly ShopTreeModel _shopTreeModel;
         private readonly IShopTreeService _shopTreeService;
         private readonly IReadOnlyWalletModel _walletModel;
-        private readonly IReadOnlyCrewUpgradesModel _crewUpgradesModel;
+        private readonly OwnUpgradesModel _ownUpgrades;
         private readonly ShopPurchaseRequestEventClass _shopPurchaseRequestEventClass;
 
         public ShopTreePresenter(
             ShopTreeModel shopTreeModel,
             IShopTreeService shopTreeService,
             IReadOnlyWalletModel walletModel,
-            IReadOnlyCrewUpgradesModel crewUpgradesModel,
+            OwnUpgradesModel ownUpgrades,
             ShopPurchaseRequestEventClass shopPurchaseRequestEventClass) {
             _shopTreeModel = shopTreeModel;
             _shopTreeService = shopTreeService;
             _walletModel = walletModel;
-            _crewUpgradesModel = crewUpgradesModel;
+            _ownUpgrades = ownUpgrades;
             _shopPurchaseRequestEventClass = shopPurchaseRequestEventClass;
         }
 
@@ -39,8 +38,7 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnNodeClicked += OnNodeClicked;
             _shopTreeModel.OnTreeChanged += OnTreeChanged;
             _walletModel.OnBalanceChanged += Refresh;
-            _walletModel.OnHandWeaponsBoughtChanged += Refresh;
-            _crewUpgradesModel.OnLevelsChanged += Refresh;
+            _ownUpgrades.OnChanged += Refresh;
             OnTreeChanged();
         }
 
@@ -48,8 +46,7 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnNodeClicked -= OnNodeClicked;
             _shopTreeModel.OnTreeChanged -= OnTreeChanged;
             _walletModel.OnBalanceChanged -= Refresh;
-            _walletModel.OnHandWeaponsBoughtChanged -= Refresh;
-            _crewUpgradesModel.OnLevelsChanged -= Refresh;
+            _ownUpgrades.OnChanged -= Refresh;
         }
 
         private void OnTreeChanged() {
@@ -72,7 +69,7 @@ namespace Features.ShopModule.Scripts.UI {
 
             List<ShopTreeNodeDisplay> displays = new(tree.Nodes.Count);
             for (int i = 0; i < tree.Nodes.Count; i++) {
-                ShopTreeNodeState state = _shopTreeService.StateOf(tree, i, _walletModel.HandWeaponsBought);
+                ShopTreeNodeState state = _shopTreeService.StateOf(tree, i, _ownUpgrades.Levels);
                 displays.Add(tree.Nodes[i].IsHandWeapon
                     ? HandWeaponDisplay(tree.Nodes[i], state)
                     : UpgradeDisplay(tree.Nodes[i], state));
