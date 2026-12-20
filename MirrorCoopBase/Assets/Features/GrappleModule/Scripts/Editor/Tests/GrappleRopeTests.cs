@@ -55,6 +55,12 @@ namespace Features.GrappleModule.Editor.Tests {
         }
 
         [Test]
+        public void FlightTakesTheReelSpeedUnlessTheBodyIsFaster() {
+            Assert.AreEqual(2f, GrappleRope.FlightSeconds(50f, -5f, 25f), 0.001f);
+            Assert.AreEqual(1f, GrappleRope.FlightSeconds(50f, 50f, 25f), 0.001f);
+        }
+
+        [Test]
         public void LengthNeverBelowMinimum() =>
             Assert.AreEqual(_configuration.MinLength, _rope.LengthAt(0.2f));
 

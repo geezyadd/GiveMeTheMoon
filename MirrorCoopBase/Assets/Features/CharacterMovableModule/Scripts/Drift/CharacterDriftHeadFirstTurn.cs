@@ -7,14 +7,19 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
     public sealed class CharacterDriftHeadFirstTurn {
         public Quaternion Rotation { get; private set; } = Quaternion.identity;
 
-        public Quaternion Step(bool isFlying, Vector3 velocity, CharacterDriftSettings settings, float deltaTime) {
+        public Quaternion Step(bool isFlying, Vector3 velocity, CharacterDriftSettings settings, float deltaTime) =>
+            Step(isFlying, velocity, settings, settings != null ? settings.HeadFirstTurnPerSecond : 0f, deltaTime);
+
+        // The same at another speed of the turn (a short fast flight has no time for the usual one).
+        public Quaternion Step(bool isFlying, Vector3 velocity, CharacterDriftSettings settings, float turnPerSecond,
+            float deltaTime) {
             if (settings == null) {
                 Rotation = Quaternion.identity;
                 return Rotation;
             }
 
             Quaternion target = isFlying ? Target(velocity, settings) : Quaternion.identity;
-            float share = 1f - Mathf.Exp(-settings.HeadFirstTurnPerSecond * deltaTime);
+            float share = 1f - Mathf.Exp(-turnPerSecond * deltaTime);
             Rotation = Quaternion.Slerp(Rotation, target, share);
             return Rotation;
         }

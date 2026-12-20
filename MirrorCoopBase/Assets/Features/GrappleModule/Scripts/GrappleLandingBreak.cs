@@ -20,7 +20,7 @@ namespace Features.GrappleModule {
 
         private GrappleConfiguration _configuration;
         private IPlayerIdentityService _playerIdentityService;
-        private double _hookTime;
+        private double _pullTime;
 
         private float BreakSpeed => _weaponHolder.LandingBreakSpeed;
 
@@ -44,10 +44,10 @@ namespace Features.GrappleModule {
             }
 
             // A new hook is a new flight.
-            double hookTime = _grapple.Anchor.HookTime;
-            if (hookTime.Equals(_hookTime) == false)
+            double pullTime = _grapple.Anchor.PullTime;
+            if (pullTime.Equals(_pullTime) == false)
                 _impact.Reset();
-            _hookTime = hookTime;
+            _pullTime = pullTime;
 
             Vector3 toSpot = point + normal * _configuration.PlantStandHeight - body.Position;
             Vector3 rockVelocity = rock.TryGetComponent(out Rigidbody rockBody)

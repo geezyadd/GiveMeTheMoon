@@ -20,6 +20,9 @@ namespace Features.PlayerReplicaModule.Packets {
         CatchSliding = 1 << 7,
         // Something pulls the body along faster than its legs (the stretched rope): a copy follows it like a drifting
         // one, though it may still be over the floor, and its own legs do not brake it.
-        Pulled = 1 << 8
+        Pulled = 1 << 8,
+        // The rope carries the body off a floor (CharacterMovableBase.IsLaunched): a copy is weightless too and shows
+        // the hop.
+        Launched = 1 << 9
     }
 }

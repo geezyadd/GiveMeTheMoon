@@ -109,7 +109,9 @@ the body limp for a while and gives the control back. Not done yet: a get-up ani
   ground, the vertical stay damped). On the axes left to the owner each limb still loses its speed against the whole
   body (the mass-weighted average), `Stand` `Relative Velocity Kept Per 60th` 0.85 (since 2026-12-19, was none: in
   flight and in a walk nothing but `Pose Damping` calmed the limbs against each other); the body's own speed is not
-  changed by it. Not checked in Play mode yet.
+  changed by it. Since 2026-12-20 that is only on the ground (the sensor's, or `IsHeldStanding` set by the owner: a seat, a
+  rock's side); in the air the share is `Air Relative Velocity Kept Per 60th` 1, no such drag, because it made a flying
+  body look stuck in syrup.
 - `Ground/RagdollCarrierRide` (−150) + `Ground/RagdollCarrierRideStepEnd` (1000): riding a moving `ICarrier`
   (platform, deck), the capsule's `CarrierRider` scheme per limb: boards what the ground sensor stands on and keeps
   it in the air while the carrier `Holds` the root limb; at the step end each limb's velocity gets the carrier's move

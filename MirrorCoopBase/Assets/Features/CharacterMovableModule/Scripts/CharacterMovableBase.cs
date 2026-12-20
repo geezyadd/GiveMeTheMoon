@@ -104,10 +104,24 @@ namespace Features.CharacterMovableModule.Scripts {
 
         public void SetDrifting(bool isDrifting) {
             IsDrifting = isDrifting;
-            DrivenBody.SetWeightless(isDrifting);
+            DrivenBody.SetWeightless(IsWeightless);
             if (isDrifting)
                 _catchSlide.Cancel();
         }
+
+        // The rope carries the body off the floor (GrappleLaunch on the owner, the packets on a copy): weightless, and the
+        // movement neither walks, brakes nor jumps, until the body drifts in open space or the rope lets go.
+        public bool IsLaunched { get; private set; }
+
+        public void SetLaunched(bool isLaunched) {
+            if (IsLaunched == isLaunched)
+                return;
+
+            IsLaunched = isLaunched;
+            DrivenBody.SetWeightless(IsWeightless);
+        }
+
+        private bool IsWeightless => IsDrifting || IsLaunched;
 
         // How the slide after a catch brakes: at this deceleration for up to these seconds. Set on every peer, so a
         // copy slides like its owner.
@@ -153,11 +167,11 @@ namespace Features.CharacterMovableModule.Scripts {
         // Makes the movement drive another body instead of the capsule (null: the capsule again). A drifting player's
         // weightlessness moves over to the new body.
         public void SetDrivenBody(IMovableBody body) {
-            if (IsDrifting)
+            if (IsWeightless)
                 DrivenBody.SetWeightless(false);
 
             _drivenBody = body;
-            if (IsDrifting)
+            if (IsWeightless)
                 DrivenBody.SetWeightless(true);
         }
 
@@ -233,7 +247,7 @@ namespace Features.CharacterMovableModule.Scripts {
             // does not move. Every simulated body, a remote copy too, pushes items by contact. A drifting body is moved
             // by its drift; a knocked down one only by physics.
             IMovementControls source = ActiveInput;
-            if (source == null || DrivenBody.IsKinematic || IsHeld || IsDrifting || IsKnockedDown
+            if (source == null || DrivenBody.IsKinematic || IsHeld || IsWeightless || IsKnockedDown
                 || IsPulled && SimulatesSelf == false)
                 return;
 

@@ -5,7 +5,8 @@ using Zenject;
 
 namespace Features.GrappleModule {
     // Every frame on every peer: a player whose feet are planted on a rock turns feet to it (GrapplePlantTurn), and back
-    // upright once the rope lets go. It sets the movement's SurfaceStance, which the pose, the eye and the look read,
+    // upright once the rope lets go; the pose itself flies in head first and flips feet to the rock just before the landing
+    // (SurfaceStance.IsFlyingIn). It sets the movement's SurfaceStance, which the pose, the eye and the look read,
     // and, for the local player when Plant Turns View is on, or from the first step on the rock with Walk Turns View, turns the view the same way (CameraTiltModel; off, the view
     // stays level while the body stands on the rock's side), eased and slower than the body
     // (GrapplePlantTurn.EasedStep, Plant View Turn Seconds), so sticking to a rock and letting go never jerk the view.
@@ -20,6 +21,8 @@ namespace Features.GrappleModule {
         private Quaternion _tilt = Quaternion.identity;
         private Quaternion _viewTilt = Quaternion.identity;
         private float _viewTurnSpeed;
+        // The hook whose flight has come to its landing: it does not go back to flying in.
+        private double _landingPullTime = double.NaN;
 
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration, CameraTiltModel cameraTiltModel) {
@@ -46,6 +49,7 @@ namespace Features.GrappleModule {
                 _tilt = Quaternion.identity;
 
             _movable.SurfaceStance.Set(isPlanted, isPlanted && _collision.IsStanding, _tilt);
+            _movable.SurfaceStance.SetFlyingIn(isPlanted && IsFlyingIn(), _configuration.PlantPoseTurnSeconds);
             if (_grapple.isOwned == false)
                 return;
 
@@ -54,6 +58,19 @@ namespace Features.GrappleModule {
             _viewTilt = GrapplePlantTurn.EasedStep(_viewTilt, turnsView, normal, ref _viewTurnSpeed,
                 _configuration.PlantViewTurnSeconds, Time.deltaTime);
             _cameraTiltModel.Tilt = _viewTilt;
+        }
+
+        // Far from the rock the body flies head first; its feet come to the rock only just before it lands.
+        private bool IsFlyingIn() {
+            double pullTime = _grapple.Anchor.PullTime;
+            if (pullTime.Equals(_landingPullTime))
+                return false;
+
+            if (_collision.IsStanding == false && _grapple.FlightSecondsLeft > _configuration.PlantLandingTurnSeconds)
+                return true;
+
+            _landingPullTime = pullTime;
+            return false;
         }
     }
 }

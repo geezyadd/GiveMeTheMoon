@@ -29,6 +29,13 @@ namespace Features.GrappleModule {
             return Mathf.Max(reeled, reeledIn);
         }
 
+        // How long a body takes to the hook: at the reel's speed, which it gets up to right after the hook, or at its own
+        // when it already flies in faster (a plant's fling).
+        public static float FlightSeconds(float distance, float closingSpeed, float reelSpeed) {
+            float speed = Mathf.Max(closingSpeed, reelSpeed);
+            return speed > 0f ? distance / speed : 0f;
+        }
+
         // A fixed point (no mass) leaves the whole pull to the player.
         public static float ReducedMass(float playerMass, float targetMass) =>
             targetMass <= 0f ? playerMass : playerMass * targetMass / (playerMass + targetMass);

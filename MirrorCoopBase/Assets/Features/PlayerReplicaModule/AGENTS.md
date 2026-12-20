@@ -57,7 +57,8 @@ The body is the one the movement drives (`CharacterMovableBase.DrivenBody`): the
   a player pushing overboard) fell behind and snapped every few packets.   **The rope off a platform (since 2026-12-20).** In a two-player game 16 snaps of 3-4 m were logged in 40 minutes, all at
   8-12 m from the dive's platform: the rope already pulled the owner, but the drift had not begun, so with no walk key
   pressed the copy counted as standing, braked with its own legs and was pulled only gently. Now the owner sends
-  `Pulled` (`CharacterMovableBase.ReportPull`, called by GrapplePull), and while it is pulled or drifts the copy does not
+  `Launched` (since 2026-12-20: the rope carries the owner off a floor, `CharacterMovableBase.IsLaunched`; the copy is
+  weightless and shows the jump start) and `Pulled` (`CharacterMovableBase.ReportPull`, called by GrapplePull), and while it is pulled or drifts the copy does not
   walk or stand on its own (`FollowCarried`), is pulled on every axis by the same share (`ComputeCarried`; was at most
   0.1 m a step up and down), and snaps only past 0.25 s of its owner's way (`Carried Teleport Seconds`) when that is more
   than 3 m. While the shown packet has `CatchSliding` (the owner

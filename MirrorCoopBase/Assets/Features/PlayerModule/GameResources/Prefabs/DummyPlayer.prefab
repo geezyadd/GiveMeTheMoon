@@ -265,6 +265,7 @@ GameObject:
   - component: {fileID: 8427157838323624269}
   - component: {fileID: 3810662642583007191}
   - component: {fileID: 1357371376966636084}
+  - component: {fileID: 5127730946182034571}
   - component: {fileID: 6565294462126267171}
   - component: {fileID: 4193147183415573589}
   - component: {fileID: 8854380119033327844}
@@ -1349,6 +1350,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _grapple: {fileID: 4225414522436619243}
   _miss: {fileID: 7330919315637022248}
+  _launch: {fileID: 5127730946182034571}
 --- !u!114 &3582588576176996186
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1492,6 +1494,20 @@ MonoBehaviour:
   - {fileID: 6778084815320493494}
   - {fileID: 7498109115096693281}
   _material: {fileID: 2100000, guid: 06fe0b75cf7d671459c8cb3c6fc49054, type: 2}
+--- !u!114 &5127730946182034571
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 880e1cd90abf4797b53c9777cdf2db96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _grapple: {fileID: 4225414522436619243}
+  _movable: {fileID: 2109845104136634489}
 --- !u!114 &1357371376966636084
 MonoBehaviour:
   m_ObjectHideFlags: 0

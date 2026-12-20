@@ -79,6 +79,8 @@ namespace Features.PlayerReplicaModule.Sending {
                 flags |= BodyStateFlags.CatchSliding;
             if (_movable.IsPulled)
                 flags |= BodyStateFlags.Pulled;
+            if (_movable.IsLaunched)
+                flags |= BodyStateFlags.Launched;
 
             return flags;
         }

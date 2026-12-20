@@ -1,0 +1,76 @@
+using Features.CharacterMovableModule.Scripts;
+using Features.DiveModule;
+using Mirror;
+using UnityEngine;
+using Zenject;
+
+namespace Features.GrappleModule {
+    // On the owner's peer, each physics step: a player standing on a floor whose rope is hooked to a far rock hops off
+    // the floor and flies from there weightless, with no walk brake and no support (CharacterMovableBase.IsLaunched), so
+    // the rope does not drag the body over the platform; the rope pulls from about the top of the hop. It lasts until the open space takes the body (the drift), the
+    // rope lets go or the rock is near. The copies follow the owner's packets.
+    public sealed class GrappleLaunch : MonoBehaviour {
+        [SerializeField] private PlayerGrapple _grapple;
+        [SerializeField] private CharacterMovableBase _movable;
+
+        private readonly GrappleHop _hop = new();
+
+        private GrappleConfiguration _configuration;
+
+        [Inject]
+        private void InjectDependencies(GrappleConfiguration configuration) =>
+            _configuration = configuration;
+
+        private void OnDisable() {
+            if (_movable.SimulatesSelf)
+                _movable.SetLaunched(false);
+        }
+
+        private void FixedUpdate() {
+            if (_configuration == null || _grapple.isOwned == false)
+                return;
+
+            if (CanFly() == false) {
+                _movable.SetLaunched(false);
+                return;
+            }
+
+            if (_movable.IsLaunched)
+                Fly();
+            else if (_movable.IsSupported)
+                HopOff();
+        }
+
+        // A rope hooked there now would make the player hop off the floor it stands on.
+        public bool HopsTo(NetworkIdentity target, Vector3 point) =>
+            _movable.IsLaunched == false && _movable.IsSupported && IsFree() && IsFarRock(target, point);
+
+        private bool CanFly() =>
+            IsFree() && _grapple.TryGetAnchorPoint(out Vector3 point, out NetworkIdentity target) && IsFarRock(target, point);
+
+        // Nothing else moves the body.
+        private bool IsFree() =>
+            _movable.IsDrifting == false && _movable.IsHeld == false && _movable.IsKnockedDown == false
+            && _movable.SurfaceStance.IsStanding == false && _movable.DrivenBody.IsKinematic == false;
+
+        private bool IsFarRock(NetworkIdentity target, Vector3 point) =>
+            target != null && target.TryGetComponent(out DiveAsteroid _)
+            && Vector3.Distance(point, _grapple.Origin) > _configuration.LaunchMinDistance;
+
+        private void HopOff() {
+            _movable.SetLaunched(true);
+            _movable.DrivenBody.PauseSupport();
+            _movable.ReportPull();
+            float speed = _hop.Begin(_configuration.LaunchHopHeight, _configuration.LaunchHopBraking);
+            float rising = Mathf.Max(_movable.DrivenBody.Velocity.y, 0f);
+            _movable.DrivenBody.AddVelocityChange(Vector3.up * Mathf.Max(speed - rising, 0f));
+        }
+
+        private void Fly() {
+            _movable.DrivenBody.PauseSupport();
+            _movable.ReportPull();
+            float taken = _hop.Step(_configuration.LaunchHopBraking, Time.fixedDeltaTime);
+            _movable.DrivenBody.AddVelocityChange(Vector3.down * taken);
+        }
+    }
+}

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.PlayerAnimationModule {
@@ -28,28 +29,39 @@ namespace Features.PlayerAnimationModule {
         [SerializeField, Min(0f)] private float _flyBlendOutSeconds = 0.2f;
 
         [Header("Long flight")]
-        [Tooltip("How long the body must fly fast, with nothing to land on soon, before the flight dance starts, seconds (after Fly turned on).")]
-        [SerializeField, Min(0f)] private float _longFlyDelaySeconds = 0.4f;
-        [Tooltip("Slower than this, meters per second, is a drift, not a flight: no flight dance.")]
+        [Tooltip("The poses a long flight shows, a random one each flight, each turned so that its head is up: in flight the body turns its head toward where it flies. After changing the list or a turn run Tools > Animation > Build Player Animator.")]
+        [SerializeField] private FlightPose[] _flightPoses = System.Array.Empty<FlightPose>();
+        [Tooltip("The flight dance starts at once when the flight still has at least this long to go, seconds; a shorter one shows the usual flight pose.")]
+        [SerializeField, Min(0f)] private float _longFlyMinSeconds = 1f;
+        [Tooltip("How long the body may take to get up to the speed below, seconds; still slower after it, it is stuck and the dance stops.")]
+        [SerializeField, Min(0f)] private float _longFlyLaunchSeconds = 0.4f;
+        [Tooltip("Slower than this, meters per second, is a drift, not a flight: no flight dance after the launch.")]
         [SerializeField, Min(0f)] private float _longFlyMinSpeed = 6f;
-        [Tooltip("The flight dance stops this long before the body reaches something on its way, seconds; longer than the fade out.")]
+        [Tooltip("The flight dance stops this long before the body reaches the end of its flight, seconds; longer than the fade out.")]
         [SerializeField, Min(0f)] private float _longFlyLandingSeconds = 0.45f;
-        [Tooltip("How wide the body's way is checked for something to land on, meters (a radius).")]
-        [SerializeField, Min(0.01f)] private float _longFlyLandingRadius = 0.5f;
-        [Tooltip("What the body can land on: rocks and platforms, not items or players.")]
-        [SerializeField] private LayerMask _longFlyLandingMask = 321;
         [Tooltip("How long the flight dance takes to fade in, seconds.")]
         [SerializeField, Min(0f)] private float _longFlyBlendInSeconds = 0.25f;
         [Tooltip("How long the flight dance takes to fade out, seconds.")]
         [SerializeField, Min(0f)] private float _longFlyBlendOutSeconds = 0.2f;
 
-        public float LongFlyDelaySeconds => _longFlyDelaySeconds;
-        public float LongFlyMinSpeed => _longFlyMinSpeed;
-        public float LongFlyLandingSeconds => _longFlyLandingSeconds;
-        public float LongFlyLandingRadius => _longFlyLandingRadius;
-        public LayerMask LongFlyLandingMask => _longFlyLandingMask;
+        public LongFlightLimits LongFlyLimits =>
+            new(_longFlyMinSeconds, _longFlyLandingSeconds, _longFlyMinSpeed, _longFlyLaunchSeconds);
+        public IReadOnlyList<FlightPose> FlightPoses => _flightPoses;
+        public float LongFlyMinSeconds => _longFlyMinSeconds;
         public float LongFlyBlendInSeconds => _longFlyBlendInSeconds;
         public float LongFlyBlendOutSeconds => _longFlyBlendOutSeconds;
+
+        [Header("Jump start (off a floor on the rope)")]
+        [Tooltip("How long the jump start shows before it fades into the flight, seconds (the clip is 0.67 long).")]
+        [SerializeField, Min(0f)] private float _jumpStartSeconds = 0.45f;
+        [Tooltip("How long the jump start takes to fade in, seconds.")]
+        [SerializeField, Min(0f)] private float _jumpStartBlendInSeconds = 0.05f;
+        [Tooltip("How long the jump start takes to fade out, seconds.")]
+        [SerializeField, Min(0f)] private float _jumpStartBlendOutSeconds = 0.2f;
+
+        public float JumpStartSeconds => _jumpStartSeconds;
+        public float JumpStartBlendInSeconds => _jumpStartBlendInSeconds;
+        public float JumpStartBlendOutSeconds => _jumpStartBlendOutSeconds;
 
         [Tooltip("How long the right hand takes to clench into a fist or open again, seconds.")]
         [SerializeField, Min(0f)] private float _fistBlendSeconds = 0.12f;

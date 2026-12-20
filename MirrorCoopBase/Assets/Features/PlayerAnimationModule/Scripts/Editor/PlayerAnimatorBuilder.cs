@@ -13,8 +13,10 @@ namespace Features.PlayerAnimationModule.Editor {
     // - Base Layer: Locomotion, a 2D blend by MoveX / MoveZ: idle in the middle, the eight walk directions around it
     //   (forward, back, left, right and the diagonals); its speed is MoveSpeed, so a sprint plays the walk faster;
     // - Fly (override): only Fall; PlayerAnimationDriver fades the layer's weight in while Fly is on, out when off;
-    // - LongFly (override): only the flight dance (the breakdance emote's clip); PlayerAnimationDriver fades it in during
-    //   a long flight;
+    // - LongFly (override): a state per flight pose of the player animation configuration; LongFlightPose picks one and
+    //   fades the layer in during a long flight;
+    // - JumpStart (override): only the pack's jump start; PlayerAnimationDriver shows it when the rope carries the body
+    //   off a floor;
     // - Emote (override, whole body, weight 1): Empty (an empty blend tree) and one state per emote of the emote
     //   catalog, entered from any state by the emote's trigger, back to Empty at its exit time or on EmoteStop;
     // - Slap (override, upper body mask, weight 1): Empty (an empty blend tree), the Slap trigger goes to Slap, Slap
@@ -52,8 +54,9 @@ namespace Features.PlayerAnimationModule.Editor {
         private const string SwingHighClipPath = ResourcesFolder + "/Animations/PlayerHammerSwingHigh.anim";
         private const string LocomotionState = "Locomotion";
         private const string FallState = "Fall";
-        private const string LongFlyState = "FlightDance";
-        private const string LongFlyClipPath = "Assets/Global/Packages/Mixamo/Dances/Breakdance1990.fbx";
+        private const string JumpStartClipPath = ClipsFolder + "/Movement/Jump/HumanM@Jump01 - Begin.fbx";
+        // The flight poses' clips, made by FlightClipBaker, one per state.
+        private const string FlightClipsPath = ResourcesFolder + "/Animations/Player";
         private const string EmptyState = "Empty";
         private const string IntroSuffix = "Intro";
 
@@ -108,7 +111,9 @@ namespace Features.PlayerAnimationModule.Editor {
             controller.layers[0].stateMachine.defaultState = locomotion;
 
             AddWholeBodyPoseLayer(controller, PlayerAnimatorParameters.FlyLayerName, FallState, FallClipPath);
-            AddWholeBodyPoseLayer(controller, PlayerAnimatorParameters.LongFlyLayerName, LongFlyState, LongFlyClipPath);
+            AddFlightPosesLayer(controller, LoadFlightPoses());
+            AddWholeBodyPoseLayer(controller, PlayerAnimatorParameters.JumpStartLayerName,
+                PlayerAnimatorParameters.JumpStartStateName, JumpStartClipPath);
             AddEmoteLayer(controller, LoadEmotes());
             AddSlapLayer(controller, upperBody);
             AddMeleeSwingLayer(controller, upperBody);
@@ -134,22 +139,42 @@ namespace Features.PlayerAnimationModule.Editor {
 
         private static AnimationClip LoadWalkClip(string direction) => LoadClip(WalkClipsPath + direction + ".fbx");
 
-        // A layer over the locomotion with only one clip, over the whole body (the fall, the flight dance). It starts at
+        // A layer over the locomotion with only one clip, over the whole body (the fall, the jump start). It starts at
         // weight 0 and PlayerAnimationDriver fades its weight in while it is needed and out after: an empty state in an
         // override layer would freeze the layer's last pose (or, writing defaults, pull the body to its rest pose).
         private static void AddWholeBodyPoseLayer(AnimatorController controller, string layerName, string stateName,
             string clipPath) {
+            AnimatorStateMachine machine = AddHiddenWholeBodyLayer(controller, layerName);
+            AnimatorState state = machine.AddState(stateName);
+            state.motion = LoadClip(clipPath);
+            machine.defaultState = state;
+        }
+
+        // The same kind of layer with a state per flight pose and no transitions: LongFlightPose plays the one it picks.
+        private static void AddFlightPosesLayer(AnimatorController controller, IReadOnlyList<FlightPose> poses) {
+            AnimatorStateMachine machine = AddHiddenWholeBodyLayer(controller, PlayerAnimatorParameters.LongFlyLayerName);
+            for (int i = 0; i < poses.Count; i++) {
+                string stateName = PlayerAnimatorParameters.FlightPoseStateName(i);
+                AnimatorState state = machine.AddState(stateName);
+                if (poses[i].Clip == null)
+                    Debug.LogError($"Animation: the flight pose {i} has no clip.");
+                else
+                    state.motion = FlightClipBaker.Bake(poses[i], $"{FlightClipsPath}{stateName}.anim");
+            }
+        }
+
+        private static IReadOnlyList<FlightPose> LoadFlightPoses() =>
+            AddressableConfigurationLoader
+                .Load<PlayerAnimationConfiguration>(Address.Configurations.PlayerAnimationConfiguration_Default).FlightPoses;
+
+        private static AnimatorStateMachine AddHiddenWholeBodyLayer(AnimatorController controller, string layerName) {
             controller.AddLayer(layerName);
             AnimatorControllerLayer[] layers = controller.layers;
             AnimatorControllerLayer layer = layers[layers.Length - 1];
             layer.defaultWeight = 0f;
             layer.blendingMode = AnimatorLayerBlendingMode.Override;
             controller.layers = layers;
-
-            AnimatorStateMachine machine = layer.stateMachine;
-            AnimatorState state = machine.AddState(stateName);
-            state.motion = LoadClip(clipPath);
-            machine.defaultState = state;
+            return layer.stateMachine;
         }
 
         // Over the flight layers and the whole body (no mask), at weight 1: an emote stops as soon as the player walks, jumps

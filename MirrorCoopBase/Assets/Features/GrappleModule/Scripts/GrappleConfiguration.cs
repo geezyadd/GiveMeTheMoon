@@ -18,6 +18,15 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _aimAssistRadius = 0.8f;
         [Tooltip("The aim assist takes a hit at most this many degrees off the crosshair (the one closest to it).")]
         [SerializeField, Range(0f, 30f)] private float _aimAssistMaxDegrees = 5f;
+        [Header("Hooked to a rock from a floor: the hop off it")]
+        [Tooltip("A rock hooked farther than this, metres, makes a player standing on a floor hop off it; nearer than this, the flight is over.")]
+        [SerializeField, Min(0f)] private float _launchMinDistance = 5f;
+        [Tooltip("How high the hop lifts the body over the floor, metres.")]
+        [SerializeField, Min(0f)] private float _launchHopHeight = 2.4f;
+        [Tooltip("How hard the hop is braked to its top, m/s2: more is a sharper, shorter hop of the same height.")]
+        [SerializeField, Min(0.1f)] private float _launchHopBraking = 16f;
+        [Tooltip("The rope starts to reel in this long before the top of the hop, seconds: it takes a moment to stretch, so the pull is felt at the top.")]
+        [SerializeField, Min(0f)] private float _launchPullLeadSeconds = 0.15f;
         [Header("A shot that hooks nothing (too far, or into the empty)")]
         [Tooltip("The rope flies out this far at most where its reach has no limit (the lobby, the first flight), metres.")]
         [SerializeField, Min(1f)] private float _missMaxLength = 130f;
@@ -112,6 +121,10 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _plantMaxBrake = 400f;
         [Tooltip("How long the body and the view take to turn feet to the rock and back upright, seconds.")]
         [SerializeField, Min(0.01f)] private float _plantTurnSeconds = 0.25f;
+        [Tooltip("A body flying to its standing spot flies head first until this long before the rock, seconds, then flips its feet to it.")]
+        [SerializeField, Min(0f)] private float _plantLandingTurnSeconds = 0.3f;
+        [Tooltip("How fast the body goes head first on the way and makes that flip: the time constant, seconds.")]
+        [SerializeField, Min(0f)] private float _plantPoseTurnSeconds = 0.1f;
         [Tooltip("Whether the view turns with the body standing on a rock's side. Off: the view stays level, only the " +
             "body turns.")]
         [SerializeField] private bool _plantTurnsView;
@@ -135,6 +148,12 @@ namespace Features.GrappleModule {
             "sees lags behind the player's own).")]
         [SerializeField, Min(0f)] private float _landingServerDistance = 8f;
 
+        public float LaunchMinDistance => _launchMinDistance;
+        public float LaunchHopHeight => _launchHopHeight;
+        public float LaunchHopBraking => _launchHopBraking;
+        // From the hook to the rope's pull, for a player who hops off a floor first.
+        public float LaunchPullDelaySeconds =>
+            Mathf.Max(GrappleHop.Seconds(_launchHopHeight, _launchHopBraking) - _launchPullLeadSeconds, 0f);
         public LayerMask AimMask =>
             _aimMask;
 
@@ -231,6 +250,8 @@ namespace Features.GrappleModule {
         public float PlantMaxBrake =>
             _plantMaxBrake;
 
+        public float PlantLandingTurnSeconds => _plantLandingTurnSeconds;
+        public float PlantPoseTurnSeconds => _plantPoseTurnSeconds;
         public float PlantTurnSeconds =>
             _plantTurnSeconds;
 

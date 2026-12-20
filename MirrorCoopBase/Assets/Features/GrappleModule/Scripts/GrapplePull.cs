@@ -44,8 +44,9 @@ namespace Features.GrappleModule {
             if (_grapple.isServer)
                 CapTurn(FindLooseBody(target));
 
-            // Feet planted on the rock: the plant's hold keeps the body there (GrapplePlantHold), the rope does not pull.
-            if (anchor.IsPlanted) {
+            // Feet planted on the rock: the plant's hold keeps the body there (GrapplePlantHold), the rope does not pull;
+            // nor does it while the player still hops off a floor.
+            if (anchor.IsPlanted || _grapple.IsPulling == false) {
                 _lastAnchor = GrappleAnchor.None;
                 return;
             }
@@ -68,7 +69,7 @@ namespace Features.GrappleModule {
             float stretchSpeed = Vector3.Dot(anchorVelocity - body.Velocity, toAnchor / distance);
             Rigidbody targetBody = FindLooseBody(target);
             float reducedMass = GrappleRope.ReducedMass(body.Mass, targetBody != null ? targetBody.mass : 0f);
-            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.HookTime,
+            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.PullTime,
                 _rope.ReelSpeedOf(_grapple.Reach));
             float tension = _rope.Tension(distance, stretchSpeed, length, reducedMass) * PullMultiplier();
             if (tension <= 0f)
