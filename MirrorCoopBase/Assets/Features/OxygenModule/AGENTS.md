@@ -48,7 +48,8 @@ overboard query, PlayerLifeModule for the bodies and damage).
 - The bubble's look (`AirBubble` under `DivePlatform` in `DiveScene`, since 2026-12-20): a see-through sphere
   with no collider round the shop's platform, seen from both sides (`AirBubble.shader`, look in `AirBubble.mat`). It
   breathes slowly, and `AirBubbleRipples` sends a wave from where a player goes through it (each peer by the bodies it
-  shows; brighter for a faster player).
+  shows; brighter for a faster player). What is in its `Crafts` (the trader's van in its arrival cutscene) makes two
+  stronger waves: when it touches the surface and when all of it is through.
 - `OxygenConfiguration` (Addressables `OxygenConfiguration_Default`): `Spends Air` on since 2026-12-19 (was
   off; off: the air is never spent, the tank stays full), refill 3 s, 20 damage every 1 s, low
   below 30 %.

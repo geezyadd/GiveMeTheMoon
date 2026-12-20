@@ -1,11 +1,12 @@
+using System;
 using System.Collections.Generic;
 using Features.PlayerLifeModule.Scripts;
 using UnityEngine;
 using Zenject;
 
 namespace Features.OxygenModule.Scripts {
-    // Sends a wave over the bubble of air from where a player goes through it, stronger the faster they go. Only a look:
-    // every peer watches the players it shows itself, nothing goes over the network.
+    // Sends a wave over the bubble of air from where a player goes through it, stronger the faster they go, or where a
+    // craft does. Only a look: every peer watches what it shows itself, nothing goes over the network.
     public sealed class AirBubbleRipples : MonoBehaviour {
         // The size of the shader's arrays.
         private const int MAX_RIPPLES = 6;
@@ -29,13 +30,17 @@ namespace Features.OxygenModule.Scripts {
         [SerializeField, Min(0f)] private float _pauseSeconds = 0.35f;
         [Tooltip("A longer step in one frame is a respawn, not a flight: no wave, meters.")]
         [SerializeField, Min(0.1f)] private float _longestStepMeters = 6f;
+        [SerializeField] private AirBubbleCraft[] _crafts = Array.Empty<AirBubbleCraft>();
 
         private readonly Vector4[] _ripples = new Vector4[MAX_RIPPLES];
         private readonly float[] _strengths = new float[MAX_RIPPLES];
         private readonly Dictionary<PlayerLifeBody, Crosser> _crossers = new();
+        private Vector3?[] _craftPositions;
         private IPlayerBodyRegistry _playerBodyRegistry;
         private MaterialPropertyBlock _block;
         private int _next;
+
+        private float Radius => _renderer.bounds.extents.x;
 
         [Inject]
         private void InjectDependencies(IPlayerBodyRegistry playerBodyRegistry) {
@@ -45,6 +50,7 @@ namespace Features.OxygenModule.Scripts {
 
         private void Awake() {
             _block = new MaterialPropertyBlock();
+            _craftPositions = new Vector3?[_crafts.Length];
             for (int i = 0; i < MAX_RIPPLES; i++)
                 _ripples[i].w = _seconds;
             Show();
@@ -60,6 +66,9 @@ namespace Features.OxygenModule.Scripts {
             for (int i = 0; i < bodies.Count; i++)
                 if (bodies[i] != null)
                     Watch(bodies[i]);
+
+            for (int i = 0; i < _crafts.Length; i++)
+                WatchCraft(i);
 
             bool isAnyAlive = false;
             for (int i = 0; i < MAX_RIPPLES; i++) {
@@ -85,12 +94,35 @@ namespace Features.OxygenModule.Scripts {
             crosser.Position = position;
             float step = Vector3.Distance(before, position);
             if (step > _longestStepMeters || Time.time < crosser.NextRippleTime ||
-                AirBubbleCrossing.TryFind(transform.position, _renderer.bounds.extents.x, before, position, out Vector3 direction) == false)
+                AirBubbleCrossing.TryFind(transform.position, Radius, before, position, out Vector3 direction) == false)
                 return;
 
             crosser.NextRippleTime = Time.time + _pauseSeconds;
             float speed = step / Mathf.Max(Time.deltaTime, 0.0001f);
             StartRipple(direction, Mathf.Lerp(_strength.x, _strength.y, speed / _fullSpeed));
+        }
+
+        // Not there yet (the van before its flight): where it appears is not a way through.
+        private void WatchCraft(int index) {
+            AirBubbleCraft craft = _crafts[index];
+            if (craft.Craft.gameObject.activeInHierarchy == false) {
+                _craftPositions[index] = null;
+                return;
+            }
+
+            Vector3 position = craft.Craft.position;
+            Vector3? before = _craftPositions[index];
+            _craftPositions[index] = position;
+            if (before.HasValue == false)
+                return;
+
+            TryRippleCraft(craft, Radius + craft.Radius, before.Value, position);
+            TryRippleCraft(craft, Radius - craft.Radius, before.Value, position);
+        }
+
+        private void TryRippleCraft(AirBubbleCraft craft, float radius, Vector3 from, Vector3 to) {
+            if (AirBubbleCrossing.TryFind(transform.position, radius, from, to, out Vector3 direction))
+                StartRipple(direction, craft.Strength);
         }
 
         private void StartRipple(Vector3 direction, float strength) {
