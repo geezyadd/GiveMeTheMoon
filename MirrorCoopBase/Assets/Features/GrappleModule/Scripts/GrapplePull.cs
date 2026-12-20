@@ -75,8 +75,10 @@ namespace Features.GrappleModule {
                 return;
 
             Vector3 direction = toAnchor / distance;
-            if (_grapple.isOwned && body.IsKinematic == false)
+            if (_grapple.isOwned && body.IsKinematic == false) {
                 body.AddAcceleration(direction * (tension / body.Mass));
+                _grapple.ReportPull();
+            }
 
             if (_grapple.isServer && targetBody != null && targetBody.isKinematic == false)
                 PullTarget(targetBody, -direction * tension, anchorPoint);

@@ -1,9 +1,9 @@
 using System;
 
 namespace Features.PlayerReplicaModule.Packets {
-    // The owner's on / off states in one byte of the state packet.
+    // The owner's on / off states in two bytes of the state packet.
     [Flags]
-    public enum BodyStateFlags : byte {
+    public enum BodyStateFlags : ushort {
         None = 0,
         Sprinting = 1 << 0,
         Grounded = 1 << 1,
@@ -17,6 +17,9 @@ namespace Features.PlayerReplicaModule.Packets {
         Drifting = 1 << 6,
         // The owner's movement brakes the body as a slide after the ship caught it (CharacterMovableBase.IsCatchSliding):
         // a copy brakes the same soft way meanwhile instead of stopping dead.
-        CatchSliding = 1 << 7
+        CatchSliding = 1 << 7,
+        // Something pulls the body along faster than its legs (the stretched rope): a copy follows it like a drifting
+        // one, though it may still be over the floor, and its own legs do not brake it.
+        Pulled = 1 << 8
     }
 }

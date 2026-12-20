@@ -28,4 +28,5 @@ MonoBehaviour:
   _heightStepLimit: 0.1
   _leadLimitSeconds: 0.15
   _teleportDistance: 3
+  _carriedTeleportSeconds: 0.25
   _groundMismatchSeconds: 0.5

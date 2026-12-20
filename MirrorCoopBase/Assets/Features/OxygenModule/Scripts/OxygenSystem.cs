@@ -65,7 +65,8 @@ namespace Features.OxygenModule.Scripts {
             bool isOnPlatform = _shipOverboardQuery.IsOverboard(body.netIdentity) == false;
             bool isWithoutAir = _configuration.SpendsAir && _respawnModel.IsOn &&
                 _airZones.HasAir(body.transform.position, isOnPlatform) == false;
-            float oxygen = OxygenRule.Step(breather.Oxygen.Tank.Oxygen, breather.Oxygen.ServerSizeTank(), isWithoutAir,
+            float tankSeconds = breather.Oxygen.ServerSizeTank();
+            float oxygen = OxygenRule.Step(breather.Oxygen.Tank.Oxygen, tankSeconds, isWithoutAir,
                 _configuration.RefillSeconds, deltaTime);
             if (oxygen != breather.Oxygen.Tank.Oxygen)
                 breather.Oxygen.ServerSetOxygen(oxygen);

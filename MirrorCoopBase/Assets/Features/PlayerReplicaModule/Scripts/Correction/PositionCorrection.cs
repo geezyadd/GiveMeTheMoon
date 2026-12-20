@@ -18,6 +18,14 @@ namespace Features.PlayerReplicaModule.Correction {
             return PositionCorrectionStep.Move(horizontal + Vector3.up * vertical);
         }
 
+        // A copy whose owner something carries (the drift, the rope): no floor and no jumps, so every axis is pulled by the
+        // same share with no dead zone and no cap, and the snap distance grows with the speed: at 70 m/s three metres
+        // are four hundredths of a second, which the pull closes unseen.
+        public static PositionCorrectionStep ComputeCarried(Vector3 error, float ownerSpeed, BodyCorrectionSettings settings) =>
+            error.magnitude > Mathf.Max(settings.TeleportDistance, ownerSpeed * settings.CarriedTeleportSeconds)
+                ? PositionCorrectionStep.Snap(error)
+                : PositionCorrectionStep.Move(error * settings.PullShare);
+
         private static Vector3 ComputeHorizontalMove(Vector3 horizontalError, bool ownerSteers, BodyCorrectionSettings settings) {
             if (ownerSteers)
                 return horizontalError * settings.PullShare;

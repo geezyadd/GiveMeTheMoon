@@ -8,6 +8,9 @@ using Zenject;
 
 namespace Features.CharacterMovableModule.Scripts {
     public abstract class CharacterMovableBase : NetworkBehaviour {
+        // A pull that comes and goes from step to step (the rope runs slack for a moment) is one pull.
+        private const float PULL_FADE_SECONDS = 0.25f;
+
         [Header("Body")]
         [SerializeField] private Rigidbody _rb;
         [SerializeField] private FloatingController _floatingController;
@@ -31,6 +34,8 @@ namespace Features.CharacterMovableModule.Scripts {
         private float _catchSlideSeconds;
         private IMovableBody _capsuleBody;
         private IMovableBody _drivenBody;
+        private float _pulledUntil;
+        private bool _isCarriedCopy;
 
         public Rigidbody Body => _rb;
 
@@ -124,6 +129,21 @@ namespace Features.CharacterMovableModule.Scripts {
         // Whether the last movement step braked the body as a slide after a catch (the owner sends it to copies).
         public bool IsCatchSliding => _catchSlide.IsSliding;
 
+        // Something pulls the body along (the stretched rope), now or a moment ago: the owner sends it to the copies. Told
+        // every physics step it pulls.
+        public bool IsPulled => SimulatesSelf ? Time.fixedTime < _pulledUntil : _isCarriedCopy;
+
+        public void ReportPull() =>
+            _pulledUntil = Time.fixedTime + PULL_FADE_SECONDS;
+
+        // On a copy, every step: its owner is pulled or drifts in the packet the copy shows now, so the copy's legs
+        // neither brake it nor hold it to the floor it may still be over (the owner has left it already).
+        public void FollowCarried(bool isCarried, bool ownerStands) {
+            _isCarriedCopy = isCarried;
+            if (isCarried && ownerStands == false)
+                DrivenBody.PauseSupport();
+        }
+
         // The body lies limp (a knockdown, e.g. an explosion): the movement neither walks nor jumps it until it is up.
         public bool IsKnockedDown { get; private set; }
 
@@ -213,7 +233,8 @@ namespace Features.CharacterMovableModule.Scripts {
             // does not move. Every simulated body, a remote copy too, pushes items by contact. A drifting body is moved
             // by its drift; a knocked down one only by physics.
             IMovementControls source = ActiveInput;
-            if (source == null || DrivenBody.IsKinematic || IsHeld || IsDrifting || IsKnockedDown)
+            if (source == null || DrivenBody.IsKinematic || IsHeld || IsDrifting || IsKnockedDown
+                || IsPulled && SimulatesSelf == false)
                 return;
 
             Simulate(source);

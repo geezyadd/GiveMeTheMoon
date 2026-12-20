@@ -32,6 +32,11 @@ namespace Features.GrappleModule {
         public GrappleAnchor Anchor =>
             isOwned && _anchor.IsPlanted && _walkedAnchor.IsSameHook(_anchor) ? _walkedAnchor : _anchor;
         public IMovableBody Body => _movable.DrivenBody;
+
+        // The rope pulls the body this step (the owner's peer).
+        public void ReportPull() =>
+            _movable.ReportPull();
+
         public Vector3 Origin => _movable.DrivenBody.Position + Vector3.up * _configuration.OriginHeight;
 
         [Inject]

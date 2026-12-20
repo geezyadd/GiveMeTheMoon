@@ -46,6 +46,9 @@ namespace Features.OxygenModule.Scripts {
                 tankSeconds = Mathf.Max(tankSeconds, _configuration.FirstFlightSeconds);
             if (Bound.TankSeconds != tankSeconds)
                 ServerSetTankSeconds(tankSeconds);
+            // A smaller tank (a value set by hand in the debug window, the end of the first flight) holds no more than its size.
+            if (Bound.Oxygen > tankSeconds)
+                ServerSetOxygen(tankSeconds);
 
             return tankSeconds;
         }

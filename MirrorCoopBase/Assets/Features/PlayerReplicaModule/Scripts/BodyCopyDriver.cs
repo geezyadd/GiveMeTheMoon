@@ -106,6 +106,7 @@ namespace Features.PlayerReplicaModule {
 
             FollowCarrier();
             FollowCatchSlide();
+            FollowCarried();
 
             IMovableBody body = _movable.DrivenBody;
             if (body.IsKinematic) {
@@ -165,6 +166,13 @@ namespace Features.PlayerReplicaModule {
         // Every step before the movement: a copy slides after a catch while the packet it shows says the owner does.
         private void FollowCatchSlide() =>
             _movable.FollowCatchSlide(_delayBuffer.Current.Has(BodyStateFlags.CatchSliding));
+
+        private void FollowCarried() =>
+            _movable.FollowCarried(IsOwnerCarried(_delayBuffer.Current), _delayBuffer.Current.Has(BodyStateFlags.Grounded));
+
+        // Something other than the legs carries the owner: the drift, or the rope.
+        private static bool IsOwnerCarried(BodyStatePacket packet) =>
+            packet.Has(BodyStateFlags.Drifting) || packet.Has(BodyStateFlags.Pulled);
 
         private void OnPacketAccepted(BodyStatePacket packet) {
             if (_isDriving)
@@ -262,8 +270,9 @@ namespace Features.PlayerReplicaModule {
             // past the place they stop at, and the copy would be pulled back. A drifting body does not brake (its drift
             // or an AI's push carries it), so it is followed the same way; with no gravity it has no jumps to keep the
             // height dead zone for either.
-            bool isDrifting = packet.Has(BodyStateFlags.Drifting);
-            bool ownerSteers = packet.WalkDirection != Vector2.zero || isDrifting;
+            // A body the rope pulls off a platform goes the same way before its drift begins.
+            bool isCarried = IsOwnerCarried(packet);
+            bool ownerSteers = packet.WalkDirection != Vector2.zero || isCarried;
             double age = ownerSteers ? showTime - packet.ServerTime : 0d;
             Vector3 localTarget = CorrectionTarget.Predict(packet.RelativePosition, packet.RelativeVelocity, age, settings.LeadLimitSeconds);
             Vector3 target = _carrierFrame.ToWorldPoint(localTarget);
@@ -274,7 +283,9 @@ namespace Features.PlayerReplicaModule {
             bool isStuck = _groundTimer.IsStuck(settings.GroundMismatchSeconds);
             Vector3 error = target - body.Position;
             _channel.ReceiveStats.RecordError(error.magnitude, Time.unscaledTimeAsDouble);
-            PositionCorrectionStep step = PositionCorrection.Compute(error, ownerSteers, isStuck || isDrifting, settings);
+            PositionCorrectionStep step = isCarried
+                ? PositionCorrection.ComputeCarried(error, ownerVelocity.magnitude, settings)
+                : PositionCorrection.Compute(error, ownerSteers, isStuck, settings);
             if (step.IsSnap) {
                 if (Time.unscaledTime >= _nextSnapReportTime) {
                     _nextSnapReportTime = Time.unscaledTime + 1f;
