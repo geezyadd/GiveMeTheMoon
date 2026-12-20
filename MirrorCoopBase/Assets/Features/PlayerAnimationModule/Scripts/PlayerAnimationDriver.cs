@@ -13,8 +13,8 @@ namespace Features.PlayerAnimationModule {
     // - MoveSpeed: the walk clips play faster while sprinting (the same clips, no run clips).
     // - Fly: the body has been off the ground for the configured delay; never while held or standing on a rock's surface. The fall layer's weight
     //   fades in with it and out when it is off.
-    // - A flight known to be long (LongFlight, from FlightSecondsLeft) shows a random flight pose (LongFlightPose) over the
-    //   fall as soon as the body is off the ground, with no Fly delay; it goes out just before the body lands.
+    // - A flight known to be long (LongFlight, from FlightSecondsLeft) shows, by chance (FlightPosePick, the same on every
+    //   peer), a random flight pose (LongFlightPose) over the fall as soon as the body is off the ground, with no Fly delay; it goes out just before the body lands.
     // - Leaving a floor on the rope (the movement's IsLaunched) shows the jump start once over the flight (JumpStartPose).
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
     //   EmotePlayer) fires through Play while the animator runs; ResetTrigger takes back one not taken yet.
@@ -127,9 +127,10 @@ namespace Features.PlayerAnimationModule {
                 _animator.ResetTrigger(triggerHash);
         }
 
-        // A long flight shows a flight pose over the fall from its start, until just before the body lands on something.
+        // A long flight may show a flight pose over the fall from its start, until just before the body lands on something.
         private void ShowLongFlight(bool isFlying, float deltaTime) {
-            bool canDance = isFlying && FlightSecondsLeft > 0f;
+            bool canDance = isFlying && FlightSecondsLeft > 0f
+                            && FlightPosePick.IsShown(FlightSeed, _configuration.FlightPoseChance);
             Vector3 velocity = canDance ? _ragdoll.AverageVelocity : Vector3.zero;
             bool isLong = _longFlight.Step(
                 canDance, FlightSecondsLeft, velocity.magnitude, _configuration.LongFlyLimits, deltaTime);

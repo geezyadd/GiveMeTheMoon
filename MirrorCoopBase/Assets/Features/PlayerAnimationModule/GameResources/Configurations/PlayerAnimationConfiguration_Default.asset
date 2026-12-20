@@ -34,12 +34,13 @@ MonoBehaviour:
     Turn: {x: 0, y: 0, z: 0}
   - Clip: {fileID: -203655887218126122, guid: 7dd3d5866a41fde4a8c08798d8b848f5, type: 3}
     Turn: {x: -50, y: 0, z: 0}
-  _longFlyMinSeconds: 1
+  _flightPoseChance: 0.6
+  _longFlyMinSeconds: 0.45
   _longFlyLaunchSeconds: 0.4
   _longFlyMinSpeed: 6
-  _longFlyLandingSeconds: 0.45
-  _longFlyBlendInSeconds: 0.25
-  _longFlyBlendOutSeconds: 0.2
+  _longFlyLandingSeconds: 0.2
+  _longFlyBlendInSeconds: 0.12
+  _longFlyBlendOutSeconds: 0.15
   _jumpStartSeconds: 0.45
   _jumpStartBlendInSeconds: 0.05
   _jumpStartBlendOutSeconds: 0.2

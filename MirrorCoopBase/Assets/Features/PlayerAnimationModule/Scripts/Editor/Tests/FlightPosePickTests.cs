@@ -16,6 +16,25 @@ namespace Features.PlayerAnimationModule.Editor.Tests {
             Assert.That(FlightPosePick.Next(1234, 7, 3), Is.EqualTo(FlightPosePick.Next(1234, 7, 3)));
 
         [Test]
+        public void IsShown_ManyFlights_AboutTheChanceOfThem() {
+            const int flights = 2000;
+            int shown = 0;
+            for (int flight = 0; flight < flights; flight++)
+                shown += FlightPosePick.IsShown((flight * 1.37d).GetHashCode(), 0.6f) ? 1 : 0;
+
+            Assert.That(shown / (float)flights, Is.EqualTo(0.6f).Within(0.05f));
+        }
+
+        [Test]
+        public void IsShown_NoChanceNeverAndFullAlways() {
+            for (int flight = 0; flight < 200; flight++) {
+                int seed = (flight * 1.37d).GetHashCode();
+                Assert.That(FlightPosePick.IsShown(seed, 0f), Is.False);
+                Assert.That(FlightPosePick.IsShown(seed, 1f), Is.True);
+            }
+        }
+
+        [Test]
         public void Next_ManyFlights_ShowsEveryPoseAndNeverTwiceInARow() {
             const int count = 7;
             var shown = new HashSet<int>();

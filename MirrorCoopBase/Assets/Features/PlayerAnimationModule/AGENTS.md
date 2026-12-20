@@ -45,14 +45,17 @@ constants, to build the Emote layer from the emote catalog).
   flying: `Fly` is off and the walk comes from `SurfaceStance.Walk`, not from the controls.
 - The flight dance (since 2026-12-18; from the flight's start since 2026-12-20, was after 0.3 s in the air and 0.4 s at
   speed): whoever makes the player fly sets `FlightSecondsLeft` (GrappleModule's `GrappleFlightDance`: the rope is hooked
-  to a rock; let go of it and it is 0, the body flies on in the usual pose). With at least `LongFlyMinSeconds` 1 s to go
+  to a rock; let go of it and it is 0, the body flies on in the usual pose). With at least `LongFlyMinSeconds` 0.45 s to go (was 1 until
+  2026-12-20: a better rope flies faster, so a second was 25 m on the first rope and 72 m on the last, and the poses hardly ever showed)
   (`LongFlight`, pure) `Fly` skips its delay and the dance starts as soon as the body is off the ground, with no speed
   needed yet; a rock in the way does not stop it (a sphere cast
   along the way did until 2026-12-20: it saw the rock the body was just leaving, and the dance flickered). A body slower than `LongFlyMinSpeed` 6 m/s for longer than
   `LongFlyLaunchSeconds` 0.4 is stuck: no dance until it speeds up. `LongFlightPose` fades in the `LongFly` layer, a random flight pose over the fall
-  (`LongFlyBlendInSeconds` 0.25), whatever is in the hand; it fades out over `LongFlyBlendOutSeconds` 0.2 when `LongFlyLandingSeconds` 0.45 are left,
+  (`LongFlyBlendInSeconds` 0.12, was 0.25), whatever is in the hand; it fades out over `LongFlyBlendOutSeconds` 0.15 (was 0.2) when `LongFlyLandingSeconds` 0.2 (was 0.45) are left,
   so the body lands in its usual pose. How the body is turned is not changed by it. Each
   peer works it out for every body it simulates. `AnimatorLayerFade` fades both flight layers.
+- Not every flight shows a pose: `FlightPoseChance` 0.6 of them do (`FlightPosePick.IsShown`, by the same seed as the pose,
+  so all peers agree), the others keep the usual flight pose.
 - The flight poses (since 2026-12-20, was only the breakdance): `PlayerAnimationConfiguration.FlightPoses`, now the
   breakdance emote's clip and six Mixamo ones (`Global/Packages/Mixamo/Flight/`, Humanoid without the jaw and the eyes, which
   the importer mixes up on the hero's rig). `FlightPosePick` (pure) picks one per flight by `FlightSeed`, never the last one
@@ -149,5 +152,5 @@ constants, to build the Emote layer from the emote catalog).
   rest look at the aim in any basis, the easing).
   `LocomotionDirectionTests` (along the facing, a turned facing, weak input, partial input keeps its length, the sprint
   playback speed only while walking).
-  `FlightPosePickTests` (no poses, one pose, the same seed picks the same, every pose is shown and none twice in a row).
+  `FlightPosePickTests` (no poses, one pose, the same seed picks the same, every pose is shown and none twice in a row; the share of flights with a pose follows the chance).
   `EyelidRuleTests` (one pose, the first pick, the next never the current, the blink shut-hold-open, its end).

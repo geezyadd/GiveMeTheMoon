@@ -1,8 +1,15 @@
 namespace Features.PlayerAnimationModule {
-    // Which flight pose a long flight shows: random by the flight's seed, so every peer that shows the body picks the
-    // same one with nothing sent for it, and never the one shown last.
+    // Whether a flight shows a flight pose and which one: random by the flight's seed, so every peer that shows the body
+    // picks the same with nothing sent for it; never the pose shown last.
     public static class FlightPosePick {
         public const int NONE = -1;
+
+        private const int CHANCE_SALT = 0x5BD1E995;
+        private const uint CHANCE_STEPS = 10000;
+
+        // Chance: the share of flights that show a pose, 0 to 1.
+        public static bool IsShown(int seed, float chance) =>
+            Scramble(seed ^ CHANCE_SALT) % CHANCE_STEPS < chance * CHANCE_STEPS;
 
         public static int Next(int seed, int count, int last) {
             if (count <= 0)

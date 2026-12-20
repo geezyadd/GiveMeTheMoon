@@ -31,22 +31,25 @@ namespace Features.PlayerAnimationModule {
         [Header("Long flight")]
         [Tooltip("The poses a long flight shows, a random one each flight, each turned so that its head is up: in flight the body turns its head toward where it flies. After changing the list or a turn run Tools > Animation > Build Player Animator.")]
         [SerializeField] private FlightPose[] _flightPoses = System.Array.Empty<FlightPose>();
-        [Tooltip("The flight dance starts at once when the flight still has at least this long to go, seconds; a shorter one shows the usual flight pose.")]
-        [SerializeField, Min(0f)] private float _longFlyMinSeconds = 1f;
+        [Tooltip("The share of flights that show a flight pose, 0 to 1; the others keep the usual one. Every player sees the same.")]
+        [SerializeField, Range(0f, 1f)] private float _flightPoseChance = 0.6f;
+        [Tooltip("The flight pose starts at once when the flight still has at least this long to go, seconds; a shorter one shows the usual flight pose. A better rope flies faster, so the same time is a longer way: 0.45 s is 11 m on the first rope and 32 m on the last.")]
+        [SerializeField, Min(0f)] private float _longFlyMinSeconds = 0.45f;
         [Tooltip("How long the body may take to get up to the speed below, seconds; still slower after it, it is stuck and the dance stops.")]
         [SerializeField, Min(0f)] private float _longFlyLaunchSeconds = 0.4f;
         [Tooltip("Slower than this, meters per second, is a drift, not a flight: no flight dance after the launch.")]
         [SerializeField, Min(0f)] private float _longFlyMinSpeed = 6f;
         [Tooltip("The flight dance stops this long before the body reaches the end of its flight, seconds; longer than the fade out.")]
-        [SerializeField, Min(0f)] private float _longFlyLandingSeconds = 0.45f;
+        [SerializeField, Min(0f)] private float _longFlyLandingSeconds = 0.2f;
         [Tooltip("How long the flight dance takes to fade in, seconds.")]
-        [SerializeField, Min(0f)] private float _longFlyBlendInSeconds = 0.25f;
+        [SerializeField, Min(0f)] private float _longFlyBlendInSeconds = 0.12f;
         [Tooltip("How long the flight dance takes to fade out, seconds.")]
-        [SerializeField, Min(0f)] private float _longFlyBlendOutSeconds = 0.2f;
+        [SerializeField, Min(0f)] private float _longFlyBlendOutSeconds = 0.15f;
 
         public LongFlightLimits LongFlyLimits =>
             new(_longFlyMinSeconds, _longFlyLandingSeconds, _longFlyMinSpeed, _longFlyLaunchSeconds);
         public IReadOnlyList<FlightPose> FlightPoses => _flightPoses;
+        public float FlightPoseChance => _flightPoseChance;
         public float LongFlyMinSeconds => _longFlyMinSeconds;
         public float LongFlyBlendInSeconds => _longFlyBlendInSeconds;
         public float LongFlyBlendOutSeconds => _longFlyBlendOutSeconds;
