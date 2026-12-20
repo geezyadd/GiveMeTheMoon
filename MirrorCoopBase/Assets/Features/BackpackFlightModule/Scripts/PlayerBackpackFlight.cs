@@ -17,7 +17,7 @@ namespace Features.BackpackFlightModule {
         [SerializeField] private CharacterDrift _drift;
         [SerializeField] private PlayerUpgrades _upgrades;
         [SerializeField] private PlayerOxygen _oxygen;
-        [Tooltip("The jet on the player's back; it blows along its forward.")]
+        [Tooltip("The jet on the player's back; it stands on the chest bone so that it blows down along the body.")]
         [SerializeField] private ParticleSystem _jet;
 
         private BackpackFlightConfiguration _configuration;
@@ -83,28 +83,23 @@ namespace Features.BackpackFlightModule {
             _direction = keys.sqrMagnitude > 0.01f ? keys.normalized : _view.Forward;
             _burstLeft = _configuration.BurstSeconds;
             _nextBurstTime = Time.time + _configuration.BurstGapSeconds;
-            ShowJet(_direction);
-            CmdBurst(_direction);
+            _jet.Play(true);
+            CmdBurst();
         }
 
         [Command]
-        private void CmdBurst(Vector3 direction) {
-            if (BurstSpeed <= 0f || direction.sqrMagnitude < 0.0001f)
+        private void CmdBurst() {
+            if (BurstSpeed <= 0f)
                 return;
 
             _oxygen.ServerSpend(AirPerBurst);
             _runLog.Count("bursts", connectionToClient);
             _runLog.Count("burst_air_s", connectionToClient, AirPerBurst);
-            RpcBurst(direction.normalized);
+            RpcBurst();
         }
 
         [ClientRpc(includeOwner = false)]
-        private void RpcBurst(Vector3 direction) =>
-            ShowJet(direction);
-
-        private void ShowJet(Vector3 direction) {
-            _jet.transform.rotation = Quaternion.LookRotation(-direction);
+        private void RpcBurst() =>
             _jet.Play(true);
-        }
     }
 }
