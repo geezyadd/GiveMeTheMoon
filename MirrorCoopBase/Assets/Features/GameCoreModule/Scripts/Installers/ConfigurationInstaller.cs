@@ -115,6 +115,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<CameraCatalog>(Address.Configurations.CameraCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<FirstPersonViewMotionConfiguration>(Address.Configurations.FirstPersonViewMotionConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.CameraModule.Scripts.SpeedLines.SpeedLinesConfiguration>(Address.Configurations.SpeedLinesConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.CameraModule.Scripts.ViewFade.ViewFadeConfiguration>(Address.Configurations.ViewFadeConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<WindowsRootConfiguration>(
                 Address.Configurations.WindowsRootConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<FlightFieldConfiguration>(Address.Configurations.FlightFieldConfiguration_Default).AsSingle();

@@ -25,6 +25,7 @@ namespace Features.CameraModule.Scripts {
             Container.BindInterfacesTo<CameraFieldOfViewSystem>().AsSingle();
             Container.BindInterfacesTo<CameraSpeedWidening>().AsSingle();
             Container.BindInterfacesTo<SpeedLines.CameraSpeedLines>().AsSingle();
+            Container.BindInterfacesTo<ViewFade.CameraViewFade>().AsSingle();
             Container.BindInterfacesTo<CameraLookSettingsApplier>().AsSingle();
             Container.BindInterfacesTo<CameraFieldOfViewSettingApplier>().AsSingle();
             Container.BindInterfacesTo<CameraShakeStrengthSettingApplier>().AsSingle();

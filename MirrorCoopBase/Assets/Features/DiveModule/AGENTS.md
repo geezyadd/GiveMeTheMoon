@@ -270,6 +270,10 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   themselves: every peer flies them apart with the blast, a late one shows them at rest at once (`DiveOpening`).
 - Each platform has its own `OverboardArea` and `ReturnPoint`. `AreaMaxDistanceMeters` is 900 (was 220), or the middle of the
   way (800 m from both) would put players back.
+- **The rocks, their crystals and the van break into dots in front of the camera** (2026-12-21, CameraModule's view fade):
+  the rocks through `Materials/DiveRock` (our copy of the pack's rock material), the van through `Shaders/ShopVan` and
+  `Materials/ShopVan{Hull,Graphics,Twilight}`, set on the van's renderers in `DiveScene` over the pack's materials. A new
+  van part or rock needs these materials, not the pack's.
 - The shop kiosk's body is the van `GemDealer` (`Assets/Global/Packages/PLX/GemDealer`), its counter toward the start, at scale 1.6: it is
   modelled for a 1.8 m person and our hero is about 3 m tall (the seller is 1.6 too, the island 1.3);
   `ShopKiosk` keeps its network object, interaction box and delivery pad. Its `Outline` is on a thin box hidden in the

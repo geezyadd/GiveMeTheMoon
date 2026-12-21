@@ -8,7 +8,6 @@ namespace Features.GrappleModule {
     public sealed class RockWalkSurface {
         private readonly List<Collider> _colliders = new();
 
-        public IReadOnlyList<Collider> Colliders => _colliders;
         public bool IsWalkable => _colliders.Count > 0;
 
         public void Set(GameObject rock) {

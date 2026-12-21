@@ -73,7 +73,6 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<GameCameraModel>().AsSingle();
             Container.Bind<CameraCarryTurnModel>().AsSingle();
             Container.Bind<CameraTiltModel>().AsSingle();
-            Container.Bind<CameraObstacleModel>().AsSingle();
             Container.Bind<LocalDrillBiteModel>().AsSingle();
             Container.Bind<WeaponCrushModel>().AsSingle();
             Container.Bind<Features.DiveModule.DiveRockBreakModel>().AsSingle();

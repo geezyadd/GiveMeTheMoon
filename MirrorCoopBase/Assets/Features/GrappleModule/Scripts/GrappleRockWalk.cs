@@ -1,5 +1,4 @@
 using Features.CameraModule.Contracts;
-using Features.CameraModule.Scripts.Models;
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.PlayerStats;
 using Mirror;
@@ -10,7 +9,7 @@ namespace Features.GrappleModule {
     // A player standing on the hooked rock walks over it like over a small planet: on the owner's peer the walk keys move
     // the planted point along the surface (RockWalkSurface) with the walk's own speeds and accelerations, the plant's hold
     // brings the body along, and the rope is hooked anew at the feet once it trails too far behind. The server gets the
-    // place a few times a second. The owner's camera keeps out of the rock meanwhile (CameraObstacleModel). Every peer shows the walk's animation from how the planted point moves.
+    // place a few times a second. Every peer shows the walk's animation from how the planted point moves.
     public sealed class GrappleRockWalk : MonoBehaviour {
         // How fast the planted point's speed, seen on a copy through the synced steps, settles, seconds.
         private const float SHOWN_SPEED_SECONDS = 0.15f;
@@ -25,7 +24,6 @@ namespace Features.GrappleModule {
         private GrappleConfiguration _configuration;
         private CharacterInputBuffer _input;
         private ILocalViewDirectionSource _view;
-        private CameraObstacleModel _cameraObstacles;
         private NetworkIdentity _rock;
         private Vector3 _velocity;
         private Vector3 _lastLocalPoint;
@@ -38,11 +36,10 @@ namespace Features.GrappleModule {
 
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration, CharacterInputBuffer input,
-            ILocalViewDirectionSource view, CameraObstacleModel cameraObstacles) {
+            ILocalViewDirectionSource view) {
             _configuration = configuration;
             _input = input;
             _view = view;
-            _cameraObstacles = cameraObstacles;
         }
 
         private void OnDisable() =>
@@ -86,8 +83,6 @@ namespace Features.GrappleModule {
 
             _rock = rock;
             _surface.Set(rock != null ? rock.gameObject : null);
-            if (_grapple.isOwned)
-                _cameraObstacles.Set(_surface.Colliders);
             _velocity = Vector3.zero;
             _shownVelocity = Vector3.zero;
             _hasUnsentStep = false;

@@ -24,7 +24,6 @@ namespace Features.CameraModule.Scripts.Services {
         private readonly FreeCameraModel _freeCameraModel;
         private readonly CinematicCameraModel _cinematicCameraModel;
         private readonly CameraViewMotion _viewMotion;
-        private readonly CameraObstacleModel _obstacleModel;
 
         private Transform _root;
         private Camera _output;
@@ -43,15 +42,13 @@ namespace Features.CameraModule.Scripts.Services {
             ScreenShakeModel screenShakeModel,
             FreeCameraModel freeCameraModel,
             CinematicCameraModel cinematicCameraModel,
-            CameraViewMotion viewMotion,
-            CameraObstacleModel obstacleModel) {
+            CameraViewMotion viewMotion) {
             _model = model;
             _catalog = catalog;
             _screenShakeModel = screenShakeModel;
             _freeCameraModel = freeCameraModel;
             _cinematicCameraModel = cinematicCameraModel;
             _viewMotion = viewMotion;
-            _obstacleModel = obstacleModel;
         }
 
         public string ActiveId => _model.ActiveId;
@@ -304,8 +301,6 @@ namespace Features.CameraModule.Scripts.Services {
             // A camera with a screen shaker shows the screen shake (ScreenShakeModule: explosions).
             if (camera.TryGetComponent(out CameraShaker shaker))
                 shaker.Bind(_screenShakeModel);
-            if (camera.TryGetComponent(out CameraObstacleAvoidance avoidance))
-                avoidance.Bind(_obstacleModel);
 
             Register(camera);
         }

@@ -93,8 +93,8 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   level (`Walk Turns View` off since 2026-12-19: turning with the player made the user dizzy; on, it turns from the first
   step over `Plant View Turn Seconds`). So a held key keeps going round the rock, its direction is taken from the screen
   when the first key goes down and then follows the surface and the view's turns (`RockWalkFrame`, pure): read from the
-  screen every step, W got stuck where the view looks away from the surface. The owner's camera is kept out of the rock
-  by CameraModule's `CameraObstacleAvoidance` (the rock's colliders go into `CameraObstacleModel` while standing). No jump on the rock; the craters in a rock's mesh are not in its convex
+  screen every step, W got stuck where the view looks away from the surface. The camera goes through
+  the rock freely; the rock breaks into dots there (CameraModule's view fade, 2026-12-21). No jump on the rock; the craters in a rock's mesh are not in its convex
   collider, so the feet hang over them.
 - `GrappleAim` is the crosshair's ray (the exact line, or with the aim assist).
 - **Landing that breaks the rock (since 2026-12-19)**: `GrappleLandingBreak` (NetworkBehaviour on `DummyPlayer`; refs: the
