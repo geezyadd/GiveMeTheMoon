@@ -1,6 +1,7 @@
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.ShopModule.Scripts.Systems;
+using Features.ShopModule.Scripts.UI;
 using Zenject;
 
 namespace Features.ShopModule.Scripts.Installers {
@@ -32,6 +33,7 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.Bind<IDeadCrewService>().To<DeadCrewService>().AsSingle();
             Container.Bind<IReviveShopSystem>().To<ReviveShopSystem>().AsSingle();
             Container.BindInterfacesTo<ShopWindowSystem>().AsSingle();
+            Container.BindInterfacesTo<ShopKioskHintProvider>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Container.BindInterfacesTo<ShopDebugOpenSystem>().AsSingle();
             Container.Bind<ShopDebugMoneyRequestEventClass>().AsSingle();

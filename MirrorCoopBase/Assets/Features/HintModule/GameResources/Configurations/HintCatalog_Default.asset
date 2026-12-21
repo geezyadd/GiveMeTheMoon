@@ -181,3 +181,7 @@ MonoBehaviour:
     _text: Haul it
     _input: 5
     _press: 0
+  - _type: 43
+    _text: Someone is shopping
+    _input: 0
+    _press: 0

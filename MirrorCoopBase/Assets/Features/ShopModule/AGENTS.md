@@ -16,6 +16,12 @@ catalog instead. What follows describes the ship run's shop.
   are the last entries, one row each, showing "Level 1 of 4", what it gives now and next, and the next level's price
   (`ShopUpgradeDisplays`; the row is bound anew when the player's levels change). Buying spends the crew's money and raises the
   buyer's level at once, nothing is thrown out; at the top level the row has no price and cannot be bought.
+- **One buyer at a time (since 2026-12-21):** the money is shared, so the crew has to agree who buys. `ShopKioskInteractable`
+  keeps the player who has the shop open there (a synced net id, so a late joiner sees it too); nobody else can open it, and
+  under their crosshair it says "Someone is shopping" with no button and no outline (`ShopKioskHintProvider`, `HintType.ShopBusy`).
+  It is free again when the buyer closes the window, dies, leaves the game or is farther than the purchase distance (7 m),
+  so a shove frees it too. The server checks that every frame: a lost close message cannot lock the shop for good.
+  Checked on the host with a simulated second player, **not with two real players**.
 - **Crystals are the income (since 2026-12-19):** coming near the trader sells the crystals the player carries
   into the crew wallet, crystal by crystal (`CrystalTrader` on the dive's `ShopKiosk` -> `CrystalSaleSystem`; the look and the
   numbers are in [DiveModule](../DiveModule/AGENTS.md), "Selling the crystals").

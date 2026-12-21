@@ -16,6 +16,8 @@ namespace Features.ShopModule.Scripts.Network {
         private ShopVisitModel _shopVisitModel;
         private IShopAccessService _shopAccessService;
         private IRunLog _runLog;
+        // Server: where this player has the shop open.
+        private ShopKioskInteractable _openKiosk;
 
         public NetworkIdentity Identity =>
             netIdentity;
@@ -53,6 +55,10 @@ namespace Features.ShopModule.Scripts.Network {
         [Command]
         private void CmdShopClosed() {
             _runLog.Write("shop_closed", connectionToClient, $"");
+            if (_openKiosk != null)
+                _openKiosk.ServerLeave(this);
+
+            _openKiosk = null;
         }
 
         public override void OnStopServer() {
@@ -61,13 +67,26 @@ namespace Features.ShopModule.Scripts.Network {
         }
 
         public bool CanOpenShopAt(ShopKioskInteractable kiosk) =>
-            _shopAccessService.Evaluate(Position, IsAlive, kiosk.transform.position, kiosk.WorksInFlight, ShopAccessRange.Open) == ShopAccessStatus.Allowed;
+            IsAllowed(kiosk, ShopAccessRange.Open) && kiosk.IsBusyFor(netIdentity) == false;
+
+        // This player could open the shop here if another one had not.
+        public bool IsWaitingAt(ShopKioskInteractable kiosk) =>
+            IsAllowed(kiosk, ShopAccessRange.Open) && kiosk.IsBusyFor(netIdentity);
+
+        // The server sees the body a little late: it lets go a little farther off than the player's own window closes.
+        public bool CanStayAt(ShopKioskInteractable kiosk) =>
+            IsAllowed(kiosk, ShopAccessRange.Purchase);
+
+        private bool IsAllowed(ShopKioskInteractable kiosk, ShopAccessRange range) =>
+            _shopAccessService.Evaluate(Position, IsAlive, kiosk.transform.position, kiosk.WorksInFlight, range) == ShopAccessStatus.Allowed;
 
         [Server]
         public void ServerOpenShop(ShopKioskInteractable kiosk) {
             if (CanOpenShopAt(kiosk) == false)
                 return;
 
+            _openKiosk = kiosk;
+            kiosk.ServerOccupy(this);
             _shopVisitModel.SetVisit(netIdentity, new ShopKioskVisit(kiosk.transform, kiosk.DeliveryPoint, kiosk.WorksInFlight));
             _runLog.Write("shop_opened", connectionToClient, $"");
             TargetOpenShop(kiosk);

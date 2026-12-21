@@ -35,7 +35,7 @@ A new hint: the next free number in `HintType` (prefabs store the numbers, never
 | The item in the hand | `HeldItemModel` (GrabModule), set by `LocalPlayerInteraction` every frame |
 | A tutorial's line | `GuideHintModel` (Contracts): hints shown first whatever the crosshair is on (DiveTutorialModule) |
 | What the player can do in flight | `FlightHintModel` (Contracts), shown after the tutorial's line: the move keys' weak push and the backpack's burst (BackpackFlightModule) |
-| Live hints | an `IHintStateProvider` in the module that owns the state: `ShipThrottleHintProvider` (how to take off or why not), `ShipModuleRepairHintProvider` (a broken module asks for the wrench), `CrewInviteHintProvider` |
+| Live hints | an `IHintStateProvider` in the module that owns the state: `ShipThrottleHintProvider` (how to take off or why not), `ShipModuleRepairHintProvider` (a broken module asks for the wrench), `CrewInviteHintProvider`, `ShopKioskHintProvider` (another player is shopping) |
 
 ## Assemblies
 - `Features.HintModule.Contracts` (layer 1, no references): any module may use it.
