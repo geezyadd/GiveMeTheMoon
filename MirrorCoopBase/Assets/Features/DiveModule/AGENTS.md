@@ -275,6 +275,15 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   `ShopKiosk` keeps its network object, interaction box and delivery pad. Its `Outline` is on a thin box hidden in the
   van's counter: QuickOutline writes into UV3, which the van's shader reads.
 
+## Heavy crystals (2026-12-21, `Scripts/HeavyCrystal`)
+5 huge crystals (size class `Heavy Crystal`, prefab `DiveHeavyCrystal`: the `C5` crystal 3.6-4 m long, 4000 kg, at distance share
+0.12-0.5) float between the spirals. Tools do not break them (no health): they are hauled on ropes to the shop. `DiveHeavyCrystal`
+holds back with a constant `Heavy Crystal Resistance` 3300 N in open space (`DiveHaulResistance`), a little under what one player pulls
+(GrappleModule's `GrappleTow`), so one crawls with it at 0.4 m/s, two go 2.3 m/s; let go, it stops and stays there. One rope gives it at
+most `Most Rope Pull` 6000 N, so a far hook's reel or a burst does no second player's work. Within `Sale Range` 20 m of the shop (the whole platform)
+ShopModule's `HeavyCrystalTrader` (on `ShopKiosk`) buys it for `Worth` 60 into the crew wallet and every peer sees it fly into
+the window (`CrystalSaleFlights.FlyHeavy`). Run log: `heavy_crystal_sold`. Numbers: the field configuration's "Heavy crystal" block.
+
 ## Veins of the big rocks (2026-12-20, branch `feature/dive-veins`)
 Light shines out of a big crystal rock in the places to drill, from the start: T1 one vein (since 2026-12-20, with health 150 → 200), T2 two, T3 three, T4 four (`Vein Count`
 of the size class, at most 4, `DiveRockVeinLight.MAX_VEINS`). Drilling a vein breaks the rock `Damage Multiplier` (4) times

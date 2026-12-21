@@ -27,6 +27,19 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0.1f)] private float _launchHopBraking = 16f;
         [Tooltip("The rope starts to reel in this long before the top of the hop, seconds: it takes a moment to stretch, so the pull is felt at the top.")]
         [SerializeField, Min(0f)] private float _launchPullLeadSeconds = 0.15f;
+        [Header("Hauling a loose body in open space (GrappleTow)")]
+        [Tooltip("How hard the move keys pull at a taut rope, m/s2 of the player's body (305 kg, so 10 is about 3000 N a player).")]
+        [SerializeField, Min(0f)] private float _towAcceleration = 10f;
+        [Tooltip("The keys never bring a hauling player over this speed, m/s.")]
+        [SerializeField, Min(0f)] private float _towMaxSpeed = 5f;
+        [Tooltip("The rope counts as taut within this much of its length, metres.")]
+        [SerializeField, Min(0f)] private float _towSlack = 0.3f;
+        [Tooltip("How long the rope of a heavy crystal is once reeled in, metres: longer than the camera is behind the player, or the crystal fills the view.")]
+        [SerializeField, Min(0f)] private float _haulLength = 7f;
+        [Tooltip("How often a client tells the server how hard it pulls while it hauls, seconds.")]
+        [SerializeField, Min(0.02f)] private float _haulSendSeconds = 0.05f;
+        [Tooltip("The server uses what a client told it for this long, seconds; then it works the pull out itself again.")]
+        [SerializeField, Min(0.02f)] private float _haulReportSeconds = 0.3f;
         [Header("A shot that hooks nothing (too far, or into the empty)")]
         [Tooltip("The rope flies out this far at most where its reach has no limit (the lobby, the first flight), metres.")]
         [SerializeField, Min(1f)] private float _missMaxLength = 130f;
@@ -148,6 +161,12 @@ namespace Features.GrappleModule {
             "sees lags behind the player's own).")]
         [SerializeField, Min(0f)] private float _landingServerDistance = 8f;
 
+        public float TowAcceleration => _towAcceleration;
+        public float TowMaxSpeed => _towMaxSpeed;
+        public float TowSlack => _towSlack;
+        public float HaulLength => _haulLength;
+        public float HaulSendSeconds => _haulSendSeconds;
+        public float HaulReportSeconds => _haulReportSeconds;
         public float LaunchMinDistance => _launchMinDistance;
         public float LaunchHopHeight => _launchHopHeight;
         public float LaunchHopBraking => _launchHopBraking;

@@ -177,3 +177,7 @@ MonoBehaviour:
     _text: Hold to give air
     _input: 1
     _press: 0
+  - _type: 42
+    _text: Haul it
+    _input: 5
+    _press: 0

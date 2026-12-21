@@ -43,6 +43,7 @@ namespace Features.HintModule.Contracts {
         LetGoOfRope = 38,
         BackpackBurst = 39,
         DriftWithKeys = 40,
-        GiveAir = 41
+        GiveAir = 41,
+        HaulLoad = 42
     }
 }

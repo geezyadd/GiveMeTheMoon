@@ -2,6 +2,7 @@
     "name": "Features.GrappleModule.Editor.Tests",
     "rootNamespace": "Features.GrappleModule.Editor.Tests",
     "references": [
+        "Features.DiveModule",
         "GUID:96c87d050a2f40618f7b45a51ded2da4",
         "GUID:27619889b8ba8c24980f49ee34dbb44a",
         "GUID:0acc523941302664db1f4e527237feb3"

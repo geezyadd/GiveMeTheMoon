@@ -20,6 +20,8 @@ MonoBehaviour:
   _slowdownSeconds: 0.25
   _holdSeconds: 0.15
   _flySeconds: 0.55
+  _heavyHoldSeconds: 0.4
+  _heavyFlySeconds: 1
   _burst: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
   _burstScale: 1
   _pulseKick: 0.07

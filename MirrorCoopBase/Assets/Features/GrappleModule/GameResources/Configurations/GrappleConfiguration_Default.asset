@@ -23,6 +23,12 @@ MonoBehaviour:
   _launchHopHeight: 2.4
   _launchHopBraking: 16
   _launchPullLeadSeconds: 0.15
+  _towAcceleration: 10
+  _towMaxSpeed: 5
+  _towSlack: 0.3
+  _haulLength: 7
+  _haulSendSeconds: 0.05
+  _haulReportSeconds: 0.3
   _missMaxLength: 130
   _missFlySeconds: 0.18
   _missHangSeconds: 0.12

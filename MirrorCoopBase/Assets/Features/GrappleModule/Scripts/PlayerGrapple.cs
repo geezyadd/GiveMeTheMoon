@@ -96,6 +96,15 @@ namespace Features.GrappleModule {
                 ? float.PositiveInfinity
                 : _upgrades.ValueOf(_configuration.ReachUpgrade);
 
+        // How long the rope to this target is now, metres.
+        public float LengthNow(NetworkIdentity target) {
+            double seconds = NetworkTime.time - Anchor.PullTime;
+            float reelSpeed = _rope.ReelSpeedOf(Reach);
+            return target != null && target.TryGetComponent(out DiveHeavyCrystal _)
+                ? _rope.HaulLengthAfter(Anchor.Length, seconds, reelSpeed)
+                : _rope.LengthAfter(Anchor.Length, seconds, reelSpeed);
+        }
+
         public bool IsInReach(Vector3 worldPoint) =>
             Vector3.Distance(Origin, worldPoint) <= Reach;
 

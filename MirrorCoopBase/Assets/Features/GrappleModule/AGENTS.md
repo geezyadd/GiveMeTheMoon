@@ -120,6 +120,14 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   long the flight to it still takes (`GrappleRope.FlightSeconds`: the distance at the reel's speed, or at the body's own
   when that is higher), so a long flight shows a flight pose from its start, and sets `FlightSeed` from the hook's
   `PullTime`, which picks the random pose; 0 seconds with no rock hooked.
+- **Hauling (since 2026-12-21)**: `GrappleTow` (NetworkBehaviour on `DummyPlayer`): adrift, with the rope taut on a loose body,
+  the move keys pull away from it with `Tow Acceleration` 10 m/s² (about 3000 N a player, on top of the drift's 2 m/s²; before,
+  that 600 N was all, and two players moved a rock no more than one) up to `Tow Max Speed` 5 m/s (`GrappleTowPush`, pure; nothing sideways or
+  toward the load). The pulls of several ropes add up. A client reports how hard its rope pulls (`CmdReportPull`, every `Haul Send
+  Seconds`), and `GrapplePull` on the server uses that while it is fresh (`Haul Report Seconds`): the server sees the client's body late
+  and found its rope almost slack. DiveModule's heavy crystal: its rope is `Haul Length` 7 m long however near it was hooked
+  (`PlayerGrapple.LengthNow`), so that it hangs behind the camera, and takes at most its `Most Rope Pull` from one rope.
+  Checked on the host with a fake second player: 0.36 m/s alone, 2.3 m/s with the second rope. **Not checked with a real client.**
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). A longer rope is a faster one (since 2026-12-20): it reels in its whole `Reach` within

@@ -16,7 +16,6 @@ namespace Features.GrappleModule {
         [SerializeField] private Transform _drawnBody;
 
         private GrappleConfiguration _configuration;
-        private GrappleRope _rope;
         private ICameraKickService _cameraKick;
         private GrappleLineMotion _motion;
         private uint _shownTarget;
@@ -24,10 +23,9 @@ namespace Features.GrappleModule {
         private Vector3 _shownPoint;
 
         [Inject]
-        private void InjectDependencies(GrappleConfiguration configuration, GrappleRope rope,
+        private void InjectDependencies(GrappleConfiguration configuration,
             [InjectOptional] ICameraKickService cameraKick) {
             _configuration = configuration;
-            _rope = rope;
             _cameraKick = cameraKick;
             _motion = new GrappleLineMotion(configuration);
         }
@@ -38,7 +36,7 @@ namespace Features.GrappleModule {
         }
 
         private void LateUpdate() {
-            bool isShown = _grapple.TryGetAnchorPoint(out Vector3 anchorPoint, out NetworkIdentity _);
+            bool isShown = _grapple.TryGetAnchorPoint(out Vector3 anchorPoint, out NetworkIdentity target);
             _line.enabled = isShown;
             if (isShown == false) {
                 _shownPullTime = double.NaN;
@@ -59,8 +57,7 @@ namespace Features.GrappleModule {
             }
 
             float gap = Vector3.Distance(_grapple.Origin, anchorPoint);
-            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.PullTime,
-                _rope.ReelSpeedOf(_grapple.Reach));
+            float length = _grapple.LengthNow(target);
             bool isSnap = _motion.Advance(Time.time, GrappleLineShape.Sag(gap, length - gap), gap, anchor.IsPlanted);
             if (isSnap)
                 KickView();

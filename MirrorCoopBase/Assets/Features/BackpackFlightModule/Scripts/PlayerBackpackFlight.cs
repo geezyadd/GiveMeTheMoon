@@ -1,6 +1,7 @@
 using Features.CameraModule.Contracts;
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Drift;
+using Features.GrappleModule;
 using Features.OxygenModule.Scripts;
 using Features.RunLogModule.Contracts;
 using Features.UpgradeModule;
@@ -17,6 +18,7 @@ namespace Features.BackpackFlightModule {
         [SerializeField] private CharacterDrift _drift;
         [SerializeField] private PlayerUpgrades _upgrades;
         [SerializeField] private PlayerOxygen _oxygen;
+        [SerializeField] private GrappleTow _tow;
         [Tooltip("The jet on the player's back; it stands on the main bone (Hips) and lives in its space, so that it blows down along the body.")]
         [SerializeField] private ParticleSystem _jet;
 
@@ -45,7 +47,7 @@ namespace Features.BackpackFlightModule {
 
         public override void OnStopClient() {
             if (isOwned)
-                _hint?.Set(false, false);
+                _hint?.Set(false, false, false);
         }
 
         private void Update() {
@@ -55,7 +57,7 @@ namespace Features.BackpackFlightModule {
             bool isFlying = _drift.IsDrifting && _movable.SurfaceStance.IsStanding == false
                 && _movable.IsKnockedDown == false;
             bool canBurst = isFlying && BurstSpeed > 0f;
-            _hint.Set(isFlying && _drift.Settings.MoveKeysPush, canBurst);
+            _hint.Set(isFlying && _drift.Settings.MoveKeysPush, isFlying && _tow.CanTow, canBurst);
             bool isPressed = _input.JumpHeld;
             if (isPressed && _wasPressed == false && canBurst && Time.time >= _nextBurstTime && HasAir())
                 Burst();
