@@ -1,8 +1,10 @@
+using System;
 using Features.DiveModule;
 using Features.GrappleModule;
 using Features.NetworkModelModule.Scripts;
 using Features.OxygenModule.Scripts;
 using Features.PlayerLifeModule.Scripts;
+using Features.ShipModule.Scripts.Overboard;
 using Features.UpgradeModule;
 using Features.WeaponModule.Scripts.Core;
 using Features.WeaponModule.Scripts.Network;
@@ -10,8 +12,8 @@ using UnityEngine;
 
 namespace Features.RunLogModule {
     // Server: what one player does, read off its body every frame: trips from the platform, deaths and returns, a full
-    // pocket, where the time goes, a sale as one line.
-    public sealed class RunLogPlayerWatch {
+    // pocket, where the time goes, a sale as one line. It also runs the checks of that body and of its crystals.
+    public sealed class RunLogPlayerWatch : IDisposable {
         private const string SOLD = "sold_worth";
         // A place is above or below the platform past this angle up or down from it: about a third of all directions
         // each way.
@@ -31,8 +33,13 @@ namespace Features.RunLogModule {
         private readonly PlayerUpgrades _upgrades;
         private readonly PlayerGrapple _grapple;
         private readonly WeaponHolderSync _weapon;
+        private readonly OverboardAreas _areas;
+        private readonly RunLogBodyChecks _bodyChecks;
+        private readonly RunLogAirCheck _airCheck;
+        private readonly RunLogBodyEvents _bodyEvents;
 
         private RunLogTrip _trip;
+        private RunLogLedger _crystalLedger;
         private Vector3 _lastPosition;
         private bool _wasDead;
         private bool _wasFull;
@@ -44,7 +51,12 @@ namespace Features.RunLogModule {
 
         public PlayerKey Key { get; }
 
-        public RunLogPlayerWatch(RunLog log, RunLogCounters counters, PlayerLifeBody body) {
+        public RunLogPlayerWatch(RunLog log, RunLogCounters counters, PlayerLifeBody body, OverboardAreas areas,
+            RunLogBodyChecks bodyChecks, RunLogAirCheck airCheck, RunLogBodyEvents bodyEvents) {
+            _areas = areas;
+            _bodyChecks = bodyChecks;
+            _airCheck = airCheck;
+            _bodyEvents = bodyEvents;
             _log = log;
             _counters = counters;
             _body = body;
@@ -62,6 +74,9 @@ namespace Features.RunLogModule {
         private float Air => _oxygen.Tank != null ? _oxygen.Tank.Oxygen : 0f;
         private float TankSeconds => _oxygen.Tank != null ? _oxygen.Tank.TankSeconds : 0f;
 
+        public void Dispose() =>
+            _bodyChecks.Dispose();
+
         public void Step(Vector3 centre, bool isOnPlatform, float deltaTime) {
             StepLife(centre, deltaTime);
             if (_wasDead == false) {
@@ -71,12 +86,16 @@ namespace Features.RunLogModule {
             }
 
             StepSale(deltaTime);
+            _bodyChecks.Step(deltaTime);
+            _airCheck.Step(deltaTime);
+            _bodyEvents.Step(centre, isOnPlatform == false, deltaTime);
+            CheckCrystals(deltaTime);
             _lastPosition = Position;
         }
 
         public void WriteStatus(Vector3 centre, bool isOnPlatform) {
             Vector3 offset = Position - centre;
-            _log.Write("status", Key, $"on_platform={isOnPlatform} distance={offset.magnitude:0} height={offset.y:0} air={Air:0}/{TankSeconds:0} pocket={_crystals.Carried}/{_crystals.Capacity} worth={_crystals.Worth} reach={_grapple.Reach:0} tool={ToolId()}{_counters.TakeRecent(Key.Id)}");
+            _log.Write("status", Key, $"on_platform={isOnPlatform} distance={offset.magnitude:0} height={offset.y:0} air={Air:0}/{TankSeconds:0} pocket={_crystals.Carried}/{_crystals.Capacity} worth={_crystals.Worth} reach={_grapple.Reach:0} tool={ToolId()} ping={PingMilliseconds():0}{_counters.TakeRecent(Key.Id)}");
         }
 
         public void WriteSummary(UpgradeCatalog upgrades) {
@@ -106,7 +125,8 @@ namespace Features.RunLogModule {
 
             _deadSeconds = 0f;
             _log.Count("deaths", Key);
-            _log.Write("died", Key, $"distance={Vector3.Distance(_lastPosition, centre):0} least_air={_trip.LeastAir:0.0} trip_seconds={_trip.Seconds:0}");
+            _areas.TryFindNearest(_lastPosition, false, out _, out float toPlatform);
+            _log.Write("died", Key, $"why={_body.Life.LastDamageType} distance={Vector3.Distance(_lastPosition, centre):0} to_platform={toPlatform:0} least_air={_trip.LeastAir:0.0} trip_seconds={_trip.Seconds:0}");
             _trip = default;
         }
 
@@ -165,6 +185,17 @@ namespace Features.RunLogModule {
             _isSelling = false;
             _log.Write("sold", Key, $"worth={sold - _soldBefore:0} total={sold:0}");
         }
+
+        // The pocket holds what was mined and picked up, less what was sold and dropped.
+        private void CheckCrystals(float deltaTime) {
+            float written = _counters.Total(Key.Id, "got_worth") + _counters.Total(Key.Id, "picked_worth")
+                            - _counters.Total(Key.Id, "dropped_worth") - _counters.Total(Key.Id, SOLD);
+            if (_crystalLedger.TryFindDifference(_crystals.Worth, written, deltaTime, out double difference))
+                _log.Problem("crystals_mismatch", Key, $"unexplained={difference:0} pocket={_crystals.Worth}");
+        }
+
+        private double PingMilliseconds() =>
+            _body.connectionToClient != null ? _body.connectionToClient.rtt * 1000d : 0d;
 
         private string ToolId() {
             IWeapon weapon = _weapon.Weapon;

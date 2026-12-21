@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Features.DiveModule;
+using Features.NetworkModelModule.Scripts;
 using Features.PlayerLifeModule.Scripts;
 using Features.ShipModule.Scripts.Overboard;
 using Features.ShopModule.Scripts.Core;
@@ -18,6 +19,9 @@ namespace Features.RunLogModule {
         private readonly RunLog _log;
         private readonly RunLogCounters _counters;
         private readonly RunLogHeader _header;
+        private readonly RunLogErrors _errors;
+        private readonly RunLogProblemTally _problems;
+        private readonly RunLogPlayerWatchFactory _watchFactory;
         private readonly UpgradeRunModel _run;
         private readonly UpgradeCatalog _upgrades;
         private readonly IPlayerBodyRegistry _bodies;
@@ -25,13 +29,20 @@ namespace Features.RunLogModule {
         private readonly ICrewWalletBindingModel _wallet;
         private readonly DiveFieldPlaceModel _place;
         private readonly Dictionary<PlayerLifeBody, RunLogPlayerWatch> _watches = new();
+        private bool _isOn;
         private int _runNumber;
         private float _nextStatus;
         private long _balance;
+        private RunLogLedger _moneyLedger;
+        private int _frames;
 
         public RunLogRecorder(RunLog log, RunLogCounters counters, RunLogHeader header, UpgradeRunModel run,
             UpgradeCatalog upgrades, IPlayerBodyRegistry bodies, IShipOverboardQuery overboard,
-            ICrewWalletBindingModel wallet, DiveFieldPlaceModel place) {
+            ICrewWalletBindingModel wallet, DiveFieldPlaceModel place, RunLogErrors errors, RunLogProblemTally problems,
+            RunLogPlayerWatchFactory watchFactory) {
+            _errors = errors;
+            _problems = problems;
+            _watchFactory = watchFactory;
             _log = log;
             _counters = counters;
             _header = header;
@@ -59,11 +70,14 @@ namespace Features.RunLogModule {
             if (isOn == false)
                 return;
 
-            if (_log.IsOpen == false)
+            if (_isOn == false)
                 Begin();
 
             if (_wallet.IsBound)
                 _balance = _wallet.Wallet.Balance;
+
+            CheckMoney(Time.deltaTime);
+            _frames++;
 
             bool isStatusDue = Time.unscaledTime >= _nextStatus;
             for (int i = 0; i < _bodies.ServerBodies.Count; i++)
@@ -73,7 +87,15 @@ namespace Features.RunLogModule {
                 return;
 
             _nextStatus = Time.unscaledTime + STATUS_SECONDS;
-            _log.Write("status_crew", $"balance={_balance} players={_watches.Count}");
+            _log.Write("status_crew", $"balance={_balance} players={_watches.Count} fps={_frames / STATUS_SECONDS:0} problems={_problems.Total}");
+            _frames = 0;
+        }
+
+        // The crew's money grows by what was sold and shrinks by what was bought.
+        private void CheckMoney(float deltaTime) {
+            float written = _counters.Sum("sold_worth") - _counters.Sum("spent");
+            if (_moneyLedger.TryFindDifference(_balance, written, deltaTime, out double difference))
+                _log.Problem("money_mismatch", default(PlayerKey), $"unexplained={difference:0} balance={_balance}");
         }
 
         private void Watch(PlayerLifeBody body, bool isStatusDue) {
@@ -82,7 +104,7 @@ namespace Features.RunLogModule {
 
             if (_watches.TryGetValue(body, out RunLogPlayerWatch watch) == false) {
                 _log.Introduce(body.Key, body.connectionToClient);
-                watch = new RunLogPlayerWatch(_log, _counters, body);
+                watch = _watchFactory.Create(body);
                 _watches.Add(body, watch);
                 _log.Write("joined", body.Key, $"players={_watches.Count}");
             }
@@ -94,20 +116,29 @@ namespace Features.RunLogModule {
         }
 
         private void Begin() {
+            _isOn = true;
             _runNumber = _run.Run;
             _nextStatus = Time.unscaledTime + STATUS_SECONDS;
-            _log.Open();
+            _moneyLedger = default;
+            _frames = 0;
+            _log.Open("host");
+            _errors.Begin();
             _header.Write();
         }
 
         private void End() {
-            if (_log.IsOpen == false)
+            if (_isOn == false)
                 return;
 
-            foreach (RunLogPlayerWatch watch in _watches.Values)
+            _isOn = false;
+            _errors.End();
+            foreach (RunLogPlayerWatch watch in _watches.Values) {
                 watch.WriteSummary(_upgrades);
+                watch.Dispose();
+            }
 
             _watches.Clear();
+            _log.Write("summary_problems", $"total={_problems.Total}{_problems.Format()}");
             _log.Write("run_ended", $"minutes={_log.Seconds / 60f:0.0} balance={_balance}");
             _log.Close();
         }
@@ -116,6 +147,7 @@ namespace Features.RunLogModule {
             if (_watches.Remove(body, out RunLogPlayerWatch watch) == false)
                 return;
 
+            watch.Dispose();
             // The models of a player who is leaving may already be let go of: the counters are sure to be left.
             _log.Write("left", watch.Key, $"players={_watches.Count}{_counters.FormatTotals(watch.Key.Id)}");
         }

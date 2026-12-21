@@ -11,14 +11,17 @@ namespace Features.RunLogModule {
     public sealed class RunLog : IRunLog {
         private readonly RunLogFile _file;
         private readonly RunLogCounters _counters;
+        private readonly RunLogProblemTally _problems;
         private readonly IPlayerIdentityService _identity;
         private readonly IPlayerNameSource _names;
         private readonly Dictionary<string, string> _nameByKey = new();
         private readonly Stopwatch _sinceStart = new();
 
-        public RunLog(RunLogFile file, RunLogCounters counters, IPlayerIdentityService identity, IPlayerNameSource names) {
+        public RunLog(RunLogFile file, RunLogCounters counters, RunLogProblemTally problems,
+            IPlayerIdentityService identity, IPlayerNameSource names) {
             _file = file;
             _counters = counters;
+            _problems = problems;
             _identity = identity;
             _names = names;
         }
@@ -26,11 +29,13 @@ namespace Features.RunLogModule {
         public bool IsOpen { get; private set; }
         public float Seconds => (float)_sinceStart.Elapsed.TotalSeconds;
 
-        public void Open() {
+        // The role goes into the file's name: a host and a client may run on one computer.
+        public void Open(string role) {
             _counters.Clear();
+            _problems.Clear();
             _nameByKey.Clear();
             _sinceStart.Restart();
-            _file.Open(DateTime.Now);
+            _file.Open(DateTime.Now, role);
             IsOpen = true;
         }
 
@@ -41,8 +46,12 @@ namespace Features.RunLogModule {
 
         // Remembers the name, so a player who has left is still called by it.
         public void Introduce(PlayerKey player, NetworkConnectionToClient connection) {
-            string name = connection != null ? _names.GetAuthenticatedName(connection) : null;
-            _nameByKey[player.Id] = string.IsNullOrEmpty(name) ? player.Id : name.Replace('"', '\'');
+            Introduce(player, connection != null ? _names.GetAuthenticatedName(connection) : null);
+        }
+
+        public void Introduce(PlayerKey player, string name) {
+            if (player.IsEmpty == false)
+                _nameByKey[player.Id] = string.IsNullOrEmpty(name) ? player.Id : name.Replace('"', '\'');
         }
 
         public void Write(string what, FormattableString details) =>
@@ -54,6 +63,20 @@ namespace Features.RunLogModule {
         public void Write(string what, NetworkConnectionToClient player, FormattableString details) {
             if (IsOpen)
                 Write(what, KeyOf(player), details);
+        }
+
+        public void Problem(string kind, PlayerKey player, FormattableString details) {
+            if (IsOpen == false)
+                return;
+
+            _problems.Add(kind);
+            Count("problems_" + kind, player);
+            WriteLine("problem", $" kind={kind} player=\"{NameOf(player)}\"", details);
+        }
+
+        public void Problem(string kind, NetworkConnectionToClient player, FormattableString details) {
+            if (IsOpen)
+                Problem(kind, KeyOf(player), details);
         }
 
         public void Count(string what, PlayerKey player, float amount = 1f) {

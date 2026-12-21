@@ -14,7 +14,11 @@
         "Features.WeaponModule",
         "Features.UpgradeModule",
         "Features.PlayerLifeModule",
-        "Features.ShipModule"
+        "Features.ShipModule",
+        "Features.CharacterMovableModule",
+        "Features.FloatingControllerModule",
+        "Features.PlayerReplicaModule",
+        "Features.PlayerProfileModule.Data"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

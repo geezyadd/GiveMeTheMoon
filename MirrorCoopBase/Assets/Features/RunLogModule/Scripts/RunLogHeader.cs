@@ -7,6 +7,7 @@ using Features.HandWeaponModule.Scripts;
 using Features.OxygenModule.Scripts;
 using Features.ShopModule.Scripts.Configurations;
 using Features.UpgradeModule;
+using Mirror;
 using UnityEngine;
 
 namespace Features.RunLogModule {
@@ -24,10 +25,15 @@ namespace Features.RunLogModule {
             _oxygen = oxygen;
         }
 
-        public void Write() {
+        // Which build and whose log it is; the server's time is the clock all the logs of one run share.
+        public void WriteStart(string role) {
             // The folder of a build is named after it.
             string folder = Path.GetFileName(Path.GetDirectoryName(Application.dataPath));
-            _log.Write("run_started", $"date={DateTime.Now:yyyy-MM-dd_HH:mm:ss} build=\"{folder}\" version={Application.version} guid={Application.buildGUID} editor={Application.isEditor}");
+            _log.Write("run_started", $"role={role} server_time={NetworkTime.time:0.0} date={DateTime.Now:yyyy-MM-dd_HH:mm:ss} build=\"{folder}\" version={Application.version} guid={Application.buildGUID} editor={Application.isEditor}");
+        }
+
+        public void Write() {
+            WriteStart("host");
             foreach (UpgradeDefinition upgrade in _shop.Upgrades.Upgrades)
                 WriteUpgrade(upgrade);
 

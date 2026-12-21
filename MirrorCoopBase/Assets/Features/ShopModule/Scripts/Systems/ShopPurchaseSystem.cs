@@ -7,6 +7,7 @@ using Features.ShopModule.Scripts.Configurations;
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.UpgradeModule;
+using UnityEngine;
 
 namespace Features.ShopModule.Scripts.Systems {
     public sealed class ShopPurchaseSystem : IShopPurchaseSystem {
@@ -51,8 +52,12 @@ namespace Features.ShopModule.Scripts.Systems {
 
         // The client is not trusted: its window may have stayed open, or the command was sent by hand.
         public void ServerPurchase(ICrewWallet wallet, int entryIndex, IShopBuyer buyer) {
-            if (TryGetReachableVisit(buyer, out ShopKioskVisit visit) == false
-                || buyer.Identity.TryGetComponent(out PlayerUpgrades upgrades) == false)
+            if (TryGetReachableVisit(buyer, out ShopKioskVisit visit) == false) {
+                LogRefusal(buyer, visit, entryIndex);
+                return;
+            }
+
+            if (buyer.Identity.TryGetComponent(out PlayerUpgrades upgrades) == false)
                 return;
 
             ShopPurchaseResult result = _shopPurchaseService.Evaluate(wallet.Balance, entryIndex, upgrades);
@@ -157,6 +162,12 @@ namespace Features.ShopModule.Scripts.Systems {
 
             socket = _slotSockets[picked];
             return true;
+        }
+
+        // The buyer's own window was open: to them the kiosk is right there.
+        private void LogRefusal(IShopBuyer buyer, ShopKioskVisit visit, int entryIndex) {
+            float distance = visit.Kiosk != null ? Vector3.Distance(buyer.Position, visit.Kiosk.position) : -1f;
+            _runLog.Problem("purchase_refused", buyer.Identity.connectionToClient, $"entry={entryIndex} alive={buyer.IsAlive} distance={distance:0.0}");
         }
 
         private bool TryGetReachableVisit(IShopBuyer buyer, out ShopKioskVisit visit) =>

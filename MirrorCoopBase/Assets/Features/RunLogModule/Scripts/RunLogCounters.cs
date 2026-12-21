@@ -19,6 +19,15 @@ namespace Features.RunLogModule {
                 ? total
                 : 0f;
 
+        // Of all the players together, those who left too.
+        public float Sum(string what) {
+            float sum = 0f;
+            foreach (string player in _totals.Keys)
+                sum += Total(player, what);
+
+            return sum;
+        }
+
         // " hooks=12 misses=3"; empty when nothing was counted.
         public string FormatTotals(string player) =>
             Format(_totals, player);

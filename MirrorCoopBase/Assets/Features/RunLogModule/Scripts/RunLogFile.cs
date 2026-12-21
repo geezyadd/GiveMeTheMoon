@@ -11,11 +11,11 @@ namespace Features.RunLogModule {
 
         private StreamWriter _writer;
 
-        public void Open(DateTime startedAt) {
+        public void Open(DateTime startedAt, string role) {
             try {
                 string folder = Path.Combine(Application.persistentDataPath, FOLDER);
                 Directory.CreateDirectory(folder);
-                _writer = new StreamWriter(Path.Combine(folder, $"run_{startedAt:yyyy-MM-dd_HH-mm-ss}.log")) { AutoFlush = true };
+                _writer = new StreamWriter(Path.Combine(folder, $"run_{startedAt:yyyy-MM-dd_HH-mm-ss}_{role}.log")) { AutoFlush = true };
             } catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) {
                 Debug.LogWarning(MARK + "no file for this run: " + exception.Message);
             }

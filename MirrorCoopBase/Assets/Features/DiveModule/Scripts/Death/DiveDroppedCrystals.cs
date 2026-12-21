@@ -69,6 +69,7 @@ namespace Features.DiveModule.Death {
 
             long worth = pocket.ServerTake(pocket.Worth);
             _runLog.Write("pocket_dropped", pocket.connectionToClient, $"crystals={count} worth={worth}");
+            _runLog.Count("dropped_worth", pocket.connectionToClient, worth);
             ServerDrop(new DiveCrystalDrop { Point = pocket.Position, Count = count, Worth = worth });
         }
 
@@ -101,6 +102,7 @@ namespace Features.DiveModule.Death {
             long worth = CrystalPocketRule.WorthOf(count, drop.Count, drop.Worth);
             pocket.ServerAdd(count, worth);
             _runLog.Write("picked_up", pocket.connectionToClient, $"crystals={count} worth={worth}");
+            _runLog.Count("picked_worth", pocket.connectionToClient, worth);
             RpcPickUp(drop.Id, count, pocket.netId);
             drop.Count -= count;
             drop.Worth -= worth;
