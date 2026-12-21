@@ -38,3 +38,5 @@ MonoBehaviour:
   _itemDriftLinearDamping: 1.2
   _itemDriftAngularDamping: 0.4
   _itemMaxDistanceMeters: 900
+  _farBodyCheckSeconds: 10
+  _bodyZoneMarginMeters: 5

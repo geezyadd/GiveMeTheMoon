@@ -46,11 +46,17 @@ namespace Features.ShipModule.Scripts.Overboard {
         [SerializeField, Min(0f)] private float _itemDriftAngularDamping = 0.4f;
         [Tooltip("A drifting item farther than this from the ship and the nearest overboard area is removed, meters.")]
         [SerializeField, Min(0f)] private float _itemMaxDistanceMeters = 100f;
+        [Tooltip("How often a loose body that is no item (a rock) is checked while it drifts far from every area, seconds; near one it is checked all the time.")]
+        [SerializeField, Min(0.2f)] private float _farBodyCheckSeconds = 10f;
+        [Tooltip("How far past an area's space its trigger for loose bodies reaches, meters.")]
+        [SerializeField, Min(0f)] private float _bodyZoneMarginMeters = 5f;
 
         public CharacterDriftSettings Drift => _drift;
         public float ItemDriftLinearDamping => _itemDriftLinearDamping;
         public float ItemDriftAngularDamping => _itemDriftAngularDamping;
         public float ItemMaxDistanceMeters => _itemMaxDistanceMeters;
+        public float FarBodyCheckSeconds => _farBodyCheckSeconds;
+        public float BodyZoneMarginMeters => _bodyZoneMarginMeters;
         public float AreaMaxDistanceMeters => _areaMaxDistanceMeters;
         public float AreaMaxDriftSeconds => _areaMaxDriftSeconds;
         public float VolumeEdgeMeters => _volumeEdgeMeters;

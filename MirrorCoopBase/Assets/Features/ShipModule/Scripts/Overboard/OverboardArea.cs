@@ -13,9 +13,12 @@ namespace Features.ShipModule.Scripts.Overboard {
         [SerializeField] private Collider[] _floors = new Collider[0];
         [Tooltip("Where a player who drifted too far is put back. Empty: the standing ship's deck spawn point.")]
         [SerializeField] private Transform _returnPoint;
+        [Tooltip("The trigger that knows the loose bodies near this area. Empty: the server checks every loose body all the time while this area is there.")]
+        [SerializeField] private OverboardBodyZone _bodyZone;
         private IComponentRegistry<OverboardArea> _registry;
         private bool _isRegistered;
 
+        public OverboardBodyZone BodyZone => _bodyZone;
         public bool HasReturnPoint => _returnPoint != null;
         public Pose ReturnPose => new(_returnPoint.position, _returnPoint.rotation);
         [Inject]
@@ -54,6 +57,24 @@ namespace Features.ShipModule.Scripts.Overboard {
                 if (floor != null)
                     nearest = Mathf.Min(nearest, Mathf.Sqrt(floor.bounds.SqrDistance(point)));
             return nearest;
+        }
+
+        // The bounds of all the floors together, false when none is on.
+        public bool TryGetFloorBounds(out Bounds bounds) {
+            bounds = default;
+            bool isFound = false;
+            foreach (Collider floor in _floors) {
+                if (floor == null || floor.enabled == false || floor.gameObject.activeInHierarchy == false)
+                    continue;
+
+                if (isFound)
+                    bounds.Encapsulate(floor.bounds);
+                else
+                    bounds = floor.bounds;
+                isFound = true;
+            }
+
+            return isFound;
         }
 
         private void Register() {

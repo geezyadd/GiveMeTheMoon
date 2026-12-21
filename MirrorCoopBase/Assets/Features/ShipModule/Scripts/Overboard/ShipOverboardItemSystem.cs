@@ -11,6 +11,10 @@ namespace Features.ShipModule.Scripts.Overboard {
     // overboard area loses its gravity and its speed fades to a slow drift; in flight it stays where it was and falls
     // behind the ship. Right over a floor again it gets gravity back; too far from all of them it is removed.
     // Clients see it through the item's network body, so nothing here is synced.
+    // A check of one body asks every floor of every area, and the dive has hundreds of rocks: a rock (a marked body)
+    // drifting far from all areas is left alone until a zone sees it come near (OverboardBodyZone), and is checked only
+    // in its turn. Items are always checked: one may be carried out in a hand and let go there. So is every body while
+    // there is a ship or an area without a zone.
     public sealed class ShipOverboardItemSystem : ITickable, ILooseBodyDrift {
         private const float CHECK_INTERVAL_SECONDS = 0.2f;
 
@@ -19,6 +23,8 @@ namespace Features.ShipModule.Scripts.Overboard {
         private readonly OverboardAreas _overboardAreas;
         private readonly ShipOverboardConfiguration _shipOverboardConfiguration;
         private readonly Dictionary<Rigidbody, DriftingItem> _drifting = new();
+        private readonly FarDriftBodies _farBodies = new();
+        private readonly HashSet<Rigidbody> _nearBodies = new();
         private readonly List<Rigidbody> _gone = new();
         private readonly List<GameObject> _removed = new();
         private float _nextCheckTime;
@@ -37,6 +43,7 @@ namespace Features.ShipModule.Scripts.Overboard {
         public void Tick() {
             if (NetworkServer.active == false) {
                 _drifting.Clear();
+                _farBodies.Clear();
                 return;
             }
 
@@ -46,9 +53,7 @@ namespace Features.ShipModule.Scripts.Overboard {
             _nextCheckTime = Time.time + CHECK_INTERVAL_SECONDS;
             ForgetGoneItems();
             ShipBase ship = _shipRunBindingModel.Ship;
-            foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
-                if (identity != null && IsCovered(identity) && identity.TryGetComponent(out Rigidbody body))
-                    Check(ship, identity.GetComponent<Grabbable>(), body);
+            CheckAll(ship, AreFarBodiesLeftAlone(ship));
 
             for (int i = 0; i < _removed.Count; i++)
                 if (_removed[i] != null)
@@ -61,8 +66,32 @@ namespace Features.ShipModule.Scripts.Overboard {
                 BeginDrift(body);
         }
 
-        private static bool IsCovered(NetworkIdentity identity) =>
-            identity.TryGetComponent(out Grabbable _) || identity.TryGetComponent(out OverboardDriftBody _);
+        private bool AreFarBodiesLeftAlone(ShipBase ship) {
+            _nearBodies.Clear();
+            if (ship == null && _overboardAreas.TryCollectNearBodies(_nearBodies))
+                return true;
+
+            _farBodies.Clear();
+            return false;
+        }
+
+        private void CheckAll(ShipBase ship, bool leavesFarBodiesAlone) {
+            int turns = Mathf.CeilToInt(_shipOverboardConfiguration.FarBodyCheckSeconds / CHECK_INTERVAL_SECONDS);
+            _farBodies.NextTurn(turns);
+            foreach (NetworkIdentity identity in NetworkServer.spawned.Values) {
+                if (identity == null || _farBodies.CanSkip(identity.netId, _nearBodies, turns))
+                    continue;
+
+                bool isItem = identity.TryGetComponent(out Grabbable grabbable);
+                if ((isItem == false && identity.TryGetComponent(out OverboardDriftBody _) == false)
+                    || identity.TryGetComponent(out Rigidbody body) == false)
+                    continue;
+
+                Check(ship, grabbable, body);
+                if (leavesFarBodiesAlone && isItem == false)
+                    _farBodies.Set(identity.netId, body, _drifting.ContainsKey(body) && _nearBodies.Contains(body) == false);
+            }
+        }
 
         // The grabbable is null for a marked loose body.
         private void Check(ShipBase ship, Grabbable grabbable, Rigidbody body) {

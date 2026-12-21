@@ -54,6 +54,25 @@ namespace Features.ShipModule.Scripts.Overboard {
             return nearest != null;
         }
 
+        // The marked loose bodies near any area, or false when an area has no zone to know them.
+        public bool TryCollectNearBodies(ISet<Rigidbody> bodies) {
+            IReadOnlyList<OverboardArea> areas = _registry.Items;
+            for (int i = 0; i < areas.Count; i++)
+                if (areas[i] != null && TryCollectNearBodies(areas[i], bodies) == false)
+                    return false;
+
+            OverboardArea padArea = PadArea();
+            return padArea == null || TryCollectNearBodies(padArea, bodies);
+        }
+
+        private static bool TryCollectNearBodies(OverboardArea area, ISet<Rigidbody> bodies) {
+            if (area.BodyZone == null)
+                return false;
+
+            area.BodyZone.CollectInside(bodies);
+            return true;
+        }
+
         private static void Consider(OverboardArea area, Vector3 point, bool withReturnPoint, ref OverboardArea nearest,
             ref float distance) {
             if (area == null || area.isActiveAndEnabled == false || (withReturnPoint && area.HasReturnPoint == false))

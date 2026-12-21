@@ -240,6 +240,13 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
   the deck again after `MinDriftSecondsBeforeCapture` it gets its gravity and damping back; farther than
   `ItemMaxDistanceMeters` (900 m since 2026-12-19 for the dive's path of rocks, was 220, 100 until 2026-12-18) from the ship and every area it is removed (`NetworkServer.Destroy`, also a scene
   item such as the lobby's weapons, and the helm if it is thrown away). Nothing synced: clients see it by its network body.
+- **Rocks far from the platforms are not checked** (since 2026-12-21; before, all 278 rocks asked all 104 floors of the dive's two
+  platforms every 0.2 s, about 30 ms in one frame). An area's `OverboardBodyZone` (a trigger ball on a child on the Ignore Raycast
+  layer, sized on start from the floors, `OverboardBodyZoneShape`) knows the marked bodies (`OverboardDriftBody`) near it; one that drifts
+  outside every zone (`FarDriftBodies`) is checked only every `Far Body Check Seconds` 10 s (its removal past the max distance). Items
+  (grabbables) are always checked: one may be let go of out in space. With a ship, or with an area that has no zone, every body is
+  checked as before: **a new platform in `DiveScene` needs a zone**. Zones stand on both platforms of `DiveScene`; the lobby, the stations and the
+  points have no marked bodies and no zones.
 - Not done yet: the "man overboard" sonar contact.
 
 ## The station pad's ground
