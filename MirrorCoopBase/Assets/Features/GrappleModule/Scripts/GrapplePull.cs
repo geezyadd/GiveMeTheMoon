@@ -35,7 +35,7 @@ namespace Features.GrappleModule {
             GrappleAnchor anchor = _grapple.Anchor;
             if (_grapple.TryGetAnchorPoint(out Vector3 anchorPoint, out NetworkIdentity target) == false) {
                 if (anchor.IsHooked && _grapple.isServer)
-                    _grapple.ServerRelease();
+                    _grapple.ServerRelease("target_gone");
 
                 CapTurn(null);
                 _lastAnchor = GrappleAnchor.None;

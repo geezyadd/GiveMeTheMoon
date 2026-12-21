@@ -69,7 +69,7 @@ namespace Features.DiveTutorialModule.Gathering {
         private void BeginShopArrival() {
             foreach (PlayerLifeBody body in _bodyRegistry.ServerBodies)
                 if (body != null && body.TryGetComponent(out PlayerGrapple grapple))
-                    grapple.ServerRelease();
+                    grapple.ServerRelease("gathered");
 
             _shopArrival.ServerPlay();
         }

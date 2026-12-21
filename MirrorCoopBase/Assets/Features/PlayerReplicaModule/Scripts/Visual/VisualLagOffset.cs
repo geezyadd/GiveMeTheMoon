@@ -25,6 +25,9 @@ namespace Features.PlayerReplicaModule.Visual {
             Offset -= bodyJump;
         }
 
+        public void Clear() =>
+            Offset = Vector3.zero;
+
         public void Tick(float deltaSeconds, float catchUpSeconds) {
             if (Offset == Vector3.zero)
                 return;

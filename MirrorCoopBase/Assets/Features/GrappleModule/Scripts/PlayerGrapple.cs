@@ -1,6 +1,7 @@
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.DiveModule;
+using Features.PlayerReplicaModule;
 using Features.RunLogModule.Contracts;
 using Features.UpgradeModule;
 using Mirror;
@@ -29,6 +30,7 @@ namespace Features.GrappleModule {
         // same planted hook.
         private GrappleAnchor _walkedAnchor;
         private double _letGoPullTime = double.NaN;
+        private BodyStateChannel _channel;
 
         public GrappleAnchor Anchor =>
             isOwned && _anchor.IsPlanted && _walkedAnchor.IsSameHook(_anchor) ? _walkedAnchor : _anchor;
@@ -67,8 +69,21 @@ namespace Features.GrappleModule {
             _rope = rope;
         }
 
-        public override void OnStopServer() =>
+        public override void OnStartServer() {
+            _channel = GetComponent<BodyStateChannel>();
+            _channel.OnPlaced += OnPlacedByServer;
+        }
+
+        public override void OnStopServer() {
+            if (_channel != null)
+                _channel.OnPlaced -= OnPlacedByServer;
+
             _anchor = GrappleAnchor.None;
+        }
+
+        // Put somewhere else (a run's start, a respawn): the rope would drag the player back to where it is hooked.
+        private void OnPlacedByServer(byte placeCount) =>
+            ServerRelease("moved");
 
         private void Update() {
             if (isServer)
@@ -152,9 +167,15 @@ namespace Features.GrappleModule {
             return true;
         }
 
+        // The reason goes to the run's log.
         [Server]
-        public void ServerRelease() =>
+        public void ServerRelease(string why) {
+            if (_anchor.IsHooked == false)
+                return;
+
+            _runLog.Write("rope_released", connectionToClient, $"why={why} seconds={NetworkTime.time - _anchor.PullTime:0.0} planted={_anchor.IsPlanted}");
             _anchor = GrappleAnchor.None;
+        }
 
         [Command]
         private void CmdHook(uint targetNetId, Vector3 point, bool hopsFirst) {
@@ -170,6 +191,7 @@ namespace Features.GrappleModule {
             double pullTime = NetworkTime.time + (hopsFirst ? _configuration.LaunchPullDelaySeconds : 0f);
             _anchor = new GrappleAnchor(targetNetId, point, _rope.LengthAt(distance), pullTime);
             _runLog.Count("hooks", connectionToClient);
+            _runLog.Write("hooked", connectionToClient, $"to={(target != null ? target.name : "ground")} distance={distance:0} reach={Reach:0} hops={hopsFirst}");
         }
 
         [Command]
@@ -177,7 +199,7 @@ namespace Features.GrappleModule {
             if (_anchor.IsHooked)
                 _runLog.Count("releases", connectionToClient);
 
-            _anchor = GrappleAnchor.None;
+            ServerRelease("player");
         }
 
         [Command]

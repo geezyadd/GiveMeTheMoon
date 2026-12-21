@@ -41,6 +41,11 @@ The body is the one the movement drives (`CharacterMovableBase.DrivenBody`): the
 `Features.PlayerReplicaModule` (layer 3; references Mirror, Mirror.Components, Zenject, `CharacterMovableModule`,
 `FloatingControllerModule`, `GameCoreModule.Contracts`, `DebugModule.Contracts`, `AttackModule.Contracts`,
 `EmoteModule.Contracts`).
+- `BodyCopyDriver.IsSuspended` (since 2026-12-21, set by PlayerBodyModule for a dead player): a frozen body is not
+  corrected. Before, every correction of the frozen body only piled up the look's offset, and the respawn took that
+  offset for the capsule's place on the ragdoll: the capsule stayed 5-9 m beside the visible player for the rest of
+  the run (no shop, no air, weightless on the platform). A placement by the server and the wake-up after a death now
+  also drop the offset at once (`ReplicaVisualLag.Drop`).
 - `BodyCopyDriver.IsMovedLocally`: something on this peer moves the copy itself (a grabber tentacle holding it,
   PlayerBodyModule's `PlayerTentacleCatch`): the copy keeps simulating but is not corrected until it is cleared.
 - `BodyCopyDriver` (on `DummyPlayer`, runs after the float probe and before the movement, so a packet's controls

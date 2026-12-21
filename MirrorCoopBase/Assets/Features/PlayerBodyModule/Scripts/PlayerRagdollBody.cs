@@ -120,6 +120,8 @@ namespace Features.PlayerBodyModule {
         // caller can set up the capsule (colliders, freezing) right after without the sleep undoing it.
         public void SetSuspended(bool isSuspended) {
             _isSuspended = isSuspended;
+            if (_copyDriver != null)
+                _copyDriver.IsSuspended = isSuspended;
             if (isSuspended && _isAwake && _ragdoll != null)
                 FallAsleep();
             foreach (Renderer modelRenderer in _modelRenderers)
@@ -357,6 +359,9 @@ namespace Features.PlayerBodyModule {
 
         private void WakeUp() {
             Vector3 velocity = _capsule.isKinematic ? Vector3.zero : _capsule.linearVelocity;
+            // A look still sliding after its body would be taken for the capsule's place on the ragdoll and stay for good.
+            if (_copyDriver != null)
+                _copyDriver.DropVisualLag();
             // Put somewhere else in this very frame (a revive), the capsule took the sleeping limbs along only as
             // transforms: their rigidbodies still are at the old place, and the offset would keep the whole way between.
             Physics.SyncTransforms();

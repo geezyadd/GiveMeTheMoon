@@ -28,6 +28,16 @@ namespace Features.PlayerReplicaModule.Visual {
             _offset.HideJump(bodyJump, _configuration.VisualCatchUpThreshold, _configuration.VisualCatchUpMaxDistance);
         }
 
+        // Puts the look back on the body at once: the body was put somewhere else, there is nothing to slide from.
+        public void Drop() {
+            _offset.Clear();
+            if (_visualRoot == null)
+                return;
+
+            _visualRoot.localPosition -= _appliedLocal;
+            _appliedLocal = Vector3.zero;
+        }
+
         private void LateUpdate() {
             if (_visualRoot == null)
                 return;

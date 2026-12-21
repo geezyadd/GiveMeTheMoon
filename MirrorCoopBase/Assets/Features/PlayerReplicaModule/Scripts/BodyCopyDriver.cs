@@ -66,6 +66,16 @@ namespace Features.PlayerReplicaModule {
         // owner's spot a ping in the past, it jerked. Once it is let go the packets take over again.
         public bool IsMovedLocally { get; set; }
 
+        // The body is frozen and hidden (a dead player): the packets do not correct it. A frozen body stays where it is, so
+        // every correction would only pile up the look's offset (ReplicaVisualLag).
+        public bool IsSuspended { get; set; }
+
+        // The look goes back on the body at once, before something measures where the model's parts are.
+        public void DropVisualLag() {
+            if (_visualLag != null)
+                _visualLag.Drop();
+        }
+
         // The owner's attack count in the packet the copy shows now (see IAttackPresses); 0 while not driving.
         public byte ShownAttackCount => _isDriving ? _delayBuffer.Current.AttackCount : (byte)0;
 
@@ -117,7 +127,7 @@ namespace Features.PlayerReplicaModule {
 
             StartSimulating();
             SyncRider();
-            if (IsMovedLocally) {
+            if (IsMovedLocally || IsSuspended) {
                 _leftAloneSince = -1f;
                 _hasReconciled = false;
                 return;
@@ -224,6 +234,7 @@ namespace Features.PlayerReplicaModule {
                 return;
 
             _placementFence.Begin(placeCount, Time.timeAsDouble);
+            DropVisualLag();
             LogCopy($"placed by server: place {placeCount} body {_movable.DrivenBody.Position} wasDriving {_isDriving}");
             if (_isDriving == false)
                 return;

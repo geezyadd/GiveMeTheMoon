@@ -22,8 +22,8 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 `Features.GrappleModule` (layer 6; references Mirror, Zenject, `InputModule`, `InputModuleRalization`,
 `CharacterMovableModule`, `CameraModule`, `BackpackModule`, `UpgradeModule`, `NetworkModelModule`, `WeaponModule.Contracts`, `WeaponModule`,
 `EntityStatsModule`,
-`ActiveRagdollModule`, `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
-`DiveAsteroid.ServerHoldSpin` / `ServerReleaseSpin`)). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`.
+`ActiveRagdollModule`, `PlayerReplicaModule`, `PlayerLifeModule`, `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
+`DiveAsteroid.ServerHoldSpin` / `ServerReleaseSpin`)). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`, `GrappleDeathRelease`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
   `CmdRelease`; the rope hooks as far as `Reach`: the player's rope length upgrade (`Reach Upgrade`, 35 / 60 / 90 / 130 m since 2026-12-20, was any distance; a hit past it is a miss, the server allows `Reach Server Slack` 10 m more); no limit on the run's first flight (synced from the server) and in the lobby (the
   aim ray has no length and keeps up to 64 hits for the nearest; `PlayerGrappleInput` also sweeps a sphere of `Aim Assist Radius` and, nearer than the exact hit, takes what it touches closest to the crosshair, at most `Aim Assist Max Degrees` 5° off it) and the server syncs one `GrappleAnchor`
@@ -48,7 +48,9 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   target with the whole pull but only `Target Turn Share` (0.8 since 2026-12-17, was 1: a hooked rock spun up) of the
   turn it would get at the hook point, and while hooked the server keeps the rock's spin under (its rigidbody's `maxAngularVelocity`, put back after; a clamp before the step let a body pressed on it spin it at 8°/s) `Target Max Turn
   Degrees Per Second` (2 since 2026-12-17, was 10; bumping into it on arrival still spun it at 20-50°/s) (not a player: its owner simulates it). Anything without a rigidbody is a fixed point. The
-  server lets go when the target is gone.
+  server lets go when the target is gone, when it puts the player somewhere else (a run's start, a respawn: the body's
+  `BodyStateChannel.OnPlaced`) and while the player is dead (`GrappleDeathRelease`), since 2026-12-21: a rope kept from
+  before dragged the player back.
 - `GrappleLine` (on the child `GrappleLine` with a `LineRenderer`, material `GrappleModule/.../GrappleRope`: URP
   Unlit, a blue neon HDR colour (0.2, 1.4, 6) the bloom makes glow, since 2026-12-17 (was the hand hold's yellow);
   refs: the grapple, the drawn chest `Spine2`): the line from the origin to the hook on every peer; its start is
