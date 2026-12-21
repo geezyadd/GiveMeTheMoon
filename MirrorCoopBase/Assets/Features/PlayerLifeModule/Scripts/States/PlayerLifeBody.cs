@@ -26,9 +26,12 @@ namespace Features.PlayerLifeModule.Scripts {
         private IShipRiderRelease _shipRiderRelease;
         private IHeldItemRelease _heldItemRelease;
         private IPlayerBodyPlacement _placement;
+        private PlayerRespawnModel _respawnModel;
         private IReadOnlyPlayerLifeModel _clientLife;
         private RigidbodyConstraints _aliveConstraints;
         private bool _deadShown;
+        // The dead body lies limp in sight (the player comes back by itself) instead of being frozen and hidden.
+        private bool _isLimp;
         private bool _controlBlocked;
 
         public IDamageable Damageable =>
@@ -50,10 +53,12 @@ namespace Features.PlayerLifeModule.Scripts {
         private void InjectDependencies(
             IPlayerBodyRegistry registry,
             PlayerControlBlockModel controlBlock,
-            IShipRiderRelease shipRiderRelease) {
+            IShipRiderRelease shipRiderRelease,
+            PlayerRespawnModel respawnModel) {
             _registry = registry;
             _controlBlock = controlBlock;
             _shipRiderRelease = shipRiderRelease;
+            _respawnModel = respawnModel;
         }
 
         private void Awake() {
@@ -121,6 +126,18 @@ namespace Features.PlayerLifeModule.Scripts {
             // Temporary [BodySplit] diagnostics: deaths and revivals around a body that split from its capsule.
             Debug.Log($"[BodySplit] {name} net {netId} {(isLocalPlayer ? "owner" : "copy")} f{Time.frameCount}"
                       + $" t{Time.unscaledTime:F2}: life {(dead ? "dead" : "alive")} capsule {_body.position}", this);
+            if (dead && _respawnModel.IsOn && _ragdollBody != null && _ragdollBody.TryGoLimp()) {
+                _isLimp = true;
+                return;
+            }
+
+            if (_isLimp) {
+                _isLimp = false;
+                _ragdollBody.GetUpAnew();
+                StopBody();
+                return;
+            }
+
             // The ragdoll sleeps (and hides) first, so the capsule set up below for the dead stays that way.
             if (_ragdollBody != null)
                 _ragdollBody.SetSuspended(dead);

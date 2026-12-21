@@ -27,6 +27,8 @@ namespace Features.PlayerBodyModule {
         // While the ragdoll leads, only it moves the capsule, and the capsule ends each step exactly where it was put.
         // Found farther than this from there, someone else moved it (a respawn, a map change, a world shift).
         private const float TeleportDistance = 0.01f;
+        // Longer than any death: falling asleep ends the limpness (GetUpAnew).
+        private const float LimpUntilGetUpSeconds = 3600f;
 
         [SerializeField] private CharacterMovableBase _movable;
         [SerializeField] private Rigidbody _capsule;
@@ -127,6 +129,23 @@ namespace Features.PlayerBodyModule {
             foreach (Renderer modelRenderer in _modelRenderers)
                 if (modelRenderer != null)
                     modelRenderer.enabled = isSuspended == false;
+        }
+
+        // A dead player who comes back soon: the body stays in sight, limp, and flies or falls on by itself until
+        // GetUpAnew. False when there is no awake ragdoll here to go limp.
+        public bool TryGoLimp() {
+            if (_isAwake == false || _ragdoll == null || _parts.Knockdown == null)
+                return false;
+
+            _parts.Knockdown.KnockDown(LimpUntilGetUpSeconds);
+            return true;
+        }
+
+        // The limp body is back on its feet at once where the capsule is: it falls asleep, which straightens it, and
+        // wakes up by itself in the next frame.
+        public void GetUpAnew() {
+            if (_isAwake && _ragdoll != null)
+                FallAsleep();
         }
 
         private void Update() {

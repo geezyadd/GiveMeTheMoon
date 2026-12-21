@@ -39,7 +39,8 @@ overboard query, PlayerLifeModule for the bodies and damage).
   a looped 2D event only this player hears). From `Darken From Seconds` 6 (since 2026-12-20, was 10) the edges close in, the most at no air (the strength is the
   profile's vignette: 0.7, was 0.75, the user's pick 2026-12-20), and the
   heart grows from `Heart Start Volume` 0.25 to 1; with no air the whole view can also fade with the lost health, up to
-  `Most Blackout Alive` (0 since 2026-12-20: off, was 0.35); dead it is black and silent until the player is back. Screen-space UI is not darkened.
+  `Most Blackout Alive` (0 since 2026-12-20: off, was 0.35); dead it is silent at once and black from `Death Blackout Delay` 1.3 s after the death
+  (since 2026-12-21, was at once: the limp body is seen first; fully black at about 2.1 s, the player is moved at 3 s) until the player is back. Screen-space UI is not darkened.
 - `OxygenRule` (pure): the step, the share and the empty check.
 - HUD: `OxygenView` in `GameHudWindow.prefab` (the `Oxygen` object: a bar in the top left corner, "O₂" and a
   fill in the inventory slots' frame and background, since 2026-12-20; the fill slides left under the track's mask; since

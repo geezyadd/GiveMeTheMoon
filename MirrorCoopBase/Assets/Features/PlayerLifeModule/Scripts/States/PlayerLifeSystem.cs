@@ -102,7 +102,7 @@ namespace Features.PlayerLifeModule.Scripts {
                 || machine.State != PlayerLifeState.Dead)
                 throw new InvalidOperationException(string.Format(REVIVE_ERROR, key));
 
-            // Moved while still frozen and hidden: the Alive state unfreezes it already in its new place.
+            // Moved while still dead (frozen, or limp behind the black screen): it comes alive already in its new place.
             body.ServerTeleport(pose);
             machine.Revive();
         }

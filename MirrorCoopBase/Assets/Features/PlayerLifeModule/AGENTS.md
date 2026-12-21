@@ -15,5 +15,10 @@ A scene that sets a place in `PlayerRespawnModel` (DiveScene's `DiveRespawnPlace
 `PlayerRespawnSystem` (server) revives each one there (the place gets the body, so it may differ per player) `Respawn Delay` 3 s after the death. There a dead crew is not sent to the
 lobby and the dead do not spectate. Without a place (the ship's loop) death is as before.
 
+There the dead body is not hidden (since 2026-12-21): on every peer the ragdoll goes limp where it is and flies or falls on
+(`PlayerRagdollBody.TryGoLimp`), the owner's view goes black (OxygenModule's `Death Blackout Delay`), then the server moves the body
+and it stands anew (`GetUpAnew`). Keep the respawn delay longer than the way to black. Elsewhere, or with no awake ragdoll on
+the peer, the dead are frozen and hidden as before.
+
 ## Tests
 - `Features.PlayerLifeModule.Editor.Tests`

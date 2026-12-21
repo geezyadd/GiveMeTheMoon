@@ -28,6 +28,9 @@ namespace Features.OxygenModule.Scripts {
         [SerializeField, Min(0.1f)] private float _darkenFromSeconds = 10f;
         [Tooltip("How far the whole view fades before the death; dead is 1, black.")]
         [SerializeField, Range(0f, 1f)] private float _mostBlackoutAlive = 0.35f;
+        [Tooltip("The view starts to go black this long after the death, seconds: until then the limp body is seen. Black before " +
+            "the player is moved back (PlayerLifeConfiguration's respawn delay).")]
+        [SerializeField, Min(0f)] private float _deathBlackoutDelay = 1.3f;
         [Tooltip("How fast the view darkens and clears, shares per second.")]
         [SerializeField, Min(0.1f)] private float _darkenPerSecond = 1.2f;
         [Tooltip("The heartbeat, a looped 2D event; it starts when the edges start to close in.")]
@@ -40,6 +43,7 @@ namespace Features.OxygenModule.Scripts {
         public AirLossView AirLossView => _airLossView;
         public float DarkenFromSeconds => _darkenFromSeconds;
         public float MostBlackoutAlive => _mostBlackoutAlive;
+        public float DeathBlackoutDelay => _deathBlackoutDelay;
         public float DarkenPerSecond => _darkenPerSecond;
         public EventReference HeartSound => _heartSound;
         public float HeartStartVolume => _heartStartVolume;

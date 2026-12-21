@@ -12,10 +12,11 @@ namespace Features.PlayerBodyModule {
             Gravity = body.GetComponent<RagdollGravity>();
             Drag = body.GetComponent<RagdollDrag>();
             Ride = body.GetComponent<RagdollCarrierRide>();
+            Knockdown = body.GetComponent<RagdollKnockdown>();
             Animator = Sampler.Animator != null ? Sampler.Animator : body.GetComponentInChildren<Animator>();
             _running = new Behaviour[] {
                 body, Sampler, body.GetComponent<AnimatedPoseFollower>(), Ground, body.GetComponent<RagdollHover>(),
-                Gravity, Drag, Ride, body.GetComponent<RagdollCarrierRideStepEnd>(), body.GetComponent<RagdollKnockdown>()
+                Gravity, Drag, Ride, body.GetComponent<RagdollCarrierRideStepEnd>(), Knockdown
             };
         }
 
@@ -24,6 +25,7 @@ namespace Features.PlayerBodyModule {
         public RagdollGravity Gravity { get; }
         public RagdollDrag Drag { get; }
         public RagdollCarrierRide Ride { get; }
+        public RagdollKnockdown Knockdown { get; }
         public Animator Animator { get; }
 
         public void SetRunning(bool running) {
