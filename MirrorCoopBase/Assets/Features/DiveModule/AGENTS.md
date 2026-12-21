@@ -284,7 +284,8 @@ rock's health with it, the last one breaks the rock. The glowing orange marks of
   breaks whole as before; the crusher breaks any rock in 2 s as before.
 - Run log: `vein_opened` (who, tool, how many open), `veins` count, `veins=open/all` in `rock_broken`.
 - Checked on the host with damage 4: a T3's vein opens in 2.6 s with the drill and with the laser from 18 m; 3 s on its stone take
-  116 of 1200 with the drill and 41 with the laser. An opening has no sound of its own yet. Two players unchecked.
+  116 of 1200 with the drill and 41 with the laser. An opening sounds like a rock breaking, at 0.4 of its
+  volume (`Open Sound`, `Open Sound Volume`, since 2026-12-21; the last one is silent, the rock's own break sounds then). Two players unchecked.
 Tests: `DiveRockVeinRuleTests`.
 
 ## The planet stage (2026-12-19, a test stand)

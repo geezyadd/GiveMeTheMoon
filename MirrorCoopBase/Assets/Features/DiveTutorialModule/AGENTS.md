@@ -65,8 +65,14 @@ it and waits for everyone. `Scripts/Gathering`:
 
 Checked on the host alone (called, on, jumped off, back, gathered); **not with two players**.
 
+## The place of death (2026-12-21)
+`Scripts/Death`: each peer remembers where its own player died (`DiveDeathMarkSystem`, only while a dive run is on) and marks
+it with the same ring and edge arrow, without lines, once the player is back, until they are within `Death Mark Arrived
+Distance` (12 m) of it, die again (the new place takes over) or the run ends. The call to the platform goes before it.
+Hidden while a window has the controls. Nothing is synced or saved: gone after a rejoin.
+
 ## Assembly
-`Features.DiveTutorialModule` (layer 7: DiveModule, GrappleModule, HintModule, CameraModule, CharacterMovableModule, Mvp).
+`Features.DiveTutorialModule` (layer 7: UpgradeModule, DiveModule, GrappleModule, HintModule, CameraModule, CharacterMovableModule, Mvp).
 
 ## Status and tests
 Checked on the host in Play mode, every step of the table. **Not checked with two players.**

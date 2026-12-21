@@ -169,3 +169,7 @@ MonoBehaviour:
     _text: Backpack burst
     _input: 8
     _press: 0
+  - _type: 40
+    _text: Drift slowly
+    _input: 5
+    _press: 0

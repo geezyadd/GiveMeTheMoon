@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.AudioModule;
 using Features.RunLogModule.Contracts;
 using Features.VfxModule;
 using Features.WeaponModule.Contracts;
@@ -25,16 +26,19 @@ namespace Features.DiveModule.Veins {
         private DiveRockVeinConfiguration _configuration;
         private IVfxService _vfx;
         private IRunLog _runLog;
+        private IAudioService _audio;
 
         public int Count => _veins.Count;
         public int OpenCount => DiveRockVeinRule.CountOpen(_veins);
         public DiveRockVein this[int index] => _veins[index];
 
         [Inject]
-        private void InjectDependencies(DiveRockVeinConfiguration configuration, IVfxService vfx, IRunLog runLog) {
+        private void InjectDependencies(DiveRockVeinConfiguration configuration, IVfxService vfx, IRunLog runLog,
+            IAudioService audio) {
             _configuration = configuration;
             _vfx = vfx;
             _runLog = runLog;
+            _audio = audio;
         }
 
         public override void OnStartServer() {
@@ -115,6 +119,10 @@ namespace Features.DiveModule.Veins {
         }
 
         private void PlayOpening(Vector3 point, Vector3 outOfRock) {
+            // The last vein breaks the rock, which has the same sound at full volume.
+            if (OpenCount < _veins.Count)
+                _audio.PlayOneShot(_configuration.OpenSound, point, _configuration.OpenSoundVolume);
+
             float size = transform.lossyScale.x * _configuration.OpenEffectShare;
             Quaternion outward = Quaternion.LookRotation(outOfRock);
             if (_configuration.OpenFlash != null)

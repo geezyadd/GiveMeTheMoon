@@ -16,11 +16,20 @@ namespace Features.AudioModule {
             }
         }
 
-        public void PlayOneShot(EventReference sound, Vector3 position) {
+        public void PlayOneShot(EventReference sound, Vector3 position, float volume = 1f) {
             if (sound.IsNull)
                 return;
 
-            RuntimeManager.PlayOneShot(sound, position);
+            try {
+                EventInstance instance = RuntimeManager.CreateInstance(sound);
+                instance.set3DAttributes(position.To3DAttributes());
+                instance.setVolume(volume);
+                instance.start();
+                instance.release();
+            } catch (EventNotFoundException) {
+                // As FMOD's own one-shot does: an event the banks do not have only leaves a warning.
+                Debug.LogWarning("[Audio] no such event: " + sound);
+            }
         }
 
         public void PlayOneShot2D(EventReference sound, float pitch = 1f) {

@@ -24,6 +24,9 @@ namespace Features.DiveModule.Veins {
         [SerializeField] private VfxDefinition _openSparks;
         [Tooltip("The size of the opening's effects: a rock's own break effect on a rock this share of the size.")]
         [SerializeField, Range(0.05f, 1f)] private float _openEffectShare = 0.45f;
+        [SerializeField] private FMODUnity.EventReference _openSound;
+        [Tooltip("How loud an opening is, a share of the event's own volume: quieter than a whole rock breaking.")]
+        [SerializeField, Range(0f, 1f)] private float _openSoundVolume = 0.4f;
 
         public float DamageMultiplier => _damageMultiplier;
         public float HitReachShare => _hitReachShare;
@@ -33,5 +36,7 @@ namespace Features.DiveModule.Veins {
         public VfxDefinition OpenFlash => _openFlash;
         public VfxDefinition OpenSparks => _openSparks;
         public float OpenEffectShare => _openEffectShare;
+        public FMODUnity.EventReference OpenSound => _openSound;
+        public float OpenSoundVolume => _openSoundVolume;
     }
 }

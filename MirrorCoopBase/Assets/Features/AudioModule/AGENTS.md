@@ -43,7 +43,7 @@ already gets. Users now:
 GameCore's `GlobalSceneInstaller`.
 
 ## Parts
-- `IAudioService` / `FmodAudioService`: `PlayOneShot(sound, position)` (3D, at a world point) and
+- `IAudioService` / `FmodAudioService`: `PlayOneShot(sound, position, volume)` (3D, at a world point) and
   `PlayOneShot2D(sound, pitch)` (no position: the event should have no spatializer in FMOD Studio). An empty reference plays
   nothing.
 - `SoundInstance` (`IAudioService.CreateInstance(sound)`): a long sound (music, ambience, loops) around one FMOD

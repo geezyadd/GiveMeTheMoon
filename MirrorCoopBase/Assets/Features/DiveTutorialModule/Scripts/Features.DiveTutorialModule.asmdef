@@ -14,6 +14,7 @@
         "Features.CharacterMovableModule",
         "Features.PlayerLifeModule",
         "Features.ShipModule",
+        "Features.UpgradeModule",
         "NetworkModelModule",
         "Game.Connection",
         "Mirror",

@@ -34,6 +34,9 @@ namespace Features.DiveTutorialModule {
         [SerializeField, Min(0f)] private float _gatheredShownSeconds = 2f;
         [Tooltip("The lines next to the marker on the platform.")]
         [SerializeField] private HintType[] _gatheringHints = { };
+        [Header("Place of death")]
+        [Tooltip("The mark on the place the player died at goes once they are this near it, metres.")]
+        [SerializeField, Min(0f)] private float _deathMarkArrivedDistance = 12f;
 
         public float MinRockSize => _minRockSize;
         public float RockSearchSeconds => _rockSearchSeconds;
@@ -47,6 +50,7 @@ namespace Features.DiveTutorialModule {
         public float GatheringTogetherSeconds => _gatheringTogetherSeconds;
         public float GatheredShownSeconds => _gatheredShownSeconds;
         public IReadOnlyList<HintType> GatheringHints => _gatheringHints;
+        public float DeathMarkArrivedDistance => _deathMarkArrivedDistance;
         public IReadOnlyList<DiveTutorialStepDefinition> Steps => _steps;
 
         public DiveTutorialStepDefinition Get(DiveTutorialStep step) =>

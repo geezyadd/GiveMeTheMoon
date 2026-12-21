@@ -45,7 +45,7 @@ namespace Features.BackpackFlightModule {
 
         public override void OnStopClient() {
             if (isOwned)
-                _hint?.Set(false);
+                _hint?.Set(false, false);
         }
 
         private void Update() {
@@ -53,10 +53,11 @@ namespace Features.BackpackFlightModule {
                 return;
 
             bool isFlying = _drift.IsDrifting && _movable.SurfaceStance.IsStanding == false
-                && _movable.IsKnockedDown == false && BurstSpeed > 0f;
-            _hint.Set(isFlying);
+                && _movable.IsKnockedDown == false;
+            bool canBurst = isFlying && BurstSpeed > 0f;
+            _hint.Set(isFlying && _drift.Settings.MoveKeysPush, canBurst);
             bool isPressed = _input.JumpHeld;
-            if (isPressed && _wasPressed == false && isFlying && Time.time >= _nextBurstTime && HasAir())
+            if (isPressed && _wasPressed == false && canBurst && Time.time >= _nextBurstTime && HasAir())
                 Burst();
 
             _wasPressed = isPressed;

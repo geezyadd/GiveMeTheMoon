@@ -80,6 +80,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.DiveModule.DiveCrystalCountModel>().AsSingle();
             Container.Bind<Features.DiveTutorialModule.DiveTutorialModel>().AsSingle();
             Container.Bind<Features.DiveTutorialModule.Gathering.DiveGatheringMarkModel>().AsSingle();
+            Container.Bind<Features.DiveTutorialModule.Death.DiveDeathMarkModel>().AsSingle();
             Features.DiveTutorialModule.Gathering.Generated.DiveGatheringModelInstaller.Install(Container);
             Container.Bind<Features.HintModule.Contracts.GuideHintModel>().AsSingle();
             Container.Bind<Features.HintModule.Contracts.FlightHintModel>().AsSingle();

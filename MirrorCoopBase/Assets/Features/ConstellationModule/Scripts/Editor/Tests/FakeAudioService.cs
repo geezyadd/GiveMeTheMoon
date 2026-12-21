@@ -9,7 +9,7 @@ namespace Features.ConstellationModule.Editor.Tests {
 
         public int MixerSampleRate => 0;
 
-        public void PlayOneShot(EventReference sound, Vector3 position) =>
+        public void PlayOneShot(EventReference sound, Vector3 position, float volume = 1f) =>
             Plays++;
 
         public void PlayOneShot2D(EventReference sound, float pitch = 1f) =>

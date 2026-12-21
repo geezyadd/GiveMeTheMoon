@@ -20,3 +20,11 @@ MonoBehaviour:
   _openFlash: {fileID: 11400000, guid: 48b8232b5f1530449a406dbaba6d1ed2, type: 2}
   _openSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
   _openEffectShare: 0.45
+  _openSound:
+    Guid:
+      Data1: -1059925349
+      Data2: 1147996994
+      Data3: 1600302515
+      Data4: 215065997
+    Path: event:/Gameplay/Sfx/Rock/rock_break
+  _openSoundVolume: 0.4

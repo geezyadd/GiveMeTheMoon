@@ -40,3 +40,4 @@ MonoBehaviour:
   _gatheringTogetherSeconds: 1
   _gatheredShownSeconds: 2
   _gatheringHints: 25000000
+  _deathMarkArrivedDistance: 12
