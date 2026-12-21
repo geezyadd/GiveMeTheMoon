@@ -36,8 +36,12 @@ MonoBehaviour:
   _aimLostSeconds: 0.3
   _walkSeconds: 1.5
   _markerEdgeMarginShare: 0.13
+  _markerFadeSeconds: 0.4
   _gatheringStartDistance: 300
   _gatheringTogetherSeconds: 1
   _gatheredShownSeconds: 2
   _gatheringHints: 25000000
   _deathMarkArrivedDistance: 12
+  _deathMarkDropDistance: 8
+  _deathMarkIdleSeconds: 60
+  _deathMarkHeadingDegrees: 40

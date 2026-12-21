@@ -19,6 +19,7 @@ namespace Features.DiveModule.Death {
         private readonly Dictionary<int, double> _restUntil = new();
         private IPlayerBodyRegistry _playerBodyRegistry;
         private IRunLog _runLog;
+        private DiveCrystalDropsModel _dropsModel;
         private int _lastId;
 
         public IReadOnlyList<DiveCrystalDrop> Drops => _drops;
@@ -29,19 +30,23 @@ namespace Features.DiveModule.Death {
         public event Action<int, int, uint> PickedUp;
 
         [Inject]
-        private void InjectDependencies(IPlayerBodyRegistry playerBodyRegistry, IRunLog runLog) {
+        private void InjectDependencies(IPlayerBodyRegistry playerBodyRegistry, IRunLog runLog, DiveCrystalDropsModel dropsModel) {
             _playerBodyRegistry = playerBodyRegistry;
             _runLog = runLog;
+            _dropsModel = dropsModel;
         }
 
         public override void OnStartClient() {
+            _dropsModel.Set(_drops);
             _drops.OnAdd += OnDropAdded;
             foreach (DiveCrystalDrop drop in _drops)
                 Dropped?.Invoke(drop);
         }
 
-        public override void OnStopClient() =>
+        public override void OnStopClient() {
             _drops.OnAdd -= OnDropAdded;
+            _dropsModel.Clear();
+        }
 
         private void OnDropAdded(int index) =>
             Dropped?.Invoke(_drops[index]);

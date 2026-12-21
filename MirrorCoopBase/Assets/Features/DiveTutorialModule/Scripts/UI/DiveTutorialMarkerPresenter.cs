@@ -26,9 +26,12 @@ namespace Features.DiveTutorialModule.UI {
         }
 
         private void ShowMarker() {
-            View.SetMarkerVisible(_markerSystem.IsShown);
-            if (_markerSystem.IsShown)
-                View.Place(_markerSystem.Placement);
+            View.SetVisibility(_markerSystem.Visibility);
+            if (_markerSystem.Visibility <= 0f)
+                return;
+
+            View.SetIcon(_markerSystem.Icon);
+            View.Place(_markerSystem.Placement);
         }
 
         private void ShowLines() =>

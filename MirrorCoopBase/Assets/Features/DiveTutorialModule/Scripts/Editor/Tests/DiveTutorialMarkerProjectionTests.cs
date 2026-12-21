@@ -8,6 +8,21 @@ namespace Features.DiveTutorialModule.Editor.Tests {
         private static readonly Vector2 _screen = new(1920f, 1080f);
 
         [Test]
+        public void WhenThePlaceCrossesTheEdge_ThenTheMarkerDoesNotJump() {
+            Vector2 screen = new(1920f, 1080f);
+            // 60 degrees high: the focal length in pixels is half the height over tan 30.
+            float focal = 540f / Mathf.Tan(30f * Mathf.Deg2Rad);
+            Vector2 Mark(float x) {
+                Vector3 direction = new(x, 0.35f, 1f);
+                Vector3 point = new(960f + direction.x * focal, 540f + direction.y * focal, 1f);
+                return DiveTutorialMarkerProjection.Place(point, Vector3.forward, direction, screen, 100f).ScreenPosition;
+            }
+
+            float edge = 860f / focal;
+            Assert.Less(Vector2.Distance(Mark(edge - 0.001f), Mark(edge + 0.001f)), 3f);
+        }
+
+        [Test]
         public void RockInViewIsMarkedOverIt() {
             DiveTutorialMarkerPlacement placement = Place(new Vector3(700f, 400f, 50f), Vector3.forward);
 
@@ -20,7 +35,8 @@ namespace Features.DiveTutorialModule.Editor.Tests {
         [TestCase(175f, 1820f, -90f)]
         [TestCase(-175f, 100f, 90f)]
         public void RockOutOfViewIsMarkedOnTheSideToTurnTo(float yaw, float expectedX, float expectedArrow) {
-            DiveTutorialMarkerPlacement placement = Place(new Vector3(0f, 0f, -1f), Quaternion.Euler(0f, yaw, 0f) * Vector3.forward);
+            DiveTutorialMarkerPlacement placement = Place(new Vector3(960f + 935f * Mathf.Tan(yaw * Mathf.Deg2Rad), 540f, Mathf.Cos(yaw * Mathf.Deg2Rad)),
+                Quaternion.Euler(0f, yaw, 0f) * Vector3.forward);
 
             Assert.IsFalse(placement.IsOnScreen);
             Assert.AreEqual(expectedX, placement.ScreenPosition.x, 0.5f);

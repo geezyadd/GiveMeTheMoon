@@ -25,6 +25,8 @@ namespace Features.DiveTutorialModule {
         [SerializeField, Min(0f)] private float _walkSeconds = 1.5f;
         [Tooltip("How far from the screen's edge the marker of a rock out of view stops, a share of the screen's height.")]
         [SerializeField, Range(0f, 0.4f)] private float _markerEdgeMarginShare = 0.1f;
+        [Tooltip("A marker that is no longer needed fades for this long, seconds.")]
+        [SerializeField, Min(0f)] private float _markerFadeSeconds = 0.4f;
         [Header("Gathering on the platform")]
         [Tooltip("The crew is called to the platform once the first player is this near it, metres.")]
         [SerializeField, Min(0f)] private float _gatheringStartDistance = 300f;
@@ -37,6 +39,12 @@ namespace Features.DiveTutorialModule {
         [Header("Place of death")]
         [Tooltip("The mark on the place the player died at goes once they are this near it, metres.")]
         [SerializeField, Min(0f)] private float _deathMarkArrivedDistance = 12f;
+        [Tooltip("The place is marked only while crystals hang this near it, metres.")]
+        [SerializeField, Min(0f)] private float _deathMarkDropDistance = 8f;
+        [Tooltip("The mark goes after the player has not flown toward the place for this long, seconds.")]
+        [SerializeField, Min(0f)] private float _deathMarkIdleSeconds = 60f;
+        [Tooltip("Flying within this many degrees of the way to the place counts as flying there.")]
+        [SerializeField, Range(0f, 180f)] private float _deathMarkHeadingDegrees = 40f;
 
         public float MinRockSize => _minRockSize;
         public float RockSearchSeconds => _rockSearchSeconds;
@@ -46,11 +54,15 @@ namespace Features.DiveTutorialModule {
         public float AimLostSeconds => _aimLostSeconds;
         public float WalkSeconds => _walkSeconds;
         public float MarkerEdgeMarginShare => _markerEdgeMarginShare;
+        public float MarkerFadeSeconds => _markerFadeSeconds;
         public float GatheringStartDistance => _gatheringStartDistance;
         public float GatheringTogetherSeconds => _gatheringTogetherSeconds;
         public float GatheredShownSeconds => _gatheredShownSeconds;
         public IReadOnlyList<HintType> GatheringHints => _gatheringHints;
         public float DeathMarkArrivedDistance => _deathMarkArrivedDistance;
+        public float DeathMarkDropDistance => _deathMarkDropDistance;
+        public float DeathMarkIdleSeconds => _deathMarkIdleSeconds;
+        public float DeathMarkHeadingDegrees => _deathMarkHeadingDegrees;
         public IReadOnlyList<DiveTutorialStepDefinition> Steps => _steps;
 
         public DiveTutorialStepDefinition Get(DiveTutorialStep step) =>

@@ -8,16 +8,20 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.DiveTutorialModule {
-    // Once a frame, after the camera moved: where the marked place is on the screen, or at which edge of it, and its
-    // lines. The platform the crew gathers on goes first, then the place the player died at, then the tutorial's rock.
-    public sealed class DiveTutorialMarkerSystem : ILateTickable {
+    // Once a frame, right after the camera has moved (any earlier and the marker lags a frame behind the view and shakes):
+    // where the marked place is on the screen, or at which edge of it, and its lines. The platform the crew gathers on goes
+    // first, then the place the player died at, then the tutorial's rock.
+    public sealed class DiveTutorialMarkerSystem : IInitializable, IDisposable {
         private readonly DiveTutorialModel _model;
         private readonly DiveGatheringMarkModel _gatheringMark;
         private readonly DiveDeathMarkModel _deathMark;
         private readonly DiveTutorialConfiguration _configuration;
         private readonly IGameCameraService _gameCameraService;
+        private readonly DiveTutorialMarkerFade _fade = new();
 
-        public bool IsShown { get; private set; }
+        // 0 hidden, 1 solid.
+        public float Visibility => _fade.Visibility;
+        public DiveTutorialMarkerIcon Icon => _fade.Shown.Icon;
         public DiveTutorialMarkerPlacement Placement { get; private set; }
         public IReadOnlyList<HintType> Hints { get; private set; } = Array.Empty<HintType>();
 
@@ -34,41 +38,44 @@ namespace Features.DiveTutorialModule {
             _gameCameraService = gameCameraService;
         }
 
-        public void LateTick() {
-            bool wasShown = IsShown;
+        public void Initialize() =>
+            _gameCameraService.CameraMoved += OnCameraMoved;
+
+        public void Dispose() =>
+            _gameCameraService.CameraMoved -= OnCameraMoved;
+
+        private void OnCameraMoved() {
             Camera camera = _gameCameraService.OutputCamera;
-            bool hasTarget = TryGetTarget(out Vector3 target, out IReadOnlyList<HintType> hints);
-            IsShown = camera != null && hasTarget;
-            if (IsShown) {
-                Placement = Place(camera, target);
-                SetHints(hints);
+            if (camera == null)
+                return;
+
+            bool wasVisible = Visibility > 0f;
+            _fade.Step(FindTarget(), _configuration.MarkerFadeSeconds, Time.deltaTime);
+            if (Visibility > 0f) {
+                Placement = Place(camera, _fade.Shown.Point);
+                SetHints(_fade.Shown.Hints);
             }
 
-            if (IsShown || wasShown)
+            if (Visibility > 0f || wasVisible)
                 OnMarkerChanged?.Invoke();
         }
 
-        private bool TryGetTarget(out Vector3 target, out IReadOnlyList<HintType> hints) {
-            target = default;
-            hints = _configuration.GatheringHints;
-            if (_gatheringMark.Target != null) {
-                target = _gatheringMark.Target.position;
-                return true;
-            }
+        private DiveTutorialMarkerTarget? FindTarget() {
+            if (_gatheringMark.Target != null)
+                return new DiveTutorialMarkerTarget(DiveTutorialMarkerSource.GatheringPlatform, _gatheringMark.Target.position,
+                    _configuration.GatheringHints);
 
-            if (_deathMark.IsShown) {
-                target = _deathMark.Place.GetValueOrDefault();
-                hints = Array.Empty<HintType>();
-                return true;
-            }
+            if (_deathMark.IsShown)
+                return new DiveTutorialMarkerTarget(DiveTutorialMarkerSource.DeathPlace, _deathMark.Place.GetValueOrDefault(),
+                    Array.Empty<HintType>());
 
             if (_model.Rock == null || _model.Step == DiveTutorialStep.None)
-                return false;
+                return null;
 
-            target = _model.Rock.position;
             DiveTutorialStepDefinition step = _configuration.Get(_model.Step);
-            hints = step.Hints;
-            return step.MarksRock;
+            return step.MarksRock
+                ? new DiveTutorialMarkerTarget(DiveTutorialMarkerSource.TutorialRock, _model.Rock.position, step.Hints)
+                : null;
         }
 
         private void SetHints(IReadOnlyList<HintType> hints) {

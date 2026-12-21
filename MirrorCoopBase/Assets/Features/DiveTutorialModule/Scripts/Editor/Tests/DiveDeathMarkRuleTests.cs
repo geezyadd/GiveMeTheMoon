@@ -11,20 +11,28 @@ namespace Features.DiveTutorialModule.Editor.Tests {
 
         [Test]
         public void WhenThePlayerDies_ThenThePlaceIsKept() =>
-            Assert.AreEqual(DEATH, DiveDeathMarkRule.Next(null, true, false, DEATH, ARRIVED));
+            Assert.AreEqual(DEATH, DiveDeathMarkRule.Next(null, true, false, DEATH, ARRIVED, true));
 
         [Test]
         public void WhenTheDeadBodyIsPutOnThePlatform_ThenThePlaceStays() =>
-            Assert.AreEqual(DEATH, DiveDeathMarkRule.Next(DEATH, true, true, PLATFORM, ARRIVED));
+            Assert.AreEqual(DEATH, DiveDeathMarkRule.Next(DEATH, true, true, PLATFORM, ARRIVED, true));
 
         [Test]
         public void WhenThePlayerIsBackAlive_ThenThePlaceStaysUntilTheyGetThere() {
-            Assert.AreEqual(DEATH, DiveDeathMarkRule.Next(DEATH, false, true, PLATFORM, ARRIVED));
-            Assert.IsNull(DiveDeathMarkRule.Next(DEATH, false, false, DEATH + Vector3.right * 5f, ARRIVED));
+            Assert.AreEqual(DEATH, DiveDeathMarkRule.Next(DEATH, false, true, PLATFORM, ARRIVED, true));
+            Assert.IsNull(DiveDeathMarkRule.Next(DEATH, false, false, DEATH + Vector3.right * 5f, ARRIVED, true));
         }
 
         [Test]
+        public void WhenThePlaceIsNotWorthGoingTo_ThenItIsForgotten() =>
+            Assert.IsNull(DiveDeathMarkRule.Next(DEATH, false, false, PLATFORM, ARRIVED, false));
+
+        [Test]
+        public void WhenThePlayerIsStillDead_ThenThePlaceStaysThoughNothingIsKnownToLieThereYet() =>
+            Assert.AreEqual(DEATH, DiveDeathMarkRule.Next(DEATH, true, true, PLATFORM, ARRIVED, false));
+
+        [Test]
         public void WhenThePlayerDiesAgain_ThenTheNewPlaceTakesOver() =>
-            Assert.AreEqual(PLATFORM, DiveDeathMarkRule.Next(DEATH, true, false, PLATFORM, ARRIVED));
+            Assert.AreEqual(PLATFORM, DiveDeathMarkRule.Next(DEATH, true, false, PLATFORM, ARRIVED, true));
     }
 }

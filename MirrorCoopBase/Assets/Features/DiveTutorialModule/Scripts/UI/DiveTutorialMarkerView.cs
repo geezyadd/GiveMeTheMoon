@@ -4,16 +4,18 @@ using Features.HintModule.UI;
 using UnityEngine;
 
 namespace Features.DiveTutorialModule.UI {
-    // A breathing ring over the rock with the step's lines to the right of it; at the screen's edge the ring alone,
+    // A breathing ring (or a skull) over the place with the step's lines to the right of it; at the screen's edge the icon alone,
     // with an arrow that points the way to turn.
     public sealed class DiveTutorialMarkerView : DiveTutorialMarkerViewBase {
         [SerializeField] private RectTransform _layer;
         [SerializeField] private RectTransform _marker;
+        [SerializeField] private CanvasGroup _markerGroup;
         [SerializeField] private RectTransform _ring;
+        [SerializeField] private RectTransform _skull;
         [SerializeField] private GameObject _arrow;
         [SerializeField] private RectTransform _rowRoot;
         [SerializeField] private HintRow _rowTemplate;
-        [Tooltip("How much the ring grows and shrinks, a share of its size.")]
+        [Tooltip("How much the icon grows and shrinks, a share of its size.")]
         [SerializeField, Range(0f, 0.5f)] private float _breathShare = 0.12f;
         [SerializeField, Min(0.1f)] private float _breathSeconds = 1.2f;
 
@@ -21,8 +23,15 @@ namespace Features.DiveTutorialModule.UI {
 
         private Canvas _canvas;
 
-        public override void SetMarkerVisible(bool isVisible) =>
-            _marker.gameObject.SetActive(isVisible);
+        public override void SetVisibility(float visibility) {
+            _marker.gameObject.SetActive(visibility > 0f);
+            _markerGroup.alpha = visibility;
+        }
+
+        public override void SetIcon(DiveTutorialMarkerIcon icon) {
+            _ring.gameObject.SetActive(icon == DiveTutorialMarkerIcon.Ring);
+            _skull.gameObject.SetActive(icon == DiveTutorialMarkerIcon.Skull);
+        }
 
         public override void Place(DiveTutorialMarkerPlacement placement) {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(_layer, placement.ScreenPosition, ReadEventCamera(),
@@ -44,8 +53,11 @@ namespace Features.DiveTutorialModule.UI {
             }
         }
 
-        private void Update() =>
-            _ring.localScale = Vector3.one * (1f + _breathShare * Mathf.Sin(Time.unscaledTime * 2f * Mathf.PI / _breathSeconds));
+        private void Update() {
+            Vector3 breath = Vector3.one * (1f + _breathShare * Mathf.Sin(Time.unscaledTime * 2f * Mathf.PI / _breathSeconds));
+            _ring.localScale = breath;
+            _skull.localScale = breath;
+        }
 
         // An overlay canvas takes screen points as they are; a camera canvas needs its camera.
         private Camera ReadEventCamera() {

@@ -31,7 +31,9 @@ an arrow to the side to turn to, without the lines. The ring's picture is `DiveT
   aim at, `DiveTutorialRockAim` tells whether the rope would hook that very rock now (by the rope's own `GrappleAim`; another rock under
   the crosshair, such as one far off in the field, does not move the marker).
 - `DiveTutorialModel` (`DataInstaller`) → `DiveTutorialHintSystem` puts the corner lines into HintModule's `GuideHintModel`;
-  `DiveTutorialMarkerSystem` places the marker each frame (`DiveTutorialMarkerProjection`, pure), drawn by
+  `DiveTutorialMarkerSystem` places every marker (rock, platform, place of death) on `IGameCameraService.CameraMoved`, never in a
+  `LateTick`: the camera moves after it and the marker would shake a frame behind (`DiveTutorialMarkerProjection`, pure, no jump at the
+  screen's edge). One no longer needed fades for `Marker Fade Seconds` 0.4 (`DiveTutorialMarkerFade`, pure). Drawn by
   `DiveTutorialMarkerView` in LobbyModule's `GameHudWindow.prefab`.
 - `DiveTutorialConfiguration_Default`: a row per step (hints, marks the rock) and the numbers.
 
@@ -66,10 +68,14 @@ it and waits for everyone. `Scripts/Gathering`:
 Checked on the host alone (called, on, jumped off, back, gathered); **not with two players**.
 
 ## The place of death (2026-12-21)
-`Scripts/Death`: each peer remembers where its own player died (`DiveDeathMarkSystem`, only while a dive run is on) and marks
-it with the same ring and edge arrow, without lines, once the player is back, until they are within `Death Mark Arrived
-Distance` (12 m) of it, die again (the new place takes over) or the run ends. The call to the platform goes before it.
-Hidden while a window has the controls. Nothing is synced or saved: gone after a rejoin.
+`Scripts/Death`: each peer remembers where its own player died (`DiveDeathMarkSystem`, only while a dive run is on) and, once the
+player is back, marks it with a skull (`DiveTutorialMarkerIcon.Skull`, `Sprites/DiveDeathSkull.png`, the `Skull` image next to the ring in
+`GameHudWindow.prefab`) and the edge arrow, without lines. Only while crystals hang within `Death Mark Drop Distance` 8 m of it
+(`DiveCrystalDropsModel` in DiveModule, the synced drops): a death with an empty pocket is not marked, and the mark goes when anyone
+takes them. It also goes once the player is within `Death Mark Arrived Distance` 12 m, or has not flown toward it for `Death Mark
+Idle Seconds` 60 (`DiveDeathMarkPatience`: faster than 1.5 m/s within `Death Mark Heading Degrees` 40 of the way starts the time over; it stands
+while a window such as the shop is open). A new death replaces the place; the end of the run forgets it, a rejoin too. The call to
+the platform goes first, the tutorial's rock last. Not shown while dead or while the controls are blocked.
 
 ## Assembly
 `Features.DiveTutorialModule` (layer 7: UpgradeModule, DiveModule, GrappleModule, HintModule, CameraModule, CharacterMovableModule, Mvp).
