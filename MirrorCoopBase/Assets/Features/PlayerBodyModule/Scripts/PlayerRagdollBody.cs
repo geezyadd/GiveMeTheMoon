@@ -478,7 +478,7 @@ namespace Features.PlayerBodyModule {
             _parts.Sampler.Tilt = stance.IsFlyingIn && _drift.Settings != null
                 ? _headFirstTurn.Step(isFlying, _ragdoll.AverageVelocity, _drift.Settings,
                     Mathf.Max(1f / Mathf.Max(stance.PoseTurnSeconds, 0.01f), _drift.Settings.HeadFirstTurnPerSecond), Time.deltaTime)
-                : _headFirstTurn.Step(isFlying, _ragdoll.AverageVelocity, _drift.Settings, Time.deltaTime);
+                : _headFirstTurn.Step(isFlying, _ragdoll.AverageVelocity + _drift.KeysTurnFlight, _drift.Settings, Time.deltaTime);
         }
     }
 }

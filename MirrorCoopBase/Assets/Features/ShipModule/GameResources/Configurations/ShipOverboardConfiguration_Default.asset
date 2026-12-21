@@ -18,6 +18,7 @@ MonoBehaviour:
     _moveKeysPush: 1
     _pushAcceleration: 2
     _maxPushSpeedMetersPerSecond: 2
+    _moveKeysTurnScale: 15
     _pushTurnPerSecond: 4
     _headFirstTurnPerSecond: 2
     _headFirstMinSpeedMetersPerSecond: 0.3

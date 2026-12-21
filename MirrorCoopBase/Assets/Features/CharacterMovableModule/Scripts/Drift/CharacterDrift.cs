@@ -18,6 +18,7 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
 
         private readonly CharacterDriftMotion _motion = new CharacterDriftMotion();
         private readonly CharacterDriftPushDirection _pushDirection = new CharacterDriftPushDirection();
+        private readonly CharacterDriftKeysTurn _keysTurn = new CharacterDriftKeysTurn();
 
         private CharacterInputBuffer _characterInputBuffer;
         private ILocalViewDirectionSource _localViewDirectionSource;
@@ -32,6 +33,8 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
         public bool IsOwnBody => _movable.isOwned;
         // The numbers of the last drift (null before the first one).
         public CharacterDriftSettings Settings => _settings;
+        // The flight the body turns by, on top of its real one: the move keys turn it more than they push it.
+        public Vector3 KeysTurnFlight => _keysTurn.Flight;
 
         [Inject]
         private void InjectDependencies(
@@ -51,6 +54,7 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
             if (IsDrifting == false || _movable.ActiveControls == null)
                 return;
 
+            _keysTurn.Step(ReadTurnDirection(), _settings, Time.fixedDeltaTime);
             // A copy: weightless, at the packets' velocity (see above).
             if (_movable.SimulatesSelf == false)
                 return;
@@ -72,6 +76,7 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
 
             _settings = settings;
             _pushDirection.Reset();
+            _keysTurn.Reset();
             _movable.SetDrifting(true);
         }
 
@@ -95,6 +100,19 @@ namespace Features.CharacterMovableModule.Scripts.Drift {
             _movable.isOwned == false && _movable.SimulatesSelf && _movable.ActiveControls is IDriftSteering steering
                 ? steering.DriftPushScale
                 : 1f;
+
+        // Where the move keys turn the body: the owner's along the view, a copy's from the packets, which have the keys
+        // only flat. Not on a rope's flight to a rock, which has its own poses; an AI body turns by its real flight.
+        private Vector3 ReadTurnDirection() {
+            if (_settings.MoveKeysPush == false || _movable.IsLaunched || _movable.IsKnockedDown
+                || _movable.SurfaceStance.IsActive)
+                return Vector3.zero;
+
+            if (_movable.isOwned)
+                return ReadPushDirection();
+
+            return _movable.SimulatesSelf ? Vector3.zero : _movable.ActiveControls.ReadWish();
+        }
 
         private Vector3 ReadPushDirection() {
             bool doKeysPush = _settings.MoveKeysPush || _driftPushScaleModel.IsForcedOn;

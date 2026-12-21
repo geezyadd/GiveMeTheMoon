@@ -224,7 +224,9 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
   owner, the server for an AI body) the speed fades to a slow drift, while a copy keeps the velocity its packets
   bring (since 2026-12-03: a copy fading on its own between packets shook in a fast flight), the owner's
   move keys push it weakly, 2 m/s² up to 2 m/s along the view (`Move Keys Push` in `ShipOverboardConfiguration_Default`, off on 2026-12-20,
-  on again since 2026-12-21; the rope and the backpack are the ways to fly fast). The debug window's Flight → "Fly with the move keys" checkbox (`Debug/ShipOverboardDebugSystem`, off at the start, this
+  on again since 2026-12-21; the rope and the backpack are the ways to fly fast). They turn it much more than they push it, as in the old
+  fast flight: the pose turns by the flight a push 15 times stronger would give (`Move Keys Turn Scale`, `CharacterDriftKeysTurn`; not on
+  the rope's flight to a rock; another player's copy has the keys only flat, so it does not see the turn up or down). The debug window's Flight → "Fly with the move keys" checkbox (`Debug/ShipOverboardDebugSystem`, off at the start, this
   peer only) makes that push 10 times stronger in the editor and development builds (not while it lies limp in a knockdown); the ragdoll turns smoothly to fly head first (PlayerBodyModule), the more the faster it flies: upright below `Head First Min Speed` 0.3 m/s, fully head first from `Head First Full Speed` 6 m/s (since 2026-12-19; before, fully head first from 0.3 m/s and a slower body kept its turn, so a slow flight swapping sides swung the body half a turn over). The fall kill
   skips a drifter (`IShipOverboardQuery`). Ends also on death (`ShipRunRiderService.ServerReleaseRider`). Not restored
   on a rejoin.
