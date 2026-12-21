@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Features.DiveModule.Planet;
 using Features.DiveModule.ShopArrival;
+using Features.ShipModule.Scripts.Overboard;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -20,11 +21,14 @@ namespace Features.DiveModule {
 
         private readonly DiveAsteroidLayout _layout = new();
         private DiveAsteroidFieldConfiguration _configuration;
+        private ILooseBodyDrift _looseBodyDrift;
         private bool _isLaidOut;
 
         [Inject]
-        private void InjectDependencies(DiveAsteroidFieldConfiguration configuration, DiveFieldPlaceModel place) {
+        private void InjectDependencies(DiveAsteroidFieldConfiguration configuration, DiveFieldPlaceModel place,
+            ILooseBodyDrift looseBodyDrift) {
             _configuration = configuration;
+            _looseBodyDrift = looseBodyDrift;
             place.Centre = transform.position;
         }
 
@@ -39,7 +43,14 @@ namespace Features.DiveModule {
                 _path.LayOut(_configuration, transform.position, _remains.IsClear);
             });
             foreach (DiveAsteroidPlacement placement in placements)
-                _spawner.ServerSpawn(placement);
+                SpawnWeightless(placement);
+        }
+
+        // Weightless at once: left to the overboard check, the rocks fell some metres off their places first.
+        private void SpawnWeightless(DiveAsteroidPlacement placement) {
+            Rigidbody body = _spawner.ServerSpawn(placement);
+            if (body != null)
+                _looseBodyDrift.ServerStartDrift(body);
         }
 
         private bool IsFree(Vector3 point, float radius) =>

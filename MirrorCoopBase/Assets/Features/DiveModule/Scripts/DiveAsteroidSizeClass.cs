@@ -13,8 +13,8 @@ namespace Features.DiveModule {
         [SerializeField, Min(0)] private int _count;
         [SerializeField, Min(0.1f)] private float _minSize;
         [SerializeField, Min(0.1f)] private float _maxSize;
-        [Tooltip("Where in the field the kind lies, as shares of the way from its inner radius (0) to its outer (1): most " +
-            "rocks in the middle of the range, fewer and fewer toward its ends. Ranges of two kinds may overlap.")]
+        [Tooltip("Where in the field the kind lies, as shares of the way from its inner radius (0) to its outer (1): evenly " +
+            "over the range in the chains, mostly in its middle between them. Ranges of two kinds may overlap.")]
         [SerializeField] private Vector2 _distanceShare;
         [Tooltip("The kind lies in the chains that lead out of the platform; off: scattered to all sides between them.")]
         [SerializeField] private bool _isInChains;

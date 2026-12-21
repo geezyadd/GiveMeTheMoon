@@ -17,12 +17,12 @@ MonoBehaviour:
   _outerRadius: 140
   _chainCount: 4
   _chainMaxHeight: 0.75
-  _chainSpread: {x: 3, y: 13}
-  _chainSpiralAngle: 36
-  _chainSpiralTurns: 2
-  _chainStepGrowth: 10
+  _chainSpread: {x: 2, y: 8}
+  _chainSpiralAngle: 60
+  _chainSpiralOpening: 0.5
+  _chainSpiralTurns: 1.5
   _chainStrayShare: 0.2
-  _minGap: 1
+  _minGap: 5
   _healthPerMeter: 30
   _brokenTint: {r: 1, g: 1, b: 1, a: 1}
   _maxCracks: 8
@@ -116,7 +116,7 @@ MonoBehaviour:
   _collectPitchResetSeconds: 2
   _sizeClasses:
   - _name: Small
-    _count: 20
+    _count: 40
     _minSize: 1.5
     _maxSize: 2.5
     _distanceShare: {x: 0, y: 1}
@@ -132,10 +132,10 @@ MonoBehaviour:
     _crystalPrice: 0
     _veinCount: 0
   - _name: Medium
-    _count: 20
+    _count: 40
     _minSize: 2.5
     _maxSize: 3.5
-    _distanceShare: {x: 0.15, y: 0.9}
+    _distanceShare: {x: 0.05, y: 0.95}
     _isInChains: 1
     _mass: 800
     _driftLinearDamping: 1.2
@@ -164,10 +164,10 @@ MonoBehaviour:
     _crystalPrice: 0
     _veinCount: 0
   - _name: Crystal T0
-    _count: 30
+    _count: 60
     _minSize: 2.5
     _maxSize: 3
-    _distanceShare: {x: 0, y: 0.35}
+    _distanceShare: {x: 0, y: 0.2}
     _isInChains: 1
     _mass: 800
     _driftLinearDamping: 1.2
@@ -180,10 +180,10 @@ MonoBehaviour:
     _crystalPrice: 1
     _veinCount: 0
   - _name: Crystal T1
-    _count: 20
+    _count: 50
     _minSize: 4
     _maxSize: 4.6
-    _distanceShare: {x: 0.1, y: 0.5}
+    _distanceShare: {x: 0.07, y: 0.4}
     _isInChains: 1
     _mass: 800
     _driftLinearDamping: 1.2
@@ -196,10 +196,10 @@ MonoBehaviour:
     _crystalPrice: 2
     _veinCount: 1
   - _name: Crystal T2
-    _count: 20
+    _count: 45
     _minSize: 6
     _maxSize: 7.2
-    _distanceShare: {x: 0.28, y: 0.7}
+    _distanceShare: {x: 0.25, y: 0.55}
     _isInChains: 1
     _mass: 6500
     _driftLinearDamping: 1.2
@@ -212,10 +212,10 @@ MonoBehaviour:
     _crystalPrice: 3
     _veinCount: 2
   - _name: Crystal T3
-    _count: 10
+    _count: 24
     _minSize: 9
     _maxSize: 10.5
-    _distanceShare: {x: 0.52, y: 0.85}
+    _distanceShare: {x: 0.5, y: 0.75}
     _isInChains: 1
     _mass: 20000
     _driftLinearDamping: 1.2
@@ -228,10 +228,10 @@ MonoBehaviour:
     _crystalPrice: 5
     _veinCount: 3
   - _name: Crystal T4
-    _count: 10
+    _count: 8
     _minSize: 13.5
     _maxSize: 15.5
-    _distanceShare: {x: 0.82, y: 1}
+    _distanceShare: {x: 0.8, y: 1}
     _isInChains: 1
     _mass: 65000
     _driftLinearDamping: 1.2

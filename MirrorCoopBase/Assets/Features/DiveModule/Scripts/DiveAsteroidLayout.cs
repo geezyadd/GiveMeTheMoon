@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace Features.DiveModule {
     // Lays the field out from its configuration. The kinds that lie in chains are dealt out to the chains in turn and
-    // stand in a row along each chain's spiral (DiveAsteroidSpiral), ordered by their own distance ranges, so a chain
-    // leads from small rocks by the platform to huge ones at its far end. The other kinds and a share of the chains' ones
+    // stand along each chain's spiral (DiveAsteroidSpiral), every kind spread evenly over its own range of distances, so a
+    // chain leads from small rocks by the platform to huge ones at its far end and each belt holds the rocks meant for it. The other kinds and a share of the chains' ones
     // (the strays) fill the space between: a ball round the centre, but not its middle, each rock in its kind's range of
     // distances and on the side where it is emptiest, largest first.
     // All are kept apart by the gap. A spot that does not fit after a number of tries is skipped (it can also ask the
@@ -36,17 +36,18 @@ namespace Features.DiveModule {
             int dealt = 0;
             for (int classIndex = 0; classIndex < configuration.SizeClasses.Length; classIndex++) {
                 DiveAsteroidSizeClass sizeClass = configuration.SizeClasses[classIndex];
-                for (int i = Strays(configuration, sizeClass); i < sizeClass.Count; i++)
+                int inChains = sizeClass.Count - Strays(configuration, sizeClass);
+                for (int i = 0; i < inChains; i++)
                     rows[dealt++ % rows.Length].Add(new ChainRock(classIndex,
-                        RandomShare(field.Random, sizeClass.DistanceShare)));
+                        EvenShare(field.Random, sizeClass.DistanceShare, i, inChains)));
             }
 
             for (int chain = 0; chain < rows.Length; chain++) {
                 List<ChainRock> row = rows[chain];
-                row.Sort((a, b) => a.Order.CompareTo(b.Order));
+                row.Sort((a, b) => a.Share.CompareTo(b.Share));
                 var spiral = new DiveAsteroidSpiral(configuration, chain, turn);
-                for (int i = 0; i < row.Count; i++)
-                    PlaceInChain(field, spiral, spiral.ShareOf(i, row.Count), row[i].ClassIndex);
+                foreach (ChainRock rock in row)
+                    PlaceInChain(field, spiral, rock.Share, rock.ClassIndex);
             }
         }
 
@@ -117,6 +118,10 @@ namespace Features.DiveModule {
             return new Vector3(Mathf.Cos(angle) * flat, height, Mathf.Sin(angle) * flat);
         }
 
+        // One random place in each of the equal parts the range is cut into: no bare stretch and no crowd.
+        private static float EvenShare(System.Random random, Vector2 range, int index, int count) =>
+            Mathf.Lerp(range.x, range.y, (index + (float)random.NextDouble()) / count);
+
         // The mean of two even draws: most often in the middle of the range, seldom at its ends.
         private static float RandomShare(System.Random random, Vector2 range) =>
             (Range(random, range.x, range.y) + Range(random, range.x, range.y)) * 0.5f;
@@ -127,14 +132,14 @@ namespace Features.DiveModule {
         private static float Range(System.Random random, float min, float max) =>
             min + (float)random.NextDouble() * (max - min);
 
-        // A rock of a chain before it has its place: the smaller the order, the nearer to the platform it stands.
+        // A rock of a chain before it has its place. Share: how far along the chain it stands, 0 by the platform.
         private readonly struct ChainRock {
             public readonly int ClassIndex;
-            public readonly float Order;
+            public readonly float Share;
 
-            public ChainRock(int classIndex, float order) {
+            public ChainRock(int classIndex, float share) {
                 ClassIndex = classIndex;
-                Order = order;
+                Share = share;
             }
         }
 

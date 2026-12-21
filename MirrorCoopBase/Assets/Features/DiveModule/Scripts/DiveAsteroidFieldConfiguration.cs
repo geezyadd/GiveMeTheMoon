@@ -26,10 +26,11 @@ namespace Features.DiveModule {
         [Tooltip("How wide a chain's spiral opens by its far end: degrees off its axis, seen from the platform. 0 makes " +
             "the chains straight lines.")]
         [SerializeField, Range(0f, 80f)] private float _chainSpiralAngle = 36f;
+        [Tooltip("How soon the spiral opens: 1 evenly all the way (its first turns lie in one heap by the platform, where most rocks " +
+            "are), less opens it wide right away.")]
+        [SerializeField, Range(0.2f, 1f)] private float _chainSpiralOpening = 0.5f;
         [Tooltip("How many times a chain winds round its axis from the platform to its far end.")]
         [SerializeField, Min(0f)] private float _chainSpiralTurns = 2f;
-        [Tooltip("How many times longer the step between two rocks of a chain is at its far end than by the platform.")]
-        [SerializeField, Min(0.1f)] private float _chainStepGrowth = 10f;
         [Tooltip("This share of every chain kind's rocks leaves the chains and fills the emptiest places between them, " +
             "at its own kind's distance. 0: all stand in the chains.")]
         [SerializeField, Range(0f, 1f)] private float _chainStrayShare = 0.2f;
@@ -206,8 +207,8 @@ namespace Features.DiveModule {
         public float ChainMaxHeight => _chainMaxHeight;
         public Vector2 ChainSpread => _chainSpread;
         public float ChainSpiralAngle => _chainSpiralAngle;
+        public float ChainSpiralOpening => _chainSpiralOpening;
         public float ChainSpiralTurns => _chainSpiralTurns;
-        public float ChainStepGrowth => _chainStepGrowth;
         public float ChainStrayShare => _chainStrayShare;
         public float OuterRadius => _outerRadius;
         public float MinGap => _minGap;

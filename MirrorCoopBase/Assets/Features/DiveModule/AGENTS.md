@@ -23,15 +23,17 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   hid behind the near ones seen from the station, and first an even ball, which looked like noise).**
   `DiveAsteroidChains` (pure) gives the axes: `Chain Count` directions out of the platform, each next one turned by the
   golden angle and at another height, up to `Chain Max Height` (about 49 degrees) up and down. `DiveAsteroidSpiral`
-  (pure) winds each chain round its axis: seen from the platform it opens evenly to `Chain Spiral Angle` (36 degrees off
-  the axis) in `Chain Spiral Turns` (2), so every turn lies outside the one before it, while it leads from the inner to
-  the outer radius. Angle 0 gives straight lines back.
-- A size class with `Is In Chains` is dealt out to the chains in turn; a chain's rocks stand in a row along its curve,
-  ordered by a random draw from their class's `Distance Share` (here only the order, not the distance itself), so it goes
-  from small rocks to huge ones. The step between two rocks grows along the way (`Chain Step Growth`, 10 times longer at
-  the far end), which keeps the first crystal rocks near the platform. `Chain Spread` (3 m by the platform, 13 m at the
-  end) moves each one off its place: with 0.5 and 1.5 m the row looked drawn with a ruler. A rock with no room by its
+  (pure) winds each chain round its axis: seen from the platform it opens to `Chain Spiral Angle` (60 degrees off
+  the axis since 2026-12-21, was 36) in `Chain Spiral Turns` (1.5, was 2), so every turn lies outside the one before it, while it leads
+  from the inner to the outer radius. `Chain Spiral Opening` (0.5; 1 = evenly, as before) opens it wide right by the platform: opened evenly,
+  the first turns lay in one heap there, where most rocks are. Angle 0 gives straight lines back.
+- A size class with `Is In Chains` is dealt out to the chains in turn and spread evenly over its own `Distance Share`
+  (since 2026-12-20; before that the share gave only the order and `Chain Step Growth`, now gone, the places), so a kind
+  lies where its numbers say. `Chain Spread` (2 m by the platform, 8 m at the
+  end, was 3 and 13) moves each one off its place: with 0.5 and 1.5 m the row looked drawn with a ruler. A rock with no room by its
   place (the shop's flight way, the remains) looks for one farther and farther off it.
+- The field drops every rock into the weightless drift as it spawns it (`ILooseBodyDrift`, since 2026-12-21): left to the overboard
+  check, all of them fell about 3 m off their places first, some 15 m, into their neighbours.
 - **Between the spirals** lie the plain Small rocks and `Chain Stray Share` (0.2; at 0.3 the spirals dissolve) of every chain kind's rocks: to all sides
   of a ball, each rock at its own kind's `Distance Share` of the way from the inner to the outer radius (most in the
   middle of the range), on the emptiest of 24 random sides, largest first. Share 0 puts them all back into the chains.
@@ -181,8 +183,12 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 - `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 171 (since 2026-12-18, was 1: as many rocks above as below), ball 20–140 m (since 2026-12-20, was 180) from the platform's
   centre (since 2026-12-18, was a ring 15–80 m, height ±15 m; the inner radius counts to a rock's edge and keeps the
   rocks out of the platform's gravity, 8 m over its floor; keep the outer one under the overboard limits, 900 m since 2026-12-19, was 220, past which rocks are removed and players put back); distance
-  shares T0 0–0.35, T1 0.1–0.5, T2 0.28–0.7, T3 0.52–0.85, T4 0.82–1 (counts 30 / 20 / 20 / 10 / 10, since 2026-12-20),
-  Small 0–1 (20, scattered), Medium 0.15–0.9 (20, in the chains); gap 1 m; size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 1.5–2.5 m, 240 kg (was 0.8–1.5 m, 45 kg); Medium
+  shares T0 0–0.2, T1 0.07–0.4, T2 0.25–0.55, T3 0.5–0.75, T4 0.8–1 (counts 60 / 50 / 45 / 24 / 8; since 2026-12-20, was
+  0–0.35, 0.1–0.5, 0.28–0.7, 0.52–0.85, 0.82–1 with 30 / 20 / 20 / 10 / 10),
+  Small 0–1 (40, was 20, scattered), Medium 0.05–0.95 (40, was 20, in the chains), both there to hook on.
+  **Belts for a crew of four:** each belt pays for the upgrades the next one needs. All the crystals within a distance
+  against what four players pay for every upgrade up to a level: 45 m 286 / 260 (level 1), 75 m 1733 / 1420 (level 2),
+  110 m 4107 / 3620 (level 3), the whole field 6004 / 4660 (the whole shop). Keep it so when a price, a rope or a count changes; gap 5 m (since 2026-12-21, was 1: rocks grew together into heaps of up to 31); size classes (the player's body weighs 305 kg; since 2026-12-18 the plain rocks only fill the picture next to 90 crystal rocks: Small 35, Medium 20, Large 0, were 70 / 40 / 12): Small 35 × 1.5–2.5 m, 240 kg (was 0.8–1.5 m, 45 kg); Medium
   20 × 2.5–3.5 m, 800 kg; Large 0 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
 
