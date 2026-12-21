@@ -5,8 +5,11 @@ here, not in the root file.
 
 ## The idea
 The space-dive prototype's rope (2026-12-13). A press of the right mouse button casts a ray from the camera: a hit
-hooks the rope there (over the old hook if there was one). **R lets go of the rope at once**, wherever it is hooked and
-wherever the player looks (since 2026-12-20, was Q on a hook the player aimed at; Q only drops the item in the hand now).
+hooks the rope there. **In flight the rope holds only while the button is held** (since 2026-12-22: letting go of it
+lets go of the rope; before, a click hooked and the rope stayed). **Standing on a rock the button can be let go**: the
+player stays and walks, and a new press hooks the next target from there. **The jump key (Space) on the rock pushes off**
+along the surface's normal at `Jump Off Speed` 6 m/s and lets go (`PlayerGrapple.JumpOff`). R no longer does anything
+for the rope (2026-12-22, the user found it unintuitive; it let go since 2026-12-20, Q before that).
 A shot that hooks nothing, too far or into the empty, throws the rope out and back (`GrappleMiss`). The rope's length is the distance at the
 hook, so it only pulls once something moves away: the player and a loose rock are pulled toward each other, the lighter
 one moves more. No reel, no sound yet.
@@ -31,16 +34,29 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
 - `PlayerGrappleInput` (on `DummyPlayer`; owner only): listens to the `HandHold` input action (the right mouse button;
-  the generated input is not renamed) and the `Reload` action (R; nothing in the dive has a magazine, and a weapon
-  without one ignores it); refused while the controls are blocked or the cursor is free. **Every hook takes a press of its
-  own** (since 2026-12-20: a held button used to hook whatever the crosshair found once the rock broke, and to hop to
-  another rock while drilling; players were carried off to rocks they did not choose).
+  the generated input is not renamed) and the `Jump` action (Space: on a rock, `JumpOff`; elsewhere it is the
+  movement's and the backpack's); a press is refused while the controls are blocked or the cursor is free. **Every hook takes a
+  press of its own** (since 2026-12-20: a held button used to hook whatever the crosshair found once the rock broke, and
+  to hop to another rock while drilling; players were carried off to rocks they did not choose). Letting go of the button
+  lets go of the rope (`PlayerGrapple.LetGo`, at once on the owner's peer), also of a hook the server has not confirmed
+  yet: its release reaches the server after the hook; not while the player stands on the rock it planted on
+  (`PlayerGrapple.IsStandingOnRock`), unless this very press hooked something new.
 - `GrappleMiss` (NetworkBehaviour on `DummyPlayer`, its line is the child `GrappleMissLine`; since 2026-12-20): the rope
   flies out to its `Reach` (at most `Miss Max Length` 130 m), hangs, and is sucked back, 0.18 + 0.12 + 0.25 s
   (`GrappleMissMotion`, pure); no new shot meanwhile. The owner sees it at once, the others by an RPC. A rope already
   hooked stays hooked. The ray skips the
   player's own object; its ragdoll limbs (root `Hero`, not under the player object) are kept off by `Aim Mask`
-  (everything but `PlayerRagdoll`, `Sky`, `Ignore Raycast`). Another player is hooked by its capsule as a fixed point.
+  (everything but `PlayerRagdoll`, `Sky`, `Ignore Raycast`).
+- **Hooking a crewmate (since 2026-12-22)**: to reach a player who fainted without air. The awake ragdoll's capsule has
+  no colliders, so a player could not be hooked at all. `GrappleCrewmateAim` (owner's peer) sweeps the
+  `Crewmate Aim Mask` (the `PlayerRagdoll` layer) along the aim line with the rocks' assist (radius and degrees), nearer
+  than the rope's own hit; a limb belongs to the player whose visible body is nearest to it (within `Crewmate Limb Reach`
+  2 m), the player's own limbs are skipped. Any living player can be hooked (the user's pick, not only one in trouble).
+  The hook is the player itself: on every peer the rope holds that player's `Origin` (the visible body's chest), not the
+  player object, which trails a flying body and lies apart from a limp one (`PlayerGrapple.PointOn`); the server checks
+  the reach the same way. The rope pulls only the hooking player (another player is a fixed point for `GrapplePull`). The
+  server refuses a dead player as a target, and `GrappleDeathRelease` lets go of a rope whose player target died
+  (`target_died` in the run log): it would drag its owner to the platform after the body.
 - `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass,
   times the player's backpack; the rope upgrade no longer pulls harder (since 2026-12-20)
   and the puller's backpack `PullMultiplier` (since 2026-12-15, [BackpackModule](../BackpackModule/AGENTS.md), not sold now);
@@ -57,13 +73,14 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   the drawn (interpolated) chest bone, inside the body however it turns, not the rope's physics origin, whose step-to-step jumps made the
   line shake against the body (2 cm a frame against 0.05, 2026-12-15). The aimed rope no longer turns red-orange
   (removed 2026-12-17 with `Aimed Line Color`).
-- **Standing on the rock (since 2026-12-17)**: the right mouse button held for `Plant Hold
-  Seconds` (0.2) after it hooked a rock (a `DiveAsteroid`) plants the feet at the hook, however far it is; a click only
-  hooks and the rope pulls as before (since 2026-12-19; before, the drill fired at the hooked rock planted them, now the
-  drill only bores). `PlayerGrappleInput` asks `PlayerGrapple.RequestPlant` with the point and normal in the rock's local
+- **Standing on the rock (since 2026-12-17)**: the right mouse button still held once it hooked a rock (a
+  `DiveAsteroid`, after `Plant Hold Seconds`: 0 since 2026-12-22, was 0.2) plants the feet at the hook, however far it
+  is: a press flies the player straight there. Letting go of the button before landing lets go of the rope, unless the
+  feet are about to land (`PlayerGrapple.IsLandingOnRock`: within `Landing Keep Seconds` 0.3 at the body's speed or
+  `Landing Keep Distance` 2 m of the standing spot); then the player lands and stands as if it were held. `PlayerGrappleInput` asks `PlayerGrapple.RequestPlant` with the point and normal in the rock's local
   space; the server puts it in the synced `GrappleAnchor` (`IsPlanted`, `PlantPoint`, `PlantNormal`), so a late joiner
-  sees it. The plant's hold flings the body there, faster than the rope's reel; letting go of the button on the way
-  changes nothing. Hooking anew ends the plant. While planted the rope
+  sees it. The plant's hold flings the body there, faster than the rope's reel; letting go of the button on the
+  way lets go of the rope and the plant, once standing it does not (Space jumps off). Hooking anew ends the plant. While planted the rope
   does not pull (`GrapplePull`); `GrapplePlantHold` (owner, each physics step) holds the body at the planted point plus
   `Plant Stand Height` along the normal with a damped spring riding the rock (`GrapplePlantSpring`); `GrapplePlantTilt`
   (every peer, each frame) turns the body's up to the normal by the least turn and back upright after
@@ -130,19 +147,11 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   a touch at about `Vault Landing Speed` 9 m/s: braking to the crest first and turning over there looked like hanging. Own speed: the reel's, or `Vault Push Speed` 16 m/s with the keys.
   `GrapplePull` and `GrappleLaunch` keep out meanwhile. Until the jump `FloorLanding.IsClimbing` keeps the floor landing
   off, then the landing takes the body and the rope lets go as after any flight in. Stuck for 0.7 s, it ends and the next
-  look may find another way. R lets go halfway. Behind the shop there is little floor: the landed body bumps into the van.
+  look may find another way. Letting go of the button lets go halfway. Behind the shop there is little floor: the landed body bumps into the van.
 - `GrappleFlightDance` (on `DummyPlayer`, every peer): while the rope is hooked to a rock, tells PlayerAnimationModule how
   long the flight to it still takes (`GrappleRope.FlightSeconds`: the distance at the reel's speed, or at the body's own
   when that is higher), so a long flight shows a flight pose from its start, and sets `FlightSeed` from the hook's
   `PullTime`, which picks the random pose; 0 seconds with no rock hooked.
-- **Hauling (since 2026-12-21)**: `GrappleTow` (NetworkBehaviour on `DummyPlayer`): adrift, with the rope taut on a loose body,
-  the move keys pull away from it with `Tow Acceleration` 10 m/s² (about 3000 N a player, on top of the drift's 2 m/s²; before,
-  that 600 N was all, and two players moved a rock no more than one) up to `Tow Max Speed` 5 m/s (`GrappleTowPush`, pure; nothing sideways or
-  toward the load). The pulls of several ropes add up. A client reports how hard its rope pulls (`CmdReportPull`, every `Haul Send
-  Seconds`), and `GrapplePull` on the server uses that while it is fresh (`Haul Report Seconds`): the server sees the client's body late
-  and found its rope almost slack. DiveModule's heavy crystal: its rope is `Haul Length` 7 m long however near it was hooked
-  (`PlayerGrapple.LengthNow`), so that it hangs behind the camera, and takes at most its `Most Rope Pull` from one rope.
-  Checked on the host with a fake second player: 0.36 m/s alone, 2.3 m/s with the second rope. **Not checked with a real client.**
 - **Reel-in (since 2026-12-16)**: a rope hooked within `Reeled Length` keeps the hook distance as its length (pulls only
   once something moves away, as before); one hooked farther reels in at `Reel Speed` down to `Reeled Length`
   (`GrappleRope.LengthAfter`). A longer rope is a faster one (since 2026-12-20): it reels in its whole `Reach` within

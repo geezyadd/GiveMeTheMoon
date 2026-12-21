@@ -1,6 +1,7 @@
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.DiveModule;
+using Features.PlayerLifeModule.Scripts;
 using Features.PlayerReplicaModule;
 using Features.RunLogModule.Contracts;
 using Features.UpgradeModule;
@@ -96,15 +97,6 @@ namespace Features.GrappleModule {
                 ? float.PositiveInfinity
                 : _upgrades.ValueOf(_configuration.ReachUpgrade);
 
-        // How long the rope to this target is now, metres.
-        public float LengthNow(NetworkIdentity target) {
-            double seconds = NetworkTime.time - Anchor.PullTime;
-            float reelSpeed = _rope.ReelSpeedOf(Reach);
-            return target != null && target.TryGetComponent(out DiveHeavyCrystal _)
-                ? _rope.HaulLengthAfter(Anchor.Length, seconds, reelSpeed)
-                : _rope.LengthAfter(Anchor.Length, seconds, reelSpeed);
-        }
-
         public bool IsInReach(Vector3 worldPoint) =>
             Vector3.Distance(Origin, worldPoint) <= Reach;
 
@@ -126,6 +118,33 @@ namespace Features.GrappleModule {
 
             _letGoPullTime = Anchor.PullTime;
             RequestRelease();
+        }
+
+        // Landed on the rock the rope planted the feet on: the rope is no longer needed to stay there.
+        public bool IsStandingOnRock =>
+            Anchor.IsPlanted && IsPulling && _movable.SurfaceStance.IsStanding;
+
+        // Standing on the planted rock, or about to land on it: letting go of the button keeps the rope then.
+        public bool IsLandingOnRock {
+            get {
+                if (IsStandingOnRock)
+                    return true;
+                if (TryGetPlant(out Vector3 point, out Vector3 normal) == false)
+                    return false;
+
+                float distance = Vector3.Distance(Body.Position, point + normal * _configuration.PlantStandHeight);
+                return distance <= _configuration.LandingKeepDistance
+                    || distance <= Body.Velocity.magnitude * _configuration.LandingKeepSeconds;
+            }
+        }
+
+        // The owner's peer: lets go of the rock it stands on and pushes the body off it along the surface's normal.
+        public void JumpOff() {
+            if (IsStandingOnRock == false || TryGetPlant(out _, out Vector3 normal) == false)
+                return;
+
+            LetGo();
+            Body.AddVelocityChange(normal * _configuration.JumpOffSpeed);
         }
 
         // Plants the player's feet on the hooked rock, at any distance: the plant's hold flings the body there. Point and
@@ -172,9 +191,16 @@ namespace Features.GrappleModule {
             if (TryFindSpawned(Anchor.TargetNetId, out target) == false)
                 return false;
 
-            point = target.transform.TransformPoint(Anchor.Point);
+            point = PointOn(target, Anchor.Point);
             return true;
         }
+
+        // On a player the rope holds the visible body's chest: the player object (the capsule) trails behind a flying
+        // body and lies apart from a limp one.
+        private static Vector3 PointOn(NetworkIdentity target, Vector3 localPoint) =>
+            target.TryGetComponent(out PlayerGrapple player)
+                ? player.Origin
+                : target.transform.TransformPoint(localPoint);
 
         // The reason goes to the run's log.
         [Server]
@@ -192,9 +218,9 @@ namespace Features.GrappleModule {
             if (targetNetId != GrappleAnchor.NO_TARGET && TryFindSpawned(targetNetId, out target) == false)
                 return;
 
-            Vector3 worldPoint = target != null ? target.transform.TransformPoint(point) : point;
+            Vector3 worldPoint = target != null ? PointOn(target, point) : point;
             float distance = Vector3.Distance(Origin, worldPoint);
-            if (target == netIdentity || distance > Reach + _configuration.ReachServerSlack)
+            if (target == netIdentity || distance > Reach + _configuration.ReachServerSlack || IsDeadPlayer(target))
                 return;
 
             double pullTime = NetworkTime.time + (hopsFirst ? _configuration.LaunchPullDelaySeconds : 0f);
@@ -229,6 +255,11 @@ namespace Features.GrappleModule {
 
             _anchor = _anchor.WithWalk(point, normal.normalized, hookPoint);
         }
+
+        // A dead player's body is gone until they are back on the platform.
+        private static bool IsDeadPlayer(NetworkIdentity target) =>
+            target != null && target.TryGetComponent(out PlayerLifeBody body) && body.Life != null
+            && body.LifeState == PlayerLifeState.Dead;
 
         private static bool TryFindSpawned(uint netId, out NetworkIdentity identity) {
             bool isFound = NetworkServer.active

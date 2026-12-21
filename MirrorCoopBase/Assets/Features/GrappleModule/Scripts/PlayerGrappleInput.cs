@@ -8,13 +8,14 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.GrappleModule {
-    // On the owner's peer. A press of the grapple button (the right mouse button) casts a ray from the camera: a hit
-    // hooks the rope there, over the old hook if there was one; a miss, or a hit past the rope's reach, only throws the
-    // rope out and back (GrappleMiss) and leaves the old hook. Every hook takes a press of its own. A click only hooks:
-    // the rope pulls. Held for Plant Hold Seconds on a rock, it also plants the feet at the hook: the player flies there
-    // fast and stands on the rock. The release button (R, the Reload action: nothing in the dive reloads) lets go of the
-    // rope at once, wherever it is hooked and wherever the player looks. Refused while the controls are blocked or the
-    // cursor is free.
+    // On the owner's peer. The rope holds only while the grapple button (the right mouse button) is held: a press casts a
+    // ray from the camera and a hit hooks the rope there; a miss, or a hit past the rope's reach, only throws the rope out
+    // and back (GrappleMiss). Every hook takes a press of its own. Held for Plant Hold Seconds on a rock, it also plants
+    // the feet at the hook: the player flies there fast and stands on the rock. Letting go of the button in flight lets go
+    // of the rope; standing on the rock the player stays and walks, and a new press hooks the next target from there. The
+    // jump key on the rock pushes off it and lets go. Another player's visible body under the crosshair is hooked too (GrappleCrewmateAim): the
+    // rope pulls the player to them, to bring air to one who fainted. A press is refused while the controls are blocked
+    // or the cursor is free.
     public sealed class PlayerGrappleInput : MonoBehaviour {
         // Where a shot into the empty is aimed along the view, metres: far enough for the rope to look straight.
         private const float EMPTY_AIM_DISTANCE = 500f;
@@ -24,12 +25,17 @@ namespace Features.GrappleModule {
         [SerializeField] private GrappleLaunch _launch;
 
         private GrappleAim _aim;
+        private GrappleCrewmateAim _crewmateAim;
         private IInputService _inputService;
         private IGameCameraService _gameCameraService;
         private PlayerControlBlockModel _playerControlBlockModel;
         private CursorModel _cursorModel;
         private GrappleConfiguration _configuration;
         private bool _isGrappleHeld;
+        // This press asked for a hook, and the anchor's pull time when it did: until the anchor changes the server has
+        // not answered, and the old plant on a rock may still be the anchor.
+        private bool _hasHookedThisPress;
+        private double _pullTimeAtHook;
         // The last hook on a rock, which the button still held will plant the feet at (both in the rock's space).
         private NetworkIdentity _plantRock;
         private Vector3 _plantPoint;
@@ -48,15 +54,16 @@ namespace Features.GrappleModule {
 
         private void Start() {
             _aim = new GrappleAim(_configuration, _grapple.netIdentity);
+            _crewmateAim = new GrappleCrewmateAim(_configuration, _grapple.netIdentity);
             _inputService.HandHold.Started += OnGrapplePressed;
             _inputService.HandHold.Canceled += OnGrappleReleased;
-            _inputService.Reload.Started += OnReleasePressed;
+            _inputService.Jump.Started += OnJumpPressed;
         }
 
         private void OnDestroy() {
             _inputService.HandHold.Started -= OnGrapplePressed;
             _inputService.HandHold.Canceled -= OnGrappleReleased;
-            _inputService.Reload.Started -= OnReleasePressed;
+            _inputService.Jump.Started -= OnJumpPressed;
         }
 
         // Still held long enough after the hook on a rock: fly there and stand on it. Once a hook.
@@ -77,12 +84,17 @@ namespace Features.GrappleModule {
         private bool IsInputAllowed() =>
             _playerControlBlockModel.IsBlocked == false && _cursorModel.IsFreeCursorRequested == false;
 
-        private void OnReleasePressed() {
-            if (_grapple.isOwned == false || IsInputAllowed() == false)
+        // Standing on the rock this very press flew to (or a press that hooked nothing new): the player stays. A hook
+        // still on its way is let go, or it would hold the player with the button up once it arrives.
+        private bool IsHookOfThisPressConfirmed() =>
+            _hasHookedThisPress == false || _grapple.Anchor.PullTime.Equals(_pullTimeAtHook) == false;
+
+        private void OnJumpPressed() {
+            if (_grapple.isOwned == false || IsInputAllowed() == false || _grapple.IsStandingOnRock == false)
                 return;
 
             _plantRock = null;
-            _grapple.RequestRelease();
+            _grapple.JumpOff();
         }
 
         private void OnGrapplePressed() {
@@ -90,6 +102,7 @@ namespace Features.GrappleModule {
                 return;
 
             _isGrappleHeld = true;
+            _hasHookedThisPress = false;
             Camera camera = _gameCameraService.OutputCamera;
             if (IsInputAllowed() && camera != null && _miss.IsOut == false)
                 Shoot(camera.transform);
@@ -98,10 +111,24 @@ namespace Features.GrappleModule {
         private void OnGrappleReleased() {
             _isGrappleHeld = false;
             _plantRock = null;
+            if (_grapple.isOwned == false || (_grapple.IsLandingOnRock && IsHookOfThisPressConfirmed()))
+                return;
+
+            // A hook asked for a moment ago may not have reached this peer yet: the server gets the release after it.
+            if (_grapple.Anchor.IsHooked)
+                _grapple.LetGo();
+            else
+                _grapple.RequestRelease();
         }
 
         private void Shoot(Transform view) {
             bool isAimed = _aim.TryAim(view, out RaycastHit hit);
+            if (_crewmateAim.TryAim(view, isAimed ? hit.distance : Mathf.Infinity, out NetworkIdentity crewmate,
+                    out Vector3 touched)) {
+                ShootAt(crewmate, touched);
+                return;
+            }
+
             if (isAimed && _grapple.IsInReach(hit.point)) {
                 Hook(hit);
                 return;
@@ -111,11 +138,29 @@ namespace Features.GrappleModule {
             _miss.Shoot((target - _grapple.Origin).normalized);
         }
 
+        // A crewmate in reach is hooked by the visible body; the rope holds their chest wherever they drift.
+        private void ShootAt(NetworkIdentity crewmate, Vector3 touched) {
+            if (_grapple.IsInReach(touched) == false) {
+                _miss.Shoot((touched - _grapple.Origin).normalized);
+                return;
+            }
+
+            _grapple.RequestHook(crewmate, Vector3.zero, false);
+            MarkHookedThisPress();
+            _plantRock = null;
+        }
+
+        private void MarkHookedThisPress() {
+            _hasHookedThisPress = true;
+            _pullTimeAtHook = _grapple.Anchor.PullTime;
+        }
+
         // Hooks the rope there; on a rock the feet are planted too once the button has stayed held for the delay.
         private void Hook(RaycastHit hit) {
             bool isRock = TryGetRock(hit, out NetworkIdentity target);
             Vector3 point = target != null ? target.transform.InverseTransformPoint(hit.point) : hit.point;
             _grapple.RequestHook(target, point, _launch.HopsTo(target, hit.point));
+            MarkHookedThisPress();
             _plantRock = isRock ? target : null;
             _plantPoint = point;
             _plantNormal = isRock ? target.transform.InverseTransformDirection(hit.normal) : Vector3.zero;

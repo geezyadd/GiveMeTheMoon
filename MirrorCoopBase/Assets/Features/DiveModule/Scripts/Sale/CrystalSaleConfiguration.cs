@@ -23,9 +23,6 @@ namespace Features.DiveModule.Sale {
         [Tooltip("The shop starts to draw a crystal in this long after it popped out, seconds.")]
         [SerializeField, Min(0f)] private float _holdSeconds = 0.15f;
         [SerializeField, Min(0.01f)] private float _flySeconds = 0.55f;
-        [Tooltip("A heavy crystal hangs this long before the shop draws it in, and flies this long, seconds.")]
-        [SerializeField, Min(0f)] private float _heavyHoldSeconds = 0.4f;
-        [SerializeField, Min(0.01f)] private float _heavyFlySeconds = 1f;
         [Header("A crystal going into the shop")]
         [Tooltip("Plays at the shop's window at every crystal.")]
         [SerializeField] private VfxDefinition _burst;
@@ -49,8 +46,6 @@ namespace Features.DiveModule.Sale {
         public float SlowdownSeconds => _slowdownSeconds;
         public float HoldSeconds => _holdSeconds;
         public float FlySeconds => _flySeconds;
-        public float HeavyHoldSeconds => _heavyHoldSeconds;
-        public float HeavyFlySeconds => _heavyFlySeconds;
         public VfxDefinition Burst => _burst;
         public float BurstScale => _burstScale;
         public float PulseKick => _pulseKick;

@@ -7652,9 +7652,6 @@ MonoBehaviour:
   - _sizeClassName: Crystal T4
     _shapes:
     - {fileID: 2901106628269338637, guid: bfd6686e306942d4cb359d58757b688e, type: 3}
-  - _sizeClassName: Heavy Crystal
-    _shapes:
-    - {fileID: 7075253617505091383, guid: 1dc4425d242e7b64d9567dde45e80df6, type: 3}
   _breakup: {fileID: 1629987911}
   _reward: {fileID: 1629987917}
 --- !u!114 &1629987913
@@ -13916,7 +13913,6 @@ GameObject:
   - component: {fileID: 7522582733249441981}
   - component: {fileID: 7522582733249441984}
   - component: {fileID: 7522582733249441986}
-  - component: {fileID: 7522582733249441987}
   m_Layer: 7
   m_Name: ShopKiosk
   m_TagString: Untagged
@@ -18633,7 +18629,6 @@ MonoBehaviour:
   - {fileID: 9199671448617532661, guid: 6cdc21be711a6ad4c91e3b955916ec10, type: 3}
   _window: {fileID: 180303310}
   _pulse: {fileID: 7522582733249441983}
-  _heavyCrystal: {fileID: 4244231828948295297, guid: 0d5510c6610754045a30fe871c00a57c, type: 3}
 --- !u!114 &7522582733249441983
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -18666,7 +18661,6 @@ MonoBehaviour:
   - {fileID: 1672739002}
   _trade:
   - {fileID: 7522582733249441981}
-  - {fileID: 7522582733249441987}
   _trails:
   - {fileID: 1672739003}
   - {fileID: 1672739004}
@@ -18747,22 +18741,6 @@ MonoBehaviour:
       Data4: -661666855
     Path: event:/Gameplay/Sfx/SpaceShip/seller_spaceship_horn
   _hornSeconds: 4.5
---- !u!114 &7522582733249441987
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2947472939317374610}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5dd99c9473c10994fb887cac1965f422, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  syncDirection: 0
-  syncMode: 0
-  syncInterval: 0
-  _flights: {fileID: 7522582733249441982}
 --- !u!1 &7552772680042299261
 GameObject:
   m_ObjectHideFlags: 0

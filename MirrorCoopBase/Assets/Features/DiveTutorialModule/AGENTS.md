@@ -9,11 +9,11 @@ The step follows what the player does now, not a fixed order, so one who falls o
 | The player | Step | Lines |
 |---|---|---|
 | has the crosshair on no rock | `Aim` | [MOUSE] Aim at the rock |
-| aims at a rock | `Hook` | [CLICK RMB] Pull closer; [HOLD RMB] Fly there fast |
-| only clicked, the rope reels | `HoldToFly` | [HOLD RMB] Fly there fast |
+| aims at a rock | `Hook` | [HOLD RMB] Fly there fast |
+| hooked, before the plant | `HoldToFly` | [HOLD RMB] Fly there fast |
 | hangs near a rock, aims at it | `HoldToStand` | [HOLD RMB] Stand on the rock |
 | flies to its standing spot | `None` | |
-| stands on a rock | `Walk` | Walk on the rock [WASD]; Let go of the rope [R], in the corner |
+| stands on a rock | `Walk` | Walk on the rock [WASD]; Jump off [Space], in the corner |
 
 The lines say what the hands do (aim, click, hold), to the right of the ring on the rock and move with it; only a step with no marked rock has its
 lines in the corner.

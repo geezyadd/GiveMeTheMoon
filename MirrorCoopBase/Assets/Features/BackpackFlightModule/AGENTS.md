@@ -10,7 +10,7 @@ and burns air of the tank. So the tank, the rope and the backpack pull on the sa
 
 ## Assembly
 `Features.BackpackFlightModule` (layer 7; references CharacterMovableModule, CameraModule.Contracts, HintModule.Contracts,
-OxygenModule, GrappleModule, UpgradeModule, RunLogModule.Contracts, Mirror, Zenject).
+OxygenModule, UpgradeModule, RunLogModule.Contracts, Mirror, Zenject).
 
 ## How it works
 - The upgrade `BackpackUpgrade` (id `backpack`): the speed one burst gives, 0 / 18 / 26 / 36 m/s.
@@ -24,7 +24,6 @@ OxygenModule, GrappleModule, UpgradeModule, RunLogModule.Contracts, Mirror, Zenj
   day): 2 m/s² up to 2 m/s along the view, free, so a player out of the rope's reach can get to a rock or the platform on the first tank
   (about 40 m) instead of hanging there. It never brakes a faster flight. The debug window's Flight checkbox makes it 10 times stronger.
 - The hint "Drift slowly [WASD]" shows in the corner while adrift, "Backpack burst" below it while a burst is possible (`BackpackHintModel` → `FlightHintModel`).
-- With a taut rope on a loose body the hint is "Haul it [WASD]" instead (GrappleModule's `GrappleTow.CanTow`).
 - The run log counts `bursts` and `burst_air_s`.
 
 ## Tests

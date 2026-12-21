@@ -14,7 +14,6 @@ namespace Features.GrappleModule {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private PlayerBackpack _backpack;
         [SerializeField] private GrappleFloorLanding _floorLanding;
-        [SerializeField] private GrappleTow _tow;
         [SerializeField] private GrappleVault _vault;
 
         private GrappleRope _rope;
@@ -23,9 +22,6 @@ namespace Features.GrappleModule {
         private Vector3 _lastAnchorPoint;
         private Rigidbody _cappedBody;
         private float _cappedBodyMaxTurn;
-
-        // How hard the rope pulls on this peer, newtons.
-        public float Tension { get; private set; }
 
         [Inject]
         private void InjectDependencies(GrappleRope rope, GrappleConfiguration configuration) {
@@ -37,7 +33,6 @@ namespace Features.GrappleModule {
             CapTurn(null);
 
         private void FixedUpdate() {
-            Tension = 0f;
             GrappleAnchor anchor = _grapple.Anchor;
             if (_grapple.TryGetAnchorPoint(out Vector3 anchorPoint, out NetworkIdentity target) == false) {
                 if (anchor.IsHooked && _grapple.isServer)
@@ -79,12 +74,9 @@ namespace Features.GrappleModule {
             float stretchSpeed = Vector3.Dot(anchorVelocity - body.Velocity, toAnchor / distance);
             Rigidbody targetBody = FindLooseBody(target);
             float reducedMass = GrappleRope.ReducedMass(body.Mass, targetBody != null ? targetBody.mass : 0f);
-            float length = _grapple.LengthNow(target);
+            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.PullTime,
+                _rope.ReelSpeedOf(_grapple.Reach));
             float tension = _rope.Tension(distance, stretchSpeed, length, reducedMass) * PullMultiplier();
-            Tension = tension;
-            if (_tow.TryGetReportedPull(out float reported))
-                tension = reported;
-
             if (tension <= 0f)
                 return;
 
@@ -95,7 +87,7 @@ namespace Features.GrappleModule {
             }
 
             if (_grapple.isServer && targetBody != null && targetBody.isKinematic == false)
-                PullTarget(targetBody, -direction * Mathf.Min(tension, MostPullOf(targetBody)), anchorPoint);
+                PullTarget(targetBody, -direction * tension, anchorPoint);
         }
 
         // The whole pull moves the rock, but only a share of the turn it would give at the hook point spins it, so a
@@ -140,15 +132,11 @@ namespace Features.GrappleModule {
                 targetBody.angularVelocity = spin.normalized * maxTurn;
         }
 
-        // A heavy crystal takes only so much from one rope: a far hook's reel must not do the work of a second player.
-        private static float MostPullOf(Rigidbody targetBody) =>
-            targetBody.TryGetComponent(out DiveHeavyCrystal crystal) ? crystal.MostRopePull : float.PositiveInfinity;
-
         private float PullMultiplier() =>
             _backpack != null ? _backpack.PullMultiplier : 1f;
 
         // A rigidbody the rope can move: not a player (its owner simulates it).
-        public static Rigidbody FindLooseBody(NetworkIdentity target) {
+        private static Rigidbody FindLooseBody(NetworkIdentity target) {
             if (target == null || target.TryGetComponent(out PlayerGrapple _))
                 return null;
 

@@ -29,12 +29,6 @@ namespace Features.GrappleModule {
             return Mathf.Max(reeled, reeledIn);
         }
 
-        // The rope of a heavy crystal: it reels in only down to the haul length, and one hooked nearer hangs loose until the
-        // player is that far, so that the crystal is hauled behind the camera, not in front of it.
-        public float HaulLengthAfter(float hookLength, double secondsSinceHook, float reelSpeed) =>
-            Mathf.Max(_configuration.HaulLength,
-                hookLength - reelSpeed * (float)System.Math.Max(secondsSinceHook, 0d));
-
         // How long a body takes to the hook: at the reel's speed, which it gets up to right after the hook, or at its own
         // when it already flies in faster (a plant's fling).
         public static float FlightSeconds(float distance, float closingSpeed, float reelSpeed) {

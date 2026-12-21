@@ -18,6 +18,11 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _aimAssistRadius = 0.8f;
         [Tooltip("The aim assist takes a hit at most this many degrees off the crosshair (the one closest to it).")]
         [SerializeField, Range(0f, 30f)] private float _aimAssistMaxDegrees = 5f;
+        [Tooltip("The layer of the players' ragdoll limbs: the rope is aimed at another player's visible body there " +
+            "(GrappleCrewmateAim), with the same assist.")]
+        [SerializeField] private LayerMask _crewmateAimMask;
+        [Tooltip("A limb belongs to the player whose visible body is nearest to it, at most this far, metres.")]
+        [SerializeField, Min(0.5f)] private float _crewmateLimbReach = 2f;
         [Header("Hooked to a rock from a floor: the hop off it")]
         [Tooltip("A rock hooked farther than this, metres, makes a player standing on a floor hop off it; nearer than this, the flight is over.")]
         [SerializeField, Min(0f)] private float _launchMinDistance = 5f;
@@ -52,19 +57,6 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _vaultCornerRadius = 3f;
         [Tooltip("How far ahead on the way the player flies to, metres: more cuts the turns.")]
         [SerializeField, Min(0.1f)] private float _vaultLookAhead = 2.5f;
-        [Header("Hauling a loose body in open space (GrappleTow)")]
-        [Tooltip("How hard the move keys pull at a taut rope, m/s2 of the player's body (305 kg, so 10 is about 3000 N a player).")]
-        [SerializeField, Min(0f)] private float _towAcceleration = 10f;
-        [Tooltip("The keys never bring a hauling player over this speed, m/s.")]
-        [SerializeField, Min(0f)] private float _towMaxSpeed = 5f;
-        [Tooltip("The rope counts as taut within this much of its length, metres.")]
-        [SerializeField, Min(0f)] private float _towSlack = 0.3f;
-        [Tooltip("How long the rope of a heavy crystal is once reeled in, metres: longer than the camera is behind the player, or the crystal fills the view.")]
-        [SerializeField, Min(0f)] private float _haulLength = 7f;
-        [Tooltip("How often a client tells the server how hard it pulls while it hauls, seconds.")]
-        [SerializeField, Min(0.02f)] private float _haulSendSeconds = 0.05f;
-        [Tooltip("The server uses what a client told it for this long, seconds; then it works the pull out itself again.")]
-        [SerializeField, Min(0.02f)] private float _haulReportSeconds = 0.3f;
         [Header("A shot that hooks nothing (too far, or into the empty)")]
         [Tooltip("The rope flies out this far at most where its reach has no limit (the lobby, the first flight), metres.")]
         [SerializeField, Min(1f)] private float _missMaxLength = 130f;
@@ -137,6 +129,14 @@ namespace Features.GrappleModule {
         [Tooltip("The grapple button held this long after the hook flies the player to the rock and stands it there, " +
             "seconds; let go sooner, the rope only pulls.")]
         [SerializeField, Min(0f)] private float _plantHoldSeconds = 0.2f;
+        [Tooltip("The jump key on a rock lets go of it and pushes the body off along the surface's normal at this speed, " +
+            "metres per second.")]
+        [SerializeField, Min(0f)] private float _jumpOffSpeed = 6f;
+        [Tooltip("Letting go of the button this many seconds before the feet reach the rock (at the body's speed) still " +
+            "lands and stands there, as if the button were held to the end.")]
+        [SerializeField, Min(0f)] private float _landingKeepSeconds = 0.3f;
+        [Tooltip("Letting go of the button this close to the standing spot still lands there, however slow, metres.")]
+        [SerializeField, Min(0f)] private float _landingKeepDistance = 2f;
         [Tooltip("The body's centre is held this far out from the planted point along the surface's normal, metres.")]
         [SerializeField, Min(0f)] private float _plantStandHeight = 0.8f;
         [Tooltip("The body stops colliding with the rock it stands on only once it is this close to its standing spot, " +
@@ -186,12 +186,6 @@ namespace Features.GrappleModule {
             "sees lags behind the player's own).")]
         [SerializeField, Min(0f)] private float _landingServerDistance = 8f;
 
-        public float TowAcceleration => _towAcceleration;
-        public float TowMaxSpeed => _towMaxSpeed;
-        public float TowSlack => _towSlack;
-        public float HaulLength => _haulLength;
-        public float HaulSendSeconds => _haulSendSeconds;
-        public float HaulReportSeconds => _haulReportSeconds;
         public float LaunchMinDistance => _launchMinDistance;
         public float LaunchHopHeight => _launchHopHeight;
         public float LaunchHopBraking => _launchHopBraking;
@@ -206,6 +200,9 @@ namespace Features.GrappleModule {
 
         public float AimAssistMaxDegrees =>
             _aimAssistMaxDegrees;
+
+        public LayerMask CrewmateAimMask => _crewmateAimMask;
+        public float CrewmateLimbReach => _crewmateLimbReach;
 
         public float MissMaxLength => _missMaxLength;
         public float MissFlySeconds => _missFlySeconds;
@@ -266,6 +263,12 @@ namespace Features.GrappleModule {
 
         public float PlantHoldSeconds =>
             _plantHoldSeconds;
+
+        public float JumpOffSpeed => _jumpOffSpeed;
+
+        public float LandingKeepSeconds => _landingKeepSeconds;
+
+        public float LandingKeepDistance => _landingKeepDistance;
 
         public float PlantStandHeight =>
             _plantStandHeight;

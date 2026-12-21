@@ -276,7 +276,6 @@ GameObject:
   - component: {fileID: 2753850865945093474}
   - component: {fileID: 7505471522395748502}
   - component: {fileID: 4160888634208706991}
-  - component: {fileID: 1887334443745142833}
   - component: {fileID: 6056564650482345689}
   m_Layer: 0
   m_Name: DummyPlayer
@@ -1373,7 +1372,6 @@ MonoBehaviour:
   _grapple: {fileID: 4225414522436619243}
   _backpack: {fileID: 3734780575151191117}
   _floorLanding: {fileID: 2753850865945093474}
-  _tow: {fileID: 1887334443745142833}
   _vault: {fileID: 6056564650482345689}
 --- !u!114 &2858424610571649923
 MonoBehaviour:
@@ -1634,7 +1632,6 @@ MonoBehaviour:
   _drift: {fileID: 7209845104136634601}
   _upgrades: {fileID: 3058527501144875951}
   _oxygen: {fileID: 8118006650466499693}
-  _tow: {fileID: 1887334443745142833}
   _jet: {fileID: 1528415663802475446}
 --- !u!114 &3622586670728810541
 MonoBehaviour:
@@ -1698,25 +1695,6 @@ MonoBehaviour:
   _unusableHints: 
   _heldHints: 
   _source: {fileID: 7505471522395748502}
---- !u!114 &1887334443745142833
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1091338388048282597}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 77723cca186face4bb72c50fb0345880, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  syncDirection: 0
-  syncMode: 0
-  syncInterval: 0
-  _grapple: {fileID: 4225414522436619243}
-  _movable: {fileID: 2109845104136634489}
-  _drift: {fileID: 7209845104136634601}
-  _pull: {fileID: 3582588576176996186}
 --- !u!114 &6056564650482345689
 MonoBehaviour:
   m_ObjectHideFlags: 0

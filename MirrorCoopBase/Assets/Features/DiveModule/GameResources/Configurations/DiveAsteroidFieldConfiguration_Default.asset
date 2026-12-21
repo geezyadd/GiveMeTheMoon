@@ -81,10 +81,6 @@ MonoBehaviour:
   _breakHitStopSeconds: 0
   _idleSpinDegreesPerSecond: {x: 4, y: 12}
   _idleSpinRecovery: 80
-  _heavyCrystalResistance: 3300
-  _heavyCrystalMostRopePull: 6000
-  _heavyCrystalWorth: 60
-  _heavyCrystalSaleRange: 20
   _shardSpeed: 3
   _shardOverlap: 0.3
   _shardPushApartSpeed: 4
@@ -247,19 +243,3 @@ MonoBehaviour:
     _crystalLength: {x: 1, y: 1.75}
     _crystalPrice: 8
     _veinCount: 4
-  - _name: Heavy Crystal
-    _count: 5
-    _minSize: 3.6
-    _maxSize: 4
-    _distanceShare: {x: 0.12, y: 0.5}
-    _isInChains: 0
-    _mass: 4000
-    _driftLinearDamping: 0.2
-    _driftAngularDamping: 2
-    _health: 0
-    _shardClassName: 
-    _shardCount: 0
-    _crystalCount: 0
-    _crystalLength: {x: 0, y: 0}
-    _crystalPrice: 0
-    _veinCount: 0

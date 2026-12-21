@@ -25,7 +25,6 @@ catalog instead. What follows describes the ship run's shop.
 - **Crystals are the income (since 2026-12-19):** coming near the trader sells the crystals the player carries
   into the crew wallet, crystal by crystal (`CrystalTrader` on the dive's `ShopKiosk` -> `CrystalSaleSystem`; the look and the
   numbers are in [DiveModule](../DiveModule/AGENTS.md), "Selling the crystals").
-  A heavy crystal hauled to the platform is bought whole by `HeavyCrystalTrader`, next to it ("Heavy crystals" there).
   The run starts with 0 (was 460) and the drill is free. The Weapons and Crew tabs and the sound test drill are off the
   catalog (their assets stay): only Tools (the drill 0 and its upgrades) and Upgrades are sold, so a dead crewmate cannot be bought back for now.
 - **A bought tool is in the buyer's inventory at once (since 2026-12-20, was thrown by the trader at their head):**

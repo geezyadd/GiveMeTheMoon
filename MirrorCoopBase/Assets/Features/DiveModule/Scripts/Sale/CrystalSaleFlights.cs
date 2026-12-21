@@ -19,8 +19,6 @@ namespace Features.DiveModule.Sale {
         [Tooltip("Where the crystals go in; its forward is the way the burst points, out of the window.")]
         [SerializeField] private Transform _window;
         [SerializeField] private CrystalShopPulse _pulse;
-        [Tooltip("The picture of a heavy crystal, 1 m long.")]
-        [SerializeField] private DiveCrystalFlight _heavyCrystal;
 
         private readonly DiveCrystalPitchClimb _pitch = new();
         private CrystalSaleConfiguration _configuration;
@@ -54,18 +52,6 @@ namespace Features.DiveModule.Sale {
                 _configuration.SlowdownSeconds, _configuration.HoldSeconds, _configuration.FlySeconds),
                 () => _window != null ? _window.position : (Vector3?)null, _crystalConfiguration,
                 _ => Land(strength, isOwnSale));
-        }
-
-        // A heavy crystal goes in from where it was hauled to, whole; the crew earned it together, so everyone hears it.
-        public void FlyHeavy(Vector3 position, Quaternion rotation, float length) {
-            DiveCrystalFlight crystal = Instantiate(_heavyCrystal, position, rotation);
-            crystal.transform.localScale = Vector3.one * length;
-            SceneManager.MoveGameObjectToScene(crystal.gameObject, gameObject.scene);
-            crystal.Fly(new DiveCrystalThrow(position, Vector3.up * _configuration.ThrowSpeed,
-                Random.insideUnitSphere * _crystalConfiguration.CrystalSpinDegreesPerSecond,
-                _configuration.SlowdownSeconds, _configuration.HeavyHoldSeconds, _configuration.HeavyFlySeconds),
-                () => _window != null ? _window.position : (Vector3?)null, _crystalConfiguration,
-                _ => Land(_configuration.LastStrength, true));
         }
 
         private void Land(float strength, bool isOwnSale) {

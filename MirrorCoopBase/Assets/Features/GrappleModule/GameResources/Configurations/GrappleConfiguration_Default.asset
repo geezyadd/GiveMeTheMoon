@@ -19,6 +19,10 @@ MonoBehaviour:
     m_Bits: 499
   _aimAssistRadius: 0.8
   _aimAssistMaxDegrees: 5
+  _crewmateAimMask:
+    serializedVersion: 2
+    m_Bits: 512
+  _crewmateLimbReach: 2
   _launchMinDistance: 5
   _launchHopHeight: 2.4
   _launchHopBraking: 16
@@ -35,12 +39,6 @@ MonoBehaviour:
   _vaultLandingSpeed: 9
   _vaultCornerRadius: 3
   _vaultLookAhead: 2.5
-  _towAcceleration: 10
-  _towMaxSpeed: 5
-  _towSlack: 0.3
-  _haulLength: 7
-  _haulSendSeconds: 0.05
-  _haulReportSeconds: 0.3
   _missMaxLength: 130
   _missFlySeconds: 0.18
   _missHangSeconds: 0.12
@@ -76,7 +74,10 @@ MonoBehaviour:
   _maxAcceleration: 150
   _targetTurnShare: 0.8
   _targetMaxTurnDegreesPerSecond: 2
-  _plantHoldSeconds: 0.2
+  _plantHoldSeconds: 0
+  _jumpOffSpeed: 6
+  _landingKeepSeconds: 0.3
+  _landingKeepDistance: 2
   _plantStandHeight: 1.2
   _plantCollisionOffDistance: 0.6
   _plantCollisionOffSpeed: 1.5

@@ -141,16 +141,6 @@ namespace Features.DiveModule {
         [Tooltip("How fast a free rock's spin comes back to its idle spin, degrees a second per second (above the drift's " +
             "spin damping, which takes about 5 x the spin: 60 at 12 deg/s).")]
         [SerializeField, Min(0f)] private float _idleSpinRecovery = 80f;
-        [Header("Heavy crystal (DiveHeavyCrystal; its count, size and mass are its size class)")]
-        [Tooltip("What holds it back in open space, newtons. One player pulls with about 3000-3600 N (GrappleConfiguration's " +
-            "Tow Acceleration), so one barely moves it and two haul it.")]
-        [SerializeField, Min(0f)] private float _heavyCrystalResistance = 3300f;
-        [Tooltip("One rope pulls it at most this hard, newtons, whatever stretches the rope (the reel, a backpack burst).")]
-        [SerializeField, Min(0f)] private float _heavyCrystalMostRopePull = 6000f;
-        [Tooltip("What the trader pays for it.")]
-        [SerializeField, Min(0)] private int _heavyCrystalWorth = 60;
-        [Tooltip("Hauled this near to the shop, metres, it is sold.")]
-        [SerializeField, Min(0f)] private float _heavyCrystalSaleRange = 20f;
         [Header("Falling apart (kinds with shards or crystals)")]
         [Tooltip("How fast the smaller rocks of a broken rock fly apart, m/s.")]
         [SerializeField, Min(0f)] private float _shardSpeed = 1.5f;
@@ -293,10 +283,6 @@ namespace Features.DiveModule {
         public float CrystalBounceSettleSeconds => _crystalBounceSettleSeconds;
         public float CrystalGlowPeak => _crystalGlowPeak;
         public float CrystalSpinDegreesPerSecond => _crystalSpinDegreesPerSecond;
-        public float HeavyCrystalResistance => _heavyCrystalResistance;
-        public float HeavyCrystalMostRopePull => _heavyCrystalMostRopePull;
-        public int HeavyCrystalWorth => _heavyCrystalWorth;
-        public float HeavyCrystalSaleRange => _heavyCrystalSaleRange;
         public DiveAsteroidSizeClass[] SizeClasses => _sizeClasses;
 
         // How long a crystal flies into a player this far from the rock, seconds.
