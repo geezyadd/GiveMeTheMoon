@@ -23,6 +23,18 @@ MonoBehaviour:
   _launchHopHeight: 2.4
   _launchHopBraking: 16
   _launchPullLeadSeconds: 0.15
+  _vaultMaxStartHeight: 4
+  _vaultPushDistance: 1.5
+  _vaultPushSpeed: 16
+  _vaultEdgeClearance: 2.2
+  _vaultCrestHeight: 3
+  _vaultLandingInset: 3
+  _vaultCrestSpeed: 13
+  _vaultBraking: 35
+  _vaultTurnAcceleration: 120
+  _vaultLandingSpeed: 9
+  _vaultCornerRadius: 3
+  _vaultLookAhead: 2.5
   _towAcceleration: 10
   _towMaxSpeed: 5
   _towSlack: 0.3

@@ -9,14 +9,16 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         // The rays start a little above the path, so a body already low over the floor still finds it.
         private const float RayLift = 0.5f;
 
-        // The distance along the path to the touchdown and the floor's height there.
+        // The distance along the path to the touchdown and the floor's height there. A floor over the body is no landing: it
+        // would have to go through it.
         public bool TryFindTouchdown(Vector3 position, Vector3 velocity, FloorLandingConfiguration configuration,
             out float distance, out float floorHeight) {
             float reach = velocity.magnitude * configuration.ApproachSeconds;
             Vector3 direction = velocity.normalized;
             for (int i = 0; i <= Samples; i++) {
                 distance = reach * i / Samples;
-                if (IsOverFloor(position + direction * distance, configuration, out floorHeight))
+                if (IsOverFloor(position + direction * distance, configuration, out floorHeight)
+                    && position.y >= floorHeight)
                     return true;
             }
 

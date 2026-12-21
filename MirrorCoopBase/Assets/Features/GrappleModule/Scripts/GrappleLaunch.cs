@@ -12,6 +12,7 @@ namespace Features.GrappleModule {
     public sealed class GrappleLaunch : MonoBehaviour {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private CharacterMovableBase _movable;
+        [SerializeField] private GrappleVault _vault;
 
         private readonly GrappleHop _hop = new();
 
@@ -27,7 +28,7 @@ namespace Features.GrappleModule {
         }
 
         private void FixedUpdate() {
-            if (_configuration == null || _grapple.isOwned == false)
+            if (_configuration == null || _grapple.isOwned == false || _vault.IsVaulting)
                 return;
 
             if (CanFly() == false) {

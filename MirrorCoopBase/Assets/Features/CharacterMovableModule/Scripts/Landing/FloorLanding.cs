@@ -21,6 +21,15 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         // carries it.
         public bool IsBoundElsewhere { get; set; }
 
+        // Something still lifts the body up over the floor's edge: no floor counts yet. Set by whoever lifts it.
+        public bool IsClimbing { get; set; }
+
+        // Whoever lifted the body lets it go into this arc onto the floor; the somersault takes the whole of it.
+        public FloorThrow? Thrown { get; private set; }
+
+        public void Throw(FloorThrow arc) =>
+            Thrown = arc;
+
         public void Approach(bool isFlip, float? facingYaw) {
             IsApproaching = true;
             IsLanded = false;
@@ -41,6 +50,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         public void Land() {
             IsApproaching = false;
             IsLanded = true;
+            Thrown = null;
             Settle();
         }
 
@@ -50,6 +60,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
             IsFlip = false;
             FlipShare = 0f;
             FacingYaw = null;
+            Thrown = null;
             IsSettling = false;
         }
     }

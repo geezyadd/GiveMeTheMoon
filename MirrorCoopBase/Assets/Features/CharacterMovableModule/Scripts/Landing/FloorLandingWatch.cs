@@ -16,6 +16,8 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         private const float LostFloorSeconds = 0.15f;
         // Slower than this along the floor, metres per second, the body keeps facing where it looks.
         private const float MinFacingSpeed = 2f;
+        // A thrown body touches down falling no faster than this, metres per second.
+        private const float ThrownTouchFallSpeed = 2f;
 
         [SerializeField] private CharacterMovableBase _movable;
 
@@ -104,7 +106,13 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
             }
 
             IMovableBody body = _movable.DrivenBody;
-            if (_hasFlown && _airSeconds >= _configuration.MinFlightSeconds
+            if (landing.Thrown.HasValue && landing.IsApproaching == false) {
+                BeginFlip(landing, landing.Thrown.Value.Touch - body.Position, landing.Thrown.Value.Seconds,
+                    landing.Thrown.Value.Touch.y);
+                return;
+            }
+
+            if (_hasFlown && landing.IsClimbing == false && _airSeconds >= _configuration.MinFlightSeconds
                 && _trace.TryFindTouchdown(body.Position, body.Velocity, _configuration, out float distance,
                     out float floorHeight)) {
                 _lostSeconds = 0f;
@@ -140,16 +148,24 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
 
         private void BeginApproach(FloorLanding landing, Vector3 velocity, float distance, float floorHeight) {
             bool isFlip = velocity.magnitude >= _configuration.FlipMinSpeed;
-            bool isMovingAlong = new Vector2(velocity.x, velocity.z).magnitude >= MinFacingSpeed;
-            landing.Approach(isFlip, isMovingAlong ? Mathf.Atan2(velocity.x, velocity.z) * Mathf.Rad2Deg : null);
-            if (isFlip == false)
+            if (isFlip == false) {
+                landing.Approach(false, FacingAlong(velocity));
                 return;
+            }
 
             float seconds = FloorFlip.SecondsTo(distance, velocity.magnitude, _configuration.FlipMinSeconds,
                 _configuration.FlipMaxSeconds);
-            _flip.Begin(seconds, floorHeight + _configuration.StandHeight);
+            BeginFlip(landing, velocity, seconds, floorHeight + _configuration.StandHeight);
+        }
+
+        private void BeginFlip(FloorLanding landing, Vector3 way, float seconds, float touchHeight) {
+            landing.Approach(true, FacingAlong(way));
+            _flip.Begin(seconds, touchHeight);
             _movable.SetFlipping(true);
         }
+
+        private static float? FacingAlong(Vector3 way) =>
+            new Vector2(way.x, way.z).magnitude >= MinFacingSpeed ? Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg : null;
 
         private void Flip() {
             _flip.Tick(Time.fixedDeltaTime);
@@ -167,6 +183,11 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
 
             IMovableBody body = _movable.DrivenBody;
             Vector3 velocity = body.Velocity;
+            if (_movable.FloorLanding.Thrown is { } arc) {
+                body.AddVelocityChange(arc.Acceleration(body.Position, velocity, _flip.SecondsLeft) * Time.fixedDeltaTime);
+                return;
+            }
+
             float fall = _flip.VerticalSpeed(body.Position.y, _configuration.FlipMaxFallSpeed) - velocity.y;
             // Short of the floor it must not slow down, or it would come down before the edge.
             bool isOverFloor = _trace.IsOverFloor(body.Position, _configuration, out _);
@@ -176,9 +197,15 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         // Landed at once, not on the next supported step: the walk's brake would stop the body in between.
         private void EndFlip() {
             _movable.SetFlipping(false);
+            if (_movable.FloorLanding.Thrown.HasValue && _movable.SimulatesSelf)
+                SoftenFall(_movable.DrivenBody);
             if (_trace.IsOverFloor(_movable.DrivenBody.Position, _configuration, out _))
                 TouchDown(_movable.FloorLanding);
         }
+
+        // The feet touch at the end of the arc: the knees take the fall, the body does not bounce off the floor.
+        private void SoftenFall(IMovableBody body) =>
+            body.AddVelocityChange(Vector3.up * Mathf.Max(-ThrownTouchFallSpeed - body.Velocity.y, 0f));
 
         private Vector3 BrakeToSlide(Vector3 velocity) =>
             FloorLandingRule.Brake(new Vector3(velocity.x, 0f, velocity.z), _configuration.SlideSpeed,

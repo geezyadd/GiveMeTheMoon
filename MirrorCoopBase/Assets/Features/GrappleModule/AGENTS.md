@@ -22,7 +22,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
 `Features.GrappleModule` (layer 6; references Mirror, Zenject, `InputModule`, `InputModuleRalization`,
 `CharacterMovableModule`, `CameraModule`, `BackpackModule`, `UpgradeModule`, `NetworkModelModule`, `WeaponModule.Contracts`, `WeaponModule`,
 `EntityStatsModule`,
-`ActiveRagdollModule`, `PlayerReplicaModule`, `PlayerLifeModule`, `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
+`ActiveRagdollModule`, `PlayerReplicaModule`, `PlayerLifeModule`, `ShipModule` (since 2026-12-21: the platform's `OverboardArea` for the vault), `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
 `DiveAsteroid.ServerHoldSpin` / `ServerReleaseSpin`)). Installed by `GrappleModuleInstaller` in `GlobalSceneInstaller`: `GrappleRope`, `GrappleDeathRelease`.
 - `PlayerGrapple` (NetworkBehaviour on `DummyPlayer`; ref: the movement): the owner asks `CmdHook(target, point)` /
   `CmdRelease`; the rope hooks as far as `Reach`: the player's rope length upgrade (`Reach Upgrade`, 35 / 60 / 90 / 130 m since 2026-12-20, was any distance; a hit past it is a miss, the server allows `Reach Server Slack` 10 m more); no limit on the run's first flight (synced from the server) and in the lobby (the
@@ -116,6 +116,21 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   `FloorLanding` starts (`PlayerGrapple.LetGo`: at once, without waiting for the server), and while the player flies to a
   hook on a floor the rope pulls to a standing height over it. A rope on something that moves (a rock, a player) turns the
   floor landing off.
+- **Vault onto a platform from below (since 2026-12-21, `Scripts/Vault`)**: a player under or beside a platform who hooks
+  it anywhere, or with no rope pushes against it with the move keys (`VaultPush`, within `Vault Push Distance` 1.5 m), used
+  to be pressed into its rocks. Now `GrappleVault` (on `DummyPlayer`, works on the owner's peer; the others follow its
+  packets) looks ten times a second, not only at the hook, so a player who gets under the platform later is caught too:
+  adrift, not over the floor, hips no higher than `Vault Max Start Height` 4 m over it, the platform an `OverboardArea`.
+  `VaultEdgeFinder` looks in 24 directions for the edge that is reached soonest and has free floor behind it (at least 3 m,
+  more is better: the shop's side loses), `VaultPath` (pure) is the way: straight out from under the platform if needed,
+  up `Vault Edge Clearance` 2.2 m outside the edge, over the crest, down to the floor, and the speed each place of it
+  allows (`Vault Turn Acceleration` in the turns, `Vault Braking` down to `Vault Crest Speed` 13 m/s). It is not flown to the
+  crest: as soon as a jump from the body's own speed clears the edge and hits nothing (`VaultThrow`: only from outside the edge, never from under the platform), the body is let go
+  into it (`FloorLanding.Throw`, a `FloorThrow` arc with an even acceleration) and the somersault takes the whole arc, to
+  a touch at about `Vault Landing Speed` 9 m/s: braking to the crest first and turning over there looked like hanging. Own speed: the reel's, or `Vault Push Speed` 16 m/s with the keys.
+  `GrapplePull` and `GrappleLaunch` keep out meanwhile. Until the jump `FloorLanding.IsClimbing` keeps the floor landing
+  off, then the landing takes the body and the rope lets go as after any flight in. Stuck for 0.7 s, it ends and the next
+  look may find another way. R lets go halfway. Behind the shop there is little floor: the landed body bumps into the van.
 - `GrappleFlightDance` (on `DummyPlayer`, every peer): while the rope is hooked to a rock, tells PlayerAnimationModule how
   long the flight to it still takes (`GrappleRope.FlightSeconds`: the distance at the reel's speed, or at the body's own
   when that is higher), so a long flight shows a flight pose from its start, and sets `FlightSeed` from the hook's
@@ -188,7 +203,7 @@ Next ideas: a smaller physics step or more solver iterations in the dive, a spee
 body on the reel, and checking how the ignore is put back when the plant ends.
 
 ## Tests
-`Features.GrappleModule.Editor.Tests`: `GrappleLineMotionTests` (the first throw's points are finite: they were NaN until 2026-12-19, which logged bursts of "Invalid AABB" / `IsFinite` errors), `GrappleMissMotionTests` (out, hangs, back), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
+`Features.GrappleModule.Editor.Tests`: `VaultPathTests` (over the crest to the end, never back, its speed can always be braked), `GrappleLineMotionTests` (the first throw's points are finite: they were NaN until 2026-12-19, which logged bursts of "Invalid AABB" / `IsFinite` errors), `GrappleMissMotionTests` (out, hangs, back), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
 cap, a close hook keeps its length, a far one reels in at the speed and stops at the reeled length, the minimum length,
 `RockWalkTests` (the keys on a floor, a wall and under a rock, a direction wherever the view looks, all the way round a
 cube with no jump of the normal, a held key going round under a level view and turning with the view), `GrapplePlantTests` (the hold's spring, damping on the rock's speed and cap; the turn to a side and an under normal and back), reduced mass of a fixed point and of equal masses).

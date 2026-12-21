@@ -27,6 +27,31 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0.1f)] private float _launchHopBraking = 16f;
         [Tooltip("The rope starts to reel in this long before the top of the hop, seconds: it takes a moment to stretch, so the pull is felt at the top.")]
         [SerializeField, Min(0f)] private float _launchPullLeadSeconds = 0.15f;
+        [Header("Hooked to a platform, or pushing against it, from under its floor: the vault over its edge")]
+        [Tooltip("Only a player outside the platform with the hips at most this high over its floor, metres; higher, the rope pulls straight.")]
+        [SerializeField, Min(0f)] private float _vaultMaxStartHeight = 4f;
+        [Tooltip("With no rope: the move keys held toward the platform this near to it start the vault too, metres.")]
+        [SerializeField, Min(0f)] private float _vaultPushDistance = 1.5f;
+        [Tooltip("The fastest vault started by the move keys, metres per second.")]
+        [SerializeField, Min(1f)] private float _vaultPushSpeed = 16f;
+        [Tooltip("How far outside the edge the player flies up past it, metres.")]
+        [SerializeField, Min(0f)] private float _vaultEdgeClearance = 2.2f;
+        [Tooltip("How much higher than standing on the floor the crest over the edge is, metres; the rounded turns cut about two thirds of it.")]
+        [SerializeField, Min(0f)] private float _vaultCrestHeight = 3f;
+        [Tooltip("How far in from the edge the way comes down to the floor, metres.")]
+        [SerializeField, Min(0.5f)] private float _vaultLandingInset = 3f;
+        [Tooltip("The speed over the crest, metres per second; from the landing's Flip Min Speed up the player lands in a somersault.")]
+        [SerializeField, Min(1f)] private float _vaultCrestSpeed = 13f;
+        [Tooltip("How hard the flight slows down to it on the way up, metres per second squared.")]
+        [SerializeField, Min(0f)] private float _vaultBraking = 35f;
+        [Tooltip("How sharply it may turn, metres per second squared: it slows down before a turn it could not make. Keep it under Max Acceleration.")]
+        [SerializeField, Min(1f)] private float _vaultTurnAcceleration = 120f;
+        [Tooltip("The jump over the edge aims to touch the floor at about this speed along it, metres per second.")]
+        [SerializeField, Min(1f)] private float _vaultLandingSpeed = 9f;
+        [Tooltip("How round the turns of the way are, metres.")]
+        [SerializeField, Min(0f)] private float _vaultCornerRadius = 3f;
+        [Tooltip("How far ahead on the way the player flies to, metres: more cuts the turns.")]
+        [SerializeField, Min(0.1f)] private float _vaultLookAhead = 2.5f;
         [Header("Hauling a loose body in open space (GrappleTow)")]
         [Tooltip("How hard the move keys pull at a taut rope, m/s2 of the player's body (305 kg, so 10 is about 3000 N a player).")]
         [SerializeField, Min(0f)] private float _towAcceleration = 10f;
@@ -285,6 +310,42 @@ namespace Features.GrappleModule {
 
         public bool WalkTurnsView =>
             _walkTurnsView;
+
+        public float VaultMaxStartHeight =>
+            _vaultMaxStartHeight;
+
+        public float VaultPushDistance =>
+            _vaultPushDistance;
+
+        public float VaultPushSpeed =>
+            _vaultPushSpeed;
+
+        public float VaultLandingSpeed =>
+            _vaultLandingSpeed;
+
+        public float VaultTurnAcceleration =>
+            _vaultTurnAcceleration;
+
+        public float VaultEdgeClearance =>
+            _vaultEdgeClearance;
+
+        public float VaultCrestHeight =>
+            _vaultCrestHeight;
+
+        public float VaultLandingInset =>
+            _vaultLandingInset;
+
+        public float VaultCrestSpeed =>
+            _vaultCrestSpeed;
+
+        public float VaultBraking =>
+            _vaultBraking;
+
+        public float VaultCornerRadius =>
+            _vaultCornerRadius;
+
+        public float VaultLookAhead =>
+            _vaultLookAhead;
 
         public float WalkSendSeconds =>
             _walkSendSeconds;

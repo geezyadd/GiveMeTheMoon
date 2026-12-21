@@ -15,6 +15,7 @@ namespace Features.GrappleModule {
         [SerializeField] private PlayerBackpack _backpack;
         [SerializeField] private GrappleFloorLanding _floorLanding;
         [SerializeField] private GrappleTow _tow;
+        [SerializeField] private GrappleVault _vault;
 
         private GrappleRope _rope;
         private GrappleConfiguration _configuration;
@@ -51,8 +52,8 @@ namespace Features.GrappleModule {
                 CapTurn(FindLooseBody(target));
 
             // Feet planted on the rock: the plant's hold keeps the body there (GrapplePlantHold), the rope does not pull;
-            // nor does it while the player still hops off a floor.
-            if (anchor.IsPlanted || _grapple.IsPulling == false) {
+            // nor does it while the player still hops off a floor or flies over a platform's edge (GrappleVault).
+            if (anchor.IsPlanted || _grapple.IsPulling == false || _vault.IsVaulting) {
                 _lastAnchor = GrappleAnchor.None;
                 return;
             }
