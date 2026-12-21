@@ -7,6 +7,10 @@ namespace Features.OxygenModule.Scripts {
         public static float Edges(float oxygen, float darkenFromSeconds) =>
             Mathf.Clamp01(1f - oxygen / Mathf.Max(darkenFromSeconds, 0.01f));
 
+        // Fainted: ever darker toward the end, never fully black, so a crewmate coming is seen.
+        public static float FaintBlackout(float faintedSeconds, float faintSeconds, float start, float end) =>
+            Mathf.Lerp(start, end, faintedSeconds / Mathf.Max(faintSeconds, 0.01f));
+
         public static float Blackout(float oxygen, float healthShare, float mostAlive, bool isBlackedOut) {
             if (isBlackedOut)
                 return 1f;

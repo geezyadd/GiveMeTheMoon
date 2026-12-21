@@ -9,12 +9,14 @@ namespace Features.PlayerLifeModule.Scripts.Generated {
         public float Health { get; }
         public float MaxHealth { get; }
         public global::Features.PlayerLifeModule.Scripts.DamageType LastDamageType { get; }
+        public bool IsFainted { get; }
         public bool IsAvailable { get; }
 
         public event Action OnLifeStateChanged;
         public event Action OnHealthChanged;
         public event Action OnMaxHealthChanged;
         public event Action OnLastDamageTypeChanged;
+        public event Action OnIsFaintedChanged;
         public event Action OnChanged;
         public event Action OnAvailableChanged;
     }

@@ -131,14 +131,20 @@ namespace Features.PlayerBodyModule {
                     modelRenderer.enabled = isSuspended == false;
         }
 
-        // A dead player who comes back soon: the body stays in sight, limp, and flies or falls on by itself until
-        // GetUpAnew. False when there is no awake ragdoll here to go limp.
+        // A fainted player, or a dead one who comes back soon: the body stays in sight, limp, and flies or falls on by
+        // itself until GetUp or GetUpAnew. False when there is no awake ragdoll here to go limp.
         public bool TryGoLimp() {
             if (_isAwake == false || _ragdoll == null || _parts.Knockdown == null)
                 return false;
 
             _parts.Knockdown.KnockDown(LimpUntilGetUpSeconds);
             return true;
+        }
+
+        // The limp body comes to where it is: its control grows back.
+        public void GetUp() {
+            if (_isAwake && _ragdoll != null && _parts.Knockdown != null)
+                _parts.Knockdown.GetUp();
         }
 
         // The limp body is back on its feet at once where the capsule is: it falls asleep, which straightens it, and

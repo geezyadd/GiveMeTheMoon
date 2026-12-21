@@ -43,5 +43,10 @@ namespace Features.OxygenModule.Editor.Tests {
             Assert.That(OxygenRule.IsEmpty(0f), Is.True);
             Assert.That(OxygenRule.IsEmpty(0.01f), Is.False);
         }
+
+        [TestCase(40f, 0.5f, 60f, 20f)]
+        [TestCase(60f, 0.5f, 20f, 20f)]
+        public void WhenAirIsShared_ThenItIsAShareOfTheHelpersThatFitsTheTank(float helper, float share, float tank, float given) =>
+            Assert.AreEqual(given, OxygenRule.SharedAir(helper, share, tank), 0.001f);
     }
 }

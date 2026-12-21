@@ -82,4 +82,8 @@ the platform goes first, the tutorial's rock last. Not shown while dead or while
 
 ## Status and tests
 Checked on the host in Play mode, every step of the table. **Not checked with two players.**
+## A fainted crewmate (2026-12-21, `Scripts/Crewmates`)
+`DiveFaintedCrewmateFinder`: the nearest crewmate who fainted (OxygenModule) is marked with the ring, before any other marker,
+while the local player has the controls.
+
 `Features.DiveTutorialModule.Editor.Tests`: the step rule, the marker's place and arrow, a definition for every step.

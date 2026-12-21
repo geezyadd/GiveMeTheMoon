@@ -18,6 +18,10 @@ namespace Features.OxygenModule.Scripts {
         public static float BarWidth(float firstTankWidth, float extraSeconds, float widthPerExtraSecond, float maxWidth) =>
             Mathf.Clamp(firstTankWidth + extraSeconds * widthPerExtraSecond, firstTankWidth, Mathf.Max(firstTankWidth, maxWidth));
 
+        // What a helper gives away: a share of the air they have, no more than fits the other's tank.
+        public static float SharedAir(float helperOxygen, float share, float tankSeconds) =>
+            Mathf.Min(helperOxygen * share, tankSeconds);
+
         public static bool IsEmpty(float oxygen) =>
             oxygen <= 0f;
     }

@@ -20,5 +20,8 @@ There the dead body is not hidden (since 2026-12-21): on every peer the ragdoll 
 and it stands anew (`GetUpAnew`). Keep the respawn delay longer than the way to black. Elsewhere, or with no awake ragdoll on
 the peer, the dead are frozen and hidden as before.
 
+**Fainted** (since 2026-12-21): `IsFainted` in the `PlayerLife` model, set by OxygenModule (`PlayerLifeBody.ServerFaint`): still
+`Alive`, but the ragdoll is limp on every peer and the owner has no controls. `ServerRestore` ends it, and so does a death.
+
 ## Tests
 - `Features.PlayerLifeModule.Editor.Tests`

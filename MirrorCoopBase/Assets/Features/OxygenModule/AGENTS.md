@@ -16,7 +16,7 @@ Air is spent only in a scene with a respawn place (the dive; `PlayerRespawnModel
 lobby.
 
 ## Assembly
-`Features.OxygenModule` (layer 6; references UpgradeModule, WeaponModule, RunLogModule.Contracts, DiveModule for the first flight, AudioModule, Mirror, Zenject, NetworkModelModule, Mvp, UGUI, ShipModule for the
+`Features.OxygenModule` (layer 6; references UpgradeModule, WeaponModule, GrabModule, RunLogModule.Contracts, DiveModule for the first flight, AudioModule, Mirror, Zenject, NetworkModelModule, Mvp, UGUI, ShipModule for the
 overboard query, PlayerLifeModule for the bodies and damage).
 - Per-player synced model `PlayerOxygen` (atomic, `PerPlayer`; definition
   `NetworkModelModule/GameResources/Definitions/PlayerOxygen.asset`, generated into `Scripts/Generated`): `Oxygen`
@@ -28,6 +28,14 @@ overboard query, PlayerLifeModule for the bodies and damage).
   second per second, where it does it refills to full over
   `RefillSeconds`; with an empty tank every `SuffocationTickSeconds` the body takes `SuffocationDamage`
   (`DamageType.Suffocation`). A dead body's tank is kept full, so whoever comes back breathes.
+- Fainting and a crewmate's help (since 2026-12-21, `Scripts/Faint`): where the last suffocation damage would kill,
+  `FaintService` (server) lets the player faint instead (`IsFainted` in the `PlayerLife` model) while there is another player who has
+  not fainted (the dead count, they are back in a moment): limp, no controls, the rope lets go, `Faint Seconds` 15. Any air in the
+  tank wakes them with full health: a crewmate's, or a bubble's they drift or are pulled into. Then, or with nobody left to help, they
+  die. Alone nothing changes. `CrewmateAirShare` (on `DummyPlayer`, with the trigger `AirShareZone` around the body, on only while
+  fainted): a crewmate within reach holds E for `Share Hold Seconds` 1.2 and gives `Shared Air Share` half of the air they have. The view
+  of the fainted goes from `Faint Blackout Start` 0.35 to `End` 0.85, black at once if they die of it. Run log: `fainted`,
+  `shared_air`, `came_to`. The marker on them is DiveTutorialModule's.
 - What else burns the air goes through `PlayerOxygen.ServerSpend`. `WeaponCrushAirSystem` (server): a hit that crushes a
   rock off the platforms (`WeaponCrushModel`, reported by `DiveAsteroidHealth`) burns the weapon's `Air Per Crushing Hit` (the
   drill's crusher, 0.5, about 5 a second); drilling that needs no crushing burns none; `tool_air_s` in the run log.

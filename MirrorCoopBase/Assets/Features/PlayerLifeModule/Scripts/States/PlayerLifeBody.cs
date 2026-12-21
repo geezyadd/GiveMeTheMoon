@@ -32,7 +32,11 @@ namespace Features.PlayerLifeModule.Scripts {
         private bool _deadShown;
         // The dead body lies limp in sight (the player comes back by itself) instead of being frozen and hidden.
         private bool _isLimp;
+        private bool _faintedShown;
         private bool _controlBlocked;
+
+        public bool IsFainted =>
+            _damageable.IsFainted;
 
         public IDamageable Damageable =>
             _damageable;
@@ -77,7 +81,9 @@ namespace Features.PlayerLifeModule.Scripts {
         public override void OnStartClient() {
             _clientLife = _damageable.Life;
             _clientLife.OnLifeStateChanged += OnLifeStateChanged;
+            _clientLife.OnIsFaintedChanged += ApplyFaint;
             ApplyLifeState();
+            ApplyFaint();
             _registry.AddClient(this, isLocalPlayer);
         }
 
@@ -88,6 +94,7 @@ namespace Features.PlayerLifeModule.Scripts {
 
         public override void OnStopClient() {
             _clientLife.OnLifeStateChanged -= OnLifeStateChanged;
+            _clientLife.OnIsFaintedChanged -= ApplyFaint;
             _clientLife = null;
             SetControlBlocked(false);
             _registry.RemoveClient(this);
@@ -101,6 +108,11 @@ namespace Features.PlayerLifeModule.Scripts {
                 _heldItemRelease.ServerTakeOut();
         }
 
+        // Out of air: limp and helpless until they are restored or die.
+        [Server]
+        public void ServerFaint() =>
+            _damageable.ServerSetIsFainted(true);
+
         // Every peer, the owner whose client moves the body included, jumps straight to the pose instead of
         // interpolating there from where the player died; the copies wait there for the owner's packets.
         [Server]
@@ -109,6 +121,7 @@ namespace Features.PlayerLifeModule.Scripts {
 
         [Server]
         public void ServerApplyDeath() {
+            _damageable.ServerSetIsFainted(false);
             _heldItemRelease.ServerPutAway();
             _shipRiderRelease.ServerReleaseRider(netIdentity);
         }
@@ -118,7 +131,7 @@ namespace Features.PlayerLifeModule.Scripts {
 
         private void ApplyLifeState() {
             bool dead = _clientLife.LifeState == PlayerLifeState.Dead;
-            SetControlBlocked(dead && isLocalPlayer);
+            SetControlBlocked((dead || _clientLife.IsFainted) && isLocalPlayer);
             if (dead == _deadShown)
                 return;
 
@@ -162,6 +175,25 @@ namespace Features.PlayerLifeModule.Scripts {
             transform.SetPositionAndRotation(_body.position, _body.rotation);
             _body.interpolation = interpolation;
             _body.constraints = _aliveConstraints;
+        }
+
+        // Fainted, the body goes limp and flies on by itself; it comes to on the same spot. One that dies of it stays
+        // limp: the death goes on from here.
+        private void ApplyFaint() {
+            bool isFainted = _clientLife.IsFainted;
+            bool isDead = _clientLife.LifeState == PlayerLifeState.Dead;
+            SetControlBlocked((isDead || isFainted) && isLocalPlayer);
+            if (isFainted == _faintedShown)
+                return;
+
+            _faintedShown = isFainted;
+            if (_ragdollBody == null || isDead)
+                return;
+
+            if (isFainted)
+                _ragdollBody.TryGoLimp();
+            else
+                _ragdollBody.GetUp();
         }
 
         private void StopBody() {

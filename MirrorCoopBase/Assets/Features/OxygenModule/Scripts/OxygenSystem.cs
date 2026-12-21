@@ -9,12 +9,14 @@ using Zenject;
 namespace Features.OxygenModule.Scripts {
     // Server: every living player's air runs down while there is none around them and fills up where there is: inside a
     // bubble of air, or on a platform that has no bubble (AirZones);
-    // a player with an empty tank takes suffocation damage every tick until they die or get back. Air is spent only
+    // a player with an empty tank takes suffocation damage every tick until they die or get back; with a crewmate to help
+    // they faint first (FaintService). Air is spent only
     // where the dead come back by themselves (the dive), not in the lobby.
     public sealed class OxygenSystem : IInitializable, IDisposable, ITickable {
         private sealed class Breather {
             public PlayerOxygen Oxygen;
             public float SuffocationTimer;
+            public float FaintedSeconds;
         }
 
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
@@ -22,10 +24,12 @@ namespace Features.OxygenModule.Scripts {
         private readonly OxygenConfiguration _configuration;
         private readonly PlayerRespawnModel _respawnModel;
         private readonly AirZones _airZones;
+        private readonly FaintService _faint;
         private readonly Dictionary<PlayerLifeBody, Breather> _breathers = new Dictionary<PlayerLifeBody, Breather>();
 
         public OxygenSystem(IPlayerBodyRegistry playerBodyRegistry, IShipOverboardQuery shipOverboardQuery,
-            OxygenConfiguration configuration, PlayerRespawnModel respawnModel, AirZones airZones) {
+            OxygenConfiguration configuration, PlayerRespawnModel respawnModel, AirZones airZones, FaintService faint) {
+            _faint = faint;
             _airZones = airZones;
             _respawnModel = respawnModel;
             _playerBodyRegistry = playerBodyRegistry;
@@ -71,7 +75,10 @@ namespace Features.OxygenModule.Scripts {
             if (oxygen != breather.Oxygen.Tank.Oxygen)
                 breather.Oxygen.ServerSetOxygen(oxygen);
 
-            Suffocate(body, breather, oxygen, deltaTime);
+            if (body.IsFainted)
+                breather.FaintedSeconds = _faint.ServerStep(body, oxygen, breather.FaintedSeconds, deltaTime);
+            else
+                Suffocate(body, breather, oxygen, deltaTime);
         }
 
         private void Suffocate(PlayerLifeBody body, Breather breather, float oxygen, float deltaTime) {
@@ -85,6 +92,12 @@ namespace Features.OxygenModule.Scripts {
                 return;
 
             breather.SuffocationTimer -= _configuration.SuffocationTickSeconds;
+            if (body.Damageable.Health <= _configuration.SuffocationDamage && _faint.ServerTryFaint(body)) {
+                breather.FaintedSeconds = 0f;
+                breather.SuffocationTimer = 0f;
+                return;
+            }
+
             body.Damageable.ServerApplyDamage(new DamageInfo(_configuration.SuffocationDamage, DamageType.Suffocation));
         }
 

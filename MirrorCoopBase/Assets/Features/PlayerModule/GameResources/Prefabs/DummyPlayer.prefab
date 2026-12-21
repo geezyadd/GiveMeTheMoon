@@ -274,6 +274,8 @@ GameObject:
   - component: {fileID: 9218579088013632367}
   - component: {fileID: 3622586670728810541}
   - component: {fileID: 2753850865945093474}
+  - component: {fileID: 7505471522395748502}
+  - component: {fileID: 4160888634208706991}
   m_Layer: 0
   m_Name: DummyPlayer
   m_TagString: Untagged
@@ -299,6 +301,7 @@ Transform:
   - {fileID: 7053932521046544810}
   - {fileID: 46372755790896295}
   - {fileID: 5544098740984157878}
+  - {fileID: 7847885281603660606}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!136 &6120488192738405830
@@ -1654,6 +1657,41 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _grapple: {fileID: 4225414522436619243}
   _movable: {fileID: 2109845104136634489}
+--- !u!114 &7505471522395748502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 844a142f0985c1141958c9aeb1c2fa08, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _outline: {fileID: 0}
+  _body: {fileID: 1398678206992027593}
+  _oxygen: {fileID: 8118006650466499693}
+  _zone: {fileID: 5921519676075793775}
+--- !u!114 &4160888634208706991
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea2e96eb0fc33df49bdad2a6927f17c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _hints: 29000000
+  _unusableHints: 
+  _heldHints: 
+  _source: {fileID: 7505471522395748502}
 --- !u!1 &2299109828879288246
 GameObject:
   m_ObjectHideFlags: 0
@@ -7271,6 +7309,59 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8419845104136634505}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8190469541395710924
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7847885281603660606}
+  - component: {fileID: 5921519676075793775}
+  m_Layer: 7
+  m_Name: AirShareZone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7847885281603660606
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8190469541395710924}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1910579984047903521}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &5921519676075793775
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8190469541395710924}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Radius: 2
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &8332600310189525439
 GameObject:
   m_ObjectHideFlags: 0

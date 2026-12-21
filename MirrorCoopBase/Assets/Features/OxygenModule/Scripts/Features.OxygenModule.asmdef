@@ -4,6 +4,7 @@
     "references": [
         "GUID:ec7e8f1783e34cd7a6ba8441101f8f7e",
         "Features.RunLogModule.Contracts",
+        "Features.GrabModule",
         "Features.WeaponModule",
         "Features.AudioModule",
         "GUID:0c752da273b17c547ae705acf0f2adf2",

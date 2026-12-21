@@ -8,7 +8,7 @@ using Object = UnityEngine.Object;
 
 namespace Features.OxygenModule.Scripts {
     // The local player sees and hears the air running out: the view goes dark (AirLossRule), the heart beats, silent
-    // once they are dead and black a moment later (their limp body is seen first) until they are back, and clears again. Only where the dead come back by themselves: elsewhere they watch the others.
+    // once they are dead and black a moment later (their limp body is seen first; at once after a faint) until they are back, and clears again. Only where the dead come back by themselves: elsewhere they watch the others.
     public sealed class AirLossSystem : ITickable, IDisposable {
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
         private readonly PlayerRespawnModel _respawnModel;
@@ -21,6 +21,7 @@ namespace Features.OxygenModule.Scripts {
         private float _edges;
         private float _blackout;
         private float _deadSeconds;
+        private float _faintedSeconds;
 
         public AirLossSystem(IPlayerBodyRegistry playerBodyRegistry, PlayerRespawnModel respawnModel,
             OxygenConfiguration configuration, IAudioService audioService) {
@@ -71,9 +72,20 @@ namespace Features.OxygenModule.Scripts {
 
             isDead = _body.LifeState == PlayerLifeState.Dead;
             _deadSeconds = isDead ? _deadSeconds + Time.deltaTime : 0f;
+            if (_body.Life.IsFainted)
+                _faintedSeconds += Time.deltaTime;
+            else if (isDead == false)
+                _faintedSeconds = 0f;
             edges = isDead ? 1f : AirLossRule.Edges(tank.Oxygen, _configuration.DarkenFromSeconds);
+            if (_body.Life.IsFainted) {
+                blackout = AirLossRule.FaintBlackout(_faintedSeconds, _configuration.FaintSeconds,
+                    _configuration.FaintBlackoutStart, _configuration.FaintBlackoutEnd);
+                return;
+            }
+
+            bool isBlackedOut = isDead && (_faintedSeconds > 0f || _deadSeconds > _configuration.DeathBlackoutDelay);
             blackout = AirLossRule.Blackout(tank.Oxygen, _body.Life.Health / _body.Life.MaxHealth,
-                _configuration.MostBlackoutAlive, _deadSeconds > _configuration.DeathBlackoutDelay);
+                _configuration.MostBlackoutAlive, isBlackedOut);
         }
     }
 }

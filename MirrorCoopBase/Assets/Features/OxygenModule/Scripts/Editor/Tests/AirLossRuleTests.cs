@@ -16,5 +16,11 @@ namespace Features.OxygenModule.Editor.Tests {
         [TestCase(30f, 1f, true, 1f)]
         public void WhenThereIsNoAirLeft_ThenTheViewFadesWithTheHealth(float oxygen, float health, bool isDead, float blackout) =>
             Assert.AreEqual(blackout, Scripts.AirLossRule.Blackout(oxygen, health, 0.4f, isDead), 0.001f);
+
+        [TestCase(0f, 0.3f)]
+        [TestCase(7.5f, 0.55f)]
+        [TestCase(20f, 0.8f)]
+        public void WhenFainted_ThenTheViewDarkensTowardTheEndButNotToBlack(float seconds, float blackout) =>
+            Assert.AreEqual(blackout, Scripts.AirLossRule.FaintBlackout(seconds, 15f, 0.3f, 0.8f), 0.001f);
     }
 }

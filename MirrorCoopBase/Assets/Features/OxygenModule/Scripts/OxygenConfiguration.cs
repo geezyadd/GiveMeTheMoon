@@ -22,12 +22,23 @@ namespace Features.OxygenModule.Scripts {
 
         [Tooltip("The air for the first flight, from the start of a run to the shop, seconds; then the tank is the upgrade's.")]
         [SerializeField, Min(1f)] private float _firstFlightSeconds = 150f;
+        [Header("Fainting and a crewmate's help")]
+        [Tooltip("With a crewmate to help, a player the lack of air would kill lies unconscious this long first, seconds. 0: they die at once.")]
+        [SerializeField, Min(0f)] private float _faintSeconds = 15f;
+        [Tooltip("How long a crewmate holds the button to share air, seconds.")]
+        [SerializeField, Min(0.1f)] private float _shareHoldSeconds = 1.2f;
+        [Tooltip("How much of their air the helper gives away.")]
+        [SerializeField, Range(0.05f, 0.95f)] private float _sharedAirShare = 0.5f;
         [Header("What the local player sees and hears as the air runs out")]
         [SerializeField] private AirLossView _airLossView;
         [Tooltip("The edges start to close in with this much air left, seconds.")]
         [SerializeField, Min(0.1f)] private float _darkenFromSeconds = 10f;
         [Tooltip("How far the whole view fades before the death; dead is 1, black.")]
         [SerializeField, Range(0f, 1f)] private float _mostBlackoutAlive = 0.35f;
+        [Tooltip("How dark the whole view is as the player faints; black is 1.")]
+        [SerializeField, Range(0f, 1f)] private float _faintBlackoutStart = 0.35f;
+        [Tooltip("How dark it is by the end of the faint.")]
+        [SerializeField, Range(0f, 1f)] private float _faintBlackoutEnd = 0.85f;
         [Tooltip("The view starts to go black this long after the death, seconds: until then the limp body is seen. Black before " +
             "the player is moved back (PlayerLifeConfiguration's respawn delay).")]
         [SerializeField, Min(0f)] private float _deathBlackoutDelay = 1.3f;
@@ -45,6 +56,11 @@ namespace Features.OxygenModule.Scripts {
         public float MostBlackoutAlive => _mostBlackoutAlive;
         public float DeathBlackoutDelay => _deathBlackoutDelay;
         public float DarkenPerSecond => _darkenPerSecond;
+        public float FaintSeconds => _faintSeconds;
+        public float ShareHoldSeconds => _shareHoldSeconds;
+        public float SharedAirShare => _sharedAirShare;
+        public float FaintBlackoutStart => _faintBlackoutStart;
+        public float FaintBlackoutEnd => _faintBlackoutEnd;
         public EventReference HeartSound => _heartSound;
         public float HeartStartVolume => _heartStartVolume;
         public bool SpendsAir => _spendsAir;

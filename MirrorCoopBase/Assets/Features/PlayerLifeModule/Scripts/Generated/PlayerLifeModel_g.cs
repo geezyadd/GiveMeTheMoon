@@ -11,21 +11,25 @@ namespace Features.PlayerLifeModule.Scripts.Generated {
         public float Health { get; private set; }
         public float MaxHealth { get; private set; }
         public global::Features.PlayerLifeModule.Scripts.DamageType LastDamageType { get; private set; }
+        public bool IsFainted { get; private set; }
 
         public event Action OnLifeStateChanged;
         public event Action OnHealthChanged;
         public event Action OnMaxHealthChanged;
         public event Action OnLastDamageTypeChanged;
+        public event Action OnIsFaintedChanged;
 
         internal void ApplyState(PlayerLifeState state) {
             bool lifeStateChanged = EqualityComparer<global::Features.PlayerLifeModule.Scripts.PlayerLifeState>.Default.Equals(LifeState, state.LifeState) == false;
             bool healthChanged = EqualityComparer<float>.Default.Equals(Health, state.Health) == false;
             bool maxHealthChanged = EqualityComparer<float>.Default.Equals(MaxHealth, state.MaxHealth) == false;
             bool lastDamageTypeChanged = EqualityComparer<global::Features.PlayerLifeModule.Scripts.DamageType>.Default.Equals(LastDamageType, state.LastDamageType) == false;
+            bool isFaintedChanged = EqualityComparer<bool>.Default.Equals(IsFainted, state.IsFainted) == false;
             LifeState = state.LifeState;
             Health = state.Health;
             MaxHealth = state.MaxHealth;
             LastDamageType = state.LastDamageType;
+            IsFainted = state.IsFainted;
             if (lifeStateChanged)
                 OnLifeStateChanged?.Invoke();
             if (healthChanged)
@@ -34,7 +38,9 @@ namespace Features.PlayerLifeModule.Scripts.Generated {
                 OnMaxHealthChanged?.Invoke();
             if (lastDamageTypeChanged)
                 OnLastDamageTypeChanged?.Invoke();
-            if (lifeStateChanged || healthChanged || maxHealthChanged || lastDamageTypeChanged)
+            if (isFaintedChanged)
+                OnIsFaintedChanged?.Invoke();
+            if (lifeStateChanged || healthChanged || maxHealthChanged || lastDamageTypeChanged || isFaintedChanged)
                 RaiseChanged();
         }
     }

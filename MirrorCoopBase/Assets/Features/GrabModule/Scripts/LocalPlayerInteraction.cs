@@ -14,8 +14,8 @@ namespace Features.GrabModule.Scripts {
     // this frame is drawn: before that, the camera still stands where the last frame left it and on the flying ship
     // everything else has already moved on), one highlight, and one handler for the interact
     // button, so a press either uses an interactable or grabs an item, never both. A hold target (a repair) is used with
-    // the fire button instead, or with the release button when it asks for it (taking a module out of its socket): held
-    // until it is released or the crosshair leaves it; the interact button skips it. A held control is moved by the mouse, with the view locked, until
+    // the fire button instead, or with the release button when it asks for it (taking a module out of its socket) or the interact button (sharing air with a crewmate): held
+    // until it is released or the crosshair leaves it; the interact button skips the others. A held control is moved by the mouse, with the view locked, until
     // the button is released, the player is blocked or the server gives the control away. The release button (drop or
     // throw) is the inventory's: it calls ReleaseHeld for a drop.
     public sealed class LocalPlayerInteraction : NetworkBehaviour {
@@ -65,9 +65,9 @@ namespace Features.GrabModule.Scripts {
             _input.Grab.Performed += Interact;
             _input.Grab.Canceled += EndInteract;
             _input.Fire.Started += BeginHoldUse;
-            _input.Fire.Canceled += EndHoldUse;
+            _input.Fire.Canceled += EndHandHoldUse;
             _input.Release.Started += BeginReleaseHoldUse;
-            _input.Release.Canceled += EndHoldUse;
+            _input.Release.Canceled += EndHandHoldUse;
             _input.Look.VectorChangedPerformed += MoveHeldControl;
             _use.OnHoldProgressChanged += OnHoldProgressChanged;
             _cameras.CameraMoved += OnCameraMoved;
@@ -77,9 +77,9 @@ namespace Features.GrabModule.Scripts {
             _input.Grab.Performed -= Interact;
             _input.Grab.Canceled -= EndInteract;
             _input.Fire.Started -= BeginHoldUse;
-            _input.Fire.Canceled -= EndHoldUse;
+            _input.Fire.Canceled -= EndHandHoldUse;
             _input.Release.Started -= BeginReleaseHoldUse;
-            _input.Release.Canceled -= EndHoldUse;
+            _input.Release.Canceled -= EndHandHoldUse;
             _input.Look.VectorChangedPerformed -= MoveHeldControl;
             _use.OnHoldProgressChanged -= OnHoldProgressChanged;
             _cameras.CameraMoved -= OnCameraMoved;
@@ -95,8 +95,11 @@ namespace Features.GrabModule.Scripts {
             if (_controlBlock.IsBlocked)
                 return;
 
-            if (IsHoldTarget(_target.Usable))
+            if (IsHoldTarget(_target.Usable)) {
+                if (_target.Usable.IsHeldWithInteract)
+                    _use.RequestUse(_target.Usable);
                 return;
+            }
 
             if (_target.Usable is IHeldControlDriver heldControl)
                 BeginHeldControl(heldControl, _target.Usable);
@@ -106,12 +109,16 @@ namespace Features.GrabModule.Scripts {
                 _grab.RequestGrab(_target.Grabbable);
         }
 
-        public void EndInteract() =>
+        public void EndInteract() {
             EndHeldControl();
+            if (_use.RequestedHoldTarget != null && _use.RequestedHoldTarget.IsHeldWithInteract)
+                EndHoldUse();
+        }
 
         // The fire button on a hold target starts holding it (the server runs the progress).
         private void BeginHoldUse() {
-            if (_controlBlock.IsBlocked == false && IsHoldTarget(_target.Usable) && _target.Usable.IsHeldWithRelease == false)
+            if (_controlBlock.IsBlocked == false && IsHoldTarget(_target.Usable) && _target.Usable.IsHeldWithRelease == false
+                && _target.Usable.IsHeldWithInteract == false)
                 _use.RequestUse(_target.Usable);
         }
 
@@ -119,6 +126,12 @@ namespace Features.GrabModule.Scripts {
         private void BeginReleaseHoldUse() {
             if (_controlBlock.IsBlocked == false && IsHoldTarget(_target.ReleaseUsable))
                 _use.RequestUse(_target.ReleaseUsable);
+        }
+
+        // Letting go of the fire or release button does not end a hold of the interact button.
+        private void EndHandHoldUse() {
+            if (_use.RequestedHoldTarget != null && _use.RequestedHoldTarget.IsHeldWithInteract == false)
+                EndHoldUse();
         }
 
         private void EndHoldUse() =>

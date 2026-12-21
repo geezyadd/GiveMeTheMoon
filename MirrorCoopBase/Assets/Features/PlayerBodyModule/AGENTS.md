@@ -68,8 +68,8 @@ one raised to the minimum along its motion, a still one toward the head).
     turns with the carrier the ragdoll rides (`CameraCarryTurnModel`). The animator's parameters are set by
     `PlayerAnimationDriver` (PlayerAnimationModule).
   - `SetSuspended` (from `PlayerLifeBody` for a dead player): falls asleep at once and hides the model's renderers.
-  - `TryGoLimp` / `GetUpAnew` (same caller, where the dead come back by themselves): limp in sight until the revive, then straight
-    on its feet by one sleep and wake.
+  - `TryGoLimp` (same caller: a fainted player, or a dead one who comes back by themselves): limp in sight; `GetUp` lets a fainted one
+    come to on the spot, `GetUpAnew` puts a revived one straight on its feet by one sleep and wake.
   - A turned-off player object turns its detached ragdoll off too; destroyed while awake, it destroys it. A ragdoll
     lost under a live player hands the walking back to the capsule.
 - The slap aims at a head through PlayerAnimationModule's `LimbReach` (on the ragdoll's root), whose `RightHand` chain

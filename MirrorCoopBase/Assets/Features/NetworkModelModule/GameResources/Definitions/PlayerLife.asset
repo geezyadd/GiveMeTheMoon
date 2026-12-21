@@ -30,3 +30,6 @@ MonoBehaviour:
   - _name: LastDamageType
     _typeName: Features.PlayerLifeModule.Scripts.DamageType
     _defaultValue: 
+  - _name: IsFainted
+    _typeName: bool
+    _defaultValue: 

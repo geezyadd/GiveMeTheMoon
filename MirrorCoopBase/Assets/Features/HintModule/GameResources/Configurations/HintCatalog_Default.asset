@@ -173,3 +173,7 @@ MonoBehaviour:
     _text: Drift slowly
     _input: 5
     _press: 0
+  - _type: 41
+    _text: Hold to give air
+    _input: 1
+    _press: 0
