@@ -25,7 +25,7 @@ MonoBehaviour:
   _minGap: 5
   _healthPerMeter: 30
   _brokenTint: {r: 1, g: 1, b: 1, a: 1}
-  _unbreakableTint: {r: 0.45, g: 0.45, b: 0.5, a: 1}
+  _unbreakableColor: {r: 0.32, g: 0.33, b: 0.37, a: 1}
   _maxCracks: 8
   _crackMergeShare: 0.3
   _crackFullDamageShare: 0.8
@@ -115,9 +115,12 @@ MonoBehaviour:
   _collectPitchStepSemitones: 0
   _collectPitchMaxSemitones: 12
   _collectPitchResetSeconds: 2
+  _ricochetReach: 30
+  _ricochetDamageShare: 0.7
+  _ricochetSecondsBetween: 0.3
   _sizeClasses:
   - _name: Small
-    _count: 40
+    _count: 90
     _minSize: 1.5
     _maxSize: 2.5
     _distanceShare: {x: 0, y: 1}
@@ -135,7 +138,7 @@ MonoBehaviour:
     _shopTier: 0
     _isUnbreakable: 0
   - _name: Medium
-    _count: 40
+    _count: 90
     _minSize: 2.5
     _maxSize: 3.5
     _distanceShare: {x: 0.05, y: 0.95}
@@ -189,7 +192,7 @@ MonoBehaviour:
     _shopTier: 0
     _isUnbreakable: 0
   - _name: Crystal T1
-    _count: 50
+    _count: 70
     _minSize: 4
     _maxSize: 4.6
     _distanceShare: {x: 0.02, y: 0.15}
@@ -207,7 +210,7 @@ MonoBehaviour:
     _shopTier: 0
     _isUnbreakable: 0
   - _name: Crystal T2
-    _count: 55
+    _count: 110
     _minSize: 6
     _maxSize: 7.2
     _distanceShare: {x: 0.09, y: 0.28}
@@ -225,7 +228,7 @@ MonoBehaviour:
     _shopTier: 2
     _isUnbreakable: 0
   - _name: Crystal T3
-    _count: 45
+    _count: 95
     _minSize: 9
     _maxSize: 10.5
     _distanceShare: {x: 0.28, y: 0.53}
@@ -243,7 +246,7 @@ MonoBehaviour:
     _shopTier: 3
     _isUnbreakable: 0
   - _name: Crystal T4
-    _count: 24
+    _count: 55
     _minSize: 13.5
     _maxSize: 15.5
     _distanceShare: {x: 0.53, y: 0.77}
@@ -261,7 +264,7 @@ MonoBehaviour:
     _shopTier: 4
     _isUnbreakable: 0
   - _name: Crystal T5
-    _count: 10
+    _count: 25
     _minSize: 20
     _maxSize: 23
     _distanceShare: {x: 0.77, y: 1}
@@ -279,7 +282,7 @@ MonoBehaviour:
     _shopTier: 5
     _isUnbreakable: 0
   - _name: Crystal Seed
-    _count: 160
+    _count: 330
     _minSize: 1.6
     _maxSize: 2.2
     _distanceShare: {x: 0.1, y: 1}
@@ -297,7 +300,7 @@ MonoBehaviour:
     _shopTier: 0
     _isUnbreakable: 0
   - _name: Anchor
-    _count: 110
+    _count: 258
     _minSize: 3.5
     _maxSize: 6
     _distanceShare: {x: 0.08, y: 1}

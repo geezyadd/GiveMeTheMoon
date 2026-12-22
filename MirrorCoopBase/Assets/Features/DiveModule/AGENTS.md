@@ -188,6 +188,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `DiveRockSync` (since 2026-12-22, was
   `NetworkRigidbodyUnreliable`), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's
   spawn prefabs (`GlobalScene`).
+- **1 194 rocks (2026-12-22, was 605; 11 of them are the path):** counts now Small 90, Medium 90, T0 60, T1 70, T2 110, T3 95,
+  T4 55, T5 25, Seed 330, Anchor 258 (was 40 / 40 / 60 / 50 / 55 / 45 / 24 / 10 / 160 / 110): the belt at the platform stays,
+  the far ones are about twice as dense. The crystals of a belt grew with it; the prices did not change.
 - `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 171 (since 2026-12-18, was 1: as many rocks above as below), ball 20–140 m (since 2026-12-20, was 180) from the platform's
   centre (since 2026-12-18, was a ring 15–80 m, height ±15 m; the inner radius counts to a rock's edge and keeps the
   rocks out of the platform's gravity, 8 m over its floor; keep the outer one under the overboard limits, 900 m since 2026-12-19, was 220, past which rocks are removed and players put back); distance
