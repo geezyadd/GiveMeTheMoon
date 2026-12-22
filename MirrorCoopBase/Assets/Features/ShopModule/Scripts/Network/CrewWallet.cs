@@ -30,6 +30,7 @@ namespace Features.ShopModule.Scripts.Network {
         private ShopBoughtHereModel _shopBoughtHereModel;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private ShopDebugMoneyRequestEventClass _shopDebugMoneyRequestEventClass;
+        private ShopDebugOpenAllRequestEventClass _shopDebugOpenAllRequestEventClass;
 #endif
 
         public long Balance =>
@@ -47,6 +48,7 @@ namespace Features.ShopModule.Scripts.Network {
             ShopBoughtHereModel shopBoughtHereModel,
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             ShopDebugMoneyRequestEventClass shopDebugMoneyRequestEventClass,
+            ShopDebugOpenAllRequestEventClass shopDebugOpenAllRequestEventClass,
 #endif
             ICrewWalletBindingModel crewWalletBindingModel) {
             _shopSaleRequestEventClass = shopSaleRequestEventClass;
@@ -60,6 +62,7 @@ namespace Features.ShopModule.Scripts.Network {
             _crewWalletBindingModel = crewWalletBindingModel;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _shopDebugMoneyRequestEventClass = shopDebugMoneyRequestEventClass;
+            _shopDebugOpenAllRequestEventClass = shopDebugOpenAllRequestEventClass;
 #endif
         }
 
@@ -83,6 +86,7 @@ namespace Features.ShopModule.Scripts.Network {
             PublishBoughtHere();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _shopDebugMoneyRequestEventClass.OnMoneyRequested += OnDebugMoneyRequested;
+            _shopDebugOpenAllRequestEventClass.OnOpenAllRequested += OnDebugOpenAllRequested;
 #endif
         }
 
@@ -93,6 +97,7 @@ namespace Features.ShopModule.Scripts.Network {
             _boughtHere.OnChange -= OnBoughtHereChanged;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _shopDebugMoneyRequestEventClass.OnMoneyRequested -= OnDebugMoneyRequested;
+            _shopDebugOpenAllRequestEventClass.OnOpenAllRequested -= OnDebugOpenAllRequested;
 #endif
             base.OnStopClient();
         }
@@ -192,6 +197,15 @@ namespace Features.ShopModule.Scripts.Network {
 
         private void OnDebugMoneyRequested() =>
             CmdDebugGrantMoney();
+
+        [Command(requiresAuthority = false)]
+        private void CmdDebugOpenAll() {
+            if (_progress != null)
+                _progress.ServerOpenAllTiers();
+        }
+
+        private void OnDebugOpenAllRequested() =>
+            CmdDebugOpenAll();
 #endif
     }
 }

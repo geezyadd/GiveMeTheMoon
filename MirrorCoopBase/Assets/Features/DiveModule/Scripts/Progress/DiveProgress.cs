@@ -35,6 +35,11 @@ namespace Features.DiveModule.Progress {
             RpcFlyTrail(from);
         }
 
+        // For tests: the whole stock at once, with no rock broken.
+        [Server]
+        public void ServerOpenAllTiers() =>
+            ServerSetOpenTier(int.MaxValue);
+
         [Server]
         public void ServerAddEarned(long amount) {
             if (amount > 0)
