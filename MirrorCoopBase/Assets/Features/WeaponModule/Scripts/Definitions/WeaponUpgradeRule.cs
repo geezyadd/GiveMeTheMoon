@@ -24,6 +24,11 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public static float DurabilitySharePerHit(WeaponDefinition weapon, IUpgradeLevels holder) =>
             IsOn(weapon.CrushUpgrade, holder) ? weapon.DurabilitySharePerHit : 0f;
 
+        public static int Ricochets(WeaponDefinition weapon, IUpgradeLevels holder) =>
+            weapon.RicochetUpgrade != null && holder != null
+                ? Mathf.Max(0, Mathf.RoundToInt(holder.ValueOf(weapon.RicochetUpgrade)))
+                : 0;
+
         // A number that waits for no upgrade always counts.
         private static bool IsOn(UpgradeDefinition upgrade, IUpgradeLevels holder) =>
             upgrade == null || (holder != null && holder.ValueOf(upgrade) > 0f);

@@ -200,6 +200,14 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _collectPitchMaxSemitones = 12f;
         [Tooltip("After this long without a crystal the pitch starts over, seconds.")]
         [SerializeField, Min(0f)] private float _collectPitchResetSeconds = 2f;
+        [Header("The laser's ricochet (DiveLaserRicochet)")]
+        [Tooltip("How far from a rock the beam finds the next one to hop on to, metres.")]
+        [SerializeField, Min(1f)] private float _ricochetReach = 30f;
+        [Tooltip("The share of the beam's damage since the last hop each rock it hops on to takes.")]
+        [SerializeField, Min(0f)] private float _ricochetDamageShare = 0.7f;
+        [Tooltip("How often a player's beam hops, seconds: the damage between hops adds up.")]
+        [SerializeField, Min(0.05f)] private float _ricochetSecondsBetween = 0.3f;
+
         [Header("Size classes")]
         [SerializeField] private DiveAsteroidSizeClass[] _sizeClasses = Array.Empty<DiveAsteroidSizeClass>();
 
@@ -242,6 +250,9 @@ namespace Features.DiveModule {
         public float BreakFlashScalePerMeter => _breakFlashScalePerMeter;
         public Features.VfxModule.VfxDefinition BreakSparks => _breakSparks;
         public float BreakSparksScalePerMeter => _breakSparksScalePerMeter;
+        public float RicochetReach => _ricochetReach;
+        public float RicochetDamageShare => _ricochetDamageShare;
+        public float RicochetSecondsBetween => _ricochetSecondsBetween;
         public FMODUnity.EventReference ShineSound => _shineSound;
         public float ShineFullVolumeSize => _shineFullVolumeSize;
         public float ShineLeastVolume => _shineLeastVolume;

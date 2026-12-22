@@ -14,7 +14,8 @@ The weapon core, its one network path and the client feel. Read the [root AGENTS
 ## The weapon system
 - A `WeaponDefinition` may name a `Damage Upgrade` ([UpgradeModule](../UpgradeModule/AGENTS.md)): `WeaponHitService` multiplies the damage per hit by the shooter's value. Since 2026-12-20 it may also name a `Beam Upgrade` (its value is the reach; a strike
   past `Beam From Meters` is the beam and only damages, `WeaponBeam` draws it), a `Landing Break Upgrade` and a `Crush Upgrade` (they switch
-  those numbers on). `WeaponUpgradeRule` (pure) gives a weapon's numbers with what its holder has bought. Only the drill has them.
+  those numbers on), and since 2026-12-22 a `Ricochet Upgrade` (its value is how many rocks a beam hit hops on to: `WeaponHit.Ricochets`, set only on
+  a beam hit; DiveModule does the hops). `WeaponUpgradeRule` (pure) gives a weapon's numbers with what its holder has bought. Only the drill has them.
 Runs on Mirror and on Unity physics (no projectile physics of its own, on purpose).
 - **`IWeapon`** (`Core/`): a weapon a player holds: its `WeaponDefinition`, its feel (`IWeaponFeelPresenter`),
   `IsUsable` (a broken turret is not) and **capabilities** asked for with `TryGetCapability<T>()` (`WeaponCapabilities`:

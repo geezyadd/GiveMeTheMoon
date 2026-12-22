@@ -34,7 +34,7 @@ namespace Features.WeaponModule.Scripts.Hits {
             bool isBeam = WeaponUpgradeRule.IsBeam(held, Vector3.Distance(holding.Aim.Origin, report.Point));
             WeaponHit hit = new WeaponHit(report.TargetId, report.Point, report.Normal, WeaponUpgradeRule.Damage(held, shooter), holding.Shooter, _weaponCatalog.Weapons[reportedWeaponIndex].Id,
                 isBeam ? 0f : WeaponUpgradeRule.DurabilitySharePerHit(held, shooter), isBeam ? held.BeamPlainDamageShare : held.PlainDamageShare,
-                held.AirPerCrushingHit);
+                held.AirPerCrushingHit, isBeam ? WeaponUpgradeRule.Ricochets(held, shooter) : 0);
             WeaponHitCircumstances circumstances = new WeaponHitCircumstances(held.Id, holding.Aim.Origin, target.IsAlive, serverTimeSeconds);
             WeaponHitVerdict verdict = _weaponHitRule.Evaluate(hit, circumstances, WeaponHitLimits.CreateFor(held, WeaponUpgradeRule.RangeMeters(held, shooter)), holding.Budget);
             if (verdict == WeaponHitVerdict.Accepted)

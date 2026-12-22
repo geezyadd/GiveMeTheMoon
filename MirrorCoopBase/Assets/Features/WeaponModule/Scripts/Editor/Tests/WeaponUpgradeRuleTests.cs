@@ -47,6 +47,17 @@ namespace Features.WeaponModule.Editor.Tests {
         }
 
         [Test]
+        public void WhenTheRicochetIsBought_ThenEachLevelIsOneMoreHop() {
+            Assert.AreEqual(0, WeaponUpgradeRule.Ricochets(_drill, _holder));
+            _holder.Raise(_drill.RicochetUpgrade);
+            Assert.AreEqual(1, WeaponUpgradeRule.Ricochets(_drill, _holder));
+            _holder.Raise(_drill.RicochetUpgrade);
+            _holder.Raise(_drill.RicochetUpgrade);
+            Assert.AreEqual(3, WeaponUpgradeRule.Ricochets(_drill, _holder));
+            Assert.AreEqual(0, WeaponUpgradeRule.Ricochets(_drill, null));
+        }
+
+        [Test]
         public void WhenAWeaponWaitsForNoUpgrade_ThenItsNumbersCountForAnyHolder() {
             WeaponDefinition crusher = AssetDatabase.LoadAssetAtPath<WeaponDefinition>(CRUSHER_PATH);
 

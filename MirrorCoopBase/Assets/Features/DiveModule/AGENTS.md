@@ -370,3 +370,13 @@ prefabs scaled up until there is art). Counts: T2 55, T3 45, T4 24 (were 45 / 24
 - The rope's 200 m / 300 m levels, the tank's 90 s / 120 s and the backpack's 48 come with tiers 3 and 4 (UpgradeModule,
   ShopModule).
 
+## The laser's ricochet (since 2026-12-22)
+The drill's upgrade `drill-ricochet` (1 / 2 / 3 hops, [UpgradeModule](../UpgradeModule/AGENTS.md)) puts the hops into a beam
+hit (`WeaponHit.Ricochets`). `DiveAsteroidHealth` passes such a hit to `Ricochet/DiveLaserRicochet` (server, bound in
+`DataInstaller`; the rocks register with it): every `Ricochet Seconds Between` (0.3 s) per player the damage the beam did since
+hops on, from rock to the nearest live breakable one within `Ricochet Reach` (30 m) it has not hopped on yet
+(`DiveRicochetRule`), each taking `Ricochet Damage Share` (0.7) of it as a plain hit (numbers in
+`DiveAsteroidFieldConfiguration_Default`). Small rocks pop at once. `DiveRicochetTrail` (on the `CrewWallet` object) sends the
+points to every peer and a `DiveRicochetBolt` (prefab, two trails on Vefects' trail texture, pink) runs along them at 140 m/s.
+Checked on the host by a reported hit (two rocks hopped on and broken); not checked by firing the laser by hand, nor with two
+players. The bolt is instantiated, not pooled.

@@ -17,9 +17,12 @@ namespace Features.WeaponModule.Contracts {
         public float PlainDamageShare { get; }
         // The air the shooter burns, seconds, when the durability share is what this hit takes.
         public float CrushAirSeconds { get; }
+        // How many rocks the beam hops on to from this one (the laser's ricochet); 0: none.
+        public int Ricochets { get; }
 
         public WeaponHit(ulong targetId, Vector3 point, Vector3 normal, float damage, PlayerKey shooter, string weaponId,
-            float durabilityShare = 0f, float plainDamageShare = 1f, float crushAirSeconds = 0f) {
+            float durabilityShare = 0f, float plainDamageShare = 1f, float crushAirSeconds = 0f, int ricochets = 0) {
+            Ricochets = ricochets;
             CrushAirSeconds = crushAirSeconds;
             PlainDamageShare = plainDamageShare;
             DurabilityShare = durabilityShare;

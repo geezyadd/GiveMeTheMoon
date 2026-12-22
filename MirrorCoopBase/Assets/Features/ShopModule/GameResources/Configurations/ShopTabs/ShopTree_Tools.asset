@@ -53,3 +53,27 @@ MonoBehaviour:
     _cell: {x: 2, y: -1}
     _opensAfter: 01000000
     _tier: 2
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: 873e07f085658554985d737c4370ce19, type: 2}
+    _level: 1
+    _icon: {fileID: 21300000, guid: 8a82474f086ea5e4284ab5586aa75a21, type: 3}
+    _accent: {r: 0.78, g: 0.5, b: 1, a: 1}
+    _cell: {x: 3, y: -1}
+    _opensAfter: 04000000
+    _tier: 3
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: 873e07f085658554985d737c4370ce19, type: 2}
+    _level: 2
+    _icon: {fileID: 21300000, guid: 8a82474f086ea5e4284ab5586aa75a21, type: 3}
+    _accent: {r: 0.78, g: 0.5, b: 1, a: 1}
+    _cell: {x: 4, y: -1}
+    _opensAfter: 05000000
+    _tier: 3
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: 873e07f085658554985d737c4370ce19, type: 2}
+    _level: 3
+    _icon: {fileID: 21300000, guid: 8a82474f086ea5e4284ab5586aa75a21, type: 3}
+    _accent: {r: 0.78, g: 0.5, b: 1, a: 1}
+    _cell: {x: 5, y: -1}
+    _opensAfter: 06000000
+    _tier: 4
