@@ -8,7 +8,6 @@ namespace Features.ShopModule.Scripts.UI {
         public event Action<int> OnTabClicked;
         public event Action OnCloseClicked;
         public event Action<string> OnSellClicked;
-        public event Action OnOpenAllClicked;
 
         public abstract void SetTabs(IReadOnlyList<string> titles);
         public abstract void SetItems(IReadOnlyList<ShopItemDisplay> items);
@@ -19,9 +18,6 @@ namespace Features.ShopModule.Scripts.UI {
         public abstract void ShowTab(int tabIndex, ShopTabSection section);
         // The sale tab's rows: the modules installed on the ship (socket id on each row's Sell button).
         public abstract void SetSaleOffers(IReadOnlyList<ShopSaleDisplay> offers);
-
-        // The test button that opens the whole stock.
-        public abstract void SetOpenAllShown(bool isShown);
 
         protected void InvokeBuyClicked(int index) =>
             OnBuyClicked?.Invoke(index);
@@ -34,8 +30,5 @@ namespace Features.ShopModule.Scripts.UI {
 
         protected void InvokeSellClicked(string socketId) =>
             OnSellClicked?.Invoke(socketId);
-
-        protected void InvokeOpenAllClicked() =>
-            OnOpenAllClicked?.Invoke();
     }
 }

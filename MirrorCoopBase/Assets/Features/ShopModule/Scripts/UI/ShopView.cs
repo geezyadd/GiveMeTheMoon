@@ -13,8 +13,6 @@ namespace Features.ShopModule.Scripts.UI {
         [SerializeField] private GameObject _crewSection;
         [SerializeField] private GameObject _treeSection;
         [SerializeField] private Button _closeButton;
-        [Tooltip("Opens the whole stock, for tests; hidden in release builds.")]
-        [SerializeField] private Button _openAllButton;
         [Header("Sale tab")]
         [Tooltip("Shown on the sale tab when the ship has no module to sell.")]
         [SerializeField] private GameObject _saleEmptyNote;
@@ -31,12 +29,10 @@ namespace Features.ShopModule.Scripts.UI {
         protected override void OnEnable() {
             base.OnEnable();
             _closeButton.onClick.AddListener(OnCloseButtonClicked);
-            _openAllButton.onClick.AddListener(OnOpenAllButtonClicked);
         }
 
         protected override void OnDisable() {
             _closeButton.onClick.RemoveListener(OnCloseButtonClicked);
-            _openAllButton.onClick.RemoveListener(OnOpenAllButtonClicked);
             base.OnDisable();
         }
 
@@ -117,9 +113,6 @@ namespace Features.ShopModule.Scripts.UI {
             ShowSaleRows();
         }
 
-        public override void SetOpenAllShown(bool isShown) =>
-            _openAllButton.gameObject.SetActive(isShown);
-
         private void ShowSaleRows() {
             bool isSale = _section == ShopTabSection.Sale;
             foreach (ShopItemRow row in _saleRows)
@@ -150,8 +143,5 @@ namespace Features.ShopModule.Scripts.UI {
 
         private void OnCloseButtonClicked() =>
             InvokeCloseClicked();
-
-        private void OnOpenAllButtonClicked() =>
-            InvokeOpenAllClicked();
     }
 }

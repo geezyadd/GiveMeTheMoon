@@ -36,11 +36,12 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.Bind<IReviveShopSystem>().To<ReviveShopSystem>().AsSingle();
             Container.BindInterfacesTo<ShopWindowSystem>().AsSingle();
             Container.BindInterfacesTo<ShopKioskHintProvider>().AsSingle();
-            Container.Bind<ShopDebugOpenAllRequestEventClass>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Container.BindInterfacesTo<ShopDebugOpenSystem>().AsSingle();
             Container.Bind<ShopDebugMoneyRequestEventClass>().AsSingle();
             Container.BindInterfacesTo<ShopDebugMoneySystem>().AsSingle();
+            Container.Bind<ShopDebugOpenAllRequestEventClass>().AsSingle();
+            Container.BindInterfacesTo<ShopDebugOpenAllSystem>().AsSingle();
 #endif
             Container.BindInterfacesTo<ShopKioskRangeSystem>().AsSingle();
             Container.BindInterfacesTo<DeadCrewSystem>().AsSingle();

@@ -11,7 +11,6 @@ using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.ShopModule.Scripts.Generated;
 using Features.UpgradeModule;
-using UnityEngine;
 
 namespace Features.ShopModule.Scripts.UI {
     public sealed class ShopPresenter : PresenterBehaviour<ShopViewBase> {
@@ -37,7 +36,6 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly ShopSaleRequestEventClass _shopSaleRequestEventClass;
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
         private readonly OwnUpgradesModel _ownUpgrades;
-        private readonly ShopDebugOpenAllRequestEventClass _openAllRequestEventClass;
         private readonly ShopUpgradeDisplays _upgradeDisplays;
 
         // The local player's backpack: only its next level can be bought.
@@ -54,9 +52,7 @@ namespace Features.ShopModule.Scripts.UI {
             ShopSaleOfferModel shopSaleOfferModel,
             ShopSaleRequestEventClass shopSaleRequestEventClass,
             IPlayerBodyRegistry playerBodyRegistry,
-            OwnUpgradesModel ownUpgrades,
-            ShopDebugOpenAllRequestEventClass openAllRequestEventClass) {
-            _openAllRequestEventClass = openAllRequestEventClass;
+            OwnUpgradesModel ownUpgrades) {
             _ownUpgrades = ownUpgrades;
             _upgradeDisplays = new ShopUpgradeDisplays(ownUpgrades);
             _playerBodyRegistry = playerBodyRegistry;
@@ -78,8 +74,6 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnTabClicked += OnTabClicked;
             View.OnCloseClicked += OnCloseClicked;
             View.OnSellClicked += OnSellClicked;
-            View.OnOpenAllClicked += OnOpenAllClicked;
-            View.SetOpenAllShown(Debug.isDebugBuild);
             _walletModel.OnBalanceChanged += OnBalanceChanged;
             _ownUpgrades.OnChanged += OnUpgradesChanged;
             _shopSaleOfferModel.OnChanged += OnSaleOfferChanged;
@@ -95,7 +89,6 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnTabClicked -= OnTabClicked;
             View.OnCloseClicked -= OnCloseClicked;
             View.OnSellClicked -= OnSellClicked;
-            View.OnOpenAllClicked -= OnOpenAllClicked;
             _walletModel.OnBalanceChanged -= OnBalanceChanged;
             _ownUpgrades.OnChanged -= OnUpgradesChanged;
             _shopSaleOfferModel.OnChanged -= OnSaleOfferChanged;
@@ -231,9 +224,6 @@ namespace Features.ShopModule.Scripts.UI {
 
         private void OnCloseClicked() =>
             _shopModel.Close();
-
-        private void OnOpenAllClicked() =>
-            _openAllRequestEventClass.InvokeOpenAllRequested();
 
         private static ShopTabSection SectionOf(ShopTabDefinition tab) {
             if (tab.ShowsCrew)

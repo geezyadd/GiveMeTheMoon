@@ -67,8 +67,8 @@ catalog instead. What follows describes the ship run's shop.
 - debug money: the debug window's Shop → "+1000" (`ShopDebugMoneySystem`, editor / development builds, any player)
   raises `ShopDebugMoneyRequestEventClass`; `CrewWallet.CmdDebugGrantMoney` makes the server add
   `WalletConfiguration.DebugGrantAmount` (1 000) through `ServerEarn`;
-- the whole stock for tests (since 2026-12-22): the window's "Open all" button left of Close (editor / development builds,
-  any player) raises `ShopDebugOpenAllRequestEventClass`; `CrewWallet.CmdDebugOpenAll` opens every tier for the crew until the
+- the whole stock for tests (since 2026-12-22): the debug window's Upgrades → "Open all shop items"
+  (`ShopDebugOpenAllSystem`, editor / development builds, any player) raises `ShopDebugOpenAllRequestEventClass`; `CrewWallet.CmdDebugOpenAll` opens every tier for the crew until the
   run ends (`DiveProgress.ServerOpenAllTiers`); the nodes are still bought one after another, for money;
 - the shop window (`ShopWindow.prefab`) splits the catalog into tabs on its left: `ShopCatalog._tabs`, one
   `ShopTabDefinition` asset each (`GameResources/Configurations/ShopTabs/`: Weapons = turrets + hand weapons, Engines,
