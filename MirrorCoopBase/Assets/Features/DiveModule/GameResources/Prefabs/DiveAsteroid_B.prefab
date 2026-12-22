@@ -108,12 +108,12 @@ GameObject:
   - component: {fileID: 7637626745532959096}
   - component: {fileID: 7913637797587016801}
   - component: {fileID: 1570347328164478299}
-  - component: {fileID: 6309301775461506637}
   - component: {fileID: 2405919302861437769}
   - component: {fileID: 8343594532687454855}
   - component: {fileID: 7796435558626884781}
   - component: {fileID: 270528067430761449}
   - component: {fileID: 5790618511662640249}
+  - component: {fileID: 7493299611396406785}
   m_Layer: 0
   m_Name: DiveAsteroid_B
   m_TagString: Untagged
@@ -182,40 +182,6 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 2
---- !u!114 &6309301775461506637
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3512636986539351209}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b20dc110904e47f8a154cdcf6433eae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  syncDirection: 0
-  syncMode: 0
-  syncInterval: 0
-  target: {fileID: 7637626745532959096}
-  syncPosition: 1
-  syncRotation: 1
-  syncScale: 0
-  onlySyncOnChange: 1
-  compressRotation: 1
-  interpolatePosition: 1
-  interpolateRotation: 1
-  interpolateScale: 1
-  coordinateSpace: 0
-  timelineOffset: 1
-  showGizmos: 0
-  showOverlay: 0
-  overlayColor: {r: 0, g: 0, b: 0, a: 0.5}
-  bufferResetMultiplier: 3
-  useFixedUpdate: 0
-  positionSensitivity: 0.01
-  rotationSensitivity: 0.01
-  scaleSensitivity: 0.01
 --- !u!114 &2405919302861437769
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -293,6 +259,26 @@ MonoBehaviour:
   _cracks: {fileID: 7087735237800621325}
   _shafts: {fileID: 8311636597336321640}
   _innerLight: {fileID: 8157902264853666190}
+--- !u!114 &7493299611396406785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3512636986539351209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24f8d5e992ec6a54a8978c059ed7ba57, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _body: {fileID: 1570347328164478299}
+  _tolerance: 0.03
+  _checkSeconds: 0.03
+  _smoothSeconds: 0.08
+  _jumpDistance: 8
 --- !u!1 &6030962951933338645
 GameObject:
   m_ObjectHideFlags: 0

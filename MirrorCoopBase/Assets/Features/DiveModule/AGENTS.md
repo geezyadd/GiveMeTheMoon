@@ -113,6 +113,14 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   back to it each physics step at `Idle Spin Recovery` (80 deg/s², was 30; above the drift's spin damping, 60 at 12 deg/s, so it runs at about
   90 % of the picked speed). A rope on the rock stops it (GrappleModule's `GrapplePull` calls `ServerHoldSpin` when it
   takes the rock, `ServerReleaseSpin` when it leaves it), and the drift's spin damping (5) calms the rock.
+- **How the clients see the rocks (2026-12-22, `Sync/`):** a rock is not sent all the time. `DiveRockMotion` is a pose,
+  a speed and a spin at one moment of the server's time; every peer carries it on by itself, and `DiveRockSync` sends a
+  new one (reliable) only when the real rock's surface is more than `Tolerance` (0.03 m) from it. A client shows it at
+  the network timeline and slides over the step between two motions (`Smooth Seconds` 0.08). A late joiner gets the
+  motion with the spawn. Why: Mirror's network body on 605 rocks took over half of the editor's frame (its `OnGUI`,
+  only in the editor and development builds, about 15 ms, and its `LateUpdate`, 2.4 ms in any build) and sent every
+  turning rock 60 times a second. Measured on the host in the editor: main thread 24.4 -> 10.4 ms, about 380 sends a
+  second for the whole field instead of up to 36 000; a field of 1 194 rocks takes 15.7 ms.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = the size class's `Health`
   (since 2026-12-17: Small 15, Medium 30, Large 45, so 1.5, 3 and 4.5 s of drilling at the basic drill's 10 a second, a third of that at its top upgrade; it reads
@@ -177,8 +185,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   0.55), flying out of a 0.25 sphere in local space scaled with the hierarchy, authored for a 1 m rock, so at scale 1
   they end just past its surface).
 - Prefabs `GameResources/Prefabs/DiveAsteroid_A/B/C` (PolyOne `SM_Rocks_02/09/05`, normalised to 1 m, convex mesh
-  collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `NetworkRigidbodyUnreliable` (**Server To Client**: the default Client To
-  Server leaves the server's body kinematic), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's
+  collider): `NetworkIdentity`, `Rigidbody` (gravity on), `OverboardDriftBody`, `DiveRockSync` (since 2026-12-22, was
+  `NetworkRigidbodyUnreliable`), `DiveAsteroid`, `ZenAutoInjecter`. Registered in the network manager's
   spawn prefabs (`GlobalScene`).
 - `DiveAsteroidFieldConfiguration` (Addressables `DiveAsteroidFieldConfiguration_Default`): seed 171 (since 2026-12-18, was 1: as many rocks above as below), ball 20–140 m (since 2026-12-20, was 180) from the platform's
   centre (since 2026-12-18, was a ring 15–80 m, height ±15 m; the inner radius counts to a rock's edge and keeps the
