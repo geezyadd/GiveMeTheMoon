@@ -17,7 +17,7 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: f0b3dd34623e5e742a60ad41bdc40e65, type: 3}
   _description: Throws a bomb that ropes every rock around it and slams them together.
     Crewmates nearby get pulled in too. One throw every 10 s.
-  _price: 400
+  _price: 300
   _itemPrefab: {fileID: 2192727742419377178, guid: b9abf4f4adaedcf49b13975694fbbaec, type: 3}
   _weapon: {fileID: 11400000, guid: 002bb115fd70c654d9a945eeb59346a0, type: 2}
   _crosshairLayers:

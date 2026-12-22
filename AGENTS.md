@@ -138,7 +138,7 @@ types.
      WeaponModule), `Features.CustomizationModule`.
   7. `Features.ShopModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`.
-  8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope).
+  8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`.
   9. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
   `NetworkModelModule.Editor.Tests`); its file says what they cover. The loop and coop tests in `Assets/Tests` have
@@ -170,6 +170,7 @@ types.
 | [GrappleModule](MirrorCoopBase/Assets/Features/GrappleModule/AGENTS.md) | prototype: the rope on the right mouse button; a press hooks where the camera aims (over the old hook), a miss lets go; the stretched rope pulls the player and a loose rock toward each other |
 | [DiveModule](MirrorCoopBase/Assets/Features/DiveModule/AGENTS.md) | the space dive's physical asteroids floating all around `DiveScene`'s platform, their health (broken by the hammer and guns, darkening as they lose it) |
 | [DiveTutorialModule](MirrorCoopBase/Assets/Features/DiveTutorialModule/AGENTS.md) | the tutorial after the dive's opening: aim at a rock, click or hold to get there, stand, walk; a marker on the rock with an arrow at the screen's edge; then the crew gathers on the platform (marker, a synced count on the HUD) |
+| [DroneModule](MirrorCoopBase/Assets/Features/DroneModule/AGENTS.md) | the crew's drones in the dive (primitives for now): drill drones break rocks, collector drones carry loose crystals to the trader; crew-wide upgrades, behaviour-tree brains |
 | [BackpackFlightModule](MirrorCoopBase/Assets/Features/BackpackFlightModule/AGENTS.md) | the backpack's bursts in open space: Space throws the player for air of the tank, an upgrade with levels |
 | [BackpackModule](MirrorCoopBase/Assets/Features/BackpackModule/AGENTS.md) | the player's backpack levels: bought one after another in the shop's Backpacks tab, a per-player synced level, a better one pulls the grapple rope harder |
 | [UpgradeModule](MirrorCoopBase/Assets/Features/UpgradeModule/AGENTS.md) | the players' upgrades as data (drill damage, oxygen tank, rope, crystal pocket): levels with a price and a value, each player's own synced levels and bought tools, the service whoever uses a value asks |

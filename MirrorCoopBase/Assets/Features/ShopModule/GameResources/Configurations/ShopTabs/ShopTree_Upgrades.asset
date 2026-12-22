@@ -165,3 +165,43 @@ MonoBehaviour:
     _cell: {x: 4.5, y: 3.6}
     _opensAfter: 0a000000
     _tier: 4
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: fc8c88b56c12e434d96ff8de9d9b0239, type: 2}
+    _level: 1
+    _icon: {fileID: 21300000, guid: 6709d06b0275f2b4096c994156f0d75e, type: 3}
+    _accent: {r: 1, g: 0.6, b: 0.25, a: 1}
+    _cell: {x: 0, y: 6}
+    _opensAfter: 
+    _tier: 3
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: fc8c88b56c12e434d96ff8de9d9b0239, type: 2}
+    _level: 2
+    _icon: {fileID: 21300000, guid: 6709d06b0275f2b4096c994156f0d75e, type: 3}
+    _accent: {r: 1, g: 0.6, b: 0.25, a: 1}
+    _cell: {x: 1.5, y: 6}
+    _opensAfter: 13000000
+    _tier: 3
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: fc8c88b56c12e434d96ff8de9d9b0239, type: 2}
+    _level: 3
+    _icon: {fileID: 21300000, guid: 6709d06b0275f2b4096c994156f0d75e, type: 3}
+    _accent: {r: 1, g: 0.6, b: 0.25, a: 1}
+    _cell: {x: 3, y: 6}
+    _opensAfter: 14000000
+    _tier: 4
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: 1676cd78471c98b44882d2238fcda78d, type: 2}
+    _level: 1
+    _icon: {fileID: 21300000, guid: 6709d06b0275f2b4096c994156f0d75e, type: 3}
+    _accent: {r: 0.4, g: 1, b: 0.55, a: 1}
+    _cell: {x: 0, y: 7.2}
+    _opensAfter: 
+    _tier: 4
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: 1676cd78471c98b44882d2238fcda78d, type: 2}
+    _level: 2
+    _icon: {fileID: 21300000, guid: 6709d06b0275f2b4096c994156f0d75e, type: 3}
+    _accent: {r: 0.4, g: 1, b: 0.55, a: 1}
+    _cell: {x: 1.5, y: 7.2}
+    _opensAfter: 16000000
+    _tier: 4

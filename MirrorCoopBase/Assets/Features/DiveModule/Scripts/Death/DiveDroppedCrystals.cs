@@ -87,6 +87,24 @@ namespace Features.DiveModule.Death {
             _drops.Add(drop);
         }
 
+        // Takes a whole drop for something that is not a player (a collector drone); its crystals leave the drop's look
+        // on every peer. Returns their worth, 0 when the drop is gone or still resting.
+        [Server]
+        public long ServerTakeAll(int dropId, uint takerNetId) {
+            for (int i = 0; i < _drops.Count; i++) {
+                DiveCrystalDrop drop = _drops[i];
+                if (drop.Id != dropId || NetworkTime.time < _restUntil[drop.Id])
+                    continue;
+
+                RpcPickUp(drop.Id, drop.Count, takerNetId);
+                _drops.RemoveAt(i);
+                _restUntil.Remove(drop.Id);
+                return drop.Worth;
+            }
+
+            return 0;
+        }
+
         [Server]
         private void ServerPickUpNear(PlayerCrystals pocket) {
             for (int i = _drops.Count - 1; i >= 0; i--) {

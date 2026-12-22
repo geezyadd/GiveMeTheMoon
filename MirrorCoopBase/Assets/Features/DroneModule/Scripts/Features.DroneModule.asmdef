@@ -1,0 +1,22 @@
+{
+    "name": "Features.DroneModule",
+    "rootNamespace": "Features.DroneModule",
+    "references": [
+        "GUID:0eac207b85bc4def93d3b0e6e96ba792",
+        "GUID:b6dfe6b104334a39bf4687b18f26a0bf",
+        "GUID:021a2eea254f42b0bcfea02111716edd",
+        "GUID:c4db0c7b754c6294089118f8d1ca134d",
+        "GUID:d6f238c36fd0c0843a978a152e3e80c4",
+        "GUID:30817c1a0e6d646d99c048fc403f5979",
+        "GUID:0d8beb7f090555447a6cf5ce9e54dbb4"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

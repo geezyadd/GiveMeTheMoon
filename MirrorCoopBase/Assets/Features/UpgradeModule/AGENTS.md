@@ -23,7 +23,9 @@ tanks: the modules that use a value reference it.
   | Crystal pocket | 20 / 50 / 120 crystals | 40 / 110 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
   | Rope (`rope-length`) | 45 / 60 / 90 / 130 m (first level 35 → 45 on 2026-12-20) | 10 / 40 / 90 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
   | Backpack (`backpack`) | burst of 0 / 18 / 26 / 36 m/s | 20 / 50 / 100 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
-  | Laser ricochet (`drill-ricochet`, since 2026-12-22) | 0 / 1 / 2 / 3 hops | 180 / 450 / 900 (tiers 3 / 3 / 4) | `WeaponDefinition` `Ricochet Upgrade` of the drill: the beam hops on to that many rocks (DiveModule, "The laser's ricochet") |
+  | Laser ricochet (`drill-ricochet`, since 2026-12-22) | 0 / 1 / 2 / 3 hops | 150 / 300 / 550 (tiers 3 / 3 / 4) | `WeaponDefinition` `Ricochet Upgrade` of the drill: the beam hops on to that many rocks (DiveModule, "The laser's ricochet") |
+  | Drill drones (`drill-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 / 3 drones | 250 / 450 / 700 (tiers 3 / 3 / 4) | DroneModule; each level also lets them take bigger rocks |
+  | Collector drones (`collector-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 drones | 300 / 550 (tier 4) | DroneModule |
   | Radio tower (`radio`, the crew's) | 12 / 60 / 120 / 300 m | 10 / 35 / 70 | `VoiceConfiguration` `Radio Upgrade`: how far a friend sounds as if next to you |
 
   Far levels since 2026-12-22, sold only once a rock tier opens them (ShopModule): rope 200 m (250, tier 3) and 300 m

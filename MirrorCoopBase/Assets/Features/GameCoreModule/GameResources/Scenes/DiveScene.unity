@@ -4907,6 +4907,7 @@ GameObject:
   - component: {fileID: 1172595663}
   - component: {fileID: 1172595664}
   - component: {fileID: 1172595665}
+  - component: {fileID: 1172595666}
   m_Layer: 0
   m_Name: CrewWallet
   m_TagString: Untagged
@@ -5078,6 +5079,39 @@ MonoBehaviour:
   _tickSeconds: 0.35
   _coreRadius: 5
   _grindDamage: 35
+  _rockPullSpeed: 9
+  _rockSwirlSpeed: 7
+  _rockGrip: 4
+--- !u!114 &1172595666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1172595655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 999c1c7483983b446b73a80786c6bbe4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _drillUpgrade: {fileID: 11400000, guid: fc8c88b56c12e434d96ff8de9d9b0239, type: 2}
+  _collectorUpgrade: {fileID: 11400000, guid: 1676cd78471c98b44882d2238fcda78d, type: 2}
+  _drillPrefab: {fileID: 638525562051037978, guid: 15564b02ca7766946b468d5379565aec, type: 3}
+  _collectorPrefab: {fileID: 78561287041819582, guid: 135a77e9e75736d4e91bf99790e6f150, type: 3}
+  _home: {fileID: 7286746611236189477}
+  _trader: {fileID: 548326833280284039}
+  _droppedCrystals: {fileID: 1031231502}
+  _drillMaxHealthByLevel:
+  - 0
+  - 20
+  - 220
+  - 500
+  _searchMeters: 140
+  _drillDamage: 12
+  _drillSeconds: 0.4
 --- !u!1 &1186649220
 GameObject:
   m_ObjectHideFlags: 0
