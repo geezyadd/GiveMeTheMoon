@@ -42,16 +42,15 @@ MonoBehaviour:
     m_RotationOrder: 4
   _upwardShare: 0
   _pullsIn: 1
+  _swirlShare: 0
   _knockdownSeconds: 1.5
   _knockdownMinShare: 0.2
-  _effect: {fileID: 11400000, guid: c54970ca018971746a2383c0de184e83, type: 2}
+  _effect: {fileID: 0}
   _effectScale: 1
-  _groundEffects:
-  - {fileID: 11400000, guid: c1a8f54248b0a9147bac419713d82631, type: 2}
-  - {fileID: 11400000, guid: f7e3bdbc0378fee4494af465c9944909, type: 2}
+  _groundEffects: []
   _groundEffectScale: 1
   _groundFlatRadius: 2.5
-  _shake: {fileID: 11400000, guid: e806a1e324f3c6c43abfd30b89c24ce4, type: 2}
+  _shake: {fileID: 0}
   _rumble: {fileID: 0}
   _shakeDistance: 25
   _impactFrame: {fileID: 0}
@@ -63,9 +62,9 @@ MonoBehaviour:
   _debugDistance: 0
   _sound:
     Guid:
-      Data1: 385127100
-      Data2: 1262943970
-      Data3: -1938174056
-      Data4: 1339537802
-    Path: event:/Weapon/explosion_mid
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
   _maxSoundDistance: 0

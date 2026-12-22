@@ -27,9 +27,9 @@ namespace Features.DiveModule.BlackHole {
         [Tooltip("The damage the core does to each rock in it every tick.")]
         [SerializeField, Min(0f)] private float _grindDamage = 35f;
         [Tooltip("The rocks within the pull's radius are led in to the hole at this speed, m/s (the server moves them).")]
-        [SerializeField, Min(0f)] private float _rockPullSpeed = 9f;
+        [SerializeField, Min(0f)] private float _rockPullSpeed = 14f;
         [Tooltip("And round it at this speed, m/s.")]
-        [SerializeField, Min(0f)] private float _rockSwirlSpeed = 7f;
+        [SerializeField, Min(0f)] private float _rockSwirlSpeed = 6f;
         [Tooltip("How fast a rock's velocity turns to the pull's, per second.")]
         [SerializeField, Min(0f)] private float _rockGrip = 4f;
 
@@ -83,10 +83,7 @@ namespace Features.DiveModule.BlackHole {
                 if (_pulled[i].TryGetComponent(out Rigidbody body) == false || body.isKinematic)
                     continue;
 
-                Vector3 inward = _center - body.position;
-                Vector3 inwardDirection = inward.sqrMagnitude > 0.01f ? inward.normalized : Vector3.zero;
-                Vector3 wanted = inwardDirection * _rockPullSpeed
-                                 + Vector3.Cross(Vector3.up, -inwardDirection) * _rockSwirlSpeed;
+                Vector3 wanted = DiveBlackHolePull.VelocityAt(body.position - _center, body.linearVelocity, _rockPullSpeed, _rockSwirlSpeed);
                 body.linearVelocity = Vector3.Lerp(body.linearVelocity, wanted, blend);
             }
         }

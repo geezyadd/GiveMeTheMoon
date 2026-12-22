@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _id: binding-bomb
   _displayName: Binding bomb
-  _icon: {fileID: 21300000, guid: f0b3dd34623e5e742a60ad41bdc40e65, type: 3}
+  _icon: {fileID: 21300000, guid: 332a8c0d6af2fce46970cb408441e00b, type: 3}
   _description: Throws a bomb that ropes every rock around it and slams them together.
     Crewmates nearby get pulled in too. One throw every 10 s.
   _price: 300
@@ -23,7 +23,7 @@ MonoBehaviour:
   _crosshairLayers:
     serializedVersion: 2
     m_Bits: 833
-  _gripOffset: {x: 0, y: -0.19616267, z: 0.006463187}
+  _gripOffset: {x: 0.08, y: -0.27, z: 0}
   _minAimDistance: 1.5
   _shootsAlongView: 0
   _aimSendIntervalSeconds: 0.05

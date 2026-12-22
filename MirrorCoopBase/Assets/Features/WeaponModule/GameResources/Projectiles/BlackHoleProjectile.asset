@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42f6dc0d93476494f8b397b9175563fb, type: 3}
   m_Name: BlackHoleProjectile
   m_EditorClassIdentifier: 
-  _prefab: {fileID: 8773552752732476524, guid: 2243ae4e91ce2884585fd10075369b2e, type: 3}
+  _prefab: {fileID: 1865040245315049680, guid: 5dc0a0f62b6134345893ec45af81fdf1, type: 3}
   _speed: 18
   _usesGravity: 0
   _lifetimeSeconds: 1.5

@@ -9,8 +9,8 @@ using Zenject;
 
 namespace Features.DiveModule.Binding {
     // The binding bomb's grip on the rocks: when its pulling wave goes off (an explosion preset that pulls in), ropes
-    // reach from the centre to every breakable rock around on every peer, the wave drags the rocks together, and a moment
-    // later each takes the slam's damage on the server.
+    // reach from the centre to every breakable rock around on every peer, they jerk the rocks together (DiveBindingTug),
+    // and each takes the slam's damage on the server.
     public sealed class DiveBindingGrip : NetworkBehaviour {
         [Tooltip("The explosion the binding bomb sets off; only this one grips.")]
         [SerializeField] private ExplosionPreset _bindingPreset;
@@ -18,10 +18,14 @@ namespace Features.DiveModule.Binding {
         [SerializeField] private DiveBindingRope _ropePrefab;
         [Tooltip("The damage each gripped rock takes when they slam together.")]
         [SerializeField, Min(0f)] private float _slamDamage = 150f;
-        [Tooltip("How long after the grip the rocks slam, seconds.")]
-        [SerializeField, Min(0f)] private float _slamDelaySeconds = 0.6f;
-        [Tooltip("How long the ropes are seen, seconds.")]
-        [SerializeField, Min(0.05f)] private float _ropeSeconds = 0.8f;
+        [Tooltip("The ropes reach the rocks and go taut for this long before the jerk, seconds.")]
+        [SerializeField, Min(0f)] private float _tautSeconds = 0.12f;
+        [Tooltip("The jerk brings every rock in within this time, seconds.")]
+        [SerializeField, Min(0.05f)] private float _tugSeconds = 0.4f;
+        [Tooltip("Then the rocks are held pressed together for this long before they take the damage, seconds.")]
+        [SerializeField, Min(0f)] private float _squeezeSeconds = 0.12f;
+        [Tooltip("No rock is jerked faster than this, m/s.")]
+        [SerializeField, Min(1f)] private float _maxTugSpeed = 70f;
 
         private readonly List<DiveAsteroidHealth> _gripped = new();
         private IExplosionService _explosions;
@@ -56,14 +60,24 @@ namespace Features.DiveModule.Binding {
             StartCoroutine(SlamLater(center, gripped));
         }
 
-        // The rocks are the server's bodies and their drift dies down fast, so the server throws them at the centre
-        // to arrive just as they slam.
+        // The ropes go taut, then jerk every rock in at once and hold them pressed together for a moment. The rocks are the
+        // server's bodies and their drift dies down fast, so the server leads them the whole way.
         private IEnumerator SlamLater(Vector3 center, List<DiveAsteroidHealth> gripped) {
+            yield return new WaitForSeconds(_tautSeconds);
+            Vector3[] firstOffsets = new Vector3[gripped.Count];
             for (int i = 0; i < gripped.Count; i++)
-                if (gripped[i].TryGetComponent(out Rigidbody body) && body.isKinematic == false)
-                    body.linearVelocity = (center - body.position) / Mathf.Max(_slamDelaySeconds, 0.1f);
+                if (gripped[i] != null)
+                    firstOffsets[i] = gripped[i].transform.position - center;
 
-            yield return new WaitForSeconds(_slamDelaySeconds);
+            WaitForFixedUpdate step = new();
+            for (float t = 0f; t < _tugSeconds + _squeezeSeconds; t += Time.fixedDeltaTime) {
+                for (int i = 0; i < gripped.Count; i++)
+                    if (gripped[i] != null && gripped[i].TryGetComponent(out Rigidbody body) && body.isKinematic == false)
+                        body.linearVelocity = DiveBindingTug.VelocityAt(firstOffsets[i], body.position - center, t, _tugSeconds, _maxTugSpeed);
+
+                yield return step;
+            }
+
             for (int i = 0; i < gripped.Count; i++) {
                 DiveAsteroidHealth rock = gripped[i];
                 if (rock == null || rock.IsAlive == false)
@@ -81,7 +95,7 @@ namespace Features.DiveModule.Binding {
                 if (NetworkClient.spawned.TryGetValue(rocks[i], out NetworkIdentity rock) == false)
                     continue;
 
-                Instantiate(_ropePrefab, center, Quaternion.identity).Hold(center, rock.transform, _ropeSeconds);
+                Instantiate(_ropePrefab, center, Quaternion.identity).Hold(center, rock.transform, _tautSeconds, _tautSeconds + _tugSeconds + _squeezeSeconds);
             }
         }
     }

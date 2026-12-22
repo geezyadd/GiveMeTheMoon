@@ -15,7 +15,7 @@ MonoBehaviour:
   _displayName: Black hole pull
   _radius: 18
   _waveSpeed: 80
-  _centerSpeed: 6
+  _centerSpeed: 9
   _falloff:
     serializedVersion: 2
     m_Curve:
@@ -42,7 +42,7 @@ MonoBehaviour:
     m_RotationOrder: 4
   _upwardShare: 0
   _pullsIn: 1
-  _swirlShare: 1.3
+  _swirlShare: 0.5
   _knockdownSeconds: 0.8
   _knockdownMinShare: 0.2
   _effect: {fileID: 0}
