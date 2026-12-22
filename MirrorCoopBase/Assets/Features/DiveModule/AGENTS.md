@@ -349,6 +349,12 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   modelled for a 1.8 m person and our hero is about 3 m tall (the seller is 1.6 too, the island 1.3);
   `ShopKiosk` keeps its network object, interaction box and delivery pad. Its `Outline` is on a thin box hidden in the
   van's counter: QuickOutline writes into UV3, which the van's shader reads.
+- **Small parts of the station cast no shadows (2026-12-22):** the 92 parts of the van and the radio tower under 1.5 m, set on
+  their renderers in `DiveScene`; a new small part should be set the same. Shadow casters in a view of the shop 923 -> 745;
+  the frame time did not change measurably on a strong PC (10.97 against 10.95 ms).
+  What the station costs, in the editor, camera only: 11.7 ms and about 1 800 batches there, 9.0 ms and about 200 at 150 m
+  looking out. All shadows are about a third of that difference; the air bubble is about 0.15 ms of GPU time. The rocks'
+  shadows stay: without them a rock in another's shadow lights up.
 
 ## Veins of the big rocks (2026-12-20, branch `feature/dive-veins`)
 Light shines out of a big crystal rock in the places to drill, from the start: T1 one vein (since 2026-12-20, with health 150 → 200), T2 two, T3 three, T4 four (`Vein Count`
