@@ -38,6 +38,7 @@ namespace Features.HandWeaponModule.Editor.Tests {
                 Assert.AreSame(handWeapon, item.HandDefinition, $"The item {item.name} points to another hand weapon than {handWeapon.name}.");
                 Assert.IsNotNull(item.GetComponent<Grabbable>(), $"The item of {handWeapon.name} has no {nameof(Grabbable)}.");
                 Assert.IsNotNull(item.GetComponent<NetworkIdentity>(), $"The item of {handWeapon.name} has no {nameof(NetworkIdentity)}.");
+                Assert.IsNotNull(item.GetComponent<DissolvingItem>(), $"The item of {handWeapon.name} has no {nameof(DissolvingItem)}, buying it again would break the shop.");
                 Assert.IsNotNull(item.GetComponent<IWeaponFeelPresenter>(), $"The item of {handWeapon.name} has no weapon feel.");
                 Assert.IsNotNull(item.GetComponent<ZenAutoInjecter>(), $"The item of {handWeapon.name} is not injected, its feel would get no camera shake.");
                 Assert.AreNotEqual(0, handWeapon.CrosshairLayers.value, $"The crosshair of {handWeapon.name} rests on nothing, its shots would fly past the target.");

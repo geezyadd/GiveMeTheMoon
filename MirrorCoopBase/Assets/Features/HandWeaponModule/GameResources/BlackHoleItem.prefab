@@ -203,6 +203,7 @@ GameObject:
   - component: {fileID: 8164678883722652624}
   - component: {fileID: 1933032329193728391}
   - component: {fileID: 2812681457363153129}
+  - component: {fileID: 6354130627069249582}
   m_Layer: 7
   m_Name: BlackHoleItem
   m_TagString: Untagged
@@ -289,7 +290,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sceneId: 0
-  _assetId: 0
+  _assetId: 2152921661
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
@@ -450,6 +451,26 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
+--- !u!114 &6354130627069249582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2536453138377315570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c15e2747072ceba49b11d17f20d58520, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _body: {fileID: 4189683464166000711}
+  _view: {fileID: 1084163583188538751}
+  _seconds: 0.5
+  _effect: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
+  _effectScale: 1.5
 --- !u!1 &2662970185269895316
 GameObject:
   m_ObjectHideFlags: 0

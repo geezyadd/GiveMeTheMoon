@@ -72,7 +72,8 @@ peer's copy comes from that peer's replay of the trigger).
 The laser, the impact drill and the crusher below are not sold any more: they are upgrades of the one drill
 ([UpgradeModule](../UpgradeModule/AGENTS.md), numbers on the `Drill` weapon). Their items and weapons stay as unsold assets, and the
 sections below describe what each does. `DrillItem` has a `WeaponBeam` for the laser and a `DissolvingItem`: when its player takes a
-new drill, this one shrinks away in sparks in 0.5 s on every peer and is removed.
+new drill, this one shrinks away in sparks in 0.5 s on every peer and is removed. Every item the shop sells needs a
+`DissolvingItem` (guarded by `HandWeaponShopGuardTests`): without it buying the tool again threw and disconnected the buyer.
 
 ## The impact drill (2026-12-19, space dive)
 `ImpactDrillHandWeapon` (250, second in the shop's Tools tab; item `GameResources/ImpactDrillItem`, a copy of the drill's
