@@ -1,3 +1,6 @@
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+using Features.DiveModule.Debugging;
+#endif
 using Features.DiveModule.Rest;
 using Zenject;
 
@@ -6,6 +9,9 @@ namespace Features.DiveModule.Installers {
         public static void Install(DiContainer container) {
             container.BindInterfacesTo<DiveRockRestSystem>().AsSingle();
             container.BindInterfacesAndSelfTo<DiveRockMaterials>().AsSingle();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            container.BindInterfacesTo<DiveRockPhysicsDebugSystem>().AsSingle();
+#endif
         }
     }
 }

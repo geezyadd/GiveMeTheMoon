@@ -154,6 +154,10 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   drawing 3.2, physics about 3, Mirror 2.3 (it walks every networked object of a connection each frame), scripts about 3.
   With the rocks' objects off the frame was about half as long, with only their drawing off it hardly changed: the cost
   is that each rock is a networked object with a body, not its picture.
+- **"Rocks have physics" in the debug window** (section Flight, host, since 2026-12-22; `DiveRockPhysicsDebugSystem`): off,
+  every rock there is stands frozen where it is, does not turn, cannot be pushed, and its scripts are off
+  (`DiveRockRest.ServerSetFrozen`); rocks that come later move until it is used again. Measured with 5 000 rocks, switched back and forth
+  in one run on the host in the editor: median frame 21.0 -> 15.3 ms.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = the size class's `Health`
   (since 2026-12-17: Small 15, Medium 30, Large 45, so 1.5, 3 and 4.5 s of drilling at the basic drill's 10 a second, a third of that at its top upgrade; it reads

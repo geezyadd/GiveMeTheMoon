@@ -3,6 +3,7 @@
     "rootNamespace": "Features.DiveModule",
     "references": [
         "Unity.TextMeshPro",
+        "Features.DebugModule.Contracts",
         "Features.RunLogModule.Contracts",
         "Features.PlayerLifeModule",
         "Features.CutsceneModule",

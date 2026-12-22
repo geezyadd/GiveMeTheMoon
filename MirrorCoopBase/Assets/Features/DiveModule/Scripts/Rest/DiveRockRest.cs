@@ -10,9 +10,17 @@ namespace Features.DiveModule.Rest {
         [SerializeField] private DiveAsteroid _asteroid;
         [SerializeField] private DiveRockSync _sync;
 
+        private RigidbodyInterpolation _interpolation;
+        private RigidbodyConstraints _constraints;
+
         public bool IsResting { get; private set; }
+        // Held in its place whatever is near or pushes it (the debug window's switch).
+        public bool IsFrozen { get; private set; }
 
         public void ServerCheck(bool isNear, float stillSpeed) {
+            if (IsFrozen)
+                return;
+
             if (IsResting) {
                 if (isNear || _body.IsSleeping() == false)
                     Wake();
@@ -25,6 +33,25 @@ namespace Features.DiveModule.Rest {
                 return;
 
             Rest();
+        }
+
+        public void ServerSetFrozen(bool isFrozen) {
+            if (IsFrozen == isFrozen)
+                return;
+
+            IsFrozen = isFrozen;
+            if (isFrozen) {
+                _interpolation = _body.interpolation;
+                _constraints = _body.constraints;
+                _body.interpolation = RigidbodyInterpolation.None;
+                _body.constraints = RigidbodyConstraints.FreezeAll;
+                Rest();
+                return;
+            }
+
+            _body.interpolation = _interpolation;
+            _body.constraints = _constraints;
+            Wake();
         }
 
         private void Rest() {
