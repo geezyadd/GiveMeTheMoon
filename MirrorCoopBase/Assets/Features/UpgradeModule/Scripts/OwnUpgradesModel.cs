@@ -6,6 +6,7 @@ namespace Features.UpgradeModule {
     public sealed class OwnUpgradesModel {
         private readonly UpgradeCatalog _catalog;
         private readonly UpgradeRunModel _run;
+        private readonly IReadOnlyCrewUpgradesModel _crew;
         private IReadOnlyPlayerUpgradesModel _model;
 
         public IUpgradeLevels Levels { get; private set; }
@@ -15,10 +16,12 @@ namespace Features.UpgradeModule {
 
         public event Action OnChanged;
 
-        public OwnUpgradesModel(UpgradeCatalog catalog, UpgradeRunModel run) {
+        public OwnUpgradesModel(UpgradeCatalog catalog, UpgradeRunModel run, IReadOnlyCrewUpgradesModel crew) {
             _catalog = catalog;
             _run = run;
-            Levels = new UpgradeLevels(null, catalog, run);
+            _crew = crew;
+            _crew.OnChanged += RaiseChanged;
+            Levels = new UpgradeLevels(null, crew, catalog, run);
         }
 
         public void Set(IReadOnlyPlayerUpgradesModel model, PlayerUpgrades player) {
@@ -33,7 +36,7 @@ namespace Features.UpgradeModule {
             if (_model != null)
                 _model.OnChanged += RaiseChanged;
 
-            Levels = new UpgradeLevels(model, _catalog, _run);
+            Levels = new UpgradeLevels(model, _crew, _catalog, _run);
             RaiseChanged();
         }
 

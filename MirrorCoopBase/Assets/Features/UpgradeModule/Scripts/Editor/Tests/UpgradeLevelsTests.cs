@@ -11,6 +11,7 @@ namespace Features.UpgradeModule.Editor.Tests {
         private UpgradeDefinition _rope;
         private UpgradeCatalog _catalog;
         private ModelStub _model;
+        private CrewStub _crew;
         private UpgradeRunModel _run;
         private UpgradeLevels _service;
 
@@ -28,7 +29,8 @@ namespace Features.UpgradeModule.Editor.Tests {
             _model = new ModelStub();
             _run = new UpgradeRunModel();
             _run.Begin();
-            _service = new UpgradeLevels(_model, _catalog, _run);
+            _crew = new CrewStub { RunNumber = _run.Run };
+            _service = new UpgradeLevels(_model, _crew, _catalog, _run);
         }
 
         [TearDown]
@@ -76,6 +78,30 @@ namespace Features.UpgradeModule.Editor.Tests {
             Assert.AreEqual(1, _service.LevelOf(_drill));
         }
 
+        [Test]
+        public void WhenAnUpgradeIsTheCrews_ThenTheCrewsLevelCountsNotThePlayers() {
+            MakeCrewWide(_rope);
+            _model.Stored.AddRange(new[] { 0, 0 });
+            _crew.Stored.AddRange(new[] { 0, 1 });
+            Assert.AreEqual(1, _service.LevelOf(_rope));
+            Assert.AreEqual(1.5f, _service.ValueOf(_rope));
+            Assert.IsFalse(_service.TryGetNext(_rope, out _));
+        }
+
+        [Test]
+        public void WhenTheCrewsRecordIsOfAnEarlierRun_ThenNothingIsBought() {
+            MakeCrewWide(_rope);
+            _crew.Stored.AddRange(new[] { 0, 1 });
+            _crew.RunNumber = _run.Run - 1;
+            Assert.AreEqual(0, _service.LevelOf(_rope));
+        }
+
+        private static void MakeCrewWide(UpgradeDefinition upgrade) {
+            SerializedObject serialized = new(upgrade);
+            serialized.FindProperty("_crewWide").boolValue = true;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         private static UpgradeDefinition CreateUpgrade(string id, params (long price, float value)[] levels) {
             UpgradeDefinition upgrade = ScriptableObject.CreateInstance<UpgradeDefinition>();
             SerializedObject serialized = new(upgrade);
@@ -112,6 +138,21 @@ namespace Features.UpgradeModule.Editor.Tests {
             public event Action<int, float> OnDebugValuesSet;
             public event Action OnDebugValuesCleared;
             public event Action OnDebugValuesChanged;
+            public event Action OnChanged;
+            public event Action OnAvailableChanged;
+        }
+        private sealed class CrewStub : IReadOnlyCrewUpgradesModel {
+            public readonly List<int> Stored = new();
+            public int RunNumber;
+            public IReadOnlyList<int> Levels => Stored;
+            public int Run => RunNumber;
+            public bool IsAvailable => true;
+            public event Action<int, int> OnLevelsAdded;
+            public event Action<int, int> OnLevelsRemoved;
+            public event Action<int, int> OnLevelsSet;
+            public event Action OnLevelsCleared;
+            public event Action OnLevelsChanged;
+            public event Action OnRunChanged;
             public event Action OnChanged;
             public event Action OnAvailableChanged;
         }

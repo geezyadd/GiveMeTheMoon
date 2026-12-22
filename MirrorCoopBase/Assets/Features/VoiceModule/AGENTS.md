@@ -78,9 +78,11 @@ records a phrase and plays it later copies it out of a reader into a buffer of i
 - `VoiceEffect_Pitch`: parameter `Pitch`, neutral 1. A parameter must not be global (each player's event has its own
   value) and must be in both events. A new effect: a parameter in both events and a `VoiceEffect` asset, no code.
 
-## The radio (since 2026-12-20)
+## The radio tower (since 2026-12-20; the crew's tower since 2026-12-22)
 The upgrade `radio` ([UpgradeModule](../UpgradeModule/AGENTS.md), `VoiceConfiguration` `Radio Upgrade`): 12 m with nothing
-bought, then 60 / 120 / 300. `VoiceDistanceSystem` takes the better radio of the two players off the distance
+bought, then 60 / 120 / 300. It is the crew's (crew-wide): bought once, every player has it. `RadioTower` (a prefab of
+primitives, PLACEHOLDER art, `Tower/CrewRadioTower`) stands on the shop platform of `DiveScene` behind the van: one lamp
+lights for each level bought, the top one blinks once any is. `VoiceDistanceSystem` takes the better radio of the two players off the distance
 (`VoiceRadioRule`), so within its reach a voice is as loud and clear as next to the ear, and past it fades by the same
 curves. The voice still comes from the friend's side. No radio hiss yet: it needs an effect in the FMOD project. Not
 listened to.

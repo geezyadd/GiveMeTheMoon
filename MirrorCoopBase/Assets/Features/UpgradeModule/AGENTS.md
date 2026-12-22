@@ -23,7 +23,7 @@ tanks: the modules that use a value reference it.
   | Crystal pocket | 20 / 50 / 120 crystals | 40 / 110 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
   | Rope (`rope-length`) | 45 / 60 / 90 / 130 m (first level 35 → 45 on 2026-12-20) | 10 / 40 / 90 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
   | Backpack (`backpack`) | burst of 0 / 18 / 26 / 36 m/s | 20 / 50 / 100 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
-  | Radio (`radio`) | 12 / 60 / 120 / 300 m | 10 / 35 / 70 | `VoiceConfiguration` `Radio Upgrade`: how far a friend sounds as if next to you |
+  | Radio tower (`radio`, the crew's) | 12 / 60 / 120 / 300 m | 10 / 35 / 70 | `VoiceConfiguration` `Radio Upgrade`: how far a friend sounds as if next to you |
 
   Far levels since 2026-12-22, sold only once a rock tier opens them (ShopModule): rope 200 m (250, tier 3) and 300 m
   (600, tier 4), tank 90 s (220, tier 3) and 120 s (500, tier 4), backpack 48 (400, tier 4).
@@ -42,6 +42,10 @@ tanks: the modules that use a value reference it.
 - `UpgradeRun` (on the `CrewWallet` object of `DiveScene`) begins a run in `UpgradeRunModel`: while the scene is there the
   upgrades count, and a record of an earlier run starts over with nothing bought. With no run on (the lobby) every upgrade
   is at its first level.
+- **Crew-wide upgrades (since 2026-12-22): the radio tower.** An upgrade with `Crew Wide` on is bought once for the
+  whole crew: the shared synced model `CrewUpgrades` (`Levels`, `Run`; bridge `CrewUpgrades` on the `CrewWallet` object
+  of `DiveScene`) holds its level, `UpgradeLevels` reads it from there for every player, so whoever buys it everyone has
+  it, a player who joins later too. The shop raises it through `CrewUpgradesAccess` (the server's way to the bridge).
 - `IUpgradeLevelsService.Of(PlayerKey)`: for whoever has only the key (`WeaponHitService`, the shooter's damage).
   `OwnUpgradesModel`: what the player of this peer has bought, for the shop window.
 - The shop raises the buyer's level on the server (`PlayerUpgrades.ServerRaise`, ShopModule).

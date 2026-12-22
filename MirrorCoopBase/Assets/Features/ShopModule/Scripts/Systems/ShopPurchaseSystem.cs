@@ -22,6 +22,7 @@ namespace Features.ShopModule.Scripts.Systems {
         private readonly IShipRunBindingModel _shipRunBindingModel;
         private readonly ShopCatalog _shopCatalog;
         private readonly IRunLog _runLog;
+        private readonly CrewUpgradesAccess _crewUpgrades;
         private readonly List<ShopModuleSlot> _slots = new List<ShopModuleSlot>();
         private readonly List<ShipSocket> _slotSockets = new List<ShipSocket>();
 
@@ -36,8 +37,10 @@ namespace Features.ShopModule.Scripts.Systems {
             IReadOnlyShipRunModel shipRunModel,
             IShipRunBindingModel shipRunBindingModel,
             ShopCatalog shopCatalog,
+            CrewUpgradesAccess crewUpgrades,
             IRunLog runLog) {
             _runLog = runLog;
+            _crewUpgrades = crewUpgrades;
             _shopPurchaseService = shopPurchaseService;
             _shopTreeService = shopTreeService;
             _shopItemSpawnService = shopItemSpawnService;
@@ -100,13 +103,20 @@ namespace Features.ShopModule.Scripts.Systems {
             _shopItemSpawnService.SpawnAtDelivery(result.ItemPrefab, visit.DeliveryPoint);
         }
 
-        // An upgrade is the buyer's own, paid from the crew's money, and works at once: nothing is handed out.
+        // An upgrade is the buyer's own (or the whole crew's, the radio tower), paid from the crew's money, and works at
+        // once: nothing is handed out.
         private void ServerPurchaseUpgrade(ICrewWallet wallet, UpgradeDefinition definition, int upgrade, long price,
             PlayerUpgrades upgrades) {
+            if (definition.IsCrewWide && _crewUpgrades.IsReady == false)
+                return;
+
             if (wallet.ServerTrySpend(price) == false)
                 return;
 
-            upgrades.ServerRaise(upgrade);
+            if (definition.IsCrewWide)
+                _crewUpgrades.ServerRaise(upgrade);
+            else
+                upgrades.ServerRaise(upgrade);
             _runLog.Write("bought", upgrades.connectionToClient, $"what={definition.Id} level={upgrades.LevelOf(definition)} value={upgrades.ValueOf(definition)} price={price} balance={wallet.Balance}");
             _runLog.Count("spent", upgrades.connectionToClient, price);
         }

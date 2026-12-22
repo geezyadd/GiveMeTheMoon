@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: RadioUpgrade
   m_EditorClassIdentifier: 
   _id: radio
-  _displayName: Radio
-  _description: Friends are heard clearly from farther away. The better radio of two counts.
+  _displayName: Radio tower
+  _description: 'The crew''s tower by the shop: everyone hears each other this far
+    as if side by side. Bought once for the whole crew.'
   _valueFormat: '{0:0} m'
   _icon: {fileID: 0}
   _levels:
@@ -26,3 +27,4 @@ MonoBehaviour:
     _value: 120
   - _price: 70
     _value: 300
+  _crewWide: 1

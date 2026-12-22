@@ -4,11 +4,14 @@ using Features.UpgradeModule.Generated;
 namespace Features.UpgradeModule {
     public sealed class UpgradeLevelsService : IUpgradeLevelsService {
         private readonly IReadOnlyPlayerUpgradesRegistry _players;
+        private readonly IReadOnlyCrewUpgradesModel _crew;
         private readonly UpgradeCatalog _catalog;
         private readonly UpgradeRunModel _run;
 
-        public UpgradeLevelsService(IReadOnlyPlayerUpgradesRegistry players, UpgradeCatalog catalog, UpgradeRunModel run) {
+        public UpgradeLevelsService(IReadOnlyPlayerUpgradesRegistry players, IReadOnlyCrewUpgradesModel crew,
+            UpgradeCatalog catalog, UpgradeRunModel run) {
             _players = players;
+            _crew = crew;
             _catalog = catalog;
             _run = run;
         }
@@ -19,7 +22,7 @@ namespace Features.UpgradeModule {
             if (player.IsEmpty == false)
                 _players.TryGet(player, out model);
 
-            return new UpgradeLevels(model, _catalog, _run);
+            return new UpgradeLevels(model, _crew, _catalog, _run);
         }
     }
 }

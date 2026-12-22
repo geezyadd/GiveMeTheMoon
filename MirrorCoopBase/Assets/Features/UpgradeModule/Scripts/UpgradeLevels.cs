@@ -3,14 +3,18 @@ using Features.UpgradeModule.Generated;
 using UnityEngine;
 
 namespace Features.UpgradeModule {
-    // Reads one player's synced record; with no record (not here yet, or no run on) nothing is bought.
+    // Reads one player's synced record, and the crew's for an upgrade bought for everyone; with no record (not here yet,
+    // or no run on) nothing is bought.
     public sealed class UpgradeLevels : IUpgradeLevels {
         private readonly IReadOnlyPlayerUpgradesModel _model;
+        private readonly IReadOnlyCrewUpgradesModel _crew;
         private readonly UpgradeCatalog _catalog;
         private readonly UpgradeRunModel _run;
 
-        public UpgradeLevels(IReadOnlyPlayerUpgradesModel model, UpgradeCatalog catalog, UpgradeRunModel run) {
+        public UpgradeLevels(IReadOnlyPlayerUpgradesModel model, IReadOnlyCrewUpgradesModel crew, UpgradeCatalog catalog,
+            UpgradeRunModel run) {
             _model = model;
+            _crew = crew;
             _catalog = catalog;
             _run = run;
         }
@@ -26,6 +30,9 @@ namespace Features.UpgradeModule {
 
         public int LevelOf(UpgradeDefinition upgrade) {
             int index = _catalog.IndexOf(upgrade);
+            if (upgrade.IsCrewWide)
+                return CrewLevelOf(upgrade, index);
+
             return HasRecord && index >= 0 && index < _model.Levels.Count
                 ? Mathf.Clamp(_model.Levels[index], 0, upgrade.Levels.Count - 1)
                 : 0;
@@ -38,6 +45,11 @@ namespace Features.UpgradeModule {
                 ? _model.DebugValues[index]
                 : upgrade.Levels[LevelOf(upgrade)].Value;
         }
+
+        private int CrewLevelOf(UpgradeDefinition upgrade, int index) =>
+            _run.IsOn && _crew is { IsAvailable: true } && _crew.Run == _run.Run && index >= 0 && index < _crew.Levels.Count
+                ? Mathf.Clamp(_crew.Levels[index], 0, upgrade.Levels.Count - 1)
+                : 0;
 
         public bool TryGetNext(UpgradeDefinition upgrade, out UpgradeLevel next) {
             IReadOnlyList<UpgradeLevel> levels = upgrade.Levels;

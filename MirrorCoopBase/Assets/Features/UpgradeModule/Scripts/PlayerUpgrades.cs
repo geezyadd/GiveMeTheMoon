@@ -14,6 +14,7 @@ namespace Features.UpgradeModule {
         private UpgradeCatalog _catalog;
         private UpgradeRunModel _run;
         private OwnUpgradesModel _own;
+        private IReadOnlyCrewUpgradesModel _crew;
         private PlayerUpgradesModel _readModel;
         private UpgradeLevels _levels;
 
@@ -24,7 +25,7 @@ namespace Features.UpgradeModule {
             get {
                 if (_levels == null || _readModel != Bound) {
                     _readModel = Bound;
-                    _levels = new UpgradeLevels(Bound, _catalog, _run);
+                    _levels = new UpgradeLevels(Bound, _crew, _catalog, _run);
                 }
 
                 return _levels;
@@ -32,7 +33,9 @@ namespace Features.UpgradeModule {
         }
 
         [Inject]
-        private void InjectDependencies(UpgradeCatalog catalog, UpgradeRunModel run, OwnUpgradesModel own, IRunLog runLog) {
+        private void InjectDependencies(UpgradeCatalog catalog, UpgradeRunModel run, OwnUpgradesModel own,
+            IReadOnlyCrewUpgradesModel crew, IRunLog runLog) {
+            _crew = crew;
             _runLog = runLog;
             _catalog = catalog;
             _run = run;
