@@ -30,9 +30,12 @@ namespace Features.DiveModule.Binding {
         private readonly List<DiveAsteroidHealth> _gripped = new();
         private IExplosionService _explosions;
         private DiveRockRegistry _rocks;
+        private FarRocks.DiveFarRockWaker _farRocks;
 
         [Inject]
-        private void InjectDependencies(IExplosionService explosions, DiveRockRegistry rocks) {
+        private void InjectDependencies(IExplosionService explosions, DiveRockRegistry rocks,
+            FarRocks.DiveFarRockWaker farRocks) {
+            _farRocks = farRocks;
             _explosions = explosions;
             _rocks = rocks;
         }
@@ -47,6 +50,7 @@ namespace Features.DiveModule.Binding {
             if (preset != _bindingPreset)
                 return;
 
+            _farRocks.ServerKeepAwake(center, preset.Radius, _tautSeconds + _tugSeconds + _squeezeSeconds + 1f);
             List<DiveAsteroidHealth> gripped = new();
             DiveBindingRule.CollectInReach(_rocks.Rocks, center, preset.Radius, gripped);
             if (gripped.Count == 0)

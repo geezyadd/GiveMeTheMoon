@@ -1,19 +1,23 @@
 using System.Collections.Generic;
+using Features.DiveModule.FarRocks;
 using Mirror;
 using UnityEngine;
 using Zenject;
 
 namespace Features.DiveModule.Rest {
-    // Server: lets the rocks far from every player rest and wakes them when a player comes near or something moved them.
-    // The field has a thousand rocks, so each frame looks at a part of them and all are seen within the check time.
+    // Server: a rock far from every player becomes a far rock, data with no object (DiveFarRocks), a few a frame. One that
+    // was hit keeps its object and rests until a player comes near or something moves it. The field has many rocks, so each frame looks at a part of them and all are seen within the check time.
     public sealed class DiveRockRestSystem : ITickable {
         private readonly DiveRockRegistry _rocks;
+        private readonly DiveFarRockWaker _farRocks;
         private readonly DiveAsteroidFieldConfiguration _configuration;
         private readonly List<Vector3> _players = new();
         private float _due;
         private int _next;
 
-        public DiveRockRestSystem(DiveRockRegistry rocks, DiveAsteroidFieldConfiguration configuration) {
+        public DiveRockRestSystem(DiveRockRegistry rocks, DiveFarRockWaker farRocks,
+            DiveAsteroidFieldConfiguration configuration) {
+            _farRocks = farRocks;
             _rocks = rocks;
             _configuration = configuration;
         }
@@ -23,28 +27,29 @@ namespace Features.DiveModule.Rest {
             if (NetworkServer.active == false || count == 0)
                 return;
 
-            CollectPlayers();
+            DivePlayerPlaces.Collect(_players);
             _due = Mathf.Min(_due + count * Time.deltaTime / _configuration.RestCheckSeconds, count);
-            for (; _due >= 1f; _due--) {
-                _next = (_next + 1) % count;
-                Check(_rocks.Rocks[_next]);
+            for (int stored = 0; _due >= 1f && stored < _configuration.FarRockChangesPerFrame && _rocks.Rocks.Count > 0; _due--) {
+                _next = (_next + 1) % _rocks.Rocks.Count;
+                if (TryStore(_rocks.Rocks[_next]))
+                    stored++;
             }
         }
 
-        private void Check(DiveAsteroidHealth rock) {
+        // False: the rock stays an object.
+        private bool TryStore(DiveAsteroidHealth rock) {
             DiveRockRest rest = rock.Rest;
             Transform place = rock.transform;
             float wakeDistance = DiveRockRestRule.WakeDistance(place.localScale.x, _configuration.RestDistance,
                 _configuration.RestDistancePerMeter);
-            rest.ServerCheck(DiveRockRestRule.IsNear(place.position, _players, wakeDistance, rest.IsResting),
-                _configuration.RestSpeed);
-        }
+            bool isNear = DiveRockRestRule.IsNear(place.position, _players, wakeDistance, rest.IsResting);
+            if (_farRocks.IsReady && rest.ServerCanLeave(isNear, _configuration.RestSpeed) && rock.IsUntouched) {
+                _farRocks.ServerStore(rock);
+                return true;
+            }
 
-        private void CollectPlayers() {
-            _players.Clear();
-            foreach (NetworkConnectionToClient connection in NetworkServer.connections.Values)
-                if (connection.identity != null && connection.identity.TryGetComponent(out PlayerCrystals player))
-                    _players.Add(player.Position);
+            rest.ServerCheck(isNear, _configuration.RestSpeed);
+            return false;
         }
     }
 }

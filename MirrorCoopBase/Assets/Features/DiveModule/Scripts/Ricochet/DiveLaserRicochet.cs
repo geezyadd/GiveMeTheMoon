@@ -8,15 +8,21 @@ namespace Features.DiveModule.Ricochet {
     // hops on to the nearest rocks around, one after another, each taking a share of it. The light of the hops is drawn
     // on every peer by DiveRicochetTrail.
     public sealed class DiveLaserRicochet {
+        // How long the rocks the light may hop to stay objects.
+        private const float KEEP_AWAKE_SECONDS = 2f;
+
         private readonly DiveAsteroidFieldConfiguration _configuration;
         private readonly DiveRockRegistry _rocks;
+        private readonly FarRocks.DiveFarRockWaker _farRocks;
         private readonly Dictionary<PlayerKey, float> _damageSinceHop = new();
         private readonly Dictionary<PlayerKey, float> _nextHopTime = new();
         private readonly List<DiveAsteroidHealth> _visited = new();
         private readonly List<Vector3> _points = new();
         private DiveRicochetTrail _trail;
 
-        public DiveLaserRicochet(DiveAsteroidFieldConfiguration configuration, DiveRockRegistry rocks) {
+        public DiveLaserRicochet(DiveAsteroidFieldConfiguration configuration, DiveRockRegistry rocks,
+            FarRocks.DiveFarRockWaker farRocks) {
+            _farRocks = farRocks;
             _configuration = configuration;
             _rocks = rocks;
         }
@@ -50,6 +56,7 @@ namespace Features.DiveModule.Ricochet {
             _points.Add(hit.Point);
             Vector3 position = from.transform.position;
             for (int i = 0; i < hit.Ricochets; i++) {
+                _farRocks.ServerKeepAwake(position, _configuration.RicochetReach, KEEP_AWAKE_SECONDS);
                 DiveAsteroidHealth next = DiveRicochetRule.Nearest(_rocks.Rocks, _visited, position, _configuration.RicochetReach);
                 if (next == null)
                     break;

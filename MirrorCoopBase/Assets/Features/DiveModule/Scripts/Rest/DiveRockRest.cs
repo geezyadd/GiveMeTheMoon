@@ -10,6 +10,8 @@ namespace Features.DiveModule.Rest {
         [SerializeField] private DiveAsteroid _asteroid;
         [SerializeField] private DiveRockSync _sync;
 
+        private float _awakeUntil;
+        private bool _isKeptAsObject;
         private RigidbodyInterpolation _interpolation;
         private RigidbodyConstraints _constraints;
 
@@ -17,23 +19,37 @@ namespace Features.DiveModule.Rest {
         // Held in its place whatever is near or pushes it (the debug window's switch).
         public bool IsFrozen { get; private set; }
 
+        // Something is busy with the rock: it does not rest for this long.
+        public void ServerKeepAwake(float seconds) =>
+            _awakeUntil = Mathf.Max(_awakeUntil, Time.time + seconds);
+
+        // Whoever made the rock needs its object: it may rest but never becomes a far rock.
+        public void ServerKeepAsObject() =>
+            _isKeptAsObject = true;
+
+        // The rock may be data only (DiveFarRocks): nothing holds or moves it. Whether it is whole is not asked here.
+        public bool ServerCanLeave(bool isNear, float stillSpeed) =>
+            isNear == false && _isKeptAsObject == false && IsFrozen == false && Time.time >= _awakeUntil && IsStill(stillSpeed);
+
         public void ServerCheck(bool isNear, float stillSpeed) {
             if (IsFrozen)
                 return;
 
+            isNear |= Time.time < _awakeUntil;
             if (IsResting) {
                 if (isNear || _body.IsSleeping() == false)
                     Wake();
                 return;
             }
 
-            // A rock in someone's hold, on its way to its place or falling is not at rest, however far off.
-            if (isNear || _asteroid.IsSpinHeld || _body.isKinematic || _body.useGravity
-                || _body.linearVelocity.sqrMagnitude > stillSpeed * stillSpeed)
-                return;
-
-            Rest();
+            if (isNear == false && IsStill(stillSpeed))
+                Rest();
         }
+
+        // A rock in someone's hold, on its way to its place or falling is not at rest, however far off.
+        private bool IsStill(float stillSpeed) =>
+            _asteroid.IsSpinHeld == false && _body.isKinematic == false && _body.useGravity == false
+            && _body.linearVelocity.sqrMagnitude <= stillSpeed * stillSpeed;
 
         public void ServerSetFrozen(bool isFrozen) {
             if (IsFrozen == isFrozen)

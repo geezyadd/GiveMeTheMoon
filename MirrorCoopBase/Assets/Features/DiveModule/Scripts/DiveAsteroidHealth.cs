@@ -56,6 +56,11 @@ namespace Features.DiveModule {
         public float ServerFirstHitTime { get; private set; } = float.PositiveInfinity;
 
         public Rest.DiveRockRest Rest => _rest;
+        public DiveAsteroid Asteroid => _asteroid;
+        public int VeinVariant => _veins != null ? _veins.ServerVariant : 0;
+        // Nothing hit it yet: it is as whole as when it was made.
+        public bool IsUntouched =>
+            _health >= MaxHealth && _crackList.Count == 0 && (_veins == null || _veins.IsUntouched);
         public ulong TargetId => TARGET_ID_BASE + netId;
         public bool IsAlive => _health > 0f;
         // A grey anchor rock: hits do nothing to it.
@@ -66,10 +71,9 @@ namespace Features.DiveModule {
         public int OpenVeinCount => _veins != null ? _veins.OpenCount : 0;
         public float BreakFlashScalePerMeter => _configuration.BreakFlashScalePerMeter;
         public float BreakSparksScalePerMeter => _configuration.BreakSparksScalePerMeter;
-        // The size class's health (the same for every rock of the kind), or by width when the class gives none.
         public float MaxHealth =>
-            _asteroid != null && _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) && sizeClass.Health > 0f
-                ? sizeClass.Health
+            _asteroid != null && _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass)
+                ? DiveAsteroidHealthRule.MaxHealth(sizeClass, transform.localScale.x, _configuration.HealthPerMeter)
                 : DiveAsteroidHealthRule.MaxHealth(transform.localScale.x, _configuration.HealthPerMeter);
 
         [Inject]
@@ -230,6 +234,15 @@ namespace Features.DiveModule {
                 : Vector3.zero;
             _breakModel?.Report(new DiveRockBreak(point, diameter, sizeClass, velocity, collectorNetId,
                 collectedCount));
+        }
+
+        // What an untouched rock of this kind wears on that renderer; asked of the prefab, for a rock with no object.
+        public Material UntouchedMaterialOf(Renderer renderer, in DiveAsteroidSizeClass sizeClass, DiveRockMaterials materials,
+            DiveAsteroidFieldConfiguration configuration) {
+            if (sizeClass.IsUnbreakable && _tint.IsTinted(renderer))
+                return DiveAsteroidDamageTint.Replaced(renderer.sharedMaterial, configuration.UnbreakableColor, materials);
+
+            return _glow != null ? _glow.UntouchedMaterialOf(renderer, materials, configuration) : renderer.sharedMaterial;
         }
 
         private void OnHealthChanged(float previous, float current) =>

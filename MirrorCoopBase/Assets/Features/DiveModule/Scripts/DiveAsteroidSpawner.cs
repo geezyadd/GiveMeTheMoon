@@ -1,4 +1,5 @@
 using System;
+using Features.DiveModule.Veins;
 using Mirror;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,10 +32,13 @@ namespace Features.DiveModule {
                 return null;
 
             // The prefab's ZenAutoInjecter injects it, here and on every client.
-            DiveAsteroid asteroid = Instantiate(shapes[placement.ShapeIndex % shapes.Length], placement.Position,
+            int shapeIndex = placement.ShapeIndex % shapes.Length;
+            DiveAsteroid asteroid = Instantiate(shapes[shapeIndex], placement.Position,
                 placement.Rotation);
             asteroid.transform.localScale = Vector3.one * placement.Size;
-            asteroid.ServerSetSizeClass(placement.SizeClassIndex);
+            asteroid.ServerSetKind(placement.SizeClassIndex, shapeIndex);
+            if (placement.VeinVariant != DiveAsteroidPlacement.ANY_VEINS && asteroid.TryGetComponent(out DiveRockVeins veins))
+                veins.ServerSetVariant(placement.VeinVariant);
             if (asteroid.TryGetComponent(out DiveAsteroidHealth health)) {
                 health.ServerBroken += _breakup.ServerFallApart;
                 health.ServerBroken += _reward.ServerPay;
@@ -45,7 +49,8 @@ namespace Features.DiveModule {
             return asteroid.GetComponent<Rigidbody>();
         }
 
-        private DiveAsteroid[] ShapesOf(int sizeClassIndex) {
+        // The prefabs of a size class, on every peer.
+        public DiveAsteroid[] ShapesOf(int sizeClassIndex) {
             string className = _configuration.SizeClasses[sizeClassIndex].Name;
             foreach (DiveAsteroidShapeSet set in _shapeSets) {
                 if (set.SizeClassName == className)

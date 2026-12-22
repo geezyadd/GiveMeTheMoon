@@ -28,9 +28,15 @@ namespace Features.DiveModule {
         // Server: a rope holds the rock.
         public bool IsSpinHeld => _spinHolds > 0;
 
+        public int SizeClassIndex => _sizeClass;
+        // Server: which of the size class's prefabs the rock was made from.
+        public int ServerShapeIndex { get; private set; }
+
         [Server]
-        public void ServerSetSizeClass(int sizeClass) =>
+        public void ServerSetKind(int sizeClass, int shapeIndex) {
             _sizeClass = sizeClass;
+            ServerShapeIndex = shapeIndex;
+        }
 
         public override void OnStartServer() {
             float speed = Random.Range(_configuration.MinIdleSpinDegreesPerSecond, _configuration.MaxIdleSpinDegreesPerSecond);

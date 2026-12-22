@@ -35,6 +35,21 @@ namespace Features.DiveModule.Veins {
             Apply();
         }
 
+        public bool IsShaft(Renderer renderer) =>
+            renderer == _shafts;
+
+        // The light of veins nothing hit yet, for a rock with no object.
+        public static void SetUntouched(MaterialPropertyBlock block, IReadOnlyList<Vector3> spots,
+            DiveRockVeinConfiguration configuration) {
+            var veins = new Vector4[MAX_VEINS];
+            int count = Mathf.Min(spots.Count, MAX_VEINS);
+            for (int i = 0; i < count; i++)
+                veins[i] = new Vector4(spots[i].x, spots[i].y, spots[i].z, configuration.Light.x);
+            block.SetFloat(VEIN_COUNT, count);
+            block.SetFloat(VEIN_REACH, configuration.LightReachShare);
+            block.SetVectorArray(VEINS, veins);
+        }
+
         public void Show(int index, in DiveRockVein vein) {
             if (index >= _count)
                 return;

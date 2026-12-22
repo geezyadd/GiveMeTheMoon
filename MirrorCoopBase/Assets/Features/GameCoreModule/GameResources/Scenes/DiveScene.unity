@@ -5057,6 +5057,8 @@ MonoBehaviour:
   _slamDamage: 80
   _tautSeconds: 0.12
   _tugSeconds: 0.4
+  _squeezeSeconds: 0.12
+  _maxTugSpeed: 70
 --- !u!114 &1172595665
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7694,6 +7696,9 @@ GameObject:
   - component: {fileID: 1629987931}
   - component: {fileID: 1629987932}
   - component: {fileID: 1629987933}
+  - component: {fileID: 1629987936}
+  - component: {fileID: 1629987935}
+  - component: {fileID: 1629987934}
   m_Layer: 0
   m_Name: DiveAsteroidField
   m_TagString: Untagged
@@ -7717,6 +7722,7 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _spawner: {fileID: 1629987912}
+  _farRocks: {fileID: 1629987936}
   _remains: {fileID: 2604209637276936928}
   _path: {fileID: 1629987915}
   _shopArrival: {fileID: 7522582733249441985}
@@ -7961,6 +7967,48 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _opening: {fileID: 1629987916}
+--- !u!114 &1629987934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629987907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a0288c4b137dc7543962cf5afb6fccc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _farRocks: {fileID: 1629987936}
+--- !u!114 &1629987935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629987907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1066f05b8cebd454aa103362dae34769, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _spawner: {fileID: 1629987912}
+--- !u!114 &1629987936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629987907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 609268f143d8e5d408c267ca834aa2ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _spawner: {fileID: 1629987912}
 --- !u!1001 &1639053183
 PrefabInstance:
   m_ObjectHideFlags: 0

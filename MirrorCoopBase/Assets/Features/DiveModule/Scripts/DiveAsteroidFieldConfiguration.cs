@@ -156,6 +156,19 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _restSpeed = 0.1f;
         [Tooltip("Every rock is looked at once in this time, seconds.")]
         [SerializeField, Min(0.02f)] private float _restCheckSeconds = 0.25f;
+        [Header("Far rocks (untouched rocks past the rest distance are data, not objects)")]
+        [Tooltip("At most this many rocks a frame become objects, and as many go back: making one takes about 0.7 ms.")]
+        [SerializeField, Min(1)] private int _farRockChangesPerFrame = 4;
+        [Tooltip("A peer that joins gets the list of far rocks in parts of this many a frame.")]
+        [SerializeField, Range(1, 1000)] private int _farRocksSentPerFrame = 100;
+        [Tooltip("A far rock a player aims at becomes an object from this far, metres: over the longest rope.")]
+        [SerializeField, Min(0f)] private float _aimWakeDistance = 320f;
+        [Tooltip("The aim may miss the rock's edge by this much, degrees.")]
+        [SerializeField, Range(0f, 20f)] private float _aimWakeDegrees = 3f;
+        [Tooltip("How many far rocks along the aim, nearest first.")]
+        [SerializeField, Min(1)] private int _aimWakeCount = 3;
+        [Tooltip("How often a player's aim is looked along, seconds.")]
+        [SerializeField, Min(0.02f)] private float _aimWakeSeconds = 0.1f;
         [Header("Falling apart (kinds with shards or crystals)")]
         [Tooltip("How fast the smaller rocks of a broken rock fly apart, m/s.")]
         [SerializeField, Min(0f)] private float _shardSpeed = 1.5f;
@@ -291,6 +304,12 @@ namespace Features.DiveModule {
         public float RestDistancePerMeter => _restDistancePerMeter;
         public float RestSpeed => _restSpeed;
         public float RestCheckSeconds => _restCheckSeconds;
+        public int FarRockChangesPerFrame => _farRockChangesPerFrame;
+        public int FarRocksSentPerFrame => _farRocksSentPerFrame;
+        public float AimWakeDistance => _aimWakeDistance;
+        public float AimWakeDegrees => _aimWakeDegrees;
+        public int AimWakeCount => _aimWakeCount;
+        public float AimWakeSeconds => _aimWakeSeconds;
         public float ShardSpeed => _shardSpeed;
         public float ShardOverlap => _shardOverlap;
         public float ShardPushApartSpeed => _shardPushApartSpeed;

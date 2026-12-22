@@ -12,6 +12,9 @@ namespace Features.DiveModule.Veins {
     // them among the roots of the rock's light shafts at the spawn and takes the hits near one; an open vein takes its share
     // of the rock's health with it, so the last one breaks the rock. Synced; DiveRockVeinLight shows them on every peer.
     public sealed class DiveRockVeins : NetworkBehaviour {
+        // A rock's veins lie in one of so many layouts, so the far rocks of a kind can be drawn in a few goes.
+        public const int VARIANT_COUNT = 4;
+
         // Four sides of four corners: see DiveCrystalRockShaftBaker.
         private const int VERTICES_PER_SHAFT = 16;
 
@@ -27,10 +30,22 @@ namespace Features.DiveModule.Veins {
         private IVfxService _vfx;
         private IRunLog _runLog;
         private IAudioService _audio;
+        private int _variant = DiveAsteroidPlacement.ANY_VEINS;
 
+        // Server: which layout the veins lie in.
+        public int ServerVariant => _variant;
         public int Count => _veins.Count;
         public int OpenCount => DiveRockVeinRule.CountOpen(_veins);
         public DiveRockVein this[int index] => _veins[index];
+
+        public bool IsUntouched {
+            get {
+                for (int i = 0; i < _veins.Count; i++)
+                    if (_veins[i].HealthShare < 1f)
+                        return false;
+                return true;
+            }
+        }
 
         [Inject]
         private void InjectDependencies(DiveRockVeinConfiguration configuration, IVfxService vfx, IRunLog runLog,
@@ -41,13 +56,28 @@ namespace Features.DiveModule.Veins {
             _audio = audio;
         }
 
+        // Before the spawn.
+        public void ServerSetVariant(int variant) =>
+            _variant = variant;
+
+        // The light this renderer shows is the veins'.
+        public bool IsLight(Renderer renderer) =>
+            _light.IsShaft(renderer);
+
+        // Asked of the prefab too, for a rock with no object.
+        public void PickSpots(in DiveAsteroidSizeClass sizeClass, int variant, DiveRockVeinConfiguration configuration,
+            List<Vector3> spots) =>
+            DiveRockVeinRule.PickSpots(ShaftRoots(), Mathf.Min(sizeClass.VeinCount, DiveRockVeinLight.MAX_VEINS),
+                configuration.LightReachShare, (variant + 0.5f) / VARIANT_COUNT, spots);
+
         public override void OnStartServer() {
+            if (_variant == DiveAsteroidPlacement.ANY_VEINS)
+                _variant = Random.Range(0, VARIANT_COUNT);
             if (_asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) == false)
                 return;
 
             var spots = new List<Vector3>();
-            DiveRockVeinRule.PickSpots(ShaftRoots(), Mathf.Min(sizeClass.VeinCount, DiveRockVeinLight.MAX_VEINS),
-                _configuration.LightReachShare, Random.value, spots);
+            PickSpots(sizeClass, _variant, _configuration, spots);
             foreach (Vector3 spot in spots)
                 _veins.Add(new DiveRockVein(spot, 1f));
         }

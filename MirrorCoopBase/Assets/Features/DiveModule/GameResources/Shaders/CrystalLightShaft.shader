@@ -33,6 +33,8 @@ Shader "Features/DiveModule/CrystalLightShaft" {
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
+            // The far rocks' shafts are drawn many at a time.
+            #pragma multi_compile_instancing
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
@@ -82,6 +84,7 @@ Shader "Features/DiveModule/CrystalLightShaft" {
                 float4 sideOS : TANGENT;
                 float2 uv : TEXCOORD0;
                 float2 shaft : TEXCOORD1;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings {
@@ -93,6 +96,7 @@ Shader "Features/DiveModule/CrystalLightShaft" {
 
             Varyings Vert(Attributes input) {
                 Varyings output;
+                UNITY_SETUP_INSTANCE_ID(input);
                 float shown = smoothstep(0.0, 1.0, saturate((_Glow - input.shaft.x * (1.0 - RISE)) / RISE));
                 float3 axisOS = input.axisOS;
                 if (_VeinCount > 0.5)

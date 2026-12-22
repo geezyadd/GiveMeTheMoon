@@ -93,6 +93,8 @@ namespace Features.DiveModule {
             if (body == null)
                 return;
 
+            // The path keeps its rocks to take them away again.
+            body.GetComponent<DiveAsteroidHealth>().Rest.ServerKeepAsObject();
             _rocks.Add(body.gameObject);
             _flights.Add(new DiveRockFlight(body, new Pose(placement.Position, placement.Rotation),
                 UnityEngine.Random.onUnitSphere, _flyTurnDegrees, UnityEngine.Random.Range(_flySeconds.x, _flySeconds.y)));

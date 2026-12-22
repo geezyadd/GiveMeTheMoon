@@ -39,9 +39,12 @@ namespace Features.DiveModule.BlackHole {
         private float _openUntil;
         private IExplosionService _explosions;
         private DiveRockRegistry _rocks;
+        private FarRocks.DiveFarRockWaker _farRocks;
 
         [Inject]
-        private void InjectDependencies(IExplosionService explosions, DiveRockRegistry rocks) {
+        private void InjectDependencies(IExplosionService explosions, DiveRockRegistry rocks,
+            FarRocks.DiveFarRockWaker farRocks) {
+            _farRocks = farRocks;
             _explosions = explosions;
             _rocks = rocks;
         }
@@ -56,6 +59,7 @@ namespace Features.DiveModule.BlackHole {
             if (preset != _openingPreset)
                 return;
 
+            _farRocks.ServerKeepAwake(center, _pullPreset.Radius, _openSeconds + 1f);
             RpcOpen(center);
             _center = center;
             _openUntil = Time.time + _openSeconds;

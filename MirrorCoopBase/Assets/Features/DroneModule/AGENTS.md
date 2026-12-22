@@ -17,7 +17,7 @@ the whole crew.
   level is one more drone.
 - `DroneHangar` (on the `CrewWallet` object in `DiveScene`): on the server it keeps as many drones of each kind flying as
   the crew's levels say (spawns or removes them) and answers the drones: home (`DivePlatform`), the trader (`ShopKiosk`),
-  the rocks (`DiveRockRegistry`), the drops, the wallet; numbers on it (`Search Meters` 140, `Drill Damage` 12 every
+  the rocks (`DiveRockRegistry`; with none in reach the drone takes the nearest far rock, `DiveFarRockWaker`), the drops, the wallet; numbers on it (`Search Meters` 140, `Drill Damage` 12 every
   `Drill Seconds` 0.4). `DroneTargetClaims` keeps two drones off the same target.
 - `DiveDrone` (both prefabs, `GameResources/Prefabs`): the server flies it (`FlyTo`, `Hover`), a network transform
   carries it; `ServerShowWork` / `ServerShowCargo` are synced and every peer draws the beam and the cargo.

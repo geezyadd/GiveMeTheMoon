@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Features.DiveModule;
 using Features.DiveModule.Death;
+using Features.DiveModule.FarRocks;
 using Features.ShopModule.Scripts.Core;
 using Features.UpgradeModule;
 using Mirror;
@@ -38,10 +39,12 @@ namespace Features.DroneModule {
         private readonly List<DiveDrone> _collectors = new();
         private OwnUpgradesModel _upgrades;
         private DiveRockRegistry _rocks;
+        private DiveFarRockWaker _farRocks;
         private ICrewWalletBindingModel _wallet;
 
         public DroneTargetClaims Claims { get; } = new();
         public DiveRockRegistry Rocks => _rocks;
+        public DiveFarRockWaker FarRocks => _farRocks;
         public IReadOnlyList<DiveCrystalDrop> Drops => _droppedCrystals.Drops;
         public Vector3 Home => _home.position;
         public Vector3 Trader => _trader.position;
@@ -51,7 +54,9 @@ namespace Features.DroneModule {
         public float DrillMaxHealth => _drillMaxHealthByLevel[Mathf.Clamp(LevelOf(_drillUpgrade), 0, _drillMaxHealthByLevel.Length - 1)];
 
         [Inject]
-        private void InjectDependencies(OwnUpgradesModel upgrades, DiveRockRegistry rocks, ICrewWalletBindingModel wallet) {
+        private void InjectDependencies(OwnUpgradesModel upgrades, DiveRockRegistry rocks, ICrewWalletBindingModel wallet,
+            DiveFarRockWaker farRocks) {
+            _farRocks = farRocks;
             _upgrades = upgrades;
             _rocks = rocks;
             _wallet = wallet;

@@ -6,6 +6,9 @@ namespace Features.DroneModule.Drill {
     // What a drill drone does, step by step, for its tree: picks the nearest rock it may take, flies to it, drills it
     // until it breaks. The crystals go as from any broken rock (to the player nearest to it).
     public sealed class DrillDroneBrain {
+        // The drone's rock stays an object this long after the drone was last busy with it.
+        private const float KEEP_AWAKE_SECONDS = 3f;
+
         private readonly DiveDrone _drone;
         private readonly DroneHangar _hangar;
         private DiveAsteroidHealth _rock;
@@ -32,9 +35,13 @@ namespace Features.DroneModule.Drill {
                 _rock = rock;
             }
 
+            // With no player around, the rocks near home are far rocks with no object.
+            if (_rock == null)
+                _rock = _hangar.FarRocks.ServerWakeNearest(_drone.Position, _hangar.Home, _hangar.SearchMeters, maxHealth);
             if (_rock == null)
                 return BtStatus.Failure;
 
+            _rock.Rest.ServerKeepAwake(KEEP_AWAKE_SECONDS);
             _hangar.Claims.Claim(_rock);
             return BtStatus.Success;
         }
@@ -43,6 +50,7 @@ namespace Features.DroneModule.Drill {
             if (IsRockGone())
                 return Fail();
 
+            _rock.Rest.ServerKeepAwake(KEEP_AWAKE_SECONDS);
             return _drone.FlyTo(_rock.transform.position, ReachOf(_rock), deltaTime) ? BtStatus.Success : BtStatus.Running;
         }
 
@@ -53,6 +61,7 @@ namespace Features.DroneModule.Drill {
                 return BtStatus.Success;
             }
 
+            _rock.Rest.ServerKeepAwake(KEEP_AWAKE_SECONDS);
             Vector3 point = _rock.transform.position;
             _drone.FlyTo(point, ReachOf(_rock), deltaTime);
             _drone.ServerShowWork(true, point);

@@ -101,10 +101,31 @@ namespace Features.DiveModule {
             _innerLight.range = _configuration.InnerLightRangePerMeter * rockSize * sizeShare;
         }
 
+        public override Material UntouchedMaterialOf(Renderer renderer, DiveRockMaterials materials,
+            DiveAsteroidFieldConfiguration configuration) {
+            Material source = renderer.sharedMaterial;
+            if (renderer == _crystals)
+                return materials.With(source, EMISSION_COLOR, EmissionOf(source, configuration.CrystalEmission, 0f));
+            if (renderer == _rock || Array.IndexOf(_farRocks, renderer) >= 0)
+                return materials.With(source, EMISSION_COLOR, EmissionOf(source, configuration.VeinEmission, 0f));
+
+            return source;
+        }
+
+        // What Apply sets on the shafts of a rock nothing hit yet.
+        public static void SetUntouched(MaterialPropertyBlock shafts, float rockSize, DiveAsteroidFieldConfiguration configuration) {
+            shafts.SetFloat(GLOW, 0f);
+            shafts.SetFloat(BRIGHTNESS, 1f);
+            shafts.SetFloat(LENGTH_SHARE, DiveRockGlowSize.Share(rockSize, configuration.GlowReferenceSize, configuration.GlowSizeFalloff));
+        }
+
+        private static Vector4 EmissionOf(Material source, Vector2 boost, float glow) =>
+            source.GetColor(EMISSION_COLOR) * Mathf.Lerp(boost.x, boost.y, glow);
+
         // The boost goes from x on a whole rock to y at full glow. Set as a vector: SetColor would convert the HDR colour
         // from gamma once more and blow its brightness up.
         private void ShowEmission(Renderer emissive, Material source, Vector2 boost, float glow) {
-            Vector4 emission = source.GetColor(EMISSION_COLOR) * Mathf.Lerp(boost.x, boost.y, glow);
+            Vector4 emission = EmissionOf(source, boost, glow);
             emissive.GetPropertyBlock(_block);
             if (glow <= 0f && _block.HasColor(BASE_COLOR) == false) {
                 emissive.sharedMaterial = _materials.With(source, EMISSION_COLOR, emission);

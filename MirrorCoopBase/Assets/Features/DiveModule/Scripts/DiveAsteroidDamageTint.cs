@@ -52,12 +52,18 @@ namespace Features.DiveModule {
             target.SetPropertyBlock(_block);
         }
 
+        public bool IsTinted(Renderer renderer) =>
+            renderer == _renderer || Array.IndexOf(_farRenderers, renderer) >= 0;
+
+        public static Material Replaced(Material source, Color color, DiveRockMaterials materials) =>
+            materials.With(source, BASE_COLOR, color);
+
         // Puts this colour in place of the material's own (an anchor rock's grey).
         public void Replace(Color color) {
             if (_block == null)
                 Awake();
 
-            _renderer.sharedMaterial = _materials.With(_material, BASE_COLOR, color);
+            _renderer.sharedMaterial = Replaced(_material, color, _materials);
             foreach (Renderer farRenderer in _farRenderers)
                 farRenderer.sharedMaterial = _renderer.sharedMaterial;
         }

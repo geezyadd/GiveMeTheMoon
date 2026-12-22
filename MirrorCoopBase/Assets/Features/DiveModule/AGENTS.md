@@ -16,8 +16,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 `Features.DiveModule` (layer 5 since 2026-12-15, was 3; references Mirror, Zenject, CharacterMovableModule and FloatingControllerModule for the player's body, WeaponModule.Contracts, NetworkModelModule, FlightFieldModule for the rock break effect, ShipModule for `OverboardDriftBody`, AudioModule and FMODUnity for the break sound, PlayerLifeModule (same layer, it does not know this one) for deaths and the respawn place, CameraModule, Game.Connection and GameCoreModule.Contracts for the opening shot).
 - `DiveAsteroidField` (NetworkBehaviour on the `DiveAsteroidField` scene object in `DiveScene`; refs: the
   `DiveAsteroidSpawner` next to it, which holds the shape prefabs and spawns): on the first frame the server side and the injection are both there, the server lays the field out around
-  the object (`DiveAsteroidLayout`) and spawns every asteroid into the field's scene (on that frame the lobby can still
-  be the active scene). Not in `OnStartServer` / `Start`: Mirror starts a scene object before the scene context injects
+  the object (`DiveAsteroidLayout`) and puts every asteroid into the list of far rocks (see "Far rocks are data"); those
+  near a player become objects in the field's scene from there (the lobby can still be the active scene). Not in `OnStartServer` / `Start`: Mirror starts a scene object before the scene context injects
   it, and `Start` runs before Mirror spawns it.
 - **The field is four spirals of rocks (since 2026-12-20; before that day's change ten straight chains, whose far rocks
   hid behind the near ones seen from the station, and first an even ball, which looked like noise).**
@@ -123,7 +123,30 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   only in the editor and development builds, about 15 ms, and its `LateUpdate`, 2.4 ms in any build) and sent every
   turning rock 60 times a second. Measured on the host in the editor: main thread 24.4 -> 10.4 ms, about 380 sends a
   second for the whole field instead of up to 36 000; a field of 1 194 rocks takes 15.7 ms.
-- **Far rocks rest (2026-12-22, `Rest/`):** a rock farther than `Rest Distance` (120 m; a big one than its size × 15 m)
+- **Far rocks are data (2026-12-22, `FarRocks/`):** an untouched rock farther from every player than the rest distance
+  below has no object, body or network identity: it is a `DiveFarRock` (place, turn, size, kind, shape, vein layout) in a
+  slot of `DiveFarRockModel` (bound in `DataInstaller`), the same slot on every peer.
+  - `DiveFarRocks` (on the `DiveAsteroidField` scene object) is the only one that writes the model: `ServerStore` makes
+    data of a rock, `ServerWake` an object of a slot, each told to everyone at once. A peer that comes asks for the list and
+    gets it 100 slots a frame (23 bytes a rock).
+  - `DiveFarRockSystem` wakes the rocks a player comes near to, `DiveRockRestSystem` stores the ones left behind, at most
+    `Far Rock Changes Per Frame` (4) of each. A rock that was hit, held, moved or frozen, or that `DiveRockPath` keeps
+    (`ServerKeepAsObject`), stays an object and only rests.
+  - **Whatever acts on rocks away from the players must call `DiveFarRockWaker` first**, or it finds none in
+    `DiveRockRegistry`: `ServerKeepAwake(center, radius, seconds)` (the binding bomb, the black hole, the laser's hops) or
+    `ServerWakeNearest` (the drill drones).
+  - The rope reaches farther (300 m) than rocks are objects, and it needs a collider: `DiveFarRockAim` on each peer asks
+    for the 3 nearest far rocks along the view, 10 times a second; they stay objects for 10 s.
+  - `DiveFarRockDrawer` draws them by GPU instancing, a draw per kind, shape, vein layout and LOD, with the prefabs' own
+    LODs. `DiveFarRockLookBuilder` reads the look off the prefab, so what changes an untouched rock's look must answer
+    `UntouchedMaterialOf` (`DiveRockGlow`, `DiveAsteroidDamageTint`) too, and a rock's material needs `Enable GPU Instancing`.
+    Far rocks cast no shadows. Veins lie in one of `DiveRockVeins.VARIANT_COUNT` (4) layouts for this.
+  - Measured on the host in the editor with 5 011 rocks at the station: 4 481 are data, 530 objects; median frame 15.0 and
+    16.5 ms in two runs (17.6 to 21 ms in earlier runs with every rock an object, so not side by side); the drawer takes
+    1.25 ms, Mirror 0.3 (was 2). The start still has one frame of 2.9 s. Checked on the host: a rock aimed at 250 m
+    off, the binding bomb on a far rock, a hit rock staying an object. Not checked: a second player, the drones and the
+    black hole on far rocks, a build.
+- **Far rocks rest (2026-12-22, `Rest/`; since the far rocks are data only those that must stay objects do):** a rock farther than `Rest Distance` (120 m; a big one than its size × 15 m)
   from every player, not held by a rope and slower than `Rest Speed`, stands still: its body sleeps in the physics and
   its scripts are off (`DiveRockRest`, on each prefab). It stays an ordinary loose body, so a push wakes it in the
   physics; `DiveRockRestSystem` (server, bound in `DiveModuleInstaller`) looks at every rock once in 0.25 s and wakes its
@@ -150,13 +173,13 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   without the far models' shadows: triangles 7.1 -> 0.95 million, batches 5 830 -> 2 700, GPU 10.2 -> 5.9 ms, median frame 37 -> 28 to 31 ms
   (the open Scene tab is in it). The shadows bring it to 1.06 million and 3 370 batches; their time was not measured
   cleanly. At the distances of now it is 1.5 million triangles and 3 460 batches. Not measured in a build.
-- **What 5 000 rocks cost now (2026-12-22, host in the editor, a frame of 16.7 ms):** the game takes 12.6 ms of it:
+- **What 5 000 rocks cost as objects (2026-12-22, before the far ones became data; host in the editor, a frame of 16.7 ms):** the game takes 12.6 ms of it:
   drawing 3.2, physics about 3, Mirror 2.3 (it walks every networked object of a connection each frame), scripts about 3.
   With the rocks' objects off the frame was about half as long, with only their drawing off it hardly changed: the cost
   is that each rock is a networked object with a body, not its picture.
 - **"Rocks have physics" in the debug window** (section Flight, host, since 2026-12-22; `DiveRockPhysicsDebugSystem`): off,
   every rock there is stands frozen where it is, does not turn, cannot be pushed, and its scripts are off
-  (`DiveRockRest.ServerSetFrozen`); rocks that come later move until it is used again. Measured with 5 000 rocks, switched back and forth
+  (`DiveRockRest.ServerSetFrozen`); rocks that come later, far ones that become objects too, move until it is used again. Measured with 5 000 rocks, switched back and forth
   in one run on the host in the editor: median frame 21.0 -> 15.3 ms.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = the size class's `Health`
@@ -332,7 +355,7 @@ Light shines out of a big crystal rock in the places to drill, from the start: T
 of the size class, at most 4, `DiveRockVeinLight.MAX_VEINS`). Drilling a vein breaks the rock `Damage Multiplier` (4) times
 faster than its plain stone; its light grows as it is drilled; an open vein bursts, goes dark and takes its share of the
 rock's health with it, the last one breaks the rock. The glowing orange marks of the first version are gone (2026-12-20).
-- `DiveRockVeins` (on the T1-T4 prefabs, synced list of `DiveRockVein`): at the spawn the server picks rich spots among the
+- `DiveRockVeins` (on the T1-T4 prefabs, synced list of `DiveRockVein`): at the spawn the server picks rich spots (one of 4 layouts) among the
   roots of the rock's light shafts, far from each other (`DiveRockVeinRule.PickSpots`); a hit within `Hit Reach Share` (0.25) is the vein's.
 - `DiveRockVeinLight`: gives the veins to `CrystalLightShaft.shader`, which then shows only the shafts within `Light Reach Share`
   (0.16) of one, whatever the rock's glow, fanned out (`_VeinFan`) so a vein reads from the front too; `Light` 1 untouched to
@@ -374,6 +397,7 @@ of 0.25 to 0.7 s, 1.4 s of quiet, then the whole planet; the next press brings i
   controls (`DiveOpeningMusic`, at once in a run that starts at the shop).
 
 ## Tests
+`DiveFarRockTests`: slots are used again and counted, taken in any order; which far rocks a view points at; the LOD by height.
 `DivePlanetRemainsTests`: a rock ends at its place, ever slower, a far huge one starts wholly inside the planet; a ball in or on a mesh counts as touching.
 `DivePlanetBlastLayoutTests`: every planet blast on the seen side, no two nearer than the gap. `DivePlanetShotRollTests`: the mix in order of time, inside the planet.
 
