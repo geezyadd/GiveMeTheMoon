@@ -1,14 +1,19 @@
 using System;
+using Features.DiveModule.Progress;
 using Features.NetworkModelModule.Scripts;
 using Features.ShopModule.Scripts.Configurations;
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.ShopModule.Scripts.Generated;
 using Mirror;
+using UnityEngine;
 using Zenject;
 
 namespace Features.ShopModule.Scripts.Network {
     public sealed class CrewWallet : WalletBridge, ICrewWallet {
+        [Tooltip("The dive's progress, if this wallet is a dive's: every coin earned moves the ship's bar.")]
+        [SerializeField] private DiveProgress _progress;
+
         // The modules bought at the current station (one entry per purchase), synced so every shop window shows the
         // price the server pays for a sale.
         private readonly SyncList<string> _boughtHere = new SyncList<string>();
@@ -110,6 +115,8 @@ namespace Features.ShopModule.Scripts.Network {
                 throw new ArgumentOutOfRangeException(nameof(amount), amount, null);
 
             ServerSetBalance(Balance + amount);
+            if (_progress != null)
+                _progress.ServerAddEarned(amount);
         }
 
         [Server]

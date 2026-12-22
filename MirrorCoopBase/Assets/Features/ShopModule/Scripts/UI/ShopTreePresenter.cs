@@ -20,22 +20,30 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly IReadOnlyWalletModel _walletModel;
         private readonly OwnUpgradesModel _ownUpgrades;
         private readonly ShopPurchaseRequestEventClass _shopPurchaseRequestEventClass;
+        private readonly IShopStock _stock;
+        private readonly ShopNewStockModel _newStock;
 
         public ShopTreePresenter(
             ShopTreeModel shopTreeModel,
             IShopTreeService shopTreeService,
             IReadOnlyWalletModel walletModel,
             OwnUpgradesModel ownUpgrades,
-            ShopPurchaseRequestEventClass shopPurchaseRequestEventClass) {
+            ShopPurchaseRequestEventClass shopPurchaseRequestEventClass,
+            IShopStock stock,
+            ShopNewStockModel newStock) {
             _shopTreeModel = shopTreeModel;
             _shopTreeService = shopTreeService;
             _walletModel = walletModel;
             _ownUpgrades = ownUpgrades;
             _shopPurchaseRequestEventClass = shopPurchaseRequestEventClass;
+            _stock = stock;
+            _newStock = newStock;
         }
 
         protected override void OnViewSet() {
             View.OnNodeClicked += OnNodeClicked;
+            View.OnNodePointed += OnNodePointed;
+            _stock.OnChanged += Refresh;
             _shopTreeModel.OnTreeChanged += OnTreeChanged;
             _walletModel.OnBalanceChanged += Refresh;
             _ownUpgrades.OnChanged += Refresh;
@@ -44,6 +52,8 @@ namespace Features.ShopModule.Scripts.UI {
 
         protected override void OnDisposed() {
             View.OnNodeClicked -= OnNodeClicked;
+            View.OnNodePointed -= OnNodePointed;
+            _stock.OnChanged -= Refresh;
             _shopTreeModel.OnTreeChanged -= OnTreeChanged;
             _walletModel.OnBalanceChanged -= Refresh;
             _ownUpgrades.OnChanged -= Refresh;
@@ -70,35 +80,49 @@ namespace Features.ShopModule.Scripts.UI {
             List<ShopTreeNodeDisplay> displays = new(tree.Nodes.Count);
             for (int i = 0; i < tree.Nodes.Count; i++) {
                 ShopTreeNodeState state = _shopTreeService.StateOf(tree, i, _ownUpgrades.Levels);
+                bool isNew = IsNew(tree, i, state);
                 displays.Add(tree.Nodes[i].IsHandWeapon
-                    ? HandWeaponDisplay(tree.Nodes[i], state)
-                    : UpgradeDisplay(tree.Nodes[i], state));
+                    ? HandWeaponDisplay(tree.Nodes[i], state, isNew)
+                    : UpgradeDisplay(tree.Nodes[i], state, isNew));
             }
 
             View.SetNodes(displays);
         }
 
         // A bought hand weapon can be bought again: for a crewmate, or in place of a lost one.
-        private ShopTreeNodeDisplay HandWeaponDisplay(ShopTreeNode node, ShopTreeNodeState state) {
+        private bool IsNew(ShopTreeDefinition tree, int index, ShopTreeNodeState state) =>
+            state != ShopTreeNodeState.Hidden && tree.Nodes[index].Tier > _stock.StartTier
+            && _newStock.IsSeen(tree.name, index) == false;
+
+        private ShopTreeNodeDisplay HandWeaponDisplay(ShopTreeNode node, ShopTreeNodeState state, bool isNew) {
             HandWeaponDefinition weapon = node.HandWeapon;
             bool isAffordable = _walletModel.Balance >= weapon.Price;
             return new ShopTreeNodeDisplay(weapon.DisplayName, node.Icon, node.Accent, 0, FormatPrice(weapon.Price),
                 string.Format(HAND_WEAPON_STATS_FORMAT, weapon.Weapon.RangeMeters), weapon.Description, state,
-                isAffordable, isAffordable && state != ShopTreeNodeState.Locked);
+                isAffordable, isAffordable && state is ShopTreeNodeState.Open or ShopTreeNodeState.Bought, isNew);
         }
 
-        private ShopTreeNodeDisplay UpgradeDisplay(ShopTreeNode node, ShopTreeNodeState state) {
+        private ShopTreeNodeDisplay UpgradeDisplay(ShopTreeNode node, ShopTreeNodeState state, bool isNew) {
             UpgradeDefinition upgrade = node.Upgrade;
             long price = upgrade.Levels[node.Level].Price;
             bool isAffordable = _walletModel.Balance >= price;
             return new ShopTreeNodeDisplay(upgrade.DisplayName, node.Icon, node.Accent, node.Level,
                 state == ShopTreeNodeState.Bought ? string.Empty : FormatPrice(price),
                 string.Format(UPGRADE_STATS_FORMAT, upgrade.FormatValue(node.Level - 1), upgrade.FormatValue(node.Level)),
-                upgrade.Description, state, isAffordable, isAffordable && state == ShopTreeNodeState.Open);
+                upgrade.Description, state, isAffordable, isAffordable && state == ShopTreeNodeState.Open, isNew);
         }
 
         private static string FormatPrice(long price) =>
             price > 0 ? string.Format(PRICE_FORMAT, price) : FREE;
+
+        private void OnNodePointed(int index) {
+            ShopTreeDefinition tree = _shopTreeModel.Tree;
+            if (tree == null || _newStock.IsSeen(tree.name, index))
+                return;
+
+            _newStock.MarkSeen(tree.name, index);
+            Refresh();
+        }
 
         private void OnNodeClicked(int index) {
             int entry = _shopTreeService.EntryOf(_shopTreeModel.Tree.Nodes[index]);

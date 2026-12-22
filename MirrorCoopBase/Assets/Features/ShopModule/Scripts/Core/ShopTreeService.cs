@@ -4,12 +4,18 @@ using Features.UpgradeModule;
 namespace Features.ShopModule.Scripts.Core {
     public sealed class ShopTreeService : IShopTreeService {
         private readonly ShopCatalog _shopCatalog;
+        private readonly IShopStock _stock;
 
-        public ShopTreeService(ShopCatalog shopCatalog) =>
+        public ShopTreeService(ShopCatalog shopCatalog, IShopStock stock) {
             _shopCatalog = shopCatalog;
+            _stock = stock;
+        }
 
         public ShopTreeNodeState StateOf(ShopTreeDefinition tree, int nodeIndex, IUpgradeLevels player) {
             ShopTreeNode node = tree.Nodes[nodeIndex];
+            if (node.Tier > _stock.OpenTier)
+                return ShopTreeNodeState.Hidden;
+
             if (IsBought(node, player))
                 return ShopTreeNodeState.Bought;
 
@@ -31,7 +37,7 @@ namespace Features.ShopModule.Scripts.Core {
 
                 for (int i = 0; i < tab.Tree.Nodes.Count; i++)
                     if (IsSoldBy(entryIndex, tab.Tree.Nodes[i], player))
-                        return StateOf(tab.Tree, i, player) != ShopTreeNodeState.Locked;
+                        return StateOf(tab.Tree, i, player) is ShopTreeNodeState.Open or ShopTreeNodeState.Bought;
             }
 
             return true;

@@ -31,6 +31,7 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly List<ShopTreeNodeView> _nodes = new();
         private readonly List<Image> _lines = new();
         private readonly List<int> _lineTargets = new();
+        private readonly List<int> _lineSources = new();
         private IReadOnlyList<ShopTreeNodeDisplay> _displays;
         private int _pointed = -1;
         private float _nextClickTime;
@@ -53,7 +54,7 @@ namespace Features.ShopModule.Scripts.UI {
                 node.OnPointed += OnNodePointed;
                 _nodes.Add(node);
                 foreach (int before in places[i].OpensAfter)
-                    AddLine(PositionOf(places[before].Cell), PositionOf(places[i].Cell), i);
+                    AddLine(PositionOf(places[before].Cell), PositionOf(places[i].Cell), before, i);
             }
 
             FitToArea(places);
@@ -64,8 +65,15 @@ namespace Features.ShopModule.Scripts.UI {
             for (int i = 0; i < _nodes.Count; i++)
                 _nodes[i].Bind(nodes[i]);
 
-            for (int i = 0; i < _lines.Count; i++)
+            for (int i = 0; i < _lines.Count; i++) {
+                bool isShown = nodes[_lineSources[i]].State != ShopTreeNodeState.Hidden
+                    && nodes[_lineTargets[i]].State != ShopTreeNodeState.Hidden;
+                _lines[i].gameObject.SetActive(isShown);
                 _lines[i].color = LineColor(nodes[_lineTargets[i]]);
+            }
+
+            if (_pointed >= 0 && nodes[_pointed].State == ShopTreeNodeState.Hidden)
+                _pointed = -1;
 
             _details.Show(nodes[_pointed >= 0 ? _pointed : FirstOpen(nodes)]);
         }
@@ -81,7 +89,7 @@ namespace Features.ShopModule.Scripts.UI {
             };
 
         // From centre to centre: the tiles cover its ends.
-        private void AddLine(Vector2 from, Vector2 to, int target) {
+        private void AddLine(Vector2 from, Vector2 to, int source, int target) {
             Vector2 way = to - from;
             Image line = Instantiate(_lineTemplate, _lineParent);
             RectTransform rect = line.rectTransform;
@@ -91,6 +99,7 @@ namespace Features.ShopModule.Scripts.UI {
             line.gameObject.SetActive(true);
             _lines.Add(line);
             _lineTargets.Add(target);
+            _lineSources.Add(source);
         }
 
         private void FitToArea(IReadOnlyList<ShopTreeNodePlace> places) {
@@ -133,12 +142,14 @@ namespace Features.ShopModule.Scripts.UI {
             _nodes.Clear();
             _lines.Clear();
             _lineTargets.Clear();
+            _lineSources.Clear();
             _pointed = -1;
         }
 
         private void OnNodePointed(int index) {
             _pointed = index;
             _details.Show(_displays[index]);
+            InvokeNodePointed(index);
         }
 
         private void OnNodeViewClicked(int index) {

@@ -1,4 +1,5 @@
 using Features.DiveModule.Death;
+using Features.DiveModule.Progress;
 using Features.RunLogModule.Contracts;
 using Mirror;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace Features.DiveModule {
     // everything when nobody is alive, stays at the rock for anyone to take (DiveDroppedCrystals).
     public sealed class DiveCrystalReward : MonoBehaviour {
         [SerializeField] private DiveDroppedCrystals _dropped;
+        [SerializeField] private DiveProgress _progress;
 
         private IRunLog _runLog;
         private DiveFieldPlaceModel _place;
@@ -26,6 +28,7 @@ namespace Features.DiveModule {
                 return;
 
             DiveRockBreakLog.Write(_runLog, rock, sizeClass, _place.Centre);
+            _progress.ServerReachTier(sizeClass.ShopTier, rock.transform.position, rock.ServerLastShooter);
             int collected = rock.ServerCollectedCount;
             if (collected > 0 &&
                 NetworkServer.spawned.TryGetValue(rock.ServerCollectorNetId, out NetworkIdentity collector) &&

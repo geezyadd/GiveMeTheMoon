@@ -108,6 +108,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<SettingsDraftModel>().AsSingle();
             Container.Bind<ShopVisitModel>().AsSingle();
             Container.Bind<ShopTreeModel>().AsSingle();
+            Container.Bind<Features.ShopModule.Scripts.Core.ShopNewStockModel>().AsSingle();
+            Features.DiveModule.Progress.Generated.DiveProgressModelInstaller.Install(Container);
             Container.Bind<DeadCrewModel>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Container.Bind<Features.ShipModule.Scripts.Debug.WeaponDebugTargetModel>().AsSingle();

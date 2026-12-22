@@ -36,12 +36,17 @@ namespace Features.ShopModule.Scripts.UI {
         [Tooltip("The glow of a tile that can be bought, weakest and strongest, and its swings a second.")]
         [SerializeField] private Vector2 _glowAlpha = new(0.25f, 0.7f);
         [SerializeField, Min(0f)] private float _glowSpeed = 0.6f;
+        [Tooltip("A new tile (a new tier opened it, not looked at yet) beats this much bigger, a share of its size, " +
+            "this many times a second, its glow full.")]
+        [SerializeField, Min(0f)] private float _newBeat = 0.12f;
+        [SerializeField, Min(0f)] private float _newBeatSpeed = 1.6f;
 
         private readonly List<Image> _pips = new();
         private int _index;
         private bool _isBound;
         private bool _isPointed;
         private bool _isGlowing;
+        private bool _isNew;
         private ShopTreeNodeState _state;
         private float _scale = 1f;
         private float _jumpLeft;
@@ -64,7 +69,13 @@ namespace Features.ShopModule.Scripts.UI {
             float target = _isPointed ? _hoverScale : 1f;
             _scale = Mathf.Lerp(_scale, target, 1f - Mathf.Exp(-Time.unscaledDeltaTime / _scaleSeconds));
             _jumpLeft = Mathf.Max(0f, _jumpLeft - Time.unscaledDeltaTime / _buyJumpSeconds);
-            _tile.localScale = Vector3.one * (_scale + _buyJump * Mathf.Sin(_jumpLeft * Mathf.PI) * _jumpLeft);
+            float beat = _isNew ? _newBeat * Mathf.Abs(Mathf.Sin(Time.unscaledTime * _newBeatSpeed * Mathf.PI)) : 0f;
+            _tile.localScale = Vector3.one * (_scale + beat + _buyJump * Mathf.Sin(_jumpLeft * Mathf.PI) * _jumpLeft);
+            if (_isNew) {
+                SetAlpha(_glow, _glowAlpha.y);
+                return;
+            }
+
             if (_isGlowing == false)
                 return;
 
@@ -76,6 +87,8 @@ namespace Features.ShopModule.Scripts.UI {
             _index = index;
 
         public void Bind(ShopTreeNodeDisplay display) {
+            gameObject.SetActive(display.State != ShopTreeNodeState.Hidden);
+            _isNew = display.IsNew;
             bool isBought = display.State == ShopTreeNodeState.Bought;
             bool isLocked = display.State == ShopTreeNodeState.Locked;
             if (_isBound && isBought && _state != ShopTreeNodeState.Bought)

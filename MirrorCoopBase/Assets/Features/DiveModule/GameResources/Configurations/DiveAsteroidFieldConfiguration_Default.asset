@@ -131,6 +131,7 @@ MonoBehaviour:
     _crystalLength: {x: 0, y: 0}
     _crystalPrice: 0
     _veinCount: 0
+    _shopTier: 0
   - _name: Medium
     _count: 40
     _minSize: 2.5
@@ -147,6 +148,7 @@ MonoBehaviour:
     _crystalLength: {x: 0, y: 0}
     _crystalPrice: 0
     _veinCount: 0
+    _shopTier: 0
   - _name: Large
     _count: 0
     _minSize: 5
@@ -163,6 +165,7 @@ MonoBehaviour:
     _crystalLength: {x: 0, y: 0}
     _crystalPrice: 0
     _veinCount: 0
+    _shopTier: 0
   - _name: Crystal T0
     _count: 60
     _minSize: 2.5
@@ -179,6 +182,7 @@ MonoBehaviour:
     _crystalLength: {x: 0.45, y: 0.65}
     _crystalPrice: 1
     _veinCount: 0
+    _shopTier: 0
   - _name: Crystal T1
     _count: 50
     _minSize: 4
@@ -195,6 +199,7 @@ MonoBehaviour:
     _crystalLength: {x: 0.5, y: 0.75}
     _crystalPrice: 2
     _veinCount: 1
+    _shopTier: 0
   - _name: Crystal T2
     _count: 45
     _minSize: 6
@@ -211,6 +216,7 @@ MonoBehaviour:
     _crystalLength: {x: 0.6, y: 1}
     _crystalPrice: 3
     _veinCount: 2
+    _shopTier: 2
   - _name: Crystal T3
     _count: 24
     _minSize: 9
@@ -227,6 +233,7 @@ MonoBehaviour:
     _crystalLength: {x: 0.75, y: 1.25}
     _crystalPrice: 5
     _veinCount: 3
+    _shopTier: 3
   - _name: Crystal T4
     _count: 8
     _minSize: 13.5
@@ -243,3 +250,4 @@ MonoBehaviour:
     _crystalLength: {x: 1, y: 1.75}
     _crystalPrice: 8
     _veinCount: 4
+    _shopTier: 4

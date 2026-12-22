@@ -337,3 +337,20 @@ a hit never goes below zero or heals, the tint goes from white to the broken tin
 their line), `DiveCrystalPathTests` (the throw
 slows down, the crystal backs off first and ends in the player, ever faster), `CrystalPocketRuleTests` (what fits, what is left after a sale), `DiveCrystalCountModelTests` (the counter grows with the arriving crystals and ends at the pocket), `DiveCrystalPitchClimbTests` (each crystal higher up to the limit, over after a pause), `DiveCrystalBeatTests` (the bounce swings both ways, dies
 down and keeps the volume, the glow is full on the break and at the player).
+
+## Progress: rock tiers open the shop, the ship's bar (since 2026-12-22)
+The crew's way through a dive, one shared atomic model `DiveProgress` (`OpenTier`, `Earned`; definition
+`NetworkModelModule/GameResources/Definitions/DiveProgress.asset`, code in `Scripts/Progress`), its bridge `DiveProgress` on
+the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_Default`.
+- A run begins with the shop open to `Start Tier` (1). A rock kind's `Shop Tier` (size class, T2 2, T3 3, T4 4, 0 for the
+  rest): the first rock of it broken (`DiveCrystalReward`) opens the shop's stock up to that tier for the whole crew
+  (`ServerReachTier`, run log `tier_opened`), and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
+  `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer.
+- `DiveStockNotice` in `GameHudWindow`: "New stock in the shop!" in the middle of the screen, a little above the crosshair,
+  for `Notice Seconds` 3.5 (a text the user asked for until there are effects); not for the tier a run starts with or a late joiner's.
+- `DiveShipBar` in `GameHudWindow`: a bar at the top of the screen, all money earned in the run (`CrewWallet.ServerEarn`
+  adds it, sales and debug money alike; purchases do not take it back) against `Ship Goal` (6 000, a guess for about an
+  hour). The trader promised the crew a ship once the bar is full; nothing happens yet when it is.
+- ShopModule hides tree nodes of tiers not open yet and lets new ones blink (see its file).
+- Checked on the host: start tier 1, a T2 rock broken by code opens tier 2, the notice and the bar show. Two players not checked.
+

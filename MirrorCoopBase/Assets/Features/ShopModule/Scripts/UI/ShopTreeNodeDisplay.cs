@@ -16,9 +16,11 @@ namespace Features.ShopModule.Scripts.UI {
         public bool IsAffordable { get; }
         // A click buys it: open and paid for, or a bought hand weapon taken once more.
         public bool IsBuyable { get; }
+        // A new tier opened it and this player has not looked at it yet: it blinks.
+        public bool IsNew { get; }
 
         public ShopTreeNodeDisplay(string name, Sprite icon, Color accent, int pips, string price, string stats,
-            string description, ShopTreeNodeState state, bool isAffordable, bool isBuyable) {
+            string description, ShopTreeNodeState state, bool isAffordable, bool isBuyable, bool isNew) {
             Name = name;
             Icon = icon;
             Accent = accent;
@@ -29,6 +31,7 @@ namespace Features.ShopModule.Scripts.UI {
             State = state;
             IsAffordable = isAffordable;
             IsBuyable = isBuyable;
+            IsNew = isNew;
         }
     }
 }

@@ -4901,6 +4901,8 @@ GameObject:
   - component: {fileID: 1172595657}
   - component: {fileID: 1172595656}
   - component: {fileID: 1172595659}
+  - component: {fileID: 1172595660}
+  - component: {fileID: 1172595661}
   m_Layer: 0
   m_Name: CrewWallet
   m_TagString: Untagged
@@ -4923,6 +4925,7 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
+  _progress: {fileID: 1172595660}
 --- !u!114 &1172595657
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4967,6 +4970,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fb6ba41b64aabd4387d8cf855e3d597, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &1172595660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1172595655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b800d1a98334174881905800f8c91bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _trail: {fileID: 1172595661}
+--- !u!114 &1172595661
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1172595655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 499d6638829f1ba4faf09b75d25c137a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _trailPrefab: {fileID: 5066655884158175004, guid: 78d39b2e780a40f4d903856c1c0c5f85, type: 3}
+  _target: {fileID: 548326833280284039}
+  _fadeSeconds: 1.5
 --- !u!1 &1186649220
 GameObject:
   m_ObjectHideFlags: 0
@@ -7750,6 +7784,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _dropped: {fileID: 1031231502}
+  _progress: {fileID: 1172595660}
 --- !u!114 &1629987930
 MonoBehaviour:
   m_ObjectHideFlags: 0

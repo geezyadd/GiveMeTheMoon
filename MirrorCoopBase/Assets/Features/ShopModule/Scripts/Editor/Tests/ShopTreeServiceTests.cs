@@ -22,7 +22,7 @@ namespace Features.ShopModule.Editor.Tests {
             _tools = _catalog.Tabs[0].Tree;
             _upgrades = _catalog.Tabs[1].Tree;
             _levels = new LevelsStub();
-            _service = new ShopTreeService(_catalog);
+            _service = new ShopTreeService(_catalog, new AllStock());
         }
 
         [Test]
@@ -134,6 +134,17 @@ namespace Features.ShopModule.Editor.Tests {
                 int level = LevelOf(upgrade) + 1;
                 next = level < upgrade.Levels.Count ? upgrade.Levels[level] : default;
                 return level < upgrade.Levels.Count;
+            }
+        }
+
+        // Every tier open: the trees as the lobby shows them.
+        private sealed class AllStock : IShopStock {
+            public int OpenTier => int.MaxValue;
+            public int StartTier => 1;
+
+            public event System.Action OnChanged {
+                add { }
+                remove { }
             }
         }
     }

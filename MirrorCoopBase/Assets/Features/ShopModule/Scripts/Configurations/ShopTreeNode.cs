@@ -22,6 +22,9 @@ namespace Features.ShopModule.Scripts.Configurations {
         [SerializeField] private Vector2 _cell;
         [Tooltip("The nodes (their places in the list) that must all be bought before this one. A line is drawn from each.")]
         [SerializeField] private int[] _opensAfter = Array.Empty<int>();
+        [Tooltip("The rock tier that opens the node in a dive: it stays hidden until the crew breaks a rock of this tier " +
+            "(DiveProgress). 0: there from the start.")]
+        [SerializeField, Min(0)] private int _tier;
 
         public HandWeaponDefinition HandWeapon => _handWeapon;
         public UpgradeDefinition Upgrade => _upgrade;
@@ -31,6 +34,7 @@ namespace Features.ShopModule.Scripts.Configurations {
         public Vector2 Cell => _cell;
         public IReadOnlyList<int> OpensAfter => _opensAfter;
         public bool IsHandWeapon => _handWeapon != null;
+        public int Tier => _tier;
 
         public bool SellsUpgrade(UpgradeDefinition upgrade) =>
             IsHandWeapon == false && _upgrade != null && _upgrade.Id == upgrade.Id;

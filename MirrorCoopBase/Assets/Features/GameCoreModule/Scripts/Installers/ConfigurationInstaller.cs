@@ -112,6 +112,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<Features.DiveModule.Veins.DiveRockVeinConfiguration>(Address.Configurations.DiveRockVeinConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.DiveModule.Opening.DiveStartConfiguration>(Address.Configurations.DiveStartConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.DiveModule.Sale.CrystalSaleConfiguration>(Address.Configurations.CrystalSaleConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.DiveModule.Progress.DiveProgressConfiguration>(Address.Configurations.DiveProgressConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<CameraCatalog>(Address.Configurations.CameraCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<FirstPersonViewMotionConfiguration>(Address.Configurations.FirstPersonViewMotionConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.CameraModule.Scripts.SpeedLines.SpeedLinesConfiguration>(Address.Configurations.SpeedLinesConfiguration_Default).AsSingle();

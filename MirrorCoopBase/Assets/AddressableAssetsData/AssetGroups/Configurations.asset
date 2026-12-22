@@ -135,6 +135,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 51e41e893dd037642998d396cb0bf8a1
+    m_Address: DiveProgressConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 57736520f123ae049a41624ad673a514
     m_Address: WatcherConfiguration_Default
     m_ReadOnly: 0

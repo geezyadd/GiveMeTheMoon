@@ -48,6 +48,12 @@ catalog instead. What follows describes the ship run's shop.
     (`ShopPurchaseSystem`). What a tree sells is in no other tab. A bought hand weapon can be bought again; which ones were
     bought is `HandWeaponsBought` in the buyer's `PlayerUpgrades` model, a bit each (`ShopHandWeaponsBought`), 0 at a run's start.
   - **Every player climbs a tree of their own (since 2026-12-20): levels and tools are the buyer's, the money is shared.**
+  - **Stock by rock tier (since 2026-12-22).** A node's `Tier` (0 = from the start) hides it, and the lines to it, until
+    the crew's `DiveProgress.OpenTier` (DiveModule) reaches it: `IShopStock` (`ShopStock`) reads the tier, `ShopTreeService`
+    gives such a node the state `Hidden` and the server refuses it like a locked one. A node of a tier above the start one
+    blinks (`ShopTreeNodeView` `New Beat`) until the pointer has been on it (`ShopNewStockModel`, local). Tiers now: the
+    drill's last power level 3, the drill beam 2, the backpack's three levels 2. The impact landing and the crusher left
+    the tools tree on 2026-12-22. Outside a dive (no progress model) every node is open.
   - The view ignores clicks for `Click Pause Seconds` after one, so a double click does not buy two levels. The open tab's
     tree is in `ShopTreeModel`.
   - Checked on the host. **Not checked with two players or a gamepad.** Tests: `ShopTreeServiceTests` (on the shipped trees:
