@@ -88,7 +88,7 @@ claims are indices in that patrol's list.
   gone with its lobby drops its queued respawns.
 - `HealthBar` child: a world-space canvas over the head with a red fill as wide as the health share
   (`PirateHealthBar`, faces each peer's camera).
-- **Drift:** `PirateDriftSystem` (server, every 0.2 s) checks every spawned `PirateDrift` with the loose items' rule
+- **Drift:** `PirateDriftSystem` (server, every 0.2 s) checks every pirate (`PirateDriftRegistry`, not every spawned object since 2026-12-22) with the loose items' rule
   (`ShipOverboardRule.DecideItem`, `OverboardAreas`): outside every area → drift, over a floor again after a moment →
   back to normal, but only over the island the pirate flies to (`ServerSetLanding`). `PirateDrift` syncs the flag
   and runs `CharacterDrift` with the player's drift numbers (`ShipOverboardConfiguration.Drift`), its push scaled by

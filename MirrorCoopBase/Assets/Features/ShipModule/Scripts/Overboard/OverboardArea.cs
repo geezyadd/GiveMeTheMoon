@@ -17,6 +17,9 @@ namespace Features.ShipModule.Scripts.Overboard {
         [SerializeField] private OverboardBodyZone _bodyZone;
         private IComponentRegistry<OverboardArea> _registry;
         private bool _isRegistered;
+        private OverboardFloorBounds _floorBounds;
+
+        private OverboardFloorBounds FloorBounds => _floorBounds ??= new OverboardFloorBounds(_floors);
 
         public OverboardBodyZone BodyZone => _bodyZone;
         public bool HasReturnPoint => _returnPoint != null;
@@ -36,28 +39,15 @@ namespace Features.ShipModule.Scripts.Overboard {
             _isRegistered = false;
         }
 
-        public bool Contains(IShipOverboardRule rule, Vector3 point) {
-            foreach (Collider floor in _floors)
-                if (floor != null && floor.enabled && rule.IsInArea(floor.bounds, point))
-                    return true;
-            return false;
-        }
+        public bool Contains(IShipOverboardRule rule, Vector3 point) =>
+            FloorBounds.Contains(rule, point);
 
-        public bool IsOverFloor(IShipOverboardRule rule, Vector3 point) {
-            foreach (Collider floor in _floors)
-                if (floor != null && floor.enabled && rule.IsOverFloor(floor.bounds, point))
-                    return true;
-            return false;
-        }
+        public bool IsOverFloor(IShipOverboardRule rule, Vector3 point) =>
+            FloorBounds.IsOverFloor(rule, point);
 
         // From the point to the nearest floor's bounds, meters (0 inside them).
-        public float DistanceTo(Vector3 point) {
-            float nearest = float.PositiveInfinity;
-            foreach (Collider floor in _floors)
-                if (floor != null)
-                    nearest = Mathf.Min(nearest, Mathf.Sqrt(floor.bounds.SqrDistance(point)));
-            return nearest;
-        }
+        public float DistanceTo(Vector3 point) =>
+            FloorBounds.DistanceTo(point);
 
         // The bounds of all the floors together, false when none is on.
         public bool TryGetFloorBounds(out Bounds bounds) {

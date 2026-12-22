@@ -14,11 +14,14 @@ namespace Features.PirateModule.Systems {
 
         private readonly IShipOverboardRule _shipOverboardRule;
         private readonly OverboardAreas _overboardAreas;
+        private readonly PirateDriftRegistry _pirates;
         private float _nextCheckTime;
 
-        public PirateDriftSystem(IShipOverboardRule shipOverboardRule, OverboardAreas overboardAreas) {
+        public PirateDriftSystem(IShipOverboardRule shipOverboardRule, OverboardAreas overboardAreas,
+            PirateDriftRegistry pirates) {
             _shipOverboardRule = shipOverboardRule;
             _overboardAreas = overboardAreas;
+            _pirates = pirates;
         }
 
         public void Tick() {
@@ -26,9 +29,8 @@ namespace Features.PirateModule.Systems {
                 return;
 
             _nextCheckTime = Time.time + CHECK_INTERVAL_SECONDS;
-            foreach (NetworkIdentity identity in NetworkServer.spawned.Values)
-                if (identity != null && identity.TryGetComponent(out PirateDrift pirateDrift))
-                    Check(pirateDrift);
+            for (int i = 0; i < _pirates.Pirates.Count; i++)
+                Check(_pirates.Pirates[i]);
         }
 
         private void Check(PirateDrift pirateDrift) {

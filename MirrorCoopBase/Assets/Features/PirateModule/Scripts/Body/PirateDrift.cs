@@ -16,6 +16,7 @@ namespace Features.PirateModule.Body {
         private bool _isDrifting;
 
         private ShipOverboardConfiguration _shipOverboardConfiguration;
+        private PirateDriftRegistry _pirates;
         private double _driftSince;
         private bool _hasLanding;
         private Bounds _landing;
@@ -42,8 +43,16 @@ namespace Features.PirateModule.Body {
             _hasLanding = false;
 
         [Inject]
-        private void InjectDependencies(ShipOverboardConfiguration shipOverboardConfiguration) =>
+        private void InjectDependencies(ShipOverboardConfiguration shipOverboardConfiguration, PirateDriftRegistry pirates) {
             _shipOverboardConfiguration = shipOverboardConfiguration;
+            _pirates = pirates;
+        }
+
+        public override void OnStartServer() =>
+            _pirates.Add(this);
+
+        public override void OnStopServer() =>
+            _pirates.Remove(this);
 
         public override void OnStartClient() =>
             Show(_isDrifting);

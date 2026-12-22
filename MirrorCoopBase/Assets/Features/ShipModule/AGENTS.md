@@ -247,6 +247,10 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
   (grabbables) are always checked: one may be let go of out in space. With a ship, or with an area that has no zone, every body is
   checked as before: **a new platform in `DiveScene` needs a zone**. Zones stand on both platforms of `DiveScene`; the lobby, the stations and the
   points have no marked bodies and no zones.
+- **One check asks less** (since 2026-12-22): the floors' bounds are read from the colliders once a frame or physics step
+  (`OverboardFloorBounds`), and a body is asked only what the rule needs (a drifting one whether it is over a floor, any other
+  whether it left the safe spaces; the distance only for one outside every zone). With 5 000 rocks in the dive a check went from 15.7 to
+  about 4.4 ms, still in one frame every 0.2 s.
 - Not done yet: the "man overboard" sonar contact.
 
 ## The station pad's ground

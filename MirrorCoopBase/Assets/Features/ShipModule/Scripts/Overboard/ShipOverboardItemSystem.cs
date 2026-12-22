@@ -103,9 +103,15 @@ namespace Features.ShipModule.Scripts.Overboard {
                 return;
             }
 
+            // Only what the rule asks about: whether a drifting one is over a floor and how far it is (one in an area's
+            // zone is near), whether any other is still in a safe space. Each asks every floor of every area.
             Vector3 position = body.worldCenterOfMass;
-            ShipOverboardItemState state = new ShipOverboardItemState(isDrifting, IsInSafeSpace(ship, position),
-                IsOverFloor(ship, position), isDrifting ? Time.time - drifting.StartTime : 0f, DistanceToSafeSpace(ship, position));
+            bool isFar = isDrifting && _nearBodies.Contains(body) == false;
+            ShipOverboardItemState state = new ShipOverboardItemState(isDrifting,
+                isDrifting == false && IsInSafeSpace(ship, position),
+                isDrifting && IsOverFloor(ship, position),
+                isDrifting ? Time.time - drifting.StartTime : 0f,
+                isFar ? DistanceToSafeSpace(ship, position) : 0f);
             switch (_shipOverboardRule.DecideItem(state)) {
                 case ShipOverboardItemDecision.BeginDrift:
                     BeginDrift(body);
