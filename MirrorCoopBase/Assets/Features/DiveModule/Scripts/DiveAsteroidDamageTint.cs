@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using Zenject;
 
@@ -9,6 +10,8 @@ namespace Features.DiveModule {
         private static readonly int BASE_COLOR = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] private Renderer _renderer;
+        [Tooltip("The simple models the rock is seen by from far away: they take the same colour.")]
+        [SerializeField] private Renderer[] _farRenderers = Array.Empty<Renderer>();
 
         private DiveRockMaterials _materials;
         private MaterialPropertyBlock _block;
@@ -35,12 +38,18 @@ namespace Features.DiveModule {
             if (_block == null)
                 Awake();
 
-            _renderer.GetPropertyBlock(_block);
+            Show(_renderer, tint);
+            foreach (Renderer farRenderer in _farRenderers)
+                Show(farRenderer, tint);
+        }
+
+        private void Show(Renderer target, Color tint) {
+            target.GetPropertyBlock(_block);
             if (tint == Color.white && _block.HasColor(BASE_COLOR) == false)
                 return;
 
             _block.SetColor(BASE_COLOR, _baseColor * tint);
-            _renderer.SetPropertyBlock(_block);
+            target.SetPropertyBlock(_block);
         }
 
         // Puts this colour in place of the material's own (an anchor rock's grey).
@@ -49,6 +58,8 @@ namespace Features.DiveModule {
                 Awake();
 
             _renderer.sharedMaterial = _materials.With(_material, BASE_COLOR, color);
+            foreach (Renderer farRenderer in _farRenderers)
+                farRenderer.sharedMaterial = _renderer.sharedMaterial;
         }
     }
 }

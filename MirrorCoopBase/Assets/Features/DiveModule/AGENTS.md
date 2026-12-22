@@ -137,6 +137,19 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   blocks. The GPU Resident Drawer was tried with it and is off: with 1 194 rocks, on the host in the editor, switched
   back and forth in one run, it made fewer draw calls (2 173 -> 1 306) but the frame was slower (median 18.9 -> 20.7 to
   21.9 ms). Not measured in a build; it also needs `BatchRendererGroup Variants` = Keep All there.
+- **Simple models far away (2026-12-22):** each rock prefab has a `LODGroup` on its root. `Far` (36 triangles on A/B/C, 292 to
+  1 224 on T0 to T4, was 2 062 to 11 276 with the crystals) and, on T0 to T4, `Farthest` (98 to 220) are one renderer
+  each in the rock's own material: the crystals are spikes in the rock's mesh, their UVs on a lit spot of the emission
+  map. Past 300 m only the light shafts of T1 to T4 are left (the fog hides the rock), A/B/C and T0 go at 300 / 350 m.
+  At a vertical field of view of 110 degrees `Far` starts at 22 m (A/B/C), 20, 25, 32, 42 and 60 m (T0 to T4) and
+  `Farthest` at 45, 60, 75, 95 and 120 m, for a rock of its class's usual size (`lodBias` 2); a narrower view moves them
+  out. They cast shadows: without them a rock in another's shadow lit up. Whatever changes a rock's look must reach them
+  too (`_farRenderers` of `DiveAsteroidDamageTint`, `_farRocks` of `DiveCrystalRockGlow`). The meshes
+  (`GameResources/Meshes/*_Far`, `*_Farthest`) were made in Blender from the rock's mesh; a new rock model needs its own.
+  Measured on the host in the editor with 5 011 rocks, switched back and forth in one run, the far models without their
+  shadows: triangles 7.1 -> 0.95 million, batches 5 830 -> 2 700, GPU 10.2 -> 5.9 ms, median frame 37 -> 28 to 31 ms
+  (the open Scene tab is in it). The shadows bring it to 1.06 million and 3 370 batches; their time was not measured
+  cleanly. Not measured in a build.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = the size class's `Health`
   (since 2026-12-17: Small 15, Medium 30, Large 45, so 1.5, 3 and 4.5 s of drilling at the basic drill's 10 a second, a third of that at its top upgrade; it reads

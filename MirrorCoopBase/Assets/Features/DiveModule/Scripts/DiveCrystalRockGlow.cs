@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using Zenject;
 
@@ -17,6 +18,8 @@ namespace Features.DiveModule {
 
         [Tooltip("The rock: the veins its emission map lights brighten.")]
         [SerializeField] private Renderer _rock;
+        [Tooltip("The simple models the rock is seen by from far away, crystals and all, in the rock's material.")]
+        [SerializeField] private Renderer[] _farRocks = Array.Empty<Renderer>();
         [Tooltip("The crystals on the rock: they brighten too.")]
         [SerializeField] private Renderer _crystals;
         [Tooltip("The light shafts' renderer (its mesh is baked by Tools/Dive/Bake crystal rock shafts).")]
@@ -81,6 +84,8 @@ namespace Features.DiveModule {
             float rockSize = Mathf.Max(transform.lossyScale.x, 0.01f);
             float sizeShare = DiveRockGlowSize.Share(rockSize, _configuration.GlowReferenceSize, _configuration.GlowSizeFalloff);
             ShowEmission(_rock, _rockMaterial, _configuration.VeinEmission, glow);
+            foreach (Renderer farRock in _farRocks)
+                ShowEmission(farRock, _rockMaterial, _configuration.VeinEmission, glow);
             ShowEmission(_crystals, _crystalMaterial, _configuration.CrystalEmission, glow);
 
             _shafts.enabled = _shown > 0f || _hasVeins;
