@@ -42,8 +42,9 @@ talks to it through `IHeldItemStorage`, which `PlayerInventory` binds on the han
   sets the velocity). Both work for a non-storable item too. `LocalPlayerInteraction` no longer listens to `Release`, so
   only one of them fires.
 - **The item leaves its slot** whenever it leaves the hand for the world (`GrabController.ServerReleaseHeld` asks the
-  storage to forget it first): drop, throw, knockdown drop of a weapon, install / consume, destroyed under the hand. A
+  storage to forget it first): drop, throw, install / consume, destroyed under the hand. A
   stowed item that is despawned leaves its slot too (`HeldItemRegistry` → `GrabController.ServerForgetCarried`).
+- **A knockdown** keeps the item in the hand (since 2026-12-22, was: a weapon dropped); it cannot be used until the player is up.
 - **Death** keeps the slots (since 2026-12-20, was: drops everything): `PlayerLifeBody.ServerApplyDeath` → `IHeldItemRelease.ServerPutAway`
   empties the hand, the revival (`ServerTakeOut`) puts the selected item back into it; a held item that is in no slot drops.
 - **Leaving** (`PlayerInventory.OnStopServer`) drops every slot item around the hand point within `DropScatterRadius`. A rejoining

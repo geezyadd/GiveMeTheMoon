@@ -11,13 +11,13 @@ namespace Features.HandWeaponModule.Scripts {
     // player's weapon holder holds it (WeaponHolderSync.Equip): the local player's weapon system then fires it. On the
     // holder's own peer the shot goes from the muzzle to where the crosshair points, and that aim is sent on as the
     // view turns (HandWeaponAimSync); every other peer turns the weapon smoothly along the synced aim. Everything ends
-    // when the item leaves the hand or is gone. A player knocked down into the ragdoll drops the weapon: the server
-    // lets go of it.
+    // when the item leaves the hand or is gone. A player knocked down into the ragdoll keeps the weapon
+    // in the hand and cannot use it until they are up.
     public sealed class HandWeaponWielder : MonoBehaviour {
         [SerializeField] private GrabController _grab;
         [SerializeField] private WeaponHolderSync _weaponSync;
         [SerializeField] private HandWeaponGrip _grip;
-        [Tooltip("The player's ragdoll: knocked down, the player drops the weapon.")]
+        [Tooltip("The player's ragdoll: knocked down, the player keeps the weapon but cannot use it.")]
         [SerializeField] private RagdollKnockdown _knockdown;
 
         private IGameCameraService _gameCameraService;
@@ -53,12 +53,18 @@ namespace Features.HandWeaponModule.Scripts {
             if (_item == null)
                 return;
 
-            if (_grab.isServer && _knockdown != null && _knockdown.IsKnockedDown) {
-                _grab.ServerReleaseHeld();
-                return;
-            }
+            // Limp, the player keeps the weapon in the hand but cannot use it.
+            if (_knockdown != null && _knockdown.IsKnockedDown)
+                _weaponSync.Unequip(_item);
+            else
+                AimAndUse();
 
-            // A turret seat took the holder over and has let go: the weapon in the hand is held again.
+            _poseDriver.Advance();
+            _item.Feel.Advance(Time.deltaTime);
+        }
+
+        private void AimAndUse() {
+            // A turret seat took the holder over and has let go, or the holder got up: the weapon in the hand is used again.
             if (_weaponSync.Weapon == null)
                 _weaponSync.Equip(_item, _holder);
 
@@ -66,9 +72,6 @@ namespace Features.HandWeaponModule.Scripts {
                 AimAtCrosshair();
             else
                 _holder.SetBodyAimDirection(_aimSync.Smooth(_holder.BodyAimDirection, _weaponSync.AimDirection, Time.deltaTime));
-
-            _poseDriver.Advance();
-            _item.Feel.Advance(Time.deltaTime);
         }
 
         private void BeginHolding(HandWeaponItem item) {
