@@ -38,16 +38,20 @@ namespace Features.DiveModule {
             _target = DiveAsteroidHealthRule.Glow(damage, configuration.GlowStartDamage);
             if (_target <= 0f)
                 Apply(1f);
+            enabled = true;
         }
 
-        // The glow rises to what the damage gives over the shafts' fly time, so a hit never pops it up.
+        // The glow rises to what the damage gives over the shafts' fly time, so a hit never pops it up. Off once there is
+        // nothing left to change, until the next Show.
         private void Update() {
             if (_configuration == null)
                 return;
 
             bool flickers = _target > 0f && _damage >= _configuration.GlowFlickerDamage;
-            if (flickers == false && Mathf.Approximately(_shown, _target))
+            if (flickers == false && Mathf.Approximately(_shown, _target)) {
+                enabled = false;
                 return;
+            }
 
             _shown = Mathf.MoveTowards(_shown, _target, Time.deltaTime / _configuration.ShaftFlySeconds);
             float noise = flickers

@@ -36,8 +36,11 @@ namespace Features.DiveModule.Veins {
         }
 
         public void Show(int index, in DiveRockVein vein) {
-            if (index < _count)
-                _targets[index] = StrengthOf(vein);
+            if (index >= _count)
+                return;
+
+            _targets[index] = StrengthOf(vein);
+            enabled = true;
         }
 
         private float StrengthOf(in DiveRockVein vein) =>
@@ -53,6 +56,8 @@ namespace Features.DiveModule.Veins {
             }
             if (isChanged)
                 Apply();
+            else
+                enabled = false;
         }
 
         private void Apply() {

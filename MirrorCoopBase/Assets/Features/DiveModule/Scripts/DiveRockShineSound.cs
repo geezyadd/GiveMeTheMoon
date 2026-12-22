@@ -18,6 +18,9 @@ namespace Features.DiveModule {
             _sound = sound;
         }
 
+        // It sounds or is about to: it needs Advance.
+        public bool IsPlaying => _target > 0f || _volume > 0f;
+
         // The volume to go to, 0 to 1; 0 ends the sound.
         public void Show(float volume) =>
             _target = volume;

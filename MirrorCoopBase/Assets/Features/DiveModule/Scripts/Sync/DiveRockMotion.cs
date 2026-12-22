@@ -19,6 +19,8 @@ namespace Features.DiveModule.Sync {
         // Around the world's axes, radians a second.
         public Vector3 Spin { get; }
 
+        public bool IsStill => Velocity == Vector3.zero && Spin == Vector3.zero;
+
         // The pose at a moment; before the motion's own moment it is the pose it starts from.
         public Pose At(double time) {
             float seconds = Mathf.Max((float)(time - Time), 0f);

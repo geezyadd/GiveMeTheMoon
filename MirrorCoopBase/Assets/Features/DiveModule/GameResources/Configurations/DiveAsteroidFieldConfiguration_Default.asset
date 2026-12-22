@@ -82,6 +82,10 @@ MonoBehaviour:
   _breakHitStopSeconds: 0
   _idleSpinDegreesPerSecond: {x: 4, y: 12}
   _idleSpinRecovery: 80
+  _restDistance: 120
+  _restDistancePerMeter: 15
+  _restSpeed: 0.1
+  _restCheckSeconds: 0.25
   _shardSpeed: 3
   _shardOverlap: 0.3
   _shardPushApartSpeed: 4

@@ -25,6 +25,7 @@ namespace Features.DiveModule {
         [SerializeField] private DiveRockGlow _glow;
         [Tooltip("The veins of a big rock; empty on one without.")]
         [SerializeField] private DiveRockVeins _veins;
+        [SerializeField] private Rest.DiveRockRest _rest;
 
         private readonly SyncList<DiveAsteroidCrack> _crackList = new();
 
@@ -54,6 +55,7 @@ namespace Features.DiveModule {
         public string ServerLastWeaponId { get; private set; } = string.Empty;
         public float ServerFirstHitTime { get; private set; } = float.PositiveInfinity;
 
+        public Rest.DiveRockRest Rest => _rest;
         public ulong TargetId => TARGET_ID_BASE + netId;
         public bool IsAlive => _health > 0f;
         // A grey anchor rock: hits do nothing to it.
@@ -114,8 +116,11 @@ namespace Features.DiveModule {
             _shineSound?.Dispose();
         }
 
-        private void Update() =>
+        // Runs only while the rock sounds: most rocks of the field are never touched.
+        private void Update() {
             _shineSound?.Advance(transform.position, Time.deltaTime / Mathf.Max(_configuration.ShaftFlySeconds, 0.01f));
+            enabled = _shineSound != null && _shineSound.IsPlaying;
+        }
 
         private void OnDestroy() =>
             _shineSound?.Dispose();
@@ -253,6 +258,7 @@ namespace Features.DiveModule {
             if (_glow != null)
                 _glow.Show(damage, _configuration);
             _shineSound?.Show(IsAlive ? ShineVolume(damage) : 0f);
+            enabled = _shineSound != null && _shineSound.IsPlaying;
         }
     }
 }

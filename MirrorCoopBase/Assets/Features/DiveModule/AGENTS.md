@@ -121,6 +121,14 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   only in the editor and development builds, about 15 ms, and its `LateUpdate`, 2.4 ms in any build) and sent every
   turning rock 60 times a second. Measured on the host in the editor: main thread 24.4 -> 10.4 ms, about 380 sends a
   second for the whole field instead of up to 36 000; a field of 1 194 rocks takes 15.7 ms.
+- **Far rocks rest (2026-12-22, `Rest/`):** a rock farther than `Rest Distance` (120 m; a big one than its size × 15 m)
+  from every player, not held by a rope and slower than `Rest Speed`, stands still: its body sleeps in the physics and
+  its scripts are off (`DiveRockRest`, on each prefab). It stays an ordinary loose body, so a push wakes it in the
+  physics; `DiveRockRestSystem` (server, bound in `DiveModuleInstaller`) looks at every rock once in 0.25 s and wakes its
+  scripts then or when a player comes near. Keep the distance over what a player's things reach (a bomb 100 m).
+  The glow, the veins' light and the shine sound of any rock run only while there is something to change. Whatever is
+  added to a rock should not have an `Update` that runs on an untouched one. Measured on the host in the editor, 1 194
+  rocks, 919 of them at rest: main thread 15.7 -> 9.2 ms.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = the size class's `Health`
   (since 2026-12-17: Small 15, Medium 30, Large 45, so 1.5, 3 and 4.5 s of drilling at the basic drill's 10 a second, a third of that at its top upgrade; it reads

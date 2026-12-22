@@ -286,6 +286,7 @@ GameObject:
   - component: {fileID: 7597085942444834840}
   - component: {fileID: 4944926443680218222}
   - component: {fileID: 2006859042233554597}
+  - component: {fileID: 607420406652794620}
   m_Layer: 0
   m_Name: DiveCrystalRock_T0
   m_TagString: Untagged
@@ -417,6 +418,7 @@ MonoBehaviour:
   _asteroid: {fileID: 2901106628269338637}
   _glow: {fileID: 4944926443680218222}
   _veins: {fileID: 0}
+  _rest: {fileID: 607420406652794620}
 --- !u!114 &4944926443680218222
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -454,6 +456,21 @@ MonoBehaviour:
   _checkSeconds: 0.03
   _smoothSeconds: 0.08
   _jumpDistance: 8
+--- !u!114 &607420406652794620
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3173013774683220817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfffffa0f01f9e14b8fbe6e7cfc86a48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _body: {fileID: 219132523561028939}
+  _asteroid: {fileID: 2901106628269338637}
+  _sync: {fileID: 2006859042233554597}
 --- !u!1 &6881719763532567116
 GameObject:
   m_ObjectHideFlags: 0

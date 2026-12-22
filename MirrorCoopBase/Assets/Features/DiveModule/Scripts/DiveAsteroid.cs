@@ -25,6 +25,9 @@ namespace Features.DiveModule {
         private void InjectDependencies(DiveAsteroidFieldConfiguration configuration) =>
             _configuration = configuration;
 
+        // Server: a rope holds the rock.
+        public bool IsSpinHeld => _spinHolds > 0;
+
         [Server]
         public void ServerSetSizeClass(int sizeClass) =>
             _sizeClass = sizeClass;
@@ -57,6 +60,9 @@ namespace Features.DiveModule {
         }
 
         public override void OnStartClient() {
+            // Only the server turns the rock.
+            if (isServer == false)
+                enabled = false;
             if (TryGetSizeClass(out DiveAsteroidSizeClass sizeClass))
                 _body.mass = sizeClass.Mass;
         }

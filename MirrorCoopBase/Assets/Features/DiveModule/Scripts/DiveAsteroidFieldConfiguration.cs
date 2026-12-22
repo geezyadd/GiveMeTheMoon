@@ -143,6 +143,16 @@ namespace Features.DiveModule {
         [Tooltip("How fast a free rock's spin comes back to its idle spin, degrees a second per second (above the drift's " +
             "spin damping, which takes about 5 x the spin: 60 at 12 deg/s).")]
         [SerializeField, Min(0f)] private float _idleSpinRecovery = 80f;
+        [Header("Rest (rocks far from every player stand still and cost nothing)")]
+        [Tooltip("A rock farther than this from every player rests, metres. Keep it over what a player's things reach (a " +
+            "thrown bomb 100).")]
+        [SerializeField, Min(0f)] private float _restDistance = 120f;
+        [Tooltip("A big rock is seen turning from farther off: it rests past its size times this, metres.")]
+        [SerializeField, Min(0f)] private float _restDistancePerMeter = 15f;
+        [Tooltip("A rock that still drifts faster than this does not rest, m/s.")]
+        [SerializeField, Min(0f)] private float _restSpeed = 0.1f;
+        [Tooltip("Every rock is looked at once in this time, seconds.")]
+        [SerializeField, Min(0.02f)] private float _restCheckSeconds = 0.25f;
         [Header("Falling apart (kinds with shards or crystals)")]
         [Tooltip("How fast the smaller rocks of a broken rock fly apart, m/s.")]
         [SerializeField, Min(0f)] private float _shardSpeed = 1.5f;
@@ -273,6 +283,10 @@ namespace Features.DiveModule {
         public float MinIdleSpinDegreesPerSecond => Mathf.Min(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
         public float MaxIdleSpinDegreesPerSecond => Mathf.Max(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
         public float IdleSpinRecovery => _idleSpinRecovery;
+        public float RestDistance => _restDistance;
+        public float RestDistancePerMeter => _restDistancePerMeter;
+        public float RestSpeed => _restSpeed;
+        public float RestCheckSeconds => _restCheckSeconds;
         public float ShardSpeed => _shardSpeed;
         public float ShardOverlap => _shardOverlap;
         public float ShardPushApartSpeed => _shardPushApartSpeed;

@@ -7,7 +7,7 @@ namespace Features.DiveModule.Sync {
     // is not sent all the time: every peer carries its last known motion on by itself, and the server sends a new one
     // only when the real rock has left it (a rope, a hit, a blast). A client shows the rock at the network timeline,
     // like every other body, and slides over the small step between two motions. A late joiner gets the motion with
-    // the spawn.
+    // the spawn. A rock that stands still costs a client nothing until the next motion comes.
     public sealed class DiveRockSync : NetworkBehaviour {
         [SerializeField] private Rigidbody _body;
         [Tooltip("How far the rock's surface may be from where the clients see it before a new motion is sent, metres.")]
@@ -18,6 +18,9 @@ namespace Features.DiveModule.Sync {
         [SerializeField, Min(0.001f)] private float _smoothSeconds = 0.08f;
         [Tooltip("A step longer than this is a jump, not slid over, metres.")]
         [SerializeField, Min(0f)] private float _jumpDistance = 8f;
+
+        // What is left of a step is not seen any more below this, metres and degrees.
+        private const float STEP_LEFT = 0.001f;
 
         private readonly Queue<DiveRockMotion> _coming = new();
         private DiveRockMotion _motion;
@@ -71,8 +74,14 @@ namespace Features.DiveModule.Sync {
             if (DiveRockMotion.SurfaceError(_motion.At(real.Time), realPose, radius) <= _tolerance)
                 return;
 
-            _motion = real;
-            RpcMove(real.Time, real.Position, real.Rotation, real.Velocity, real.Spin);
+            ServerSend();
+        }
+
+        // Tells the clients where the rock is and how it moves now.
+        [Server]
+        public void ServerSend() {
+            _motion = ReadBody();
+            RpcMove(_motion.Time, _motion.Position, _motion.Rotation, _motion.Velocity, _motion.Spin);
         }
 
         // The body stands where the last physics step left it, a part of a step away from the frame's time.
@@ -82,8 +91,11 @@ namespace Features.DiveModule.Sync {
 
         [ClientRpc]
         private void RpcMove(double time, Vector3 position, Quaternion rotation, Vector3 velocity, Vector3 spin) {
-            if (isServer == false)
-                _coming.Enqueue(new DiveRockMotion(time, position, rotation, velocity, spin));
+            if (isServer)
+                return;
+
+            _coming.Enqueue(new DiveRockMotion(time, position, rotation, velocity, spin));
+            enabled = true;
         }
 
         private void Show(double time) {
@@ -95,7 +107,12 @@ namespace Features.DiveModule.Sync {
             _rotationStep = Quaternion.Slerp(Quaternion.identity, _rotationStep, left);
             Pose pose = _motion.At(time);
             transform.SetPositionAndRotation(pose.position + _positionStep, _rotationStep * pose.rotation);
+            enabled = _coming.Count > 0 || _motion.IsStill == false || time < _motion.Time || HasStepLeft();
         }
+
+        private bool HasStepLeft() =>
+            _positionStep.sqrMagnitude > STEP_LEFT * STEP_LEFT
+            || Quaternion.Angle(_rotationStep, Quaternion.identity) > STEP_LEFT;
 
         // The rock is shown where it was; what is between there and the new motion fades away.
         private void TurnTo(in DiveRockMotion next, double time) {

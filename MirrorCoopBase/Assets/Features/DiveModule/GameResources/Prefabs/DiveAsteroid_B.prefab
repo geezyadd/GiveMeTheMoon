@@ -114,6 +114,7 @@ GameObject:
   - component: {fileID: 270528067430761449}
   - component: {fileID: 5790618511662640249}
   - component: {fileID: 7493299611396406785}
+  - component: {fileID: 6499918608147215124}
   m_Layer: 0
   m_Name: DiveAsteroid_B
   m_TagString: Untagged
@@ -244,6 +245,7 @@ MonoBehaviour:
   _asteroid: {fileID: 2405919302861437769}
   _glow: {fileID: 5790618511662640249}
   _veins: {fileID: 0}
+  _rest: {fileID: 6499918608147215124}
 --- !u!114 &5790618511662640249
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -279,6 +281,21 @@ MonoBehaviour:
   _checkSeconds: 0.03
   _smoothSeconds: 0.08
   _jumpDistance: 8
+--- !u!114 &6499918608147215124
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3512636986539351209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfffffa0f01f9e14b8fbe6e7cfc86a48, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _body: {fileID: 1570347328164478299}
+  _asteroid: {fileID: 2405919302861437769}
+  _sync: {fileID: 7493299611396406785}
 --- !u!1 &6030962951933338645
 GameObject:
   m_ObjectHideFlags: 0

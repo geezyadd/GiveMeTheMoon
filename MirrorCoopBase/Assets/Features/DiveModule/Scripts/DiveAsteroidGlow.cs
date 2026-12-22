@@ -39,10 +39,12 @@ namespace Features.DiveModule {
             _damage = damage;
             _glow = DiveAsteroidHealthRule.Glow(damage, configuration.GlowStartDamage);
             Apply(1f);
+            enabled = _glow > 0f && _damage >= configuration.GlowFlickerDamage;
         }
 
+        // Runs only while the rock flickers.
         private void Update() {
-            if (_configuration == null || _glow <= 0f || _damage < _configuration.GlowFlickerDamage)
+            if (_configuration == null)
                 return;
 
             float noise = Mathf.PerlinNoise(Time.time * _configuration.GlowFlickerSpeed, transform.GetInstanceID() * 0.01f);

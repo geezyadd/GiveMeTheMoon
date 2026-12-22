@@ -107,6 +107,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             EmoteModuleInstaller.Install(Container);
             SpaceHazeModuleInstaller.Install(Container);
             HintModuleInstaller.Install(Container);
+            Features.DiveModule.Installers.DiveModuleInstaller.Install(Container);
             DiveTutorialModuleInstaller.Install(Container);
             Features.BackpackFlightModule.BackpackFlightModuleInstaller.Install(Container);
             Features.RunLogModule.RunLogModuleInstaller.Install(Container);
