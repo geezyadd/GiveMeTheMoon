@@ -345,12 +345,28 @@ the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_De
 - A run begins with the shop open to `Start Tier` (1). A rock kind's `Shop Tier` (size class, T2 2, T3 3, T4 4, 0 for the
   rest): the first rock of it broken (`DiveCrystalReward`) opens the shop's stock up to that tier for the whole crew
   (`ServerReachTier`, run log `tier_opened`), and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
-  `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer.
-- `DiveStockNotice` in `GameHudWindow`: a banner "NEW STOCK" / "at the gem dealer" above the middle of the screen (Poppins of the menu with a purple glow, materials `DiveStockNoticeTitle` / `Subtitle`; a short line opens, the title drops in, the subtitle follows),
+  `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer: a smoky wisp and a bright wavy core (two
+  trails on Vefects' trail textures 04 and 03) and sparks.
+- `DiveStockNotice` in `GameHudWindow`: a banner "NEW STOCK" / "at the gem dealer" above the middle of the screen (Poppins of the menu with a purple glow, materials `DiveStockNoticeTitle` / `Subtitle`; it rises into place from below, the subtitle follows the title, then it rises on and fades),
   for `Notice Seconds` 3.5 (a text the user asked for until there are effects); not for the tier a run starts with or a late joiner's.
-- `DiveShipBar` in `GameHudWindow`: a bar at the top of the screen, all money earned in the run (`CrewWallet.ServerEarn`
+- `DiveShipBar` in `GameHudWindow`: at the top of the screen in the banner's style ("SHIP" with the purple glow, a thin violet line that fills, the sums under it), all money earned in the run (`CrewWallet.ServerEarn`
   adds it, sales and debug money alike; purchases do not take it back) against `Ship Goal` (6 000, a guess for about an
   hour). The trader promised the crew a ship once the bar is full; nothing happens yet when it is.
 - ShopModule hides tree nodes of tiers not open yet and lets new ones blink (see its file).
 - Checked on the host: start tier 1, a T2 rock broken by code opens tier 2, the notice and the bar show. Two players not checked.
+
+## The long field (since 2026-12-22)
+`DiveAsteroidFieldConfiguration_Default` reaches 450 m (was 140) and is played outward, a tier per belt (distance share of
+20..450 m): T0 0-0.07, T1 0.02-0.15, T2 0.09-0.28 (to about 140 m), T3 0.28-0.53 (140-250 m), T4 0.53-0.77 (250-350 m),
+T5 0.77-1 (350-450 m: 10 rocks of 20-23 m, health 7 000, 8 crystals of 12, 5 veins, breaks into T4, shop tier 5; T4's
+prefabs scaled up until there is art). Counts: T2 55, T3 45, T4 24 (were 45 / 24 / 8). Chain spread 3-16 m (was 2-8).
+- `Crystal Seed`: 160 small crystal rocks (1.6-2.2 m, health 15, 2 crystals of 2) all over 0.1-1, not in chains, T0's
+  prefab: the far belts are mixed with rocks that break at once, so a strong drill feels strong.
+- `Anchor`: 110 grey rocks (3.5-6 m, mass 200 000) all over 0.08-1, `Is Unbreakable`: hits, landings and damage do
+  nothing to them (`DiveAsteroidHealth`), they are painted `Unbreakable Color` (`DiveAsteroidDamageTint.Replace`); they are
+  only there to hook the rope on and walk on on the way out.
+- About 600 rocks in all (was about 270); in the editor the host ran at about 40 frames a second with them.
+- The scene's fog (exponential squared, 0.008) hides most of what is past 200 m.
+- The rope's 200 m / 300 m levels, the tank's 90 s / 120 s and the backpack's 48 come with tiers 3 and 4 (UpgradeModule,
+  ShopModule).
 
