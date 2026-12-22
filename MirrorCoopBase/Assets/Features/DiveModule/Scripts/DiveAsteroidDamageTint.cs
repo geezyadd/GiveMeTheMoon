@@ -1,40 +1,54 @@
 using UnityEngine;
+using Zenject;
 
 namespace Features.DiveModule {
     // Darkens an asteroid's rock as it takes damage: multiplies the material's own base colour by the tint, through a
-    // property block, so the shared material is never changed.
+    // property block, so the shared material is never changed. A rock in its own colour has no block, and rocks that all
+    // wear another colour share a copy of the material (DiveRockMaterials says why).
     public sealed class DiveAsteroidDamageTint : MonoBehaviour {
         private static readonly int BASE_COLOR = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] private Renderer _renderer;
 
+        private DiveRockMaterials _materials;
         private MaterialPropertyBlock _block;
+        private Material _material;
         private Color _baseColor = Color.white;
 
         // The rock's renderer (its bounds and material show the break).
         public Renderer Renderer => _renderer;
+        // The rock's own material, whatever copy it wears now.
+        public Material Material => _material;
+
+        [Inject]
+        private void InjectDependencies(DiveRockMaterials materials) =>
+            _materials = materials;
 
         private void Awake() {
             _block = new MaterialPropertyBlock();
-            Material material = _renderer.sharedMaterial;
-            if (material != null && material.HasProperty(BASE_COLOR))
-                _baseColor = material.GetColor(BASE_COLOR);
+            _material = _renderer.sharedMaterial;
+            if (_material != null && _material.HasProperty(BASE_COLOR))
+                _baseColor = _material.GetColor(BASE_COLOR);
         }
 
-        public void Show(Color tint) =>
-            Paint(_baseColor * tint);
-
-        // Puts this colour in place of the material's own (an anchor rock's grey).
-        public void Replace(Color color) =>
-            Paint(color);
-
-        private void Paint(Color color) {
+        public void Show(Color tint) {
             if (_block == null)
                 Awake();
 
             _renderer.GetPropertyBlock(_block);
-            _block.SetColor(BASE_COLOR, color);
+            if (tint == Color.white && _block.HasColor(BASE_COLOR) == false)
+                return;
+
+            _block.SetColor(BASE_COLOR, _baseColor * tint);
             _renderer.SetPropertyBlock(_block);
+        }
+
+        // Puts this colour in place of the material's own (an anchor rock's grey).
+        public void Replace(Color color) {
+            if (_block == null)
+                Awake();
+
+            _renderer.sharedMaterial = _materials.With(_material, BASE_COLOR, color);
         }
     }
 }

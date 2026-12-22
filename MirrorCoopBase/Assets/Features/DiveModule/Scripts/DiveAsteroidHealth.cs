@@ -210,7 +210,7 @@ namespace Features.DiveModule {
             Renderer rock = _tint.Renderer;
             Bounds bounds = rock.bounds;
             float diameter = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
-            _breakEffects.Play(null, bounds.center, diameter, rock.sharedMaterial, withDust: false);
+            _breakEffects.Play(null, bounds.center, diameter, _tint.Material, withDust: false);
             ReportBreak(bounds.center, diameter, collectorNetId, collectedCount);
             _audio?.PlayOneShot(_configuration.BreakSound, bounds.center);
             if (_vfx != null && _configuration.BreakFlash != null)

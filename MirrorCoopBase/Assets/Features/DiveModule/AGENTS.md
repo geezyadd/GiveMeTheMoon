@@ -129,6 +129,12 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   The glow, the veins' light and the shine sound of any rock run only while there is something to change. Whatever is
   added to a rock should not have an `Update` that runs on an untouched one. Measured on the host in the editor, 1 194
   rocks, 919 of them at rest: main thread 15.7 -> 9.2 ms.
+- **Untouched rocks share materials (2026-12-22):** a colour many rocks wear (the anchor's grey, the crystals' and veins'
+  resting glow) is a shared copy of the material from `DiveRockMaterials`, not a property block, which would keep the
+  rock out of the SRP batcher; only a rock that glows or is damaged gets a block. The cracks and light shafts still use
+  blocks. The GPU Resident Drawer was tried with it and is off: with 1 194 rocks, on the host in the editor, switched
+  back and forth in one run, it made fewer draw calls (2 173 -> 1 306) but the frame was slower (median 18.9 -> 20.7 to
+  21.9 ms). Not measured in a build; it also needs `BatchRendererGroup Variants` = Keep All there.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = the size class's `Health`
   (since 2026-12-17: Small 15, Medium 30, Large 45, so 1.5, 3 and 4.5 s of drilling at the basic drill's 10 a second, a third of that at its top upgrade; it reads

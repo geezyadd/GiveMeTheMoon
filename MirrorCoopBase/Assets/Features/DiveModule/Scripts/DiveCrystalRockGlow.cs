@@ -1,4 +1,5 @@
 using UnityEngine;
+using Zenject;
 
 namespace Features.DiveModule {
     // How a crystal rock glows as it nears breaking: light rises out of the parts its emission map lights (the crystal
@@ -6,8 +7,10 @@ namespace Features.DiveModule {
     // close to the break all of it flickers. The shafts stand in a mesh baked from the emission map; their shader brings
     // them out one after another by the glow. The bigger the rock, the smaller the share of it the shafts' length and the light
     // take (DiveRockGlowSize). Shown on every peer from the synced health.
+    // A rock that does not glow wears materials shared by all such rocks (DiveRockMaterials).
     public sealed class DiveCrystalRockGlow : DiveRockGlow {
         private static readonly int EMISSION_COLOR = Shader.PropertyToID("_EmissionColor");
+        private static readonly int BASE_COLOR = Shader.PropertyToID("_BaseColor");
         private static readonly int GLOW = Shader.PropertyToID("_Glow");
         private static readonly int BRIGHTNESS = Shader.PropertyToID("_Brightness");
         private static readonly int LENGTH_SHARE = Shader.PropertyToID("_LengthShare");
@@ -24,13 +27,23 @@ namespace Features.DiveModule {
         [SerializeField] private Light _innerLight;
 
         private DiveAsteroidFieldConfiguration _configuration;
+        private DiveRockMaterials _materials;
         private MaterialPropertyBlock _block;
+        private Material _rockMaterial;
+        private Material _crystalMaterial;
         private float _target;
         private float _shown;
         private float _damage;
 
-        private void Awake() =>
+        [Inject]
+        private void InjectDependencies(DiveRockMaterials materials) =>
+            _materials = materials;
+
+        private void Awake() {
             _block = new MaterialPropertyBlock();
+            _rockMaterial = _rock.sharedMaterial;
+            _crystalMaterial = _crystals.sharedMaterial;
+        }
 
         public override void Show(float damage, DiveAsteroidFieldConfiguration configuration) {
             _configuration = configuration;
@@ -67,8 +80,8 @@ namespace Features.DiveModule {
             float glow = _shown * flicker;
             float rockSize = Mathf.Max(transform.lossyScale.x, 0.01f);
             float sizeShare = DiveRockGlowSize.Share(rockSize, _configuration.GlowReferenceSize, _configuration.GlowSizeFalloff);
-            ShowEmission(_rock, _configuration.VeinEmission, glow);
-            ShowEmission(_crystals, _configuration.CrystalEmission, glow);
+            ShowEmission(_rock, _rockMaterial, _configuration.VeinEmission, glow);
+            ShowEmission(_crystals, _crystalMaterial, _configuration.CrystalEmission, glow);
 
             _shafts.enabled = _shown > 0f || _hasVeins;
             _shafts.GetPropertyBlock(_block);
@@ -85,11 +98,16 @@ namespace Features.DiveModule {
 
         // The boost goes from x on a whole rock to y at full glow. Set as a vector: SetColor would convert the HDR colour
         // from gamma once more and blow its brightness up.
-        private void ShowEmission(Renderer emissive, Vector2 boost, float glow) {
+        private void ShowEmission(Renderer emissive, Material source, Vector2 boost, float glow) {
+            Vector4 emission = source.GetColor(EMISSION_COLOR) * Mathf.Lerp(boost.x, boost.y, glow);
             emissive.GetPropertyBlock(_block);
-            _block.SetVector(EMISSION_COLOR,
-                emissive.sharedMaterial.GetColor(EMISSION_COLOR) * Mathf.Lerp(boost.x, boost.y, glow));
-            emissive.SetPropertyBlock(_block);
+            if (glow <= 0f && _block.HasColor(BASE_COLOR) == false) {
+                emissive.sharedMaterial = _materials.With(source, EMISSION_COLOR, emission);
+                emissive.SetPropertyBlock(null);
+            } else {
+                _block.SetVector(EMISSION_COLOR, emission);
+                emissive.SetPropertyBlock(_block);
+            }
             _block.Clear();
         }
     }
