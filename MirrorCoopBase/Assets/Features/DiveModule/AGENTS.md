@@ -141,15 +141,19 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   1 224 on T0 to T4, was 2 062 to 11 276 with the crystals) and, on T0 to T4, `Farthest` (98 to 220) are one renderer
   each in the rock's own material: the crystals are spikes in the rock's mesh, their UVs on a lit spot of the emission
   map. Past 300 m only the light shafts of T1 to T4 are left (the fog hides the rock), A/B/C and T0 go at 300 / 350 m.
-  At a vertical field of view of 110 degrees `Far` starts at 22 m (A/B/C), 20, 25, 32, 42 and 60 m (T0 to T4) and
-  `Farthest` at 45, 60, 75, 95 and 120 m, for a rock of its class's usual size (`lodBias` 2); a narrower view moves them
-  out. They cast shadows: without them a rock in another's shadow lit up. Whatever changes a rock's look must reach them
+  At a vertical field of view of 110 degrees `Far` starts at 55 m (A/B/C), 60, 70, 80, 100 and 130 m (T0 to T4) and
+  `Farthest` at 110, 120, 135, 160 and 190 m, for a rock of its class's usual size (`lodBias` 2); a narrower view moves
+  them out. At first they started at 20 to 60 m and 45 to 120 m: the change was seen right in front of the player. They cast shadows: without them a rock in another's shadow lit up. Whatever changes a rock's look must reach them
   too (`_farRenderers` of `DiveAsteroidDamageTint`, `_farRocks` of `DiveCrystalRockGlow`). The meshes
   (`GameResources/Meshes/*_Far`, `*_Farthest`) were made in Blender from the rock's mesh; a new rock model needs its own.
-  Measured on the host in the editor with 5 011 rocks, switched back and forth in one run, the far models without their
-  shadows: triangles 7.1 -> 0.95 million, batches 5 830 -> 2 700, GPU 10.2 -> 5.9 ms, median frame 37 -> 28 to 31 ms
+  Measured on the host in the editor with 5 011 rocks, switched back and forth in one run, at the first distances and
+  without the far models' shadows: triangles 7.1 -> 0.95 million, batches 5 830 -> 2 700, GPU 10.2 -> 5.9 ms, median frame 37 -> 28 to 31 ms
   (the open Scene tab is in it). The shadows bring it to 1.06 million and 3 370 batches; their time was not measured
-  cleanly. Not measured in a build.
+  cleanly. At the distances of now it is 1.5 million triangles and 3 460 batches. Not measured in a build.
+- **What 5 000 rocks cost now (2026-12-22, host in the editor, a frame of 16.7 ms):** the game takes 12.6 ms of it:
+  drawing 3.2, physics about 3, Mirror 2.3 (it walks every networked object of a connection each frame), scripts about 3.
+  With the rocks' objects off the frame was about half as long, with only their drawing off it hardly changed: the cost
+  is that each rock is a networked object with a body, not its picture.
 - **Health (2026-12-13):** `DiveAsteroidHealth` (on each prefab) is a weapon target (`IWeaponTarget`, id range
   `0xD1A0…` + netId): the hammer, the drill and every gun damage it on the server; health = the size class's `Health`
   (since 2026-12-17: Small 15, Medium 30, Large 45, so 1.5, 3 and 4.5 s of drilling at the basic drill's 10 a second, a third of that at its top upgrade; it reads
