@@ -7686,6 +7686,12 @@ MonoBehaviour:
   - _sizeClassName: Crystal T4
     _shapes:
     - {fileID: 2901106628269338637, guid: bfd6686e306942d4cb359d58757b688e, type: 3}
+  - _sizeClassName: Crystal T5
+    _shapes:
+    - {fileID: 2901106628269338637, guid: bfd6686e306942d4cb359d58757b688e, type: 3}
+  - _sizeClassName: Crystal Seed
+    _shapes:
+    - {fileID: 2901106628269338637, guid: 423093617ba53fc4a8fe4d8b3b200d03, type: 3}
   _breakup: {fileID: 1629987911}
   _reward: {fileID: 1629987917}
 --- !u!114 &1629987913

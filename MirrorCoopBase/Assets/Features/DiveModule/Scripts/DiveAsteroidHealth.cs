@@ -54,6 +54,9 @@ namespace Features.DiveModule {
 
         public ulong TargetId => TARGET_ID_BASE + netId;
         public bool IsAlive => _health > 0f;
+        // A grey anchor rock: hits do nothing to it.
+        public bool IsUnbreakable =>
+            _asteroid != null && _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) && sizeClass.IsUnbreakable;
         public float Health => _health;
         public int VeinCount => _veins != null ? _veins.Count : 0;
         public int OpenVeinCount => _veins != null ? _veins.OpenCount : 0;
@@ -109,6 +112,9 @@ namespace Features.DiveModule {
             _shineSound?.Dispose();
 
         public void ServerReceiveHit(in WeaponHit hit) {
+            if (IsUnbreakable)
+                return;
+
             ServerLastShooter = hit.Shooter;
             ServerLastWeaponId = hit.WeaponId;
             // A weapon that breaks by time takes a share of the rock, whatever its size.
@@ -131,6 +137,9 @@ namespace Features.DiveModule {
         // breaks whole.
         [Server]
         public void ServerBreakByLanding(Vector3 point, PlayerKey holder, string weaponId) {
+            if (IsUnbreakable)
+                return;
+
             ServerLastShooter = holder;
             ServerLastWeaponId = weaponId;
             if (IsAlive && (_veins == null || _veins.ServerOpenNearest(point) == false))
@@ -153,7 +162,7 @@ namespace Features.DiveModule {
 
         [Server]
         public void ServerDamage(float damage) {
-            if (IsAlive == false)
+            if (IsAlive == false || IsUnbreakable)
                 return;
 
             ServerFirstHitTime = Mathf.Min(ServerFirstHitTime, Time.time);
@@ -225,7 +234,10 @@ namespace Features.DiveModule {
 
         private void ShowDamage() {
             float damage = DiveAsteroidHealthRule.Damage(_health, MaxHealth);
-            _tint.Show(DiveAsteroidHealthRule.Tint(damage, _configuration.BrokenTint));
+            if (IsUnbreakable)
+                _tint.Replace(_configuration.UnbreakableColor);
+            else
+                _tint.Show(DiveAsteroidHealthRule.Tint(damage, _configuration.BrokenTint));
             if (_glow != null)
                 _glow.Show(damage, _configuration);
             _shineSound?.Show(IsAlive ? ShineVolume(damage) : 0f);

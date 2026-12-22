@@ -40,6 +40,8 @@ namespace Features.DiveModule {
         [SerializeField, Min(0.1f)] private float _healthPerMeter = 30f;
         [Tooltip("How dark a rock gets as it loses health: its colour is multiplied toward this at no health left.")]
         [SerializeField] private Color _brokenTint = new(0.3f, 0.3f, 0.3f, 1f);
+        [Tooltip("The colour an unbreakable anchor rock has in place of its material's own.")]
+        [SerializeField] private Color _unbreakableColor = new(0.32f, 0.33f, 0.37f, 1f);
         [Header("Cracks")]
         [Tooltip("A rock shows at most this many cracks; later hits away from them deepen the nearest one.")]
         [SerializeField, Min(1)] private int _maxCracks = 8;
@@ -214,6 +216,7 @@ namespace Features.DiveModule {
         public float MinGap => _minGap;
         public float HealthPerMeter => _healthPerMeter;
         public Color BrokenTint => _brokenTint;
+        public Color UnbreakableColor => _unbreakableColor;
         public int MaxCracks => _maxCracks;
         public float CrackMergeShare => _crackMergeShare;
         public float CrackFullDamageShare => _crackFullDamageShare;

@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _seed: 171
   _innerRadius: 20
-  _outerRadius: 140
+  _outerRadius: 450
   _chainCount: 4
   _chainMaxHeight: 0.75
-  _chainSpread: {x: 2, y: 8}
+  _chainSpread: {x: 3, y: 16}
   _chainSpiralAngle: 60
   _chainSpiralOpening: 0.5
   _chainSpiralTurns: 1.5
@@ -25,6 +25,7 @@ MonoBehaviour:
   _minGap: 5
   _healthPerMeter: 30
   _brokenTint: {r: 1, g: 1, b: 1, a: 1}
+  _unbreakableTint: {r: 0.45, g: 0.45, b: 0.5, a: 1}
   _maxCracks: 8
   _crackMergeShare: 0.3
   _crackFullDamageShare: 0.8
@@ -132,6 +133,7 @@ MonoBehaviour:
     _crystalPrice: 0
     _veinCount: 0
     _shopTier: 0
+    _isUnbreakable: 0
   - _name: Medium
     _count: 40
     _minSize: 2.5
@@ -149,6 +151,7 @@ MonoBehaviour:
     _crystalPrice: 0
     _veinCount: 0
     _shopTier: 0
+    _isUnbreakable: 0
   - _name: Large
     _count: 0
     _minSize: 5
@@ -166,11 +169,12 @@ MonoBehaviour:
     _crystalPrice: 0
     _veinCount: 0
     _shopTier: 0
+    _isUnbreakable: 0
   - _name: Crystal T0
     _count: 60
     _minSize: 2.5
     _maxSize: 3
-    _distanceShare: {x: 0, y: 0.2}
+    _distanceShare: {x: 0, y: 0.07}
     _isInChains: 1
     _mass: 800
     _driftLinearDamping: 1.2
@@ -183,11 +187,12 @@ MonoBehaviour:
     _crystalPrice: 1
     _veinCount: 0
     _shopTier: 0
+    _isUnbreakable: 0
   - _name: Crystal T1
     _count: 50
     _minSize: 4
     _maxSize: 4.6
-    _distanceShare: {x: 0.07, y: 0.4}
+    _distanceShare: {x: 0.02, y: 0.15}
     _isInChains: 1
     _mass: 800
     _driftLinearDamping: 1.2
@@ -200,11 +205,12 @@ MonoBehaviour:
     _crystalPrice: 2
     _veinCount: 1
     _shopTier: 0
+    _isUnbreakable: 0
   - _name: Crystal T2
-    _count: 45
+    _count: 55
     _minSize: 6
     _maxSize: 7.2
-    _distanceShare: {x: 0.25, y: 0.55}
+    _distanceShare: {x: 0.09, y: 0.28}
     _isInChains: 1
     _mass: 6500
     _driftLinearDamping: 1.2
@@ -217,11 +223,12 @@ MonoBehaviour:
     _crystalPrice: 3
     _veinCount: 2
     _shopTier: 2
+    _isUnbreakable: 0
   - _name: Crystal T3
-    _count: 24
+    _count: 45
     _minSize: 9
     _maxSize: 10.5
-    _distanceShare: {x: 0.5, y: 0.75}
+    _distanceShare: {x: 0.28, y: 0.53}
     _isInChains: 1
     _mass: 20000
     _driftLinearDamping: 1.2
@@ -234,11 +241,12 @@ MonoBehaviour:
     _crystalPrice: 5
     _veinCount: 3
     _shopTier: 3
+    _isUnbreakable: 0
   - _name: Crystal T4
-    _count: 8
+    _count: 24
     _minSize: 13.5
     _maxSize: 15.5
-    _distanceShare: {x: 0.8, y: 1}
+    _distanceShare: {x: 0.53, y: 0.77}
     _isInChains: 1
     _mass: 65000
     _driftLinearDamping: 1.2
@@ -251,3 +259,58 @@ MonoBehaviour:
     _crystalPrice: 8
     _veinCount: 4
     _shopTier: 4
+    _isUnbreakable: 0
+  - _name: Crystal T5
+    _count: 10
+    _minSize: 20
+    _maxSize: 23
+    _distanceShare: {x: 0.77, y: 1}
+    _isInChains: 1
+    _mass: 200000
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 7000
+    _shardClassName: Crystal T4
+    _shardCount: 2
+    _crystalCount: 8
+    _crystalLength: {x: 1.3, y: 2.2}
+    _crystalPrice: 12
+    _veinCount: 5
+    _shopTier: 5
+    _isUnbreakable: 0
+  - _name: Crystal Seed
+    _count: 160
+    _minSize: 1.6
+    _maxSize: 2.2
+    _distanceShare: {x: 0.1, y: 1}
+    _isInChains: 0
+    _mass: 240
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 15
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 2
+    _crystalLength: {x: 0.4, y: 0.55}
+    _crystalPrice: 2
+    _veinCount: 0
+    _shopTier: 0
+    _isUnbreakable: 0
+  - _name: Anchor
+    _count: 110
+    _minSize: 3.5
+    _maxSize: 6
+    _distanceShare: {x: 0.08, y: 1}
+    _isInChains: 0
+    _mass: 200000
+    _driftLinearDamping: 5
+    _driftAngularDamping: 10
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _shopTier: 0
+    _isUnbreakable: 1

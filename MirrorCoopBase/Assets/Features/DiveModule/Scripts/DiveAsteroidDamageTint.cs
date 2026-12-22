@@ -21,12 +21,19 @@ namespace Features.DiveModule {
                 _baseColor = material.GetColor(BASE_COLOR);
         }
 
-        public void Show(Color tint) {
+        public void Show(Color tint) =>
+            Paint(_baseColor * tint);
+
+        // Puts this colour in place of the material's own (an anchor rock's grey).
+        public void Replace(Color color) =>
+            Paint(color);
+
+        private void Paint(Color color) {
             if (_block == null)
                 Awake();
 
             _renderer.GetPropertyBlock(_block);
-            _block.SetColor(BASE_COLOR, _baseColor * tint);
+            _block.SetColor(BASE_COLOR, color);
             _renderer.SetPropertyBlock(_block);
         }
     }

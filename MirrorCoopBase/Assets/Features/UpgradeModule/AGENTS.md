@@ -25,6 +25,8 @@ tanks: the modules that use a value reference it.
   | Backpack (`backpack`) | burst of 0 / 18 / 26 / 36 m/s | 20 / 50 / 100 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
   | Radio (`radio`) | 12 / 60 / 120 / 300 m | 10 / 35 / 70 | `VoiceConfiguration` `Radio Upgrade`: how far a friend sounds as if next to you |
 
+  Far levels since 2026-12-22, sold only once a rock tier opens them (ShopModule): rope 200 m (250, tier 3) and 300 m
+  (600, tier 4), tank 90 s (220, tier 3) and 120 s (500, tier 4), backpack 48 (400, tier 4).
   The impact landing (`drill-impact`) and the crusher (`drill-crusher`) left the catalog on 2026-12-22 (nobody wanted to
   climb to them); their assets and the drill's references stay, so both read as off.
   One rope upgrade since 2026-12-20 (were two, length up to 200 m and a winch that pulled harder: nobody felt the winch).

@@ -26,3 +26,5 @@ MonoBehaviour:
     _value: 26
   - _price: 100
     _value: 36
+  - _price: 400
+    _value: 48
