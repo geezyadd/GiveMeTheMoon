@@ -23,6 +23,8 @@ namespace Features.ExplosionModule.Configuration {
         [SerializeField, Min(0f)] private float _upwardShare = 0.5f;
         [Tooltip("The wave pulls bodies in to the centre instead of throwing them away (the binding bomb); the upward share is not used then.")]
         [SerializeField] private bool _pullsIn;
+        [Tooltip("How much of the speed turns bodies round the centre about the world's up (the black hole's swirl); 0: none.")]
+        [SerializeField, Min(0f)] private float _swirlShare;
         [Tooltip("How long a ragdoll the wave reaches lies limp, s, before it gets up.")]
         [SerializeField, Min(0f)] private float _knockdownSeconds = 2f;
         [Tooltip("A ragdoll is knocked down only where the falloff share is at least this; farther it is only pushed.")]
@@ -70,6 +72,7 @@ namespace Features.ExplosionModule.Configuration {
         public float CenterSpeed => _centerSpeed;
         public float UpwardShare => _upwardShare;
         public bool PullsIn => _pullsIn;
+        public float SwirlShare => _swirlShare;
         public float KnockdownSeconds => _knockdownSeconds;
         public float KnockdownMinShare => _knockdownMinShare;
         public VfxDefinition Effect => _effect;

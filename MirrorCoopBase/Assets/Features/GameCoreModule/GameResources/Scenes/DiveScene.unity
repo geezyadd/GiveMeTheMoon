@@ -4906,6 +4906,7 @@ GameObject:
   - component: {fileID: 1172595662}
   - component: {fileID: 1172595663}
   - component: {fileID: 1172595664}
+  - component: {fileID: 1172595665}
   m_Layer: 0
   m_Name: CrewWallet
   m_TagString: Untagged
@@ -5055,6 +5056,28 @@ MonoBehaviour:
   _slamDamage: 80
   _slamDelaySeconds: 0.6
   _ropeSeconds: 0.8
+--- !u!114 &1172595665
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1172595655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b7ad7ab744e82d49b7994c9ba002333, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _openingPreset: {fileID: 11400000, guid: 6122bba85d68c704bb6601d7972559e8, type: 2}
+  _pullPreset: {fileID: 11400000, guid: 06f8408f7996f2b44808e1c2e22369e7, type: 2}
+  _viewPrefab: {fileID: 2640249397198934824, guid: 63474c71ac88a4c4dafd72c590985db1, type: 3}
+  _openSeconds: 4
+  _tickSeconds: 0.35
+  _coreRadius: 5
+  _grindDamage: 35
 --- !u!1 &1186649220
 GameObject:
   m_ObjectHideFlags: 0

@@ -109,7 +109,7 @@ while on and removes itself when off (see `PlayerExplosionReaction`).
 
 ## Pulling presets and the server event (since 2026-12-22)
 `ExplosionPreset.Pulls In`: the wave pulls bodies straight in to the centre at the same speed instead of throwing them
-away (`ExplosionHit.PullsIn`, `VelocityAt`; the upward share is not used). `IExplosionService.ServerExploded` (centre,
+away (`ExplosionHit.PullsIn`, `VelocityAt`; the upward share is not used). `Swirl Share` adds a turn round the centre
+about the world's up, a share of the speed, to a push or a pull (the black hole). `IExplosionService.ServerExploded` (centre,
 preset) is raised on the server after an explosion went out, for whoever does more there than the wave (DiveModule's
 binding bomb).
-

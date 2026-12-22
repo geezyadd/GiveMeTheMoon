@@ -56,7 +56,13 @@ namespace Features.DiveModule.Binding {
             StartCoroutine(SlamLater(center, gripped));
         }
 
+        // The rocks are the server's bodies and their drift dies down fast, so the server throws them at the centre
+        // to arrive just as they slam.
         private IEnumerator SlamLater(Vector3 center, List<DiveAsteroidHealth> gripped) {
+            for (int i = 0; i < gripped.Count; i++)
+                if (gripped[i].TryGetComponent(out Rigidbody body) && body.isKinematic == false)
+                    body.linearVelocity = (center - body.position) / Mathf.Max(_slamDelaySeconds, 0.1f);
+
             yield return new WaitForSeconds(_slamDelaySeconds);
             for (int i = 0; i < gripped.Count; i++) {
                 DiveAsteroidHealth rock = gripped[i];

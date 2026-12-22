@@ -387,9 +387,21 @@ projectile `BindingBombProjectile`) whose explosion is `BindingPullExplosion` (D
 `Pulls In` on (ExplosionModule), radius 14 m, so its wave drags rocks, items and ragdolls in to the centre instead of
 throwing them (crewmates nearby are pulled and lie limp 1.5 s). `Binding/DiveBindingGrip` (on the `CrewWallet` object in
 `DiveScene`) listens to `IExplosionService.ServerExploded`: for that preset it picks every live breakable rock within the
-radius (`DiveBindingRule`), shows a rope from the centre to each on every peer (`DiveBindingRope` prefab, the grapple's rope
+radius (`DiveBindingRule`), throws each at the centre so it arrives with the slam (the rocks' drift dies down too fast
+for the wave alone), shows a rope from the centre to each on every peer (`DiveBindingRope` prefab, the grapple's rope
 material, 0.8 s) and 0.6 s later hits each with `Slam Damage` (80) on the server. Checked on the host by a set-off explosion:
 10 rocks roped and dragged in, most of them broke (at 150 damage; 80 now). Not checked: a throw by hand, two players, a
 crewmate pulled in. Not done yet: the bomb's upgrades (weak hit first, then break, then more rocks, the T5 wipe of lower tiers
 every 20 s) and an icon of its own (it uses the grenade launcher's).
+
+## The black hole (since 2026-12-22)
+A hand weapon (`BlackHoleHandWeapon`, 900, Tools tab, tier 4, after the binding bomb; weapon `BlackHoleBomb`: one throw
+every 15 s, projectile `BlackHoleProjectile`). Its explosion `BlackHoleOpenExplosion` opens a hole: `BlackHole/DiveBlackHole`
+(on the `CrewWallet` object in `DiveScene`) shows `DiveBlackHoleView` (our prefab around the Solodream `BlackHole` effect,
+its colliders removed, scaled up) on every peer for `Open Seconds` (4), and on the server every `Tick Seconds` (0.35) sets
+off `BlackHolePullExplosion` (a quiet pulling preset with `Swirl Share` 1.3: crewmates, items and ragdolls are dragged in and
+round on every peer) and grinds each rock within `Core Radius` (5 m) for `Grind Damage` (35). The rocks within the pull's
+radius are led in and round by the server itself (`Rock Pull Speed` 9, `Rock Swirl Speed` 7, `Rock Grip` 4). Checked on the
+host by a set-off explosion: 12 rocks within 16 m, 11 ground, the rest dragged from 15.5 m to 6.4 m on average. Not
+checked: a throw by hand, two players, a crewmate inside. Not done: its upgrades (radius, force) and an icon of its own.
 

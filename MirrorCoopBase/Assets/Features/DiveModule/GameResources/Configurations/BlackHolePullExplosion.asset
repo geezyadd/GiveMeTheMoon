@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7897524a3407a8b47a3087fd1287b49c, type: 3}
+  m_Name: BlackHolePullExplosion
+  m_EditorClassIdentifier: 
+  _displayName: Black hole pull
+  _radius: 18
+  _waveSpeed: 80
+  _centerSpeed: 6
+  _falloff:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.35
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _upwardShare: 0
+  _pullsIn: 1
+  _swirlShare: 1.3
+  _knockdownSeconds: 0.8
+  _knockdownMinShare: 0.2
+  _effect: {fileID: 0}
+  _effectScale: 1
+  _groundEffects: []
+  _groundEffectScale: 1
+  _groundFlatRadius: 2.5
+  _shake: {fileID: 0}
+  _rumble: {fileID: 0}
+  _shakeDistance: 25
+  _impactFrame: {fileID: 0}
+  _impactFrameScalePerMeter: 0.08
+  _darkness: {fileID: 0}
+  _lightShare: 1
+  _lightHeight: 0
+  _usesStage: 0
+  _debugDistance: 0
+  _sound:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
+  _maxSoundDistance: 0

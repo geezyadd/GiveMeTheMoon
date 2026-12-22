@@ -66,7 +66,7 @@ namespace Features.ExplosionModule.Wave {
         private ExplosionHit HitAt(float distance) {
             float share = _preset.ShareAt(distance);
             float knockdown = share >= _preset.KnockdownMinShare && share > 0f ? _preset.KnockdownSeconds : 0f;
-            return new ExplosionHit(_center, _preset.CenterSpeed * share, _preset.UpwardShare, knockdown, _preset.PullsIn);
+            return new ExplosionHit(_center, _preset.CenterSpeed * share, _preset.UpwardShare, knockdown, _preset.PullsIn, _preset.SwirlShare);
         }
     }
 }
