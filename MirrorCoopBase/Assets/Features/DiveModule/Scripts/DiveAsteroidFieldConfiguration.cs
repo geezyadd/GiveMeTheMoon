@@ -15,6 +15,9 @@ namespace Features.DiveModule {
             "ranges stretch with it. Keep it under the overboard limits (ShipOverboardConfiguration, " +
             "900 m): past them a rock is removed and a player put back.")]
         [SerializeField, Min(0f)] private float _outerRadius = 180f;
+        [Tooltip("On: no chains, every kind is scattered at random evenly through the space of its own range of distances. " +
+            "Off: the spirals below and the strays between them.")]
+        [SerializeField] private bool _isEvenFill;
         [Header("Chains: spirals of rocks out of the platform to all sides (DiveAsteroidChains)")]
         [Tooltip("How many chains lead out of the platform, spread evenly to all sides, up and down too. The fewer, the " +
             "more rocks each one gets and the clearer its shape.")]
@@ -231,6 +234,7 @@ namespace Features.DiveModule {
         public float ChainSpiralTurns => _chainSpiralTurns;
         public float ChainStrayShare => _chainStrayShare;
         public float OuterRadius => _outerRadius;
+        public bool IsEvenFill => _isEvenFill;
         public float MinGap => _minGap;
         public float HealthPerMeter => _healthPerMeter;
         public Color BrokenTint => _brokenTint;

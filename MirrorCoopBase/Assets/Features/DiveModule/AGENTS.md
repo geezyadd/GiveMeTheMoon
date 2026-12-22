@@ -37,6 +37,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
 - **Between the spirals** lie the plain Small rocks and `Chain Stray Share` (0.2; at 0.3 the spirals dissolve) of every chain kind's rocks: to all sides
   of a ball, each rock at its own kind's `Distance Share` of the way from the inner to the outer radius (most in the
   middle of the range), on the emptiest of 24 random sides, largest first. Share 0 puts them all back into the chains.
+- **`Is Even Fill`** (field configuration, since 2026-12-22, for tests) turns the chains off: every kind is scattered at
+  random, evenly by volume, through its own `Distance Share`, so tiers still lie farther out the bigger they are.
 - `DiveAsteroidLayout` (pure) puts it all together: a gap kept between sizes' spheres, a spot that does not fit after a
   number of tries is skipped, the same seed gives the same field.
 - **Size classes (2026-12-15)**: every rock belongs to one of the configuration's size classes (Small, Medium, Large),

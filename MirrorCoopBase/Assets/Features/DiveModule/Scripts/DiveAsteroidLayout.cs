@@ -8,6 +8,7 @@ namespace Features.DiveModule {
     // chain leads from small rocks by the platform to huge ones at its far end and each belt holds the rocks meant for it. The other kinds and a share of the chains' ones
     // (the strays) fill the space between: a ball round the centre, but not its middle, each rock in its kind's range of
     // distances and on the side where it is emptiest, largest first.
+    // With Is Even Fill there are no chains: every kind is scattered evenly through the space of its range of distances.
     // All are kept apart by the gap. A spot that does not fit after a number of tries is skipped (it can also ask the
     // caller whether a spot is free: its middle and radius), so a crowded configuration gets fewer asteroids rather
     // than overlapping ones.
@@ -23,6 +24,11 @@ namespace Features.DiveModule {
             var random = new System.Random(configuration.Seed);
             float turn = Range(random, 0f, Mathf.PI * 2f);
             var field = new Field(random, configuration, centre, shapeCount, isFree);
+            if (configuration.IsEvenFill) {
+                PlaceEvenly(field);
+                return field.Placements;
+            }
+
             PlaceChains(field, turn);
             PlaceScattered(field);
             return field.Placements;
@@ -70,13 +76,38 @@ namespace Features.DiveModule {
         private static void PlaceScattered(Field field) {
             DiveAsteroidFieldConfiguration configuration = field.Configuration;
             DiveAsteroidSizeClass[] classes = configuration.SizeClasses;
+            foreach (int classIndex in LargestFirst(classes))
+                for (int i = 0; i < Strays(configuration, classes[classIndex]); i++)
+                    PlaceBetween(field, classes[classIndex], classIndex);
+        }
+
+        private static void PlaceEvenly(Field field) {
+            DiveAsteroidSizeClass[] classes = field.Configuration.SizeClasses;
+            foreach (int classIndex in LargestFirst(classes))
+                for (int i = 0; i < classes[classIndex].Count; i++)
+                    PlaceAnywhere(field, classes[classIndex], classIndex);
+        }
+
+        // Every cubic metre of the kind's range is as likely, so the far space holds as many rocks as the near one.
+        private static void PlaceAnywhere(Field field, DiveAsteroidSizeClass sizeClass, int classIndex) {
+            DiveAsteroidFieldConfiguration configuration = field.Configuration;
+            float size = RandomSize(field.Random, sizeClass);
+            float inner = configuration.InnerRadius + size * 0.5f;
+            float nearest = Mathf.Lerp(inner, configuration.OuterRadius, sizeClass.DistanceShare.x);
+            float farthest = Mathf.Lerp(inner, configuration.OuterRadius, sizeClass.DistanceShare.y);
+            for (int attempt = 0; attempt < TRIES_PER_ASTEROID; attempt++) {
+                float distance = Mathf.Pow(Range(field.Random, Mathf.Pow(nearest, 3f), Mathf.Pow(farthest, 3f)), 1f / 3f);
+                if (field.TryAdd(RandomDirection(field.Random) * distance, size, classIndex))
+                    return;
+            }
+        }
+
+        private static List<int> LargestFirst(DiveAsteroidSizeClass[] classes) {
             var order = new List<int>(classes.Length);
             for (int i = 0; i < classes.Length; i++)
                 order.Add(i);
             order.Sort((a, b) => classes[b].MaxSize.CompareTo(classes[a].MaxSize));
-            foreach (int classIndex in order)
-                for (int i = 0; i < Strays(configuration, classes[classIndex]); i++)
-                    PlaceBetween(field, classes[classIndex], classIndex);
+            return order;
         }
 
         // How many of the kind's rocks lie between the chains.

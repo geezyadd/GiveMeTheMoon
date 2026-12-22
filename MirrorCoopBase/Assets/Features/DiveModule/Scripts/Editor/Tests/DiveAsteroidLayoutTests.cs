@@ -155,6 +155,23 @@ namespace Features.DiveModule.Editor.Tests {
         }
 
         [Test]
+        public void EvenFillPutsAsManyRocksIntoTheNearHalfOfTheSpaceAsIntoTheFarOne() {
+            SetEvenFill();
+            SetSizeClasses(new DiveAsteroidSizeClass(400, 1f, 1f, new Vector2(0.2f, 1f), true));
+            float nearest = Mathf.Lerp(_configuration.InnerRadius + 0.5f, _configuration.OuterRadius, 0.2f);
+            float half = Mathf.Pow((Mathf.Pow(nearest, 3f) + Mathf.Pow(_configuration.OuterRadius, 3f)) * 0.5f, 1f / 3f);
+            List<DiveAsteroidPlacement> placements = Build();
+            int near = 0;
+            foreach (DiveAsteroidPlacement placement in placements) {
+                Assert.That(placement.Position.magnitude, Is.InRange(nearest - 0.01f, _configuration.OuterRadius + 0.01f));
+                near += placement.Position.magnitude < half ? 1 : 0;
+            }
+
+            Assert.AreEqual(400, placements.Count);
+            Assert.That(near, Is.InRange(160, 240));
+        }
+
+        [Test]
         public void AsteroidsKeepTheGap() {
             List<DiveAsteroidPlacement> placements = Build();
             for (int i = 0; i < placements.Count; i++)
@@ -188,6 +205,11 @@ namespace Features.DiveModule.Editor.Tests {
 
         private List<DiveAsteroidPlacement> Build() =>
             new DiveAsteroidLayout().Build(_configuration, Vector3.zero, 3);
+
+        private void SetEvenFill() =>
+            typeof(DiveAsteroidFieldConfiguration)
+                .GetField("_isEvenFill", BindingFlags.NonPublic | BindingFlags.Instance)
+                .SetValue(_configuration, true);
 
         private void SetSpiralOpening(float opening) =>
             typeof(DiveAsteroidFieldConfiguration)
