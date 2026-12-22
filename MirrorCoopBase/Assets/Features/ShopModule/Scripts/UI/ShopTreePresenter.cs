@@ -22,6 +22,7 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly ShopPurchaseRequestEventClass _shopPurchaseRequestEventClass;
         private readonly IShopStock _stock;
         private readonly ShopNewStockModel _newStock;
+        private readonly OwnCarriedTools _carriedTools;
 
         public ShopTreePresenter(
             ShopTreeModel shopTreeModel,
@@ -30,7 +31,9 @@ namespace Features.ShopModule.Scripts.UI {
             OwnUpgradesModel ownUpgrades,
             ShopPurchaseRequestEventClass shopPurchaseRequestEventClass,
             IShopStock stock,
-            ShopNewStockModel newStock) {
+            ShopNewStockModel newStock,
+            OwnCarriedTools carriedTools) {
+            _carriedTools = carriedTools;
             _shopTreeModel = shopTreeModel;
             _shopTreeService = shopTreeService;
             _walletModel = walletModel;
@@ -47,6 +50,7 @@ namespace Features.ShopModule.Scripts.UI {
             _shopTreeModel.OnTreeChanged += OnTreeChanged;
             _walletModel.OnBalanceChanged += Refresh;
             _ownUpgrades.OnChanged += Refresh;
+            _carriedTools.OnChanged += Refresh;
             OnTreeChanged();
         }
 
@@ -57,6 +61,7 @@ namespace Features.ShopModule.Scripts.UI {
             _shopTreeModel.OnTreeChanged -= OnTreeChanged;
             _walletModel.OnBalanceChanged -= Refresh;
             _ownUpgrades.OnChanged -= Refresh;
+            _carriedTools.OnChanged -= Refresh;
         }
 
         private void OnTreeChanged() {
@@ -89,17 +94,19 @@ namespace Features.ShopModule.Scripts.UI {
             View.SetNodes(displays);
         }
 
-        // A bought hand weapon can be bought again: for a crewmate, or in place of a lost one.
         private bool IsNew(ShopTreeDefinition tree, int index, ShopTreeNodeState state) =>
             state != ShopTreeNodeState.Hidden && tree.Nodes[index].Tier > _stock.StartTier
             && _newStock.IsSeen(tree.name, index) == false;
 
+        // A bought hand weapon can be bought again once the player no longer carries it: in place of a lost one.
         private ShopTreeNodeDisplay HandWeaponDisplay(ShopTreeNode node, ShopTreeNodeState state, bool isNew) {
             HandWeaponDefinition weapon = node.HandWeapon;
             bool isAffordable = _walletModel.Balance >= weapon.Price;
-            return new ShopTreeNodeDisplay(weapon.DisplayName, node.Icon, node.Accent, 0, FormatPrice(weapon.Price),
+            bool isSold = ShopToolRule.CanBuy(weapon.Price, _carriedTools.Has(weapon));
+            return new ShopTreeNodeDisplay(weapon.DisplayName, node.Icon, node.Accent, 0,
+                isSold ? FormatPrice(weapon.Price) : string.Empty,
                 string.Format(HAND_WEAPON_STATS_FORMAT, weapon.Weapon.RangeMeters), weapon.Description, state,
-                isAffordable, isAffordable && state is ShopTreeNodeState.Open or ShopTreeNodeState.Bought, isNew);
+                isAffordable, isSold && isAffordable && state is ShopTreeNodeState.Open or ShopTreeNodeState.Bought, isNew);
         }
 
         private ShopTreeNodeDisplay UpgradeDisplay(ShopTreeNode node, ShopTreeNodeState state, bool isNew) {

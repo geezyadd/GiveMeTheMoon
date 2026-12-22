@@ -2,6 +2,7 @@
     "name": "Features.ShopModule",
     "rootNamespace": "Features.ShopModule",
     "references": [
+        "GUID:02d03f5af45f9bb4d87e86cebeb3b59a",
         "Features.HintModule.Contracts",
         "Features.RunLogModule.Contracts",
         "GUID:021a2eea254f42b0bcfea02111716edd",

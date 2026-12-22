@@ -30,7 +30,9 @@ catalog instead. What follows describes the ship run's shop.
 - **A bought tool is in the buyer's inventory at once (since 2026-12-20, was thrown by the trader at their head):**
   `ShopToolHandout` (server) spawns it and gives it to the buyer's hand or a free slot (a full inventory: it lies at their
   feet). A player has one of each tool: taking it again dissolves the one they took before wherever it is (`DissolvingItem`,
-  HandWeaponModule), unless another player carries that one. So the free drill can always be taken anew, and the upgrades
+  HandWeaponModule), unless another player carries that one. A paid tool (the bombs) is not sold to a player who carries it
+  (since 2026-12-22, `ShopToolRule`: the node says "Bought", the server refuses); lost or handed over, it can be bought
+  again. So the free drill can always be taken anew, and the upgrades
   are the player's, not the item's. Other bought items still appear at the kiosk's delivery point.
 - **The van has solid boxes down to the floor (since 2026-12-20):** under its body, its cab and its tail, on `GemDealer` in
   `DiveScene`; a dropped drill used to roll under it, where nobody could reach it.

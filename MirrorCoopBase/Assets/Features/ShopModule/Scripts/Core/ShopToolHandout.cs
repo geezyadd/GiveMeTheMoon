@@ -16,6 +16,11 @@ namespace Features.ShopModule.Scripts.Core {
         public ShopToolHandout(IPlayerIdentityService playerIdentityService) =>
             _playerIdentityService = playerIdentityService;
 
+        public bool ServerCanGive(HandWeaponDefinition tool, IShopBuyer buyer) {
+            buyer.Identity.GetComponent<GrabController>().CollectItems(_carried);
+            return ShopToolRule.CanBuy(tool.Price, ShopToolRule.IsCarried(_carried, tool));
+        }
+
         public void ServerGive(HandWeaponDefinition tool, IShopBuyer buyer) {
             GrabController hand = buyer.Identity.GetComponent<GrabController>();
             (PlayerKey Player, string ToolId) slot = (_playerIdentityService.GetKey(buyer.Identity.connectionToClient), tool.Id);

@@ -21,7 +21,7 @@ namespace Features.ShopModule.Scripts.UI {
         [SerializeField] private Color _unaffordablePriceColor = Color.red;
 
         public void Show(ShopTreeNodeDisplay node) {
-            bool isPaid = node.State == ShopTreeNodeState.Bought && node.Price.Length == 0;
+            bool isPaid = node.Price.Length == 0;
             _icon.sprite = node.Icon;
             foreach (Graphic graphic in _accented)
                 graphic.color = node.Accent;

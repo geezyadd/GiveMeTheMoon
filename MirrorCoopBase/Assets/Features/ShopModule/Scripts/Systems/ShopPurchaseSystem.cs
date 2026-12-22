@@ -89,6 +89,11 @@ namespace Features.ShopModule.Scripts.Systems {
             }
 
             bool isHandWeapon = _shopCatalog.TryGetHandWeapon(entryIndex, out int handWeapon);
+            if (isHandWeapon && _shopToolHandout.ServerCanGive(_shopCatalog.HandWeapons[handWeapon], buyer) == false) {
+                _runLog.Write("not_bought", buyer.Identity.connectionToClient, $"entry={entryIndex} why=AlreadyCarried price={result.Price} balance={wallet.Balance}");
+                return;
+            }
+
             if (wallet.ServerTrySpend(result.Price) == false)
                 return;
 
