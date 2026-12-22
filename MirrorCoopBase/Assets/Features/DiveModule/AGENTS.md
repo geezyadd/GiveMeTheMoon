@@ -382,8 +382,8 @@ Checked on the host by a reported hit (two rocks hopped on and broken); not chec
 players. The bolt is instantiated, not pooled.
 
 ## The binding bomb (since 2026-12-22)
-A hand weapon (`BindingBombHandWeapon`, 300, Tools tab, tier 3; weapon `BindingBomb`: one throw every 10 s, a grenade-like
-projectile `BindingBombProjectile`) whose explosion is `BindingPullExplosion` (DiveModule `Configurations`): a preset with
+A hand weapon (`BindingBombHandWeapon`, 300, Tools tab, tier 3; weapon `BindingBomb`: one throw every 10 s,
+projectile `BindingBombProjectile`: it flies straight, with no gravity, and goes off where it hits or after 1.5 s, 27 m) whose explosion is `BindingPullExplosion` (DiveModule `Configurations`): a preset with
 `Pulls In` on (ExplosionModule), radius 14 m, so its wave drags rocks, items and ragdolls in to the centre instead of
 throwing them (crewmates nearby are pulled and lie limp 1.5 s). `Binding/DiveBindingGrip` (on the `CrewWallet` object in
 `DiveScene`) listens to `IExplosionService.ServerExploded`: for that preset it picks every live breakable rock within the
@@ -396,7 +396,7 @@ every 20 s) and an icon of its own (it uses the grenade launcher's).
 
 ## The black hole (since 2026-12-22)
 A hand weapon (`BlackHoleHandWeapon`, 600, Tools tab, tier 4, after the binding bomb; weapon `BlackHoleBomb`: one throw
-every 15 s, projectile `BlackHoleProjectile`). Its explosion `BlackHoleOpenExplosion` opens a hole: `BlackHole/DiveBlackHole`
+every 15 s, projectile `BlackHoleProjectile`, which flies straight like the binding bomb). Its explosion `BlackHoleOpenExplosion` opens a hole: `BlackHole/DiveBlackHole`
 (on the `CrewWallet` object in `DiveScene`) shows `DiveBlackHoleView` (our prefab around the Solodream `BlackHole` effect,
 its colliders removed, scaled up) on every peer for `Open Seconds` (4), and on the server every `Tick Seconds` (0.35) sets
 off `BlackHolePullExplosion` (a quiet pulling preset with `Swirl Share` 1.3: crewmates, items and ragdolls are dragged in and

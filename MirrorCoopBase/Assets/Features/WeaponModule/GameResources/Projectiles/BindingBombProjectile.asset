@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _prefab: {fileID: 8773552752732476524, guid: 2243ae4e91ce2884585fd10075369b2e, type: 3}
   _speed: 18
-  _usesGravity: 1
+  _usesGravity: 0
   _lifetimeSeconds: 1.5
   _explodesOnImpact: 1
   _explodesOnBodyImpact: 1
