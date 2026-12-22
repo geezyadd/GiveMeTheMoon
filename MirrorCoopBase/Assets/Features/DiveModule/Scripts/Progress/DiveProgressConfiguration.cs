@@ -11,7 +11,8 @@ namespace Features.DiveModule.Progress {
         [SerializeField, Min(1)] private int _shipGoal = 6000;
         [Header("A new tier opened")]
         [Tooltip("The line in the middle of the screen when a new tier opens new stock.")]
-        [SerializeField] private string _noticeText = "New stock in the shop!";
+        [SerializeField] private string _noticeTitle = "NEW STOCK";
+        [SerializeField] private string _noticeSubtitle = "at the gem dealer";
         [SerializeField, Min(0f)] private float _noticeSeconds = 3.5f;
         [Tooltip("How long the light flies from the broken rock to the shop, seconds.")]
         [SerializeField, Min(0.1f)] private float _trailSeconds = 1.6f;
@@ -20,7 +21,8 @@ namespace Features.DiveModule.Progress {
 
         public int StartTier => _startTier;
         public int ShipGoal => _shipGoal;
-        public string NoticeText => _noticeText;
+        public string NoticeTitle => _noticeTitle;
+        public string NoticeSubtitle => _noticeSubtitle;
         public float NoticeSeconds => _noticeSeconds;
         public float TrailSeconds => _trailSeconds;
         public float TrailArcShare => _trailArcShare;

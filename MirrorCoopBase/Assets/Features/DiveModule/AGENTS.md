@@ -346,7 +346,7 @@ the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_De
   rest): the first rock of it broken (`DiveCrystalReward`) opens the shop's stock up to that tier for the whole crew
   (`ServerReachTier`, run log `tier_opened`), and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
   `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer.
-- `DiveStockNotice` in `GameHudWindow`: "New stock in the shop!" in the middle of the screen, a little above the crosshair,
+- `DiveStockNotice` in `GameHudWindow`: a banner "NEW STOCK" / "at the gem dealer" above the middle of the screen (Poppins of the menu with a purple glow, materials `DiveStockNoticeTitle` / `Subtitle`; a short line opens, the title drops in, the subtitle follows),
   for `Notice Seconds` 3.5 (a text the user asked for until there are effects); not for the tier a run starts with or a late joiner's.
 - `DiveShipBar` in `GameHudWindow`: a bar at the top of the screen, all money earned in the run (`CrewWallet.ServerEarn`
   adds it, sales and debug money alike; purchases do not take it back) against `Ship Goal` (6 000, a guess for about an

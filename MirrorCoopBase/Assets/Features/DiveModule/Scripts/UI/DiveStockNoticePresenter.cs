@@ -37,7 +37,7 @@ namespace Features.DiveModule.UI {
             bool isNew = _shownTier >= _configuration.StartTier && _model.OpenTier > _shownTier;
             _shownTier = _model.OpenTier;
             if (isNew)
-                View.Show(_configuration.NoticeText, _configuration.NoticeSeconds);
+                View.Show(_configuration.NoticeTitle, _configuration.NoticeSubtitle, _configuration.NoticeSeconds);
         }
     }
 }
