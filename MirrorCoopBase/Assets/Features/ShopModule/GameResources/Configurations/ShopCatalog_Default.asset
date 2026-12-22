@@ -16,6 +16,7 @@ MonoBehaviour:
   _tools: []
   _handWeapons:
   - {fileID: 11400000, guid: a0084fdb45563cd43b2217882a59cbea, type: 2}
+  - {fileID: 11400000, guid: 07c39064ab9cbc140aba3bea273a4329, type: 2}
   _backpacks: {fileID: 0}
   _upgrades: {fileID: 11400000, guid: 76f4b291b42f1fc4385b648994af1fe9, type: 2}
   _tabs:

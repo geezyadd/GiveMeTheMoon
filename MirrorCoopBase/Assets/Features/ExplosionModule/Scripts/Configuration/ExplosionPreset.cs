@@ -21,6 +21,8 @@ namespace Features.ExplosionModule.Configuration {
         [SerializeField] private AnimationCurve _falloff = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
         [Tooltip("Tips the throw up: the direction is outward + up times this, normalized.")]
         [SerializeField, Min(0f)] private float _upwardShare = 0.5f;
+        [Tooltip("The wave pulls bodies in to the centre instead of throwing them away (the binding bomb); the upward share is not used then.")]
+        [SerializeField] private bool _pullsIn;
         [Tooltip("How long a ragdoll the wave reaches lies limp, s, before it gets up.")]
         [SerializeField, Min(0f)] private float _knockdownSeconds = 2f;
         [Tooltip("A ragdoll is knocked down only where the falloff share is at least this; farther it is only pushed.")]
@@ -67,6 +69,7 @@ namespace Features.ExplosionModule.Configuration {
         public float WaveSpeed => _waveSpeed;
         public float CenterSpeed => _centerSpeed;
         public float UpwardShare => _upwardShare;
+        public bool PullsIn => _pullsIn;
         public float KnockdownSeconds => _knockdownSeconds;
         public float KnockdownMinShare => _knockdownMinShare;
         public VfxDefinition Effect => _effect;

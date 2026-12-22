@@ -6,5 +6,8 @@ namespace Features.ExplosionModule {
     public interface IExplosionService {
         // showsEffect off: the peers run only the wave; whatever set it off shows the effect by itself (a projectile).
         public void ServerExplode(Vector3 center, ExplosionPreset preset, bool showsEffect = true);
+
+        // On the server, once an explosion went off: for whoever does more there than the wave (the binding bomb's grip).
+        public event System.Action<Vector3, ExplosionPreset> ServerExploded;
     }
 }

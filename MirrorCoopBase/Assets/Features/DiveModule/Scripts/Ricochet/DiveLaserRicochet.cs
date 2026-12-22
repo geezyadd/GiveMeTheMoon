@@ -9,21 +9,17 @@ namespace Features.DiveModule.Ricochet {
     // on every peer by DiveRicochetTrail.
     public sealed class DiveLaserRicochet {
         private readonly DiveAsteroidFieldConfiguration _configuration;
-        private readonly List<DiveAsteroidHealth> _rocks = new();
+        private readonly DiveRockRegistry _rocks;
         private readonly Dictionary<PlayerKey, float> _damageSinceHop = new();
         private readonly Dictionary<PlayerKey, float> _nextHopTime = new();
         private readonly List<DiveAsteroidHealth> _visited = new();
         private readonly List<Vector3> _points = new();
         private DiveRicochetTrail _trail;
 
-        public DiveLaserRicochet(DiveAsteroidFieldConfiguration configuration) =>
+        public DiveLaserRicochet(DiveAsteroidFieldConfiguration configuration, DiveRockRegistry rocks) {
             _configuration = configuration;
-
-        public void Register(DiveAsteroidHealth rock) =>
-            _rocks.Add(rock);
-
-        public void Unregister(DiveAsteroidHealth rock) =>
-            _rocks.Remove(rock);
+            _rocks = rocks;
+        }
 
         public void Attach(DiveRicochetTrail trail) =>
             _trail = trail;
@@ -54,7 +50,7 @@ namespace Features.DiveModule.Ricochet {
             _points.Add(hit.Point);
             Vector3 position = from.transform.position;
             for (int i = 0; i < hit.Ricochets; i++) {
-                DiveAsteroidHealth next = DiveRicochetRule.Nearest(_rocks, _visited, position, _configuration.RicochetReach);
+                DiveAsteroidHealth next = DiveRicochetRule.Nearest(_rocks.Rocks, _visited, position, _configuration.RicochetReach);
                 if (next == null)
                     break;
 

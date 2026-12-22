@@ -106,3 +106,10 @@ explosion during the flight's world shift is not moved with the world; a wave re
 
 Adding a receiver: a component implementing `IExplosionReceiver` that injects `IExplosionReceiverRegistry`, adds itself
 while on and removes itself when off (see `PlayerExplosionReaction`).
+
+## Pulling presets and the server event (since 2026-12-22)
+`ExplosionPreset.Pulls In`: the wave pulls bodies straight in to the centre at the same speed instead of throwing them
+away (`ExplosionHit.PullsIn`, `VelocityAt`; the upward share is not used). `IExplosionService.ServerExploded` (centre,
+preset) is raised on the server after an explosion went out, for whoever does more there than the wave (DiveModule's
+binding bomb).
+

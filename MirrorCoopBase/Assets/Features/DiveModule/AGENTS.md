@@ -373,10 +373,23 @@ prefabs scaled up until there is art). Counts: T2 55, T3 45, T4 24 (were 45 / 24
 ## The laser's ricochet (since 2026-12-22)
 The drill's upgrade `drill-ricochet` (1 / 2 / 3 hops, [UpgradeModule](../UpgradeModule/AGENTS.md)) puts the hops into a beam
 hit (`WeaponHit.Ricochets`). `DiveAsteroidHealth` passes such a hit to `Ricochet/DiveLaserRicochet` (server, bound in
-`DataInstaller`; the rocks register with it): every `Ricochet Seconds Between` (0.3 s) per player the damage the beam did since
+`DataInstaller`; it takes the rocks from `DiveRockRegistry`, which every rock joins on the server): every `Ricochet Seconds Between` (0.3 s) per player the damage the beam did since
 hops on, from rock to the nearest live breakable one within `Ricochet Reach` (30 m) it has not hopped on yet
 (`DiveRicochetRule`), each taking `Ricochet Damage Share` (0.7) of it as a plain hit (numbers in
 `DiveAsteroidFieldConfiguration_Default`). Small rocks pop at once. `DiveRicochetTrail` (on the `CrewWallet` object) sends the
 points to every peer and a `DiveRicochetBolt` (prefab, two trails on Vefects' trail texture, pink) runs along them at 140 m/s.
 Checked on the host by a reported hit (two rocks hopped on and broken); not checked by firing the laser by hand, nor with two
 players. The bolt is instantiated, not pooled.
+
+## The binding bomb (since 2026-12-22)
+A hand weapon (`BindingBombHandWeapon`, 400, Tools tab, tier 3; weapon `BindingBomb`: one throw every 10 s, a grenade-like
+projectile `BindingBombProjectile`) whose explosion is `BindingPullExplosion` (DiveModule `Configurations`): a preset with
+`Pulls In` on (ExplosionModule), radius 14 m, so its wave drags rocks, items and ragdolls in to the centre instead of
+throwing them (crewmates nearby are pulled and lie limp 1.5 s). `Binding/DiveBindingGrip` (on the `CrewWallet` object in
+`DiveScene`) listens to `IExplosionService.ServerExploded`: for that preset it picks every live breakable rock within the
+radius (`DiveBindingRule`), shows a rope from the centre to each on every peer (`DiveBindingRope` prefab, the grapple's rope
+material, 0.8 s) and 0.6 s later hits each with `Slam Damage` (80) on the server. Checked on the host by a set-off explosion:
+10 rocks roped and dragged in, most of them broke (at 150 damage; 80 now). Not checked: a throw by hand, two players, a
+crewmate pulled in. Not done yet: the bomb's upgrades (weak hit first, then break, then more rocks, the T5 wipe of lower tiers
+every 20 s) and an icon of its own (it uses the grenade launcher's).
+

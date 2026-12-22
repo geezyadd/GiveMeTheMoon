@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d515f51a45f3804994dd0211f758ee3, type: 3}
+  m_Name: BindingBombHandWeapon
+  m_EditorClassIdentifier: 
+  _id: binding-bomb
+  _displayName: Binding bomb
+  _icon: {fileID: 21300000, guid: f0b3dd34623e5e742a60ad41bdc40e65, type: 3}
+  _description: Throws a bomb that ropes every rock around it and slams them together.
+    Crewmates nearby get pulled in too. One throw every 10 s.
+  _price: 400
+  _itemPrefab: {fileID: 2192727742419377178, guid: b9abf4f4adaedcf49b13975694fbbaec, type: 3}
+  _weapon: {fileID: 11400000, guid: 002bb115fd70c654d9a945eeb59346a0, type: 2}
+  _crosshairLayers:
+    serializedVersion: 2
+    m_Bits: 833
+  _gripOffset: {x: 0, y: -0.19616267, z: 0.006463187}
+  _minAimDistance: 1.5
+  _shootsAlongView: 0
+  _aimSendIntervalSeconds: 0.05
+  _aimSendMinDegrees: 1
+  _remoteAimSmoothingSeconds: 0.08

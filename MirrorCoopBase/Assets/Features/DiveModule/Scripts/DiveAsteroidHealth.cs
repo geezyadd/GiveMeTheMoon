@@ -39,6 +39,7 @@ namespace Features.DiveModule {
         private DiveRockShineSound _shineSound;
         private WeaponCrushModel _crush;
         private Ricochet.DiveLaserRicochet _ricochet;
+        private DiveRockRegistry _rocks;
 
         // Server: the rock ran out of health and is about to be removed (it is still whole and in its place).
         public event System.Action<DiveAsteroidHealth> ServerBroken;
@@ -77,7 +78,9 @@ namespace Features.DiveModule {
                                         Features.VfxModule.IVfxService vfx,
                                         IAudioService audio,
                                         WeaponCrushModel crush,
-                                        Ricochet.DiveLaserRicochet ricochet) {
+                                        Ricochet.DiveLaserRicochet ricochet,
+                                        DiveRockRegistry rocks) {
+            _rocks = rocks;
             _ricochet = ricochet;
             _crush = crush;
             _configuration = configuration;
@@ -92,12 +95,12 @@ namespace Features.DiveModule {
         public override void OnStartServer() {
             _health = MaxHealth;
             _weaponTargetRegistry.Register(TargetId, this);
-            _ricochet.Register(this);
+            _rocks.Register(this);
         }
 
         public override void OnStopServer() {
             _weaponTargetRegistry.Unregister(TargetId);
-            _ricochet.Unregister(this);
+            _rocks.Unregister(this);
         }
 
         public override void OnStartClient() {

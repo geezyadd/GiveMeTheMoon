@@ -493,6 +493,7 @@ MonoBehaviour:
   - {fileID: 2536453138377315570, guid: 0ebb51b713810be459afbe4350fcc18c, type: 3}
   - {fileID: 2536453138377315570, guid: 5d13a7a37c1a30a4284dfa540a717ad8, type: 3}
   - {fileID: 2536453138377315570, guid: 9f1ce5c6b56094841b3bd61c5585d501, type: 3}
+  - {fileID: 2536453138377315570, guid: b9abf4f4adaedcf49b13975694fbbaec, type: 3}
   exceptionsDisconnect: 1
   snapshotSettings:
     bufferTimeMultiplier: 2
