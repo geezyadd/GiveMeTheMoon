@@ -79,7 +79,7 @@ explosion during the flight's world shift is not moved with the world; a wave re
   (a nuke standing along the surface: `IExplosionEffects.PlayOnSurface`) and `ExplosionPlanet`, are a look only, not in
   the configuration's list, so they have no debug button and are never sent. They share `ExplosionDarknessPlanet`: each
   preset sets the light's share and height, and a blast while it is still dark stays dark until its own white moment.
-- `IExplosionService` / `ExplosionService`: `ServerExplode(centre, preset)`, server only. Sends `ExplosionMessage`
+- `IExplosionService` / `ExplosionService`: `ServerExplode(centre, preset, showsEffect, ownerNetId)`, server only; the last one is who fired what went off (0: nobody). Sends `ExplosionMessage`
   (centre, preset index) to every client with `NetworkServer.SendToAll`; a server without a local client runs the
   wave itself.
 - `Network/ExplosionNetworkChannel`: the client handler of `ExplosionMessage`, registered again on every client start

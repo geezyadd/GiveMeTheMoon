@@ -87,19 +87,19 @@ namespace Features.DiveModule.Death {
             _drops.Add(drop);
         }
 
-        // Takes a whole drop for something that is not a player (a collector drone); its crystals leave the drop's look
-        // on every peer. Returns their worth, 0 when the drop is gone or still resting.
+        // Takes as many crystals of a drop as fit for something that is not a player (a collector drone); they leave the
+        // drop's look on every peer. Returns how many and their worth, 0 when the drop is gone or still resting.
         [Server]
-        public long ServerTakeAll(int dropId, uint takerNetId) {
+        public int ServerTake(int dropId, int room, uint takerNetId, out long worth) {
+            worth = 0;
             for (int i = 0; i < _drops.Count; i++) {
-                DiveCrystalDrop drop = _drops[i];
-                if (drop.Id != dropId || NetworkTime.time < _restUntil[drop.Id])
+                if (_drops[i].Id != dropId || NetworkTime.time < _restUntil[dropId])
                     continue;
 
-                RpcPickUp(drop.Id, drop.Count, takerNetId);
-                _drops.RemoveAt(i);
-                _restUntil.Remove(drop.Id);
-                return drop.Worth;
+                int count = Mathf.Min(room, _drops[i].Count);
+                if (count > 0)
+                    worth = ServerTakeOut(i, count, takerNetId);
+                return count;
             }
 
             return 0;
@@ -121,21 +121,28 @@ namespace Features.DiveModule.Death {
 
         [Server]
         private void ServerPickUp(int index, int count, PlayerCrystals pocket) {
-            DiveCrystalDrop drop = _drops[index];
-            long worth = CrystalPocketRule.WorthOf(count, drop.Count, drop.Worth);
+            long worth = ServerTakeOut(index, count, pocket.netId);
             pocket.ServerAdd(count, worth);
             _runLog.Write("picked_up", pocket.connectionToClient, $"crystals={count} worth={worth}");
             _runLog.Count("picked_worth", pocket.connectionToClient, worth);
-            RpcPickUp(drop.Id, count, pocket.netId);
+        }
+
+        // Some of a drop's crystals leave it, the drop too with the last of them. Returns what they are worth.
+        [Server]
+        private long ServerTakeOut(int index, int count, uint takerNetId) {
+            DiveCrystalDrop drop = _drops[index];
+            long worth = CrystalPocketRule.WorthOf(count, drop.Count, drop.Worth);
+            RpcPickUp(drop.Id, count, takerNetId);
             drop.Count -= count;
             drop.Worth -= worth;
             if (drop.Count > 0) {
                 _drops[index] = drop;
-                return;
+                return worth;
             }
 
             _drops.RemoveAt(index);
             _restUntil.Remove(drop.Id);
+            return worth;
         }
 
         [ClientRpc]

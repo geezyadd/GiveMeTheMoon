@@ -57,6 +57,9 @@ namespace Features.ShopModule.Scripts.UI {
             }
         }
 
+        public override void SetTabShown(int index, bool isShown) =>
+            _tabs[index].gameObject.SetActive(isShown);
+
         // Rows keep their catalog entry index for the purchase, but stand in the list from the cheapest up.
         public override void SetItems(IReadOnlyList<ShopItemDisplay> items) {
             _rowTemplate.gameObject.SetActive(false);

@@ -9,13 +9,19 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.DroneModule {
-    // The crew's drones: on the server it keeps as many drill and collector drones flying as the crew's upgrades give
-    // (each level one more drone), and it is what the drones ask about the field: where home and the trader are, which
+    // The crew's drones: on the server it keeps as many drill and collector drones flying as the crew's upgrades give,
+    // tells how good they are at it (a drill drone's damage, how much a collector carries: upgrades of their own), and it is what the drones ask about the field: where home and the trader are, which
     // rocks a drill drone may take, where the loose crystals hang, the crew's wallet. Nobody owns a drone.
     public sealed class DroneHangar : NetworkBehaviour {
-        [Header("Upgrades (crew-wide: a level is one more drone)")]
+        [Header("Upgrades (crew-wide)")]
+        [Tooltip("A level is one more drill drone.")]
         [SerializeField] private UpgradeDefinition _drillUpgrade;
+        [Tooltip("A drill drone's damage a strike.")]
+        [SerializeField] private UpgradeDefinition _drillDamageUpgrade;
+        [Tooltip("A level is one more collector drone.")]
         [SerializeField] private UpgradeDefinition _collectorUpgrade;
+        [Tooltip("How many crystals a collector drone carries at once.")]
+        [SerializeField] private UpgradeDefinition _collectorCapacityUpgrade;
         [Header("Prefabs")]
         [SerializeField] private DiveDrone _drillPrefab;
         [SerializeField] private DiveDrone _collectorPrefab;
@@ -26,12 +32,10 @@ namespace Features.DroneModule {
         [SerializeField] private Transform _trader;
         [SerializeField] private DiveDroppedCrystals _droppedCrystals;
         [Header("Drill drones")]
-        [Tooltip("The healthiest rock a drill drone takes at each level of the upgrade (index 0 = none): small ones first.")]
-        [SerializeField] private float[] _drillMaxHealthByLevel = { 0f, 20f, 220f, 500f };
+        [Tooltip("The healthiest rock a drill drone takes at each level of its damage; the last one for the levels after it.")]
+        [SerializeField] private float[] _drillMaxHealthByDamageLevel = { 20f, 220f, 500f };
         [Tooltip("How far from home a drone looks for work, metres.")]
         [SerializeField, Min(1f)] private float _searchMeters = 140f;
-        [Tooltip("A drill drone's damage a strike.")]
-        [SerializeField, Min(0f)] private float _drillDamage = 12f;
         [Tooltip("Seconds between a drill drone's strikes.")]
         [SerializeField, Min(0.05f)] private float _drillSeconds = 0.4f;
 
@@ -49,9 +53,11 @@ namespace Features.DroneModule {
         public Vector3 Home => _home.position;
         public Vector3 Trader => _trader.position;
         public float SearchMeters => _searchMeters;
-        public float DrillDamage => _drillDamage;
+        public float DrillDamage => ValueOf(_drillDamageUpgrade);
         public float DrillSeconds => _drillSeconds;
-        public float DrillMaxHealth => _drillMaxHealthByLevel[Mathf.Clamp(LevelOf(_drillUpgrade), 0, _drillMaxHealthByLevel.Length - 1)];
+        public float DrillMaxHealth => _drillMaxHealthByDamageLevel[
+            Mathf.Min(LevelOf(_drillDamageUpgrade), _drillMaxHealthByDamageLevel.Length - 1)];
+        public int CollectorCapacity => Mathf.RoundToInt(ValueOf(_collectorCapacityUpgrade));
 
         [Inject]
         private void InjectDependencies(OwnUpgradesModel upgrades, DiveRockRegistry rocks, ICrewWalletBindingModel wallet,
@@ -63,8 +69,8 @@ namespace Features.DroneModule {
         }
 
         [Server]
-        public long ServerTakeDrop(int dropId, uint takerNetId) =>
-            _droppedCrystals.ServerTakeAll(dropId, takerNetId);
+        public int ServerTakeDrop(int dropId, int room, uint takerNetId, out long worth) =>
+            _droppedCrystals.ServerTake(dropId, room, takerNetId, out worth);
 
         [Server]
         public void ServerSell(long worth) {
@@ -82,6 +88,9 @@ namespace Features.DroneModule {
 
         private int LevelOf(UpgradeDefinition upgrade) =>
             upgrade != null && _upgrades.Levels != null ? _upgrades.Levels.LevelOf(upgrade) : 0;
+
+        private float ValueOf(UpgradeDefinition upgrade) =>
+            _upgrades.Levels != null ? _upgrades.Levels.ValueOf(upgrade) : upgrade.Levels[0].Value;
 
         private void Keep(List<DiveDrone> drones, DiveDrone prefab, int count) {
             drones.RemoveAll(drone => drone == null);

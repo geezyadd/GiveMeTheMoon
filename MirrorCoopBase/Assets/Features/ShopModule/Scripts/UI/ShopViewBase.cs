@@ -10,6 +10,7 @@ namespace Features.ShopModule.Scripts.UI {
         public event Action<string> OnSellClicked;
 
         public abstract void SetTabs(IReadOnlyList<string> titles);
+        public abstract void SetTabShown(int index, bool isShown);
         public abstract void SetItems(IReadOnlyList<ShopItemDisplay> items);
         // Shows the entry anew in its row (an upgrade after its level was bought).
         public abstract void SetItem(int index, ShopItemDisplay item);

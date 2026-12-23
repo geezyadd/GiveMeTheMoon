@@ -274,7 +274,7 @@ namespace Features.WeaponModule.Scripts.Network {
             ProjectileDefinition projectile = _serverHolding.Weapon.Projectile;
             if (projectile != null)
                 _projectileSpawner.ServerSpawn(projectile, message.Origin, message.Direction * projectile.Speed, ProjectileId(message.Sequence),
-                    _ownColliders.Colliders, ServerEndProjectile);
+                    netId, _ownColliders.Colliders, ServerEndProjectile);
 
             RpcShot(message);
         }

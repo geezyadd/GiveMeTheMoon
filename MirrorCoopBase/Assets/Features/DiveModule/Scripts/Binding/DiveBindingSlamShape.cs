@@ -12,7 +12,7 @@ namespace Features.DiveModule.Binding {
         [Tooltip("The jerk brings every rock in within this time, seconds.")]
         [SerializeField, Min(0.05f)] private float _tugSeconds = 0.2f;
         [Tooltip("No rock is jerked faster than this, m/s.")]
-        [SerializeField, Min(1f)] private float _maxTugSpeed = 160f;
+        [SerializeField, Min(1f)] private float _maxTugSpeed = 260f;
         [Tooltip("The rocks stand pressed together this long after the blow, before they break or bounce, seconds.")]
         [SerializeField, Min(0f)] private float _squeezeSeconds = 0.05f;
         [Tooltip("The rocks' balls are this share of their size, so uneven rocks really touch.")]

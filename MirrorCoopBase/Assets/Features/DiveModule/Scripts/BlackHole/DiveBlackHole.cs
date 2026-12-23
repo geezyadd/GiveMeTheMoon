@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using Features.ExplosionModule;
 using Features.ExplosionModule.Configuration;
 using Features.ExplosionModule.Contracts;
+using Features.DiveModule.Leading;
+using Features.UpgradeModule;
 using Features.WeaponModule.Contracts;
 using Mirror;
 using UnityEngine;
@@ -11,7 +13,8 @@ using Zenject;
 namespace Features.DiveModule.BlackHole {
     // The black hole bomb's hole: where its opening explosion went off, a hole is seen on every peer for a while; the
     // server sets off a swirling pull there again and again (the explosion wave drags items and ragdolls in and round on
-    // every peer), leads the rocks round it (DiveBlackHoleCatch) and grinds those that reach its core.
+    // every peer), leads the rocks round it (DiveBlackHoleCatch) and grinds those that reach its core. How far it reaches
+    // and how hard it grinds are the thrower's upgrades.
     public sealed class DiveBlackHole : NetworkBehaviour {
         // The rocks end up well inside the core, or it would not grind them.
         private const float CORE_SHARE = 0.85f;
@@ -26,10 +29,13 @@ namespace Features.DiveModule.BlackHole {
         [SerializeField, Min(0.1f)] private float _openSeconds = 4f;
         [Tooltip("How often the pull is set off and the core grinds, seconds.")]
         [SerializeField, Min(0.05f)] private float _tickSeconds = 0.35f;
-        [Tooltip("Rocks whose centre is this close to the hole are ground, meters.")]
+        [Tooltip("Rocks whose centre is this close to the hole are ground, meters; for a hole of the upgrade's first reach.")]
         [SerializeField, Min(0f)] private float _coreRadius = 5f;
+        [Tooltip("How far it pulls rocks in from, metres; its look and core grow with it. The wave that drags items and " +
+            "crewmates keeps the pull explosion's own radius.")]
+        [SerializeField] private UpgradeDefinition _radiusUpgrade;
         [Tooltip("The damage the core does to each rock in it every tick.")]
-        [SerializeField, Min(0f)] private float _grindDamage = 35f;
+        [SerializeField] private UpgradeDefinition _damageUpgrade;
         [Tooltip("How the rocks the pull touches swirl round the hole (the server moves them).")]
         [SerializeField] private DiveBlackHoleSwirl _swirl = new();
 
@@ -61,24 +67,35 @@ namespace Features.DiveModule.BlackHole {
             _catches.Clear();
         }
 
-        private void OnServerExploded(Vector3 center, ExplosionPreset preset) {
+        private void OnServerExploded(Vector3 center, ExplosionPreset preset, uint throwerNetId) {
             if (preset != _openingPreset)
                 return;
 
-            _farRocks.ServerKeepAwake(center, _pullPreset.Radius, _openSeconds + 1f);
-            RpcOpen(center);
+            DiveBlackHoleStrength strength = new(DiveThrowerUpgrades.ValueOf(_radiusUpgrade, throwerNetId),
+                DiveThrowerUpgrades.ValueOf(_damageUpgrade, throwerNetId));
+            RpcOpen(center, _openSeconds, SizeOf(strength));
             // Before the opening's own wave starts, so it does not throw the rocks.
-            DiveBlackHoleCatch held = new(center, _pullPreset.Radius, _coreRadius * CORE_SHARE, _openSeconds, _swirl, _receivers);
-            held.CatchNew(_rocks.Rocks, _taken);
-            _catches.Add(held);
-            StartCoroutine(KeepOpen(center));
+            ServerPull(center, strength);
         }
 
-        private IEnumerator KeepOpen(Vector3 center) {
+        private void ServerPull(Vector3 center, DiveBlackHoleStrength strength) {
+            _farRocks.ServerKeepAwake(center, strength.Reach, _openSeconds + 1f);
+            float core = _coreRadius * SizeOf(strength);
+            DiveBlackHoleCatch held = new(center, strength.Reach, core * CORE_SHARE, _openSeconds, _swirl, _receivers);
+            held.CatchNew(_rocks.Rocks, _taken);
+            _catches.Add(held);
+            StartCoroutine(KeepOpen(center, core, strength.Damage));
+        }
+
+        // Times the hole of the upgrade's first reach.
+        private float SizeOf(DiveBlackHoleStrength strength) =>
+            strength.Reach / _radiusUpgrade.Levels[0].Value;
+
+        private IEnumerator KeepOpen(Vector3 center, float core, float damage) {
             WaitForSeconds tick = new(_tickSeconds);
             for (float open = 0f; open < _openSeconds; open += _tickSeconds) {
                 _explosions.ServerExplode(center, _pullPreset, showsEffect: false);
-                Grind(center);
+                Grind(center, core, damage);
                 yield return tick;
             }
         }
@@ -97,21 +114,21 @@ namespace Features.DiveModule.BlackHole {
             }
         }
 
-        private void Grind(Vector3 center) {
+        private void Grind(Vector3 center, float core, float damage) {
             _inCore.Clear();
-            Binding.DiveBindingRule.CollectInReach(_rocks.Rocks, center, _coreRadius, _inCore);
+            Binding.DiveBindingRule.CollectInReach(_rocks.Rocks, center, core, _inCore);
             for (int i = 0; i < _inCore.Count; i++) {
                 DiveAsteroidHealth rock = _inCore[i];
                 Vector3 point = rock.transform.position;
-                rock.ServerReceiveHit(new WeaponHit(rock.TargetId, point, (center - point).normalized, _grindDamage,
+                rock.ServerReceiveHit(new WeaponHit(rock.TargetId, point, (center - point).normalized, damage,
                     default, "black-hole"));
             }
         }
 
         [ClientRpc]
-        private void RpcOpen(Vector3 center) {
+        private void RpcOpen(Vector3 center, float openSeconds, float size) {
             if (_viewPrefab != null)
-                Instantiate(_viewPrefab, center, Quaternion.identity).GetComponent<DiveBlackHoleView>().Open(_openSeconds);
+                Instantiate(_viewPrefab, center, Quaternion.identity).GetComponent<DiveBlackHoleView>().Open(openSeconds, size);
         }
     }
 }

@@ -24,8 +24,12 @@ tanks: the modules that use a value reference it.
   | Rope (`rope-length`) | 45 / 60 / 90 / 130 m (first level 35 → 45 on 2026-12-20) | 10 / 40 / 90 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
   | Backpack (`backpack`) | burst of 0 / 18 / 26 / 36 m/s | 20 / 50 / 100 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
   | Laser ricochet (`drill-ricochet`, since 2026-12-22) | 0 / 1 / 2 / 3 hops | 150 / 300 / 550 (tiers 3 / 3 / 4) | `WeaponDefinition` `Ricochet Upgrade` of the drill: the beam hops on to that many rocks (DiveModule, "The laser's ricochet") |
-  | Drill drones (`drill-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 / 3 drones | 250 / 450 / 700 (tiers 3 / 3 / 4) | DroneModule; each level also lets them take bigger rocks |
+  | Drill drones (`drill-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 / 3 drones | 250 / 450 / 700 (tiers 3 / 3 / 4) | DroneModule |
   | Collector drones (`collector-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 drones | 300 / 550 (tier 4) | DroneModule |
+  | Drill drone power (`drill-drone-power`, the crew's, since 2026-12-23) | 12 / 24 / 40 / 60 damage a strike | 200 / 350 / 600 (tiers 3 / 3 / 4) | DroneModule; the first two levels also let them take bigger rocks |
+  | Collector drone cargo (`collector-drone-cargo`, the crew's, since 2026-12-23) | 40 / 100 / 250 crystals | 250 / 450 (tier 4) | DroneModule |
+  | Binding bomb reach / blow (`binding-radius`, `binding-damage`, since 2026-12-23) | 14 / 18 / 23 m; 80 / 160 / 320 damage | 200 / 400 each (tiers 3 / 4) | DiveModule `DiveBindingGrip` |
+  | Black hole size / grind (`black-hole-radius`, `black-hole-damage`, since 2026-12-23) | 18 / 22 / 27 m; 35 / 60 / 100 a tick | 200 / 400 each (tiers 3 / 4) | DiveModule `DiveBlackHole` |
   | Radio tower (`radio`, the crew's) | 12 / 60 / 120 / 300 m | 10 / 35 / 70 | `VoiceConfiguration` `Radio Upgrade`: how far a friend sounds as if next to you |
 
   Far levels since 2026-12-22, sold only once a rock tier opens them (ShopModule): rope 200 m (250, tier 3) and 300 m

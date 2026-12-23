@@ -30,8 +30,10 @@ namespace Features.DiveModule.BlackHole {
 
         public float ClosingSeconds => _closing.Seconds;
 
-        // The hole pulls for openSeconds; it closes after that.
-        public void Open(float openSeconds) {
+        // The hole pulls for openSeconds; it closes after that. Size: times the prefab's.
+        public void Open(float openSeconds, float size) {
+            transform.localScale *= size;
+            _glow.range *= size;
             _openSeconds = openSeconds;
             _age = 0f;
             ShowAt(0f);

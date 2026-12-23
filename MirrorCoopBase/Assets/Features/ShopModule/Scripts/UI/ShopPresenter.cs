@@ -37,6 +37,7 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
         private readonly OwnUpgradesModel _ownUpgrades;
         private readonly ShopUpgradeDisplays _upgradeDisplays;
+        private readonly IShopStock _stock;
 
         // The local player's backpack: only its next level can be bought.
         private IReadOnlyPlayerBackpackModel _localBackpack;
@@ -52,7 +53,9 @@ namespace Features.ShopModule.Scripts.UI {
             ShopSaleOfferModel shopSaleOfferModel,
             ShopSaleRequestEventClass shopSaleRequestEventClass,
             IPlayerBodyRegistry playerBodyRegistry,
-            OwnUpgradesModel ownUpgrades) {
+            OwnUpgradesModel ownUpgrades,
+            IShopStock stock) {
+            _stock = stock;
             _ownUpgrades = ownUpgrades;
             _upgradeDisplays = new ShopUpgradeDisplays(ownUpgrades);
             _playerBodyRegistry = playerBodyRegistry;
@@ -76,11 +79,13 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnSellClicked += OnSellClicked;
             _walletModel.OnBalanceChanged += OnBalanceChanged;
             _ownUpgrades.OnChanged += OnUpgradesChanged;
+            _stock.OnChanged += ShowStockedTabs;
             _shopSaleOfferModel.OnChanged += OnSaleOfferChanged;
             _playerBodyRegistry.OnClientBodiesChanged += BindLocalBackpack;
             BindLocalBackpack();
             OnBalanceChanged();
             OnSaleOfferChanged();
+            ShowStockedTabs();
             OnTabClicked(0);
         }
 
@@ -91,6 +96,7 @@ namespace Features.ShopModule.Scripts.UI {
             View.OnSellClicked -= OnSellClicked;
             _walletModel.OnBalanceChanged -= OnBalanceChanged;
             _ownUpgrades.OnChanged -= OnUpgradesChanged;
+            _stock.OnChanged -= ShowStockedTabs;
             _shopSaleOfferModel.OnChanged -= OnSaleOfferChanged;
             _playerBodyRegistry.OnClientBodiesChanged -= BindLocalBackpack;
             UnbindLocalBackpack();
@@ -143,6 +149,14 @@ namespace Features.ShopModule.Scripts.UI {
             foreach (ShopTabDefinition tab in _shopCatalog.Tabs)
                 titles.Add(tab.Title);
             return titles;
+        }
+
+        // A tree whose every node still waits for a rock tier has nothing to show: its tab comes with the first of them.
+        private void ShowStockedTabs() {
+            for (int i = 0; i < _shopCatalog.Tabs.Count; i++) {
+                ShopTreeDefinition tree = _shopCatalog.Tabs[i].Tree;
+                View.SetTabShown(i, tree == null || tree.FirstTier <= _stock.OpenTier);
+            }
         }
 
         private void OnTabClicked(int index) {

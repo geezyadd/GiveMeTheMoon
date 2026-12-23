@@ -23,3 +23,5 @@ MonoBehaviour:
   _tabs:
   - {fileID: 11400000, guid: 25a289fc4b0688348a5c3dc74078fce5, type: 2}
   - {fileID: 11400000, guid: 7bd20544e36f3fe449d6a7893826f6f3, type: 2}
+  - {fileID: 11400000, guid: 42e45297945290141a57446ab996b1e8, type: 2}
+  - {fileID: 11400000, guid: a15d7ff102390f74d8c3b8bbf47e82e2, type: 2}

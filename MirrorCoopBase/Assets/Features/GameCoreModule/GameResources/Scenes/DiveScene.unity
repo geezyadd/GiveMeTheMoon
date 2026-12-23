@@ -5054,7 +5054,22 @@ MonoBehaviour:
   syncInterval: 0
   _bindingPreset: {fileID: 11400000, guid: 7a553b8150c7cf248b27207649b70579, type: 2}
   _orbPrefab: {fileID: 4469006573927146197, guid: 413b3c3a75f6e714e935e93cfe7da440, type: 3}
-  _slamDamage: 80
+  _radiusUpgrade: {fileID: 11400000, guid: a9e68b51b526763499b7f5a0c0fda6cf, type: 2}
+  _damageUpgrade: {fileID: 11400000, guid: 1beab23966be5a54490b31073a57f1c4, type: 2}
+  _slam:
+    _reachSeconds: 0.14
+    _tautSeconds: 0.1
+    _tugSeconds: 0.2
+    _maxTugSpeed: 260
+    _squeezeSeconds: 0.05
+    _rockShare: 0.8
+    _orbRadius: 0.4
+    _bounceSpeed: 26
+    _bounceBrake: 3
+    _bounceSeconds: 1.4
+    _bounceSpin: 260
+    _fullBounceSize: 3
+    _brokenSpeed: 8
 --- !u!114 &1172595665
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5076,10 +5091,21 @@ MonoBehaviour:
   _openSeconds: 4
   _tickSeconds: 0.35
   _coreRadius: 5
-  _grindDamage: 35
-  _rockPullSpeed: 14
-  _rockSwirlSpeed: 6
-  _rockGrip: 6
+  _radiusUpgrade: {fileID: 11400000, guid: 6751da9156bde3b4db06ecf8971c478f, type: 2}
+  _damageUpgrade: {fileID: 11400000, guid: 46da6be8110c6fb4fa54adac939bf9ae, type: 2}
+  _swirl:
+    _pullSpeed: 8
+    _orbitSpeed: 10
+    _nearBoost: 1.6
+    _easeSeconds: 0.8
+    _tilt: 0.6
+    _innerRadius: 2
+    _innerRadiusPerMeter: 0.3
+    _settleMeters: 3
+    _farSpin: 60
+    _nearSpin: 170
+    _fullSpinSize: 2.5
+    _calmSeconds: 1.8
 --- !u!114 &1172595666
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5096,19 +5122,19 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _drillUpgrade: {fileID: 11400000, guid: fc8c88b56c12e434d96ff8de9d9b0239, type: 2}
+  _drillDamageUpgrade: {fileID: 11400000, guid: 5bf7fd6c7ac56184d974b53afa55dee6, type: 2}
   _collectorUpgrade: {fileID: 11400000, guid: 1676cd78471c98b44882d2238fcda78d, type: 2}
+  _collectorCapacityUpgrade: {fileID: 11400000, guid: 9e9b0e6e754584c48ba370266b63bf16, type: 2}
   _drillPrefab: {fileID: 638525562051037978, guid: 15564b02ca7766946b468d5379565aec, type: 3}
   _collectorPrefab: {fileID: 78561287041819582, guid: 135a77e9e75736d4e91bf99790e6f150, type: 3}
   _home: {fileID: 7286746611236189477}
   _trader: {fileID: 548326833280284039}
   _droppedCrystals: {fileID: 1031231502}
-  _drillMaxHealthByLevel:
-  - 0
+  _drillMaxHealthByDamageLevel:
   - 20
   - 220
   - 500
   _searchMeters: 140
-  _drillDamage: 12
   _drillSeconds: 0.4
 --- !u!1 &1186649220
 GameObject:

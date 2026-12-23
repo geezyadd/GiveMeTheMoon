@@ -13,6 +13,17 @@ namespace Features.ShopModule.Scripts.Configurations {
 
         public IReadOnlyList<ShopTreeNode> Nodes => _nodes;
 
+        // The rock tier that opens the first of its nodes.
+        public int FirstTier {
+            get {
+                int first = int.MaxValue;
+                foreach (ShopTreeNode node in _nodes)
+                    first = Mathf.Min(first, node.Tier);
+
+                return first;
+            }
+        }
+
         public bool SellsHandWeapon(HandWeaponDefinition handWeapon) {
             foreach (ShopTreeNode node in _nodes)
                 if (node.HandWeapon == handWeapon)

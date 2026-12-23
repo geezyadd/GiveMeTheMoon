@@ -15,8 +15,8 @@ MonoBehaviour:
   _id: drill-drones
   _displayName: Drill drones
   _description: Drones that fly out and drill rocks by themselves; the crystals go
-    to whoever is nearest. Each level is one more drone that can take bigger rocks.
-    Bought once for the whole crew.
+    to whoever is nearest. Each level is one more drone. Bought once for the whole
+    crew.
   _valueFormat: '{0:0} drones'
   _icon: {fileID: 0}
   _levels:

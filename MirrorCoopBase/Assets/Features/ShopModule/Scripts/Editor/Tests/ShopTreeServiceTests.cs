@@ -48,7 +48,7 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenEveryOpenNodeIsBoughtInTurn_ThenTheWholeTreeIsBought([Values(0, 1)] int tab) {
+        public void WhenEveryOpenNodeIsBoughtInTurn_ThenTheWholeTreeIsBought([Values(0, 1, 2, 3)] int tab) {
             ShopTreeDefinition tree = _catalog.Tabs[tab].Tree;
             for (int i = 0; i < tree.Nodes.Count; i++) {
                 List<int> open = OpenNodes(tree);
@@ -78,7 +78,7 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenTheTreeIsShown_ThenEveryNodeHasAnIconAndACellOfItsOwn([Values(0, 1)] int tab) {
+        public void WhenTheTreeIsShown_ThenEveryNodeHasAnIconAndACellOfItsOwn([Values(0, 1, 2, 3)] int tab) {
             HashSet<UnityEngine.Vector2> cells = new();
             foreach (ShopTreeNode node in _catalog.Tabs[tab].Tree.Nodes) {
                 Assert.IsNotNull(node.Icon);
@@ -87,14 +87,20 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenBothTreesAreBought_ThenNoUpgradeHasALevelLeft() {
+        public void WhenEveryTreeIsBought_ThenNoUpgradeHasALevelLeft() {
             foreach (UpgradeDefinition upgrade in _catalog.Upgrades.Upgrades) {
                 int nodes = 0;
-                foreach (ShopTreeDefinition tree in new[] { _tools, _upgrades })
-                    foreach (ShopTreeNode node in tree.Nodes)
+                foreach (ShopTabDefinition tab in _catalog.Tabs)
+                    foreach (ShopTreeNode node in tab.Tree.Nodes)
                         nodes += node.SellsUpgrade(upgrade) ? 1 : 0;
                 Assert.AreEqual(upgrade.Levels.Count - 1, nodes, upgrade.DisplayName);
             }
+        }
+
+        [Test]
+        public void WhenTheTabsAreShown_ThenTheUpgradesTabSellsOnlyThePlayersOwn() {
+            foreach (ShopTreeNode node in _upgrades.Nodes)
+                Assert.IsFalse(node.Upgrade.IsCrewWide, node.Upgrade.DisplayName);
         }
 
         private List<int> OpenNodes(ShopTreeDefinition tree) {

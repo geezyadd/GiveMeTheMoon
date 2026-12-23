@@ -465,15 +465,15 @@ every 10 s). It is no gun: `ThrownOrbFeel` (WeaponModule) swings the arm, the or
 while the cooldown runs; no muzzle flash, shot sound, blast effect, shake or sound (2026-12-22, was the grenade
 launcher's). The projectile `BindingBombOrb` flies straight, with no gravity, and goes off where it hits or after 1.5 s,
 27 m. What it sets off is `BindingPullExplosion` (DiveModule `Configurations`): a preset with `Pulls In` on
-(ExplosionModule) and no look of its own, radius 14 m: its wave drags items and crewmates in to the centre (they lie limp
+(ExplosionModule) and no look of its own, radius 14 m (this one never grows): its wave drags items and crewmates in to the centre (they lie limp
 1.5 s and keep what they hold). `Binding/DiveBindingGrip` (on the `CrewWallet` object in `DiveScene`) listens to
-`IExplosionService.ServerExploded`: for that preset it picks every live breakable rock within the radius
+`IExplosionService.ServerExploded`: for that preset it picks every live breakable rock within the thrower's `binding-radius` (14 / 18 / 23 m)
 (`DiveBindingRule`) and slams them together (reworked 2026-12-23, numbers in its `Slam` block, `DiveBindingSlamShape`):
 - **On the server** (`DiveBindingSlam`): the rocks stop while the ropes fly out (`Reach Seconds` 0.14) and go taut
-  (`Taut Seconds` 0.1), then are jerked in within `Tug Seconds` (0.2, was 0.4), faster and faster, at most 160 m/s (was
-  70), so all of them strike at one moment at full speed (`DiveBindingTug`). They stop touching each other and the orb,
-  not inside each other (`DiveBindingHuddle`, rocks as balls). After `Squeeze Seconds` (0.05) each takes `Slam Damage`
-  (80); one that is still whole flies back the way it came at `Bounce Speed` (26 m/s, big ones slower), tumbling, braked
+  (`Taut Seconds` 0.1), then are jerked in within `Tug Seconds` (0.2, was 0.4), faster and faster, at most 260 m/s (was
+  70, then 160: too slow for the longer reach), so all of them strike at one moment at full speed (`DiveBindingTug`). They stop touching each other and the orb,
+  not inside each other (`DiveBindingHuddle`, rocks as balls). After `Squeeze Seconds` (0.05) each takes the
+  thrower's `binding-damage` (80 / 160 / 320); one that is still whole flies back the way it came at `Bounce Speed` (26 m/s, big ones slower), tumbling, braked
   over `Bounce Seconds`. Until 0.3 s after the blow the rocks pass through each other and the bomb's own wave does not
   throw them (`Leading/DiveRockGroup`, shared with the black hole).
 - **On every peer** (`DiveBindingOrb`, prefab `DiveBindingOrb`): the orb stays where it went off, swells, throws the
@@ -485,21 +485,24 @@ launcher's). The projectile `BindingBombOrb` flies straight, with no gravity, an
   peer (the rpc sends a seed). Looks only.
 
 Tests: `DiveBindingTests`. Checked on the host 2026-12-23: 11 rocks at 50 to 90 m/s together 0.45 s after it goes off, 7 broke, the other 4 bounced
-off at 19 m/s and stopped about 5 m out. Not checked: two players, a crewmate pulled in, a throw by hand. Not done yet:
-the bomb's upgrades (weak hit first, then break, then more rocks, the T5 wipe of lower tiers every 20 s).
+off at 19 m/s and stopped about 5 m out. Not checked: two players, a crewmate pulled in, a throw by hand. 
+**Its and the black hole's upgrades (since 2026-12-23)** are the thrower's own, two levels of radius and two of damage
+each (200 / 400, tiers 3 / 4). An explosion carries the net id of whoever fired it (`IExplosionService.ServerExploded`),
+`Leading/DiveThrowerUpgrades` reads that player's `PlayerUpgrades`; with nobody (the debug window) the first level counts.
 
 ## The black hole (since 2026-12-22)
-A dark ringed orb thrown the same way (`BlackHoleHandWeapon`, 600, Tools tab, tier 4, after the binding bomb; weapon
+A dark ringed orb thrown the same way (`BlackHoleHandWeapon`, 400, was 600; Tools tab, tier 3, was 4; a branch of its own beside the binding bomb; weapon
 `BlackHoleBomb`: one throw every 15 s, projectile `BlackHoleOrb`). Its `BlackHoleOpenExplosion` (no look of its own) opens
 a hole: `BlackHole/DiveBlackHole` (on the `CrewWallet` object in `DiveScene`) shows `DiveBlackHoleView` on every peer
 (see "Its look" below), and for `Open Seconds` (4) on the
 server every `Tick Seconds` (0.35) sets off `BlackHolePullExplosion` (a quiet pulling preset, `Swirl Share` 0.5:
 crewmates and items are dragged in and round on every peer) and grinds each rock within `Core Radius` (5 m) for
-`Grind Damage` (35). Not checked: two players, a crewmate
-inside. Not done: its upgrades (radius, force).
+the thrower's `black-hole-damage` (35 / 60 / 100). The rocks come from within their `black-hole-radius` (18 / 22 / 27 m);
+the look and the core grow by the same share, the wave for crewmates and items stays at 18 m. Not checked: two players,
+a crewmate inside.
 
 **How the rocks move (since 2026-12-23, was a velocity nudged at the centre plus the waves' kicks, which jerked them):** the
-server's `DiveBlackHoleCatch` takes every breakable rock the pull (18 m) touches and `DiveHeldRock` sets its velocity and
+server's `DiveBlackHoleCatch` takes every breakable rock its reach touches and `DiveHeldRock` sets its velocity and
 spin each physics step by `DiveBlackHoleSwirl` (numbers on `DiveBlackHole` in the scene): eased in over 0.8 s from the
 rock's own motion, each on a tilted orbit of its own, winding in to a small circle inside the core, faster and tumbling
 faster near the middle. Held rocks pass through each other, and the hole is their explosion receiver, so no wave (the
@@ -512,6 +515,6 @@ flash, the disc of gas spreads), stays whole, and when the pull ends closes over
 faster, the hole falls in, a flash and a ring run out), then removes itself. Both stages are `DiveBlackHoleStage` curves
 on the prefab. The hole is one sphere with `BlackHole.shader`: each pixel's ray is bent round the hole (up to 80 steps),
 so the sky and rocks behind are bent; it needs the pipeline's opaque and depth textures, and transparent things behind
-are not bent. `Infall` sparks and the `Glow` light are children. A player inside the middle sees through it. The prefab's
-root stays unscaled: the size is the `Hole` child's scale. Tests: `DiveBlackHoleLookTests`.
+are not bent. `Infall` sparks and the `Glow` light are children. A player inside the middle sees through it. `Open` scales
+the root by the hole's size (1 for the first level). Tests: `DiveBlackHoleLookTests`.
 

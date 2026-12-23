@@ -13,7 +13,7 @@ namespace Features.WeaponModule.Scripts.Projectiles {
         private readonly ProjectilePool _pool;
         private readonly IExplosionService _explosionService;
         private readonly IExplosionEffects _explosionEffects;
-        private readonly Dictionary<ulong, Action<ulong>> _onEndedById = new();
+        private readonly Dictionary<ulong, (uint OwnerNetId, Action<ulong> OnEnded)> _launchesById = new();
 
         public ProjectileSpawner(ProjectilePool pool, IExplosionService explosionService, IExplosionEffects explosionEffects) {
             _pool = pool;
@@ -22,8 +22,8 @@ namespace Features.WeaponModule.Scripts.Projectiles {
         }
 
         public void ServerSpawn(ProjectileDefinition definition, Vector3 position, Vector3 velocity, ulong id,
-                                IReadOnlyList<Collider> ignored, Action<ulong> onEnded) {
-            _onEndedById[id] = onEnded;
+                                uint ownerNetId, IReadOnlyList<Collider> ignored, Action<ulong> onEnded) {
+            _launchesById[id] = (ownerNetId, onEnded);
             Spawn(definition, position, velocity, id, isAuthoritative: true, ignored);
         }
 
@@ -56,11 +56,12 @@ namespace Features.WeaponModule.Scripts.Projectiles {
             if (isAuthoritative == false)
                 return;
 
+            bool isKnown = _launchesById.Remove(id, out (uint OwnerNetId, Action<ulong> OnEnded) launch);
             if (explosion != null)
-                _explosionService.ServerExplode(point, explosion, showsEffect: false);
+                _explosionService.ServerExplode(point, explosion, showsEffect: false, launch.OwnerNetId);
 
-            if (_onEndedById.Remove(id, out Action<ulong> onEnded))
-                onEnded?.Invoke(id);
+            if (isKnown)
+                launch.OnEnded?.Invoke(id);
         }
 
         private void End(Projectile projectile, Vector3 point) {
