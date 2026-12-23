@@ -478,13 +478,27 @@ wipe of lower tiers every 20 s).
 ## The black hole (since 2026-12-22)
 A dark ringed orb thrown the same way (`BlackHoleHandWeapon`, 600, Tools tab, tier 4, after the binding bomb; weapon
 `BlackHoleBomb`: one throw every 15 s, projectile `BlackHoleOrb`). Its `BlackHoleOpenExplosion` (no look of its own) opens
-a hole: `BlackHole/DiveBlackHole` (on the `CrewWallet` object in `DiveScene`) shows `DiveBlackHoleView` (our prefab around
-the Solodream `BlackHole` effect, its colliders removed, scaled up) on every peer for `Open Seconds` (4), and on the
+a hole: `BlackHole/DiveBlackHole` (on the `CrewWallet` object in `DiveScene`) shows `DiveBlackHoleView` on every peer
+(see "Its look" below), and for `Open Seconds` (4) on the
 server every `Tick Seconds` (0.35) sets off `BlackHolePullExplosion` (a quiet pulling preset, `Swirl Share` 0.5:
 crewmates and items are dragged in and round on every peer) and grinds each rock within `Core Radius` (5 m) for
-`Grind Damage` (35). The rocks within the pull's radius (18 m, a ball: above and below too) are led in by the server
-itself (`DiveBlackHolePull`, `Rock Pull Speed` 14, `Rock Swirl Speed` 6, `Rock Grip` 6), each round the hole on an orbit
-of its own (since 2026-12-22, was one flat ring about the world's up). Checked on the host: 14 rocks from up to 18 m, 10 m
-below to 9 m above, all ground within 3 s. Not checked: two players, a crewmate inside. Not done: its upgrades (radius,
-force).
+`Grind Damage` (35). Not checked: two players, a crewmate
+inside. Not done: its upgrades (radius, force).
+
+**How the rocks move (since 2026-12-23, was a velocity nudged at the centre plus the waves' kicks, which jerked them):** the
+server's `DiveBlackHoleCatch` takes every breakable rock the pull (18 m) touches and `DiveHeldRock` sets its velocity and
+spin each physics step by `DiveBlackHoleSwirl` (numbers on `DiveBlackHole` in the scene): eased in over 0.8 s from the
+rock's own motion, each on a tilted orbit of its own, winding in to a small circle inside the core, faster and tumbling
+faster near the middle. Held rocks pass through each other, and the hole is their explosion receiver, so no wave (the
+hole's own or another's) throws them. When it closes the rocks collide again (overlapping ones part softly) and the
+tumbling dies down over 1.8 s. Pieces of a ground rock are caught too. Tests: `DiveRockPullTests`.
+
+**Its look (since 2026-12-23, was the Solodream effect, which popped in and out):** `DiveBlackHoleView` on the prefab,
+local on each peer. It opens over 1.2 s (space caves in and a light ring runs inward, the black middle pops out of a
+flash, the disc of gas spreads), stays whole, and when the pull ends closes over 1.1 s (the disc is swallowed, turning
+faster, the hole falls in, a flash and a ring run out), then removes itself. Both stages are `DiveBlackHoleStage` curves
+on the prefab. The hole is one sphere with `BlackHole.shader`: each pixel's ray is bent round the hole (up to 80 steps),
+so the sky and rocks behind are bent; it needs the pipeline's opaque and depth textures, and transparent things behind
+are not bent. `Infall` sparks and the `Glow` light are children. A player inside the middle sees through it. The prefab's
+root stays unscaled: the size is the `Hole` child's scale. Tests: `DiveBlackHoleLookTests`.
 

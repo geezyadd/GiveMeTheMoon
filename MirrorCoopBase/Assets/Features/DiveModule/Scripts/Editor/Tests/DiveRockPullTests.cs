@@ -7,29 +7,36 @@ namespace Features.DiveModule.Editor.Tests {
     // The black hole leads rocks in from every side; the binding bomb's ropes bring near and far rocks in together.
     public sealed class DiveRockPullTests {
         private const float STEP = 0.02f;
+        private const float SIZE = 2.5f;
+        private const float REACH = 18f;
+        private const float CORE = 4.25f;
+        // The velocity's change in a physics step, m/s: going round the small circle needs about 0.7.
+        private const float MAX_STEP_CHANGE = 1.2f;
 
         private static readonly Vector3[] _sides = {
             Vector3.up, Vector3.down, Vector3.left, Vector3.right, Vector3.forward, Vector3.back, Vector3.one.normalized
         };
 
         [TestCaseSource(nameof(_sides))]
-        public void WhenARockIsOnAnySide_ThenTheHoleLeadsItInAndRound(Vector3 side) {
-            Vector3 velocity = DiveBlackHolePull.VelocityAt(side * 15f, Vector3.zero, 14f, 6f);
-
-            Assert.AreEqual(-14f, Vector3.Dot(velocity, side), 0.01f, "Not pulled in at full speed.");
-            Assert.AreEqual(6f, Vector3.ProjectOnPlane(velocity, side).magnitude, 0.01f, "Not swirled.");
-        }
-
-        [TestCaseSource(nameof(_sides))]
-        public void WhenPulledForTwoSeconds_ThenTheRockIsAtTheCore(Vector3 side) {
+        public void WhenHeldByTheHole_ThenTheRockGoesRoundInTheCoreWithNoJerk(Vector3 side) {
+            DiveBlackHoleSwirl swirl = new();
             Vector3 offset = side * 17f;
-            Vector3 velocity = Vector3.zero;
-            for (float t = 0f; t < 2f; t += STEP) {
-                velocity = Vector3.Lerp(velocity, DiveBlackHolePull.VelocityAt(offset, velocity, 14f, 6f), 0.1f);
-                offset += velocity * STEP;
+            Vector3 axis = swirl.OrbitAxis(offset, Vector3.up, new Vector3(0.3f, -0.8f, 0.5f));
+            Vector3 last = Vector3.zero;
+            float turned = 0f;
+            for (float t = 0f; t < 3f; t += STEP) {
+                axis = DiveBlackHoleSwirl.KeptAcross(axis, offset);
+                Vector3 velocity = Vector3.Lerp(Vector3.zero, swirl.VelocityAt(offset, axis, SIZE, REACH, CORE), swirl.HoldAt(t));
+                Assert.Less((velocity - last).magnitude, MAX_STEP_CHANGE, $"A jerk at {t:F2} s.");
+                Vector3 next = offset + velocity * STEP;
+                turned += Vector3.Angle(offset, next);
+                offset = next;
+                last = velocity;
             }
 
-            Assert.Less(offset.magnitude, 4f);
+            Assert.Less(offset.magnitude, CORE + 0.5f, "Not at the core.");
+            Assert.Greater(offset.magnitude, 1f, "Fell through the middle.");
+            Assert.Greater(turned, 180f, "Did not go round.");
         }
 
         [Test]

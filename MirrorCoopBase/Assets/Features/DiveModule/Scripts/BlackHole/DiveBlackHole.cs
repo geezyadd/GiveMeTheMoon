@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using Features.ExplosionModule;
 using Features.ExplosionModule.Configuration;
+using Features.ExplosionModule.Contracts;
 using Features.WeaponModule.Contracts;
 using Mirror;
 using UnityEngine;
@@ -9,14 +10,17 @@ using Zenject;
 
 namespace Features.DiveModule.BlackHole {
     // The black hole bomb's hole: where its opening explosion went off, a hole is seen on every peer for a while; the
-    // server sets off a swirling pull there again and again (the explosion wave drags rocks, items and ragdolls in and
-    // round on every peer) and grinds the rocks that reach its core.
+    // server sets off a swirling pull there again and again (the explosion wave drags items and ragdolls in and round on
+    // every peer), leads the rocks round it (DiveBlackHoleCatch) and grinds those that reach its core.
     public sealed class DiveBlackHole : NetworkBehaviour {
+        // The rocks end up well inside the core, or it would not grind them.
+        private const float CORE_SHARE = 0.85f;
+
         [Tooltip("The explosion the black hole bomb's projectile sets off; only this one opens a hole.")]
         [SerializeField] private ExplosionPreset _openingPreset;
         [Tooltip("The swirling pull set off again and again while the hole is open.")]
         [SerializeField] private ExplosionPreset _pullPreset;
-        [Tooltip("The hole's look, made on every peer and removed when it closes.")]
+        [Tooltip("The hole's look (a DiveBlackHoleView), made on every peer; it closes and removes itself.")]
         [SerializeField] private GameObject _viewPrefab;
         [Tooltip("How long the hole stays open, seconds.")]
         [SerializeField, Min(0.1f)] private float _openSeconds = 4f;
@@ -26,24 +30,22 @@ namespace Features.DiveModule.BlackHole {
         [SerializeField, Min(0f)] private float _coreRadius = 5f;
         [Tooltip("The damage the core does to each rock in it every tick.")]
         [SerializeField, Min(0f)] private float _grindDamage = 35f;
-        [Tooltip("The rocks within the pull's radius are led in to the hole at this speed, m/s (the server moves them).")]
-        [SerializeField, Min(0f)] private float _rockPullSpeed = 14f;
-        [Tooltip("And round it at this speed, m/s.")]
-        [SerializeField, Min(0f)] private float _rockSwirlSpeed = 6f;
-        [Tooltip("How fast a rock's velocity turns to the pull's, per second.")]
-        [SerializeField, Min(0f)] private float _rockGrip = 4f;
+        [Tooltip("How the rocks the pull touches swirl round the hole (the server moves them).")]
+        [SerializeField] private DiveBlackHoleSwirl _swirl = new();
 
         private readonly List<DiveAsteroidHealth> _inCore = new();
-        private readonly List<DiveAsteroidHealth> _pulled = new();
-        private Vector3 _center;
-        private float _openUntil;
+        private readonly List<DiveBlackHoleCatch> _catches = new();
+        // The rocks some hole holds: two holes never lead the same one.
+        private readonly HashSet<Rigidbody> _taken = new();
         private IExplosionService _explosions;
         private DiveRockRegistry _rocks;
         private FarRocks.DiveFarRockWaker _farRocks;
+        private IExplosionReceiverRegistry _receivers;
 
         [Inject]
         private void InjectDependencies(IExplosionService explosions, DiveRockRegistry rocks,
-            FarRocks.DiveFarRockWaker farRocks) {
+            FarRocks.DiveFarRockWaker farRocks, IExplosionReceiverRegistry receivers) {
+            _receivers = receivers;
             _farRocks = farRocks;
             _explosions = explosions;
             _rocks = rocks;
@@ -52,8 +54,12 @@ namespace Features.DiveModule.BlackHole {
         public override void OnStartServer() =>
             _explosions.ServerExploded += OnServerExploded;
 
-        public override void OnStopServer() =>
+        public override void OnStopServer() {
             _explosions.ServerExploded -= OnServerExploded;
+            foreach (DiveBlackHoleCatch held in _catches)
+                held.LetGo(_taken);
+            _catches.Clear();
+        }
 
         private void OnServerExploded(Vector3 center, ExplosionPreset preset) {
             if (preset != _openingPreset)
@@ -61,8 +67,10 @@ namespace Features.DiveModule.BlackHole {
 
             _farRocks.ServerKeepAwake(center, _pullPreset.Radius, _openSeconds + 1f);
             RpcOpen(center);
-            _center = center;
-            _openUntil = Time.time + _openSeconds;
+            // Before the opening's own wave starts, so it does not throw the rocks.
+            DiveBlackHoleCatch held = new(center, _pullPreset.Radius, _coreRadius * CORE_SHARE, _openSeconds, _swirl, _receivers);
+            held.CatchNew(_rocks.Rocks, _taken);
+            _catches.Add(held);
             StartCoroutine(KeepOpen(center));
         }
 
@@ -75,20 +83,17 @@ namespace Features.DiveModule.BlackHole {
             }
         }
 
-        // The rocks are the server's bodies and their drift dies down fast, so the server leads them in itself.
         private void FixedUpdate() {
-            if (isServer == false || Time.time >= _openUntil)
+            if (isServer == false)
                 return;
 
-            _pulled.Clear();
-            Binding.DiveBindingRule.CollectInReach(_rocks.Rocks, _center, _pullPreset.Radius, _pulled);
-            float blend = 1f - Mathf.Exp(-_rockGrip * Time.fixedDeltaTime);
-            for (int i = 0; i < _pulled.Count; i++) {
-                if (_pulled[i].TryGetComponent(out Rigidbody body) == false || body.isKinematic)
+            for (int i = _catches.Count - 1; i >= 0; i--) {
+                _catches[i].Step(_rocks.Rocks, _taken, Time.fixedDeltaTime);
+                if (_catches[i].IsOver == false)
                     continue;
 
-                Vector3 wanted = DiveBlackHolePull.VelocityAt(body.position - _center, body.linearVelocity, _rockPullSpeed, _rockSwirlSpeed);
-                body.linearVelocity = Vector3.Lerp(body.linearVelocity, wanted, blend);
+                _catches[i].LetGo(_taken);
+                _catches.RemoveAt(i);
             }
         }
 
@@ -106,7 +111,7 @@ namespace Features.DiveModule.BlackHole {
         [ClientRpc]
         private void RpcOpen(Vector3 center) {
             if (_viewPrefab != null)
-                Destroy(Instantiate(_viewPrefab, center, Quaternion.identity), _openSeconds);
+                Instantiate(_viewPrefab, center, Quaternion.identity).GetComponent<DiveBlackHoleView>().Open(_openSeconds);
         }
     }
 }
