@@ -5053,12 +5053,8 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _bindingPreset: {fileID: 11400000, guid: 7a553b8150c7cf248b27207649b70579, type: 2}
-  _ropePrefab: {fileID: 2050204414822101378, guid: de213a9f0f194ac42b545b4f635ef460, type: 3}
+  _orbPrefab: {fileID: 4469006573927146197, guid: 413b3c3a75f6e714e935e93cfe7da440, type: 3}
   _slamDamage: 80
-  _tautSeconds: 0.12
-  _tugSeconds: 0.4
-  _squeezeSeconds: 0.12
-  _maxTugSpeed: 70
 --- !u!114 &1172595665
 MonoBehaviour:
   m_ObjectHideFlags: 0

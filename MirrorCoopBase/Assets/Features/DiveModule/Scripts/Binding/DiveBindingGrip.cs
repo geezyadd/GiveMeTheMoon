@@ -1,106 +1,95 @@
-using System.Collections;
 using System.Collections.Generic;
 using Features.ExplosionModule;
 using Features.ExplosionModule.Configuration;
-using Features.WeaponModule.Contracts;
+using Features.ExplosionModule.Contracts;
+using Features.ScreenShakeModule;
+using Features.VfxModule;
 using Mirror;
 using UnityEngine;
 using Zenject;
 
 namespace Features.DiveModule.Binding {
-    // The binding bomb's grip on the rocks: when its pulling wave goes off (an explosion preset that pulls in), ropes
-    // reach from the centre to every breakable rock around on every peer, they jerk the rocks together (DiveBindingTug),
-    // and each takes the slam's damage on the server.
+    // The binding bomb's grip on the rocks: when its pulling wave goes off (an explosion preset that pulls in), the orb
+    // stays there on every peer and throws ropes to every breakable rock around, and the server slams those rocks
+    // together (DiveBindingSlam). With no rock around the ropes fly out into the empty and are sucked back.
     public sealed class DiveBindingGrip : NetworkBehaviour {
         [Tooltip("The explosion the binding bomb sets off; only this one grips.")]
         [SerializeField] private ExplosionPreset _bindingPreset;
-        [Tooltip("A rope drawn from the centre to one gripped rock (DiveBindingRope).")]
-        [SerializeField] private DiveBindingRope _ropePrefab;
+        [Tooltip("The orb that stays and throws the ropes, made on every peer.")]
+        [SerializeField] private DiveBindingOrb _orbPrefab;
         [Tooltip("The damage each gripped rock takes when they slam together.")]
-        [SerializeField, Min(0f)] private float _slamDamage = 150f;
-        [Tooltip("The ropes reach the rocks and go taut for this long before the jerk, seconds.")]
-        [SerializeField, Min(0f)] private float _tautSeconds = 0.12f;
-        [Tooltip("The jerk brings every rock in within this time, seconds.")]
-        [SerializeField, Min(0.05f)] private float _tugSeconds = 0.4f;
-        [Tooltip("Then the rocks are held pressed together for this long before they take the damage, seconds.")]
-        [SerializeField, Min(0f)] private float _squeezeSeconds = 0.12f;
-        [Tooltip("No rock is jerked faster than this, m/s.")]
-        [SerializeField, Min(1f)] private float _maxTugSpeed = 70f;
+        [SerializeField, Min(0f)] private float _slamDamage = 80f;
+        [SerializeField] private DiveBindingSlamShape _slam = new();
 
-        private readonly List<DiveAsteroidHealth> _gripped = new();
+        private readonly List<DiveBindingSlam> _slams = new();
         private IExplosionService _explosions;
+        private IExplosionReceiverRegistry _receivers;
         private DiveRockRegistry _rocks;
         private FarRocks.DiveFarRockWaker _farRocks;
+        private IVfxService _vfx;
+        private IScreenShakeService _screenShake;
 
         [Inject]
-        private void InjectDependencies(IExplosionService explosions, DiveRockRegistry rocks,
-            FarRocks.DiveFarRockWaker farRocks) {
-            _farRocks = farRocks;
+        private void InjectDependencies(IExplosionService explosions, IExplosionReceiverRegistry receivers,
+            DiveRockRegistry rocks, FarRocks.DiveFarRockWaker farRocks, IVfxService vfx, IScreenShakeService screenShake) {
             _explosions = explosions;
+            _receivers = receivers;
             _rocks = rocks;
+            _farRocks = farRocks;
+            _vfx = vfx;
+            _screenShake = screenShake;
         }
 
         public override void OnStartServer() =>
             _explosions.ServerExploded += OnServerExploded;
 
-        public override void OnStopServer() =>
+        public override void OnStopServer() {
             _explosions.ServerExploded -= OnServerExploded;
+            foreach (DiveBindingSlam slam in _slams)
+                slam.LetGo();
+            _slams.Clear();
+        }
 
         private void OnServerExploded(Vector3 center, ExplosionPreset preset) {
             if (preset != _bindingPreset)
                 return;
 
-            _farRocks.ServerKeepAwake(center, preset.Radius, _tautSeconds + _tugSeconds + _squeezeSeconds + 1f);
+            _farRocks.ServerKeepAwake(center, preset.Radius, _slam.Seconds + 1f);
             List<DiveAsteroidHealth> gripped = new();
             DiveBindingRule.CollectInReach(_rocks.Rocks, center, preset.Radius, gripped);
-            if (gripped.Count == 0)
-                return;
-
             uint[] ids = new uint[gripped.Count];
             for (int i = 0; i < gripped.Count; i++)
                 ids[i] = gripped[i].netId;
 
-            RpcShowRopes(center, ids);
-            StartCoroutine(SlamLater(center, gripped));
+            RpcThrowRopes(center, ids, Random.Range(0, int.MaxValue));
+            // Before the bomb's own wave starts, so it does not throw the rocks.
+            if (gripped.Count > 0)
+                _slams.Add(new DiveBindingSlam(center, gripped, _slam, _slamDamage, _receivers));
         }
 
-        // The ropes go taut, then jerk every rock in at once and hold them pressed together for a moment. The rocks are the
-        // server's bodies and their drift dies down fast, so the server leads them the whole way.
-        private IEnumerator SlamLater(Vector3 center, List<DiveAsteroidHealth> gripped) {
-            yield return new WaitForSeconds(_tautSeconds);
-            Vector3[] firstOffsets = new Vector3[gripped.Count];
-            for (int i = 0; i < gripped.Count; i++)
-                if (gripped[i] != null)
-                    firstOffsets[i] = gripped[i].transform.position - center;
-
-            WaitForFixedUpdate step = new();
-            for (float t = 0f; t < _tugSeconds + _squeezeSeconds; t += Time.fixedDeltaTime) {
-                for (int i = 0; i < gripped.Count; i++)
-                    if (gripped[i] != null && gripped[i].TryGetComponent(out Rigidbody body) && body.isKinematic == false)
-                        body.linearVelocity = DiveBindingTug.VelocityAt(firstOffsets[i], body.position - center, t, _tugSeconds, _maxTugSpeed);
-
-                yield return step;
-            }
-
-            for (int i = 0; i < gripped.Count; i++) {
-                DiveAsteroidHealth rock = gripped[i];
-                if (rock == null || rock.IsAlive == false)
+        private void FixedUpdate() {
+            for (int i = _slams.Count - 1; i >= 0; i--) {
+                _slams[i].Step(Time.fixedDeltaTime);
+                if (_slams[i].IsOver == false)
                     continue;
 
-                Vector3 point = rock.transform.position;
-                rock.ServerReceiveHit(new WeaponHit(rock.TargetId, point, (center - point).normalized, _slamDamage,
-                    default, "binding-bomb"));
+                _slams[i].LetGo();
+                _slams.RemoveAt(i);
             }
         }
 
         [ClientRpc]
-        private void RpcShowRopes(Vector3 center, uint[] rocks) {
-            for (int i = 0; i < rocks.Length; i++) {
-                if (NetworkClient.spawned.TryGetValue(rocks[i], out NetworkIdentity rock) == false)
-                    continue;
+        private void RpcThrowRopes(Vector3 center, uint[] rockIds, int seed) {
+            List<Transform> rocks = new();
+            for (int i = 0; i < rockIds.Length; i++)
+                if (NetworkClient.spawned.TryGetValue(rockIds[i], out NetworkIdentity rock))
+                    rocks.Add(rock.transform);
 
-                Instantiate(_ropePrefab, center, Quaternion.identity).Hold(center, rock.transform, _tautSeconds, _tautSeconds + _tugSeconds + _squeezeSeconds);
-            }
+            DiveBindingOrb orb = Instantiate(_orbPrefab, center, Quaternion.identity);
+            if (rockIds.Length > 0)
+                orb.Grip(rocks.ToArray(), _slam, _vfx, _screenShake);
+            else
+                orb.Miss(seed);
         }
     }
 }

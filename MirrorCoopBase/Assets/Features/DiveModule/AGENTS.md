@@ -468,12 +468,25 @@ launcher's). The projectile `BindingBombOrb` flies straight, with no gravity, an
 (ExplosionModule) and no look of its own, radius 14 m: its wave drags items and crewmates in to the centre (they lie limp
 1.5 s and keep what they hold). `Binding/DiveBindingGrip` (on the `CrewWallet` object in `DiveScene`) listens to
 `IExplosionService.ServerExploded`: for that preset it picks every live breakable rock within the radius
-(`DiveBindingRule`), ropes shoot out to them on every peer (`DiveBindingRope`) and go taut (`Taut Seconds` 0.12), then the
-server jerks them all together (`DiveBindingTug`: a soft start, faster and faster, near and far rocks arrive at the same
-moment, `Tug Seconds` 0.4, at most 70 m/s), holds them pressed for `Squeeze Seconds` (0.12) and hits each with
-`Slam Damage` (80). Checked on the host: 10 rocks from up to 13 m are together in 0.5 s, half of them broke. Not checked:
-two players, a crewmate pulled in. Not done yet: the bomb's upgrades (weak hit first, then break, then more rocks, the T5
-wipe of lower tiers every 20 s).
+(`DiveBindingRule`) and slams them together (reworked 2026-12-23, numbers in its `Slam` block, `DiveBindingSlamShape`):
+- **On the server** (`DiveBindingSlam`): the rocks stop while the ropes fly out (`Reach Seconds` 0.14) and go taut
+  (`Taut Seconds` 0.1), then are jerked in within `Tug Seconds` (0.2, was 0.4), faster and faster, at most 160 m/s (was
+  70), so all of them strike at one moment at full speed (`DiveBindingTug`). They stop touching each other and the orb,
+  not inside each other (`DiveBindingHuddle`, rocks as balls). After `Squeeze Seconds` (0.05) each takes `Slam Damage`
+  (80); one that is still whole flies back the way it came at `Bounce Speed` (26 m/s, big ones slower), tumbling, braked
+  over `Bounce Seconds`. Until 0.3 s after the blow the rocks pass through each other and the bomb's own wave does not
+  throw them (`Leading/DiveRockGroup`, shared with the black hole).
+- **On every peer** (`DiveBindingOrb`, prefab `DiveBindingOrb`): the orb stays where it went off, swells, throws the
+  ropes (`DiveBindingRope`, material `BindingRope`: amber, the `spark_06_rotated` picture running along it, not the
+  player's blue rope), shows the blow (flash, sparks, a shake that fades with distance) and shrinks away once the ropes
+  are back in it.
+- **No rock in reach**: seven ropes fly 6 to 10 m out into the empty, bend, hang and are reeled into the orb
+  (each slides in along its own bend, pulled straighter, its loose end whipping), the same on every
+  peer (the rpc sends a seed). Looks only.
+
+Tests: `DiveBindingTests`. Checked on the host 2026-12-23: 11 rocks at 50 to 90 m/s together 0.45 s after it goes off, 7 broke, the other 4 bounced
+off at 19 m/s and stopped about 5 m out. Not checked: two players, a crewmate pulled in, a throw by hand. Not done yet:
+the bomb's upgrades (weak hit first, then break, then more rocks, the T5 wipe of lower tiers every 20 s).
 
 ## The black hole (since 2026-12-22)
 A dark ringed orb thrown the same way (`BlackHoleHandWeapon`, 600, Tools tab, tier 4, after the binding bomb; weapon

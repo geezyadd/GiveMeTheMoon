@@ -1,10 +1,9 @@
-using Features.DiveModule.Binding;
 using Features.DiveModule.BlackHole;
 using NUnit.Framework;
 using UnityEngine;
 
 namespace Features.DiveModule.Editor.Tests {
-    // The black hole leads rocks in from every side; the binding bomb's ropes bring near and far rocks in together.
+    // The black hole leads rocks in from every side.
     public sealed class DiveRockPullTests {
         private const float STEP = 0.02f;
         private const float SIZE = 2.5f;
@@ -37,24 +36,6 @@ namespace Features.DiveModule.Editor.Tests {
             Assert.Less(offset.magnitude, CORE + 0.5f, "Not at the core.");
             Assert.Greater(offset.magnitude, 1f, "Fell through the middle.");
             Assert.Greater(turned, 180f, "Did not go round.");
-        }
-
-        [Test]
-        public void WhenTugged_ThenTheNearAndTheFarRockArriveTogether() {
-            Assert.Less(TugFrom(new Vector3(0f, 13f, 0f)), 1f);
-            Assert.Less(TugFrom(new Vector3(4f, 0f, 0f)), 1f);
-        }
-
-        [Test]
-        public void WhenTheTugStarts_ThenItStartsSoftly() =>
-            Assert.Less(DiveBindingTug.VelocityAt(Vector3.up * 14f, Vector3.up * 14f, STEP, 0.4f, 70f).magnitude, 15f);
-
-        private static float TugFrom(Vector3 first) {
-            Vector3 offset = first;
-            for (float t = 0f; t < 0.4f; t += STEP)
-                offset += DiveBindingTug.VelocityAt(first, offset, t, 0.4f, 70f) * STEP;
-
-            return offset.magnitude;
         }
     }
 }

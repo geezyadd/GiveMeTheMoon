@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.DiveModule.BlackHole {
@@ -24,10 +23,6 @@ namespace Features.DiveModule.BlackHole {
             _firstSpin = body.angularVelocity;
             _axis = swirl.OrbitAxis(body.position - center, up, Random.onUnitSphere);
             _spinAxis = (_axis * 0.5f + Random.onUnitSphere).normalized;
-            foreach (Collider collider in body.GetComponentsInChildren<Collider>())
-                if (collider.isTrigger == false)
-                    Colliders.Add(collider);
-
             // Its idle spin would fight the tumbling.
             if (body.TryGetComponent(out _asteroid))
                 _asteroid.ServerHoldSpin();
@@ -35,7 +30,6 @@ namespace Features.DiveModule.BlackHole {
 
         public DiveAsteroidHealth Rock { get; }
         public Rigidbody Body { get; }
-        public List<Collider> Colliders { get; } = new();
         public bool IsThere => Rock != null && Rock.IsAlive && Body != null;
 
         public void Lead(Vector3 center, float reach, float maxInnerRadius, float deltaTime) {
