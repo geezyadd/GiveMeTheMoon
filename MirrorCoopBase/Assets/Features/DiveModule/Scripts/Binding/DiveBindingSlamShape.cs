@@ -2,9 +2,12 @@ using System;
 using UnityEngine;
 
 namespace Features.DiveModule.Binding {
-    // The binding bomb's numbers: the ropes fly out and go taut, the jerk, the blow and the bounce off it.
+    // The numbers of a jerk by ropes: they fly out and go taut, the jerk, the blow and the bounce off it.
     [Serializable]
     public sealed class DiveBindingSlamShape {
+        // The rocks are clear of each other this long after the bounce began, seconds.
+        public const float PASSING_SECONDS = 0.3f;
+
         [Tooltip("The ropes fly out to the rocks in this time, seconds.")]
         [SerializeField, Min(0.01f)] private float _reachSeconds = 0.14f;
         [Tooltip("Then they are taut this long before the jerk, seconds.")]
@@ -37,6 +40,7 @@ namespace Features.DiveModule.Binding {
         public float BlowTime => TugStart + _tugSeconds;
         public float BounceStart => BlowTime + _squeezeSeconds;
         public float Seconds => BounceStart + _bounceSeconds;
+        public float BounceSeconds => _bounceSeconds;
         public float MaxTugSpeed => _maxTugSpeed;
         public float OrbRadius => _orbRadius;
         public float BrokenSpeed => _brokenSpeed;

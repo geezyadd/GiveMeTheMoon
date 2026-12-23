@@ -94,6 +94,11 @@ namespace Features.ShopModule.Scripts.Systems {
                 return;
             }
 
+            if (isHandWeapon && ShopToolRule.IsReplaced(_shopCatalog.HandWeapons, upgrades.HandWeaponsBought, _shopCatalog.HandWeapons[handWeapon])) {
+                _runLog.Write("not_bought", buyer.Identity.connectionToClient, $"entry={entryIndex} why=Replaced price={result.Price} balance={wallet.Balance}");
+                return;
+            }
+
             if (wallet.ServerTrySpend(result.Price) == false)
                 return;
 

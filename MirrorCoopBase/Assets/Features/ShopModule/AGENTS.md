@@ -32,12 +32,14 @@ catalog instead. What follows describes the ship run's shop.
   feet). A player has one of each tool: taking it again dissolves the one they took before wherever it is (`DissolvingItem`,
   HandWeaponModule), unless another player carries that one. A paid tool (the bombs) is not sold to a player who carries it
   (since 2026-12-22, `ShopToolRule`: the node says "Bought", the server refuses); lost or handed over, it can be bought
-  again. So the free drill can always be taken anew, and the upgrades
+  again. A tool can take the place of others (`HandWeaponDefinition.Replaces`, since 2026-12-23: the roped hole for the binding
+  bomb and the black hole): buying it dissolves the buyer's old ones, and they are not sold to that player again
+  (`ShopToolRule.IsReplaced`, refused with `why=Replaced`; the nodes stay bought). So the free drill can always be taken anew, and the upgrades
   are the player's, not the item's. Other bought items still appear at the kiosk's delivery point.
 - **The van has solid boxes down to the floor (since 2026-12-20):** under its body, its cab and its tail, on `GemDealer` in
   `DiveScene`; a dropped drill used to roll under it, where nobody could reach it.
 - **The shop is four trees (four since 2026-12-23, were two; until 2026-12-20 lists):** Tools (the drill, and the binding
-  bomb and the black hole as two branches, each splitting into radius and damage), Upgrades (only the player's own: rope,
+  bomb and the black hole as two branches, each splitting into radius and damage; both lead to the roped hole, tier 5), Upgrades (only the player's own: rope,
   air, pocket, backpack), Automation (`ShopTree_Automation`, the crew's drones: from each kind one branch for how good they
   are, one for how many) and Communication (`ShopTree_Communication`, the crew's radio tower). A tab whose nodes all wait for a
   higher rock tier is not shown until the first of them opens (`ShopTreeDefinition.FirstTier`: Automation comes with tier 3). A tab with a

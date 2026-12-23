@@ -1,11 +1,12 @@
 using System.Collections.Generic;
+using Features.DiveModule.Binding;
 using Features.DiveModule.Leading;
 using Features.ExplosionModule.Contracts;
 using UnityEngine;
 
 namespace Features.DiveModule.BlackHole {
     // Server: the rocks one open black hole holds. They pass through each other while they swirl, and the hole's own
-    // pulling waves do not throw them (DiveRockGroup).
+    // pulling waves do not throw them (DiveRockGroup). After it they drift on, or are thrown out by the burst it closes with.
     internal sealed class DiveBlackHoleCatch {
         private readonly List<DiveHeldRock> _held = new();
         private readonly DiveRockGroup _group;
@@ -14,11 +15,15 @@ namespace Features.DiveModule.BlackHole {
         private readonly float _reach;
         private readonly float _maxInnerRadius;
         private readonly float _openSeconds;
+        private readonly DiveBindingSlamShape _burst;
         private float _seconds;
         private bool _isClosed;
+        private bool _isGroupOver;
 
+        // burst: how the hole throws the rocks out as it closes; null when it only lets them go.
         public DiveBlackHoleCatch(Vector3 center, float reach, float maxInnerRadius, float openSeconds,
-            DiveBlackHoleSwirl swirl, IExplosionReceiverRegistry receivers) {
+            DiveBlackHoleSwirl swirl, IExplosionReceiverRegistry receivers, DiveBindingSlamShape burst = null) {
+            _burst = burst;
             _center = center;
             _reach = reach;
             _maxInnerRadius = maxInnerRadius;
@@ -27,7 +32,9 @@ namespace Features.DiveModule.BlackHole {
             _group = new DiveRockGroup(center, receivers);
         }
 
-        public bool IsOver => _seconds >= _openSeconds + _swirl.CalmSeconds;
+        public bool IsOver => _seconds >= _openSeconds + AfterSeconds;
+
+        private float AfterSeconds => _burst != null ? _burst.BounceSeconds : _swirl.CalmSeconds;
 
         public void Step(IReadOnlyList<DiveAsteroidHealth> rocks, HashSet<Rigidbody> taken, float deltaTime) {
             _seconds += deltaTime;
@@ -42,13 +49,15 @@ namespace Features.DiveModule.BlackHole {
 
             if (_isClosed == false)
                 Close();
+            float closed = _seconds - _openSeconds;
+            if (_burst == null || closed >= DiveBindingSlamShape.PASSING_SECONDS)
+                EndGroup();
             for (int i = 0; i < _held.Count; i++)
-                _held[i].Calm(_seconds - _openSeconds);
+                _held[i].Calm(closed, deltaTime);
         }
 
         public void LetGo(HashSet<Rigidbody> taken) {
-            if (_isClosed == false)
-                Close();
+            EndGroup();
             for (int i = 0; i < _held.Count; i++) {
                 _held[i].LetGo();
                 taken.Remove(_held[i].Body);
@@ -66,7 +75,7 @@ namespace Features.DiveModule.BlackHole {
                     continue;
 
                 DiveHeldRock held = new(rock, body, _swirl, _center, Vector3.up);
-                rock.Rest.ServerKeepAwake(_openSeconds + _swirl.CalmSeconds + 1f - _seconds);
+                rock.Rest.ServerKeepAwake(_openSeconds + AfterSeconds + 1f - _seconds);
                 _held.Add(held);
                 _group.Add(body);
             }
@@ -91,6 +100,18 @@ namespace Features.DiveModule.BlackHole {
 
         private void Close() {
             _isClosed = true;
+            if (_burst == null)
+                return;
+
+            for (int i = 0; i < _held.Count; i++)
+                _held[i].ThrowOut(_center, _burst);
+        }
+
+        private void EndGroup() {
+            if (_isGroupOver)
+                return;
+
+            _isGroupOver = true;
             _group.End();
         }
     }

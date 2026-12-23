@@ -7,7 +7,8 @@ using UnityEngine;
 
 namespace Features.ShopModule.Scripts.Core {
     // A bought tool goes straight into the buyer's inventory, or lies at their feet when it is full. A player has one of
-    // each tool: the one they took before dissolves wherever it is, unless another player carries it now.
+    // each tool: the one they took before dissolves wherever it is, unless another player carries it now. So do the ones the new
+    // tool replaces.
     public sealed class ShopToolHandout : IShopToolHandout {
         private readonly IPlayerIdentityService _playerIdentityService;
         private readonly Dictionary<(PlayerKey Player, string ToolId), Grabbable> _given = new();
@@ -23,15 +24,21 @@ namespace Features.ShopModule.Scripts.Core {
 
         public void ServerGive(HandWeaponDefinition tool, IShopBuyer buyer) {
             GrabController hand = buyer.Identity.GetComponent<GrabController>();
-            (PlayerKey Player, string ToolId) slot = (_playerIdentityService.GetKey(buyer.Identity.connectionToClient), tool.Id);
-            if (_given.TryGetValue(slot, out Grabbable old) && old != null)
-                DissolveOld(old, hand);
+            PlayerKey player = _playerIdentityService.GetKey(buyer.Identity.connectionToClient);
+            TakeBack(player, tool, hand);
+            foreach (HandWeaponDefinition replaced in tool.Replaces)
+                TakeBack(player, replaced, hand);
 
             GameObject instance = Object.Instantiate(tool.ItemPrefab.gameObject, buyer.Position, Quaternion.identity);
             NetworkServer.Spawn(instance);
             Grabbable item = instance.GetComponent<Grabbable>();
-            _given[slot] = item;
+            _given[(player, tool.Id)] = item;
             hand.ServerGive(item);
+        }
+
+        private void TakeBack(PlayerKey player, HandWeaponDefinition tool, GrabController hand) {
+            if (_given.Remove((player, tool.Id), out Grabbable old) && old != null)
+                DissolveOld(old, hand);
         }
 
         private void DissolveOld(Grabbable old, GrabController hand) {

@@ -4908,6 +4908,7 @@ GameObject:
   - component: {fileID: 1172595664}
   - component: {fileID: 1172595665}
   - component: {fileID: 1172595666}
+  - component: {fileID: 1172595667}
   m_Layer: 0
   m_Name: CrewWallet
   m_TagString: Untagged
@@ -5136,6 +5137,43 @@ MonoBehaviour:
   - 500
   _searchMeters: 140
   _drillSeconds: 0.4
+--- !u!114 &1172595667
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1172595655}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95b2a9f80d434404298d91bf19cb39f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _openingPreset: {fileID: 11400000, guid: bb80ad88cf4741d58d9655031bf2753e, type: 2}
+  _hole: {fileID: 1172595665}
+  _orbPrefab: {fileID: 5687737402950121618, guid: f57c7b4f390e86049b38c45b9cadd4f8, type: 3}
+  _ropeMeters: 40
+  _orbitMeters: {x: 4, y: 9}
+  _holeMeters: 27
+  _grindDamage: 100
+  _burstDelay: 0.6
+  _ropes:
+    _reachSeconds: 0.22
+    _tautSeconds: 0.1
+    _tugSeconds: 0.45
+    _maxTugSpeed: 260
+    _squeezeSeconds: 0
+    _rockShare: 0.8
+    _orbRadius: 0.4
+    _bounceSpeed: 32
+    _bounceBrake: 3
+    _bounceSeconds: 1.4
+    _bounceSpin: 260
+    _fullBounceSize: 3
+    _brokenSpeed: 8
 --- !u!1 &1186649220
 GameObject:
   m_ObjectHideFlags: 0

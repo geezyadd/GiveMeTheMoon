@@ -1,9 +1,11 @@
+using System.Collections.Generic;
 using Features.ScreenShakeModule;
 using Features.VfxModule;
+using Mirror;
 using UnityEngine;
 
 namespace Features.DiveModule.Binding {
-    // The binding bomb's orb after it went off, on one peer: it stays where it is with the ropes coming out of it, swells as
+    // The orb of a bomb that throws ropes (the binding bomb, the roped hole) after it went off, on one peer: it stays where it is with the ropes coming out of it, swells as
     // it throws and jerks them, shows the rocks' blow, and shrinks away once every rope is back in it.
     public sealed class DiveBindingOrb : MonoBehaviour {
         [Tooltip("The orb itself; it is scaled and turned.")]
@@ -39,10 +41,27 @@ namespace Features.DiveModule.Binding {
         private float _shrinkTime;
         private bool _isStruck;
 
-        public void Grip(Transform[] rocks, DiveBindingSlamShape slam, IVfxService vfx, IScreenShakeService screenShake) {
+        // An orb goes off on this peer: its ropes catch these rocks, or fly out into the empty when there are none.
+        public static void GoOff(DiveBindingOrb prefab, Vector3 center, uint[] rockIds, int seed, DiveBindingSlamShape slam,
+            IVfxService vfx, IScreenShakeService screenShake) {
+            DiveBindingOrb orb = Instantiate(prefab, center, Quaternion.identity);
+            if (rockIds.Length == 0) {
+                orb.Miss(seed);
+                return;
+            }
+
+            List<Transform> rocks = new();
+            foreach (uint id in rockIds)
+                if (NetworkClient.spawned.TryGetValue(id, out NetworkIdentity rock))
+                    rocks.Add(rock.transform);
+
+            orb.Grip(rocks, slam, vfx, screenShake);
+        }
+
+        private void Grip(IReadOnlyList<Transform> rocks, DiveBindingSlamShape slam, IVfxService vfx, IScreenShakeService screenShake) {
             _vfx = vfx;
             _screenShake = screenShake;
-            for (int i = 0; i < rocks.Length; i++)
+            for (int i = 0; i < rocks.Count; i++)
                 Instantiate(_ropePrefab, transform).Grip(transform.position, rocks[i], slam);
 
             _blowTime = slam.BlowTime;
@@ -50,7 +69,7 @@ namespace Features.DiveModule.Binding {
         }
 
         // The seed gives every peer the same ropes.
-        public void Miss(int seed) {
+        private void Miss(int seed) {
             System.Random random = new(seed);
             Quaternion turn = Quaternion.Euler(Between(random, 0f, 360f), Between(random, 0f, 360f), Between(random, 0f, 360f));
             for (int i = 0; i < _missRopes; i++) {
@@ -85,8 +104,10 @@ namespace Features.DiveModule.Binding {
             _isStruck = true;
             _swelledAt = _age;
             Vector3 center = transform.position;
-            _vfx.Play(_flash, center, Quaternion.identity, _flashScale);
-            _vfx.Play(_sparks, center, Quaternion.identity, _sparksScale);
+            if (_flash != null)
+                _vfx.Play(_flash, center, Quaternion.identity, _flashScale);
+            if (_sparks != null)
+                _vfx.Play(_sparks, center, Quaternion.identity, _sparksScale);
             Camera view = Camera.main;
             if (view != null)
                 _screenShake.Shake(_shake, 1f - Vector3.Distance(view.transform.position, center) / _shakeDistance);

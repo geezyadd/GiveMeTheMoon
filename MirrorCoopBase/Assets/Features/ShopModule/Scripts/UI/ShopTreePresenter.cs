@@ -23,6 +23,7 @@ namespace Features.ShopModule.Scripts.UI {
         private readonly IShopStock _stock;
         private readonly ShopNewStockModel _newStock;
         private readonly OwnCarriedTools _carriedTools;
+        private readonly ShopCatalog _shopCatalog;
 
         public ShopTreePresenter(
             ShopTreeModel shopTreeModel,
@@ -32,7 +33,9 @@ namespace Features.ShopModule.Scripts.UI {
             ShopPurchaseRequestEventClass shopPurchaseRequestEventClass,
             IShopStock stock,
             ShopNewStockModel newStock,
-            OwnCarriedTools carriedTools) {
+            OwnCarriedTools carriedTools,
+            ShopCatalog shopCatalog) {
+            _shopCatalog = shopCatalog;
             _carriedTools = carriedTools;
             _shopTreeModel = shopTreeModel;
             _shopTreeService = shopTreeService;
@@ -102,7 +105,8 @@ namespace Features.ShopModule.Scripts.UI {
         private ShopTreeNodeDisplay HandWeaponDisplay(ShopTreeNode node, ShopTreeNodeState state, bool isNew) {
             HandWeaponDefinition weapon = node.HandWeapon;
             bool isAffordable = _walletModel.Balance >= weapon.Price;
-            bool isSold = ShopToolRule.CanBuy(weapon.Price, _carriedTools.Has(weapon));
+            bool isSold = ShopToolRule.CanBuy(weapon.Price, _carriedTools.Has(weapon))
+                && ShopToolRule.IsReplaced(_shopCatalog.HandWeapons, _ownUpgrades.Levels.HandWeaponsBought, weapon) == false;
             return new ShopTreeNodeDisplay(weapon.DisplayName, node.Icon, node.Accent, 0,
                 isSold ? FormatPrice(weapon.Price) : string.Empty,
                 string.Format(HAND_WEAPON_STATS_FORMAT, weapon.Weapon.RangeMeters), weapon.Description, state,

@@ -157,3 +157,11 @@ MonoBehaviour:
     _cell: {x: 3, y: 4}
     _opensAfter: 10000000
     _tier: 4
+  - _handWeapon: {fileID: 11400000, guid: 931a72ed86e54bbc8bcc007a4844cbe4, type: 2}
+    _upgrade: {fileID: 0}
+    _level: 1
+    _icon: {fileID: 21300000, guid: aaa1b05f3e5c4934a850a4ae04f04417, type: 3}
+    _accent: {r: 1, g: 0.42, b: 0.75, a: 1}
+    _cell: {x: 4.5, y: 2.5}
+    _opensAfter: 0b0000000d0000000f00000011000000
+    _tier: 5

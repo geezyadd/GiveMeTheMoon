@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d515f51a45f3804994dd0211f758ee3, type: 3}
+  m_Name: RopedHoleHandWeapon
+  m_EditorClassIdentifier: 
+  _id: roped-hole
+  _displayName: Roped hole
+  _icon: {fileID: 21300000, guid: 5b2785d39a0240cfb255faca73051d52, type: 3}
+  _description: A black hole that ropes every rock within 40 m, jerks them all in,
+    grinds them for 4 s and throws out what is left. Takes the place of the binding
+    bomb and the black hole. One throw every 20 s.
+  _price: 1200
+  _itemPrefab: {fileID: 2192727742419377178, guid: d36d184e725d4d1a96de77a22f3fc278, type: 3}
+  _weapon: {fileID: 11400000, guid: 5edcff96cdff486fa2414f1a7ebc5a4e, type: 2}
+  _replaces:
+  - {fileID: 11400000, guid: 07c39064ab9cbc140aba3bea273a4329, type: 2}
+  - {fileID: 11400000, guid: f8a5129266b05704db48ff9925a67ccf, type: 2}
+  _crosshairLayers:
+    serializedVersion: 2
+    m_Bits: 833
+  _gripOffset: {x: 0.08, y: -0.27, z: 0}
+  _minAimDistance: 1.5
+  _shootsAlongView: 0
+  _aimSendIntervalSeconds: 0.05
+  _aimSendMinDegrees: 1
+  _remoteAimSmoothingSeconds: 0.08

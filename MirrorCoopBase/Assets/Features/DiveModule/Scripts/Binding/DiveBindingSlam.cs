@@ -8,9 +8,6 @@ namespace Features.DiveModule.Binding {
     // Server: one binding bomb's blow on the rocks it gripped. They wait for the ropes to go taut, are jerked in and strike
     // each other at once, take the damage, and those still whole bounce back the way they came.
     internal sealed class DiveBindingSlam {
-        // The rocks are clear of each other this long after the bounce began, seconds.
-        private const float PASSING_SECONDS = 0.3f;
-
         private sealed class Rock {
             public DiveAsteroidHealth Health;
             public Rigidbody Body;
@@ -18,7 +15,7 @@ namespace Features.DiveModule.Binding {
             public Vector3 First;
             public Vector3 Target;
             public Vector3 FirstVelocity;
-            public Vector3 Spin;
+            public DiveRockBounce Bounce;
             public float Size;
 
             public bool IsThere => Health != null && Health.IsAlive && Body != null && Body.isKinematic == false;
@@ -120,17 +117,12 @@ namespace Features.DiveModule.Binding {
                 Strike();
 
             float seconds = _seconds - _shape.BounceStart;
-            if (seconds >= PASSING_SECONDS)
+            if (seconds >= DiveBindingSlamShape.PASSING_SECONDS)
                 EndGroup();
 
-            float brake = _shape.BrakeOver(deltaTime);
-            foreach (Rock rock in _rocks) {
-                if (rock.IsThere == false)
-                    continue;
-
-                rock.Body.linearVelocity *= brake;
-                rock.Body.angularVelocity = rock.Spin * _shape.SpinLeftAt(seconds);
-            }
+            foreach (Rock rock in _rocks)
+                if (rock.IsThere)
+                    rock.Bounce?.Step(seconds, deltaTime);
         }
 
         private void Strike() {
@@ -143,11 +135,8 @@ namespace Features.DiveModule.Binding {
                 rock.Body.linearVelocity = back * _shape.BrokenSpeed;
                 rock.Health.ServerReceiveHit(new WeaponHit(rock.Health.TargetId, rock.Body.position - back * (rock.Size * 0.5f),
                     back, _damage, default, "binding-bomb"));
-                if (rock.IsThere == false)
-                    continue;
-
-                rock.Body.linearVelocity = back * _shape.BounceSpeedOf(rock.Size);
-                rock.Spin = Vector3.Cross(back, Random.onUnitSphere).normalized * _shape.BounceSpinOf(rock.Size);
+                if (rock.IsThere)
+                    rock.Bounce = new DiveRockBounce(rock.Body, rock.Size, back, _shape);
             }
         }
 

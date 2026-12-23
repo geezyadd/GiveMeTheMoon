@@ -103,6 +103,23 @@ namespace Features.ShopModule.Editor.Tests {
                 Assert.IsFalse(node.Upgrade.IsCrewWide, node.Upgrade.DisplayName);
         }
 
+        [Test]
+        public void WhenTheRopedHoleIsBought_ThenTheTwoItWasMadeOfAreNotSoldAgain() {
+            int roped = -1;
+            for (int i = 0; i < _catalog.HandWeapons.Count; i++)
+                if (_catalog.HandWeapons[i].Replaces.Count > 0)
+                    roped = i;
+
+            Assert.AreEqual(2, _catalog.HandWeapons[roped].Replaces.Count);
+            int bought = ShopHandWeaponsBought.With(0, roped);
+            foreach (Features.HandWeaponModule.Scripts.HandWeaponDefinition replaced in _catalog.HandWeapons[roped].Replaces) {
+                Assert.IsFalse(ShopToolRule.IsReplaced(_catalog.HandWeapons, 0, replaced));
+                Assert.IsTrue(ShopToolRule.IsReplaced(_catalog.HandWeapons, bought, replaced));
+            }
+
+            Assert.IsFalse(ShopToolRule.IsReplaced(_catalog.HandWeapons, bought, _catalog.HandWeapons[roped]));
+        }
+
         private List<int> OpenNodes(ShopTreeDefinition tree) {
             List<int> open = new();
             for (int i = 0; i < tree.Nodes.Count; i++)

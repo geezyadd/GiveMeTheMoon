@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Features.WeaponModule.Scripts.Definitions;
 using UnityEngine;
 
@@ -13,6 +14,8 @@ namespace Features.HandWeaponModule.Scripts {
         [SerializeField] private long _price;
         [SerializeField] private HandWeaponItem _itemPrefab;
         [SerializeField] private WeaponDefinition _weapon;
+        [Tooltip("Hand weapons this one takes the place of: once it is bought the buyer's go away and are not sold to them again.")]
+        [SerializeField] private HandWeaponDefinition[] _replaces = System.Array.Empty<HandWeaponDefinition>();
         [Tooltip("What the crosshair's ray can rest on; the shot flies from the muzzle to that point. Use the weapon's hit layers.")]
         [SerializeField] private LayerMask _crosshairLayers;
         [Tooltip("The point of the weapon the hand holds (the middle of the grip), in the weapon model's frame (right, up, forward): it sits in the holder's palm.")]
@@ -36,6 +39,7 @@ namespace Features.HandWeaponModule.Scripts {
         public long Price => _price;
         public HandWeaponItem ItemPrefab => _itemPrefab;
         public WeaponDefinition Weapon => _weapon;
+        public IReadOnlyList<HandWeaponDefinition> Replaces => _replaces;
         public LayerMask CrosshairLayers => _crosshairLayers;
         public Vector3 GripOffset => _gripOffset;
         public float MinAimDistance => _minAimDistance;

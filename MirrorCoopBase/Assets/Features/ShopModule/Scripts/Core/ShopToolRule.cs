@@ -9,6 +9,20 @@ namespace Features.ShopModule.Scripts.Core {
         public static bool CanBuy(long price, bool isCarried) =>
             price <= 0 || isCarried == false;
 
+        // One of the hand weapons this player has bought took its place. handWeapons: the shop's list, bought: a bit each.
+        public static bool IsReplaced(IReadOnlyList<HandWeaponDefinition> handWeapons, int bought, HandWeaponDefinition tool) {
+            for (int i = 0; i < handWeapons.Count; i++) {
+                if (ShopHandWeaponsBought.Contains(bought, i) == false)
+                    continue;
+
+                foreach (HandWeaponDefinition replaced in handWeapons[i].Replaces)
+                    if (replaced != null && replaced.Id == tool.Id)
+                        return true;
+            }
+
+            return false;
+        }
+
         public static bool IsCarried(IReadOnlyList<Grabbable> carried, HandWeaponDefinition tool) {
             foreach (Grabbable item in carried)
                 if (item != null && item.TryGetComponent(out HandWeaponItem weapon) && weapon.HandDefinition == tool)

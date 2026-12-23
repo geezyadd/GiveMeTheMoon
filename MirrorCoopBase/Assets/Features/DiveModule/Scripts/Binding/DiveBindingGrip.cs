@@ -85,17 +85,7 @@ namespace Features.DiveModule.Binding {
         }
 
         [ClientRpc]
-        private void RpcThrowRopes(Vector3 center, uint[] rockIds, int seed) {
-            List<Transform> rocks = new();
-            for (int i = 0; i < rockIds.Length; i++)
-                if (NetworkClient.spawned.TryGetValue(rockIds[i], out NetworkIdentity rock))
-                    rocks.Add(rock.transform);
-
-            DiveBindingOrb orb = Instantiate(_orbPrefab, center, Quaternion.identity);
-            if (rockIds.Length > 0)
-                orb.Grip(rocks.ToArray(), _slam, _vfx, _screenShake);
-            else
-                orb.Miss(seed);
-        }
+        private void RpcThrowRopes(Vector3 center, uint[] rockIds, int seed) =>
+            DiveBindingOrb.GoOff(_orbPrefab, center, rockIds, seed, _slam, _vfx, _screenShake);
     }
 }

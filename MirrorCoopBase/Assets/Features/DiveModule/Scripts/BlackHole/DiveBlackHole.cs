@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Features.ExplosionModule;
 using Features.ExplosionModule.Configuration;
 using Features.ExplosionModule.Contracts;
+using Features.DiveModule.Binding;
 using Features.DiveModule.Leading;
 using Features.UpgradeModule;
 using Features.WeaponModule.Contracts;
@@ -48,6 +49,8 @@ namespace Features.DiveModule.BlackHole {
         private FarRocks.DiveFarRockWaker _farRocks;
         private IExplosionReceiverRegistry _receivers;
 
+        public DiveBlackHoleSwirl Swirl => _swirl;
+
         [Inject]
         private void InjectDependencies(IExplosionService explosions, DiveRockRegistry rocks,
             FarRocks.DiveFarRockWaker farRocks, IExplosionReceiverRegistry receivers) {
@@ -73,15 +76,24 @@ namespace Features.DiveModule.BlackHole {
 
             DiveBlackHoleStrength strength = new(DiveThrowerUpgrades.ValueOf(_radiusUpgrade, throwerNetId),
                 DiveThrowerUpgrades.ValueOf(_damageUpgrade, throwerNetId));
-            RpcOpen(center, _openSeconds, SizeOf(strength));
+            ServerShow(center, strength, 0f);
             // Before the opening's own wave starts, so it does not throw the rocks.
             ServerPull(center, strength);
         }
 
-        private void ServerPull(Vector3 center, DiveBlackHoleStrength strength) {
+        // The hole opens on every peer; it stays open for as long as it pulls, which begins this many seconds later.
+        [Server]
+        public void ServerShow(Vector3 center, DiveBlackHoleStrength strength, float secondsToPull) =>
+            RpcOpen(center, secondsToPull + _openSeconds, SizeOf(strength));
+
+        // It pulls and grinds from now on. burst: how it throws the rocks out, burstDelay seconds after it began to close.
+        [Server]
+        public void ServerPull(Vector3 center, DiveBlackHoleStrength strength, DiveBindingSlamShape burst = null,
+            float burstDelay = 0f) {
             _farRocks.ServerKeepAwake(center, strength.Reach, _openSeconds + 1f);
             float core = _coreRadius * SizeOf(strength);
-            DiveBlackHoleCatch held = new(center, strength.Reach, core * CORE_SHARE, _openSeconds, _swirl, _receivers);
+            DiveBlackHoleCatch held = new(center, strength.Reach, core * CORE_SHARE, _openSeconds + burstDelay, _swirl,
+                _receivers, burst);
             held.CatchNew(_rocks.Rocks, _taken);
             _catches.Add(held);
             StartCoroutine(KeepOpen(center, core, strength.Damage));
@@ -116,7 +128,7 @@ namespace Features.DiveModule.BlackHole {
 
         private void Grind(Vector3 center, float core, float damage) {
             _inCore.Clear();
-            Binding.DiveBindingRule.CollectInReach(_rocks.Rocks, center, core, _inCore);
+            DiveBindingRule.CollectInReach(_rocks.Rocks, center, core, _inCore);
             for (int i = 0; i < _inCore.Count; i++) {
                 DiveAsteroidHealth rock = _inCore[i];
                 Vector3 point = rock.transform.position;

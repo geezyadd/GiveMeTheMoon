@@ -518,3 +518,21 @@ so the sky and rocks behind are bent; it needs the pipeline's opaque and depth t
 are not bent. `Infall` sparks and the `Glow` light are children. A player inside the middle sees through it. `Open` scales
 the root by the hole's size (1 for the first level). Tests: `DiveBlackHoleLookTests`.
 
+## The roped hole (since 2026-12-23)
+The binding bomb and the black hole in one (`RopedHoleHandWeapon`, 1200, Tools tab, tier 5, opens after both branches
+are bought to the end; it takes the place of the two, see `Replaces` in
+[ShopModule](../ShopModule/AGENTS.md); weapon `RopedHoleBomb`: one throw every 20 s, projectile `RopedHoleOrb`). Its
+`RopedHoleOpenExplosion` (no look of its own) is heard by `RopedHole/DiveRopedHole` (on `CrewWallet` in `DiveScene`, all
+numbers there):
+- **The ropes** (`DiveBindingOrb` prefab `DiveRopedHoleOrb`, violet) fly to every breakable rock within 40 m while the hole
+  opens; with no rock around they come back empty, like the binding bomb's.
+- **The haul** (`DiveRopeHaul`, server): 0.32 s after it goes off the ropes jerk the rocks in for 0.45 s. Each goes its own bent
+  way (`DiveHaulPath`) and arrives 4 to 9 m from the centre with its orbit's velocity, so they do not strike each other.
+- **The hole** (`DiveBlackHole.ServerShow`, then `ServerPull`): 27 m and 100 damage a tick for 4 s, the last levels of the
+  black hole's upgrades whatever the thrower has.
+- **The burst:** 0.6 s after it began to close, at its flash, the rocks left fly out and are braked (`Leading/DiveRockBounce`,
+  shared with the binding bomb's bounce). The plain black hole only lets them go.
+
+Tests: `DiveHaulPathTests`. Checked on the host 2026-12-23, set off from code among 40 rocks: up to 111 m/s in, the
+ones left thrown out at 18 m/s and still after about 1 s. Not checked: a throw by hand, two players, a build.
+

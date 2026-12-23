@@ -1,3 +1,5 @@
+using Features.DiveModule.Binding;
+using Features.DiveModule.Leading;
 using UnityEngine;
 
 namespace Features.DiveModule.BlackHole {
@@ -13,6 +15,7 @@ namespace Features.DiveModule.BlackHole {
         private Vector3 _axis;
         private Vector3 _lastSpin;
         private float _seconds;
+        private DiveRockBounce _bounce;
 
         public DiveHeldRock(DiveAsteroidHealth rock, Rigidbody body, DiveBlackHoleSwirl swirl, Vector3 center, Vector3 up) {
             Rock = rock;
@@ -49,9 +52,23 @@ namespace Features.DiveModule.BlackHole {
             Body.angularVelocity = _lastSpin;
         }
 
-        // The hole is closed: the rock drifts on by itself, only its tumbling dies down slowly.
-        public void Calm(float secondsSinceClosed) {
-            if (Body.isKinematic == false)
+        // The closing hole throws it out.
+        public void ThrowOut(Vector3 center, DiveBindingSlamShape burst) {
+            if (Body.isKinematic)
+                return;
+
+            Vector3 offset = Body.position - center;
+            _bounce = new DiveRockBounce(Body, _size, offset == Vector3.zero ? Random.onUnitSphere : offset.normalized, burst);
+        }
+
+        // The hole is closed: the rock drifts on by itself, only its tumbling dies down slowly; one thrown out is braked.
+        public void Calm(float secondsSinceClosed, float deltaTime) {
+            if (Body.isKinematic)
+                return;
+
+            if (_bounce != null)
+                _bounce.Step(secondsSinceClosed, deltaTime);
+            else
                 Body.angularVelocity = _lastSpin * _swirl.SpinLeftAt(secondsSinceClosed);
         }
 
