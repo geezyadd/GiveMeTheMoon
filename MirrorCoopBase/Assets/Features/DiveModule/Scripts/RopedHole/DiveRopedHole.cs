@@ -66,7 +66,7 @@ namespace Features.DiveModule.RopedHole {
         }
 
         private void OnServerExploded(Vector3 center, ExplosionPreset preset, uint throwerNetId) {
-            if (preset != _openingPreset)
+            if (_openingPreset.IsSameAs(preset) == false)
                 return;
 
             _farRocks.ServerKeepAwake(center, _ropeMeters, _ropes.Seconds + 1f);

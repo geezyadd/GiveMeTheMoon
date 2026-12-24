@@ -138,7 +138,7 @@ types.
      WeaponModule), `Features.CustomizationModule`.
   7. `Features.ShopModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`.
-  8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`.
+  8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`, `Features.AbilityModule` (it needs the shop's catalog).
   9. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
   `NetworkModelModule.Editor.Tests`); its file says what they cover. The loop and coop tests in `Assets/Tests` have
@@ -210,7 +210,8 @@ types.
 | [PoiFakeCardsModule](MirrorCoopBase/Assets/Features/PoiFakeCardsModule/AGENTS.md) | the "fake cards" point: a fixed telescope lights a constellation for the seated player only, six plates with charts and card stands; the right card is the point's card, a wrong one a fake that explodes |
 | [ShopModule](MirrorCoopBase/Assets/Features/ShopModule/AGENTS.md) | the station shop, the crew wallet, buying back a dead crewmate |
 | [GrabModule](MirrorCoopBase/Assets/Features/GrabModule/AGENTS.md) | interaction: aim, grab, use, hold to use |
-| [InventoryModule](MirrorCoopBase/Assets/Features/InventoryModule/AGENTS.md) | the player's inventory: 4 slots for hand weapons and tools, the selected slot in the hand, keys 1–4 and the wheel, Q drop / throw, the HUD bar |
+| [InventoryModule](MirrorCoopBase/Assets/Features/InventoryModule/AGENTS.md) | the one tool a player carries in the hand (the drill) and its tile on the HUD, Q drop / throw; no item slots or slot keys since 2026-12-25 |
+| [AbilityModule](MirrorCoopBase/Assets/Features/AbilityModule/AGENTS.md) | the bought abilities (binding bomb, black hole, roped hole) on their own keys (Z / X / C for now): launched at once along the view, a cooldown each, the HUD slots at the bottom left |
 | [CameraModule](MirrorCoopBase/Assets/Features/CameraModule/AGENTS.md) | the camera and the camera shake |
 | [PlayerLifeModule](MirrorCoopBase/Assets/Features/PlayerLifeModule/AGENTS.md) | death, damage, spectator |
 | [Connection](MirrorCoopBase/Assets/Features/Connection/AGENTS.md) | connection, authentication, joining a running session |

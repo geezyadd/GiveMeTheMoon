@@ -89,6 +89,11 @@ namespace Features.ShopModule.Scripts.Systems {
             }
 
             bool isHandWeapon = _shopCatalog.TryGetHandWeapon(entryIndex, out int handWeapon);
+            if (isHandWeapon && ShopToolRule.IsBoughtAbility(_shopCatalog.HandWeapons, upgrades.HandWeaponsBought, _shopCatalog.HandWeapons[handWeapon])) {
+                _runLog.Write("not_bought", buyer.Identity.connectionToClient, $"entry={entryIndex} why=AlreadyBought price={result.Price} balance={wallet.Balance}");
+                return;
+            }
+
             if (isHandWeapon && _shopToolHandout.ServerCanGive(_shopCatalog.HandWeapons[handWeapon], buyer) == false) {
                 _runLog.Write("not_bought", buyer.Identity.connectionToClient, $"entry={entryIndex} why=AlreadyCarried price={result.Price} balance={wallet.Balance}");
                 return;
@@ -106,7 +111,10 @@ namespace Features.ShopModule.Scripts.Systems {
                 upgrades.ServerRecordHandWeapons(ShopHandWeaponsBought.With(upgrades.HandWeaponsBought, handWeapon));
                 _runLog.Write("bought", buyer.Identity.connectionToClient, $"what={_shopCatalog.HandWeapons[handWeapon].Id} price={result.Price} balance={wallet.Balance}");
                 _runLog.Count("spent", buyer.Identity.connectionToClient, result.Price);
-                _shopToolHandout.ServerGive(_shopCatalog.HandWeapons[handWeapon], buyer);
+                // An ability fills its slot from the record alone (AbilityModule); only a tool is handed out.
+                if (_shopCatalog.HandWeapons[handWeapon].IsAbility == false)
+                    _shopToolHandout.ServerGive(_shopCatalog.HandWeapons[handWeapon], buyer);
+
                 return;
             }
 

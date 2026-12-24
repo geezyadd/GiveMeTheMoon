@@ -6,8 +6,8 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.DiveModule.Progress {
-    // The server's record of the crew's way through a dive: a rock of a tier past the open one opens the shop's stock to
-    // it (the light flies from the rock to the shop on every peer), and every earned coin moves the ship's bar.
+    // The server's record of the crew's way through a dive: every broken rock gives experience, and enough of it opens the
+    // shop's next tier (the light flies from the rock to the shop on every peer), and every earned coin moves the ship's bar.
     public sealed class DiveProgress : DiveProgressBridge {
         [SerializeField] private DiveStockTrail _trail;
 
@@ -22,16 +22,24 @@ namespace Features.DiveModule.Progress {
 
         public override void OnStartServer() {
             base.OnStartServer();
-            ServerSetState(new DiveProgressState { OpenTier = _configuration.StartTier, Earned = 0 });
+            ServerSetState(new DiveProgressState { OpenTier = _configuration.StartTier, Earned = 0, Experience = 0 });
         }
 
         [Server]
-        public void ServerReachTier(int tier, Vector3 from, PlayerKey opener) {
-            if (tier <= State.OpenTier)
+        public void ServerAddExperience(int amount, Vector3 from, PlayerKey opener) {
+            if (amount <= 0)
                 return;
 
-            ServerSetOpenTier(tier);
-            _runLog.Write("tier_opened", opener, $"tier={tier} earned={State.Earned}");
+            DiveProgressState state = State;
+            int before = state.OpenTier;
+            state.Experience += amount;
+            state.OpenTier = Mathf.Max(before,
+                DiveExperienceRule.TierAt(_configuration.TierExperience, _configuration.StartTier, state.Experience));
+            ServerSetState(state);
+            if (state.OpenTier == before)
+                return;
+
+            _runLog.Write("tier_opened", opener, $"tier={state.OpenTier} experience={state.Experience} earned={state.Earned}");
             RpcFlyTrail(from);
         }
 

@@ -8,7 +8,7 @@ using Zenject;
 namespace Features.InventoryModule.Scripts {
     // A player's inventory slots (the PlayerInventory model, one per player) and the storage of the player's hand.
     // The hand holds the selected slot's item; every other carried item is stowed by HeldItemRegistry on every peer,
-    // from this model. Only the server changes the slots: a pickup, a slot switch, a throw. A rejoining player starts
+    // from this model. Only the server changes the slots: a pickup, a drop, a throw. A rejoining player starts
     // empty: everything carried drops on leaving. A dead player keeps the slots, with an empty hand.
     public sealed class PlayerInventory : PlayerInventoryBridge, IHeldItemStorage {
         private const float MIN_DIRECTION_SQR_MAGNITUDE = 0.0001f;
@@ -21,8 +21,6 @@ namespace Features.InventoryModule.Scripts {
         private HeldItemRegistry _heldItemRegistry;
         private InventoryConfiguration _inventoryConfiguration;
         private LocalInventoryBindingModel _localInventoryBindingModel;
-
-        public bool CanSwitchSlots => Bound != null && IsHoldingForeignItem() == false;
 
         private InventorySlots Slots =>
             new InventorySlots(Bound.SlotItemNetIds, _inventoryConfiguration.SlotCount, new InventorySelection(Bound.SelectedSlot, Bound.IsStowed));
@@ -67,26 +65,6 @@ namespace Features.InventoryModule.Scripts {
 
         public bool CanStore(Grabbable item) =>
             Bound != null && IsHoldingForeignItem() == false && Slots.FindPickupSlot() != InventorySlots.NO_SLOT;
-
-        // A slot key: the highlight moves at once on this peer, the server confirms or refuses it.
-        public void RequestSelect(int slot) {
-            if (CanSwitchSlots == false || Slots.IsValidSlot(slot) == false)
-                return;
-
-            if (slot != _localInventoryBindingModel.DisplayedSlot)
-                _localInventoryBindingModel.PredictSlot(slot);
-
-            CmdSelectSlot(slot);
-        }
-
-        public void RequestCycle(int steps) {
-            if (CanSwitchSlots == false || Slots.Count <= 1)
-                return;
-
-            int slot = Slots.Cycle(_localInventoryBindingModel.DisplayedSlot, steps);
-            if (slot != _localInventoryBindingModel.DisplayedSlot)
-                RequestSelect(slot);
-        }
 
         public void RequestThrow(Vector3 viewDirection) {
             if (_grab.IsHolding)
@@ -155,20 +133,18 @@ namespace Features.InventoryModule.Scripts {
         protected override void BindCallbacks() {
             base.BindCallbacks();
             Bound.OnSlotItemNetIdsChanged += ApplyCarried;
-            Bound.OnSelectedSlotChanged += OnSelectedSlotChanged;
         }
 
         protected override void ReleaseCallbacks() {
             base.ReleaseCallbacks();
             if (Bound != null) {
                 Bound.OnSlotItemNetIdsChanged -= ApplyCarried;
-                Bound.OnSelectedSlotChanged -= OnSelectedSlotChanged;
             }
 
             _heldItemRegistry.ClearCarried(_grab);
         }
 
-        // A hand holding an item that is in no slot (a ship module) keeps it: no switching, no storing.
+        // A hand holding an item that is in no slot (a ship module) keeps it: no storing.
         private bool IsHoldingForeignItem() =>
             _grab.HeldItemNetId != 0 && Slots.IndexOf(_grab.HeldItemNetId) == InventorySlots.NO_SLOT;
 
@@ -214,21 +190,6 @@ namespace Features.InventoryModule.Scripts {
         private void ApplyCarried() =>
             _heldItemRegistry.SetCarried(_grab, Bound.SlotItemNetIds);
 
-        private void OnSelectedSlotChanged() {
-            if (isLocalPlayer)
-                _localInventoryBindingModel.EndPrediction(Bound.SelectedSlot);
-        }
-
-        [Command]
-        private void CmdSelectSlot(int slot) {
-            if (CanSwitchSlots == false || Slots.IsValidSlot(slot) == false) {
-                TargetRefuseSelection(slot);
-                return;
-            }
-
-            ServerApplySelection(Slots.Select(slot));
-        }
-
         // Thrown along the view: the client sends where it looks, the server gives the item its velocity.
         [Command]
         private void CmdThrow(Vector3 viewDirection) {
@@ -240,9 +201,5 @@ namespace Features.InventoryModule.Scripts {
             _grab.ServerReleaseHeld();
             item.ServerLaunch(velocity);
         }
-
-        [TargetRpc]
-        private void TargetRefuseSelection(int slot) =>
-            _localInventoryBindingModel.EndPrediction(slot);
     }
 }

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using Features.DiveModule.FarRocks;
+using Features.DiveModule.Places;
 using Features.DiveModule.Planet;
 using Features.DiveModule.ShopArrival;
+using Features.RunLogModule.Contracts;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -19,13 +21,17 @@ namespace Features.DiveModule {
         [SerializeField] private DivePlanetRemains _remains;
         [SerializeField] private DiveRockPath _path;
         [SerializeField] private DiveShopArrival _shopArrival;
+        [SerializeField] private DiveAirIslands _islands;
 
         private readonly DiveAsteroidLayout _layout = new();
+        private readonly DivePlacesLayout _placesLayout = new();
+        private IRunLog _runLog;
         private DiveAsteroidFieldConfiguration _configuration;
         private bool _isLaidOut;
 
         [Inject]
-        private void InjectDependencies(DiveAsteroidFieldConfiguration configuration, DiveFieldPlaceModel place) {
+        private void InjectDependencies(DiveAsteroidFieldConfiguration configuration, DiveFieldPlaceModel place, IRunLog runLog) {
+            _runLog = runLog;
             _configuration = configuration;
             place.Centre = transform.position;
         }
@@ -37,10 +43,22 @@ namespace Features.DiveModule {
             _isLaidOut = true;
             List<DiveAsteroidPlacement> placements = null;
             _remains.RunAtRest(() => {
-                placements = _layout.Build(_configuration, transform.position, _spawner.ShapeCount, IsFree);
+                placements = _configuration.Places.IsOn
+                    ? LayPlacesOut()
+                    : _layout.Build(_configuration, transform.position, _spawner.ShapeCount, IsFree);
                 _path.LayOut(_configuration, transform.position, _remains.IsClear);
             });
             _farRocks.ServerFill(placements);
+        }
+
+        private List<DiveAsteroidPlacement> LayPlacesOut() {
+            int seed = _configuration.Places.IsNewEveryRun ? Random.Range(0, int.MaxValue) : _configuration.Seed;
+            int players = NetworkServer.connections.Count;
+            DivePlacesResult result = _placesLayout.Build(_configuration, transform.position, _spawner.ShapeCount, seed,
+                players, IsFree);
+            _islands.ServerSpawn(result.Islands);
+            _runLog.Write("field_laid_out", $"seed={seed} players={players} places={result.PlaceCount} no_room={result.PlacesWithNoRoom} islands={result.Islands.Count} rocks={result.Rocks.Count}");
+            return result.Rocks;
         }
 
         private bool IsFree(Vector3 point, float radius) =>

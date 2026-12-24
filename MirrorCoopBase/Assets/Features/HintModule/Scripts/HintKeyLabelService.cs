@@ -29,6 +29,9 @@ namespace Features.HintModule {
                 HintInput.Grapple => ReadLabel(_inputActions.MovementMap.HandHold),
                 HintInput.ReleaseRope => ReadLabel(_inputActions.MovementMap.Reload),
                 HintInput.Jump => ReadLabel(_inputActions.MovementMap.Jump),
+                HintInput.Ability1 => ReadLabel(_inputActions.MovementMap.Ability1),
+                HintInput.Ability2 => ReadLabel(_inputActions.MovementMap.Ability2),
+                HintInput.Ability3 => ReadLabel(_inputActions.MovementMap.Ability3),
                 HintInput.Look => ReadLabel(_inputActions.MovementMap.Look),
                 HintInput.Move => ReadMoveLabel(_inputActions.MovementMap.Movement),
                 _ => throw new ArgumentOutOfRangeException(nameof(input), input, "No key label for this hint input.")

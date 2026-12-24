@@ -1,4 +1,5 @@
 using System;
+using Features.DiveModule.Places;
 using UnityEngine;
 
 namespace Features.DiveModule {
@@ -18,6 +19,8 @@ namespace Features.DiveModule {
         [Tooltip("On: no chains, every kind is scattered at random evenly through the space of its own range of distances. " +
             "Off: the spirals below and the strays between them.")]
         [SerializeField] private bool _isEvenFill;
+        [Tooltip("The field as separate places of mixed rocks; on, it takes the place of the chains and of the even fill.")]
+        [SerializeField] private DivePlacesSettings _places = new();
         [Header("Chains: spirals of rocks out of the platform to all sides (DiveAsteroidChains)")]
         [Tooltip("How many chains lead out of the platform, spread evenly to all sides, up and down too. The fewer, the " +
             "more rocks each one gets and the clearer its shape.")]
@@ -267,6 +270,7 @@ namespace Features.DiveModule {
         public float ChainStrayShare => _chainStrayShare;
         public float OuterRadius => _outerRadius;
         public bool IsEvenFill => _isEvenFill;
+        public DivePlacesSettings Places => _places;
         public float MinGap => _minGap;
         public float HealthPerMeter => _healthPerMeter;
         public Color BrokenTint => _brokenTint;

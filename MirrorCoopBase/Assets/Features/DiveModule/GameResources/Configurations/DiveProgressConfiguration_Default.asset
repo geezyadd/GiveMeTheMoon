@@ -13,8 +13,13 @@ MonoBehaviour:
   m_Name: DiveProgressConfiguration_Default
   m_EditorClassIdentifier: 
   _startTier: 1
+  _tierExperience: 190000005a000000b400000022010000ae01000076020000700300007e040000dc05000008070000980800008c0a0000e40c0000a00f0000
   _shipGoal: 6000
-  _noticeText: New stock in the shop!
+  _noticeTitle: NEW STOCK
+  _noticeSubtitle: '{0}
+
+    <size=70%>at the gem dealer</size>'
+  _noticeMostNames: 3
   _noticeSeconds: 3.5
   _trailSeconds: 1.6
   _trailArcShare: 0.2

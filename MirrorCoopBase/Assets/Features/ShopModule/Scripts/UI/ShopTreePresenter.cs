@@ -101,11 +101,13 @@ namespace Features.ShopModule.Scripts.UI {
             state != ShopTreeNodeState.Hidden && tree.Nodes[index].Tier > _stock.StartTier
             && _newStock.IsSeen(tree.name, index) == false;
 
-        // A bought hand weapon can be bought again once the player no longer carries it: in place of a lost one.
+        // A bought hand weapon can be bought again once the player no longer carries it: in place of a lost one. An ability
+        // is bought once.
         private ShopTreeNodeDisplay HandWeaponDisplay(ShopTreeNode node, ShopTreeNodeState state, bool isNew) {
             HandWeaponDefinition weapon = node.HandWeapon;
             bool isAffordable = _walletModel.Balance >= weapon.Price;
             bool isSold = ShopToolRule.CanBuy(weapon.Price, _carriedTools.Has(weapon))
+                && ShopToolRule.IsBoughtAbility(_shopCatalog.HandWeapons, _ownUpgrades.Levels.HandWeaponsBought, weapon) == false
                 && ShopToolRule.IsReplaced(_shopCatalog.HandWeapons, _ownUpgrades.Levels.HandWeaponsBought, weapon) == false;
             return new ShopTreeNodeDisplay(weapon.DisplayName, node.Icon, node.Accent, 0,
                 isSold ? FormatPrice(weapon.Price) : string.Empty,

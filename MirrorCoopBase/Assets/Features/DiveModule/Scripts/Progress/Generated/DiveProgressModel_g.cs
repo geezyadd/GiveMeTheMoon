@@ -9,20 +9,26 @@ namespace Features.DiveModule.Progress.Generated {
     public sealed class DiveProgressModel : NetworkModelBase, IReadOnlyDiveProgressModel {
         public int OpenTier { get; private set; }
         public int Earned { get; private set; }
+        public int Experience { get; private set; }
 
         public event Action OnOpenTierChanged;
         public event Action OnEarnedChanged;
+        public event Action OnExperienceChanged;
 
         internal void ApplyState(DiveProgressState state) {
             bool openTierChanged = EqualityComparer<int>.Default.Equals(OpenTier, state.OpenTier) == false;
             bool earnedChanged = EqualityComparer<int>.Default.Equals(Earned, state.Earned) == false;
+            bool experienceChanged = EqualityComparer<int>.Default.Equals(Experience, state.Experience) == false;
             OpenTier = state.OpenTier;
             Earned = state.Earned;
+            Experience = state.Experience;
             if (openTierChanged)
                 OnOpenTierChanged?.Invoke();
             if (earnedChanged)
                 OnEarnedChanged?.Invoke();
-            if (openTierChanged || earnedChanged)
+            if (experienceChanged)
+                OnExperienceChanged?.Invoke();
+            if (openTierChanged || earnedChanged || experienceChanged)
                 RaiseChanged();
         }
     }

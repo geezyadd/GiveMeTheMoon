@@ -133,6 +133,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.DiveModule.DiveFieldPlaceModel>().AsSingle();
             Container.Bind<Features.UpgradeModule.UpgradeRunModel>().AsSingle();
             Container.Bind<Features.UpgradeModule.OwnUpgradesModel>().AsSingle();
+            Container.Bind<Features.AbilityModule.LocalAbilitiesModel>().AsSingle();
             Features.DiveModule.Generated.PlayerCrystalsModelInstaller.Install(Container);
             PlayerProfileModelInstaller.Install(Container);
             PlayerVoiceModelInstaller.Install(Container);

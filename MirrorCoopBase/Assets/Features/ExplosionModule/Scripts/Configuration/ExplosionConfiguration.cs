@@ -28,8 +28,7 @@ namespace Features.ExplosionModule.Configuration {
         public ExplosionGroundSettings Ground =>
             new(_groundLayers, _groundProbeDistance, _groundMaxSlopeDegrees, _groundFlatTolerance);
 
-        // Matched by the asset's name, not by reference: in a player build a preset referenced from a scene object or a
-        // weapon asset is a copy of its own, apart from the one this configuration loads from Addressables.
+        // A copy of a listed preset counts as it (ExplosionPreset.IsSameAs).
         public int IndexOf(ExplosionPreset preset) {
             if (preset == null)
                 return -1;
@@ -39,7 +38,7 @@ namespace Features.ExplosionModule.Configuration {
                 return index;
 
             for (int i = 0; i < _presets.Count; i++)
-                if (_presets[i] != null && string.Equals(_presets[i].name, preset.name, System.StringComparison.Ordinal))
+                if (preset.IsSameAs(_presets[i]))
                     return i;
 
             return -1;

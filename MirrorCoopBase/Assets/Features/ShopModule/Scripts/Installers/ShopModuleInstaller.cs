@@ -16,6 +16,7 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.Bind<IShopPurchaseService>().To<ShopPurchaseService>().AsSingle();
             Container.Bind<IShopTreeService>().To<ShopTreeService>().AsSingle();
             Container.BindInterfacesTo<ShopStock>().AsSingle();
+            Container.Bind<Features.DiveModule.Progress.IDiveStockNews>().To<ShopStockNews>().AsSingle();
             Container.BindInterfacesAndSelfTo<OwnCarriedTools>().AsSingle();
             Container.Bind<IShopItemStatsService>().To<ShopItemStatsService>().AsSingle();
             Container.Bind<IShopItemSpawnService>().To<ShopItemSpawnService>().AsSingle();

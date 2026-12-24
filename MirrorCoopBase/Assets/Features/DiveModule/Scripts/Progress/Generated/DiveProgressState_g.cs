@@ -8,9 +8,10 @@ namespace Features.DiveModule.Progress.Generated {
     public struct DiveProgressState : IEquatable<DiveProgressState> {
         public int OpenTier;
         public int Earned;
+        public int Experience;
 
         public bool Equals(DiveProgressState other) {
-            return EqualityComparer<int>.Default.Equals(OpenTier, other.OpenTier) && EqualityComparer<int>.Default.Equals(Earned, other.Earned);
+            return EqualityComparer<int>.Default.Equals(OpenTier, other.OpenTier) && EqualityComparer<int>.Default.Equals(Earned, other.Earned) && EqualityComparer<int>.Default.Equals(Experience, other.Experience);
         }
 
         public override bool Equals(object obj) =>
@@ -20,6 +21,7 @@ namespace Features.DiveModule.Progress.Generated {
             HashCode hash = new HashCode();
             hash.Add(OpenTier);
             hash.Add(Earned);
+            hash.Add(Experience);
             return hash.ToHashCode();
         }
     }

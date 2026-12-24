@@ -9,6 +9,9 @@ namespace Features.HintModule {
         Move = 5,
         Look = 6,
         ReleaseRope = 7,
-        Jump = 8
+        Jump = 8,
+        Ability1 = 9,
+        Ability2 = 10,
+        Ability3 = 11
     }
 }

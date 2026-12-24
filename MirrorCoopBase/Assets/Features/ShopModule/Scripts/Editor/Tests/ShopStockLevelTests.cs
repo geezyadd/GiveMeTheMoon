@@ -1,0 +1,77 @@
+using System.Collections.Generic;
+using System.Linq;
+using Features.DiveModule.Progress;
+using Features.ShopModule.Scripts.Configurations;
+using Features.ShopModule.Scripts.Core;
+using NUnit.Framework;
+using UnityEditor;
+
+namespace Features.ShopModule.Editor.Tests {
+    // The shop's trees against the levels the crew's experience opens.
+    public sealed class ShopStockLevelTests {
+        private DiveProgressConfiguration _progress;
+        private List<ShopTreeDefinition> _trees;
+
+        private int LastTier => _progress.StartTier + _progress.TierExperience.Count;
+
+        [SetUp]
+        public void SetUp() {
+            _progress = LoadAll<DiveProgressConfiguration>().Single();
+            _trees = LoadAll<ShopTreeDefinition>().ToList();
+        }
+
+        [Test]
+        public void EveryLevelNeedsMoreExperienceThanTheOneBefore() {
+            for (int i = 1; i < _progress.TierExperience.Count; i++)
+                Assert.Greater(_progress.TierExperience[i], _progress.TierExperience[i - 1]);
+        }
+
+        [Test]
+        public void EveryLevelOpensSomethingAndNothingIsOutOfReach() {
+            HashSet<int> tiers = _trees.SelectMany(tree => tree.Nodes).Select(node => node.Tier).ToHashSet();
+
+            for (int tier = _progress.StartTier + 1; tier <= LastTier; tier++)
+                Assert.IsTrue(tiers.Contains(tier), $"level {tier} opens nothing");
+            Assert.LessOrEqual(tiers.Max(), LastTier);
+        }
+
+        [Test]
+        public void ALevelBringsAtMostOneNewToy() {
+            foreach (IGrouping<int, ShopTreeNode> level in _trees.SelectMany(tree => tree.Nodes)
+                         .Where(node => node.Tier > _progress.StartTier && (node.IsHandWeapon || node.Level == 1))
+                         .Where(IsAToy).GroupBy(node => node.Tier))
+                Assert.AreEqual(1, level.Count(), $"level {level.Key}");
+        }
+
+        [Test]
+        public void ANodeNeverOpensBeforeTheOnesItWaitsFor() {
+            foreach (ShopTreeDefinition tree in _trees)
+                foreach (ShopTreeNode node in tree.Nodes)
+                    foreach (int before in node.OpensAfter)
+                        Assert.GreaterOrEqual(node.Tier, tree.Nodes[before].Tier, tree.name);
+        }
+
+        [Test]
+        public void EveryLevelHasNamesToTell() {
+            ShopStockNews news = new(LoadAll<ShopCatalog>().Single());
+
+            for (int tier = _progress.StartTier + 1; tier <= LastTier; tier++)
+                Assert.IsNotEmpty(DiveStockNewsText.Of(news.NamesOpened(tier - 1, tier), _progress.NoticeMostNames), $"level {tier}");
+        }
+
+        [Test]
+        public void ManyNamesAreCutShort() {
+            Assert.AreEqual("Rope", DiveStockNewsText.Of(new[] { "Rope" }, 3));
+            Assert.AreEqual("A, B and 2 more", DiveStockNewsText.Of(new[] { "A", "B", "C", "D" }, 2));
+        }
+
+        // Something new to play with; the rest are better numbers of what the crew has.
+        private static bool IsAToy(ShopTreeNode node) =>
+            node.IsHandWeapon || node.Upgrade.Id is "drill-beam" or "drill-ricochet" or "drill-ricochet-split" or "backpack"
+                or "drill-drones" or "collector-drones";
+
+        private static IEnumerable<T> LoadAll<T>() where T : UnityEngine.Object =>
+            AssetDatabase.FindAssets("t:" + typeof(T).Name)
+                .Select(guid => AssetDatabase.LoadAssetAtPath<T>(AssetDatabase.GUIDToAssetPath(guid)));
+    }
+}

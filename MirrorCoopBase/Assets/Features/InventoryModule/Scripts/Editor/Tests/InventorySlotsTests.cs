@@ -2,7 +2,7 @@ using Features.InventoryModule.Scripts;
 using NUnit.Framework;
 
 namespace Features.InventoryModule.Editor.Tests {
-    // The slot rules: where a pickup goes, what a slot key does, the wheel's wrap and the hand item.
+    // The slot rules: where a pickup goes and which item is in which slot.
     public sealed class InventorySlotsTests {
         private const int SLOT_COUNT = 4;
         private const uint PISTOL = 11;
@@ -37,57 +37,6 @@ namespace Features.InventoryModule.Editor.Tests {
             Assert.AreEqual(0, slots.FindPickupSlot());
             Assert.AreEqual(0u, slots.HandItemNetId);
         }
-
-        [Test]
-        public void WhenAnotherSlotIsSelected_ThenItsItemIsInTheHand() {
-            InventorySlots slots = Slots(new uint[] { PISTOL, ROCKET_LAUNCHER, 0, 0 }, 0, false);
-
-            InventorySelection selection = slots.Select(1);
-
-            Assert.AreEqual(1, selection.Slot);
-            Assert.IsFalse(selection.IsStowed);
-            Assert.AreEqual(ROCKET_LAUNCHER, slots.HandItemNetIdFor(selection));
-        }
-
-        [Test]
-        public void WhenAnotherSlotIsSelectedFromAStowedOne_ThenItsItemIsShown() =>
-            Assert.IsFalse(Slots(new uint[] { PISTOL, WRENCH, 0, 0 }, 0, true).Select(1).IsStowed);
-
-        [Test]
-        public void WhenTheSelectedSlotIsPressedAgain_ThenItsItemIsStowedAndTheHandIsEmpty() {
-            InventorySlots slots = Slots(new uint[] { PISTOL, 0, 0, 0 }, 0, false);
-
-            InventorySelection selection = slots.Select(0);
-
-            Assert.IsTrue(selection.IsStowed);
-            Assert.AreEqual(0u, slots.HandItemNetIdFor(selection));
-        }
-
-        [Test]
-        public void WhenAStowedSlotIsPressedAgain_ThenItsItemIsBackInTheHand() {
-            InventorySlots slots = Slots(new uint[] { PISTOL, 0, 0, 0 }, 0, true);
-
-            InventorySelection selection = slots.Select(0);
-
-            Assert.IsFalse(selection.IsStowed);
-            Assert.AreEqual(PISTOL, slots.HandItemNetIdFor(selection));
-        }
-
-        [Test]
-        public void WhenAnEmptySelectedSlotIsPressedAgain_ThenNothingChanges() {
-            InventorySelection selection = Slots(new uint[] { 0, PISTOL, 0, 0 }, 0, false).Select(0);
-
-            Assert.AreEqual(0, selection.Slot);
-            Assert.IsFalse(selection.IsStowed);
-        }
-
-        [Test]
-        public void WhenTheWheelTurnsPastTheLastSlot_ThenItWrapsToTheFirst() =>
-            Assert.AreEqual(0, Slots(new uint[4], 3, false).Cycle(3, 1));
-
-        [Test]
-        public void WhenTheWheelTurnsBeforeTheFirstSlot_ThenItWrapsToTheLast() =>
-            Assert.AreEqual(3, Slots(new uint[4], 0, false).Cycle(0, -1));
 
         [Test]
         public void WhenAnItemIsLookedUp_ThenItsSlotIsFoundAndAnEmptyIdIsInNoSlot() {

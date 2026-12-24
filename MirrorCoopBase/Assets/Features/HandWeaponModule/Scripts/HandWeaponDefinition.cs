@@ -3,7 +3,8 @@ using Features.WeaponModule.Scripts.Definitions;
 using UnityEngine;
 
 namespace Features.HandWeaponModule.Scripts {
-    // The single description of one weapon carried in the hand: what the shop sells and which weapon it fires.
+    // The single description of one weapon carried in the hand, or of an ability launched with a key
+    // (AbilityModule): what the shop sells and which weapon it fires.
     [CreateAssetMenu(menuName = "Game/Hand Weapon Definition", fileName = "HandWeaponDefinition")]
     public sealed class HandWeaponDefinition : ScriptableObject {
         [Tooltip("Stable id: never rename it once it is used.")]
@@ -16,6 +17,8 @@ namespace Features.HandWeaponModule.Scripts {
         [SerializeField] private WeaponDefinition _weapon;
         [Tooltip("Hand weapons this one takes the place of: once it is bought the buyer's go away and are not sold to them again.")]
         [SerializeField] private HandWeaponDefinition[] _replaces = System.Array.Empty<HandWeaponDefinition>();
+        [Tooltip("The ability slot (0: the first key) it fills once it is bought; it is then never held, a press launches it. -1: a weapon for the hand.")]
+        [SerializeField, Min(-1)] private int _abilitySlot = -1;
         [Tooltip("What the crosshair's ray can rest on; the shot flies from the muzzle to that point. Use the weapon's hit layers.")]
         [SerializeField] private LayerMask _crosshairLayers;
         [Tooltip("The point of the weapon the hand holds (the middle of the grip), in the weapon model's frame (right, up, forward): it sits in the holder's palm.")]
@@ -40,6 +43,9 @@ namespace Features.HandWeaponModule.Scripts {
         public HandWeaponItem ItemPrefab => _itemPrefab;
         public WeaponDefinition Weapon => _weapon;
         public IReadOnlyList<HandWeaponDefinition> Replaces => _replaces;
+        public bool IsAbility => _abilitySlot >= 0;
+        public int AbilitySlot => _abilitySlot;
+        public float CooldownSeconds => _weapon.ShotsPerSecond > 0f ? 1f / _weapon.ShotsPerSecond : 0f;
         public LayerMask CrosshairLayers => _crosshairLayers;
         public Vector3 GripOffset => _gripOffset;
         public float MinAimDistance => _minAimDistance;

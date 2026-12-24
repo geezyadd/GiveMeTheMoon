@@ -1,7 +1,7 @@
 using System;
 
 namespace Features.ShopModule.Scripts.Core {
-    // How far the shop's stock is open: the rock tier the crew has reached in a dive.
+    // How far the shop's stock is open: the level the crew's experience has reached in a dive.
     public interface IShopStock {
         // Shop nodes of a higher tier are hidden.
         public int OpenTier { get; }

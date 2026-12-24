@@ -19,7 +19,40 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   the object (`DiveAsteroidLayout`) and puts every asteroid into the list of far rocks (see "Far rocks are data"); those
   near a player become objects in the field's scene from there (the lobby can still be the active scene). Not in `OnStartServer` / `Start`: Mirror starts a scene object before the scene context injects
   it, and `Start` runs before Mirror spawns it.
-- **The field is four spirals of rocks (since 2026-12-20; before that day's change ten straight chains, whose far rocks
+- **The field is separate places with empty space between them (since 2026-12-25, `Places` > `Is On` in the field configuration;
+  off gives the spirals below back).** Why: in the playtest nobody left the platform, about a whole run's crystals lay within 140 m, and
+  small-to-big belts looked like a pattern. `DivePlacesLayout` (pure, `Scripts/Places`):
+  - A **place kind** is data (`DivePlaceKind`): a shape (`Heap`, `Bow` ending at the big rock, `Ring`, `Spiral` round it), one big rock and
+    other rocks of **mixed sizes**, the gap, its distance from the platform, how many a crew of two gets and how many more each further player adds.
+    12 kinds, 70 places for two players, 80 for four, about 1 320 / 1 440 rocks with the greys (and 900 props): **as many of every
+    size as the spirals had** (about T0 60, T1 70, T2 110, T3 95, T4 55, T5 25, seeds 330, grey 438) plus the `First crumbs` below, only mixed and moved apart. A first try with
+    870 rocks and few big ones looked bare: the big ones fill the space. Rocks of a place are never sorted by size.
+  - Places go in from the nearest out, each `Empty Space` 14 to 40 m from one already there, on the emptiest side: from every place the
+    next one is in sight. Space is measured between rocks (`DivePlaceGroup`), not between the balls round the places.
+  - `Spread` (`DivePlaceSpread`): the shape's line bends in long waves and every rock lies up to so many metres beside it, 4 to 18 m by kind; with none the
+    bridges looked drawn with a ruler.
+  - `Near Rocks` / `Near Distance`: 260 props more, only 26-120 m from the platform, about 260 under 110 m in all, 16 m from one to the
+    next: the unbreakable anchors to fly along once the small rocks there are gone.
+  - `Strewn Rocks`: about 40 single crystal rocks anywhere between the places. `DiveFieldGrid` finds the near rocks, a field is laid out in 0.06 to 0.1 s.
+  - **`First crumbs`** (9 heaps at 36-68 m, 2 more per further player): small rocks and T1 with a T2 now and then, for the first upgrades. The crew may
+    not buy rope or air first, so what a basic tank and rope reach has to be enough: within 70 m about 110 rocks worth 800, for four 155 worth 1 150.
+  - What lies near is worth little on purpose (a rock with all its pieces, two players): under 110 m about 1 750, 110-180 m about 1 900,
+    180-260 m about 12 000, farther some 73 000 (the spirals: 3 900 under 110 m, 7 700 at 110-180 m). A broken big rock leaves small ones, so far places hold small rocks too.
+  - **Props (since 2026-12-25, `Prefabs/Props`, models in `Global/Packages/PLX/Props01`):** two fridges, two rails, a trestle, a cone, four signs hang among
+    the rocks, 900 (130 and 390 were met too seldom), to hook and fly along; the greys stay. A prop is a grey rock with another look: an unbreakable size
+    class of its own at the end of `Size Classes` (count, length, mass) and its prefab in the spawner's `Shape Sets`, so the rope, the
+    sync, the rest and the far drawing are the rocks'. Prefabs are 1 m on their longest side, so the class's size is
+    the real length: 1.5 of the artist's metres for all, one share, never one prop alone. `Keeps Colours` on its `DiveAsteroidDamageTint` keeps the grey off.
+    A new prop: prefab, class, shape set, `spawnPrefabs` in `GlobalScene`; `DivePropPrefabTests` holds the rules.
+  - **The fridges' doors dangle (`DivePropDoor`), on every peer by itself, not synced:** an unseen body on a `HingeJoint` (0-125 degrees)
+    swings outside the prop's hierarchy, the seen door copies its angle, so it stays on its hinges on a client too. The door has no collider: the fridge is
+    one box, an open door goes through a player. Farther than `Swing Distance` (50 m) from the camera, and as a far rock, the doors are shut: 122 of them swinging took 1.3 ms a frame.
+  - Grey unbreakable rocks (`Grey Share` 1: all of their counts) hang in the empty space for the rope.
+  - `Is New Every Run`: another field each run; the seed is in the run log (`field_laid_out`). Off: always the field's `Seed`.
+  - **Islands with air (a trial, may go again):** `Island Count` 4 at 140-380 m, `DiveAirIsland.prefab` (the start platform's island, an overboard
+    area with no return point, a 22 m air bubble), spawned by `DiveAirIslands`. Checked on the host: gravity holds, the tank refills.
+  - Not checked: a client, the feel of the distances, the crystals' value against the prices.
+- **Before that, and with the places off, the field is four spirals of rocks (since 2026-12-20; before that day's change ten straight chains, whose far rocks
   hid behind the near ones seen from the station, and first an even ball, which looked like noise).**
   `DiveAsteroidChains` (pure) gives the axes: `Chain Count` directions out of the platform, each next one turned by the
   golden angle and at another height, up to `Chain Max Height` (about 49 degrees) up and down. `DiveAsteroidSpiral`
@@ -461,22 +494,30 @@ their line), `DiveCrystalPathTests` (the throw
 slows down, the crystal backs off first and ends in the player, ever faster), `CrystalPocketRuleTests` (what fits, what is left after a sale), `DiveCrystalCountModelTests` (the counter grows with the arriving crystals and ends at the pocket), `DiveCrystalPitchClimbTests` (each crystal higher up to the limit, over after a pause), `DiveCrystalBeatTests` (the bounce swings both ways, dies
 down and keeps the volume, the glow is full on the break and at the player).
 
-## Progress: rock tiers open the shop, the ship's bar (since 2026-12-22)
-The crew's way through a dive, one shared atomic model `DiveProgress` (`OpenTier`, `Earned`; definition
+## Progress: experience opens the shop, the ship's bar (since 2026-12-22, experience since 2026-12-25)
+The crew's way through a dive, one shared atomic model `DiveProgress` (`OpenTier`, `Earned`, `Experience`; definition
 `NetworkModelModule/GameResources/Definitions/DiveProgress.asset`, code in `Scripts/Progress`), its bridge `DiveProgress` on
 the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_Default`.
-- A run begins with the shop open to `Start Tier` (1). A rock kind's `Shop Tier` (size class, T2 2, T3 3, T4 4, 0 for the
-  rest): the first rock of it broken (`DiveCrystalReward`) opens the shop's stock up to that tier for the whole crew
-  (`ServerReachTier`, run log `tier_opened`), and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
+- **Experience, not rock tiers, opens the shop (since 2026-12-25; until then the first broken rock of a tier did, but a
+  playtest showed nobody goes for bigger rocks while small ones are left).** Every broken rock, a drone's too, gives the
+  crew its size class's `Experience` (`DiveCrystalReward` → `ServerAddExperience`): T0 and Seed 1, T1 4, T2 10, T3 30, T4 80,
+  T5 200, grey ones 0. A run begins at `Start Tier` (1); `Tier Experience` holds the run's whole experience for each next tier
+  (25, 90, 180 ... 4 000: 15 tiers, set from that playtest's log, two players, about 3 minutes a tier; more players go
+  faster). The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
+  and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
   `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer: a smoky wisp and a bright wavy core (two
   trails on Vefects' trail textures 04 and 03) and sparks.
-- `DiveStockNotice` in `GameHudWindow`: a banner "NEW STOCK" / "at the gem dealer" above the middle of the screen (Poppins of the menu with a purple glow, materials `DiveStockNoticeTitle` / `Subtitle`; it rises into place from below, the subtitle follows the title, then it rises on and fades),
+- `DiveStockNotice` in `GameHudWindow`: a banner "NEW STOCK" / the names of what this level brought (`IDiveStockNews`, answered by ShopModule's `ShopStockNews`; at most `Notice Most Names` 3, "and N more") / "at the gem dealer" above the middle of the screen (Poppins of the menu with a purple glow, materials `DiveStockNoticeTitle` / `Subtitle`; it rises into place from below, the subtitle follows the title, then it rises on and fades),
   for `Notice Seconds` 3.5 (a text the user asked for until there are effects); not for the tier a run starts with or a late joiner's.
 - `DiveShipBar` in `GameHudWindow`: at the top of the screen in the banner's style ("SHIP" with the purple glow, a thin violet line that fills, the sums under it), all money earned in the run (`CrewWallet.ServerEarn`
   adds it, sales and debug money alike; purchases do not take it back) against `Ship Goal` (6 000, a guess for about an
   hour). The trader promised the crew a ship once the bar is full; nothing happens yet when it is.
+- **Big rocks pay more (since 2026-12-25):** a crystal of T2 6 (was 3), T3 15 (was 5), T4 32 (was 8), T5 60 (was 12); T0 1
+  and T1 2 as before. For the same drilling a big rock paid 5 to 10 times less than T0, so nobody drilled them.
+- `DiveExperienceBar` in `GameHudWindow` (the level and the experience to the next one) is switched off since 2026-12-25: the players
+  do not see experience, on the user's word; the object is kept.
 - ShopModule hides tree nodes of tiers not open yet and lets new ones blink (see its file).
-- Checked on the host: start tier 1, a T2 rock broken by code opens tier 2, the notice and the bar show. Two players not checked.
+- Checked on the host 2026-12-25: rocks broken by code open tiers 2 and 3, the notice shows. Two players not checked.
 
 ## The long field (since 2026-12-22)
 `DiveAsteroidFieldConfiguration_Default` reaches 450 m (was 140) and is played outward, a tier per belt (distance share of
@@ -487,7 +528,8 @@ prefabs scaled up until there is art). Counts: T2 55, T3 45, T4 24 (were 45 / 24
   prefab: the far belts are mixed with rocks that break at once, so a strong drill feels strong.
 - `Anchor`: 110 grey rocks (3.5-6 m, mass 200 000) all over 0.08-1, `Is Unbreakable`: hits, landings and damage do
   nothing to them (`DiveAsteroidHealth`), they are painted `Unbreakable Color` (`DiveAsteroidDamageTint.Replace`); they are
-  only there to hook the rope on and walk on on the way out.
+  only there to hook the rope on and walk on on the way out. Since 2026-12-24 the plain grey `Small` and `Medium` rocks (no
+  crystals in them) are unbreakable too: they looked like anchors but broke, so nobody could tell what an anchor is.
 - About 600 rocks in all (was about 270); in the editor the host ran at about 40 frames a second with them.
 - The scene's fog (exponential squared, 0.008) hides most of what is past 200 m.
 - The rope's 200 m / 300 m levels, the tank's 90 s / 120 s and the backpack's 48 come with tiers 3 and 4 (UpgradeModule,
@@ -512,9 +554,8 @@ Checked on the host by a reported hit (two rocks hopped on and broken); not chec
 players. The bolt is instantiated, not pooled.
 
 ## The binding bomb (since 2026-12-22)
-An orb wound with rope, thrown by hand (`BindingBombHandWeapon`, 300, Tools tab, tier 3; weapon `BindingBomb`: one throw
-every 10 s). It is no gun: `ThrownOrbFeel` (WeaponModule) swings the arm, the orb is gone from the hand and grows back
-while the cooldown runs; no muzzle flash, shot sound, blast effect, shake or sound (2026-12-22, was the grenade
+An orb wound with rope, an ability on its own key since 2026-12-25 (was thrown by hand; [AbilityModule](../AbilityModule/AGENTS.md);
+`BindingBombHandWeapon`, 300, Tools tab; weapon `BindingBomb`: one throw every 10 s). No muzzle flash, shot sound, blast effect, shake or sound (2026-12-22, was the grenade
 launcher's). The projectile `BindingBombOrb` flies straight, with no gravity, and goes off where it hits or after 1.5 s,
 27 m. What it sets off is `BindingPullExplosion` (DiveModule `Configurations`): a preset with `Pulls In` on
 (ExplosionModule) and no look of its own, radius 14 m (this one never grows): its wave drags items and crewmates in to the centre (they lie limp
@@ -525,7 +566,7 @@ launcher's). The projectile `BindingBombOrb` flies straight, with no gravity, an
   (`Taut Seconds` 0.1), then are jerked in within `Tug Seconds` (0.2, was 0.4), faster and faster, at most 260 m/s (was
   70, then 160: too slow for the longer reach), so all of them strike at one moment at full speed (`DiveBindingTug`). They stop touching each other and the orb,
   not inside each other (`DiveBindingHuddle`, rocks as balls). After `Squeeze Seconds` (0.05) each takes the
-  thrower's `binding-damage` (80 / 160 / 320); one that is still whole flies back the way it came at `Bounce Speed` (26 m/s, big ones slower), tumbling, braked
+  thrower's `binding-damage` (200 / 450 / 1200 since 2026-12-25: a level breaks T1, T2, T3 at one blow; was 80 / 160 / 320; a vein under the blow does not swallow it); one that is still whole flies back the way it came at `Bounce Speed` (26 m/s, big ones slower), tumbling, braked
   over `Bounce Seconds`. Until 0.3 s after the blow the rocks pass through each other and the bomb's own wave does not
   throw them (`Leading/DiveRockGroup`, shared with the black hole).
 - **On every peer** (`DiveBindingOrb`, prefab `DiveBindingOrb`): the orb stays where it went off, swells, throws the
@@ -538,12 +579,15 @@ launcher's). The projectile `BindingBombOrb` flies straight, with no gravity, an
 
 Tests: `DiveBindingTests`. Checked on the host 2026-12-23: 11 rocks at 50 to 90 m/s together 0.45 s after it goes off, 7 broke, the other 4 bounced
 off at 19 m/s and stopped about 5 m out. Not checked: two players, a crewmate pulled in, a throw by hand. 
+**Presets are compared with `ExplosionPreset.IsSameAs`, never by reference (since 2026-12-24)**: the scenes and the
+configurations are separate Addressables bundles, so a build has two copies of a preset; compared by reference, the ropes, the
+black hole and the roped hole never started in a build (only the bomb's own wave pulled), while the editor was fine.
 **Its and the black hole's upgrades (since 2026-12-23)** are the thrower's own, two levels of radius and two of damage
 each (200 / 400, tiers 3 / 4). An explosion carries the net id of whoever fired it (`IExplosionService.ServerExploded`),
 `Leading/DiveThrowerUpgrades` reads that player's `PlayerUpgrades`; with nobody (the debug window) the first level counts.
 
 ## The black hole (since 2026-12-22)
-A dark ringed orb thrown the same way (`BlackHoleHandWeapon`, 400, was 600; Tools tab, tier 3, was 4; a branch of its own beside the binding bomb; weapon
+A dark ringed orb launched the same way (`BlackHoleHandWeapon`, 400, was 600; Tools tab, tier 3, was 4; a branch of its own beside the binding bomb; weapon
 `BlackHoleBomb`: one throw every 15 s, projectile `BlackHoleOrb`). Its `BlackHoleOpenExplosion` (no look of its own) opens
 a hole: `BlackHole/DiveBlackHole` (on the `CrewWallet` object in `DiveScene`) shows `DiveBlackHoleView` on every peer
 (see "Its look" below), and for `Open Seconds` (4) on the

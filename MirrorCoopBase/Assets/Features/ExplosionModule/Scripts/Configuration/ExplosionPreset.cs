@@ -92,6 +92,11 @@ namespace Features.ExplosionModule.Configuration {
         public EventReference Sound => _sound;
         public float MaxSoundDistance => _maxSoundDistance;
 
+        // The same kind of explosion, by the asset's name and not by reference: in a player build a preset referenced from a
+        // scene, a prefab or a weapon asset is a copy of its own, apart from the one another bundle holds.
+        public bool IsSameAs(ExplosionPreset other) =>
+            other != null && (other == this || string.Equals(other.name, name, System.StringComparison.Ordinal));
+
         // One of the ground effects at random; null when there is none.
         public VfxDefinition PickGroundEffect() =>
             _groundEffects.Length > 0 ? _groundEffects[Random.Range(0, _groundEffects.Length)] : null;

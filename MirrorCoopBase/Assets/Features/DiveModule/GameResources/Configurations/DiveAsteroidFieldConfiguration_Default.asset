@@ -16,6 +16,261 @@ MonoBehaviour:
   _innerRadius: 20
   _outerRadius: 450
   _isEvenFill: 0
+  _places:
+    _isOn: 1
+    _isNewEveryRun: 1
+    _emptySpace: {x: 14, y: 40}
+    _greyShare: 1
+    _strewnRocks:
+    - _className: Crystal T0
+      _count: {x: 8, y: 12}
+    - _className: Crystal Seed
+      _count: {x: 12, y: 18}
+    - _className: Crystal T1
+      _count: {x: 6, y: 8}
+    - _className: Crystal T2
+      _count: {x: 7, y: 9}
+    _strewnDistance: {x: 55, y: 440}
+    _nearRocks:
+    - _className: Riviera fridge
+      _count: {x: 34, y: 34}
+    - _className: Grove fridge
+      _count: {x: 34, y: 34}
+    - _className: Short rail
+      _count: {x: 28, y: 28}
+    - _className: Long rail
+      _count: {x: 28, y: 28}
+    - _className: Trestle
+      _count: {x: 28, y: 28}
+    - _className: Cone
+      _count: {x: 20, y: 20}
+    - _className: No falling sign
+      _count: {x: 22, y: 22}
+    - _className: Road ends sign
+      _count: {x: 22, y: 22}
+    - _className: Falling rocks sign
+      _count: {x: 22, y: 22}
+    - _className: Parking sign
+      _count: {x: 22, y: 22}
+    _nearDistance: {x: 26, y: 120}
+    _kinds:
+    - _name: First crumbs
+      _shape: 0
+      _bigRock: 
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 6, y: 8}
+      - _className: Crystal Seed
+        _count: {x: 2, y: 4}
+      - _className: Crystal T1
+        _count: {x: 3, y: 4}
+      - _className: Crystal T2
+        _count: {x: 0, y: 2}
+      _gap: 5
+      _spread: 4
+      _distance: {x: 36, y: 68}
+      _count: 9
+      _countPerExtraPlayer: 2
+    - _name: Nest
+      _shape: 0
+      _bigRock: Crystal T2
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 2, y: 4}
+      - _className: Crystal Seed
+        _count: {x: 5, y: 7}
+      - _className: Crystal T1
+        _count: {x: 1, y: 2}
+      _gap: 5
+      _spread: 4
+      _distance: {x: 45, y: 85}
+      _count: 5
+      _countPerExtraPlayer: 1
+    - _name: Little bow
+      _shape: 1
+      _bigRock: Crystal T1
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 3, y: 4}
+      - _className: Crystal Seed
+        _count: {x: 4, y: 6}
+      - _className: Crystal T1
+        _count: {x: 1, y: 1}
+      _gap: 6
+      _spread: 8
+      _distance: {x: 45, y: 95}
+      _count: 4
+      _countPerExtraPlayer: 0.5
+    - _name: Guarded giant
+      _shape: 2
+      _bigRock: Crystal T3
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 3, y: 3}
+      - _className: Crystal T1
+        _count: {x: 2, y: 2}
+      - _className: Crystal Seed
+        _count: {x: 4, y: 6}
+      _gap: 6
+      _spread: 8
+      _distance: {x: 80, y: 115}
+      _count: 2
+      _countPerExtraPlayer: 0.5
+    - _name: Crumbs
+      _shape: 0
+      _bigRock: 
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 2, y: 3}
+      - _className: Crystal Seed
+        _count: {x: 8, y: 12}
+      - _className: Crystal T1
+        _count: {x: 2, y: 2}
+      - _className: Crystal T2
+        _count: {x: 1, y: 1}
+      _gap: 5
+      _spread: 9
+      _distance: {x: 95, y: 360}
+      _count: 5
+      _countPerExtraPlayer: 0.5
+    - _name: Big nest
+      _shape: 0
+      _bigRock: Crystal T3
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 4, y: 6}
+      - _className: Crystal T1
+        _count: {x: 1, y: 1}
+      - _className: Crystal T2
+        _count: {x: 2, y: 2}
+      - _className: Crystal T3
+        _count: {x: 1, y: 1}
+      _gap: 6
+      _spread: 8
+      _distance: {x: 105, y: 200}
+      _count: 10
+      _countPerExtraPlayer: 0.5
+    - _name: Bridge
+      _shape: 1
+      _bigRock: Crystal T4
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 2, y: 4}
+      - _className: Crystal T1
+        _count: {x: 1, y: 1}
+      - _className: Crystal T2
+        _count: {x: 2, y: 2}
+      - _className: Crystal T3
+        _count: {x: 1, y: 2}
+      - _className: Crystal T4
+        _count: {x: 0, y: 1}
+      _gap: 6
+      _spread: 14
+      _distance: {x: 110, y: 270}
+      _count: 7
+      _countPerExtraPlayer: 0
+    - _name: Ring
+      _shape: 2
+      _bigRock: Crystal T4
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 3, y: 5}
+      - _className: Crystal T1
+        _count: {x: 1, y: 1}
+      - _className: Crystal T2
+        _count: {x: 2, y: 2}
+      - _className: Crystal T3
+        _count: {x: 2, y: 2}
+      - _className: Crystal T4
+        _count: {x: 0, y: 1}
+      _gap: 7
+      _spread: 13
+      _distance: {x: 120, y: 290}
+      _count: 6
+      _countPerExtraPlayer: 0
+    - _name: Spiral
+      _shape: 3
+      _bigRock: Crystal T5
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 1, y: 1}
+      - _className: Crystal Seed
+        _count: {x: 6, y: 8}
+      - _className: Crystal T1
+        _count: {x: 2, y: 2}
+      - _className: Crystal T2
+        _count: {x: 4, y: 4}
+      - _className: Crystal T3
+        _count: {x: 3, y: 3}
+      - _className: Crystal T4
+        _count: {x: 2, y: 2}
+      - _className: Crystal T5
+        _count: {x: 0, y: 1}
+      _gap: 8
+      _spread: 12
+      _distance: {x: 170, y: 350}
+      _count: 3
+      _countPerExtraPlayer: 0
+    - _name: Giant heap
+      _shape: 0
+      _bigRock: Crystal T5
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 4, y: 6}
+      - _className: Crystal T2
+        _count: {x: 1, y: 2}
+      - _className: Crystal T3
+        _count: {x: 2, y: 2}
+      - _className: Crystal T4
+        _count: {x: 1, y: 2}
+      - _className: Crystal T5
+        _count: {x: 0, y: 1}
+      _gap: 8
+      _spread: 12
+      _distance: {x: 175, y: 390}
+      _count: 8
+      _countPerExtraPlayer: 0
+    - _name: Long bridge
+      _shape: 1
+      _bigRock: Crystal T4
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 4, y: 6}
+      - _className: Crystal T1
+        _count: {x: 1, y: 1}
+      - _className: Crystal T2
+        _count: {x: 2, y: 2}
+      - _className: Crystal T3
+        _count: {x: 2, y: 3}
+      - _className: Crystal T4
+        _count: {x: 1, y: 1}
+      _gap: 7
+      _spread: 18
+      _distance: {x: 140, y: 370}
+      _count: 7
+      _countPerExtraPlayer: 0
+    - _name: Ring of giants
+      _shape: 2
+      _bigRock: Crystal T5
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 3, y: 5}
+      - _className: Crystal T2
+        _count: {x: 2, y: 2}
+      - _className: Crystal T3
+        _count: {x: 2, y: 2}
+      - _className: Crystal T4
+        _count: {x: 2, y: 2}
+      - _className: Crystal T5
+        _count: {x: 0, y: 1}
+      _gap: 8
+      _spread: 16
+      _distance: {x: 200, y: 390}
+      _count: 4
+      _countPerExtraPlayer: 0
+    _islandCount: 4
+    _islandDistance: {x: 140, y: 380}
+    _islandRadius: 24
   _chainCount: 4
   _chainMaxHeight: 0.75
   _chainSpread: {x: 1.5, y: 4}
@@ -96,6 +351,8 @@ MonoBehaviour:
   _restCheckSeconds: 0.25
   _farRockChangesPerFrame: 4
   _farRocksSentPerFrame: 100
+  _farRockMostFog: 0.8
+  _farRockVanishStart: 1.35
   _aimWakeDistance: 320
   _aimWakeDegrees: 3
   _aimWakeCount: 3
@@ -153,8 +410,8 @@ MonoBehaviour:
     _crystalLength: {x: 0, y: 0}
     _crystalPrice: 0
     _veinCount: 0
-    _shopTier: 0
-    _isUnbreakable: 0
+    _experience: 0
+    _isUnbreakable: 1
   - _name: Medium
     _count: 90
     _minSize: 2.5
@@ -171,8 +428,8 @@ MonoBehaviour:
     _crystalLength: {x: 0, y: 0}
     _crystalPrice: 0
     _veinCount: 0
-    _shopTier: 0
-    _isUnbreakable: 0
+    _experience: 0
+    _isUnbreakable: 1
   - _name: Large
     _count: 0
     _minSize: 5
@@ -189,7 +446,7 @@ MonoBehaviour:
     _crystalLength: {x: 0, y: 0}
     _crystalPrice: 0
     _veinCount: 0
-    _shopTier: 0
+    _experience: 0
     _isUnbreakable: 0
   - _name: Crystal T0
     _count: 60
@@ -207,7 +464,7 @@ MonoBehaviour:
     _crystalLength: {x: 0.45, y: 0.65}
     _crystalPrice: 1
     _veinCount: 0
-    _shopTier: 0
+    _experience: 1
     _isUnbreakable: 0
   - _name: Crystal T1
     _count: 70
@@ -225,7 +482,7 @@ MonoBehaviour:
     _crystalLength: {x: 0.5, y: 0.75}
     _crystalPrice: 2
     _veinCount: 1
-    _shopTier: 0
+    _experience: 4
     _isUnbreakable: 0
   - _name: Crystal T2
     _count: 110
@@ -241,9 +498,9 @@ MonoBehaviour:
     _shardCount: 2
     _crystalCount: 4
     _crystalLength: {x: 0.6, y: 1}
-    _crystalPrice: 3
+    _crystalPrice: 6
     _veinCount: 2
-    _shopTier: 2
+    _experience: 10
     _isUnbreakable: 0
   - _name: Crystal T3
     _count: 95
@@ -259,9 +516,9 @@ MonoBehaviour:
     _shardCount: 2
     _crystalCount: 5
     _crystalLength: {x: 0.75, y: 1.25}
-    _crystalPrice: 5
+    _crystalPrice: 15
     _veinCount: 3
-    _shopTier: 3
+    _experience: 30
     _isUnbreakable: 0
   - _name: Crystal T4
     _count: 55
@@ -277,9 +534,9 @@ MonoBehaviour:
     _shardCount: 2
     _crystalCount: 6
     _crystalLength: {x: 1, y: 1.75}
-    _crystalPrice: 8
+    _crystalPrice: 32
     _veinCount: 4
-    _shopTier: 4
+    _experience: 80
     _isUnbreakable: 0
   - _name: Crystal T5
     _count: 25
@@ -295,9 +552,9 @@ MonoBehaviour:
     _shardCount: 2
     _crystalCount: 8
     _crystalLength: {x: 1.3, y: 2.2}
-    _crystalPrice: 12
+    _crystalPrice: 60
     _veinCount: 5
-    _shopTier: 5
+    _experience: 200
     _isUnbreakable: 0
   - _name: Crystal Seed
     _count: 330
@@ -315,7 +572,7 @@ MonoBehaviour:
     _crystalLength: {x: 0.4, y: 0.55}
     _crystalPrice: 2
     _veinCount: 0
-    _shopTier: 0
+    _experience: 1
     _isUnbreakable: 0
   - _name: Anchor
     _count: 258
@@ -333,5 +590,185 @@ MonoBehaviour:
     _crystalLength: {x: 0, y: 0}
     _crystalPrice: 0
     _veinCount: 0
-    _shopTier: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Riviera fridge
+    _count: 85
+    _minSize: 2.3700001
+    _maxSize: 2.3700001
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 1500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 1.5
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Grove fridge
+    _count: 85
+    _minSize: 2.7795
+    _maxSize: 2.7795
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 1500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 1.5
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Short rail
+    _count: 65
+    _minSize: 5.16
+    _maxSize: 5.16
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 2500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Long rail
+    _count: 65
+    _minSize: 7.7699995
+    _maxSize: 7.7699995
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 3500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Trestle
+    _count: 70
+    _minSize: 2.376
+    _maxSize: 2.376
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Cone
+    _count: 50
+    _minSize: 0.7635
+    _maxSize: 0.7635
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: No falling sign
+    _count: 55
+    _minSize: 1.191
+    _maxSize: 1.191
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Road ends sign
+    _count: 55
+    _minSize: 1.635
+    _maxSize: 1.635
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Falling rocks sign
+    _count: 55
+    _minSize: 1.635
+    _maxSize: 1.635
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Parking sign
+    _count: 55
+    _minSize: 1.17
+    _maxSize: 1.17
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
     _isUnbreakable: 1

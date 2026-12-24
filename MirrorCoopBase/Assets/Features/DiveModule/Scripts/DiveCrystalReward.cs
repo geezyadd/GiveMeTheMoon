@@ -28,7 +28,7 @@ namespace Features.DiveModule {
                 return;
 
             DiveRockBreakLog.Write(_runLog, rock, sizeClass, _place.Centre);
-            _progress.ServerReachTier(sizeClass.ShopTier, rock.transform.position, rock.ServerLastShooter);
+            _progress.ServerAddExperience(sizeClass.Experience, rock.transform.position, rock.ServerLastShooter);
             int collected = rock.ServerCollectedCount;
             if (collected > 0 &&
                 NetworkServer.spawned.TryGetValue(rock.ServerCollectorNetId, out NetworkIdentity collector) &&

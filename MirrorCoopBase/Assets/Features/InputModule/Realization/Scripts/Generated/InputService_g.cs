@@ -21,10 +21,9 @@ namespace Features.InputModule.Realization.Scripts.Generated {
         public InputDefaultActions Reload { get; set; } = new();
         public InputDefaultActions ToggleCursor { get; set; } = new();
         public InputDefaultActions Emote { get; set; } = new();
-        public InputDefaultActions SelectSlot1 { get; set; } = new();
-        public InputDefaultActions SelectSlot2 { get; set; } = new();
-        public InputDefaultActions SelectSlot3 { get; set; } = new();
-        public InputDefaultActions SelectSlot4 { get; set; } = new();
+        public InputDefaultActions Ability1 { get; set; } = new();
+        public InputDefaultActions Ability2 { get; set; } = new();
+        public InputDefaultActions Ability3 { get; set; } = new();
         public InputVector2Actions SelectSlotScroll { get; set; } = new();
         public InputDefaultActions CloseWindow { get; set; } = new();
         public InputDefaultActions SpectatePrev { get; set; } = new();
@@ -166,29 +165,23 @@ namespace Features.InputModule.Realization.Scripts.Generated {
             if(context.performed)Emote.Performed?.Invoke();
             if(context.canceled)Emote.Canceled?.Invoke();
         }
-        public void OnSelectSlot1(InputAction.CallbackContext context)
+        public void OnAbility1(InputAction.CallbackContext context)
          {
-            if(context.started)SelectSlot1.Started?.Invoke();
-            if(context.performed)SelectSlot1.Performed?.Invoke();
-            if(context.canceled)SelectSlot1.Canceled?.Invoke();
+            if(context.started)Ability1.Started?.Invoke();
+            if(context.performed)Ability1.Performed?.Invoke();
+            if(context.canceled)Ability1.Canceled?.Invoke();
         }
-        public void OnSelectSlot2(InputAction.CallbackContext context)
+        public void OnAbility2(InputAction.CallbackContext context)
          {
-            if(context.started)SelectSlot2.Started?.Invoke();
-            if(context.performed)SelectSlot2.Performed?.Invoke();
-            if(context.canceled)SelectSlot2.Canceled?.Invoke();
+            if(context.started)Ability2.Started?.Invoke();
+            if(context.performed)Ability2.Performed?.Invoke();
+            if(context.canceled)Ability2.Canceled?.Invoke();
         }
-        public void OnSelectSlot3(InputAction.CallbackContext context)
+        public void OnAbility3(InputAction.CallbackContext context)
          {
-            if(context.started)SelectSlot3.Started?.Invoke();
-            if(context.performed)SelectSlot3.Performed?.Invoke();
-            if(context.canceled)SelectSlot3.Canceled?.Invoke();
-        }
-        public void OnSelectSlot4(InputAction.CallbackContext context)
-         {
-            if(context.started)SelectSlot4.Started?.Invoke();
-            if(context.performed)SelectSlot4.Performed?.Invoke();
-            if(context.canceled)SelectSlot4.Canceled?.Invoke();
+            if(context.started)Ability3.Started?.Invoke();
+            if(context.performed)Ability3.Performed?.Invoke();
+            if(context.canceled)Ability3.Canceled?.Invoke();
         }
         public void OnSelectSlotScroll(InputAction.CallbackContext context)
          {

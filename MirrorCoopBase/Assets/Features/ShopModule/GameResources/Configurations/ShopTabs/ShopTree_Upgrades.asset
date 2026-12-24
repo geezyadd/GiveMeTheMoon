@@ -84,7 +84,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.627451, b: 0.3019608, a: 1}
     _cell: {x: 0, y: 3.6}
     _opensAfter: 
-    _tier: 2
+    _tier: 3
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: b4c1d7e2f3a94c6d8e5f0a1b2c3d4e5f, type: 2}
     _level: 2
@@ -92,7 +92,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.627451, b: 0.3019608, a: 1}
     _cell: {x: 1.5, y: 3.6}
     _opensAfter: 08000000
-    _tier: 2
+    _tier: 3
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: b4c1d7e2f3a94c6d8e5f0a1b2c3d4e5f, type: 2}
     _level: 3
@@ -100,7 +100,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.627451, b: 0.3019608, a: 1}
     _cell: {x: 3, y: 3.6}
     _opensAfter: 09000000
-    _tier: 2
+    _tier: 3
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 9f9dc20a6dff7374e84e15e4e3f19a36, type: 2}
     _level: 4
@@ -108,7 +108,7 @@ MonoBehaviour:
     _accent: {r: 0.7254902, g: 0.54901963, b: 1, a: 1}
     _cell: {x: 4.5, y: 0}
     _opensAfter: 02000000
-    _tier: 3
+    _tier: 9
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 9f9dc20a6dff7374e84e15e4e3f19a36, type: 2}
     _level: 5
@@ -116,7 +116,7 @@ MonoBehaviour:
     _accent: {r: 0.7254902, g: 0.54901963, b: 1, a: 1}
     _cell: {x: 6, y: 0}
     _opensAfter: 0b000000
-    _tier: 4
+    _tier: 13
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 425bb3ea419158043b5a8927e95b3db7, type: 2}
     _level: 4
@@ -124,7 +124,7 @@ MonoBehaviour:
     _accent: {r: 0.3019608, g: 0.84705883, b: 1, a: 1}
     _cell: {x: 4.5, y: 1.2}
     _opensAfter: 05000000
-    _tier: 3
+    _tier: 9
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 425bb3ea419158043b5a8927e95b3db7, type: 2}
     _level: 5
@@ -132,7 +132,7 @@ MonoBehaviour:
     _accent: {r: 0.3019608, g: 0.84705883, b: 1, a: 1}
     _cell: {x: 6, y: 1.2}
     _opensAfter: 0d000000
-    _tier: 4
+    _tier: 13
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: b4c1d7e2f3a94c6d8e5f0a1b2c3d4e5f, type: 2}
     _level: 4
@@ -140,4 +140,4 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.627451, b: 0.3019608, a: 1}
     _cell: {x: 4.5, y: 3.6}
     _opensAfter: 0a000000
-    _tier: 4
+    _tier: 13

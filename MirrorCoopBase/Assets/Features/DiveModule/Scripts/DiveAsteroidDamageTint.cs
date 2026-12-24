@@ -16,6 +16,9 @@ namespace Features.DiveModule {
         [Tooltip("What the broken rock's pieces wear; empty: the rock's own material.")]
         [SerializeField] private Material _pieceMaterial;
 
+        [Tooltip("On: never the anchor rocks' grey (a prop has colours of its own).")]
+        [SerializeField] private bool _keepsColours;
+
         private DiveRockMaterials _materials;
         private MaterialPropertyBlock _block;
         private Material _material;
@@ -55,13 +58,16 @@ namespace Features.DiveModule {
         }
 
         public bool IsTinted(Renderer renderer) =>
-            renderer == _renderer || Array.IndexOf(_farRenderers, renderer) >= 0;
+            _keepsColours == false && (renderer == _renderer || Array.IndexOf(_farRenderers, renderer) >= 0);
 
         public static Material Replaced(Material source, Color color, DiveRockMaterials materials) =>
             materials.With(source, BASE_COLOR, color);
 
         // Puts this colour in place of the material's own (an anchor rock's grey).
         public void Replace(Color color) {
+            if (_keepsColours)
+                return;
+
             if (_block == null)
                 Awake();
 

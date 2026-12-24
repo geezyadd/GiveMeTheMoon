@@ -55,7 +55,7 @@ namespace Features.DiveModule.Binding {
         }
 
         private void OnServerExploded(Vector3 center, ExplosionPreset preset, uint throwerNetId) {
-            if (preset != _bindingPreset)
+            if (_bindingPreset.IsSameAs(preset) == false)
                 return;
 
             float reach = DiveThrowerUpgrades.ValueOf(_radiusUpgrade, throwerNetId);

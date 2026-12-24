@@ -20,6 +20,7 @@ MonoBehaviour:
   _price: 300
   _itemPrefab: {fileID: 2192727742419377178, guid: b9abf4f4adaedcf49b13975694fbbaec, type: 3}
   _weapon: {fileID: 11400000, guid: 002bb115fd70c654d9a945eeb59346a0, type: 2}
+  _abilitySlot: 0
   _crosshairLayers:
     serializedVersion: 2
     m_Bits: 833

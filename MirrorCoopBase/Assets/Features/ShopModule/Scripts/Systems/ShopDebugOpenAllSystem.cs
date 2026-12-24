@@ -8,7 +8,7 @@ using Features.ShopModule.Scripts.Data;
 using Zenject;
 
 namespace Features.ShopModule.Scripts.Systems {
-    // Debug only: the debug window's "Open all shop items" action asks the server to open every rock tier of the shop's
+    // Debug only: the debug window's "Open all shop items" action asks the server to open every tier of the shop's
     // stock; it works from a client too.
     public sealed class ShopDebugOpenAllSystem : IInitializable, IDisposable {
         private const string LABEL = "Open all shop items";

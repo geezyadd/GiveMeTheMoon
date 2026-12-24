@@ -22,6 +22,7 @@ MonoBehaviour:
   _itemPrefab: {fileID: 2192727742419377178, guid: 8305274fa6656494991d4df78e668e90, type: 3}
   _weapon: {fileID: 11400000, guid: a75a75f359044e34c87034a5f2c9e0e8, type: 2}
   _replaces: []
+  _abilitySlot: 1
   _crosshairLayers:
     serializedVersion: 2
     m_Bits: 833

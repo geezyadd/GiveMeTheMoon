@@ -24,3 +24,6 @@ MonoBehaviour:
   - _name: Earned
     _typeName: int
     _defaultValue: 
+  - _name: Experience
+    _typeName: int
+    _defaultValue: 

@@ -23,6 +23,15 @@ namespace Features.ShopModule.Scripts.Core {
             return false;
         }
 
+        // An ability is not carried: once bought it is the player's for the whole run.
+        public static bool IsBoughtAbility(IReadOnlyList<HandWeaponDefinition> handWeapons, int bought, HandWeaponDefinition tool) {
+            for (int i = 0; i < handWeapons.Count; i++)
+                if (handWeapons[i].Id == tool.Id)
+                    return tool.IsAbility && ShopHandWeaponsBought.Contains(bought, i);
+
+            return false;
+        }
+
         public static bool IsCarried(IReadOnlyList<Grabbable> carried, HandWeaponDefinition tool) {
             foreach (Grabbable item in carried)
                 if (item != null && item.TryGetComponent(out HandWeaponItem weapon) && weapon.HandDefinition == tool)

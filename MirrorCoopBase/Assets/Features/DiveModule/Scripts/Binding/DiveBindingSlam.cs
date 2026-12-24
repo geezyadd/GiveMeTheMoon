@@ -133,11 +133,19 @@ namespace Features.DiveModule.Binding {
 
                 Vector3 back = rock.Target.normalized;
                 rock.Body.linearVelocity = back * _shape.BrokenSpeed;
-                rock.Health.ServerReceiveHit(new WeaponHit(rock.Health.TargetId, rock.Body.position - back * (rock.Size * 0.5f),
-                    back, _damage, default, "binding-bomb"));
+                Hit(rock, back);
                 if (rock.IsThere)
                     rock.Bounce = new DiveRockBounce(rock.Body, rock.Size, back, _shape);
             }
+        }
+
+        // The blow is on the whole rock: a vein under it takes the hit for itself, so what did not get past it is added.
+        private void Hit(Rock rock, Vector3 back) {
+            float health = rock.Health.Health;
+            rock.Health.ServerReceiveHit(new WeaponHit(rock.Health.TargetId, rock.Body.position - back * (rock.Size * 0.5f),
+                back, _damage, default, "binding-bomb"));
+            if (rock.IsThere)
+                rock.Health.ServerDamage(_damage - (health - rock.Health.Health));
         }
 
         private void EndGroup() {

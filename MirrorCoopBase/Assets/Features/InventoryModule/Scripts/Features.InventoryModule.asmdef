@@ -2,6 +2,7 @@
     "name": "Features.InventoryModule",
     "rootNamespace": "Features.InventoryModule",
     "references": [
+        "Unity.TextMeshPro",
         "GUID:1f74e8c7b4c74b6ab22be0bd160a9a17",
         "GUID:7c3e1a9b4d2f4e6a8b0c1d2e3f4a5b6c",
         "GUID:30817c1a0e6d646d99c048fc403f5979",

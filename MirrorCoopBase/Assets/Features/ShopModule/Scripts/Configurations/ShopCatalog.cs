@@ -84,6 +84,20 @@ namespace Features.ShopModule.Scripts.Configurations {
             return -1;
         }
 
+        // The node of the shop's trees that sells this hand weapon (its icon and colour), null for none.
+        public ShopTreeNode NodeOfHandWeapon(HandWeaponDefinition handWeapon) {
+            foreach (ShopTabDefinition tab in _tabs) {
+                if (tab == null || tab.Tree == null)
+                    continue;
+
+                foreach (ShopTreeNode node in tab.Tree.Nodes)
+                    if (node.IsHandWeapon && node.HandWeapon.Id == handWeapon.Id)
+                        return node;
+            }
+
+            return null;
+        }
+
         // A tab that names the hand weapon first, else the first tab that lists all hand weapons.
         public int TabOfHandWeapon(HandWeaponDefinition handWeapon) {
             for (int i = 0; i < _tabs.Length; i++)

@@ -44,23 +44,6 @@ namespace Features.InventoryModule.Scripts {
         public int FindPickupSlot() =>
             IsValidSlot(Selection.Slot) && ItemAt(Selection.Slot) == 0 ? Selection.Slot : FindFreeSlot();
 
-        // The selected slot's number again stows its item or takes it out; another slot shows its own item.
-        public InventorySelection Select(int slot) {
-            if (slot != Selection.Slot)
-                return new InventorySelection(slot, false);
-
-            return ItemAt(slot) != 0 ? new InventorySelection(slot, Selection.IsStowed == false) : Selection;
-        }
-
-        // One slot per step, wrapping around; there is no empty-hand step.
-        public int Cycle(int fromSlot, int steps) {
-            if (Count <= 0)
-                return NO_SLOT;
-
-            int slot = (fromSlot + steps) % Count;
-            return slot < 0 ? slot + Count : slot;
-        }
-
         public int FindFreeSlot() {
             for (int slot = 0; slot < Count; slot++) {
                 if (ItemAt(slot) == 0)

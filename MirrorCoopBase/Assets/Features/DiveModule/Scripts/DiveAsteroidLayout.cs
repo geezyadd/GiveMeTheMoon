@@ -16,14 +16,12 @@ namespace Features.DiveModule {
         private const int TRIES_PER_ASTEROID = 30;
         // A chain's rock with no room by its place moves on along the spiral, up to this many steps.
         private const int STEPS_TO_SEARCH = 40;
-        // A rock between the chains takes the emptiest of this many places.
-        private const int PLACES_TO_COMPARE = 24;
 
         public List<DiveAsteroidPlacement> Build(DiveAsteroidFieldConfiguration configuration, Vector3 centre,
             int shapeCount, Func<Vector3, float, bool> isFree = null) {
             var random = new System.Random(configuration.Seed);
-            float turn = Range(random, 0f, Mathf.PI * 2f);
-            var field = new Field(random, configuration, centre, shapeCount, isFree);
+            float turn = DiveFieldRandom.Range(random, 0f, Mathf.PI * 2f);
+            var field = new DiveFieldRocks(random, configuration, centre, shapeCount, isFree);
             if (configuration.IsEvenFill) {
                 PlaceEvenly(field);
                 return field.Placements;
@@ -34,7 +32,7 @@ namespace Features.DiveModule {
             return field.Placements;
         }
 
-        private static void PlaceChains(Field field, float turn) {
+        private static void PlaceChains(DiveFieldRocks field, float turn) {
             DiveAsteroidFieldConfiguration configuration = field.Configuration;
             var rows = new List<ChainRock>[configuration.ChainCount];
             for (int i = 0; i < rows.Length; i++)
@@ -45,7 +43,7 @@ namespace Features.DiveModule {
                 int inChains = sizeClass.Count - Strays(configuration, sizeClass);
                 for (int i = 0; i < inChains; i++)
                     rows[dealt++ % rows.Length].Add(new ChainRock(classIndex,
-                        EvenShare(field.Random, sizeClass.DistanceShare, i, inChains), RandomSize(field.Random, sizeClass)));
+                        EvenShare(field.Random, sizeClass.DistanceShare, i, inChains), DiveFieldRandom.Size(field.Random, sizeClass)));
             }
 
             for (int chain = 0; chain < rows.Length; chain++) {
@@ -54,7 +52,7 @@ namespace Features.DiveModule {
             }
         }
 
-        private static void PlaceChain(Field field, DiveAsteroidSpiral spiral, List<ChainRock> row) {
+        private static void PlaceChain(DiveFieldRocks field, DiveAsteroidSpiral spiral, List<ChainRock> row) {
             Vector2 gap = field.Configuration.ChainGap;
             float turn = spiral.StartTurn;
             for (int i = 0; i < row.Count; i++) {
@@ -72,11 +70,11 @@ namespace Features.DiveModule {
             }
         }
 
-        private static bool TryPlaceNear(Field field, Vector3 place, ChainRock rock) {
+        private static bool TryPlaceNear(DiveFieldRocks field, Vector3 place, ChainRock rock) {
             DiveAsteroidFieldConfiguration configuration = field.Configuration;
             float spread = Mathf.Lerp(configuration.ChainSpread.x, configuration.ChainSpread.y, rock.Share);
             for (int attempt = 0; attempt < TRIES_PER_ASTEROID; attempt++) {
-                Vector3 point = place + RandomDirection(field.Random) * (spread * (float)field.Random.NextDouble());
+                Vector3 point = place + DiveFieldRandom.Direction(field.Random) * (spread * (float)field.Random.NextDouble());
                 float distance = Mathf.Clamp(point.magnitude, configuration.InnerRadius + rock.Size * 0.5f,
                     configuration.OuterRadius);
                 if (field.TryAdd(point.normalized * distance, rock.Size, rock.ClassIndex))
@@ -86,15 +84,15 @@ namespace Features.DiveModule {
             return false;
         }
 
-        private static void PlaceScattered(Field field) {
+        private static void PlaceScattered(DiveFieldRocks field) {
             DiveAsteroidFieldConfiguration configuration = field.Configuration;
             DiveAsteroidSizeClass[] classes = configuration.SizeClasses;
             foreach (int classIndex in LargestFirst(classes))
                 for (int i = 0; i < Strays(configuration, classes[classIndex]); i++)
-                    PlaceBetween(field, classes[classIndex], classIndex);
+                    DiveFieldScatter.PlaceBetween(field, classes[classIndex], classIndex);
         }
 
-        private static void PlaceEvenly(Field field) {
+        private static void PlaceEvenly(DiveFieldRocks field) {
             DiveAsteroidSizeClass[] classes = field.Configuration.SizeClasses;
             foreach (int classIndex in LargestFirst(classes))
                 for (int i = 0; i < classes[classIndex].Count; i++)
@@ -102,15 +100,15 @@ namespace Features.DiveModule {
         }
 
         // Every cubic metre of the kind's range is as likely, so the far space holds as many rocks as the near one.
-        private static void PlaceAnywhere(Field field, DiveAsteroidSizeClass sizeClass, int classIndex) {
+        private static void PlaceAnywhere(DiveFieldRocks field, DiveAsteroidSizeClass sizeClass, int classIndex) {
             DiveAsteroidFieldConfiguration configuration = field.Configuration;
-            float size = RandomSize(field.Random, sizeClass);
+            float size = DiveFieldRandom.Size(field.Random, sizeClass);
             float inner = configuration.InnerRadius + size * 0.5f;
             float nearest = Mathf.Lerp(inner, configuration.OuterRadius, sizeClass.DistanceShare.x);
             float farthest = Mathf.Lerp(inner, configuration.OuterRadius, sizeClass.DistanceShare.y);
             for (int attempt = 0; attempt < TRIES_PER_ASTEROID; attempt++) {
-                float distance = Mathf.Pow(Range(field.Random, Mathf.Pow(nearest, 3f), Mathf.Pow(farthest, 3f)), 1f / 3f);
-                if (field.TryAdd(RandomDirection(field.Random) * distance, size, classIndex))
+                float distance = Mathf.Pow(DiveFieldRandom.Range(field.Random, Mathf.Pow(nearest, 3f), Mathf.Pow(farthest, 3f)), 1f / 3f);
+                if (field.TryAdd(DiveFieldRandom.Direction(field.Random) * distance, size, classIndex))
                     return;
             }
         }
@@ -127,54 +125,9 @@ namespace Features.DiveModule {
         private static int Strays(DiveAsteroidFieldConfiguration configuration, DiveAsteroidSizeClass sizeClass) =>
             sizeClass.IsInChains ? Mathf.RoundToInt(sizeClass.Count * configuration.ChainStrayShare) : sizeClass.Count;
 
-        private static void PlaceBetween(Field field, DiveAsteroidSizeClass sizeClass, int classIndex) {
-            DiveAsteroidFieldConfiguration configuration = field.Configuration;
-            float size = RandomSize(field.Random, sizeClass);
-            for (int attempt = 0; attempt < TRIES_PER_ASTEROID; attempt++) {
-                float distance = Mathf.Lerp(configuration.InnerRadius + size * 0.5f, configuration.OuterRadius,
-                    RandomShare(field.Random, sizeClass.DistanceShare));
-                if (field.TryAdd(EmptiestDirection(field, distance) * distance, size, classIndex))
-                    return;
-            }
-        }
-
-        private static Vector3 EmptiestDirection(Field field, float distance) {
-            Vector3 best = Vector3.zero;
-            float bestRoom = -1f;
-            for (int i = 0; i < PLACES_TO_COMPARE; i++) {
-                Vector3 direction = RandomDirection(field.Random);
-                float room = field.RoomAt(direction * distance);
-                if (room <= bestRoom)
-                    continue;
-
-                bestRoom = room;
-                best = direction;
-            }
-
-            return best;
-        }
-
-        // Every direction is as likely: the height is even over the sphere, not the angle up from its equator.
-        private static Vector3 RandomDirection(System.Random random) {
-            float height = Range(random, -1f, 1f);
-            float flat = Mathf.Sqrt(1f - height * height);
-            float angle = Range(random, 0f, Mathf.PI * 2f);
-            return new Vector3(Mathf.Cos(angle) * flat, height, Mathf.Sin(angle) * flat);
-        }
-
         // One random place in each of the equal parts the range is cut into: no bare stretch and no crowd.
         private static float EvenShare(System.Random random, Vector2 range, int index, int count) =>
             Mathf.Lerp(range.x, range.y, (index + (float)random.NextDouble()) / count);
-
-        // The mean of two even draws: most often in the middle of the range, seldom at its ends.
-        private static float RandomShare(System.Random random, Vector2 range) =>
-            (Range(random, range.x, range.y) + Range(random, range.x, range.y)) * 0.5f;
-
-        private static float RandomSize(System.Random random, DiveAsteroidSizeClass sizeClass) =>
-            Range(random, sizeClass.MinSize, sizeClass.MaxSize);
-
-        private static float Range(System.Random random, float min, float max) =>
-            min + (float)random.NextDouble() * (max - min);
 
         // A rock of a chain before it has its place. Share: how far along the chain it stands, 0 by the platform.
         private readonly struct ChainRock {
@@ -186,56 +139,6 @@ namespace Features.DiveModule {
                 ClassIndex = classIndex;
                 Share = share;
                 Size = size;
-            }
-        }
-
-        // The field while it is laid out: the rocks placed so far and whether one more fits.
-        private sealed class Field {
-            public readonly System.Random Random;
-            public readonly DiveAsteroidFieldConfiguration Configuration;
-            public readonly List<DiveAsteroidPlacement> Placements = new();
-            private readonly Vector3 _centre;
-            private readonly int _shapeCount;
-            private readonly Func<Vector3, float, bool> _isFree;
-
-            public Field(System.Random random, DiveAsteroidFieldConfiguration configuration, Vector3 centre,
-                int shapeCount, Func<Vector3, float, bool> isFree) {
-                Random = random;
-                Configuration = configuration;
-                _centre = centre;
-                _shapeCount = shapeCount;
-                _isFree = isFree;
-            }
-
-            public bool TryAdd(Vector3 fromCentre, float size, int classIndex) {
-                Vector3 position = _centre + fromCentre;
-                if (IsClear(position, size) == false
-                    || (_isFree != null && _isFree(position, size * 0.5f + Configuration.MinGap) == false))
-                    return false;
-
-                Quaternion rotation = Quaternion.Euler(Range(Random, 0f, 360f), Range(Random, 0f, 360f),
-                    Range(Random, 0f, 360f));
-                Placements.Add(new DiveAsteroidPlacement(position, size, rotation,
-                    Random.Next(Mathf.Max(_shapeCount, 1)), classIndex));
-                return true;
-            }
-
-            // How far the nearest rock's edge is.
-            public float RoomAt(Vector3 fromCentre) {
-                float room = float.PositiveInfinity;
-                foreach (DiveAsteroidPlacement other in Placements)
-                    room = Mathf.Min(room, Vector3.Distance(_centre + fromCentre, other.Position) - other.Size * 0.5f);
-                return room;
-            }
-
-            private bool IsClear(Vector3 position, float size) {
-                foreach (DiveAsteroidPlacement other in Placements) {
-                    float minDistance = (size + other.Size) * 0.5f + Configuration.MinGap;
-                    if ((other.Position - position).sqrMagnitude < minDistance * minDistance)
-                        return false;
-                }
-
-                return true;
             }
         }
     }

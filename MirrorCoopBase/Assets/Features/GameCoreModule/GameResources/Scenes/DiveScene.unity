@@ -7859,6 +7859,7 @@ GameObject:
   - component: {fileID: 1629987936}
   - component: {fileID: 1629987935}
   - component: {fileID: 1629987934}
+  - component: {fileID: 1629987937}
   m_Layer: 0
   m_Name: DiveAsteroidField
   m_TagString: Untagged
@@ -7886,6 +7887,7 @@ MonoBehaviour:
   _remains: {fileID: 2604209637276936928}
   _path: {fileID: 1629987915}
   _shopArrival: {fileID: 7522582733249441985}
+  _islands: {fileID: 1629987937}
 --- !u!114 &1629987909
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7969,6 +7971,36 @@ MonoBehaviour:
   - _sizeClassName: Crystal Seed
     _shapes:
     - {fileID: 2901106628269338637, guid: 065c9d3ddfa65f54ea7d5fa3bb7824a0, type: 3}
+  - _sizeClassName: Riviera fridge
+    _shapes:
+    - {fileID: 7655180572036841772, guid: 1ba1b2a3a6267cf40be4fa1a029a9760, type: 3}
+  - _sizeClassName: Grove fridge
+    _shapes:
+    - {fileID: 3478604045907084127, guid: c79ee66c341304e4e80553e16e85e451, type: 3}
+  - _sizeClassName: Short rail
+    _shapes:
+    - {fileID: 384140841205175393, guid: d771c4b26a5708a458e478b340a8c812, type: 3}
+  - _sizeClassName: Long rail
+    _shapes:
+    - {fileID: 2677908426715747318, guid: f52694af459c37e4c9d4c24a21b772cb, type: 3}
+  - _sizeClassName: Trestle
+    _shapes:
+    - {fileID: 887566203732486559, guid: 24adfd10294254444a78f15d3d78997c, type: 3}
+  - _sizeClassName: Cone
+    _shapes:
+    - {fileID: 2966544313744169448, guid: 3d71421298982364ab38b219f96e9791, type: 3}
+  - _sizeClassName: No falling sign
+    _shapes:
+    - {fileID: 6537059795516039441, guid: 081b4d0c7ca5ba149aea4cf64d80f039, type: 3}
+  - _sizeClassName: Road ends sign
+    _shapes:
+    - {fileID: 7964818101041205612, guid: ce5934f92d0fd5d4ea77d49c101a57ce, type: 3}
+  - _sizeClassName: Falling rocks sign
+    _shapes:
+    - {fileID: 1220308108727284472, guid: 8c135897d29875148a7ae000d7f39ee6, type: 3}
+  - _sizeClassName: Parking sign
+    _shapes:
+    - {fileID: 2335527620292643973, guid: f231c6270b8b3d342b782efc4985f198, type: 3}
   _breakup: {fileID: 1629987911}
   _reward: {fileID: 1629987917}
 --- !u!114 &1629987913
@@ -8169,6 +8201,19 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _spawner: {fileID: 1629987912}
+--- !u!114 &1629987937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629987907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d85ee51be3a1dc942bdf6f186c4a2650, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _island: {fileID: 6423633958082106376, guid: 6c793929d44bd6044b4a7426bec3f692, type: 3}
 --- !u!1001 &1639053183
 PrefabInstance:
   m_ObjectHideFlags: 0

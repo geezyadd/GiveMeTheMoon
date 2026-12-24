@@ -71,7 +71,7 @@ namespace Features.DiveModule.BlackHole {
         }
 
         private void OnServerExploded(Vector3 center, ExplosionPreset preset, uint throwerNetId) {
-            if (preset != _openingPreset)
+            if (_openingPreset.IsSameAs(preset) == false)
                 return;
 
             DiveBlackHoleStrength strength = new(DiveThrowerUpgrades.ValueOf(_radiusUpgrade, throwerNetId),

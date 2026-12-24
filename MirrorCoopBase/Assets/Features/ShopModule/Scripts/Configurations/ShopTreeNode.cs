@@ -22,7 +22,7 @@ namespace Features.ShopModule.Scripts.Configurations {
         [SerializeField] private Vector2 _cell;
         [Tooltip("The nodes (their places in the list) that must all be bought before this one. A line is drawn from each.")]
         [SerializeField] private int[] _opensAfter = Array.Empty<int>();
-        [Tooltip("The rock tier that opens the node in a dive: it stays hidden until the crew breaks a rock of this tier " +
+        [Tooltip("The crew's level that opens the node in a dive: it stays hidden until the crew has the experience for it " +
             "(DiveProgress). 0: there from the start.")]
         [SerializeField, Min(0)] private int _tier;
 

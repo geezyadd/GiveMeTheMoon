@@ -24,6 +24,7 @@ MonoBehaviour:
   _replaces:
   - {fileID: 11400000, guid: 07c39064ab9cbc140aba3bea273a4329, type: 2}
   - {fileID: 11400000, guid: f8a5129266b05704db48ff9925a67ccf, type: 2}
+  _abilitySlot: 0
   _crosshairLayers:
     serializedVersion: 2
     m_Bits: 833

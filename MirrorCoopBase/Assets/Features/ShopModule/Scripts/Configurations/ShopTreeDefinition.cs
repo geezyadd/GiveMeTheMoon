@@ -13,7 +13,7 @@ namespace Features.ShopModule.Scripts.Configurations {
 
         public IReadOnlyList<ShopTreeNode> Nodes => _nodes;
 
-        // The rock tier that opens the first of its nodes.
+        // The level of the crew that opens the first of its nodes.
         public int FirstTier {
             get {
                 int first = int.MaxValue;

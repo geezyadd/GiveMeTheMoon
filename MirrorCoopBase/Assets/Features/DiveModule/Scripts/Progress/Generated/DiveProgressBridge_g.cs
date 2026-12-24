@@ -23,6 +23,13 @@ namespace Features.DiveModule.Progress.Generated {
             AssignState(state);
         }
 
+        [Server]
+        public void ServerSetExperience(int value) {
+            DiveProgressState state = _state;
+            state.Experience = value;
+            AssignState(state);
+        }
+
         public DiveProgressState State => _state;
 
         [Server]
@@ -40,7 +47,7 @@ namespace Features.DiveModule.Progress.Generated {
         }
 
         protected override void ClearLocal() {
-            Model.ApplyState(new DiveProgressState { OpenTier = default, Earned = default });
+            Model.ApplyState(new DiveProgressState { OpenTier = default, Earned = default, Experience = default });
         }
 
         private void OnStateSynced(DiveProgressState previous, DiveProgressState current) =>
