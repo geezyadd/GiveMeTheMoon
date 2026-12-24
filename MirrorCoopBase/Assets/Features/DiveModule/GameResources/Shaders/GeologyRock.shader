@@ -68,6 +68,7 @@ Shader "Dive/GeologyRock" {
             #pragma multi_compile_instancing
             #include "GeologyLighting.hlsl"
             #include "Assets/Features/CameraModule/GameResources/Shaders/ViewFade.hlsl"
+            #include "GeologyFarView.hlsl"
             #include "GeologyVeins.hlsl"
 
             TEXTURE2D(_Palette);
@@ -180,7 +181,7 @@ Shader "Dive/GeologyRock" {
 
                 float3 normalWS = TransformObjectToWorldNormal(normal.xzy);
                 float3 colour = GeologyLit(albedo, normalWS, i.positionWS, GetNormalizedScreenSpaceUV(i.positionCS));
-                return float4(MixFog(max(0, colour) + glow, i.fog), 1);
+                return float4(GeologyFog(max(0, colour) + glow, i.fog), 1);
             }
 
             #include "Assets/Global/Packages/PLX/Geology01/Impact.cginc"

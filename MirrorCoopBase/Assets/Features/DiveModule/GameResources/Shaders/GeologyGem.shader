@@ -36,6 +36,7 @@ Shader "Dive/GeologyGem" {
             #pragma multi_compile_instancing
             #include "GeologyLighting.hlsl"
             #include "Assets/Features/CameraModule/GameResources/Shaders/ViewFade.hlsl"
+            #include "GeologyFarView.hlsl"
 
             TEXTURE2D(_Mining);
             SAMPLER(sampler_Mining);
@@ -75,7 +76,7 @@ Shader "Dive/GeologyGem" {
                 float3 glow = _Glow * lerp(albedo, _GlowColor.rgb, input.colour.a);
                 float3 colour = GeologyLit(albedo, normalize(input.normalWS), input.positionWS,
                     GetNormalizedScreenSpaceUV(input.positionCS)) + glow;
-                return half4(MixFog(colour, input.fog), 1);
+                return half4(GeologyFog(colour, input.fog), 1);
             }
             ENDHLSL
         }

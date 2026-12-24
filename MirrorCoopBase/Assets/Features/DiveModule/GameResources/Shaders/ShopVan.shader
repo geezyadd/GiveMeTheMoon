@@ -48,6 +48,10 @@ Shader "GiveMeTheMoon/Shop Van" {
  }
  half4 depthOnly(Vary i):SV_Target {coverage(i);return 0;}
  half4 fadedDepthOnly(Vary i):SV_Target {ApplyViewFade(i.p);coverage(i);return 0;}
+ half4 fadedDepthNormals(Vary i, FRONT_FACE_TYPE side:FRONT_FACE_SEMANTIC):SV_Target {
+  ApplyViewFade(i.p);coverage(i);
+  return half4(normalize(i.n)*IS_FRONT_VFACE(side,1,-1),0);
+ }
  ENDHLSL
  Pass {
  Tags {"LightMode"="UniversalForwardOnly"}
@@ -127,6 +131,16 @@ float4(0.96,0.51,0.18,0.65001)};
  HLSLPROGRAM
  #pragma vertex vert
  #pragma fragment fadedDepthOnly
+ ENDHLSL
+ }
+ // The scene's depth comes from this one while anything asks for normals (the ambient occlusion does): without it the
+ // light of the background is drawn over the van.
+ Pass {
+ Tags {"LightMode"="DepthNormalsOnly"}
+ Cull Off
+ HLSLPROGRAM
+ #pragma vertex vert
+ #pragma fragment fadedDepthNormals
  ENDHLSL
  }
  }

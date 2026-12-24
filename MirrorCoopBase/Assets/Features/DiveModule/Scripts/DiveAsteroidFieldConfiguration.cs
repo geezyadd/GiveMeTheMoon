@@ -176,6 +176,10 @@ namespace Features.DiveModule {
         [SerializeField, Min(1)] private int _farRockChangesPerFrame = 4;
         [Tooltip("A peer that joins gets the list of far rocks in parts of this many a frame.")]
         [SerializeField, Range(1, 1000)] private int _farRocksSentPerFrame = 100;
+        [Tooltip("The scene's fog covers at most this share of a crystal rock's colour, so a far one keeps its shape.")]
+        [SerializeField, Range(0.01f, 1f)] private float _farRockMostFog = 0.8f;
+        [Tooltip("A crystal rock dissolves before its last LOD ends, from this many times the height on the screen it ends at.")]
+        [SerializeField, Range(1.01f, 3f)] private float _farRockVanishStart = 1.35f;
         [Tooltip("A far rock a player aims at becomes an object from this far, metres: over the longest rope.")]
         [SerializeField, Min(0f)] private float _aimWakeDistance = 320f;
         [Tooltip("The aim may miss the rock's edge by this much, degrees.")]
@@ -328,6 +332,8 @@ namespace Features.DiveModule {
         public float RestCheckSeconds => _restCheckSeconds;
         public int FarRockChangesPerFrame => _farRockChangesPerFrame;
         public int FarRocksSentPerFrame => _farRocksSentPerFrame;
+        public float FarRockMostFog => _farRockMostFog;
+        public float FarRockVanishStart => _farRockVanishStart;
         public float AimWakeDistance => _aimWakeDistance;
         public float AimWakeDegrees => _aimWakeDegrees;
         public int AimWakeCount => _aimWakeCount;

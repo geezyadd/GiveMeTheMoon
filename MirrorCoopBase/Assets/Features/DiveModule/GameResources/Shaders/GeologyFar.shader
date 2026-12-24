@@ -4,6 +4,7 @@ Shader "Dive/GeologyFar" {
     Properties {
         [NoScaleOffset] _SF06C("Fracture depth", 2D) = "black" {}
         _GlowShare("Glow of the lit parts", Range(0, 6)) = 1
+        _LeastHeight("Gone when lower on the screen, the last LOD's height", Float) = 0
         [Header(Veins)]
         [HDR] _VeinColor("Vein colour", Color) = (6, 1.5, 0.12, 1)
         _VeinHalo("Warm stone around the cracks", Range(0, 1)) = 0.07
@@ -27,6 +28,7 @@ Shader "Dive/GeologyFar" {
         float4 _Vein0, _Vein1, _Vein2, _Vein3, _Vein4;
         float _VeinHalo, _VeinFrequency, _VeinReach;
         float _GlowShare;
+        float _LeastHeight;
         CBUFFER_END
         ENDHLSL
 
@@ -48,6 +50,7 @@ Shader "Dive/GeologyFar" {
             #pragma multi_compile_instancing
             #include "GeologyLighting.hlsl"
             #include "Assets/Features/CameraModule/GameResources/Shaders/ViewFade.hlsl"
+            #include "GeologyFarView.hlsl"
             #include "GeologyVeins.hlsl"
 
             TEXTURE2D(_SF06C);
@@ -68,6 +71,7 @@ Shader "Dive/GeologyFar" {
                 float3 normalOS : TEXCOORD3;
                 float4 colour : TEXCOORD4;
                 float fog : TEXCOORD5;
+                nointerpolation float kept : TEXCOORD6;
             };
 
             Varyings Vertex(Attributes input) {
@@ -80,11 +84,13 @@ Shader "Dive/GeologyFar" {
                 output.rock = input.positionOS.xyz;
                 output.colour = input.colour;
                 output.fog = ComputeFogFactor(output.positionCS.z);
+                output.kept = GeologyVanishKept(_LeastHeight);
                 return output;
             }
 
             half4 Fragment(Varyings input) : SV_Target {
                 ApplyViewFade(input.positionCS);
+                ApplyGeologyVanish(input.positionCS, input.kept);
                 float3 glow = input.colour.rgb * input.colour.a * _GlowShare;
                 float nearness = 0, heat = 0;
                 GEOLOGY_VEINS(input.rock, nearness, heat)
@@ -93,7 +99,7 @@ Shader "Dive/GeologyFar" {
                 glow += _VeinColor.rgb * heat * (GeologyVeinLit(vein, heat) + _VeinHalo * nearness * nearness);
                 float3 colour = GeologyLit(input.colour.rgb, normalize(input.normalWS), input.positionWS,
                     GetNormalizedScreenSpaceUV(input.positionCS)) + glow;
-                return half4(MixFog(colour, input.fog), 1);
+                return half4(GeologyFog(colour, input.fog), 1);
             }
             ENDHLSL
         }
@@ -122,6 +128,7 @@ Shader "Dive/GeologyFar" {
             #pragma vertex DepthVertex
             #pragma fragment DepthFragment
             #pragma multi_compile_instancing
+            #define GEOLOGY_VANISHES
             #include "GeologyDepthPasses.hlsl"
             ENDHLSL
         }
@@ -135,6 +142,7 @@ Shader "Dive/GeologyFar" {
             #pragma vertex DepthVertex
             #pragma fragment DepthNormalsFragment
             #pragma multi_compile_instancing
+            #define GEOLOGY_VANISHES
             #include "GeologyDepthPasses.hlsl"
             ENDHLSL
         }

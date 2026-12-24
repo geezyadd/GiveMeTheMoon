@@ -16,6 +16,7 @@ namespace Features.DiveModule.Installers {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             container.BindInterfacesTo<DiveRockPhysicsDebugSystem>().AsSingle();
             container.BindInterfacesTo<DiveCrackStepsDebugSystem>().AsSingle();
+            container.BindInterfacesTo<DiveBackdropLightDebugSystem>().AsSingle();
 #endif
         }
     }

@@ -11,6 +11,8 @@ namespace Features.DiveModule.FarRocks {
         // of its distance.
         private const float VIEW_MARGIN = 0.15f;
         private const int VIEW_PLANES = 6;
+        // Read by GeologyFarView.hlsl.
+        private static readonly int FAR_VIEW = Shader.PropertyToID("_DiveRockFarView");
 
         // What drawing needs of a slot's rock; no look: the slot is empty.
         private struct Drawn {
@@ -43,6 +45,7 @@ namespace Features.DiveModule.FarRocks {
         }
 
         private void OnDestroy() {
+            Shader.SetGlobalVector(FAR_VIEW, Vector4.zero);
             if (_model == null)
                 return;
 
@@ -52,12 +55,17 @@ namespace Features.DiveModule.FarRocks {
 
         private void LateUpdate() {
             Camera view = Camera.main;
-            if (_model == null || _model.RockCount == 0 || view == null)
+            if (_model == null || view == null)
+                return;
+
+            float screenShare = DiveFarRockLodRule.ScreenShare(view.fieldOfView, QualitySettings.lodBias);
+            Shader.SetGlobalVector(FAR_VIEW,
+                new Vector4(screenShare, _configuration.FarRockMostFog, _configuration.FarRockVanishStart));
+            if (_model.RockCount == 0)
                 return;
 
             GeometryUtility.CalculateFrustumPlanes(view, _planes);
             Vector3 eye = view.transform.position;
-            float screenShare = DiveFarRockLodRule.ScreenShare(view.fieldOfView, QualitySettings.lodBias);
             int count = Mathf.Min(_model.SlotCount, _drawn.Length);
             for (int slot = 0; slot < count; slot++) {
                 ref Drawn rock = ref _drawn[slot];

@@ -5,6 +5,7 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 #include "Assets/Features/CameraModule/GameResources/Shaders/ViewFade.hlsl"
+#include "GeologyFarView.hlsl"
 
 float3 _LightDirection;
 
@@ -17,6 +18,9 @@ struct DepthAttributes {
 struct DepthVaryings {
     float4 positionCS : SV_POSITION;
     float3 normalWS : TEXCOORD0;
+    #if defined(GEOLOGY_VANISHES)
+    nointerpolation float kept : TEXCOORD1;
+    #endif
 };
 
 DepthVaryings DepthVertex(DepthAttributes input) {
@@ -24,6 +28,9 @@ DepthVaryings DepthVertex(DepthAttributes input) {
     UNITY_SETUP_INSTANCE_ID(input);
     output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
     output.normalWS = TransformObjectToWorldNormal(input.normalOS);
+    #if defined(GEOLOGY_VANISHES)
+    output.kept = GeologyVanishKept(_LeastHeight);
+    #endif
     return output;
 }
 
@@ -43,11 +50,17 @@ half4 ShadowFragment(DepthVaryings input) : SV_Target {
 
 half4 DepthFragment(DepthVaryings input) : SV_Target {
     ApplyViewFade(input.positionCS);
+    #if defined(GEOLOGY_VANISHES)
+    ApplyGeologyVanish(input.positionCS, input.kept);
+    #endif
     return input.positionCS.z;
 }
 
 half4 DepthNormalsFragment(DepthVaryings input) : SV_Target {
     ApplyViewFade(input.positionCS);
+    #if defined(GEOLOGY_VANISHES)
+    ApplyGeologyVanish(input.positionCS, input.kept);
+    #endif
     return half4(NormalizeNormalPerPixel(input.normalWS), 0.0);
 }
 

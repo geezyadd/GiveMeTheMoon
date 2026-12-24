@@ -462,7 +462,7 @@ LODGroup:
   m_GameObject: {fileID: 3173013774683220817}
   serializedVersion: 2
   m_LocalReferencePoint: {x: 0, y: 0, z: 0}
-  m_Size: 2.5
+  m_Size: 1
   m_FadeMode: 0
   m_AnimateCrossFading: 0
   m_LastLODIsBillboard: 0
@@ -479,7 +479,7 @@ LODGroup:
     - renderer: {fileID: 7772016117862585753}
     - renderer: {fileID: 5864179770951854741}
     - renderer: {fileID: 8148011285013812290}
-  - screenRelativeHeight: 0.026526315
+  - screenRelativeHeight: 0.0183
     fadeTransitionWidth: 0
     renderers:
     - renderer: {fileID: 6184733292302744054}
@@ -668,7 +668,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 90b73e20ba0e7ee438b641a897ecf96d, type: 2}
+  - {fileID: 2100000, guid: e7bf7f6d547e57f48b282f6cd63f8a5e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

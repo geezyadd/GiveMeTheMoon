@@ -390,7 +390,11 @@ ours stands about 3 m tall (its model is scaled 1.76), so the sizes are the pack
 - `DiveGeologyRockSkin` is the only one that writes these materials: an untouched rock wears a copy shared by all with the same vein
   layout (`DiveRockMaterials.WithVeins`), so do the far rocks; a hit one has a property block.
 - **LODs:** the full stone with full crystals, the full stone with crystals of 30 % of the triangles, then `Far` (140 to 2 970
-  triangles, colours in the vertices), gone at 320 / 380 m. The collider is a hull of at most 220 triangles. Meshes in
+  triangles, colours in the vertices), gone at 320 m (Seed, T0) / 380 m (T1, T2),
+  550 m (T3), 750 m (T4) and 1 000 m (T5; at first all at 380 m, the big ones popped up in sight). It does not vanish at once: it dissolves in dots
+  before (`GeologyFarView.hlsl`; `Far Rock Vanish Start` in the field's configuration, `Least Height` of `GeologyFar_*`, which must be the
+  last LOD's height), and the fog covers at most `Far Rock Most Fog` of a crystal rock, so it keeps its shape. The `LODGroup`'s size
+  must be 1, as the far rock drawer counts (it was 2.5: a rock changed its model when it turned into an object). Both: `DiveCrystalRockLodTests`. The collider is a hull of at most 220 triangles. Meshes in
   `Meshes/Geology`: the first two from the pack's data, the simple ones, the hulls and the vein spots made in Blender from them;
   a new model needs its own.
 - `Rest Distance Per Meter` 15 -> 8.5: the rocks are bigger, the metres stay (otherwise every T5 was an object from anywhere).
@@ -584,3 +588,18 @@ numbers there):
 Tests: `DiveHaulPathTests`. Checked on the host 2026-12-23, set off from code among 40 rocks: up to 111 m/s in, the
 ones left thrown out at 18 m/s and still after about 1 s. Not checked: a throw by hand, two players, a build.
 
+## The light in the background (since 2026-12-24)
+One huge light far behind the rocks, only to be looked at: it glows where the scene's sun is and spreads softly through all the
+distance; the rocks and the planet's remains cut long shadows into it, away from its middle. A thing takes the more of it the farther it is: a rock being drilled stays clear. The object `BackdropSunRays`
+in `DiveScene`: a full-screen mesh (`Meshes/BackdropScreen`) with the material and shader of the same name, it follows the scene's sun.
+**Off by default** while it is judged in the game: checkbox "Light behind the rocks" in the debug window's Flight section, for this peer only
+(`DiveBackdropLightModel`, shown by `DiveBackdropLight` on the object); a build without the debug window never has it.
+Tuning, on the material: `Strength`, `Color`, `Core Color`, `Core Size`; `Spread` (how far it goes from the middle, degrees), `Ambient` (the light in all
+directions, away from the sun too); `Ray Count`, `Ray Contrast`, `Ray Drift` (rays beside the shadows, kept soft); `Shadow Contrast` (the rocks' shadows in it); `Start` and `Full` (metres where things begin to sink in the light).
+The shadows are read off the screen, so a rock outside the picture casts none. Cost: 0.4-0.6 ms
+a frame at 1080p on the editor PC. Tried and refused: fog in all of space, clouds at some rocks, parallel shafts in the distance, sharp narrow rays.
+
+**An opaque shader needs a `DepthNormals` pass**, or its things are missing from the depth texture (the ambient occlusion makes it from
+that pass) and the rocks behind them show through in the light. The van's shader got one, and the planet's remains wear
+`Shaders/DivePlanetRemains` (the pack's passes and this one) with materials of ours in `Planet/Remains`. Things that write
+no depth (light shafts of the veins, trails, the laser) do not hide the light.
