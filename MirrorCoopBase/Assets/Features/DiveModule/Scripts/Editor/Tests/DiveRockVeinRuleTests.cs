@@ -7,19 +7,18 @@ namespace Features.DiveModule.Editor.Tests {
     public sealed class DiveRockVeinRuleTests {
         [TestCase(2)]
         [TestCase(4)]
-        public void WhenSpotsArePicked_ThenTheyAreRichAndOnDifferentSides(int count) {
-            Vector3[] nests = { Vector3.up, Vector3.down, Vector3.left, Vector3.right };
-            var roots = new List<Vector3> { Vector3.forward };
-            foreach (Vector3 nest in nests) {
+        public void WhenSpotsArePicked_ThenTheyAreOnDifferentSides(int count) {
+            Vector3[] sides = { Vector3.up, Vector3.down, Vector3.left, Vector3.right };
+            var candidates = new List<Vector3>();
+            foreach (Vector3 side in sides) {
                 for (int i = 0; i < 5; i++)
-                    roots.Add(nest + Vector3.one * (i * 0.01f));
+                    candidates.Add(side + Vector3.one * (i * 0.01f));
             }
 
             var spots = new List<Vector3>();
-            DiveRockVeinRule.PickSpots(roots, count, 0.2f, 0.3f, spots);
+            DiveRockVeinRule.PickSpots(candidates, count, 0.3f, spots);
 
             Assert.That(spots.Count, Is.EqualTo(count));
-            Assert.That(spots, Has.No.Member(Vector3.forward));
             for (int i = 0; i < count; i++) {
                 for (int j = i + 1; j < count; j++)
                     Assert.That(Vector3.Distance(spots[i], spots[j]), Is.GreaterThan(1f));

@@ -1,4 +1,5 @@
 using Features.AudioModule;
+using Features.DiveModule.Cracking;
 using Features.DiveModule.Veins;
 using Features.FlightFieldModule.Scripts.Rocks;
 using Features.NetworkModelModule.Scripts;
@@ -41,6 +42,7 @@ namespace Features.DiveModule {
         private WeaponCrushModel _crush;
         private Ricochet.DiveLaserRicochet _ricochet;
         private DiveRockRegistry _rocks;
+        private DiveCrackSteps _crackSteps;
 
         // Server: the rock ran out of health and is about to be removed (it is still whole and in its place).
         public event System.Action<DiveAsteroidHealth> ServerBroken;
@@ -85,7 +87,9 @@ namespace Features.DiveModule {
                                         IAudioService audio,
                                         WeaponCrushModel crush,
                                         Ricochet.DiveLaserRicochet ricochet,
-                                        DiveRockRegistry rocks) {
+                                        DiveRockRegistry rocks,
+                                        DiveCrackSteps crackSteps) {
+            _crackSteps = crackSteps;
             _rocks = rocks;
             _ricochet = ricochet;
             _crush = crush;
@@ -214,7 +218,7 @@ namespace Features.DiveModule {
             Renderer rock = _tint.Renderer;
             Bounds bounds = rock.bounds;
             float diameter = Mathf.Max(bounds.size.x, Mathf.Max(bounds.size.y, bounds.size.z));
-            _breakEffects.Play(null, bounds.center, diameter, _tint.Material, withDust: false);
+            _breakEffects.Play(null, bounds.center, diameter, _tint.PieceMaterial, withDust: false);
             ReportBreak(bounds.center, diameter, collectorNetId, collectedCount);
             _audio?.PlayOneShot(_configuration.BreakSound, bounds.center);
             if (_vfx != null && _configuration.BreakFlash != null)
@@ -253,8 +257,11 @@ namespace Features.DiveModule {
             ShowCracks();
 
         private void ShowCracks() {
-            if (_cracks != null)
-                _cracks.Show(_crackList, transform, MaxHealth, (int)netId, _configuration);
+            if (_cracks != null && _cracks.Show(_crackList, transform, MaxHealth, (int)netId, _configuration, _crackSteps)
+                && _crackSteps.IsOn && _glow != null)
+                _glow.Flash();
+            if (_glow != null)
+                _glow.ShowHits(_crackList, MaxHealth);
         }
 
         // As loud as the rock is bright, and a smaller rock is quieter.

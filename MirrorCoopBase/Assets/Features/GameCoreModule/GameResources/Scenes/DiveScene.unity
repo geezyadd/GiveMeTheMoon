@@ -7865,10 +7865,10 @@ MonoBehaviour:
     - {fileID: 2901106628269338637, guid: bfd6686e306942d4cb359d58757b688e, type: 3}
   - _sizeClassName: Crystal T5
     _shapes:
-    - {fileID: 2901106628269338637, guid: bfd6686e306942d4cb359d58757b688e, type: 3}
+    - {fileID: 2901106628269338637, guid: d6777780e2cc1164a92961c289600e3f, type: 3}
   - _sizeClassName: Crystal Seed
     _shapes:
-    - {fileID: 2901106628269338637, guid: 423093617ba53fc4a8fe4d8b3b200d03, type: 3}
+    - {fileID: 2901106628269338637, guid: 065c9d3ddfa65f54ea7d5fa3bb7824a0, type: 3}
   _breakup: {fileID: 1629987911}
   _reward: {fileID: 1629987917}
 --- !u!114 &1629987913

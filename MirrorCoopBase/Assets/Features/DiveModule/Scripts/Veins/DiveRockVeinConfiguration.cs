@@ -8,14 +8,12 @@ namespace Features.DiveModule.Veins {
         [Header("Breaking")]
         [Tooltip("How many times faster a rock breaks by its veins than by its plain stone.")]
         [SerializeField, Min(1f)] private float _damageMultiplier = 4f;
-        [Tooltip("A hit this near a vein strikes it, a share of the rock's size.")]
+        [Tooltip("A hit this near a vein strikes it, a share of the rock's size. The cracks reach as far by Vein reach in the GeologyStone and GeologyFar materials.")]
         [SerializeField, Range(0.01f, 0.5f)] private float _hitReachShare = 0.25f;
 
         [Header("Light")]
-        [Tooltip("The rock's light shafts this near a vein are its light, a share of the rock's size.")]
-        [SerializeField, Range(0.01f, 0.5f)] private float _lightReachShare = 0.16f;
-        [Tooltip("How long and bright a vein's shafts are, times the usual: x on an untouched vein, y on one about to open.")]
-        [SerializeField] private Vector2 _light = new(1f, 3.4f);
+        [Tooltip("How hot a vein's cracks are: x on an untouched vein, y on one about to open; the shader widens them from 1 to 2.")]
+        [SerializeField] private Vector2 _light = new(1f, 2f);
         [Tooltip("How fast the light follows the drilling, its strength a second.")]
         [SerializeField, Min(0.1f)] private float _lightSpeed = 4f;
 
@@ -30,7 +28,6 @@ namespace Features.DiveModule.Veins {
 
         public float DamageMultiplier => _damageMultiplier;
         public float HitReachShare => _hitReachShare;
-        public float LightReachShare => _lightReachShare;
         public Vector2 Light => _light;
         public float LightSpeed => _lightSpeed;
         public VfxDefinition OpenFlash => _openFlash;

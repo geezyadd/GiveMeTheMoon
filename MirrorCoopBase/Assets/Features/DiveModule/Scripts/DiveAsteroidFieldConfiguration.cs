@@ -46,8 +46,8 @@ namespace Features.DiveModule {
         [Tooltip("The colour an unbreakable anchor rock has in place of its material's own.")]
         [SerializeField] private Color _unbreakableColor = new(0.32f, 0.33f, 0.37f, 1f);
         [Header("Cracks")]
-        [Tooltip("A rock shows at most this many cracks; later hits away from them deepen the nearest one.")]
-        [SerializeField, Min(1)] private int _maxCracks = 8;
+        [Tooltip("A rock shows at most this many cracks (the crystal rocks' shader has room for 6); later hits away from them deepen the nearest one.")]
+        [SerializeField, Min(1)] private int _maxCracks = 6;
         [Tooltip("A hit nearer than this to a crack's start deepens that crack, as a share of the rock's size.")]
         [SerializeField, Min(0f)] private float _crackMergeShare = 0.3f;
         [Tooltip("A crack is fully grown once this share of the rock's health went into it.")]
@@ -92,11 +92,10 @@ namespace Features.DiveModule {
         [SerializeField, Range(0f, 1f)] private float _glowFlickerAmount = 0.35f;
         [Tooltip("How fast the glow flickers.")]
         [SerializeField, Min(0f)] private float _glowFlickerSpeed = 14f;
-        [Header("Crystal rocks' glow (DiveCrystalRockGlow; start, flicker and light numbers are the ones above)")]
-        [Tooltip("How many times the rock material's emission the veins burn at: x on a whole rock, y at full glow. The " +
-            "light shafts' colour, length and width are in the CrystalLightShaft material.")]
+        [Header("Crystal rocks' glow (DiveGeologyRockGlow; start, flicker and light numbers are the ones above)")]
+        [Tooltip("How much brighter the light in a rock's cracks burns at full glow: y divided by x.")]
         [SerializeField] private Vector2 _veinEmission = new(2.3f, 4.8f);
-        [Tooltip("The same for the crystals on a rock, over the DiveCrystal material's emission (the loose crystals' too).")]
+        [Tooltip("The same for the crystals on a rock.")]
         [SerializeField] private Vector2 _crystalEmission = new(2.6f, 5.4f);
         [Tooltip("The colour of the light inside a glowing crystal rock.")]
         [SerializeField] private Color _crystalGlowLightColor = new(0.6f, 1f, 0.12f, 1f);
@@ -105,6 +104,21 @@ namespace Features.DiveModule {
         [Tooltip("How fast that share falls with the rock's size: 0 not at all, 1 the glow is the same metres on every " +
             "bigger rock, above 1 smaller in metres too.")]
         [SerializeField, Min(0f)] private float _glowSizeFalloff = 0.44f;
+        [Header("Cracks open in jumps (DiveCrackSteps)")]
+        [Tooltip("On: cracks stand still and then jump, like stone giving way; off: they open smoothly with the damage.")]
+        [SerializeField] private bool _cracksJump;
+        [Tooltip("In how many jumps a rock of Glow Reference Size cracks until it breaks; a bigger one has more, by Glow Size Falloff.")]
+        [SerializeField, Min(1)] private int _rockCrackJumps = 6;
+        [Tooltip("The same for a vein's cracks until it opens.")]
+        [SerializeField, Min(1)] private int _veinCrackJumps = 5;
+        [Tooltip("How uneven the jumps are: 0 a steady beat.")]
+        [SerializeField, Range(0f, 1f)] private float _crackJumpUnevenness = 0.6f;
+        [Tooltip("1: the jumps keep their pace; smaller: they come faster toward the break.")]
+        [SerializeField, Range(0.3f, 1f)] private float _crackJumpRush = 0.75f;
+        [Tooltip("How much brighter the light in the cracks and its shafts flash at a jump: 1 is twice as bright.")]
+        [SerializeField, Min(0f)] private float _crackJumpFlash = 1f;
+        [Tooltip("How long that flash takes to fade, seconds.")]
+        [SerializeField, Min(0.01f)] private float _crackJumpFlashSeconds = 0.25f;
         [Header("Break flash")]
         [Tooltip("The flash a rock bursts with (the explosion pack's flash and flares), played on every peer.")]
         [SerializeField] private Features.VfxModule.VfxDefinition _breakFlash;
@@ -253,6 +267,13 @@ namespace Features.DiveModule {
         public Color BrokenTint => _brokenTint;
         public Color UnbreakableColor => _unbreakableColor;
         public int MaxCracks => _maxCracks;
+        public bool CracksJump => _cracksJump;
+        public int RockCrackJumps => _rockCrackJumps;
+        public int VeinCrackJumps => _veinCrackJumps;
+        public float CrackJumpUnevenness => _crackJumpUnevenness;
+        public float CrackJumpRush => _crackJumpRush;
+        public float CrackJumpFlash => _crackJumpFlash;
+        public float CrackJumpFlashSeconds => _crackJumpFlashSeconds;
         public float CrackMergeShare => _crackMergeShare;
         public float CrackFullDamageShare => _crackFullDamageShare;
         public float CrackLeastGrowth => _crackLeastGrowth;

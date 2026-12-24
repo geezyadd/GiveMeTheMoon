@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Features.AudioModule;
+using Features.DiveModule.Geology;
 using Features.RunLogModule.Contracts;
 using Features.VfxModule;
 using Features.WeaponModule.Contracts;
@@ -8,21 +9,18 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.DiveModule.Veins {
-    // A big rock's veins: spots light comes out of, where it breaks much faster than through its plain stone. The server picks
-    // them among the roots of the rock's light shafts at the spawn and takes the hits near one; an open vein takes its share
-    // of the rock's health with it, so the last one breaks the rock. Synced; DiveRockVeinLight shows them on every peer.
+    // A big rock's veins: hot cracks in its bare stone, where it breaks much faster than anywhere else. The server picks them
+    // among the spots baked into the prefab at the spawn and takes the hits near one; an open vein takes its share of the
+    // rock's health with it, so the last one breaks the rock. Synced; DiveRockVeinLight shows them on every peer.
     public sealed class DiveRockVeins : NetworkBehaviour {
         // A rock's veins lie in one of so many layouts, so the far rocks of a kind can be drawn in a few goes.
         public const int VARIANT_COUNT = 4;
 
-        // Four sides of four corners: see DiveCrystalRockShaftBaker.
-        private const int VERTICES_PER_SHAFT = 16;
-
         [SerializeField] private DiveAsteroid _asteroid;
         [SerializeField] private DiveAsteroidHealth _health;
         [SerializeField] private DiveRockVeinLight _light;
-        [Tooltip("The rock's light shafts (its mesh is baked by Tools/Dive/Bake crystal rock shafts): the veins are where they stand.")]
-        [SerializeField] private MeshFilter _shafts;
+        [Tooltip("Where a vein can lie, in the rock's own space: bare stone that sticks out, away from the crystals.")]
+        [SerializeField] private Vector3[] _stoneSpots = System.Array.Empty<Vector3>();
 
         private readonly SyncList<DiveRockVein> _veins = new();
 
@@ -60,15 +58,14 @@ namespace Features.DiveModule.Veins {
         public void ServerSetVariant(int variant) =>
             _variant = variant;
 
-        // The light this renderer shows is the veins'.
+        // This renderer draws the veins.
         public bool IsLight(Renderer renderer) =>
-            _light.IsShaft(renderer);
+            _light.Draws(renderer);
 
         // Asked of the prefab too, for a rock with no object.
-        public void PickSpots(in DiveAsteroidSizeClass sizeClass, int variant, DiveRockVeinConfiguration configuration,
-            List<Vector3> spots) =>
-            DiveRockVeinRule.PickSpots(ShaftRoots(), Mathf.Min(sizeClass.VeinCount, DiveRockVeinLight.MAX_VEINS),
-                configuration.LightReachShare, (variant + 0.5f) / VARIANT_COUNT, spots);
+        public void PickSpots(in DiveAsteroidSizeClass sizeClass, int variant, List<Vector3> spots) =>
+            DiveRockVeinRule.PickSpots(_stoneSpots, Mathf.Min(sizeClass.VeinCount, DiveGeologyRockSkin.MAX_VEINS),
+                (variant + 0.5f) / VARIANT_COUNT, spots);
 
         public override void OnStartServer() {
             if (_variant == DiveAsteroidPlacement.ANY_VEINS)
@@ -77,18 +74,9 @@ namespace Features.DiveModule.Veins {
                 return;
 
             var spots = new List<Vector3>();
-            PickSpots(sizeClass, _variant, _configuration, spots);
+            PickSpots(sizeClass, _variant, spots);
             foreach (Vector3 spot in spots)
                 _veins.Add(new DiveRockVein(spot, 1f));
-        }
-
-        // Every vertex of a shaft lies at its root, in the rock's own space.
-        private List<Vector3> ShaftRoots() {
-            Vector3[] vertices = _shafts.sharedMesh.vertices;
-            var roots = new List<Vector3>(vertices.Length / VERTICES_PER_SHAFT);
-            for (int i = 0; i < vertices.Length; i += VERTICES_PER_SHAFT)
-                roots.Add(vertices[i]);
-            return roots;
         }
 
         public override void OnStartClient() {

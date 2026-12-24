@@ -54,12 +54,12 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   Weightlessness is not its own: the drift body puts it under `ShipOverboardItemSystem` like an item, so it drifts off
   the platform, falls with gravity on it, and is removed past 900 m from every area.
 - **Crystal rocks (2026-12-18)**: five more size classes, `Crystal T0` to `Crystal T4` (two steps
-  bigger than first made, the small ones were unpleasant to break: T0 2.5-3 m (was 1.1-1.5), T1 4-4.6 (was 2.5-3, then 3-3.5: it broke into
+  bigger than first made, the small ones were unpleasant to break (sizes of now in "Geology rocks"): T0 2.5-3 m (was 1.1-1.5), T1 4-4.6 (was 2.5-3, then 3-3.5: it broke into
   two rocks that looked the same as itself), T2 6-7.2 (was 3-3.5, 5-7), T3 9-10.5 (was 5-7, 8-10), T4 13.5-15.5 (was 8-10,
   12-15); masses go with the size, 800 / 800 / 6500 / 20000 / 65000 kg (was
   45 / 800 / 800 / 6500 / 20000); the
   pack's own sizes are 0.58-3 m; 26 / 22 / 18 / 14 / 10 in the field; health 15 / 25 / 35 / 50 / 75), each with
-  its own prefab `DiveCrystalRock_T0..T4` through the spawner's `Shape Sets` (by the class's name; a class with no set
+  its own prefab `DiveCrystalRock_Seed`, `_T0..T5` through the spawner's `Shape Sets` (by the class's name; a class with no set
   gets a common shape). A size class can **fall apart** when it breaks (`Shard Class Name`, `Shard Count`, `Crystal
   Count`, `Crystal Length`): T4 → 2 × T3 → 2 × T2 → 2 × T1 → 2 × T0, and 6 / 5 / 4 / 3 / 2 crystals from T4 down to T0
   (T0 leaves crystals only). Health from T0 to T4: 15 / 200 / 450 / 1200 / 3000 (since 2026-12-20, was 15 / 25 / 35 / 50 / 75), so
@@ -94,17 +94,8 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   Pitch Step Semitones` 0 (1 is a semitone a crystal), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. The HUD shows it top right: `UI/DiveCrystalCounterView` on the
   `CrystalCounter` object of `GameHudWindow.prefab` (LobbyModule) with `DiveCrystalCounterPresenter`, hidden at none,
   swelling and turning green for a moment at every crystal (`Pulse Size` 0.35, `Max Pulse Size` 0.8, `Settle Seconds`
-  0.25 on the view). Checked on the host, not with two players. The rocks' glow is their own, `DiveCrystalRockGlow` (the
-  plain rocks' is `DiveAsteroidGlow`; both are a `DiveRockGlow`, what `DiveAsteroidHealth` drives): as damage grows light
-  rises out of the parts the **emission map** lights (crystal nests and veins), one shaft after another, those parts and
-  the crystals burn brighter (`Vein Emission` 2.3 to 4.8 and `Crystal Emission` 2.6 to 5.4 times their materials'
-  emission) and the inner light comes on (`Crystal Glow Light Color`);
-  start, flicker, rise time and light numbers are the plain rocks'. The shafts are a mesh per tier baked from the map
-  (`Meshes/CrystalRock_T*_Shafts`, 73-119 shafts; menu **Tools/Dive/Bake crystal rock shafts**,
-  `Features.DiveModule.Editor`; run it again if the art changes); colour (the crystals' yellow-green (0.5, 1.15, 0.05)),
-  length and width are in the material `CrystalLightShaft`, as shares of the rock. Since 2026-12-18 a rock over `Glow
-  Reference Size` 3 m has shafts shorter than its share (`DiveRockGlowSize`, `Glow Size Falloff` 0.44: half the length, 4 m, on a
-  14.5 m rock; the width stays), and the inner light's range falls the same way. No crack strips on these rocks. The break flash, sparks and
+  0.25 on the view). Checked on the host, not with two players. The rocks' look and glow: see "Geology rocks" below.
+  No crack strips on these rocks. The break flash, sparks and
   feel are the common ones. Art: `Assets/Global/Packages/PLX/` (`LivingR40`, `LivingCrystal01`; the crystals, on the
   rocks and loose, use our copy of its material, `Materials/DiveCrystal`, with the pack's emission (2.4, 2.16, 2)
   (2026-12-18: (18, 30, 8) was tried and taken back as too bright); the
@@ -146,7 +137,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
     1.25 ms, Mirror 0.3 (was 2). The start still has one frame of 2.9 s. Checked on the host: a rock aimed at 250 m
     off, the binding bomb on a far rock, a hit rock staying an object. Not checked: a second player, the drones and the
     black hole on far rocks, a build.
-- **Far rocks rest (2026-12-22, `Rest/`; since the far rocks are data only those that must stay objects do):** a rock farther than `Rest Distance` (120 m; a big one than its size × 15 m)
+- **Far rocks rest (2026-12-22, `Rest/`; since the far rocks are data only those that must stay objects do):** a rock farther than `Rest Distance` (120 m; a big one than its size × 8.5 m)
   from every player, not held by a rope and slower than `Rest Speed`, stands still: its body sleeps in the physics and
   its scripts are off (`DiveRockRest`, on each prefab). It stays an ordinary loose body, so a push wakes it in the
   physics; `DiveRockRestSystem` (server, bound in `DiveModuleInstaller`) looks at every rock once in 0.25 s and wakes its
@@ -160,14 +151,14 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   blocks. The GPU Resident Drawer was tried with it and is off: with 1 194 rocks, on the host in the editor, switched
   back and forth in one run, it made fewer draw calls (2 173 -> 1 306) but the frame was slower (median 18.9 -> 20.7 to
   21.9 ms). Not measured in a build; it also needs `BatchRendererGroup Variants` = Keep All there.
-- **Simple models far away (2026-12-22):** each rock prefab has a `LODGroup` on its root. `Far` (36 triangles on A/B/C, 292 to
+- **Simple models far away (2026-12-22; the numbers of T0 to T4 are the old models', see "Geology rocks"):** each rock prefab has a `LODGroup` on its root. `Far` (36 triangles on A/B/C, 292 to
   1 224 on T0 to T4, was 2 062 to 11 276 with the crystals) and, on T0 to T4, `Farthest` (98 to 220) are one renderer
   each in the rock's own material: the crystals are spikes in the rock's mesh, their UVs on a lit spot of the emission
   map. Past 300 m only the light shafts of T1 to T4 are left (the fog hides the rock), A/B/C and T0 go at 300 / 350 m.
   At a vertical field of view of 110 degrees `Far` starts at 55 m (A/B/C), 60, 70, 80, 100 and 130 m (T0 to T4) and
   `Farthest` at 110, 120, 135, 160 and 190 m, for a rock of its class's usual size (`lodBias` 2); a narrower view moves
   them out. At first they started at 20 to 60 m and 45 to 120 m: the change was seen right in front of the player. They cast shadows: without them a rock in another's shadow lit up. Whatever changes a rock's look must reach them
-  too (`_farRenderers` of `DiveAsteroidDamageTint`, `_farRocks` of `DiveCrystalRockGlow`). The meshes
+  too (`_farRenderers` of `DiveAsteroidDamageTint`, the crystal rocks: `DiveGeologyRockSkin`). The meshes
   (`GameResources/Meshes/*_Far`, `*_Farthest`) were made in Blender from the rock's mesh; a new rock model needs its own.
   Measured on the host in the editor with 5 011 rocks, switched back and forth in one run, at the first distances and
   without the far models' shadows: triangles 7.1 -> 0.95 million, batches 5 830 -> 2 700, GPU 10.2 -> 5.9 ms, median frame 37 -> 28 to 31 ms
@@ -192,7 +183,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   a damaged rock no longer darkens, the cracks show the damage). `DiveAsteroidHitbox` on the `Rock`
   collider gives a ray the target id. The rocks are on layer Default, which the hammer and the pistol strike.
 - **Cracks** (2026-12-14): every hit of a weapon opens a crack where it lands, or deepens the crack whose start is
-  nearer than `Crack Merge Share` (0.3) of the rock's size; at most `Max Cracks` (8), past that a hit deepens the
+  nearer than `Crack Merge Share` (0.3) of the rock's size; at most `Max Cracks` (6), past that a hit deepens the
   nearest one. The server keeps them in `DiveAsteroidHealth`'s synced list (`DiveAsteroidCrack`: the start in the
   rock's own space and the damage that went into it), so every peer, a late one too, draws the same cracks.
   `DiveAsteroidCracks` (on the `Rock/Cracks` child, material `GameResources/Materials/AsteroidCrack`, near-black
@@ -356,16 +347,59 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   looking out. All shadows are about a third of that difference; the air bubble is about 0.15 ms of GPU time. The rocks'
   shadows stay: without them a rock in another's shadow lights up.
 
+## Geology rocks: the crystal rocks' models, cracks and veins (2026-12-24)
+Every crystal class has a model of its own instead of one scaled up: Seed, T0, ... T5 wear the pack's T1 ... T7
+(`Assets/Global/Packages/PLX/Geology01`, prefabs `DiveCrystalRock_Seed`, `_T0` ... `_T5`). The pack is made for a 1.7 m hero and
+ours stands about 3 m tall (its model is scaled 1.76), so the sizes are the pack's times 1.76: Seed 1.65-1.87 m (was
+1.6-2.2), T0 2.8-3.15 (2.5-3), T1 4.75-5.3 (4-4.6), T2 8-9 (6-7.2), T3 13.6-15.2 (9-10.5), T4 23-25.6 (13.5-15.5), T5 39-43 (20-23).
+- **Shaders** (`GameResources/Shaders/Geology*`): `GeologyRock` runs the pack's own surface code (`Surface.cginc`,
+  `Impact.cginc`, not edited; the pack was for the built-in pipeline) in the scene's light; `GeologyGem` the crystals; `GeologyFar` the
+  simple model. `GeologyLighting`, `GeologyVeins` and `GeologyDepthPasses.hlsl` are shared. A material per tier
+  (`Materials/Geology/GeologyStone_T*`: the tier's index map and frames). The index maps must stay uncompressed, without mips, point filtered.
+- **Damage:** the stone's own cracks open with the health lost, more where it was hit (`Max Cracks` 6, was 8: the shader's
+  room), with green light in them; near the break they, the crystals and the inner light burn brighter and flicker
+  (`DiveGeologyRockGlow`; `Vein Emission`, `Crystal Emission`: y over x is how much).
+- **Light shafts** (`Shafts` on each prefab, off until the rock glows): they rise out of the cracks, those that open first before
+  the others. `DiveCrystalRockShaftBaker` (menu **Tools/Dive/Bake crystal rock shafts**) finds the cracks on the stone the way
+  `CrackDepthAt` of `GeologyRock` does and bakes `Meshes/Geology/Geology_*_Shafts` (32 to 283 shafts); run it after a change of a model or of
+  the crack map. Length, width and how much smaller they are against a bigger rock: material `CrystalLightShaft` (`Size Falloff` there is
+  the configuration's `Glow Size Falloff`, by hand).
+- **Cracks open in jumps** (2026-12-24, off by default while it is compared with the smooth way: checkbox "Cracks open in jumps" in the debug window's Flight
+  section, for this peer only; a rock takes it at its next hit): `DiveCrackSteps` (`Cracks Jump` in the field's configuration is
+  what the game starts with) holds the cracks still while the damage builds up and then lets them jump, with a flash of the light in them and
+  its shafts (`DiveGeologyRockSkin.Flash`). The plain rocks' cracks (`DiveAsteroidCracks`, `DiveAsteroidGlow.Flash`) do the same. The cracks
+  all over a rock and around its hits take the same jumps, so drilled in one place they jump together (6 on a 3 m rock, about 19 on
+  a T5); each vein has its own (5, about 16). They are uneven and faster toward the break (`DiveCrackStepRule`, seeded by the rock's size, so
+  every peer sees the same; nothing is sent). The glow by damage stays smooth. Tests: `DiveCrackStepRuleTests`.
+- The cracks' relief is taken from the crack map (`CrackSlope`), not from neighbouring screen pixels as the pack does: that gave
+  them ragged edges two pixels wide.
+- **Veins:** a vein is one of the pack's hits the rock came with (`VeinDepth` in `GeologyRock`): the rock's own cracks open around the
+  point and run out from it, hot orange inside; it opens wider and burns brighter as it is drilled, an open one is dark. Light shafts
+  rise out of it all the time, on the far rocks too, so the crew sees from afar where to drill: 2 m on a T1 to about 10 m on a T5,
+  up to 1.6 times longer when about to open. Look: `Vein Color` and `Vein Halo` in the GeologyStone and GeologyFar materials; `Vein Color`,
+  `Vein Length`, `Vein Size Falloff`, `Vein Fan` in `CrystalLightShaft`. `GeologyFar` has no such cracks and lays the crack map around the
+  point (`Vein Frequency`). `Vein Reach` is the hit reach by hand. Where veins can lie is baked into the prefab (`_stoneSpots`, 36 to 51 on
+  a rock): bare stone, moved by a one-time script (2026-12-24, not kept) to where most cracks meet.
+- `DiveGeologyRockSkin` is the only one that writes these materials: an untouched rock wears a copy shared by all with the same vein
+  layout (`DiveRockMaterials.WithVeins`), so do the far rocks; a hit one has a property block.
+- **LODs:** the full stone with full crystals, the full stone with crystals of 30 % of the triangles, then `Far` (140 to 2 970
+  triangles, colours in the vertices), gone at 320 / 380 m. The collider is a hull of at most 220 triangles. Meshes in
+  `Meshes/Geology`: the first two from the pack's data, the simple ones, the hulls and the vein spots made in Blender from them;
+  a new model needs its own.
+- `Rest Distance Per Meter` 15 -> 8.5: the rocks are bigger, the metres stay (otherwise every T5 was an object from anywhere).
+- The old art (`LivingR40`, `CrystalRock_T1..T4_Crystals`) is still used by the menu's asteroids.
+- Checked on the host: the looks, damage, a vein opening, a rock breaking by its veins; 1 194 rocks, at the station, editor: frame 11 to 14
+  ms, 1.4 million triangles, 253 crystal rocks objects, no overlaps among them. Not checked: a second player, a build, the start
+  platform's rock path with the bigger T3 and T4.
+
 ## Veins of the big rocks (2026-12-20, branch `feature/dive-veins`)
-Light shines out of a big crystal rock in the places to drill, from the start: T1 one vein (since 2026-12-20, with health 150 → 200), T2 two, T3 three, T4 four (`Vein Count`
-of the size class, at most 4, `DiveRockVeinLight.MAX_VEINS`). Drilling a vein breaks the rock `Damage Multiplier` (4) times
+Hot orange cracks show the places to drill on a big crystal rock from the start: T1 one vein (since 2026-12-20, with health 150 → 200), T2 two, T3 three, T4 four, T5 five (`Vein Count`
+of the size class, at most 5, `DiveGeologyRockSkin.MAX_VEINS`). Drilling a vein breaks the rock `Damage Multiplier` (4) times
 faster than its plain stone; its light grows as it is drilled; an open vein bursts, goes dark and takes its share of the
 rock's health with it, the last one breaks the rock. The glowing orange marks of the first version are gone (2026-12-20).
-- `DiveRockVeins` (on the T1-T4 prefabs, synced list of `DiveRockVein`): at the spawn the server picks rich spots (one of 4 layouts) among the
-  roots of the rock's light shafts, far from each other (`DiveRockVeinRule.PickSpots`); a hit within `Hit Reach Share` (0.25) is the vein's.
-- `DiveRockVeinLight`: gives the veins to `CrystalLightShaft.shader`, which then shows only the shafts within `Light Reach Share`
-  (0.16) of one, whatever the rock's glow, fanned out (`_VeinFan`) so a vein reads from the front too; `Light` 1 untouched to
-  3.4 about to open scales their length and brightness; their mint colour, apart from the yellow-green crystals, is the material's `Vein Color`. Rocks without veins keep the glow by damage.
+- `DiveRockVeins` (on the T1-T5 prefabs, synced list of `DiveRockVein`): at the spawn the server picks spots (one of 4 layouts) among
+  those baked into the prefab, far from each other (`DiveRockVeinRule.PickSpots`); a hit within `Hit Reach Share` (0.25) is the vein's.
+- `DiveRockVeinLight`: follows the veins' health and gives them to `DiveGeologyRockSkin`; `Light` 1 untouched to 2 about to open.
 - **The drill's upgrades**: the laser reaches 25 m and does 0.35 of the damage to plain stone (`WeaponDefinition` `Beam Plain
   Damage Share`, every rock); a fast landing with the impact upgrade opens the nearest vein instead of the whole rock, a rock without veins
   breaks whole as before; the crusher breaks any rock in 2 s as before.

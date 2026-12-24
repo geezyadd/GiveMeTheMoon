@@ -13,6 +13,9 @@ namespace Features.DiveModule {
         [Tooltip("The simple models the rock is seen by from far away: they take the same colour.")]
         [SerializeField] private Renderer[] _farRenderers = Array.Empty<Renderer>();
 
+        [Tooltip("What the broken rock's pieces wear; empty: the rock's own material.")]
+        [SerializeField] private Material _pieceMaterial;
+
         private DiveRockMaterials _materials;
         private MaterialPropertyBlock _block;
         private Material _material;
@@ -20,8 +23,7 @@ namespace Features.DiveModule {
 
         // The rock's renderer (its bounds and material show the break).
         public Renderer Renderer => _renderer;
-        // The rock's own material, whatever copy it wears now.
-        public Material Material => _material;
+        public Material PieceMaterial => _pieceMaterial != null ? _pieceMaterial : _material;
 
         [Inject]
         private void InjectDependencies(DiveRockMaterials materials) =>

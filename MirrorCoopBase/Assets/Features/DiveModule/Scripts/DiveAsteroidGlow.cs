@@ -23,6 +23,7 @@ namespace Features.DiveModule {
         private Color _darkCrackColor = Color.black;
         private float _glow;
         private float _damage;
+        private float _flash;
 
         private void Awake() {
             _crackBlock = new MaterialPropertyBlock();
@@ -39,16 +40,31 @@ namespace Features.DiveModule {
             _damage = damage;
             _glow = DiveAsteroidHealthRule.Glow(damage, configuration.GlowStartDamage);
             Apply(1f);
-            enabled = _glow > 0f && _damage >= configuration.GlowFlickerDamage;
+            enabled = Flickers || _flash > 0f;
         }
 
-        // Runs only while the rock flickers.
+        private bool Flickers =>
+            _glow > 0f && _damage >= _configuration.GlowFlickerDamage;
+
+        public override void Flash() {
+            if (_configuration == null)
+                return;
+
+            _flash = _configuration.CrackJumpFlash;
+            enabled = true;
+        }
+
+        // Runs only while the rock flickers or a flash fades.
         private void Update() {
             if (_configuration == null)
                 return;
 
-            float noise = Mathf.PerlinNoise(Time.time * _configuration.GlowFlickerSpeed, transform.GetInstanceID() * 0.01f);
-            Apply(1f - _configuration.GlowFlickerAmount * noise);
+            _flash = Mathf.Max(0f, _flash - _configuration.CrackJumpFlash * Time.deltaTime / _configuration.CrackJumpFlashSeconds);
+            float noise = Flickers
+                ? Mathf.PerlinNoise(Time.time * _configuration.GlowFlickerSpeed, transform.GetInstanceID() * 0.01f)
+                : 0f;
+            Apply((1f - _configuration.GlowFlickerAmount * noise) * (1f + _flash));
+            enabled = Flickers || _flash > 0f;
         }
 
         private void Apply(float flicker) {

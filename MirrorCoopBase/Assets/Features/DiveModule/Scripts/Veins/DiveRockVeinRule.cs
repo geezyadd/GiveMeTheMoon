@@ -6,43 +6,19 @@ namespace Features.DiveModule.Veins {
     public static class DiveRockVeinRule {
         public const int NO_VEIN = -1;
 
-        // A spot with fewer shafts of light near it than this share of the richest spot is too poor for a vein.
-        private const float LEAST_RICHNESS = 0.5f;
-
-        // Where the veins are, out of the roots of the rock's light shafts: rich spots, each as far from the others as
-        // can be, so some are seen from any side. The first one is picked by the roll (0 to 1).
-        public static void PickSpots(IReadOnlyList<Vector3> shaftRoots, int count, float lightReach, float roll,
-            List<Vector3> spots) {
+        // Where the veins are, out of the spots they can lie on: each as far from the others as can be, so some are seen from
+        // any side. The first one is picked by the roll (0 to 1).
+        public static void PickSpots(IReadOnlyList<Vector3> candidates, int count, float roll, List<Vector3> spots) {
             spots.Clear();
-            List<Vector3> rich = RichSpots(shaftRoots, lightReach);
-            if (rich.Count == 0 || count <= 0)
+            if (candidates.Count == 0 || count <= 0)
                 return;
 
-            spots.Add(rich[Mathf.Min((int)(roll * rich.Count), rich.Count - 1)]);
-            while (spots.Count < Mathf.Min(count, rich.Count))
-                spots.Add(FarthestFrom(spots, rich));
+            spots.Add(candidates[Mathf.Min((int)(roll * candidates.Count), candidates.Count - 1)]);
+            while (spots.Count < Mathf.Min(count, candidates.Count))
+                spots.Add(FarthestFrom(spots, candidates));
         }
 
-        private static List<Vector3> RichSpots(IReadOnlyList<Vector3> shaftRoots, float lightReach) {
-            var near = new int[shaftRoots.Count];
-            int most = 0;
-            for (int i = 0; i < shaftRoots.Count; i++) {
-                for (int j = 0; j < shaftRoots.Count; j++) {
-                    if (Vector3.Distance(shaftRoots[i], shaftRoots[j]) <= lightReach)
-                        near[i]++;
-                }
-                most = Mathf.Max(most, near[i]);
-            }
-
-            var rich = new List<Vector3>();
-            for (int i = 0; i < shaftRoots.Count; i++) {
-                if (near[i] >= most * LEAST_RICHNESS)
-                    rich.Add(shaftRoots[i]);
-            }
-            return rich;
-        }
-
-        private static Vector3 FarthestFrom(List<Vector3> spots, List<Vector3> candidates) {
+        private static Vector3 FarthestFrom(List<Vector3> spots, IReadOnlyList<Vector3> candidates) {
             Vector3 farthest = candidates[0];
             float farthestDistance = -1f;
             foreach (Vector3 candidate in candidates) {

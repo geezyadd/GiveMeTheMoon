@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.DiveModule.Cracking;
 using UnityEngine;
 
 namespace Features.DiveModule {
@@ -19,14 +20,17 @@ namespace Features.DiveModule {
         private Mesh _mesh;
         private Mesh _shaftMesh;
 
-        public void Show(IReadOnlyList<DiveAsteroidCrack> cracks, Transform space, float maxHealth, int seed,
-                         DiveAsteroidFieldConfiguration configuration) {
+        // True: a crack grew.
+        public bool Show(IReadOnlyList<DiveAsteroidCrack> cracks, Transform space, float maxHealth, int seed,
+                         DiveAsteroidFieldConfiguration configuration, DiveCrackSteps steps) {
             float size = space.lossyScale.x;
+            float grownBefore = Sum(_growths);
             _growths.Clear();
             for (int i = 0; i < cracks.Count; i++) {
                 if (i >= _patterns.Count)
                     _patterns.Add(Lay(space.TransformPoint(cracks[i].LocalPoint), seed * 31 + i, size, configuration));
-                _growths.Add(DiveAsteroidCrackRule.Growth(cracks[i].Damage, maxHealth,
+                float damage = maxHealth * steps.OfRock(cracks[i].Damage / Mathf.Max(maxHealth, 0.0001f), space.localScale.x);
+                _growths.Add(DiveAsteroidCrackRule.Growth(damage, maxHealth,
                     configuration.CrackFullDamageShare, configuration.CrackLeastGrowth));
             }
             while (_patterns.Count > cracks.Count)
@@ -41,6 +45,14 @@ namespace Features.DiveModule {
             _builder.Build(_mesh, _patterns, _growths, configuration.CrackWidthPerMeter * size / scale,
                 configuration.CrackLift / scale);
             BuildShafts(size / scale, configuration);
+            return Sum(_growths) > grownBefore;
+        }
+
+        private static float Sum(List<float> growths) {
+            float sum = 0f;
+            foreach (float growth in growths)
+                sum += growth;
+            return sum;
         }
 
         private void BuildShafts(float size, DiveAsteroidFieldConfiguration configuration) {

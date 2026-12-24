@@ -1,6 +1,7 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using Features.DiveModule.Debugging;
 #endif
+using Features.DiveModule.Cracking;
 using Features.DiveModule.FarRocks;
 using Features.DiveModule.Rest;
 using Zenject;
@@ -11,8 +12,10 @@ namespace Features.DiveModule.Installers {
             container.BindInterfacesTo<DiveFarRockSystem>().AsSingle();
             container.BindInterfacesTo<DiveRockRestSystem>().AsSingle();
             container.BindInterfacesAndSelfTo<DiveRockMaterials>().AsSingle();
+            container.Bind<DiveCrackSteps>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             container.BindInterfacesTo<DiveRockPhysicsDebugSystem>().AsSingle();
+            container.BindInterfacesTo<DiveCrackStepsDebugSystem>().AsSingle();
 #endif
         }
     }

@@ -15,6 +15,7 @@ MonoBehaviour:
   _seed: 171
   _innerRadius: 20
   _outerRadius: 450
+  _isEvenFill: 0
   _chainCount: 4
   _chainMaxHeight: 0.75
   _chainSpread: {x: 3, y: 16}
@@ -26,7 +27,7 @@ MonoBehaviour:
   _healthPerMeter: 30
   _brokenTint: {r: 1, g: 1, b: 1, a: 1}
   _unbreakableColor: {r: 0.32, g: 0.33, b: 0.37, a: 1}
-  _maxCracks: 8
+  _maxCracks: 6
   _crackMergeShare: 0.3
   _crackFullDamageShare: 0.8
   _crackLeastGrowth: 0.25
@@ -53,6 +54,13 @@ MonoBehaviour:
   _crystalGlowLightColor: {r: 0.5, g: 1, b: 0.1, a: 1}
   _glowReferenceSize: 3
   _glowSizeFalloff: 0.44
+  _cracksJump: 0
+  _rockCrackJumps: 6
+  _veinCrackJumps: 5
+  _crackJumpUnevenness: 0.6
+  _crackJumpRush: 0.75
+  _crackJumpFlash: 1
+  _crackJumpFlashSeconds: 0.25
   _breakFlash: {fileID: 11400000, guid: 48b8232b5f1530449a406dbaba6d1ed2, type: 2}
   _breakFlashScalePerMeter: 0.3
   _breakSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
@@ -83,9 +91,15 @@ MonoBehaviour:
   _idleSpinDegreesPerSecond: {x: 4, y: 12}
   _idleSpinRecovery: 80
   _restDistance: 120
-  _restDistancePerMeter: 15
+  _restDistancePerMeter: 8.5
   _restSpeed: 0.1
   _restCheckSeconds: 0.25
+  _farRockChangesPerFrame: 4
+  _farRocksSentPerFrame: 100
+  _aimWakeDistance: 320
+  _aimWakeDegrees: 3
+  _aimWakeCount: 3
+  _aimWakeSeconds: 0.1
   _shardSpeed: 3
   _shardOverlap: 0.3
   _shardPushApartSpeed: 4
@@ -179,8 +193,8 @@ MonoBehaviour:
     _isUnbreakable: 0
   - _name: Crystal T0
     _count: 60
-    _minSize: 2.5
-    _maxSize: 3
+    _minSize: 2.8
+    _maxSize: 3.15
     _distanceShare: {x: 0, y: 0.07}
     _isInChains: 1
     _mass: 800
@@ -197,8 +211,8 @@ MonoBehaviour:
     _isUnbreakable: 0
   - _name: Crystal T1
     _count: 70
-    _minSize: 4
-    _maxSize: 4.6
+    _minSize: 4.75
+    _maxSize: 5.3
     _distanceShare: {x: 0.02, y: 0.15}
     _isInChains: 1
     _mass: 800
@@ -215,8 +229,8 @@ MonoBehaviour:
     _isUnbreakable: 0
   - _name: Crystal T2
     _count: 110
-    _minSize: 6
-    _maxSize: 7.2
+    _minSize: 8
+    _maxSize: 9
     _distanceShare: {x: 0.09, y: 0.28}
     _isInChains: 1
     _mass: 6500
@@ -233,8 +247,8 @@ MonoBehaviour:
     _isUnbreakable: 0
   - _name: Crystal T3
     _count: 95
-    _minSize: 9
-    _maxSize: 10.5
+    _minSize: 13.6
+    _maxSize: 15.2
     _distanceShare: {x: 0.28, y: 0.53}
     _isInChains: 1
     _mass: 20000
@@ -251,8 +265,8 @@ MonoBehaviour:
     _isUnbreakable: 0
   - _name: Crystal T4
     _count: 55
-    _minSize: 13.5
-    _maxSize: 15.5
+    _minSize: 23
+    _maxSize: 25.6
     _distanceShare: {x: 0.53, y: 0.77}
     _isInChains: 1
     _mass: 65000
@@ -269,8 +283,8 @@ MonoBehaviour:
     _isUnbreakable: 0
   - _name: Crystal T5
     _count: 25
-    _minSize: 20
-    _maxSize: 23
+    _minSize: 39
+    _maxSize: 43
     _distanceShare: {x: 0.77, y: 1}
     _isInChains: 1
     _mass: 200000
@@ -287,8 +301,8 @@ MonoBehaviour:
     _isUnbreakable: 0
   - _name: Crystal Seed
     _count: 330
-    _minSize: 1.6
-    _maxSize: 2.2
+    _minSize: 1.65
+    _maxSize: 1.87
     _distanceShare: {x: 0.1, y: 1}
     _isInChains: 0
     _mass: 240
