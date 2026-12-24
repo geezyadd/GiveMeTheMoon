@@ -32,8 +32,8 @@ namespace Features.WeaponModule.Editor.Tests {
             _holder.Raise(_drill.BeamUpgrade);
 
             Assert.AreEqual(25f, WeaponUpgradeRule.RangeMeters(_drill, _holder));
-            Assert.IsFalse(WeaponUpgradeRule.IsBeam(_drill, _drill.RangeMeters));
-            Assert.IsTrue(WeaponUpgradeRule.IsBeam(_drill, 10f));
+            Assert.IsFalse(WeaponUpgradeRule.IsBeamAlone(_drill, _drill.RangeMeters));
+            Assert.IsTrue(WeaponUpgradeRule.IsBeamAlone(_drill, 10f));
         }
 
         [Test]
@@ -55,6 +55,14 @@ namespace Features.WeaponModule.Editor.Tests {
             _holder.Raise(_drill.RicochetUpgrade);
             Assert.AreEqual(3, WeaponUpgradeRule.Ricochets(_drill, _holder));
             Assert.AreEqual(0, WeaponUpgradeRule.Ricochets(_drill, null));
+        }
+
+        [Test]
+        public void WhenTheSplitIsBought_ThenTheBeamHopsOnToSeveralRocksAtOnce() {
+            Assert.AreEqual(1, WeaponUpgradeRule.RicochetBeams(_drill, _holder));
+            _holder.Raise(_drill.RicochetSplitUpgrade);
+            Assert.AreEqual(4, WeaponUpgradeRule.RicochetBeams(_drill, _holder));
+            Assert.AreEqual(1, WeaponUpgradeRule.RicochetBeams(_drill, null));
         }
 
         [Test]

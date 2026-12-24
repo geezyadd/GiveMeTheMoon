@@ -456,6 +456,13 @@ hops on, from rock to the nearest live breakable one within `Ricochet Reach` (30
 (`DiveRicochetRule`), each taking `Ricochet Damage Share` (0.7) of it as a plain hit (numbers in
 `DiveAsteroidFieldConfiguration_Default`). Small rocks pop at once. `DiveRicochetTrail` (on the `CrewWallet` object) sends the
 points to every peer and a `DiveRicochetBolt` (prefab, two trails on Vefects' trail texture, pink) runs along them at 140 m/s.
+Since 2026-12-24 the beam is on and hops at any distance once it is bought (was: only past 4.5 m, where the drill's bit does not
+reach). Nearer than that the bit bites too, so plain stone still takes all of the damage there and 0.35 of it farther.
+The last upgrade `drill-ricochet-split` ("Laser burst", 1 / 4 beams, `WeaponHit.RicochetBeams`) sends the hops from the burned
+rock to that many rocks at once, and each goes on by the hops bought: up to 12 rocks, none twice, every one takes the same share.
+The bolt runs over the rocks' surfaces (`DiveRockSurface`, since 2026-12-24, was from centre to centre): where it leaves a rock and
+where it strikes the next one it plays `Effects/DiveRicochetBurst` (flash, arcs, ring and sparks from `Global/Sources/Sprites/Particles`,
+materials `RicochetBurst*`, pooled through `DiveRicochetBurstVfx`), sizes `Strike Scale` / `Leave Scale` on the bolt's prefab.
 Checked on the host by a reported hit (two rocks hopped on and broken); not checked by firing the laser by hand, nor with two
 players. The bolt is instantiated, not pooled.
 

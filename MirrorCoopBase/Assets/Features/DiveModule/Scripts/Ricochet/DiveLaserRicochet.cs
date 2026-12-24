@@ -5,8 +5,9 @@ using UnityEngine;
 
 namespace Features.DiveModule.Ricochet {
     // The server's laser ricochet: a beam with hops bought burns a rock, and every little while the damage it did since
-    // hops on to the nearest rocks around, one after another, each taking a share of it. The light of the hops is drawn
-    // on every peer by DiveRicochetTrail.
+    // hops on to the nearest rocks around, one after another, each taking a share of it. A split beam hops on to several
+    // rocks at once and goes on from each; no rock is hopped on twice. The light of the hops is drawn on every peer by
+    // DiveRicochetTrail.
     public sealed class DiveLaserRicochet {
         // How long the rocks the light may hop to stay objects.
         private const float KEEP_AWAKE_SECONDS = 2f;
@@ -17,6 +18,7 @@ namespace Features.DiveModule.Ricochet {
         private readonly Dictionary<PlayerKey, float> _damageSinceHop = new();
         private readonly Dictionary<PlayerKey, float> _nextHopTime = new();
         private readonly List<DiveAsteroidHealth> _visited = new();
+        private readonly List<List<DiveAsteroidHealth>> _rows = new();
         private readonly List<Vector3> _points = new();
         private DiveRicochetTrail _trail;
 
@@ -49,28 +51,60 @@ namespace Features.DiveModule.Ricochet {
             Hop(from, hit, damage * _configuration.RicochetDamageShare);
         }
 
+        // The whole way is found first and the damage comes after it, so every rock on it is still whole while the points
+        // on its surface are found.
         private void Hop(DiveAsteroidHealth from, in WeaponHit hit, float damage) {
             _visited.Clear();
-            _points.Clear();
             _visited.Add(from);
-            _points.Add(hit.Point);
-            Vector3 position = from.transform.position;
-            for (int i = 0; i < hit.Ricochets; i++) {
-                _farRocks.ServerKeepAwake(position, _configuration.RicochetReach, KEEP_AWAKE_SECONDS);
-                DiveAsteroidHealth next = DiveRicochetRule.Nearest(_rocks.Rocks, _visited, position, _configuration.RicochetReach);
-                if (next == null)
-                    break;
+            StartRows(from, hit.RicochetBeams);
+            // Every row takes its first rock before any takes its second: the nearest ones are shared out.
+            for (int hop = 0; hop < hit.Ricochets; hop++)
+                for (int i = 0; i < _rows.Count; i++)
+                    if (_rows[i].Count == hop + 1)
+                        FindNext(_rows[i]);
 
-                _visited.Add(next);
-                Vector3 target = next.transform.position;
-                _points.Add(target);
-                next.ServerReceiveHit(new WeaponHit(next.TargetId, target, (position - target).normalized, damage,
-                    hit.Shooter, hit.WeaponId));
-                position = target;
+            for (int i = 0; i < _rows.Count; i++)
+                if (_rows[i].Count > 1)
+                    _trail?.ServerFly(PointsOf(_rows[i], hit.Point));
+
+            for (int i = 0; i < _rows.Count; i++)
+                for (int hop = 1; hop < _rows[i].Count; hop++)
+                    Damage(_rows[i][hop - 1], _rows[i][hop], hit, damage);
+        }
+
+        private void StartRows(DiveAsteroidHealth from, int count) {
+            _rows.Clear();
+            for (int i = 0; i < count; i++)
+                _rows.Add(new List<DiveAsteroidHealth> { from });
+        }
+
+        private void FindNext(List<DiveAsteroidHealth> row) {
+            Vector3 position = row[row.Count - 1].transform.position;
+            _farRocks.ServerKeepAwake(position, _configuration.RicochetReach, KEEP_AWAKE_SECONDS);
+            DiveAsteroidHealth next = DiveRicochetRule.Nearest(_rocks.Rocks, _visited, position, _configuration.RicochetReach);
+            if (next == null)
+                return;
+
+            _visited.Add(next);
+            row.Add(next);
+        }
+
+        // The burned point, then for every hop where the light leaves a rock and where it strikes the next one.
+        private Vector3[] PointsOf(List<DiveAsteroidHealth> row, Vector3 start) {
+            _points.Clear();
+            _points.Add(start);
+            for (int i = 1; i < row.Count; i++) {
+                _points.Add(DiveRockSurface.Facing(row[i - 1], row[i].transform.position));
+                _points.Add(DiveRockSurface.Facing(row[i], row[i - 1].transform.position));
             }
 
-            if (_points.Count > 1)
-                _trail?.ServerFly(_points.ToArray());
+            return _points.ToArray();
+        }
+
+        private static void Damage(DiveAsteroidHealth from, DiveAsteroidHealth rock, in WeaponHit hit, float damage) {
+            Vector3 position = rock.transform.position;
+            rock.ServerReceiveHit(new WeaponHit(rock.TargetId, position, (from.transform.position - position).normalized,
+                damage, hit.Shooter, hit.WeaponId));
         }
     }
 }

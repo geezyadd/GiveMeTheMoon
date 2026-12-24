@@ -30,11 +30,12 @@ namespace Features.WeaponModule.Scripts.Hits {
 
             WeaponDefinition held = holding.Weapon;
             IUpgradeLevels shooter = held.HasUpgrades ? _upgrades.Of(holding.Shooter) : null;
-            // The beam only damages: what the bit does to a rock it does up close.
-            bool isBeam = WeaponUpgradeRule.IsBeam(held, Vector3.Distance(holding.Aim.Origin, report.Point));
+            // The beam alone only damages: what the bit does to a rock it does up close. The beam hops from any distance.
+            bool isBeamAlone = WeaponUpgradeRule.IsBeamAlone(held, Vector3.Distance(holding.Aim.Origin, report.Point));
             WeaponHit hit = new WeaponHit(report.TargetId, report.Point, report.Normal, WeaponUpgradeRule.Damage(held, shooter), holding.Shooter, _weaponCatalog.Weapons[reportedWeaponIndex].Id,
-                isBeam ? 0f : WeaponUpgradeRule.DurabilitySharePerHit(held, shooter), isBeam ? held.BeamPlainDamageShare : held.PlainDamageShare,
-                held.AirPerCrushingHit, isBeam ? WeaponUpgradeRule.Ricochets(held, shooter) : 0);
+                isBeamAlone ? 0f : WeaponUpgradeRule.DurabilitySharePerHit(held, shooter), isBeamAlone ? held.BeamPlainDamageShare : held.PlainDamageShare,
+                held.AirPerCrushingHit, WeaponUpgradeRule.Ricochets(held, shooter),
+                WeaponUpgradeRule.RicochetBeams(held, shooter));
             WeaponHitCircumstances circumstances = new WeaponHitCircumstances(held.Id, holding.Aim.Origin, target.IsAlive, serverTimeSeconds);
             WeaponHitVerdict verdict = _weaponHitRule.Evaluate(hit, circumstances, WeaponHitLimits.CreateFor(held, WeaponUpgradeRule.RangeMeters(held, shooter)), holding.Budget);
             if (verdict == WeaponHitVerdict.Accepted)

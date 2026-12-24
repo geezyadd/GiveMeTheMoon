@@ -1,3 +1,4 @@
+using Features.VfxModule;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -9,10 +10,13 @@ namespace Features.DiveModule.Ricochet {
         [SerializeField] private DiveRicochetBolt _boltPrefab;
 
         private DiveLaserRicochet _ricochet;
+        private IVfxService _vfx;
 
         [Inject]
-        private void InjectDependencies(DiveLaserRicochet ricochet) =>
+        private void InjectDependencies(DiveLaserRicochet ricochet, IVfxService vfx) {
             _ricochet = ricochet;
+            _vfx = vfx;
+        }
 
         public override void OnStartServer() =>
             _ricochet.Attach(this);
@@ -26,6 +30,6 @@ namespace Features.DiveModule.Ricochet {
 
         [ClientRpc]
         private void RpcFly(Vector3[] points) =>
-            Instantiate(_boltPrefab, points[0], Quaternion.identity).Run(points);
+            Instantiate(_boltPrefab, points[0], Quaternion.identity).Run(points, _vfx);
     }
 }

@@ -42,9 +42,9 @@ namespace Features.WeaponModule.Scripts.Network {
         }
 
         // Another peer only knows where the shot ended: the surface there shows the strike if it can.
-        public WeaponShotOutcome Rebuild(WeaponDefinition weapon, in WeaponShotMessage message) {
+        public WeaponShotOutcome Rebuild(WeaponDefinition weapon, in WeaponShotMessage message, float rangeMeters) {
             IWeaponImpactFeedback feedback = message.IsImpact ? FindFeedback(message) : null;
-            WeaponShot shot = new WeaponShot(weapon.Id, message.Origin, message.Direction, weapon.RangeMeters);
+            WeaponShot shot = new WeaponShot(weapon.Id, message.Origin, message.Direction, rangeMeters);
             return WeaponShotOutcome.CreateReceived(shot, message.EndPoint, message.Normal, message.IsImpact, message.IsTargetHit,
                 message.TargetId, feedback, message.HasReceiver, message.ReceiverId, message.ReceiverPartIndex);
         }

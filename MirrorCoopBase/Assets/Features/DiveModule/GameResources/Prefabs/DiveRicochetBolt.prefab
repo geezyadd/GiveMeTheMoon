@@ -48,6 +48,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _speed: 140
   _fadeSeconds: 0.5
+  _burst: {fileID: 11400000, guid: cee3c260e01608d478797f42ac78dcc8, type: 2}
+  _strikeScale: 0.8
+  _leaveScale: 0.4
 --- !u!96 &7052146332030715314
 TrailRenderer:
   serializedVersion: 3

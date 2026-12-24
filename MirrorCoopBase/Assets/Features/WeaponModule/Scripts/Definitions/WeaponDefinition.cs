@@ -24,7 +24,7 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [Tooltip("The holder's upgrade whose value is how far the weapon reaches, metres, when that is more than its own range: " +
             "a shot past its own range is a beam. Empty: none.")]
         [SerializeField] private UpgradeDefinition _beamUpgrade;
-        [Tooltip("A strike farther from the hand than this is the beam's, metres: a little over the weapon's own range.")]
+        [Tooltip("A strike farther from the hand than this is the beam's alone, metres: a little over the weapon's own range. Nearer, the bit strikes too.")]
         [SerializeField, Min(0f)] private float _beamFromMeters;
         [Tooltip("The share of its damage a dive rock's plain stone takes from the beam; its veins take all of it.")]
         [SerializeField, Range(0f, 1f)] private float _beamPlainDamageShare = 1f;
@@ -55,6 +55,8 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [SerializeField] private UpgradeDefinition _crushUpgrade;
         [Tooltip("The upgrade whose value is how many rocks the beam hops on to from the one it burns (the laser's ricochet). None: no hops.")]
         [SerializeField] private UpgradeDefinition _ricochetUpgrade;
+        [Tooltip("The upgrade whose value is how many rocks the beam hops on to at once from the one it burns. None: one.")]
+        [SerializeField] private UpgradeDefinition _ricochetSplitUpgrade;
         [Tooltip("The air such a hit burns off the platforms when the share is more than its damage, seconds of the tank (OxygenModule).")]
         [SerializeField, Min(0f)] private float _airPerCrushingHit;
         [Tooltip("The share of its damage a dive rock's plain stone takes; its veins take all of it. 1: the same everywhere.")]
@@ -87,8 +89,9 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public UpgradeDefinition LandingBreakUpgrade => _landingBreakUpgrade;
         public UpgradeDefinition CrushUpgrade => _crushUpgrade;
         public UpgradeDefinition RicochetUpgrade => _ricochetUpgrade;
+        public UpgradeDefinition RicochetSplitUpgrade => _ricochetSplitUpgrade;
         public bool HasUpgrades => _damageUpgrade != null || _beamUpgrade != null || _landingBreakUpgrade != null || _crushUpgrade != null
-            || _ricochetUpgrade != null;
+            || _ricochetUpgrade != null || _ricochetSplitUpgrade != null;
         public ProjectileDefinition Projectile => _projectile;
     }
 }

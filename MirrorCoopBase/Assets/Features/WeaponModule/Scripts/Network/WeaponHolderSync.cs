@@ -290,7 +290,7 @@ namespace Features.WeaponModule.Scripts.Network {
 
             WeaponDefinition weapon = _weaponCatalog.Weapons[message.WeaponIndex];
             bool isHeldHere = _shooter != null && IsAlive(_weapon) && _weaponIndex == message.WeaponIndex;
-            WeaponShotOutcome outcome = _shotPresenter.Rebuild(weapon, message);
+            WeaponShotOutcome outcome = _shotPresenter.Rebuild(weapon, message, WeaponUpgradeRule.RangeMeters(weapon, _upgrades));
             _shotPresenter.Present(weapon, isHeldHere ? _weapon.Feel : null, outcome, ProjectileId(message.Sequence), spawnsCopy: isServer == false,
                 _ownColliders.Colliders);
         }

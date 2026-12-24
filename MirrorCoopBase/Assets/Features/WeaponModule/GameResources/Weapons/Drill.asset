@@ -37,6 +37,7 @@ MonoBehaviour:
   _durabilitySharePerHit: 0.05
   _crushUpgrade: {fileID: 11400000, guid: 9b78da3a1e6b21b4ea8face95f06bc3c, type: 2}
   _ricochetUpgrade: {fileID: 11400000, guid: 873e07f085658554985d737c4370ce19, type: 2}
+  _ricochetSplitUpgrade: {fileID: 11400000, guid: 0111e9dba41b4dae994f135a9fb5985f, type: 2}
   _airPerCrushingHit: 0.5
   _plainDamageShare: 1
   _projectile: {fileID: 0}

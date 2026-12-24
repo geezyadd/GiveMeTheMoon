@@ -14,8 +14,8 @@ namespace Features.WeaponModule.Scripts.Definitions {
                 ? Mathf.Max(weapon.RangeMeters, holder.ValueOf(weapon.BeamUpgrade))
                 : weapon.RangeMeters;
 
-        // A shot that strikes past the weapon's own reach is its beam.
-        public static bool IsBeam(WeaponDefinition weapon, float strikeMeters) =>
+        // A shot that strikes past the weapon's own reach is its beam alone; nearer, the bit strikes too.
+        public static bool IsBeamAlone(WeaponDefinition weapon, float strikeMeters) =>
             weapon.BeamUpgrade != null && strikeMeters > weapon.BeamFromMeters;
 
         public static float LandingBreakSpeed(WeaponDefinition weapon, IUpgradeLevels holder) =>
@@ -28,6 +28,11 @@ namespace Features.WeaponModule.Scripts.Definitions {
             weapon.RicochetUpgrade != null && holder != null
                 ? Mathf.Max(0, Mathf.RoundToInt(holder.ValueOf(weapon.RicochetUpgrade)))
                 : 0;
+
+        public static int RicochetBeams(WeaponDefinition weapon, IUpgradeLevels holder) =>
+            weapon.RicochetSplitUpgrade != null && holder != null
+                ? Mathf.Max(1, Mathf.RoundToInt(holder.ValueOf(weapon.RicochetSplitUpgrade)))
+                : 1;
 
         // A number that waits for no upgrade always counts.
         private static bool IsOn(UpgradeDefinition upgrade, IUpgradeLevels holder) =>

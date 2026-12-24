@@ -8,7 +8,7 @@ namespace Features.WeaponModule.Scripts.Feel {
         [SerializeField] private Transform _muzzle;
         [Tooltip("The beam: two points in world space.")]
         [SerializeField] private LineRenderer _beam;
-        [Tooltip("A shot that ends nearer than this shows no beam, metres: the drill's bit is there itself.")]
+        [Tooltip("A shot that ends nearer than this is not the beam's alone, metres: the drill's bit bites there too. A weapon that reaches no farther has no beam.")]
         [SerializeField, Min(0f)] private float _fromMeters;
         [SerializeField, Min(0f)] private float _beamWidth = 0.07f;
         [Tooltip("How much the beam's width trembles, as a share of it.")]
@@ -23,9 +23,9 @@ namespace Features.WeaponModule.Scripts.Feel {
         private Vector3 _reach;
         private float _offTime;
 
-        // False: the shot ended too near for a beam.
-        public bool TryShow(in WeaponShotOutcome outcome) {
-            if (Vector3.Distance(outcome.Shot.Origin, outcome.EndPoint) < _fromMeters) {
+        // True: the shot is the beam's alone. False: there is no beam yet, or the bit bites there too.
+        public bool Show(in WeaponShotOutcome outcome) {
+            if (outcome.Shot.RangeMeters <= _fromMeters) {
                 _offTime = 0f;
                 return false;
             }
@@ -35,7 +35,7 @@ namespace Features.WeaponModule.Scripts.Feel {
                 _reach = _target;
 
             _offTime = Time.time + _beamHoldSeconds;
-            return true;
+            return Vector3.Distance(outcome.Shot.Origin, outcome.EndPoint) >= _fromMeters;
         }
 
         private void OnDisable() =>

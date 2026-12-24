@@ -44,7 +44,7 @@ catalog instead. What follows describes the ship run's shop.
   are, one for how many) and Communication (`ShopTree_Communication`, the crew's radio tower). A tab whose nodes all wait for a
   higher rock tier is not shown until the first of them opens (`ShopTreeDefinition.FirstTier`: Automation comes with tier 3). A tab with a
   `ShopTreeDefinition` shows nodes instead of rows. `ShopTree_Tools` (Tools tab): the free drill is the root, drill power
-  x2 / x4 / x8 its trunk, the drill laser (40) opens after x2, the impact landing (80) after x4, the crusher (150) after x8: upgrades of the one drill since 2026-12-20, were tools of their own. `ShopTree_Upgrades`
+  x2 / x4 / x8 its trunk, the drill laser (40) opens after x2, the impact landing (80) after x4, the crusher (150) after x8: upgrades of the one drill since 2026-12-20, were tools of their own. The laser's branch goes on with three ricochet levels and ends, together with drill power x8, in the laser burst (1000, tier 5, since 2026-12-24). `ShopTree_Upgrades`
   (Upgrades tab): the rope, the air, the pocket; the rope and the air are open from the start, the pocket opens after the first tank. A node sells a hand weapon or one level of an upgrade and has an icon, its branch's colour, a cell
   (column, row; negative is fine) and the nodes bought before it. A new node, branch or tree is data only: `ShopTreeView`
   stands the tiles, draws the lines, centres the tree and shrinks it when it has outgrown its area.

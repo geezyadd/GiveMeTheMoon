@@ -19,9 +19,12 @@ namespace Features.WeaponModule.Contracts {
         public float CrushAirSeconds { get; }
         // How many rocks the beam hops on to from this one (the laser's ricochet); 0: none.
         public int Ricochets { get; }
+        // How many rocks around this one the beam hops on to at once, each the start of its own row of hops.
+        public int RicochetBeams { get; }
 
         public WeaponHit(ulong targetId, Vector3 point, Vector3 normal, float damage, PlayerKey shooter, string weaponId,
-            float durabilityShare = 0f, float plainDamageShare = 1f, float crushAirSeconds = 0f, int ricochets = 0) {
+            float durabilityShare = 0f, float plainDamageShare = 1f, float crushAirSeconds = 0f, int ricochets = 0, int ricochetBeams = 1) {
+            RicochetBeams = ricochetBeams;
             Ricochets = ricochets;
             CrushAirSeconds = crushAirSeconds;
             PlainDamageShare = plainDamageShare;

@@ -18,7 +18,7 @@ namespace Features.WeaponModule.Scripts.Feel {
         [SerializeField] private Transform _muzzle;
         [Tooltip("The bit: spins round its own forward axis.")]
         [SerializeField] private Transform _bit;
-        [Tooltip("The beam of shots past the bit's own reach; empty: none.")]
+        [Tooltip("The beam, shown at any distance once it is bought; empty: none.")]
         [SerializeField] private WeaponBeam _beam;
         [SerializeField, Min(0f)] private float _fullSpinDegreesPerSecond = 1800f;
         [Header("The arm while drilling")]
@@ -95,12 +95,12 @@ namespace Features.WeaponModule.Scripts.Feel {
         }
 
         public void PresentShot(in WeaponShotOutcome outcome) {
-            bool isBeam = _beam != null && _beam.TryShow(outcome);
+            bool isBeamAlone = _beam != null && _beam.Show(outcome);
             if (outcome.IsImpact == false)
                 return;
 
-            // The beam does not jerk the holder.
-            bool isFelt = _isViewOwned && isBeam == false;
+            // The beam alone does not jerk the holder.
+            bool isFelt = _isViewOwned && isBeamAlone == false;
             if (isFelt)
                 _biteModel?.Report(outcome.EndPoint, outcome.Normal);
 

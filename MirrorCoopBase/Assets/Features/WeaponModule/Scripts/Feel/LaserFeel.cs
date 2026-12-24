@@ -27,7 +27,7 @@ namespace Features.WeaponModule.Scripts.Feel {
         public void PresentFiring(bool isFiring, float readiness) { }
 
         public void PresentShot(in WeaponShotOutcome outcome) {
-            _beam.TryShow(outcome);
+            _beam.Show(outcome);
             if (outcome.IsImpact == false || _profile.ImpactEffect == null)
                 return;
 

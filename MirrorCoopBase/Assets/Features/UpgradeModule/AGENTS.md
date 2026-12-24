@@ -24,6 +24,7 @@ tanks: the modules that use a value reference it.
   | Rope (`rope-length`) | 45 / 60 / 90 / 130 m (first level 35 → 45 on 2026-12-20) | 10 / 40 / 90 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
   | Backpack (`backpack`) | burst of 0 / 18 / 26 / 36 m/s | 20 / 50 / 100 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
   | Laser ricochet (`drill-ricochet`, since 2026-12-22) | 0 / 1 / 2 / 3 hops | 150 / 300 / 550 (tiers 3 / 3 / 4) | `WeaponDefinition` `Ricochet Upgrade` of the drill: the beam hops on to that many rocks (DiveModule, "The laser's ricochet") |
+  | Laser burst (`drill-ricochet-split`, since 2026-12-24) | 1 / 4 rocks at once | 1000 (tier 5) | `WeaponDefinition` `Ricochet Split Upgrade` of the drill |
   | Drill drones (`drill-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 / 3 drones | 250 / 450 / 700 (tiers 3 / 3 / 4) | DroneModule |
   | Collector drones (`collector-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 drones | 300 / 550 (tier 4) | DroneModule |
   | Drill drone power (`drill-drone-power`, the crew's, since 2026-12-23) | 12 / 24 / 40 / 60 damage a strike | 200 / 350 / 600 (tiers 3 / 3 / 4) | DroneModule; the first two levels also let them take bigger rocks |
