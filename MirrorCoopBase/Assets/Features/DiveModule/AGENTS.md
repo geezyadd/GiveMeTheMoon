@@ -24,19 +24,26 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   `DiveAsteroidChains` (pure) gives the axes: `Chain Count` directions out of the platform, each next one turned by the
   golden angle and at another height, up to `Chain Max Height` (about 49 degrees) up and down. `DiveAsteroidSpiral`
   (pure) winds each chain round its axis: seen from the platform it opens to `Chain Spiral Angle` (60 degrees off
-  the axis since 2026-12-21, was 36) in `Chain Spiral Turns` (1.5, was 2), so every turn lies outside the one before it, while it leads
+  the axis from 2026-12-21, was 36; the numbers of now are below), so every turn lies outside the one before it, while it leads
   from the inner to the outer radius. `Chain Spiral Opening` (0.5; 1 = evenly, as before) opens it wide right by the platform: opened evenly,
   the first turns lay in one heap there, where most rocks are. Angle 0 gives straight lines back.
 - A size class with `Is In Chains` is dealt out to the chains in turn and spread evenly over its own `Distance Share`
   (since 2026-12-20; before that the share gave only the order and `Chain Step Growth`, now gone, the places), so a kind
   lies where its numbers say. `Chain Spread` (2 m by the platform, 8 m at the
-  end, was 3 and 13) moves each one off its place: with 0.5 and 1.5 m the row looked drawn with a ruler. A rock with no room by its
-  place (the shop's flight way, the remains) looks for one farther and farther off it.
+  end, was 3 and 13) moves each one off its place: with 0.5 and 1.5 m the row looked drawn with a ruler.
 - The field drops every rock into the weightless drift as it spawns it (`ILooseBodyDrift`, since 2026-12-21): left to the overboard
   check, all of them fell about 3 m off their places first, some 15 m, into their neighbours.
 - **Between the spirals** lie the plain Small rocks and `Chain Stray Share` (0.2; at 0.3 the spirals dissolve) of every chain kind's rocks: to all sides
   of a ball, each rock at its own kind's `Distance Share` of the way from the inner to the outer radius (most in the
   middle of the range), on the emptiest of 24 random sides, largest first. Share 0 puts them all back into the chains.
+- **Since 2026-12-24 a spiral is a road**: a player goes along it from rock to rock, the next one always near, out to the biggest ones (rocks
+  thrown about are hard to find). A chain's rocks stand one after another, each a step from the last (`Chain Gap`: 5 m plus 0.6
+  of the rocks' width, edge to edge: 7 m at T0, 10 at T2, 20 at T4, 30 at T5; `DiveAsteroidSpiral.NextTurn`), and the spiral winds as far as that needs
+  (about 5.5 turns; `Chain Spiral Turns` is gone). A rock with no room (the remains, the shop's way) moves on along the
+  spiral. `Chain Spiral Angle` 65, `Chain Spiral Opening` 0.25 (the first turns far enough apart to tell them), `Chain Spread` 1.5-4 m,
+  `Chain Stray Share` 0: no crystal rock of a chain kind lies off the roads. Tried the same day and refused: no spirals at all (stray share 1).
+  Measured in the game's own layout: all rocks placed, the next rock is among the two nearest for 81-100 % of each tier. Known limit: where a
+  road runs into the planet's remains it goes on behind them, 3 to 5 holes of 60-150 m in each one.
 - **`Is Even Fill`** (field configuration, since 2026-12-22, for tests) turns the chains off: every kind is scattered at
   random, evenly by volume, through its own `Distance Share`, so tiers still lie farther out the bigger they are.
 - `DiveAsteroidLayout` (pure) puts it all together: a gap kept between sizes' spheres, a spot that does not fit after a

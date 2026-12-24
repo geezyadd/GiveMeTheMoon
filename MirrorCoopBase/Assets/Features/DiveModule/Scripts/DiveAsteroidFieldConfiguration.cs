@@ -31,9 +31,10 @@ namespace Features.DiveModule {
         [SerializeField, Range(0f, 80f)] private float _chainSpiralAngle = 36f;
         [Tooltip("How soon the spiral opens: 1 evenly all the way (its first turns lie in one heap by the platform, where most rocks " +
             "are), less opens it wide right away.")]
-        [SerializeField, Range(0.2f, 1f)] private float _chainSpiralOpening = 0.5f;
-        [Tooltip("How many times a chain winds round its axis from the platform to its far end.")]
-        [SerializeField, Min(0f)] private float _chainSpiralTurns = 2f;
+        [SerializeField, Range(0.15f, 1f)] private float _chainSpiralOpening = 0.5f;
+        [Tooltip("From a chain's rock to the next one, edge to edge: x metres plus y for every metre of the two rocks' middle width, so " +
+            "bigger rocks stand farther apart. The spirals wind as many times as this needs.")]
+        [SerializeField] private Vector2 _chainGap = new(5f, 0.6f);
         [Tooltip("This share of every chain kind's rocks leaves the chains and fills the emptiest places between them, " +
             "at its own kind's distance. 0: all stand in the chains.")]
         [SerializeField, Range(0f, 1f)] private float _chainStrayShare = 0.2f;
@@ -258,7 +259,7 @@ namespace Features.DiveModule {
         public Vector2 ChainSpread => _chainSpread;
         public float ChainSpiralAngle => _chainSpiralAngle;
         public float ChainSpiralOpening => _chainSpiralOpening;
-        public float ChainSpiralTurns => _chainSpiralTurns;
+        public Vector2 ChainGap => _chainGap;
         public float ChainStrayShare => _chainStrayShare;
         public float OuterRadius => _outerRadius;
         public bool IsEvenFill => _isEvenFill;

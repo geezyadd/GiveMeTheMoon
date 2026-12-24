@@ -59,18 +59,22 @@ namespace Features.DiveModule.Editor.Tests {
         }
 
         [Test]
-        public void RocksInChainsStandInARowAlongTheirSpirals() {
+        public void NextRockOfAChainIsAlwaysAStepAway() {
             SetStrayShare(0f);
-            SetSizeClasses(new DiveAsteroidSizeClass(60, 1f, 1f, new Vector2(0f, 1f), true));
+            SetSizeClasses(new DiveAsteroidSizeClass(100, 1f, 1f, new Vector2(0f, 0.5f), true),
+                new DiveAsteroidSizeClass(40, 8f, 8f, new Vector2(0.5f, 1f), true));
             List<DiveAsteroidPlacement> placements = Build();
-            Assert.AreEqual(60, placements.Count);
-            int perChain = 60 / _configuration.ChainCount;
-            for (int i = 0; i < placements.Count; i++) {
-                var spiral = new DiveAsteroidSpiral(_configuration, i / perChain, Turn());
-                float nearest = float.PositiveInfinity;
-                for (int step = 0; step <= 400; step++)
-                    nearest = Mathf.Min(nearest, Vector3.Distance(spiral.Point(step / 400f), placements[i].Position));
-                Assert.LessOrEqual(nearest, _configuration.ChainSpread.y + 0.5f);
+            Assert.AreEqual(140, placements.Count);
+            int perChain = 140 / _configuration.ChainCount;
+            for (int i = 1; i < placements.Count; i++) {
+                if (i % perChain == 0)
+                    continue;
+
+                float width = (placements[i - 1].Size + placements[i].Size) * 0.5f;
+                float step = width + _configuration.ChainGap.x + _configuration.ChainGap.y * width;
+                // A rock may lie off its place, and one that had no room moved on by a step.
+                Assert.LessOrEqual(Vector3.Distance(placements[i - 1].Position, placements[i].Position),
+                    step * 2f + _configuration.ChainSpread.y * 2f);
             }
         }
 
@@ -133,12 +137,20 @@ namespace Features.DiveModule.Editor.Tests {
             Vector3 axis = DiveAsteroidChains.Direction(1, _configuration.ChainCount, _configuration.ChainMaxHeight, 0f);
             var spiral = new DiveAsteroidSpiral(_configuration, 1, 0f);
             for (int i = 1; i <= 10; i++) {
-                Vector3 before = spiral.Point((i - 1) * 0.1f);
-                Vector3 point = spiral.Point(i * 0.1f);
+                Vector3 before = spiral.Point((i - 1) * 0.1f, i - 1);
+                Vector3 point = spiral.Point(i * 0.1f, i);
                 Assert.AreEqual(_configuration.ChainSpiralAngle * Mathf.Pow(i * 0.1f, _configuration.ChainSpiralOpening),
                     Vector3.Angle(axis, point), 0.1f);
                 Assert.Greater(point.magnitude, before.magnitude);
             }
+        }
+
+        [Test]
+        public void SpiralWindsAsFarAsTheStepNeeds() {
+            var spiral = new DiveAsteroidSpiral(_configuration, 0, 0f);
+            float turn = spiral.NextTurn(0.5f, 1f, 0.52f, 20f);
+            Assert.Greater(turn, 1f);
+            Assert.AreEqual(20f, Vector3.Distance(spiral.Point(0.5f, 1f), spiral.Point(0.52f, turn)), 0.05f);
         }
 
         [Test]

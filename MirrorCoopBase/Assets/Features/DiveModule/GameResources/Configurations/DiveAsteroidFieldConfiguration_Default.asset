@@ -18,11 +18,11 @@ MonoBehaviour:
   _isEvenFill: 0
   _chainCount: 4
   _chainMaxHeight: 0.75
-  _chainSpread: {x: 3, y: 16}
-  _chainSpiralAngle: 60
-  _chainSpiralOpening: 0.5
-  _chainSpiralTurns: 1.5
-  _chainStrayShare: 0.2
+  _chainSpread: {x: 1.5, y: 4}
+  _chainSpiralAngle: 65
+  _chainSpiralOpening: 0.25
+  _chainGap: {x: 5, y: 0.6}
+  _chainStrayShare: 0
   _minGap: 5
   _healthPerMeter: 30
   _brokenTint: {r: 1, g: 1, b: 1, a: 1}

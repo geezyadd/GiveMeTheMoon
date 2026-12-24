@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace Features.DiveModule {
     // Lays the field out from its configuration. The kinds that lie in chains are dealt out to the chains in turn and
-    // stand along each chain's spiral (DiveAsteroidSpiral), every kind spread evenly over its own range of distances, so a
-    // chain leads from small rocks by the platform to huge ones at its far end and each belt holds the rocks meant for it. The other kinds and a share of the chains' ones
+    // stand one after another along each chain's spiral (DiveAsteroidSpiral), every kind spread evenly over its own range of distances, so a
+    // chain leads from small rocks by the platform to huge ones at its far end, the next one always near, and each belt holds the rocks meant for it. The other kinds and a share of the chains' ones
     // (the strays) fill the space between: a ball round the centre, but not its middle, each rock in its kind's range of
     // distances and on the side where it is emptiest, largest first.
     // With Is Even Fill there are no chains: every kind is scattered evenly through the space of its range of distances.
@@ -14,8 +14,8 @@ namespace Features.DiveModule {
     // than overlapping ones.
     public sealed class DiveAsteroidLayout {
         private const int TRIES_PER_ASTEROID = 30;
-        // A chain's rock with no room by its place looks for one farther and farther off it, up to this many spreads.
-        private const int SEARCH_SPREADS = 8;
+        // A chain's rock with no room by its place moves on along the spiral, up to this many steps.
+        private const int STEPS_TO_SEARCH = 40;
         // A rock between the chains takes the emptiest of this many places.
         private const int PLACES_TO_COMPARE = 24;
 
@@ -45,32 +45,45 @@ namespace Features.DiveModule {
                 int inChains = sizeClass.Count - Strays(configuration, sizeClass);
                 for (int i = 0; i < inChains; i++)
                     rows[dealt++ % rows.Length].Add(new ChainRock(classIndex,
-                        EvenShare(field.Random, sizeClass.DistanceShare, i, inChains)));
+                        EvenShare(field.Random, sizeClass.DistanceShare, i, inChains), RandomSize(field.Random, sizeClass)));
             }
 
             for (int chain = 0; chain < rows.Length; chain++) {
-                List<ChainRock> row = rows[chain];
-                row.Sort((a, b) => a.Share.CompareTo(b.Share));
-                var spiral = new DiveAsteroidSpiral(configuration, chain, turn);
-                foreach (ChainRock rock in row)
-                    PlaceInChain(field, spiral, rock.Share, rock.ClassIndex);
+                rows[chain].Sort((a, b) => a.Share.CompareTo(b.Share));
+                PlaceChain(field, new DiveAsteroidSpiral(configuration, chain, turn), rows[chain]);
             }
         }
 
-        private static void PlaceInChain(Field field, DiveAsteroidSpiral spiral, float share, int classIndex) {
-            DiveAsteroidFieldConfiguration configuration = field.Configuration;
-            float size = RandomSize(field.Random, configuration.SizeClasses[classIndex]);
-            Vector3 place = spiral.Point(share);
-            float spread = Mathf.Lerp(configuration.ChainSpread.x, configuration.ChainSpread.y, share);
-            int tries = TRIES_PER_ASTEROID * SEARCH_SPREADS;
-            for (int attempt = 0; attempt < tries; attempt++) {
-                float reach = spread * (1 + attempt / TRIES_PER_ASTEROID) * (float)field.Random.NextDouble();
-                Vector3 point = place + RandomDirection(field.Random) * reach;
-                float distance = Mathf.Clamp(point.magnitude, configuration.InnerRadius + size * 0.5f,
-                    configuration.OuterRadius);
-                if (field.TryAdd(point.normalized * distance, size, classIndex))
-                    return;
+        private static void PlaceChain(Field field, DiveAsteroidSpiral spiral, List<ChainRock> row) {
+            Vector2 gap = field.Configuration.ChainGap;
+            float turn = spiral.StartTurn;
+            for (int i = 0; i < row.Count; i++) {
+                ChainRock rock = row[i];
+                ChainRock last = row[Mathf.Max(i - 1, 0)];
+                float width = (last.Size + rock.Size) * 0.5f;
+                float step = width + gap.x + gap.y * width;
+                if (i > 0)
+                    turn = spiral.NextTurn(last.Share, turn, rock.Share, step);
+                for (int attempt = 0; attempt < STEPS_TO_SEARCH; attempt++) {
+                    if (TryPlaceNear(field, spiral.Point(rock.Share, turn), rock))
+                        break;
+                    turn = spiral.NextTurn(rock.Share, turn, rock.Share, step);
+                }
             }
+        }
+
+        private static bool TryPlaceNear(Field field, Vector3 place, ChainRock rock) {
+            DiveAsteroidFieldConfiguration configuration = field.Configuration;
+            float spread = Mathf.Lerp(configuration.ChainSpread.x, configuration.ChainSpread.y, rock.Share);
+            for (int attempt = 0; attempt < TRIES_PER_ASTEROID; attempt++) {
+                Vector3 point = place + RandomDirection(field.Random) * (spread * (float)field.Random.NextDouble());
+                float distance = Mathf.Clamp(point.magnitude, configuration.InnerRadius + rock.Size * 0.5f,
+                    configuration.OuterRadius);
+                if (field.TryAdd(point.normalized * distance, rock.Size, rock.ClassIndex))
+                    return true;
+            }
+
+            return false;
         }
 
         private static void PlaceScattered(Field field) {
@@ -167,10 +180,12 @@ namespace Features.DiveModule {
         private readonly struct ChainRock {
             public readonly int ClassIndex;
             public readonly float Share;
+            public readonly float Size;
 
-            public ChainRock(int classIndex, float share) {
+            public ChainRock(int classIndex, float share, float size) {
                 ClassIndex = classIndex;
                 Share = share;
+                Size = size;
             }
         }
 
