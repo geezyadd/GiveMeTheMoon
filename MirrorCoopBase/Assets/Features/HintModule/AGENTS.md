@@ -16,7 +16,7 @@ in the shop only.
    several interactables, each with hints of its own.
 3. An item (`Grabbable`): `Held Hints` are shown while it is in the local player's hand ("Shoot [LMB]"), below the
    hints of what is under the crosshair; a hint of both is one line. Hidden while the hand cannot be used: a window, a
-   seat, knocked down. Every item has `DropOrThrow`; a weapon also has its own action. Stowed items show nothing.
+   seat, knocked down. Every item that can be dropped has `DropOrThrow` (the drill cannot); a weapon also has its own action. Stowed items show nothing.
 
 A new hint: the next free number in `HintType` (prefabs store the numbers, never change one) and a line in
 `GameResources/Configurations/HintCatalog_Default`: the text (at most 24 characters, checked by a test) and the button

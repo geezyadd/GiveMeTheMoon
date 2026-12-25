@@ -3,6 +3,7 @@
     "rootNamespace": "Features.InventoryModule.Editor.Tests",
     "references": [
         "GUID:27619889b8ba8c24980f49ee34dbb44a",
+        "GUID:19af8c3dabc51ae4ebf0dc1d15d2fa8c",
         "GUID:0acc523941302664db1f4e527237feb3",
         "GUID:02d03f5af45f9bb4d87e86cebeb3b59a",
         "GUID:1f74e8c7b4c74b6ab22be0bd160a9a17",

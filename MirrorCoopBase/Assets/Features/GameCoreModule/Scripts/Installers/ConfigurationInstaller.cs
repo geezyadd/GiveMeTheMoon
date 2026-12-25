@@ -140,6 +140,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ConstellationSearchConfiguration>(Address.Configurations.ConstellationSearchConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<TelescopeConfiguration>(Address.Configurations.TelescopeConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<VignetteConfiguration>(Address.Configurations.VignetteConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.AutoExposureModule.AutoExposureConfiguration>(Address.Configurations.AutoExposureConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.RockFocusModule.RockFocusConfiguration>(Address.Configurations.RockFocusConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<PirateConfiguration>(Address.Configurations.PirateConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ContractTierCatalog>(Address.Configurations.ContractTierCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ContractBoardConfiguration>(Address.Configurations.ContractBoardConfiguration_Default).AsSingle();

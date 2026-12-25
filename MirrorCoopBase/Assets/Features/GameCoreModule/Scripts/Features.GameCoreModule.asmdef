@@ -5,6 +5,8 @@
         "Features.BackpackFlightModule",
         "Features.RunLogModule",
         "Features.AbilityModule",
+        "Features.AutoExposureModule",
+        "Features.RockFocusModule",
         "GUID:021a2eea254f42b0bcfea02111716edd",
         "GUID:8ff9ae7012ccd4249bcba7d55c3b3f1c",
         "GUID:ec7e8f1783e34cd7a6ba8441101f8f7e",

@@ -502,7 +502,8 @@ the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_De
   playtest showed nobody goes for bigger rocks while small ones are left).** Every broken rock, a drone's too, gives the
   crew its size class's `Experience` (`DiveCrystalReward` → `ServerAddExperience`): T0 and Seed 1, T1 4, T2 10, T3 30, T4 80,
   T5 200, grey ones 0. A run begins at `Start Tier` (1); `Tier Experience` holds the run's whole experience for each next tier
-  (25, 90, 180 ... 4 000: 15 tiers, set from that playtest's log, two players, about 3 minutes a tier; more players go
+  (18, 63, 126 ... 2 800: 15 tiers; 70 % of the first numbers 25, 90, 180 ... 4 000 since 2026-12-25: a tester had
+  always bought everything before something new opened, so there was no choice; more players go
   faster). The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
   and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
   `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer: a smoky wisp and a bright wavy core (two
@@ -636,8 +637,8 @@ ones left thrown out at 18 m/s and still after about 1 s. Not checked: a throw b
 One huge light far behind the rocks, only to be looked at: it glows where the scene's sun is and spreads softly through all the
 distance; the rocks and the planet's remains cut long shadows into it, away from its middle. A thing takes the more of it the farther it is: a rock being drilled stays clear. The object `BackdropSunRays`
 in `DiveScene`: a full-screen mesh (`Meshes/BackdropScreen`) with the material and shader of the same name, it follows the scene's sun.
-**Off by default** while it is judged in the game: checkbox "Light behind the rocks" in the debug window's Flight section, for this peer only
-(`DiveBackdropLightModel`, shown by `DiveBackdropLight` on the object); a build without the debug window never has it.
+**On by default** since 2026-12-25 (was off): checkbox "Light behind the rocks" in the debug window's Flight section, for this peer only
+(`DiveBackdropLightModel`, shown by `DiveBackdropLight` on the object); a build without the debug window always has it.
 Tuning, on the material: `Strength`, `Color`, `Core Color`, `Core Size`; `Spread` (how far it goes from the middle, degrees), `Ambient` (the light in all
 directions, away from the sun too); `Ray Count`, `Ray Contrast`, `Ray Drift` (rays beside the shadows, kept soft); `Shadow Contrast` (the rocks' shadows in it), `Least Shadow`
 (what is smaller on the screen cuts none, 2.5 % of its height, since 2026-12-25); `Start` and `Full` (metres where things begin to sink in the light).

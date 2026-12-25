@@ -2,6 +2,7 @@ using Features.AddressablesConstantGeneratorModule.EditorLoading;
 using Features.AddressablesConstantsGenerator.Generated;
 using Features.GrabModule.Scripts;
 using Features.HandWeaponModule.Scripts;
+using Features.HintModule.Contracts;
 using Features.InventoryModule.Scripts;
 using Features.ShipDamageModule.Scripts.Repair;
 using Features.ShipModule.Scripts;
@@ -12,6 +13,8 @@ namespace Features.InventoryModule.Editor.Tests {
     // Guards the inventory as data: every hand weapon and tool the shop sells can be stored and shows in a slot, no
     // ship module can, and the configuration loads with at least one slot and a slot view.
     public sealed class InventoryGuardTests {
+        private const string DRILL_ID = "drill";
+
         private ShopCatalog _shopCatalog;
 
         [SetUp]
@@ -30,6 +33,20 @@ namespace Features.InventoryModule.Editor.Tests {
             // The space-dive prototype's shop sells no repair tools (2026-12-13); any it sells must be storable.
             foreach (RepairToolDefinition tool in _shopCatalog.Tools)
                 AssertStorable(tool.ItemPrefab.GetComponent<Grabbable>(), tool.name);
+        }
+
+        [Test]
+        public void WhenTheDrillIsInTheHand_ThenItStaysThereAndNoHintSaysToDropIt() {
+            foreach (HandWeaponDefinition handWeapon in _shopCatalog.HandWeapons) {
+                if (handWeapon.Id != DRILL_ID)
+                    continue;
+
+                Assert.IsTrue(handWeapon.ItemPrefab.GetComponent<Grabbable>().StaysInHand, "The drill can be dropped.");
+                CollectionAssert.DoesNotContain(handWeapon.ItemPrefab.GetComponent<InteractionHint>().HeldHints, HintType.DropOrThrow);
+                return;
+            }
+
+            Assert.Fail($"{_shopCatalog.name} sells no {DRILL_ID}.");
         }
 
         [Test]

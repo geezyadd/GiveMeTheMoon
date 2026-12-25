@@ -1,7 +1,8 @@
 # InventoryModule — the tool a player carries
 
 One slot (count from the config, was 4 until 2026-12-25): the tool in the hand, shown as one tile at the bottom centre of
-the HUD while it is carried. There are no keys or wheel to pick a slot; Q drops or throws. The bombs are abilities on their own
+the HUD while it is carried. There are no keys or wheel to pick a slot; Q drops or throws,
+but not the drill: it stays in the hand. The bombs are abilities on their own
 keys now ([AbilityModule](../AbilityModule/AGENTS.md)). Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules,
 module map) and [GrabModule](../GrabModule/AGENTS.md) (the hand). Change this module's description here, not in the
 root file.
@@ -31,7 +32,11 @@ talks to it through `IHeldItemStorage`, which `PlayerInventory` binds on the han
   renderers and disabled colliders (`StowedItemVisibility`, which restores each one's own state). `CanBeGrabbed` is false,
   so nobody can hover or grab it, the overboard drift, the deck and explosions skip it.
 - **Pickup (E)** of a storable item: only with an empty hand (no highlight otherwise), like a non-storable one (a module).
-- **Q**: released before `ThrowHoldSeconds` = drop under the hand as before (`LocalPlayerInteraction.ReleaseHeld`); held
+- **The drill stays in the hand** (since 2026-12-25, `Grabbable.StaysInHand`, inspector "Stays In Hand", on `DrillItem`): once taken
+  in the shop it cannot be dropped or thrown (client and server refuse), so it never lies about to be picked up. It stays
+  through death and a knockdown, and is destroyed when its player leaves; who comes back takes it again in the shop, free.
+  A tester dropped it by accident and thought the game broke.
+- **Q** (any other item): released before `ThrowHoldSeconds` = drop under the hand as before (`LocalPlayerInteraction.ReleaseHeld`); held
   to `ThrowHoldSeconds` = throw along the camera view at `ThrowSpeed` plus the player's velocity (`CmdThrow`, the server
   sets the velocity). Both work for a non-storable item too. `LocalPlayerInteraction` no longer listens to `Release`, so
   only one of them fires.
@@ -41,7 +46,7 @@ talks to it through `IHeldItemStorage`, which `PlayerInventory` binds on the han
 - **A knockdown** keeps the item in the hand (since 2026-12-22, was: a weapon dropped); it cannot be used until the player is up.
 - **Death** keeps the slots (since 2026-12-20, was: drops everything): `PlayerLifeBody.ServerApplyDeath` → `IHeldItemRelease.ServerPutAway`
   empties the hand, the revival (`ServerTakeOut`) puts the selected item back into it; a held item that is in no slot drops.
-- **Leaving** (`PlayerInventory.OnStopServer`) drops every slot item around the hand point within `DropScatterRadius`. A rejoining
+- **Leaving** (`PlayerInventory.OnStopServer`) drops every slot item (one that stays in the hand is destroyed instead) around the hand point within `DropScatterRadius`. A rejoining
   player's entry is reset to empty on spawn (`ServerResetSlots`); nothing is saved.
 - Input is ignored while the controls are blocked (a window, death), seated (`IsHeld`) or knocked down.
 

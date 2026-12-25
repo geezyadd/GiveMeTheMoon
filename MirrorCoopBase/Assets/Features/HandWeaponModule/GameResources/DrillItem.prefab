@@ -540,6 +540,7 @@ MonoBehaviour:
   _networkBody: {fileID: 5908444334707755993}
   _outline: {fileID: 4309657303601795300}
   _canStoreInInventory: 1
+  _staysInHand: 1
   _equipSound:
     Guid:
       Data1: 852142886
@@ -575,7 +576,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _hints: 01000000
   _unusableHints: 
-  _heldHints: 1d0000001f000000
+  _heldHints: 1d000000
   _source: {fileID: 0}
 --- !u!114 &8164678883722652624
 MonoBehaviour:

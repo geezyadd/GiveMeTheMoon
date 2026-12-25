@@ -167,6 +167,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<SonarMarkerScreenModel>().AsSingle();
             Container.Bind<SonarStationMarkerModel>().AsSingle();
             Container.Bind<SpaceHazeModel>().AsSingle();
+            Container.Bind<Features.AutoExposureModule.AutoExposureModel>().AsSingle();
+            Container.Bind<Features.RockFocusModule.RockFocusModel>().AsSingle();
             Container.Bind<ConstellationRevealModel>().AsSingle();
             Container.Bind<ConstellationSkyYawModel>().AsSingle();
             ConstellationSkyModelInstaller.Install(Container);

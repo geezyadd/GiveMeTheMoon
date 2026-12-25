@@ -123,7 +123,7 @@ types.
      `Features.GameFlowStateMachineModule` (Contracts, SceneLoader), `Features.FlightFieldModule`,
      `Features.SpaceHazeModule`, `Features.ActiveRagdollModule` (FloatingController),
      `Features.TargetModule`, `Features.VfxModule` (PoolModule), `Features.LoadingScreenModule`,
-     `Features.SavingSystemModule`, `Features.ScreenShakeModule` (SettingsModule.Data), `Features.AudioModule`, `Features.SettingsModule` (the video
+     `Features.SavingSystemModule`, `Features.ScreenShakeModule` (SettingsModule.Data), `Features.AudioModule`, `Features.AutoExposureModule`, `Features.SettingsModule` (the video
      settings and the settings window; see its file), `Features.DangerModule`.
   3. `Features.CameraModule`, `Features.GrabModule`, `Features.DebugModule`, `Features.PlayerReplicaModule`,
      `Features.PlayerAnimationModule`, `Features.AmbienceModule`, `Features.ConstellationModule`,
@@ -137,7 +137,7 @@ types.
   6. `Features.HandWeaponModule`, `Features.OxygenModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.HandHoldModule`, `Features.GrappleModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule), `Features.CustomizationModule`.
   7. `Features.ShopModule`, `Features.CrewInviteModule`,
-     `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`.
+     `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`, `Features.RockFocusModule`.
   8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`, `Features.AbilityModule` (it needs the shop's catalog).
   9. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
@@ -160,6 +160,8 @@ types.
 | [ConstellationSearchModule](MirrorCoopBase/Assets/Features/ConstellationSearchModule/AGENTS.md) | finding a constellation on the sky: the crew-wide search service, lining the view up with it, the chart over the screen, the lobby's training stand |
 | [TelescopeModule](MirrorCoopBase/Assets/Features/TelescopeModule/AGENTS.md) | telescopes the players search for constellations through: one player each, at a seat that turns with the tube, only the sky in a round view, all turn to a found constellation |
 | [VignetteModule](MirrorCoopBase/Assets/Features/VignetteModule/AGENTS.md) | the screen's vignettes by `VignetteType`: the scene's own and others over it (the telescope's round one) |
+| [AutoExposureModule](MirrorCoopBase/Assets/Features/AutoExposureModule/AGENTS.md) | the view gets used to the light like an eye (darker into the light, lighter in the dark); off, on a debug checkbox while it is judged |
+| [RockFocusModule](MirrorCoopBase/Assets/Features/RockFocusModule/AGENTS.md) | while the player drills a rock, what is behind it is blurred (depth of field); off, on a debug checkbox while it is judged |
 | [PlayerReplicaModule](MirrorCoopBase/Assets/Features/PlayerReplicaModule/AGENTS.md) | player body sync by state and input, the only one: packet stream, simulated copies with soft correction, carriers, the server's moves of a body |
 | [ActiveRagdollModule](MirrorCoopBase/Assets/Features/ActiveRagdollModule/AGENTS.md) | physical bodies that follow an animation, for any creature (being built) |
 | [PlayerBodyModule](MirrorCoopBase/Assets/Features/PlayerBodyModule/AGENTS.md) | the body the player walks with: the player's own body is the active ragdoll pushed by the movement (being built) |
@@ -210,7 +212,7 @@ types.
 | [PoiFakeCardsModule](MirrorCoopBase/Assets/Features/PoiFakeCardsModule/AGENTS.md) | the "fake cards" point: a fixed telescope lights a constellation for the seated player only, six plates with charts and card stands; the right card is the point's card, a wrong one a fake that explodes |
 | [ShopModule](MirrorCoopBase/Assets/Features/ShopModule/AGENTS.md) | the station shop, the crew wallet, buying back a dead crewmate |
 | [GrabModule](MirrorCoopBase/Assets/Features/GrabModule/AGENTS.md) | interaction: aim, grab, use, hold to use |
-| [InventoryModule](MirrorCoopBase/Assets/Features/InventoryModule/AGENTS.md) | the one tool a player carries in the hand (the drill) and its tile on the HUD, Q drop / throw; no item slots or slot keys since 2026-12-25 |
+| [InventoryModule](MirrorCoopBase/Assets/Features/InventoryModule/AGENTS.md) | the one tool a player carries in the hand (the drill) and its tile on the HUD; the drill stays in the hand, other items Q drops / throws; no item slots or slot keys since 2026-12-25 |
 | [AbilityModule](MirrorCoopBase/Assets/Features/AbilityModule/AGENTS.md) | the bought abilities (binding bomb, black hole, roped hole) on their own keys (Z / X / C for now): launched at once along the view, a cooldown each, the HUD slots at the bottom left |
 | [CameraModule](MirrorCoopBase/Assets/Features/CameraModule/AGENTS.md) | the camera and the camera shake |
 | [PlayerLifeModule](MirrorCoopBase/Assets/Features/PlayerLifeModule/AGENTS.md) | death, damage, spectator |

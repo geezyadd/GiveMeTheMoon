@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6debb417d36d31478b7c8effacd32a2, type: 3}
+  m_Name: RockFocusConfiguration_Default
+  m_EditorClassIdentifier: 
+  _volumePrefab: {fileID: 7188891589170201822, guid: c6738c1ebd036274ea3e584c39d611b4, type: 3}
+  _nearestStart: 12.79
+  _sharpBehind: 2
+  _blurRange: 17.21
+  _focusSeconds: 0.6
+  _keepSeconds: 0.5
+  _releaseSeconds: 1.2

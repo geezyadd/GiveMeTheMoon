@@ -8,7 +8,8 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.InventoryModule.Scripts {
-    // The local player's release button: a tap drops the item in the hand, a hold throws it along the view. Ignored while
+    // The local player's release button: a tap drops the item in the hand, a hold throws it along the view. Ignored for an
+    // item that stays in the hand (the drill), while
     // the controls are blocked (a window, death), seated or knocked down, and while something else claims the button (a
     // rope the player looks at).
     public sealed class LocalInventoryInput : NetworkBehaviour {
@@ -49,7 +50,7 @@ namespace Features.InventoryModule.Scripts {
             if (isLocalPlayer == false || _releasePress.IsPressed == false)
                 return;
 
-            if (IsInputAllowed() == false || _grab.IsHolding == false) {
+            if (IsInputAllowed() == false || _grab.CanDropHeld == false) {
                 _releasePress.Cancel();
                 return;
             }
@@ -62,7 +63,7 @@ namespace Features.InventoryModule.Scripts {
             _playerControlBlockModel.IsBlocked == false && _movable.IsHeld == false && _movable.IsKnockedDown == false;
 
         private void BeginRelease() {
-            if (IsInputAllowed() && _grab.IsHolding)
+            if (IsInputAllowed() && _grab.CanDropHeld)
                 _releasePress.Press(Time.time);
         }
 
