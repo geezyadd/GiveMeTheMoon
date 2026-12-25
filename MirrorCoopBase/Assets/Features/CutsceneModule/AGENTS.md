@@ -7,6 +7,7 @@ What every cutscene needs, so a new one is only its own picture.
   (CameraModule's `CinematicCameraModel`), no controls, no HUD, the
   session's music quiet (`MusicMuteModel.HoldQuiet`, back with a fade after `End`), the player turned where the cutscene says. `Begin`, then
   `Show` a `CutsceneFrame` every frame, then `End`. One cutscene at a time; a second `Begin` throws.
+  A frame made without a yaw and a pitch keeps the player's own look, so the camera leaves from it and comes back to it.
 - `NetworkCutscene` (abstract `NetworkBehaviour`): the whole crew sees it at once. The server calls `ServerPlay` (or
   `ServerSkip`: straight to the end); every peer runs it from the same moment. A peer takes the network time only to
   start and then counts its own frames, so clock corrections do not shake the picture. Who joins in the middle sees the

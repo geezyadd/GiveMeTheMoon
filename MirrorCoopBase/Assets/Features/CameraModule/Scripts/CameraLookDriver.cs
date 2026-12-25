@@ -104,8 +104,11 @@ namespace Features.CameraModule.Scripts {
 
             // A shot holds the look: the player comes back to the view it glides to.
             if (_cinematicCameraModel.IsActive) {
-                _yaw = _cinematicCameraModel.LookYaw;
-                _pitch = _cinematicCameraModel.LookPitch;
+                if (_cinematicCameraModel.KeepsLook == false) {
+                    _yaw = _cinematicCameraModel.LookYaw;
+                    _pitch = _cinematicCameraModel.LookPitch;
+                }
+
                 _pendingLook = Vector2.zero;
             }
 

@@ -46,11 +46,12 @@ namespace Features.CutsceneModule {
             _camera.Rotation = frame.Camera.rotation;
             _camera.FieldOfView = frame.FieldOfView;
             _camera.Weight = frame.Weight;
+            _camera.KeepsLook = frame.KeepsLook;
             _camera.LookYaw = 0f;
             _camera.LookPitch = frame.LookPitch;
             _camera.IsActive = true;
             // The blocked controls freeze the body's facing where the player looked before.
-            if (_characterMovable.LocalMovable != null)
+            if (frame.KeepsLook == false && _characterMovable.LocalMovable != null)
                 _characterMovable.LocalMovable.SetOwnerLook(frame.BodyYaw);
         }
 

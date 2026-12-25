@@ -11,6 +11,8 @@ namespace Features.CameraModule.Scripts.Models {
         public Vector3 Position { get; set; }
         public Quaternion Rotation { get; set; } = Quaternion.identity;
         public float FieldOfView { get; set; } = 60f;
+        // The player's look stays as it was instead of LookYaw / LookPitch, so the camera can leave from it and come back.
+        public bool KeepsLook { get; set; }
         public float LookYaw { get; set; }
         public float LookPitch { get; set; }
     }

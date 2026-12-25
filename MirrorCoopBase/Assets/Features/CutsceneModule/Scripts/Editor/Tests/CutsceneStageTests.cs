@@ -36,6 +36,16 @@ namespace Features.CutsceneModule.Editor.Tests {
         }
 
         [Test]
+        public void Frame_SaysWhetherThePlayersLookIsKept() {
+            _stage.Begin(_cutscene);
+            _stage.Show(_cutscene, new CutsceneFrame(Pose.identity, 50f, 0.5f));
+            Assert.That(_camera.KeepsLook, Is.True);
+
+            _stage.Show(_cutscene, new CutsceneFrame(Pose.identity, 50f, 1f, 90f, 10f));
+            Assert.That(_camera.KeepsLook, Is.False);
+        }
+
+        [Test]
         public void SecondCutscene_CannotBegin_NorEndTheFirst() {
             object other = new();
             _stage.Begin(_cutscene);

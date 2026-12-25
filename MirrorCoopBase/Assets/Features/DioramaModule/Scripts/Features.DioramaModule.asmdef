@@ -1,0 +1,25 @@
+{
+    "name": "Features.DioramaModule",
+    "rootNamespace": "Features.DioramaModule",
+    "references": [
+        "Features.CameraModule",
+        "Features.CutsceneModule",
+        "Features.GrabModule",
+        "InputModule",
+        "InputModuleRalization",
+        "Mirror",
+        "Zenject",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
