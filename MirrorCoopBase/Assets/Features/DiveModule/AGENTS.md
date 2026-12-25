@@ -639,9 +639,14 @@ in `DiveScene`: a full-screen mesh (`Meshes/BackdropScreen`) with the material a
 **Off by default** while it is judged in the game: checkbox "Light behind the rocks" in the debug window's Flight section, for this peer only
 (`DiveBackdropLightModel`, shown by `DiveBackdropLight` on the object); a build without the debug window never has it.
 Tuning, on the material: `Strength`, `Color`, `Core Color`, `Core Size`; `Spread` (how far it goes from the middle, degrees), `Ambient` (the light in all
-directions, away from the sun too); `Ray Count`, `Ray Contrast`, `Ray Drift` (rays beside the shadows, kept soft); `Shadow Contrast` (the rocks' shadows in it); `Start` and `Full` (metres where things begin to sink in the light).
-The shadows are read off the screen, so a rock outside the picture casts none. Cost: 0.4-0.6 ms
-a frame at 1080p on the editor PC. Tried and refused: fog in all of space, clouds at some rocks, parallel shafts in the distance, sharp narrow rays.
+directions, away from the sun too); `Ray Count`, `Ray Contrast`, `Ray Drift` (rays beside the shadows, kept soft); `Shadow Contrast` (the rocks' shadows in it), `Least Shadow`
+(what is smaller on the screen cuts none, 2.5 % of its height, since 2026-12-25); `Start` and `Full` (metres where things begin to sink in the light).
+`Shadow Reach` is the shadows' length on the screen. Rays and shadows melt between `Melt From` and `Melt Full` degrees from the light:
+straight away from it they would meet in a point, like a second light.
+The shadows are read off the screen, so a rock outside the picture casts none. The shadows are read in 80 steps (was 24, which left a
+grain that made them look smeared). Cost: about 1 ms
+a frame at 1080p on the editor PC. Tried and refused: fog in all of space, clouds at some rocks, parallel shafts in the distance, sharp narrow rays, light that goes when looked into,
+blurred or weaker shadows.
 
 **An opaque shader needs a `DepthNormals` pass**, or its things are missing from the depth texture (the ambient occlusion makes it from
 that pass) and the rocks behind them show through in the light. The van's shader got one, and the planet's remains wear

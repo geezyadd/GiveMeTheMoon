@@ -26,16 +26,20 @@ Material:
     m_Ints: []
     m_Floats:
     - _Ambient: 0.3
-    - _BlockFrom: 40
+    - _BlockFrom: 20
     - _CoreSize: 18
-    - _Full: 320
-    - _RayContrast: 0.35
-    - _RayCount: 2.5
+    - _Full: 220
+    - _LeastShadow: 0.025
+    - _MeltFrom: 95
+    - _MeltFull: 145
+    - _RayContrast: 0.05
+    - _RayCount: 4
     - _RayDrift: 0.03
-    - _ShadowContrast: 1.2
+    - _ShadowContrast: 1.8
+    - _ShadowReach: 0.9
     - _Source: 1300
-    - _Spread: 75
-    - _Start: 50
+    - _Spread: 130
+    - _Start: 20
     - _Strength: 1
     m_Colors:
     - _Color: {r: 0.055, g: 0.2, b: 0.33, a: 1}

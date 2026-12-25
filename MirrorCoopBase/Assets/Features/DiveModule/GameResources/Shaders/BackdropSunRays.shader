@@ -16,6 +16,11 @@ Shader "Features/DiveModule/BackdropSunRays" {
         _RayContrast ("How sharp", Range(0, 1)) = 0.75
         _RayDrift ("Drift", Float) = 0.03
         _ShadowContrast ("Shadows of the rocks", Range(0.5, 6)) = 2.5
+        _LeastShadow ("Smaller things cut no shadow, a share of the screen's height", Range(0, 0.2)) = 0.025
+        _ShadowReach ("Length of the shadows, a share of the screen's height", Range(0.1, 2)) = 0.9
+        [Header(Rays and shadows melt away from the light. Degrees from it)]
+        _MeltFrom ("Begin to melt", Range(0, 180)) = 95
+        _MeltFull ("Gone from", Range(0, 180)) = 145
         [Header(Metres from the camera)]
         _Start ("Things begin to sink in the light", Float) = 160
         _Full ("In full from", Float) = 420
@@ -40,7 +45,8 @@ Shader "Features/DiveModule/BackdropSunRays" {
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
-            #define STEPS 24
+            // Fewer leave a grain in the shadows.
+            #define STEPS 80
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
@@ -53,6 +59,10 @@ Shader "Features/DiveModule/BackdropSunRays" {
                 float _RayContrast;
                 float _RayDrift;
                 float _ShadowContrast;
+                float _LeastShadow;
+                float _ShadowReach;
+                float _MeltFrom;
+                float _MeltFull;
                 float _Start;
                 float _Full;
                 float _BlockFrom;
@@ -97,24 +107,43 @@ Shader "Features/DiveModule/BackdropSunRays" {
                 return float4(at.xy * 0.5 + at.w * 0.5, 0.0, at.w);
             }
 
-            // How much of the way from this pixel to the light nothing stands on. Outside the screen nothing is known to.
+            // 1 where nothing stands before the light, 0 behind a thing.
+            float OpenAt(float2 uv) {
+                float depth = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams);
+                return depth > _Source ? 1.0 : 1.0 - smoothstep(_BlockFrom * 0.5, _BlockFrom, depth);
+            }
+
+            // How far along the way a side of the screen is; the way is a plain lerp, so is the distance to a side.
+            float UntilSide(float from, float to) {
+                return to < 0.0 ? from / max(from - to, 1e-5) : 1.0;
+            }
+
+            // How much light comes to this pixel past the things between it and the light. Only what is on the screen is
+            // known, so the way ends at its side; the nearer to the pixel a thing is, the darker its shadow.
             float OpenWay(float3 way, float3 sun, float2 pixel) {
                 float4 from = ScreenOf(way);
                 float4 to = ScreenOf(sun);
-                float shift = InterleavedGradientNoise(pixel, 0);
-                float open = 0.0;
-                for (int i = 0; i < STEPS; i++) {
-                    float4 at = lerp(from, to, (i + shift) / STEPS);
-                    float2 uv = at.xy / max(at.w, 1e-4);
-                    if (at.w <= 0.0 || any(uv < 0.0) || any(uv > 1.0)) {
-                        open += 1.0;
-                        continue;
-                    }
+                float end = min(min(UntilSide(from.x, to.x), UntilSide(from.w - from.x, to.w - to.x)),
+                    min(UntilSide(from.y, to.y), UntilSide(from.w - from.y, to.w - to.y)));
+                float4 last = lerp(from, to, end * 0.999);
+                float2 start = from.xy / max(from.w, 1e-4);
+                float2 path = last.xy / max(last.w, 1e-4) - start;
+                float2 aspect = float2(_ScreenParams.x / _ScreenParams.y, 1.0);
+                float pathLength = max(length(path * aspect), 1e-4);
+                float share = min(1.0, _ShadowReach / pathLength);
+                float2 aside = float2(-path.y * aspect.y, path.x * aspect.x) / pathLength * (_LeastShadow * 0.5) / aspect;
 
-                    float depth = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, uv, 0).r, _ZBufferParams);
-                    open += depth > _Source ? 1.0 : 1.0 - smoothstep(_BlockFrom * 0.5, _BlockFrom, depth);
+                float shift = InterleavedGradientNoise(pixel, 0);
+                float shut = 0.0;
+                for (int i = 0; i < STEPS; i++) {
+                    float t = (i + shift) / STEPS;
+                    float2 uv = start + path * (t * share);
+                    // Only what covers both sides of the way is a shadow, so small things cut none.
+                    float open = max(OpenAt(uv - aside), OpenAt(uv + aside));
+                    shut += (1.0 - open) * (1.0 - t);
                 }
-                return open / STEPS;
+                // A shorter way holds less of the shadow than a full one.
+                return saturate(1.0 - shut * 2.0 / STEPS * saturate(pathLength * share / _ShadowReach));
             }
 
             // Rays of uneven width and brightness round the light; they belong to the sky, not to the screen.
@@ -125,7 +154,7 @@ Shader "Features/DiveModule/BackdropSunRays" {
                 float drift = _Time.y * _RayDrift;
                 float noise = Noise(side * _RayCount + drift + 11.3) * 0.6 + Noise(side * _RayCount * 2.7 - drift * 1.7 + 47.9) * 0.4;
                 float rays = smoothstep(0.25, 0.8, noise) * 1.8;
-                return lerp(1.0, rays, _RayContrast * smoothstep(0.0, _CoreSize * 2.0, angle) * (1.0 - smoothstep(70.0, 130.0, angle)));
+                return lerp(1.0, rays, _RayContrast * smoothstep(0.0, _CoreSize * 2.0, angle));
             }
 
             half4 Frag(Varyings input) : SV_Target {
@@ -139,9 +168,11 @@ Shader "Features/DiveModule/BackdropSunRays" {
                 if (far <= 0.0)
                     discard;
 
-                float open = pow(saturate(OpenWay(way, sun, input.positionCS.xy)), _ShadowContrast);
+                // Straight away from the light all rays and shadows meet in a point, like a second light: they melt before it.
+                float streaks = 1.0 - smoothstep(_MeltFrom, _MeltFull, angle);
+                float open = lerp(1.0, pow(saturate(OpenWay(way, sun, input.positionCS.xy)), _ShadowContrast), streaks);
                 float halo = _Ambient + (1.0 - _Ambient) * exp(-angle * angle / (_Spread * _Spread));
-                float light = halo * RaysAt(way, sun, angle) * open * far * _Strength;
+                float light = halo * lerp(1.0, RaysAt(way, sun, angle), streaks) * open * far * _Strength;
                 float core = exp(-angle * angle / (_CoreSize * _CoreSize)) * open * far;
                 return half4(_Color.rgb * light + _CoreColor.rgb * core, 0);
             }
