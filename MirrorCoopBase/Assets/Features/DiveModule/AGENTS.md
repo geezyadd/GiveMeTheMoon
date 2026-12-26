@@ -374,7 +374,7 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   away (`Understrike` and `Lower rim` are off, behind the players' start; so are `West crescent` and `Eastern strata`, too big beside the centre). Hidden until the planet blows up, then each flies out of it to its place over 14 s. It starts
   wholly inside `Start Radius` (430 m, a little under the planet's 450), a too big one smaller than it is, so nothing shows up beside
   the planet; ever slower (`DivePlanetRemainsPath`, the same on every peer), and only then is solid: a
-  rope hooks it as a fixed point. Their shader has its own light and haze, not the scene's fog, so they are seen from the start.
+  rope hooks it as a fixed point, and players land and walk on it like on a rock (GrappleModule, since 2026-12-26; the meshes must stay readable). Their shader has its own light and haze, not the scene's fog, so they are seen from the start.
   The server lays the asteroid field out around them (`RunAtRest` + `IsClear`, `DiveSolidProbe`). Not synced
   themselves: every peer flies them apart with the blast, a late one shows them at rest at once (`DiveOpening`).
 - Each platform has its own `OverboardArea` and `ReturnPoint`. `AreaMaxDistanceMeters` is 900 (was 220), or the middle of the

@@ -1,7 +1,6 @@
 using Features.CameraModule.Contracts;
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.PlayerStats;
-using Mirror;
 using UnityEngine;
 using Zenject;
 
@@ -24,7 +23,7 @@ namespace Features.GrappleModule {
         private GrappleConfiguration _configuration;
         private CharacterInputBuffer _input;
         private ILocalViewDirectionSource _view;
-        private NetworkIdentity _rock;
+        private RockGround _rock;
         private Vector3 _velocity;
         private Vector3 _lastLocalPoint;
         private Vector3 _shownVelocity;
@@ -43,7 +42,7 @@ namespace Features.GrappleModule {
         }
 
         private void OnDisable() =>
-            SetRock(null);
+            SetRock(RockGround.None);
 
         private void FixedUpdate() {
             if (_configuration == null || _grapple.isOwned == false)
@@ -70,25 +69,25 @@ namespace Features.GrappleModule {
 
         // The place stood on now, once the body has landed there; a new rock is taken in, none is let go.
         private bool TryGetGround(out Vector3 point, out Vector3 normal) {
-            NetworkIdentity rock = null;
+            RockGround rock = RockGround.None;
             bool isStanding = _grapple.TryGetPlant(out point, out normal) && _movable.SurfaceStance.IsStanding
-                              && _grapple.TryGetAnchorPoint(out _, out rock);
-            SetRock(isStanding ? rock : null);
-            return _rock != null;
+                              && _grapple.TryGetRock(out rock);
+            SetRock(isStanding ? rock : RockGround.None);
+            return _rock.IsThere;
         }
 
-        private void SetRock(NetworkIdentity rock) {
-            if (_rock == rock)
+        private void SetRock(RockGround rock) {
+            if (_rock.Equals(rock))
                 return;
 
             _rock = rock;
-            _surface.Set(rock != null ? rock.gameObject : null);
+            _surface.Set(rock);
             _velocity = Vector3.zero;
             _shownVelocity = Vector3.zero;
             _hasUnsentStep = false;
             HasWalked = false;
-            if (rock != null && _grapple.TryGetPlant(out Vector3 point, out _))
-                _lastLocalPoint = rock.transform.InverseTransformPoint(point);
+            if (rock.IsThere && _grapple.TryGetPlant(out Vector3 point, out _))
+                _lastLocalPoint = rock.ToLocalPoint(point);
         }
 
         private void Walk(Vector3 point, Vector3 normal, float deltaTime) {
@@ -113,9 +112,7 @@ namespace Features.GrappleModule {
             Quaternion surfaceTurn = Quaternion.FromToRotation(normal, walkedNormal);
             _velocity = surfaceTurn * _velocity;
             _keys.Turn(surfaceTurn);
-            Transform rock = _rock.transform;
-            _grapple.WalkPlant(rock.InverseTransformPoint(point), rock.InverseTransformDirection(walkedNormal),
-                HookPoint(point));
+            _grapple.WalkPlant(_rock.ToLocalPoint(point), _rock.ToLocalDirection(walkedNormal), HookPoint(point));
             _hasUnsentStep = true;
             HasWalked = true;
         }
@@ -123,9 +120,8 @@ namespace Features.GrappleModule {
         // Where the rope is hooked, in the rock's space: where it was, or at the feet once that is too far behind.
         private Vector3 HookPoint(Vector3 feet) {
             Vector3 hook = _grapple.Anchor.Point;
-            Transform rock = _rock.transform;
-            return Vector3.Distance(rock.TransformPoint(hook), feet) > _configuration.WalkRopeStep
-                ? rock.InverseTransformPoint(feet)
+            return Vector3.Distance(_rock.ToWorldPoint(hook), feet) > _configuration.WalkRopeStep
+                ? _rock.ToLocalPoint(feet)
                 : hook;
         }
 
@@ -142,9 +138,8 @@ namespace Features.GrappleModule {
             if (deltaTime <= 0f)
                 return _shownVelocity;
 
-            Transform rock = _rock.transform;
-            Vector3 local = rock.InverseTransformPoint(point);
-            Vector3 measured = rock.TransformVector(local - _lastLocalPoint) / deltaTime;
+            Vector3 local = _rock.ToLocalPoint(point);
+            Vector3 measured = _rock.ToWorldVector(local - _lastLocalPoint) / deltaTime;
             _lastLocalPoint = local;
             _shownVelocity = Vector3.Lerp(_shownVelocity, measured, 1f - Mathf.Exp(-deltaTime / SHOWN_SPEED_SECONDS));
             return _shownVelocity;

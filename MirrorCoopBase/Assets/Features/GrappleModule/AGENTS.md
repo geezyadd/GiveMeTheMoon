@@ -128,6 +128,13 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   screen every step, W got stuck where the view looks away from the surface. The camera goes through
   the rock freely; the rock breaks into dots there (CameraModule's view fade, 2026-12-21). No jump on the rock; the craters in a rock's mesh are not in its convex
   collider, so the feet hang over them.
+- **The planet's remains are rocks to stand on too (since 2026-12-26)**: the huge still rocks of `DivePlanetRemains` have no network
+  identity, so a rope on one has no target and its anchor's points are in world space; a plant there is the same anchor with
+  `IsPlanted`. `RockGround` is what the feet stand on, a rock of the field or a still one, and turns places into its space;
+  `StillRockFinder` looks up on every peer, once a hook, which still rock is at the point (`PlayerGrapple.TryGetRock`), so nothing
+  more is sent. Flying there, the somersault, the hop off a floor, walking and jumping off are the rocks'. Their colliders are not
+  convex, so `RockWalkSurface` takes the nearest place on the triangles (`RockWalkMesh`; the mesh must be readable). They are solid
+  only once they have come to rest after the blast. Their shader has no view fade.
 - `GrappleAim` is the crosshair's ray (the exact line, or with the aim assist). It refuses whatever stands under a `RopeProof`: a place about jumping (the television's moat).
 - **Landing that breaks the rock (since 2026-12-19)**: `GrappleLandingBreak` (NetworkBehaviour on `DummyPlayer`; refs: the
   grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the drill with its impact upgrade),

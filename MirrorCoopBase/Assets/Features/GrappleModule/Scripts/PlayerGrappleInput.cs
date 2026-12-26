@@ -37,8 +37,9 @@ namespace Features.GrappleModule {
         // not answered, and the old plant on a rock may still be the anchor.
         private bool _hasHookedThisPress;
         private double _pullTimeAtHook;
-        // The last hook on a rock, which the button still held will plant the feet at (both in the rock's space).
-        private NetworkIdentity _plantRock;
+        // The last hook on a rock, which the button still held will plant the feet at (both in the rock's space, or in
+        // world space on a still one).
+        private RockGround _plantRock;
         private Vector3 _plantPoint;
         private Vector3 _plantNormal;
         private float _plantTime;
@@ -72,18 +73,27 @@ namespace Features.GrappleModule {
 
         // Still held long enough after the hook on a rock: fly there and stand on it. Once a hook.
         private void Update() {
-            if (_grapple.isOwned == false || _plantRock == null || _isGrappleHeld == false || Time.time < _plantTime
-                || IsInputAllowed() == false || _grapple.Anchor.TargetNetId != _plantRock.netId)
+            if (_grapple.isOwned == false || _plantRock.IsThere == false || _isGrappleHeld == false || Time.time < _plantTime
+                || IsInputAllowed() == false || IsHookedToPlantRock() == false)
                 return;
 
             _grapple.RequestPlant(_plantPoint, _plantNormal);
-            _plantRock = null;
+            _plantRock = RockGround.None;
         }
 
-        private static bool TryGetRock(RaycastHit hit, out NetworkIdentity rock) {
-            rock = hit.collider.GetComponentInParent<NetworkIdentity>();
-            return rock != null && rock.TryGetComponent(out DiveAsteroid _);
+        private static RockGround RockOf(RaycastHit hit, NetworkIdentity target) {
+            if (target != null)
+                return target.TryGetComponent(out DiveAsteroid _) ? new RockGround(target) : RockGround.None;
+
+            return RockGround.TryGetStill(hit.collider, out MeshCollider still) ? new RockGround(still) : RockGround.None;
         }
+
+        // The rope of this press has come to that rock; a still rock has no id to tell, only the new hook does.
+        private bool IsHookedToPlantRock() =>
+            _plantRock.Rock != null
+                ? _grapple.Anchor.TargetNetId == _plantRock.Rock.netId
+                : _grapple.Anchor.IsHooked && _grapple.Anchor.TargetNetId == GrappleAnchor.NO_TARGET
+                  && IsHookOfThisPressConfirmed();
 
         private bool IsInputAllowed() =>
             _playerControlBlockModel.IsBlocked == false && _actionLock.IsLocked == false && _cursorModel.IsFreeCursorRequested == false;
@@ -98,7 +108,7 @@ namespace Features.GrappleModule {
             if (_actionLock.IsLocked == false || _grapple.isOwned == false)
                 return;
 
-            _plantRock = null;
+            _plantRock = RockGround.None;
             if (_grapple.Anchor.IsHooked)
                 _grapple.LetGo();
         }
@@ -107,7 +117,7 @@ namespace Features.GrappleModule {
             if (_grapple.isOwned == false || IsInputAllowed() == false || _grapple.IsStandingOnRock == false)
                 return;
 
-            _plantRock = null;
+            _plantRock = RockGround.None;
             _grapple.JumpOff();
         }
 
@@ -124,7 +134,7 @@ namespace Features.GrappleModule {
 
         private void OnGrappleReleased() {
             _isGrappleHeld = false;
-            _plantRock = null;
+            _plantRock = RockGround.None;
             if (_grapple.isOwned == false || (_grapple.IsLandingOnRock && IsHookOfThisPressConfirmed()))
                 return;
 
@@ -161,7 +171,7 @@ namespace Features.GrappleModule {
 
             _grapple.RequestHook(crewmate, Vector3.zero, false);
             MarkHookedThisPress();
-            _plantRock = null;
+            _plantRock = RockGround.None;
         }
 
         private void MarkHookedThisPress() {
@@ -171,13 +181,14 @@ namespace Features.GrappleModule {
 
         // Hooks the rope there; on a rock the feet are planted too once the button has stayed held for the delay.
         private void Hook(RaycastHit hit) {
-            bool isRock = TryGetRock(hit, out NetworkIdentity target);
+            var target = hit.collider.GetComponentInParent<NetworkIdentity>();
+            RockGround rock = RockOf(hit, target);
             Vector3 point = target != null ? target.transform.InverseTransformPoint(hit.point) : hit.point;
-            _grapple.RequestHook(target, point, _launch.HopsTo(target, hit.point));
+            _grapple.RequestHook(target, point, _launch.HopsTo(rock.IsThere, hit.point));
             MarkHookedThisPress();
-            _plantRock = isRock ? target : null;
+            _plantRock = rock;
             _plantPoint = point;
-            _plantNormal = isRock ? target.transform.InverseTransformDirection(hit.normal) : Vector3.zero;
+            _plantNormal = rock.ToLocalDirection(hit.normal);
             _plantTime = Time.time + _configuration.PlantHoldSeconds;
         }
     }

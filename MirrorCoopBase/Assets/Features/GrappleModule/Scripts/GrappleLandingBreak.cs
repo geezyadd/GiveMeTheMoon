@@ -38,7 +38,7 @@ namespace Features.GrappleModule {
             float breakSpeed = BreakSpeed;
             if (breakSpeed <= 0f || body == null
                 || _grapple.TryGetPlant(out Vector3 point, out Vector3 normal) == false
-                || _grapple.TryGetAnchorPoint(out _, out NetworkIdentity rock) == false) {
+                || _grapple.TryGetAnchorPoint(out _, out NetworkIdentity rock) == false || rock == null) {
                 _impact.Reset();
                 return;
             }
@@ -63,7 +63,7 @@ namespace Features.GrappleModule {
         private void CmdBreak(uint rockNetId) {
             if (BreakSpeed <= 0f || _weaponHolder.IsTriggerHeld == false || _grapple.Anchor.TargetNetId != rockNetId
                 || _grapple.TryGetPlant(out Vector3 point, out _) == false
-                || _grapple.TryGetAnchorPoint(out _, out NetworkIdentity rock) == false
+                || _grapple.TryGetAnchorPoint(out _, out NetworkIdentity rock) == false || rock == null
                 || Vector3.Distance(_grapple.Body.Position, point) > _configuration.LandingServerDistance
                 || rock.TryGetComponent(out DiveAsteroidHealth health) == false)
                 return;

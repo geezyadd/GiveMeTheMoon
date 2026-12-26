@@ -32,6 +32,7 @@ namespace Features.GrappleModule {
         private GrappleAnchor _walkedAnchor;
         private double _letGoPullTime = double.NaN;
         private BodyStateChannel _channel;
+        private readonly StillRockFinder _stillRocks = new();
 
         public GrappleAnchor Anchor =>
             isOwned && _anchor.IsPlanted && _walkedAnchor.IsSameHook(_anchor) ? _walkedAnchor : _anchor;
@@ -49,7 +50,7 @@ namespace Features.GrappleModule {
         // How long the rope still pulls the player to its rock; 0 with no rock, or before it pulls.
         public float FlightSecondsLeft {
             get {
-                if (IsPulling == false || TryGetAnchorPoint(out Vector3 point, out NetworkIdentity rock) == false || rock == null)
+                if (IsPulling == false || TryGetAnchorPoint(out Vector3 point, out _) == false || TryGetRock(out _) == false)
                     return 0f;
 
                 if (TryGetPlant(out Vector3 plant, out Vector3 normal)) {
@@ -157,7 +158,7 @@ namespace Features.GrappleModule {
         }
 
         // Plants the player's feet on the hooked rock, at any distance: the plant's hold flings the body there. Point and
-        // normal in its local space.
+        // normal in its local space (in world space on a still rock).
         public void RequestPlant(Vector3 point, Vector3 normal) =>
             CmdPlant(point, normal);
 
@@ -176,13 +177,27 @@ namespace Features.GrappleModule {
         public bool TryGetPlant(out Vector3 point, out Vector3 normal) {
             point = default;
             normal = Vector3.up;
-            if (Anchor.IsPlanted == false || IsPulling == false || TryGetAnchorPoint(out _, out NetworkIdentity target) == false
-                || target == null)
+            if (Anchor.IsPlanted == false || IsPulling == false || TryGetAnchorPoint(out _, out NetworkIdentity target) == false)
                 return false;
 
-            point = target.transform.TransformPoint(Anchor.PlantPoint);
-            normal = target.transform.TransformDirection(Anchor.PlantNormal).normalized;
+            // A still rock has no target: the place on it is in world space.
+            point = target != null ? target.transform.TransformPoint(Anchor.PlantPoint) : Anchor.PlantPoint;
+            normal = (target != null ? target.transform.TransformDirection(Anchor.PlantNormal) : Anchor.PlantNormal).normalized;
             return true;
+        }
+
+        // What the rope is on, if that is something the feet can be planted on: whatever is spawned, or a huge still rock.
+        public bool TryGetRock(out RockGround rock) {
+            rock = RockGround.None;
+            if (TryGetAnchorPoint(out _, out NetworkIdentity target) == false)
+                return false;
+
+            if (target != null)
+                rock = new RockGround(target);
+            else if (_stillRocks.TryFind(Anchor, out MeshCollider still))
+                rock = new RockGround(still);
+
+            return rock.IsThere;
         }
 
         // Where the rope's far end is on this peer and what it is on (null for a fixed point or a missing target).
@@ -248,13 +263,18 @@ namespace Features.GrappleModule {
 
         [Command]
         private void CmdPlant(Vector3 point, Vector3 normal) {
-            if (_anchor.IsHooked == false || _anchor.IsPlanted || _anchor.TargetNetId == GrappleAnchor.NO_TARGET
-                || normal.sqrMagnitude < 0.0001f || TryFindSpawned(_anchor.TargetNetId, out NetworkIdentity target) == false)
+            if (_anchor.IsHooked == false || _anchor.IsPlanted || normal.sqrMagnitude < 0.0001f || IsPlantable(point) == false)
                 return;
 
             _anchor = _anchor.WithPlant(point, normal.normalized);
             _runLog.Count("plants", connectionToClient);
         }
+
+        // The hooked rock is still there; with no target, the point is on a huge still rock and not on a platform.
+        private bool IsPlantable(Vector3 point) =>
+            _anchor.TargetNetId == GrappleAnchor.NO_TARGET
+                ? _stillRocks.TryFindAt(point, out _)
+                : TryFindSpawned(_anchor.TargetNetId, out _);
 
         // Where the owner's feet are on the rock now; the place is the owner's word, like its body.
         [Command]

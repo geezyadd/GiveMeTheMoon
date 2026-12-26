@@ -2,13 +2,19 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.GrappleModule {
-    // A rock's solid surface a player walks on: its convex colliders, at the pose the rock has now. The body's centre
+    // A rock's solid surface a player walks on: its convex colliders, at the pose the rock has now, or a still rock's mesh. The body's centre
     // slides at a fixed height over the surface and the feet are the nearest point under it, so round an edge the normal
     // turns smoothly instead of jumping from face to face.
     public sealed class RockWalkSurface {
         private readonly List<Collider> _colliders = new();
+        private readonly RockWalkMesh _mesh = new();
 
-        public bool IsWalkable => _colliders.Count > 0;
+        public bool IsWalkable => _colliders.Count > 0 || _mesh.IsEmpty == false;
+
+        public void Set(in RockGround ground) {
+            Set(ground.Rock != null ? ground.Rock.gameObject : null);
+            _mesh.Set(ground.Still);
+        }
 
         public void Set(GameObject rock) {
             _colliders.Clear();
@@ -37,6 +43,11 @@ namespace Features.GrappleModule {
 
                 nearest = distance;
                 foot = candidate;
+            }
+
+            if (_mesh.TryClosest(centre, Mathf.Min(nearest, standHeight * 3f), out Vector3 onMesh)) {
+                nearest = Vector3.Distance(onMesh, centre);
+                foot = onMesh;
             }
 
             // A centre inside the rock is its own nearest point: no normal to stand along.

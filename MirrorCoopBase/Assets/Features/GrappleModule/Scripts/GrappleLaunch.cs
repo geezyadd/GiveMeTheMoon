@@ -1,6 +1,5 @@
 using Features.CharacterMovableModule.Scripts;
 using Features.DiveModule;
-using Mirror;
 using UnityEngine;
 using Zenject;
 
@@ -43,20 +42,22 @@ namespace Features.GrappleModule {
         }
 
         // A rope hooked there now would make the player hop off the floor it stands on.
-        public bool HopsTo(NetworkIdentity target, Vector3 point) =>
-            _movable.IsLaunched == false && _movable.IsSupported && IsFree() && IsFarRock(target, point);
+        public bool HopsTo(bool isRock, Vector3 point) =>
+            _movable.IsLaunched == false && _movable.IsSupported && IsFree() && isRock && IsFar(point);
 
         private bool CanFly() =>
-            IsFree() && _grapple.TryGetAnchorPoint(out Vector3 point, out NetworkIdentity target) && IsFarRock(target, point);
+            IsFree() && _grapple.TryGetAnchorPoint(out Vector3 point, out _) && IsOnRock() && IsFar(point);
 
         // Nothing else moves the body.
         private bool IsFree() =>
             _movable.IsDrifting == false && _movable.IsHeld == false && _movable.IsKnockedDown == false
             && _movable.SurfaceStance.IsStanding == false && _movable.DrivenBody.IsKinematic == false;
 
-        private bool IsFarRock(NetworkIdentity target, Vector3 point) =>
-            target != null && target.TryGetComponent(out DiveAsteroid _)
-            && Vector3.Distance(point, _grapple.Origin) > _configuration.LaunchMinDistance;
+        private bool IsOnRock() =>
+            _grapple.TryGetRock(out RockGround rock) && (rock.Still != null || rock.Rock.TryGetComponent(out DiveAsteroid _));
+
+        private bool IsFar(Vector3 point) =>
+            Vector3.Distance(point, _grapple.Origin) > _configuration.LaunchMinDistance;
 
         private void HopOff() {
             _movable.SetLaunched(true);

@@ -1,8 +1,11 @@
+using System.Linq;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace Features.GrappleModule.Editor.Tests {
     public sealed class RockWalkTests {
+        private const string REMAINS = "Assets/Features/DiveModule/GameResources/Planet/DivePlanetRemains.prefab";
         private const float STAND_HEIGHT = 0.8f;
 
         private GameObject _rock;
@@ -86,6 +89,43 @@ namespace Features.GrappleModule.Editor.Tests {
             }
 
             Assert.Greater(turned, 355f);
+        }
+
+        // The planet's own remains, hollow shapes no convex collider fits: a held key never loses the surface or the height.
+        [TestCase("High arch")]
+        [TestCase("Mantle")]
+        [TestCase("Deep span")]
+        [TestCase("Zenith")]
+        public void WalkingOverAStillRockKeepsToItsSurface(string rockName) {
+            var remains = AssetDatabase.LoadAssetAtPath<GameObject>(REMAINS);
+            MeshCollider still = remains.GetComponentsInChildren<MeshCollider>(true).First(rock => rock.name == rockName);
+            RockWalkSurface surface = new();
+            surface.Set(new RockGround(still));
+            RockWalkMesh mesh = new();
+            mesh.Set(still);
+            Vector3[] vertices = still.sharedMesh.vertices;
+            int[] triangles = still.sharedMesh.triangles;
+            Matrix4x4 place = still.transform.localToWorldMatrix;
+            for (int start = 0; start < triangles.Length / 3; start += triangles.Length / 24) {
+                Vector3 a = place.MultiplyPoint3x4(vertices[triangles[start * 3]]);
+                Vector3 b = place.MultiplyPoint3x4(vertices[triangles[start * 3 + 1]]);
+                Vector3 c = place.MultiplyPoint3x4(vertices[triangles[start * 3 + 2]]);
+                Vector3 point = (a + b + c) / 3f;
+                Vector3 normal = Vector3.Cross(b - a, c - a).normalized;
+                Vector3 direction = (b - a).normalized;
+                float walked = 0f;
+                for (int i = 0; i < 400; i++) {
+                    Vector3 before = normal;
+                    Vector3 centre = point + normal * STAND_HEIGHT;
+                    Assert.IsTrue(surface.TryStep(ref point, ref normal, direction * 0.15f, STAND_HEIGHT), $"start {start} step {i}");
+                    direction = Vector3.ProjectOnPlane(Quaternion.FromToRotation(before, normal) * direction, normal).normalized;
+                    walked += Vector3.Distance(centre, point + normal * STAND_HEIGHT);
+                    Assert.Less(Vector3.Distance(centre, point + normal * STAND_HEIGHT), 0.6f, $"start {start} step {i}: the body jumped");
+                    Assert.IsTrue(mesh.TryClosest(point + normal * 0.1f, 0.2f, out _), $"start {start} step {i}: off the surface");
+                }
+
+                Assert.Greater(walked, 5f, $"start {start}: stuck");
+            }
         }
 
         [Test]

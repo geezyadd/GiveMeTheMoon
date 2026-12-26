@@ -1,6 +1,5 @@
 using Features.ActiveRagdollModule;
 using Features.CharacterMovableModule.Scripts.Body;
-using Mirror;
 using UnityEngine;
 using Zenject;
 
@@ -18,10 +17,10 @@ namespace Features.GrappleModule {
         private GrappleConfiguration _configuration;
         private Collider[] _ownColliders;
         private Collider[] _rockColliders;
-        private NetworkIdentity _rock;
+        private RockGround _rock;
 
         // The body has landed on the rock its feet are planted on and stands there.
-        public bool IsStanding => _rock != null;
+        public bool IsStanding => _rock.IsThere;
 
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration) =>
@@ -32,21 +31,21 @@ namespace Features.GrappleModule {
         }
 
         private void OnDisable() =>
-            SetRock(null);
+            SetRock(RockGround.None);
 
         private void Update() =>
             SetRock(PlantedRock());
 
-        private NetworkIdentity PlantedRock() {
+        private RockGround PlantedRock() {
             if (_grapple.TryGetPlant(out Vector3 point, out Vector3 normal) == false
-                || _grapple.TryGetAnchorPoint(out _, out NetworkIdentity target) == false)
-                return null;
+                || _grapple.TryGetRock(out RockGround rock) == false)
+                return RockGround.None;
 
             // Once off, the rock stays non-solid for the rest of the plant.
-            if (target == _rock || (HasReachedSpot(point, normal) && HasSettled(target)))
-                return target;
+            if (rock.Equals(_rock) || (HasReachedSpot(point, normal) && HasSettled(rock)))
+                return rock;
 
-            return null;
+            return RockGround.None;
         }
 
         private bool HasReachedSpot(Vector3 point, Vector3 normal) {
@@ -59,25 +58,23 @@ namespace Features.GrappleModule {
         }
 
         // The body no longer moves fast against the rock: it has hit the rock and stopped, so the impact played out.
-        private bool HasSettled(NetworkIdentity target) {
+        private bool HasSettled(RockGround rock) {
             IMovableBody body = _grapple.Body;
-            Rigidbody rock = target.GetComponent<Rigidbody>();
-            Vector3 rockVelocity = rock != null ? rock.GetPointVelocity(body.Position) : Vector3.zero;
-            return (body.Velocity - rockVelocity).magnitude <= _configuration.PlantCollisionOffSpeed;
+            return (body.Velocity - rock.VelocityAt(body.Position)).magnitude <= _configuration.PlantCollisionOffSpeed;
         }
 
-        private void SetRock(NetworkIdentity rock) {
-            if (rock == _rock)
+        private void SetRock(RockGround rock) {
+            if (rock.Equals(_rock))
                 return;
 
             Ignore(false);
             _rock = rock;
-            _rockColliders = rock != null ? rock.GetComponentsInChildren<Collider>() : null;
+            _rockColliders = rock.IsThere ? rock.Colliders() : null;
             Ignore(true);
         }
 
         private void Ignore(bool ignore) {
-            if (_rock == null || _rockColliders == null)
+            if (_rockColliders == null)
                 return;
 
             foreach (Collider rockCollider in _rockColliders) {
