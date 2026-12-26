@@ -16,6 +16,7 @@ namespace Features.WeaponModule.Scripts.Projectiles {
         [SerializeField] private Collider _collider;
 
         private readonly List<Collider> _ignored = new();
+        private TrailRenderer[] _trails;
         private ProjectileDefinition _definition;
         private Vector3 _straightVelocity;
         private float _lifetimeLeft;
@@ -28,6 +29,9 @@ namespace Features.WeaponModule.Scripts.Projectiles {
         public bool IsAuthoritative { get; private set; }
         public ProjectileDefinition Definition => _definition;
         public bool IsActive => gameObject.activeSelf;
+
+        private void Awake() =>
+            _trails = GetComponentsInChildren<TrailRenderer>(true);
 
         public void OnSpawned(ProjectileDefinition definition, Vector3 position, Vector3 velocity, ulong id, bool isAuthoritative,
                               IReadOnlyList<Collider> ignored) {
@@ -45,12 +49,19 @@ namespace Features.WeaponModule.Scripts.Projectiles {
             _rigidbody.useGravity = definition.UsesGravity;
             _rigidbody.linearVelocity = velocity;
             _rigidbody.angularVelocity = Vector3.zero;
+            ClearTrails();
         }
 
         public void OnDespawned() {
             RestoreCollisions();
             _definition = null;
             gameObject.SetActive(false);
+        }
+
+        // A pooled projectile would draw its trail from where it ended the last time.
+        private void ClearTrails() {
+            foreach (TrailRenderer trail in _trails)
+                trail.Clear();
         }
 
         public void Tick(float deltaTime) {

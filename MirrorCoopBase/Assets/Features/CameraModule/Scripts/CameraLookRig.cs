@@ -6,6 +6,8 @@ namespace Features.CameraModule.Scripts {
         public Transform Anchor { get; set; }
         public float Yaw { get; set; }
         public float Pitch { get; set; }
+        // Around the look's own forward, plus to the left.
+        public float Roll { get; set; }
         // A world rotation laid over the look (CameraTiltModel): the look's level frame turns with it.
         public Quaternion Tilt { get; set; } = Quaternion.identity;
 
@@ -28,7 +30,7 @@ namespace Features.CameraModule.Scripts {
             Quaternion level = Quaternion.Inverse(anchor.rotation) * Tilt * anchor.rotation;
             transform.localPosition = level * (Quaternion.Euler(0f, Yaw, 0f) * motion.Offset);
             // Local to the rider, who is parented to the ship, so look does not counter-rotate when the ship turns.
-            transform.localRotation = level * Quaternion.Euler(Pitch, Yaw, 0f) * Quaternion.Euler(motion.EulerDegrees);
+            transform.localRotation = level * Quaternion.Euler(Pitch, Yaw, Roll) * Quaternion.Euler(motion.EulerDegrees);
         }
     }
 }

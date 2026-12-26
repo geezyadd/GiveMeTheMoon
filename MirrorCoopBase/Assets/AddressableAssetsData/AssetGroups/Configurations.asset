@@ -140,6 +140,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5216c8b67f99e934f877680a6040c3d7
+    m_Address: PlaneConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 57736520f123ae049a41624ad673a514
     m_Address: WatcherConfiguration_Default
     m_ReadOnly: 0

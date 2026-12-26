@@ -43,7 +43,8 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   shake is ScreenShakeModule's, through the Cinemachine noise of the FP / TP cameras (`CameraShaker`, bound by
   `GameCameraService` when it spawns a camera).
 
-- **Ship view:** `IGameCameraService.BeginShipView(anchor)` / `EndShipView()` (`IsShipView`): the pilot's far view of the
+- **Ship view:** `IGameCameraService.BeginShipView(anchor)` / `EndShipView()` (`IsShipView`; an overload takes its own eye offset and
+  start pitch and lets the mouse turn it all the way over the top, `OverTheTopLook`, for PlaneModule's plane; `RollShipView` leans it): the pilot's far view of the
   whole ship (`ShipHelmStation` asks for it on the seated owner's peer, around the ship's level `ShipViewAnchor`).
   `ShipCamera` stands on `ShipViewEye`, `CameraCatalog.ShipViewDistance` (35 m) behind a pivot of its own, so the
   player's look stays as it was; the view cuts in and out (no blend: the long blend jerked), and the helm hides the cut

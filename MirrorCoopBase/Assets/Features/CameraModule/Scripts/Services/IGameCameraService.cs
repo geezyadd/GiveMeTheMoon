@@ -30,6 +30,11 @@ namespace Features.CameraModule.Scripts.Services {
         void EndFixedView();
         // The far view around the anchor (the pilot's, of the whole ship), and back to the camera before it.
         void BeginShipView(Transform anchor);
+        // The same with the eye elsewhere (metres from the anchor, in the view's frame), beginning at this pitch (degrees, plus
+        // down); over the top, the mouse can turn it all the way round.
+        void BeginShipView(Transform anchor, Vector3 eyeOffset, float startPitch, bool goesOverTheTop);
+        // Leans the ship view around its own forward, degrees, plus to the left; each ship view begins level.
+        void RollShipView(float degrees);
         void EndShipView();
         bool TryGet(string id, out GameCamera camera);
     }

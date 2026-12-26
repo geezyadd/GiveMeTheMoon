@@ -55,7 +55,7 @@ Runs on Mirror and on Unity physics (no projectile physics of its own, on purpos
   `ExplosionPreset`, prewarm count), `Projectile` (a Rigidbody flown by Unity physics; ignores the shooter's body and the weapon's
   colliders, `WeaponHolderColliders`), `ProjectilePool` (one `ProjectilePrefabPool` per prefab, a `PoolBase` from
   PoolModule; every projectile of the `WeaponCatalog` is prewarmed at start; no maximum, so a projectile in flight is
-  never taken back and the pool grows instead; rebuilt when its root went away with a scene), `ProjectileLifetimeSystem` (`IFixedTickable`), `ProjectileSpawner`. The **server's**
+  never taken back and the pool grows instead; a reused projectile's trails are cleared on launch, or they would start where it ended before; rebuilt when its root went away with a scene), `ProjectileLifetimeSystem` (`IFixedTickable`), `ProjectileSpawner`. The **server's**
   projectile is the real one: where it ends, `IExplosionService.ServerExplode(..., showsEffect: false)` sets off the
   wave on every peer and `RpcProjectileEnded` ends the other peers' copies (a copy flies from the same launch). Every
   projectile that ends on a peer, the server's or a copy (by itself or by that message), plays the explosion's look

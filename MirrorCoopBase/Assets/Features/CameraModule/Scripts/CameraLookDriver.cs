@@ -143,6 +143,11 @@ namespace Features.CameraModule.Scripts {
         private void Turn(Vector2 look, ref float yaw, ref float pitch) {
             float sensitivity = _lookSettingsModel.LookSensitivity;
             float invert = _lookSettingsModel.InvertY ? 1f : -1f;
+            if (_model.IsShipView && _model.IsShipViewOverTheTop) {
+                OverTheTopLook.Turn(look.x * sensitivity, look.y * sensitivity * invert, ref yaw, ref pitch);
+                return;
+            }
+
             yaw += look.x * sensitivity;
             pitch += look.y * sensitivity * invert;
 
@@ -157,7 +162,7 @@ namespace Features.CameraModule.Scripts {
         private void BeginShipViewLook() {
             if (_model.IsShipView && _wasShipView == false) {
                 _shipYaw = 0f;
-                _shipPitch = _catalog.ShipViewStartPitch;
+                _shipPitch = _model.ShipViewStartPitch;
             }
 
             _wasShipView = _model.IsShipView;
@@ -185,6 +190,7 @@ namespace Features.CameraModule.Scripts {
             shipRig.Anchor = _model.ShipViewAnchor;
             shipRig.Yaw = _shipYaw;
             shipRig.Pitch = _shipPitch;
+            shipRig.Roll = _model.ShipViewRoll;
         }
 
         // The station turns its eye itself; the free cursor of a window still wins, as in the normal look.

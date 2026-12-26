@@ -1,0 +1,49 @@
+using System;
+using UnityEngine;
+
+namespace Features.PlaneModule {
+    [Serializable]
+    public sealed class PlaneFlightSettings {
+        [Tooltip("The plane always flies forward at this speed, metres a second.")]
+        [SerializeField, Min(0f)] private float _speed = 40f;
+        [Tooltip("How fast it gets its speed and course back after a hit, metres a second squared.")]
+        [SerializeField, Min(0f)] private float _acceleration = 60f;
+        [Tooltip("The fastest turn toward where the pilot looks, degrees a second.")]
+        [SerializeField, Min(0f)] private float _turnDegreesPerSecond = 75f;
+        [Tooltip("How fast a turn builds up, degrees a second squared.")]
+        [SerializeField, Min(0f)] private float _turnAcceleration = 160f;
+        [Tooltip("The turn slows down near its end: at most this many times the angle left, per second.")]
+        [SerializeField, Min(0.1f)] private float _turnEasePerSecond = 2.5f;
+        [Tooltip("How far it leans per degree left to turn sideways.")]
+        [SerializeField, Min(0f)] private float _bankPerDegree = 1.2f;
+        [SerializeField, Range(0f, 89f)] private float _maxBankDegrees = 55f;
+        [Tooltip("How fast it leans over and back, per second.")]
+        [SerializeField, Min(0.1f)] private float _bankPerSecond = 4f;
+
+        [Tooltip("How fast its up goes after the view's up, shares a second.")]
+        [SerializeField, Min(0f)] private float _levelPerSecond = 8f;
+        [Header("Barrel roll")]
+        [Tooltip("How fast it spins while a side is held, degrees a second.")]
+        [SerializeField, Min(0f)] private float _rollDegreesPerSecond = 400f;
+        [Tooltip("How fast the spin builds up, degrees a second squared.")]
+        [SerializeField, Min(0f)] private float _rollAcceleration = 2400f;
+        [Tooltip("How hard it is pulled back upright once let go.")]
+        [SerializeField, Min(0.1f)] private float _rollReturnStiffness = 9f;
+        [Tooltip("How soon it stops rocking around upright; 1 does not rock at all.")]
+        [SerializeField, Range(0.05f, 1f)] private float _rollReturnDamping = 1f;
+
+        public float Speed => _speed;
+        public float Acceleration => _acceleration;
+        public float TurnDegreesPerSecond => _turnDegreesPerSecond;
+        public float TurnAcceleration => _turnAcceleration;
+        public float TurnEasePerSecond => _turnEasePerSecond;
+        public float BankPerDegree => _bankPerDegree;
+        public float MaxBankDegrees => _maxBankDegrees;
+        public float BankPerSecond => _bankPerSecond;
+        public float LevelPerSecond => _levelPerSecond;
+        public float RollDegreesPerSecond => _rollDegreesPerSecond;
+        public float RollAcceleration => _rollAcceleration;
+        public float RollReturnStiffness => _rollReturnStiffness;
+        public float RollReturnDamping => _rollReturnDamping;
+    }
+}

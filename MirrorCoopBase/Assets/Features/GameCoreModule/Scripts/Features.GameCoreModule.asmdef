@@ -3,6 +3,7 @@
     "rootNamespace": "Features.GameCoreModule",
     "references": [
         "Features.BackpackFlightModule",
+        "Features.PlaneModule",
         "Features.RunLogModule",
         "Features.AbilityModule",
         "Features.AutoExposureModule",

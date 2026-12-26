@@ -1,0 +1,27 @@
+{
+    "name": "Features.PlaneModule",
+    "rootNamespace": "Features.PlaneModule",
+    "references": [
+        "Mirror",
+        "Zenject",
+        "Features.AudioModule",
+        "Features.CameraModule",
+        "Features.CharacterMovableModule",
+        "Features.DiveModule",
+        "Features.ExplosionModule",
+        "Features.FloatingControllerModule",
+        "Features.GameCoreModule.Contracts",
+        "Features.GrabModule",
+        "Features.PlayerBodyModule",
+        "Features.PlayerLifeModule",
+        "Features.PlayerReplicaModule",
+        "Features.ShipModule",
+        "Features.WeaponModule",
+        "Features.WeaponModule.Contracts",
+        "FMODUnity",
+        "InputModule",
+        "InputModuleRalization",
+        "NetworkModelModule"
+    ],
+    "autoReferenced": true
+}
