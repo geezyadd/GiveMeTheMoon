@@ -13,5 +13,11 @@ namespace Features.PlayerAnimationModule {
             Vector3 local = Quaternion.Euler(0f, -facingYawDegrees, 0f) * flat.normalized;
             return new Vector2(local.x, local.z) * strength;
         }
+
+        // The speed along the floor as the body sees it, meters per second.
+        public static Vector2 LocalVelocity(Vector3 velocity, float facingYawDegrees) {
+            Vector3 local = Quaternion.Euler(0f, -facingYawDegrees, 0f) * new Vector3(velocity.x, 0f, velocity.z);
+            return new Vector2(local.x, local.z);
+        }
     }
 }

@@ -65,7 +65,9 @@ namespace Features.PlayerBodyModule {
         private IGameCameraService _cameras;
         private PlayerAnimationConfiguration _animationConfiguration;
         private StandingBodyTurn _standingTurn;
+        private SlipperyLimbs _slipperyLimbs;
         private readonly FloorFlipTurn _flipTurn = new();
+        private readonly DiveFacing _diveFacing = new();
         private bool _isShowingFlip;
         private float _shownYaw;
         private bool _hasDrawnYaw;
@@ -86,6 +88,7 @@ namespace Features.PlayerBodyModule {
             _channel = _movable.GetComponent<BodyStateChannel>();
             _parts = new RagdollBodyParts(_ragdoll);
             _movableBody = new RagdollMovableBody(_ragdoll, _parts.Ground, _parts.Ride);
+            _slipperyLimbs = new SlipperyLimbs(_ragdoll);
             _capsuleColliders = new CapsuleColliders(_capsule.transform, _ragdoll.transform);
             _modelRenderers = _ragdoll.GetComponentsInChildren<Renderer>(true);
             // The skins recompute their bounds from the bones every frame: the imported bind-pose bounds sit around the
@@ -121,6 +124,7 @@ namespace Features.PlayerBodyModule {
         }
 
         private void OnDestroy() {
+            _slipperyLimbs?.Dispose();
             // Awake, the ragdoll lives outside the player and would stay behind.
             if (_isAwake && _ragdoll != null)
                 Destroy(_ragdoll.gameObject);
@@ -426,6 +430,7 @@ namespace Features.PlayerBodyModule {
         private void FallAsleep() {
             Vector3 velocity = _ragdoll.AverageVelocity;
             _movable.SetDrivenBody(null);
+            _slipperyLimbs.Set(false);
             _parts.Ride.HoldOn(null);
             _headFirstTurn.Reset();
             _parts.Sampler.Tilt = Quaternion.identity;
@@ -463,16 +468,25 @@ namespace Features.PlayerBodyModule {
             // The injected parts come after Awake, so it is made here.
             _standingTurn ??= new StandingBodyTurn(_movable, _parts.Ground, _cameras, _animationConfiguration);
             float standingYaw = _standingTurn.Step(_movable.ShownLookYaw, Time.deltaTime);
-            float yaw = landing.FacingYaw ?? standingYaw;
+            bool isFlyingFree = _movable.IsDrifting && landing.IsActive == false && _movable.SurfaceStance.IsActive == false;
+            float flyingYaw = _diveFacing.Step(_movable.PlatformDive.IsActive, isFlyingFree, _shownYaw, standingYaw,
+                _animationConfiguration.Dive.OutTurnPerSecond, Time.deltaTime);
+            float yaw = landing.FacingYaw ?? flyingYaw;
             if (landing.IsFlipping && _isShowingFlip == false)
                 _flipTurn.Begin(_parts.Sampler.Tilt, _shownYaw, yaw);
 
             _isShowingFlip = landing.IsFlipping;
+            _parts.Follower.TurnsWhole = _isShowingFlip || _movable.PlatformDive.IsActive || IsTurningInFlight();
+            _slipperyLimbs.Set(landing.IsSlidingIn || landing.IsSliding || landing.IsRunningOut);
             _shownYaw = yaw;
             _parts.Sampler.FacingYaw = yaw;
             _parts.Drag.IsHeldStanding = _movable.IsHeld || _movable.SurfaceStance.IsStanding;
             TurnHeadFirstWhileDrifting();
         }
+
+        // One flight pose goes over into another: the springs alone would swing past it.
+        private bool IsTurningInFlight() =>
+            _parts.Sampler.IsSmoothing && (_movable.IsDrifting || _movable.IsLaunched) && _movable.SurfaceStance.IsStanding == false;
 
         // From the flight's tilt to the surface's, then exactly with it.
         private Quaternion TurnToStance(Quaternion shown, SurfaceStance stance) {
@@ -483,6 +497,14 @@ namespace Features.PlayerBodyModule {
 
             float share = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(stance.PoseTurnSeconds, 0.0001f));
             return Quaternion.Slerp(shown, stance.Tilt, share);
+        }
+
+        // The dive's clip turns the body over by itself and ends head first; the drift goes on from the usual head first turn,
+        // and the pose's smoothing goes over between the two.
+        private void TurnThroughDive() {
+            const float atOncePerSecond = 1000f;
+            _parts.Sampler.Tilt = Quaternion.identity;
+            _headFirstTurn.Step(_drift.IsDrifting, _ragdoll.AverageVelocity, _drift.Settings, atOncePerSecond, Time.deltaTime);
         }
 
         // A drifting body turns smoothly to fly head first; caught by a carrier, coming down on a floor (quickly, or
@@ -498,8 +520,14 @@ namespace Features.PlayerBodyModule {
 
             _isOnStance = false;
             if (_isShowingFlip) {
-                _parts.Sampler.Tilt = _flipTurn.Rotation(_movable.FloorLanding.FlipShare);
+                _parts.Sampler.Tilt = _flipTurn.Rotation(_movable.FloorLanding.FlipShare,
+                    _movable.FloorLanding.IsTurnedByClip);
                 _headFirstTurn.Hold(_parts.Sampler.Tilt);
+                return;
+            }
+
+            if (_movable.PlatformDive.IsActive) {
+                TurnThroughDive();
                 return;
             }
 

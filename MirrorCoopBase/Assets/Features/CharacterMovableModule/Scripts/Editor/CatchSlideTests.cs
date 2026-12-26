@@ -99,5 +99,31 @@ namespace Features.CharacterMovableModule.Editor.Tests {
             slide.Arm(DECELERATION, MAX_SECONDS);
             return slide;
         }
+
+        [Test]
+        public void WhenThePlayerTakesTheSlideOver_ThenItBrakesHarderAndDoesNotComeBackOnRelease() {
+            var slide = new CatchSlide();
+            slide.Arm(8f, 2.5f, 20f);
+            slide.SetWalking(false);
+            Assert.IsTrue(slide.Step(0f, true, true));
+            Assert.AreEqual(8f, slide.Deceleration);
+
+            slide.SetWalking(true);
+            Assert.IsTrue(slide.Step(0.02f, true, true));
+            Assert.AreEqual(20f, slide.Deceleration);
+
+            slide.SetWalking(false);
+            Assert.IsFalse(slide.Step(0.04f, true, true));
+        }
+
+        [Test]
+        public void WhenTheSlideIsNotThePlayersToTake_ThenTheKeysDoNotEndIt() {
+            var slide = new CatchSlide();
+            slide.Arm(8f, 1f);
+            slide.SetWalking(true);
+            slide.SetWalking(false);
+            Assert.IsTrue(slide.Step(0f, true, true));
+            Assert.AreEqual(8f, slide.Deceleration);
+        }
     }
 }

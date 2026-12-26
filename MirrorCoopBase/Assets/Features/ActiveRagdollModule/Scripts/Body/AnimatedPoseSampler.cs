@@ -48,6 +48,7 @@ namespace Features.ActiveRagdollModule {
         // pose. Identity: upright.
         public Quaternion Tilt { get; set; } = Quaternion.identity;
 
+        private readonly PoseTransition _transition = new();
         private float _shownFacingYaw;
         private bool _hasShownFacing;
 
@@ -58,6 +59,13 @@ namespace Features.ActiveRagdollModule {
 
         // The facing alone, degrees around the up axis.
         public float ShownFacingYaw => _hasShownFacing ? _shownFacingYaw : _animator.transform.eulerAngles.y;
+
+        // The pose is about to change for quite another one: from what is shown now, still turning as it turns now, it goes
+        // over into the new one in about these seconds, however far apart they are.
+        public void SmoothOver(float seconds) =>
+            _transition.Begin(seconds);
+
+        public bool IsSmoothing => _transition.IsOn;
 
         private void Awake() {
             _body = GetComponent<RagdollBody>();
@@ -70,6 +78,7 @@ namespace Features.ActiveRagdollModule {
             _graphReady = false;
             _firstStepSkipped = false;
             _hasShownFacing = false;
+            _transition.Reset();
         }
 
         private void OnDestroy() =>
@@ -172,6 +181,7 @@ namespace Features.ActiveRagdollModule {
             PrepareRig();
             _graph.Evaluate(deltaTime);
             PoseSampled?.Invoke(deltaTime);
+            _transition.Apply(_body.Limbs, deltaTime);
 
             Vector3 animatedRootPosition = _body.Root.transform.position;
             _animatedRootShift = animatedRootPosition - _body.Root.Rigidbody.position;

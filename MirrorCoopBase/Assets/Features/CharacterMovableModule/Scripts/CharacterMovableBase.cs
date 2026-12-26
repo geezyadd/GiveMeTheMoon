@@ -72,6 +72,9 @@ namespace Features.CharacterMovableModule.Scripts {
         // The body comes down on a floor after a flight.
         public FloorLanding FloorLanding { get; } = new();
 
+        // The body dives off a platform's edge.
+        public PlatformDive PlatformDive { get; } = new();
+
         // Whether the body stands on something right now (the float probe's support).
         public bool IsSupported => HasSupport();
 
@@ -158,6 +161,11 @@ namespace Features.CharacterMovableModule.Scripts {
         // deck instead of stopping dead under the walk's brake.
         public void BeginCatchSlide() =>
             _catchSlide.Arm(_catchSlideDeceleration, _catchSlideSeconds);
+
+        // The same soft brake after a landing, for up to these seconds; the player's first walk key takes it over: the
+        // excess goes at this deceleration, and the slide does not come back when the key is let go.
+        public void BeginLandedBrake(float seconds, float takeOverDeceleration) =>
+            _catchSlide.Arm(_catchSlideDeceleration, seconds, takeOverDeceleration);
 
         // On a copy, every step: whether the owner's slide after a catch brakes in the packet the copy shows now.
         public void FollowCatchSlide(bool ownerSlides) =>
@@ -341,6 +349,14 @@ namespace Features.CharacterMovableModule.Scripts {
         // The planar velocity after this step: toward the wish at the walk's rate, or during a slide after a catch the
         // speed above the wish braked softly (the walk's rate still reaches the wish; with no key it is not used).
         private Vector3 NextPlanar(Vector3 planar, Vector3 desired, float rate, float airScale) {
+            if (FloorLanding.IsSliding) {
+                _catchSlide.Step(Time.fixedTime, HasSupport(), true);
+                return FloorSlideMotion.Step(planar, new Vector3(desired.x, 0f, desired.z),
+                    FloorLanding.SlideTurnPerSecond * airScale * Time.fixedDeltaTime,
+                    FloorLanding.SlideBraking * airScale * Time.fixedDeltaTime);
+            }
+
+            _catchSlide.SetWalking(desired != Vector3.zero);
             bool isSliding = _catchSlide.Step(Time.fixedTime, HasSupport(), CatchSlideMotion.HasExcess(planar, desired));
             if (isSliding == false)
                 return Vector3.MoveTowards(planar, desired, rate * Time.fixedDeltaTime);

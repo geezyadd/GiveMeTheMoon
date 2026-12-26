@@ -2,10 +2,11 @@ using UnityEngine;
 
 namespace Features.CharacterMovableModule.Scripts.Landing {
     // The turn a body shows through a somersault: on forward, head over heels, from however it was flying (head first as a
-    // rule) until it is upright again, facing where it goes. A world rotation, laid over that facing.
+    // rule) until it is upright again, facing where it goes. A world rotation, laid over that facing. When the animation
+    // goes over by itself, it alone turns the body: it is joined where the body already is.
     public sealed class FloorFlipTurn {
         // Upright by this share of the somersault: the feet wait for the floor, not the other way round.
-        private const float UprightShare = 0.8f;
+        public const float UprightShare = 0.8f;
         private const float FullTurn = 360f;
 
         private Vector3 _side;
@@ -22,7 +23,10 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
             _leftOver = Quaternion.Inverse(Quaternion.AngleAxis(_startAngle, _side)) * start;
         }
 
-        public Quaternion Rotation(float share) {
+        public Quaternion Rotation(float share, bool isTurnedByClip) {
+            if (isTurnedByClip)
+                return Quaternion.identity;
+
             float turned = Mathf.Clamp01(share / UprightShare);
             float eased = Mathf.Lerp(turned, Mathf.SmoothStep(0f, 1f, turned), 0.5f);
             return Quaternion.AngleAxis(Mathf.Lerp(_startAngle, FullTurn, eased), _side)

@@ -13,6 +13,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
 
         public float Share => _seconds > 0f ? Mathf.Clamp01(_elapsed / _seconds) : 1f;
         public float SecondsLeft => Mathf.Max(_seconds - _elapsed, 0f);
+        public float TouchHeight => _touchHeight;
         public bool IsOver => _elapsed >= _seconds;
 
         // How long a somersault to a touchdown that far at that speed takes.
@@ -24,6 +25,10 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
             _elapsed = 0f;
             _touchHeight = touchHeight;
         }
+
+        // The floor behind the edge is higher than the one it was to come down on. Never lowered.
+        public void RaiseTo(float touchHeight) =>
+            _touchHeight = Mathf.Max(_touchHeight, touchHeight);
 
         public void Tick(float deltaTime) =>
             _elapsed += deltaTime;

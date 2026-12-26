@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4708a732118d97b4d814cc0236976f73, type: 3}
   m_Name: FloorLandingConfiguration_Default
   m_EditorClassIdentifier: 
-  _approachSeconds: 0.5
+  _approachSeconds: 0.65
   _floorMask:
     serializedVersion: 2
     m_Bits: 4294965707
@@ -28,8 +28,27 @@ MonoBehaviour:
   _settleLeadSeconds: 0.2
   _flipMinSpeed: 7
   _flipMinSeconds: 0.5
-  _flipMaxSeconds: 0.85
+  _flipMaxSeconds: 0.95
   _flipMaxFallSpeed: 25
   _flipBraking: 30
-  _slideSpeed: 11
+  _edgeLookSeconds: 0.25
+  _edgeMaxLiftSpeed: 10
+  _edgeHoldSeconds: 0.3
+  _slideSpeed: 12.5
+  _slideMinSpeed: 12
+  _slideLeadSeconds: 0.16
+  _slideInDrop: 0.5
+  _slideTouchFallSpeed: 3.5
+  _slideTurnPerSecond: 120
+  _slideEndSpeed: 6.5
+  _slideStartBraking: 2
+  _slideEndBraking: 22
+  _slideBrakeRampSeconds: 0.9
+  _slideMinSeconds: 0.4
+  _slideLostSpeed: 5
+  _getUpSeconds: 0.35
+  _runOutMinSpeed: 2
+  _landedBrakeMaxSeconds: 2.5
+  _takeOverBraking: 20
+  _landedAirSeconds: 0.2
   _flipLandSeconds: 0.5

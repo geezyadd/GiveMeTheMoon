@@ -93,10 +93,44 @@ constants, to build the Emote layer from the emote catalog).
   on every peer), `JumpStartPose` plays the pack's `HumanM@Jump01 - Begin` once on the `JumpStart` layer over both flight
   layers: in over `JumpStartBlendInSeconds` 0.05, shown for `JumpStartSeconds` 0.45, out over `JumpStartBlendOutSeconds`
   0.2 into the flight pose under it. An ordinary jump does not show it.
+- Going over between poses (since 2026-12-26): into a jump start, a flight dance and a dive, out of a dive (also when the
+  rope takes the body in the middle of one), `FlightSmoothSeconds` 0.4; into a landing or a somersault,
+  `LandingSmoothSeconds` 0.3. The layers switch at once (their blends in are 0: were 0.05 jump start, 0.12 flight dance,
+  0.1 landing) and `AnimatedPoseSampler.SmoothOver` eases the whole pose over (`PoseTransition`, ActiveRagdollModule).
+  Dives and landings are moved on in `FixedUpdate`, as the pose is sampled: by frames the turning body shook. The blends out:
+  jump start 0.3 (was 0.2), flight dance 0.2 (was 0.15), begun 0.25 s before the landing (was 0.2).
+- A somersault clip is shown only when there is time for it (since 2026-12-26, was: squeezed into any time, up to 2.6 times
+  faster): `SomersaultChoice` lets it go at most its own `ClipPart.MaxSpeed` times faster (FrontFlip 1.25, FrontTwistFlip 1.15,
+  BackFlip 1.4); close to the floor, so in most jumps onto a platform after the rope (0.5 s), it is our tuck. The clip
+  starts where it turns the body the way it already is (`BodyTurn` from its bones against `ClipPart.Turns`, written by
+  `SomersaultTurnsWriter` when the animator is built; no nearer than `FlipJoinDegrees` 75: another clip or the tuck). So that
+  the clips have time, a flight's somersault begins 0.65 s before the floor (was 0.5) and lasts up to 0.95 s (was 0.85). The jump
+  itself is never made longer for a clip: tried and taken back, the inertia was gone. Tests: `SomersaultChoiceTests`.
+- The dive off a platform (since 2026-12-26, numbers and clips in `Dive` of the configuration): a body that runs or jumps
+  off an edge by itself at `MinSpeed` 6 m/s or faster (a sprint is 8) shows a random clip (Butterfly Twirl, Stylish Flip)
+  on the `Dive` layer over the jump start. `DiveStart` says when: within `MaxAirSeconds` 1 of leaving the floor, no floor
+  within `FloorDepth` 5 m under the next `FloorAheadSeconds` 0.6 of the way, not on the rope, a rock, or in a knockdown;
+  one dive per time in the air. `DivePose` stretches the clip to `Seconds` 0.95; it comes and goes at once, the pose smoothing below goes over (out of the dive in `OutSmoothSeconds` 0.8, was 0.4).
+  `ClipPartBaker` turns a dive's clip on its way so that its head ends up forward. The clip turns the body, so
+  `PlatformDive` (CharacterMovableModule) tells PlayerBodyModule to keep its own head first tilt off until its end.
+  Nothing is sent: every peer starts it from the body's own flight, so two peers may show different clips. Tests:
+  `DiveStartTests`.
 - The landing on a floor after a flight (since 2026-12-20, the movement's `FloorLanding`): `LandingPose` on the `Landing`
   layer over the jump start shows the somersault's tuck (`PlayerLandingFlip.anim`, as far as the somersault is; made once
   by `FlipClipDraft`, then edited by hand; it holds no turn, PlayerBodyModule turns the body), then the pack's
   `HumanM@Jump01 - Land` once, begun just before the touchdown.
+  Since 2026-12-26 the somersault is a random one: our tuck or one of `LandingFlips` in the configuration (front flip,
+  front twist flip, back "stylish" flip; sources in `Global/Packages/Mixamo/Flips`). `ClipPart` says which part of the
+  clip is used (no run, push off or landing); `ClipPartBaker` bakes that part with the body kept on one place, its turn
+  left in, when the animator is built. These clips turn the body themselves (`FloorLanding.IsTurnedByClip`), so
+  `FloorFlipTurn` only takes off the flight's tilt; they are stretched to the game's somersault and blend into the landing
+  over `FlipToLandingSeconds` 0.15. `LandingFlipPick` picks by the flight's seed, the same on every peer, never one twice
+  in a row. A new somersault: import it as a humanoid (this rig needs the jaw taken out of the avatar: it lands on the left
+  eye), add it to the list, run Tools > Animation > Build Player Animator.
+  What comes after the touchdown goes by the speed (`FloorLandingEnd`, since 2026-12-26). Standing: the landing clip as
+  before. Running out: no landing clip, the legs run at the body's own speed (`FloorLanding.IsRunningOut`, `SetWalk`). A
+  slide: `Slide` (its last frame held as long as the body slides), then `SlideUp` for `SlideUpSeconds` 0.3 (was 0.4), fading out
+  into the run; both are parts of `Global/Packages/Mixamo/Slide/RunningSlide.fbx`, baked with their height kept.
 - `Reach/LimbReach` (on the ragdoll's root, next to its `AnimatedPoseSampler`; refs: the sampler and its chains): lets
   any system point a limb at something over the animation (a slap's hand at a head; later a hand on an item, a hand
   dragged by something, the head looking at a thing), on any humanoid ragdoll that has the chains. A system takes a

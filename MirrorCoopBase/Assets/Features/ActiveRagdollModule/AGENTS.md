@@ -61,6 +61,8 @@ the body limp for a while and gives the control back. Not done yet: a get-up ani
   drives kept a share of their spring (0.3, then 0.2), which pulled the lying body toward the animation playing (the
   jump's), so it was replaced. `IsKnockedDown`
   while limp or recovering. Turned off, it gives the control back at once.
+- `Body/PoseTransition` (since 2026-12-26, begun by the sampler's `SmoothOver(seconds)`): one pose goes over into another with
+  no jump: for 3 steps the limbs turn on as they did, then what is left fades like a damped spring. Tests: `PoseTransitionTests`.
 - `Body/AnimatedPoseSampler` (on the body root, execution order −95, before any force; `PoseSampled` lets others move the
   bones over the animation before the limbs take the pose): takes the animator's graph
   off Unity's update (`Stop` + `DirectorUpdateMode.Manual`), and on each physics step but the first evaluates it by

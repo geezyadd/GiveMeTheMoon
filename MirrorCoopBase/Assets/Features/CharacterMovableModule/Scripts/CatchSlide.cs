@@ -3,10 +3,14 @@ namespace Features.CharacterMovableModule.Scripts {
     // movement drives the body on the ground (the drift ends only when the server sees the body aboard, and the body
     // may still fall onto the deck), so its time is spent on the deck, not in the air. It ends after its seconds, or
     // once the body has no speed above what the walk wants, and then the walk's own brake is back.
+    // A slide may be armed so that the player takes it over: from the first walk key its excess is braked harder, and once
+    // the key is let go it is over for good, so the body stops as after any walk.
     // A copy on another peer slides while the owner's packets say its slide brakes (Follow).
     public sealed class CatchSlide {
         private bool _isArmed;
         private bool _hasStarted;
+        private bool _isTakenOver;
+        private float _takeOverDeceleration;
         private float _seconds;
         private float _endTime;
 
@@ -16,8 +20,11 @@ namespace Features.CharacterMovableModule.Scripts {
         // Whether the last step's planar braking was the slide's.
         public bool IsSliding { get; private set; }
 
-        public void Arm(float deceleration, float seconds) {
+        // takeOverDeceleration: the brake once the player walks; 0: the keys do not end the slide.
+        public void Arm(float deceleration, float seconds, float takeOverDeceleration = 0f) {
             _isArmed = true;
+            _isTakenOver = false;
+            _takeOverDeceleration = takeOverDeceleration;
             _hasStarted = false;
             _seconds = seconds;
             Deceleration = deceleration;
@@ -27,6 +34,20 @@ namespace Features.CharacterMovableModule.Scripts {
         public void Cancel() {
             _isArmed = false;
             IsSliding = false;
+        }
+
+        // Every step before Step: whether the player walks.
+        public void SetWalking(bool isWalking) {
+            if (_isArmed == false || _takeOverDeceleration <= 0f)
+                return;
+
+            if (isWalking) {
+                _isTakenOver = true;
+                Deceleration = _takeOverDeceleration;
+            }
+            else if (_isTakenOver) {
+                Cancel();
+            }
         }
 
         // On a copy: armed while the owner's slide brakes, cancelled once it does not. The copy's own step still waits

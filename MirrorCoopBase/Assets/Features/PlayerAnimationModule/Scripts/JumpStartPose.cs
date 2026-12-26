@@ -15,9 +15,11 @@ namespace Features.PlayerAnimationModule {
             _fade = new AnimatorLayerFade(animator, PlayerAnimatorParameters.JumpStartLayerName);
         }
 
-        public void Step(bool isLaunched, PlayerAnimationConfiguration configuration, float deltaTime) {
+        // True when the jump start begins now.
+        public bool Step(bool isLaunched, PlayerAnimationConfiguration configuration, float deltaTime) {
             _secondsLeft = Mathf.Max(_secondsLeft - deltaTime, 0f);
-            if (isLaunched && _wasLaunched == false) {
+            bool isStarting = isLaunched && _wasLaunched == false;
+            if (isStarting) {
                 _secondsLeft = configuration.JumpStartSeconds;
                 int layer = _animator.GetLayerIndex(PlayerAnimatorParameters.JumpStartLayerName);
                 if (layer >= 0)
@@ -26,6 +28,7 @@ namespace Features.PlayerAnimationModule {
 
             _wasLaunched = isLaunched;
             _fade.Step(_secondsLeft > 0f, configuration.JumpStartBlendInSeconds, configuration.JumpStartBlendOutSeconds, deltaTime);
+            return isStarting;
         }
     }
 }

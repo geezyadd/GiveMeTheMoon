@@ -22,6 +22,29 @@ namespace Features.CharacterMovableModule.Editor.Tests {
             Assert.AreEqual(-4f, FloorLandingRule.Brake(Vector3.right * 25f, 8f, 200f, STEP_SECONDS).x, TOLERANCE);
 
         [Test]
+        public void WhenTheSlideLosesItsSpeedAtOnce_ThenTheBodyGetsUpInsteadOfSlidingOnTheSpot() {
+            var configuration = ScriptableObject.CreateInstance<FloorLandingConfiguration>();
+            var landed = new LandedMotion(configuration);
+
+            landed.Begin(FloorLandingEnd.Slide, true);
+            landed.Step(12f, false, true, true, STEP_SECONDS);
+            Assert.AreEqual(FloorLandingEnd.Slide, landed.Phase);
+
+            landed.Step(1f, false, true, true, STEP_SECONDS);
+            Assert.AreEqual(FloorLandingEnd.Run, landed.Phase);
+            Object.DestroyImmediate(configuration);
+        }
+
+        [Test]
+        public void WhenTheFloorBehindTheEdgeIsHigher_ThenTheSomersaultEndsOnItAndIsNeverLowered() {
+            var flip = new FloorFlip();
+            flip.Begin(0.6f, 1.25f);
+            flip.RaiseTo(3f);
+            flip.RaiseTo(2f);
+            Assert.AreEqual(3f, flip.TouchHeight, TOLERANCE);
+        }
+
+        [Test]
         public void WhenFlyingASomersault_ThenComesDownToTheTouchHeightAtItsEnd() {
             var flip = new FloorFlip();
             flip.Begin(0.6f, 1.25f);
@@ -41,9 +64,19 @@ namespace Features.CharacterMovableModule.Editor.Tests {
             Quaternion headFirst = Quaternion.FromToRotation(Vector3.up, Vector3.forward);
             turn.Begin(headFirst, 30f, 0f);
 
-            Assert.Less(Quaternion.Angle(headFirst * Quaternion.Euler(0f, 30f, 0f), turn.Rotation(0f)), 1f);
-            Assert.Less((turn.Rotation(0.25f) * Vector3.up).y, -0.2f);
-            Assert.Less(Quaternion.Angle(Quaternion.identity, turn.Rotation(1f)), 1f);
+            Assert.Less(Quaternion.Angle(headFirst * Quaternion.Euler(0f, 30f, 0f), turn.Rotation(0f, false)), 1f);
+            Assert.Less((turn.Rotation(0.25f, false) * Vector3.up).y, -0.2f);
+            Assert.Less(Quaternion.Angle(Quaternion.identity, turn.Rotation(1f, false)), 1f);
+        }
+
+        [Test]
+        public void WhenTheClipGoesOverItself_ThenTheClipAloneTurnsTheBody() {
+            var turn = new FloorFlipTurn();
+            Quaternion headFirst = Quaternion.FromToRotation(Vector3.up, Vector3.forward);
+            turn.Begin(headFirst, 0f, 0f);
+
+            for (float share = 0f; share <= 1f; share += 0.1f)
+                Assert.Less(Quaternion.Angle(Quaternion.identity, turn.Rotation(share, true)), 1f);
         }
     }
 }

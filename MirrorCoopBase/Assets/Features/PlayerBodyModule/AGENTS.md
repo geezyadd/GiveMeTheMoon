@@ -66,7 +66,12 @@ one raised to the minimum along its motion, a still one toward the head).
     tilted to fly head first (`AnimatedPoseSampler.Tilt`, `CharacterDriftHeadFirstTurn`), coming down on a floor turned feet
     down or over in a somersault, facing where it flies (the movement's `FloorLanding`); the local player's camera
     turns with the carrier the ragdoll rides (`CameraCarryTurnModel`). The animator's parameters are set by
-    `PlayerAnimationDriver` (PlayerAnimationModule).
+    `PlayerAnimationDriver` (PlayerAnimationModule). While a landed body slides or runs its speed out, its limbs have no
+    friction (`SlipperyLimbs`): lying on the floor they gripped it and stopped the slide at once.
+    A dive off a platform (`PlatformDive`) is turned by its clip the same way; then the head first turn goes on. Through it the body faces the way it jumped, not the look (`DiveFacing`, since 2026-12-26; turned with the look, the lying body swung round), and after it turns to the look at most 200 degrees per second. So is a body whose flight pose is changing (`AnimatedPoseSampler.IsSmoothing`).
+    Through a somersault the whole body is turned with its pose (`AnimatedPoseFollower.TurnsWhole`, `RagdollWholeTurn`,
+    since 2026-12-26): the springs alone turn it at 17 rad/s at most, so in a short one (0.5 s) it was up to 113 degrees
+    behind and landed lying flat.
   - `SetSuspended` (from `PlayerLifeBody` for a dead player): falls asleep at once and hides the model's renderers.
   - `TryGoLimp` (same caller: a fainted player, or a dead one who comes back by themselves): limp in sight; `GetUp` lets a fainted one
     come to on the spot, `GetUpAnew` puts a revived one straight on its feet by one sleep and wake.

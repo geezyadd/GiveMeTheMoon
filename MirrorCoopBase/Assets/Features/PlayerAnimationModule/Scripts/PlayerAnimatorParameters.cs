@@ -20,10 +20,15 @@ namespace Features.PlayerAnimationModule {
         // The layer that shows the push off the floor into a rope flight, over both flight layers, and its state.
         public const string JumpStartLayerName = "JumpStart";
         public const string JumpStartStateName = "JumpStart";
+        // The layer that shows a dive off a platform's edge, over the flight layers; DivePose plays it and fades the layer.
+        public const string DiveLayerName = "Dive";
         // The layer with the landing on the feet and the somersault; LandingPose plays them and fades the layer.
         public const string LandingLayerName = "Landing";
         public const string LandStateName = "Land";
         public const string FlipStateName = "Flip";
+        // The slide after a very fast landing and getting up out of it into a run.
+        public const string SlideStateName = "LandingSlide";
+        public const string SlideUpStateName = "LandingSlideUp";
 
         // Trigger: start the slap from its first frame (again, if it is already playing).
         public const string SlapName = "Slap";
@@ -53,6 +58,12 @@ namespace Features.PlayerAnimationModule {
         // The long flight layer's state that plays the configuration's flight pose of this index.
         public static string FlightPoseStateName(int index) => "FlightPose" + index;
 
+        // The dive layer's state that plays the configuration's dive of this index.
+        public static string DiveStateName(int index) => "Dive" + index;
+
+        // The landing layer's state that plays the configuration's somersault of this index.
+        public static string ClipFlipStateName(int index) => "ClipFlip" + index;
+
         public static readonly int MoveX = Animator.StringToHash(MoveXName);
         public static readonly int MoveZ = Animator.StringToHash(MoveZName);
         public static readonly int MoveSpeed = Animator.StringToHash(MoveSpeedName);
@@ -60,6 +71,8 @@ namespace Features.PlayerAnimationModule {
         public static readonly int JumpStartState = Animator.StringToHash(JumpStartStateName);
         public static readonly int LandState = Animator.StringToHash(LandStateName);
         public static readonly int FlipState = Animator.StringToHash(FlipStateName);
+        public static readonly int SlideState = Animator.StringToHash(SlideStateName);
+        public static readonly int SlideUpState = Animator.StringToHash(SlideUpStateName);
         public static readonly int EmptyState = Animator.StringToHash(EmptyStateName);
         public static readonly int EmoteStop = Animator.StringToHash(EmoteStopName);
         public static readonly int MeleeSwing = Animator.StringToHash(MeleeSwingName);

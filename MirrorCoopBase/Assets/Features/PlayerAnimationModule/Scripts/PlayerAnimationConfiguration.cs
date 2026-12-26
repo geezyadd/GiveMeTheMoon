@@ -23,7 +23,7 @@ namespace Features.PlayerAnimationModule {
         [SerializeField] private TurnStepSettings _turnSteps = new() {
             StepDegrees = 22f, MaxBehindDegrees = 55f, MaxAheadDegrees = 30f, LiftMeters = 0.2f,
             SlowStepSeconds = 0.3f, FastStepSeconds = 0.18f, FastTurnDegreesPerSecond = 220f,
-            RestSeconds = 0.2f, RestDegrees = 4f
+            RestSeconds = 0.2f, RestDegrees = 15f, AlikeDegrees = 8f
         };
 
         [Tooltip("How a standing body comes round after the camera (seen from outside; in first person it turns with it).")]
@@ -74,6 +74,15 @@ namespace Features.PlayerAnimationModule {
         public float LongFlyBlendInSeconds => _longFlyBlendInSeconds;
         public float LongFlyBlendOutSeconds => _longFlyBlendOutSeconds;
 
+        [Header("Going over from one pose into another")]
+        [Tooltip("Into a jump start, a flight dance or a dive and out of a dive, seconds: the body goes on turning as it did and eases into the new pose.")]
+        [SerializeField, Min(0f)] private float _flightSmoothSeconds = 0.4f;
+        [Tooltip("The same into a landing or a somersault.")]
+        [SerializeField, Min(0f)] private float _landingSmoothSeconds = 0.3f;
+
+        public float FlightSmoothSeconds => _flightSmoothSeconds;
+        public float LandingSmoothSeconds => _landingSmoothSeconds;
+
         [Header("Jump start (off a floor on the rope)")]
         [Tooltip("How long the jump start shows before it fades into the flight, seconds (the clip is 0.67 long).")]
         [SerializeField, Min(0f)] private float _jumpStartSeconds = 0.45f;
@@ -86,12 +95,40 @@ namespace Features.PlayerAnimationModule {
         public float JumpStartBlendInSeconds => _jumpStartBlendInSeconds;
         public float JumpStartBlendOutSeconds => _jumpStartBlendOutSeconds;
 
+        [Header("Dive off a platform's edge")]
+        [SerializeField] private DiveSettings _dive = new();
+
+        public DiveSettings Dive => _dive;
+
         [Header("Landing on a floor after a flight")]
         [Tooltip("How long the landing or the somersault takes to fade in, seconds.")]
         [SerializeField, Min(0f)] private float _landingBlendInSeconds = 0.1f;
         [Tooltip("How long it takes to fade out into the walk, seconds.")]
         [SerializeField, Min(0f)] private float _landingBlendOutSeconds = 0.2f;
 
+        [Tooltip("The somersaults a landing shows besides our own tuck (PlayerLandingFlip), a random one each time. After changing the list run Tools > Animation > Build Player Animator.")]
+        [SerializeField] private ClipPart[] _landingFlips = System.Array.Empty<ClipPart>();
+        [Tooltip("A clip from the list is shown only when the body is turned no further than this from how the clip has it in its first part, degrees.")]
+        [SerializeField, Range(0f, 180f)] private float _flipJoinDegrees = 75f;
+        [Tooltip("How long a somersault from the list takes to go over into the landing on the feet, seconds.")]
+        [SerializeField, Min(0f)] private float _flipToLandingSeconds = 0.15f;
+
+        [Tooltip("The slide after a very fast landing: going down onto the floor and lying in it; its last frame is held as long as the body slides. After changing it run Tools > Animation > Build Player Animator.")]
+        [SerializeField] private ClipPart _slide;
+        [Tooltip("Getting up out of the slide into a run.")]
+        [SerializeField] private ClipPart _slideUp;
+        [Tooltip("How long going over into the slide and out of it into getting up takes, seconds.")]
+        [SerializeField, Min(0f)] private float _slideBlendSeconds = 0.1f;
+        [Tooltip("How long getting up is shown before it fades out into the run, seconds.")]
+        [SerializeField, Min(0f)] private float _slideUpSeconds = 0.4f;
+
+        public ClipPart Slide => _slide;
+        public ClipPart SlideUp => _slideUp;
+        public float SlideBlendSeconds => _slideBlendSeconds;
+        public float SlideUpSeconds => _slideUpSeconds;
+        public IReadOnlyList<ClipPart> LandingFlips => _landingFlips;
+        public float FlipJoinDegrees => _flipJoinDegrees;
+        public float FlipToLandingSeconds => _flipToLandingSeconds;
         public float LandingBlendInSeconds => _landingBlendInSeconds;
         public float LandingBlendOutSeconds => _landingBlendOutSeconds;
 

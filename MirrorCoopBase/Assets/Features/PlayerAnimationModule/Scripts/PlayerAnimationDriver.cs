@@ -10,6 +10,7 @@ namespace Features.PlayerAnimationModule {
     // - MoveX / MoveZ: the speed the keys ask for, meters per second (the walk input times the walk or sprint speed), seen from the body's facing (the shown look), not the measured speed (on a moving,
     //   rocking carrier the body always drifts a little and would shuffle); weak input is cut so the idle stays still;
     //   a held player (a seat) stands still; on a rock's surface the walk is the stance's (SurfaceStance.Walk).
+    //   After a landing with speed left (FloorLanding.IsRunningOut) and no key held, the legs run at the body's speed.
     // - MoveSpeed: the clips play faster only for a body faster than the fastest clip that way (StrideSpeeds).
     // - A standing body that turns with the look steps round, foot by foot (TurnStepPose, over the sampled pose).
     // - The head turns to where the player looks (HeadLookPose, over the sampled pose), except in a flight and an emote.
@@ -18,7 +19,8 @@ namespace Features.PlayerAnimationModule {
     // - A flight known to be long (LongFlight, from FlightSecondsLeft) shows, by chance (FlightPosePick, the same on every
     //   peer), a random flight pose (LongFlightPose) over the fall as soon as the body is off the ground, with no Fly delay; it goes out just before the body lands.
     // - Leaving a floor on the rope (the movement's IsLaunched) shows the jump start once over the flight (JumpStartPose).
-    // - Landing on a floor after a flight (the movement's FloorLanding) shows the somersault and the landing (LandingPose).
+    // - Running or jumping fast off a platform's edge shows a random dive (DiveStart, DivePose).
+    // - Landing on a floor after a flight (the movement's FloorLanding) shows a random somersault and the landing (LandingPose).
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
     //   EmotePlayer) fires through Play while the animator runs; ResetTrigger takes back one not taken yet.
     // - HoldPose: the whole pose stops for a moment (a blow's hit stop), then plays on.
@@ -40,10 +42,14 @@ namespace Features.PlayerAnimationModule {
         private LongFlightPose _longFlightPose;
         private JumpStartPose _jumpStart;
         private LandingPose _landingPose;
+        private BodyTurn _bodyTurn;
+        private readonly DiveStart _diveStart = new();
+        private DivePose _dive;
         private TurnStepPose _turnSteps;
         private HeadLookPose _headLook;
         private int _emoteLayer;
         private float _holdLeft;
+        private bool _isInAir;
 
         // Whether the animator runs, so an action played now shows (the ragdoll is awake).
         public bool CanPlay => _animator != null && _animator.isActiveAndEnabled;
@@ -58,7 +64,7 @@ namespace Features.PlayerAnimationModule {
         // player fly sets it (the rope); a long enough flight shows the flight dance.
         public float FlightSecondsLeft { get; set; }
 
-        // Tells one flight from another, the same on every peer: it picks the flight's random pose.
+        // Tells one flight from another, the same on every peer: it picks the flight's random pose and the somersault it lands with.
         public int FlightSeed { get; set; }
 
         [Inject]
@@ -73,7 +79,8 @@ namespace Features.PlayerAnimationModule {
             _ground = _ragdoll.GetComponent<RagdollGroundSensor>();
             _flyFade = new AnimatorLayerFade(_animator, PlayerAnimatorParameters.FlyLayerName);
             _jumpStart = new JumpStartPose(_animator);
-            _landingPose = new LandingPose(_animator);
+            _dive = new DivePose(_animator);
+            _bodyTurn = new BodyTurn(_animator);
             _emoteLayer = _animator.GetLayerIndex(PlayerAnimatorParameters.EmoteLayerName);
             _sampler = sampler;
         }
@@ -88,26 +95,62 @@ namespace Features.PlayerAnimationModule {
             if (_ragdoll == null || _animator == null || _animator.isActiveAndEnabled == false) {
                 _airborneDelay.Reset();
                 _longFlight.Reset();
+                _dive?.Stop(_movable.PlatformDive);
                 IsWalking = false;
                 IsFlying = false;
+                _isInAir = false;
                 return;
             }
 
             float deltaTime = Time.deltaTime;
             SetWalk(deltaTime);
-            bool isInAir = _movable.IsHeld == false && _ground.IsGrounded == false
+            _isInAir = _movable.IsHeld == false && _ground.IsGrounded == false
                            && _movable.SurfaceStance.IsStanding == false;
             // A flight known to be long is no step or bump: there is nothing to wait for.
             float flyDelay = FlightSecondsLeft >= _configuration.LongFlyMinSeconds ? 0f : _configuration.FlyDelaySeconds;
-            bool isFlying = _airborneDelay.Step(isInAir, flyDelay, deltaTime);
+            bool isFlying = _airborneDelay.Step(_isInAir, flyDelay, deltaTime);
             IsFlying = isFlying;
             _animator.SetBool(PlayerAnimatorParameters.Fly, isFlying);
             _flyFade.Step(isFlying, _configuration.FlyBlendInSeconds, _configuration.FlyBlendOutSeconds, deltaTime);
             ShowLongFlight(isFlying, deltaTime);
-            _jumpStart.Step(_movable.IsLaunched, _configuration, deltaTime);
-            _landingPose.Step(_movable.FloorLanding, _configuration, deltaTime);
-            ShowTurnSteps(isInAir);
+            if (_jumpStart.Step(_movable.IsLaunched, _configuration, deltaTime))
+                SmoothOver(_configuration.FlightSmoothSeconds);
+
+            ShowTurnSteps(_isInAir);
             ShowHeadLook();
+        }
+
+        // The clips that turn the whole body go on by the physics step the pose is sampled at: moved on by frames, the pose
+        // turned by two frames in one step and by none in the next, and the body shook.
+        private void FixedUpdate() {
+            if (_ragdoll == null || CanPlay == false)
+                return;
+
+            ShowDive(_isInAir, Time.fixedDeltaTime);
+            // The configuration comes after Awake, so the pose is made here.
+            _landingPose ??= new LandingPose(_animator, _configuration.LandingFlips.Count);
+            Quaternion bodyTurn = _bodyTurn.From(_movable.FloorLanding.FacingYaw ?? _movable.ShownLookYaw);
+            if (_landingPose.Step(_movable.FloorLanding, FlightSeed, bodyTurn, _configuration, Time.fixedDeltaTime))
+                SmoothOver(_movable.FloorLanding.IsFlipping && _movable.FloorLanding.IsTurnedByClip
+                    ? _configuration.FlightSmoothSeconds
+                    : _configuration.LandingSmoothSeconds);
+        }
+
+        private void SmoothOver(float seconds) {
+            if (_sampler != null)
+                _sampler.SmoothOver(seconds);
+        }
+
+        // Off a platform's edge at a run, by itself: the rope, a rock or a floor ahead have poses of their own.
+        private void ShowDive(bool isInAir, float deltaTime) {
+            bool canDive = isInAir && _movable.IsLaunched == false && _movable.IsPulled == false && FlightSecondsLeft <= 0f
+                           && _movable.IsKnockedDown == false && _movable.SurfaceStance.IsActive == false
+                           && _movable.FloorLanding.IsActive == false;
+            if (_diveStart.Step(isInAir, canDive, _ragdoll.Root.Rigidbody.position, _ragdoll.AverageVelocity, _configuration.Dive, deltaTime))
+                _dive.Begin(_configuration.Dive);
+
+            if (_dive.Step(canDive, _movable.PlatformDive, _configuration.Dive, deltaTime))
+                SmoothOver(_movable.PlatformDive.IsActive ? _configuration.FlightSmoothSeconds : _configuration.Dive.OutSmoothSeconds);
         }
 
         // The configuration comes after Awake, so the pose is made here.
@@ -128,7 +171,8 @@ namespace Features.PlayerAnimationModule {
 
             _headLook ??= new HeadLookPose(_sampler, _animator, _movable, _configuration.HeadLook);
             _headLook.IsLooking = _movable.IsDrifting == false && _movable.IsLaunched == false
-                                  && _movable.FloorLanding.IsActive == false && IsShowingEmote() == false;
+                                  && _movable.FloorLanding.IsActive == false && _movable.PlatformDive.IsActive == false
+                                  && IsShowingEmote() == false;
         }
 
         private bool IsShowingEmote() =>
@@ -180,17 +224,22 @@ namespace Features.PlayerAnimationModule {
                 canDance, FlightSecondsLeft, velocity.magnitude, _configuration.LongFlyLimits, deltaTime);
             // The configuration comes after Awake, so the pose is made here.
             _longFlightPose ??= new LongFlightPose(_animator, _configuration.FlightPoses.Count);
-            _longFlightPose.Step(isLong, FlightSeed, _configuration, deltaTime);
+            if (_longFlightPose.Step(isLong, FlightSeed, _configuration, deltaTime))
+                SmoothOver(_configuration.FlightSmoothSeconds);
         }
 
         private void SetWalk(float deltaTime) {
             IMovementControls controls = _movable.IsHeld ? null : _movable.ActiveControls;
             SurfaceStance stance = _movable.SurfaceStance;
+            // A body coming down on a floor faces where it flies, not where it looks.
+            float facingYaw = _movable.FloorLanding.FacingYaw ?? _movable.ShownLookYaw;
             Vector2 walk = controls != null
-                ? LocomotionDirection.Local(stance.IsStanding ? stance.Walk : controls.ReadWish(), _movable.ShownLookYaw, _configuration.ForwardIdleCutoff)
+                ? LocomotionDirection.Local(stance.IsStanding ? stance.Walk : controls.ReadWish(), facingYaw, _configuration.ForwardIdleCutoff)
                 : Vector2.zero;
-            IsWalking = walk != Vector2.zero;
             walk *= _movable.GroundSpeed(controls != null && controls.SprintHeld);
+            if (walk == Vector2.zero && _movable.FloorLanding.IsRunningOut)
+                walk = LocomotionDirection.LocalVelocity(_movable.DrivenBody.Velocity, facingYaw);
+            IsWalking = walk != Vector2.zero;
             float damping = _configuration.ForwardDampingSeconds;
             _animator.SetFloat(PlayerAnimatorParameters.MoveX, walk.x, damping, deltaTime);
             _animator.SetFloat(PlayerAnimatorParameters.MoveZ, walk.y, damping, deltaTime);

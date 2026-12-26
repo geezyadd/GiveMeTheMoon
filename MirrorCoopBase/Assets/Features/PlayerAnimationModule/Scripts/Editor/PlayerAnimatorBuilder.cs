@@ -17,7 +17,8 @@ namespace Features.PlayerAnimationModule.Editor {
     //   fades the layer in during a long flight;
     // - JumpStart (override): only the pack's jump start; PlayerAnimationDriver shows it when the rope carries the body
     //   off a floor;
-    // - Landing (override): the pack's jump landing and the somersault's tuck (FlipClipDraft); LandingPose plays them when the
+    // - Landing (override): the pack's jump landing, the somersault's tuck (FlipClipDraft) and the configuration's somersaults
+    //   (ClipPartBaker); LandingPose plays them when the
     //   body comes down on a floor after a flight;
     // - Emote (override, whole body, weight 1): Empty (an empty blend tree) and one state per emote of the emote
     //   catalog, entered from any state by the emote's trigger, back to Empty at its exit time or on EmoteStop;
@@ -61,6 +62,8 @@ namespace Features.PlayerAnimationModule.Editor {
         private const string JumpStartClipPath = ClipsFolder + "/Movement/Jump/HumanM@Jump01 - Begin.fbx";
         private const string LandClipPath = ClipsFolder + "/Movement/Jump/HumanM@Jump01 - Land.fbx";
         private const string FlipClipPath = ResourcesFolder + "/Animations/PlayerLandingFlip.anim";
+        // The other somersaults' clips, made by ClipPartBaker, one per state.
+        private const string ClipFlipsPath = ResourcesFolder + "/Animations/Player";
         // The flight poses' clips, made by FlightClipBaker, one per state.
         private const string FlightClipsPath = ResourcesFolder + "/Animations/Player";
         private const string EmptyState = PlayerAnimatorParameters.EmptyStateName;
@@ -120,6 +123,7 @@ namespace Features.PlayerAnimationModule.Editor {
             AddFlightPosesLayer(controller, LoadFlightPoses());
             AddWholeBodyPoseLayer(controller, PlayerAnimatorParameters.JumpStartLayerName,
                 PlayerAnimatorParameters.JumpStartStateName, JumpStartClipPath);
+            AddDiveLayer(controller);
             AddLandingLayer(controller);
             AddEmoteLayer(controller, LoadEmotes());
             AddSlapLayer(controller, upperBody);
@@ -170,7 +174,16 @@ namespace Features.PlayerAnimationModule.Editor {
             machine.defaultState = state;
         }
 
-        // The same kind of layer with the landing on the feet and the somersault's tuck: LandingPose plays them.
+        // The same kind of layer with the landing on the feet, our own somersault's tuck and the configuration's somersaults: LandingPose plays them.
+        private static void AddSlideState(AnimatorStateMachine machine, string stateName, ClipPart part) {
+            if (part.Clip == null) {
+                Debug.LogError($"Animation: the landing's {stateName} has no clip.");
+                return;
+            }
+
+            machine.AddState(stateName).motion = ClipPartBaker.Bake(part, $"{ClipFlipsPath}{stateName}.anim", true);
+        }
+
         private static void AddLandingLayer(AnimatorController controller) {
             AnimatorStateMachine machine = AddHiddenWholeBodyLayer(controller, PlayerAnimatorParameters.LandingLayerName);
             AnimatorState land = machine.AddState(PlayerAnimatorParameters.LandStateName);
@@ -178,6 +191,34 @@ namespace Features.PlayerAnimationModule.Editor {
             machine.defaultState = land;
             machine.AddState(PlayerAnimatorParameters.FlipStateName).motion =
                 FlipClipDraft.LoadOrCreate(FlipClipPath, LoadClip(IdleClipPath));
+
+            SomersaultTurnsWriter.Write(LoadConfiguration());
+            IReadOnlyList<ClipPart> flips = LoadConfiguration().LandingFlips;
+            for (int i = 0; i < flips.Count; i++) {
+                string stateName = PlayerAnimatorParameters.ClipFlipStateName(i);
+                AnimatorState state = machine.AddState(stateName);
+                if (flips[i].Clip == null)
+                    Debug.LogError($"Animation: the landing somersault {i} has no clip.");
+                else
+                    state.motion = ClipPartBaker.Bake(flips[i], $"{ClipFlipsPath}{stateName}.anim", false);
+            }
+
+            AddSlideState(machine, PlayerAnimatorParameters.SlideStateName, LoadConfiguration().Slide);
+            AddSlideState(machine, PlayerAnimatorParameters.SlideUpStateName, LoadConfiguration().SlideUp);
+        }
+
+        // The same kind of layer with a state per dive off a platform: DivePose plays the one it picks.
+        private static void AddDiveLayer(AnimatorController controller) {
+            AnimatorStateMachine machine = AddHiddenWholeBodyLayer(controller, PlayerAnimatorParameters.DiveLayerName);
+            ClipPart[] dives = LoadConfiguration().Dive.Clips;
+            for (int i = 0; i < dives.Length; i++) {
+                string stateName = PlayerAnimatorParameters.DiveStateName(i);
+                AnimatorState state = machine.AddState(stateName);
+                if (dives[i].Clip == null)
+                    Debug.LogError($"Animation: the dive {i} has no clip.");
+                else
+                    state.motion = ClipPartBaker.Bake(dives[i], $"{ClipFlipsPath}{stateName}.anim", false, true);
+            }
         }
 
         // The same kind of layer with a state per flight pose and no transitions: LongFlightPose plays the one it picks.
