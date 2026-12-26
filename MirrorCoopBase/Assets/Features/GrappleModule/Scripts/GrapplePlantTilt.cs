@@ -1,5 +1,6 @@
 using Features.CameraModule.Scripts.Models;
 using Features.CharacterMovableModule.Scripts;
+using Features.PlayerAnimationModule;
 using UnityEngine;
 using Zenject;
 
@@ -16,7 +17,10 @@ namespace Features.GrappleModule {
         [SerializeField] private GrapplePlantCollision _collision;
         [SerializeField] private GrappleRockWalk _walk;
 
+        private readonly RockSomersault _somersault = new();
+
         private GrappleConfiguration _configuration;
+        private PlayerAnimationConfiguration _animationConfiguration;
         private CameraTiltModel _cameraTiltModel;
         private Quaternion _tilt = Quaternion.identity;
         private Quaternion _viewTilt = Quaternion.identity;
@@ -25,8 +29,10 @@ namespace Features.GrappleModule {
         private double _landingPullTime = double.NaN;
 
         [Inject]
-        private void InjectDependencies(GrappleConfiguration configuration, CameraTiltModel cameraTiltModel) {
+        private void InjectDependencies(GrappleConfiguration configuration, CameraTiltModel cameraTiltModel,
+            PlayerAnimationConfiguration animationConfiguration) {
             _configuration = configuration;
+            _animationConfiguration = animationConfiguration;
             _cameraTiltModel = cameraTiltModel;
         }
 
@@ -58,6 +64,19 @@ namespace Features.GrappleModule {
             _viewTilt = GrapplePlantTurn.EasedStep(_viewTilt, turnsView, normal, ref _viewTurnSpeed,
                 _configuration.PlantViewTurnSeconds, Time.deltaTime);
             _cameraTiltModel.Tilt = _viewTilt;
+        }
+
+        // By physics steps, as the pose is sampled.
+        private void FixedUpdate() {
+            if (_configuration == null)
+                return;
+
+            SurfaceStance stance = _movable.SurfaceStance;
+            var flight = new RockSomersault.Flight(_grapple.TryGetPlant(out _, out _), _collision.IsStanding,
+                _grapple.Anchor.PullTime, _grapple.FlightSecondsLeft, _movable.ShownLookYaw, stance.Walk.magnitude);
+            if (flight.IsPlanted)
+                _grapple.FlightPlan.Step(flight.PullTime, flight.SecondsLeft, _configuration, _animationConfiguration.FlightPoseChance);
+            _somersault.Step(stance.Landing, flight, _grapple.FlightPlan, _configuration, Time.fixedDeltaTime);
         }
 
         // Far from the rock the body flies head first; its feet come to the rock only just before it lands.

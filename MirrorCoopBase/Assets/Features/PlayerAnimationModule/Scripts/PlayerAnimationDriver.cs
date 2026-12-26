@@ -1,5 +1,6 @@
 using Features.ActiveRagdollModule;
 using Features.CharacterMovableModule.Scripts;
+using Features.CharacterMovableModule.Scripts.Landing;
 using Features.CharacterMovableModule.Scripts.MovementControls;
 using UnityEngine;
 using Zenject;
@@ -63,6 +64,9 @@ namespace Features.PlayerAnimationModule {
         // How long the body still has to fly to where it is going, seconds; 0 when it flies nowhere. Whoever makes the
         // player fly sets it (the rope); a long enough flight shows the flight dance.
         public float FlightSecondsLeft { get; set; }
+
+        // The flight shows no flight pose: it is too short for it and what comes after it. Set by whoever makes the player fly.
+        public bool IsFlightPoseHeldBack { get; set; }
 
         // Tells one flight from another, the same on every peer: it picks the flight's random pose and the somersault it lands with.
         public int FlightSeed { get; set; }
@@ -129,9 +133,12 @@ namespace Features.PlayerAnimationModule {
             ShowDive(_isInAir, Time.fixedDeltaTime);
             // The configuration comes after Awake, so the pose is made here.
             _landingPose ??= new LandingPose(_animator, _configuration.LandingFlips.Count);
-            Quaternion bodyTurn = _bodyTurn.From(_movable.FloorLanding.FacingYaw ?? _movable.ShownLookYaw);
-            if (_landingPose.Step(_movable.FloorLanding, FlightSeed, bodyTurn, _configuration, Time.fixedDeltaTime))
-                SmoothOver(_movable.FloorLanding.IsFlipping && _movable.FloorLanding.IsTurnedByClip
+            SurfaceStance stance = _movable.SurfaceStance;
+            FloorLanding landing = stance.Landing.IsActive ? stance.Landing : _movable.FloorLanding;
+            Quaternion bodyTurn = _bodyTurn.From(landing.FacingYaw ?? _movable.ShownLookYaw,
+                stance.Landing.IsActive ? stance.Tilt : Quaternion.identity);
+            if (_landingPose.Step(landing, FlightSeed, bodyTurn, _configuration, Time.fixedDeltaTime))
+                SmoothOver(landing.IsFlipping && landing.IsTurnedByClip
                     ? _configuration.FlightSmoothSeconds
                     : _configuration.LandingSmoothSeconds);
         }
@@ -172,6 +179,7 @@ namespace Features.PlayerAnimationModule {
             _headLook ??= new HeadLookPose(_sampler, _animator, _movable, _configuration.HeadLook);
             _headLook.IsLooking = _movable.IsDrifting == false && _movable.IsLaunched == false
                                   && _movable.FloorLanding.IsActive == false && _movable.PlatformDive.IsActive == false
+                                  && _movable.SurfaceStance.Landing.IsActive == false
                                   && IsShowingEmote() == false;
         }
 
@@ -217,7 +225,8 @@ namespace Features.PlayerAnimationModule {
 
         // A long flight may show a flight pose over the fall from its start, until just before the body lands on something.
         private void ShowLongFlight(bool isFlying, float deltaTime) {
-            bool canDance = isFlying && FlightSecondsLeft > 0f && _movable.FloorLanding.IsActive == false
+            bool canDance = isFlying && IsFlightPoseHeldBack == false && FlightSecondsLeft > 0f && _movable.FloorLanding.IsActive == false
+                            && _movable.SurfaceStance.Landing.IsActive == false
                             && FlightPosePick.IsShown(FlightSeed, _configuration.FlightPoseChance);
             Vector3 velocity = canDance ? _ragdoll.AverageVelocity : Vector3.zero;
             bool isLong = _longFlight.Step(

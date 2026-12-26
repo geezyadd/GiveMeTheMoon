@@ -12,6 +12,7 @@ namespace Features.PlayerAnimationModule {
         private readonly SomersaultChoice _somersault = new();
         private readonly int[] _flipStates;
 
+        private FloorLanding _landing;
         private int _shownFlipCount;
         private int _shownSettleCount;
         private bool _isShowingSlide;
@@ -29,6 +30,7 @@ namespace Features.PlayerAnimationModule {
         // bodyTurn: how the body is turned now, seen from the facing it lands with. True when a somersault or a landing
         // begins now.
         public bool Step(FloorLanding landing, int flightSeed, Quaternion bodyTurn, PlayerAnimationConfiguration configuration, float deltaTime) {
+            Follow(landing);
             bool isStarting = landing.IsFlipping && landing.FlipCount != _shownFlipCount;
             if (landing.IsFlipping)
                 ShowFlip(landing, flightSeed, bodyTurn, configuration);
@@ -44,6 +46,16 @@ namespace Features.PlayerAnimationModule {
             _fade.Step(isShown, configuration.LandingBlendInSeconds,
                 configuration.LandingBlendOutSeconds, deltaTime);
             return isStarting;
+        }
+
+        // The floor's landing or a rock's: each counts its own somersaults.
+        private void Follow(FloorLanding landing) {
+            if (landing == _landing)
+                return;
+
+            _landing = landing;
+            _shownFlipCount = landing.IsFlipping ? landing.FlipCount - 1 : landing.FlipCount;
+            _shownSettleCount = landing.IsSettling ? landing.SettleCount - 1 : landing.SettleCount;
         }
 
         private void ShowFlip(FloorLanding landing, int flightSeed, Quaternion bodyTurn, PlayerAnimationConfiguration configuration) {

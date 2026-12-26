@@ -12,14 +12,17 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         private Vector3 _side;
         private Quaternion _leftOver;
         private float _startAngle;
+        private float _endAngle = FullTurn;
 
-        // From this tilt over the facing shown until now to the facing the body lands with.
-        public void Begin(Quaternion tilt, float shownYaw, float landingYaw) {
+        // From this tilt over the facing shown until now to the facing the body lands with. minDegrees: it turns at
+        // least this much, up to one turn more, to be upright; 0: on to the next upright, as on a floor.
+        public void Begin(Quaternion tilt, float shownYaw, float landingYaw, float minDegrees = 0f) {
             Quaternion landingFacing = Quaternion.Euler(0f, landingYaw, 0f);
             Quaternion start = tilt * Quaternion.Euler(0f, shownYaw, 0f) * Quaternion.Inverse(landingFacing);
             _side = landingFacing * Vector3.right;
             Vector3 up = Vector3.ProjectOnPlane(start * Vector3.up, _side);
             _startAngle = up.sqrMagnitude > 0.01f ? Vector3.SignedAngle(Vector3.up, up, _side) : 0f;
+            _endAngle = minDegrees > 0f ? Mathf.Ceil((_startAngle + minDegrees) / FullTurn) * FullTurn : FullTurn;
             _leftOver = Quaternion.Inverse(Quaternion.AngleAxis(_startAngle, _side)) * start;
         }
 
@@ -29,7 +32,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
 
             float turned = Mathf.Clamp01(share / UprightShare);
             float eased = Mathf.Lerp(turned, Mathf.SmoothStep(0f, 1f, turned), 0.5f);
-            return Quaternion.AngleAxis(Mathf.Lerp(_startAngle, FullTurn, eased), _side)
+            return Quaternion.AngleAxis(Mathf.Lerp(_startAngle, _endAngle, eased), _side)
                    * Quaternion.Slerp(_leftOver, Quaternion.identity, eased);
         }
     }

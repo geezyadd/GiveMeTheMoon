@@ -36,6 +36,13 @@ namespace Features.GrappleModule {
             return speed > 0f ? distance / speed : 0f;
         }
 
+        // The same for a planted body, which the hold flings: it is still slow at the start and speeds up all the way.
+        public static float FlungSeconds(float distance, float closingSpeed, float acceleration) {
+            float closing = Mathf.Max(closingSpeed, 0f);
+            float push = Mathf.Max(acceleration, 1f);
+            return (Mathf.Sqrt(closing * closing + 2f * push * distance) - closing) / push;
+        }
+
         // A fixed point (no mass) leaves the whole pull to the player.
         public static float ReducedMass(float playerMass, float targetMass) =>
             targetMass <= 0f ? playerMass : playerMass * targetMass / (playerMass + targetMass);

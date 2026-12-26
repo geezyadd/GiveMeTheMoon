@@ -24,8 +24,8 @@ namespace Features.PlayerAnimationModule {
             return Quaternion.LookRotation(Vector3.Cross(_rightLeg.position - _leftLeg.position, up), up);
         }
 
-        // Seen from a facing, degrees around the up axis.
-        public Quaternion From(float facingYaw) =>
-            Quaternion.Euler(0f, -facingYaw, 0f) * Now();
+        // Seen from a facing, degrees around the up axis, on a surface tilted like this.
+        public Quaternion From(float facingYaw, Quaternion tilt) =>
+            Quaternion.Inverse(tilt * Quaternion.Euler(0f, facingYaw, 0f)) * Now();
     }
 }

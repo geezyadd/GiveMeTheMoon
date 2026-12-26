@@ -1,3 +1,4 @@
+using Features.CharacterMovableModule.Scripts.Landing;
 using UnityEngine;
 
 namespace Features.CharacterMovableModule.Scripts {
@@ -14,6 +15,10 @@ namespace Features.CharacterMovableModule.Scripts {
         public bool IsFlyingIn { get; private set; }
         // How fast the pose goes head first on the way and then turns to the tilt: the time constant, seconds.
         public float PoseTurnSeconds { get; private set; }
+
+        // The somersault onto the surface and the landing on the feet after it, seen in the surface's own frame (Tilt). The
+        // floor's landing, but nothing slides here. Set by whoever stands the body there.
+        public FloorLanding Landing { get; } = new();
 
         public void Set(bool isActive, bool isStanding, Quaternion tilt) {
             IsActive = isActive;
@@ -33,6 +38,7 @@ namespace Features.CharacterMovableModule.Scripts {
             Set(false, false, Quaternion.identity);
             SetFlyingIn(false, 0f);
             Walk = Vector3.zero;
+            Landing.Clear();
         }
     }
 }

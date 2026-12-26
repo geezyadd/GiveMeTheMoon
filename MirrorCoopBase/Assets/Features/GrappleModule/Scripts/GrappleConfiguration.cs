@@ -159,6 +159,18 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _plantMaxBrake = 400f;
         [Tooltip("How long the body and the view take to turn feet to the rock and back upright, seconds.")]
         [SerializeField, Min(0.01f)] private float _plantTurnSeconds = 0.25f;
+        [Tooltip("The somersault onto the rock starts this long before it, seconds. 0: none, the feet only flip to the rock.")]
+        [SerializeField, Min(0f)] private float _rockFlipSeconds = 0.9f;
+        [Tooltip("A flight that has less than this left has no somersault, seconds.")]
+        [SerializeField, Min(0f)] private float _rockFlipMinSeconds = 0.35f;
+        [Tooltip("The share of landings on a rock that end with a somersault, 0 to 1; the others only flip the feet to it. Every player sees the same.")]
+        [SerializeField, Range(0f, 1f)] private float _rockFlipChance = 0.8f;
+        [Tooltip("Out of a flight pose the somersault starts this long before the rock, seconds.")]
+        [SerializeField, Min(0f)] private float _rockFlipAfterPoseSeconds = 0.55f;
+        [Tooltip("A flight pose is shown before a somersault only when it has at least this long for itself, seconds. The launch adds about 0.2 s to it: the guess leaves out the time the body takes to get going.")]
+        [SerializeField, Min(0f)] private float _poseBeforeRockFlipSeconds = 0.15f;
+        [Tooltip("How long the landing on the feet after it lasts, seconds; a step ends it.")]
+        [SerializeField, Min(0f)] private float _rockLandSeconds = 0.5f;
         [Tooltip("A body flying to its standing spot flies head first until this long before the rock, seconds, then flips its feet to it.")]
         [SerializeField, Min(0f)] private float _plantLandingTurnSeconds = 0.3f;
         [Tooltip("How fast the body goes head first on the way and makes that flip: the time constant, seconds.")]
@@ -297,6 +309,12 @@ namespace Features.GrappleModule {
         public float PlantMaxBrake =>
             _plantMaxBrake;
 
+        public float RockFlipSeconds => _rockFlipSeconds;
+        public float RockFlipMinSeconds => _rockFlipMinSeconds;
+        public float RockFlipChance => _rockFlipChance;
+        public float RockFlipAfterPoseSeconds => _rockFlipAfterPoseSeconds;
+        public float PoseBeforeRockFlipSeconds => _poseBeforeRockFlipSeconds;
+        public float RockLandSeconds => _rockLandSeconds;
         public float PlantLandingTurnSeconds => _plantLandingTurnSeconds;
         public float PlantPoseTurnSeconds => _plantPoseTurnSeconds;
         public float PlantTurnSeconds =>

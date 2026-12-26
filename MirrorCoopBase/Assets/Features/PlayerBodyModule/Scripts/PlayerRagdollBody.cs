@@ -70,6 +70,7 @@ namespace Features.PlayerBodyModule {
         private readonly DiveFacing _diveFacing = new();
         private bool _isShowingFlip;
         private float _shownYaw;
+        private bool _isRockFlip;
         private bool _hasDrawnYaw;
         private float _lastDrawnYaw;
 
@@ -468,14 +469,20 @@ namespace Features.PlayerBodyModule {
             // The injected parts come after Awake, so it is made here.
             _standingTurn ??= new StandingBodyTurn(_movable, _parts.Ground, _cameras, _animationConfiguration);
             float standingYaw = _standingTurn.Step(_movable.ShownLookYaw, Time.deltaTime);
-            bool isFlyingFree = _movable.IsDrifting && landing.IsActive == false && _movable.SurfaceStance.IsActive == false;
-            float flyingYaw = _diveFacing.Step(_movable.PlatformDive.IsActive, isFlyingFree, _shownYaw, standingYaw,
+            SurfaceStance stance = _movable.SurfaceStance;
+            bool isRockFlip = stance.IsActive && stance.Landing.IsFlipping;
+            bool isFlyingFree = (_movable.IsDrifting && landing.IsActive == false) || stance.IsActive;
+            float flyingYaw = _diveFacing.Step(_movable.PlatformDive.IsActive || isRockFlip, isFlyingFree, _shownYaw, standingYaw,
                 _animationConfiguration.Dive.OutTurnPerSecond, Time.deltaTime);
             float yaw = landing.FacingYaw ?? flyingYaw;
-            if (landing.IsFlipping && _isShowingFlip == false)
+            if (isRockFlip && _isRockFlip == false)
+                _flipTurn.Begin(Quaternion.Inverse(stance.Tilt) * _parts.Sampler.Tilt, _shownYaw, yaw,
+                    _landingConfiguration.RockFlipMinDegrees(stance.Landing.FlipSeconds));
+            else if (landing.IsFlipping && _isShowingFlip == false)
                 _flipTurn.Begin(_parts.Sampler.Tilt, _shownYaw, yaw);
 
-            _isShowingFlip = landing.IsFlipping;
+            _isRockFlip = isRockFlip;
+            _isShowingFlip = landing.IsFlipping || isRockFlip;
             _parts.Follower.TurnsWhole = _isShowingFlip || _movable.PlatformDive.IsActive || IsTurningInFlight();
             _slipperyLimbs.Set(landing.IsSlidingIn || landing.IsSliding || landing.IsRunningOut);
             _shownYaw = yaw;
@@ -512,6 +519,13 @@ namespace Features.PlayerBodyModule {
         // to the stance's tilt instead, and flies on from it.
         private void TurnHeadFirstWhileDrifting() {
             SurfaceStance stance = _movable.SurfaceStance;
+            if (_isRockFlip) {
+                _isOnStance = false;
+                _parts.Sampler.Tilt = stance.Tilt * _flipTurn.Rotation(stance.Landing.FlipShare, stance.Landing.IsTurnedByClip);
+                _headFirstTurn.Hold(_parts.Sampler.Tilt);
+                return;
+            }
+
             if (stance.IsActive && stance.IsFlyingIn == false) {
                 _parts.Sampler.Tilt = TurnToStance(_parts.Sampler.Tilt, stance);
                 _headFirstTurn.Hold(_parts.Sampler.Tilt);

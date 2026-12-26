@@ -43,11 +43,20 @@ namespace Features.GrappleModule {
         // The owner has let go of this hook (LetGo) and the server has not answered yet.
         public bool IsLetGo => Anchor.IsHooked && Anchor.PullTime.Equals(_letGoPullTime);
 
+        // What the flight to the planted rock shows.
+        public RockFlightPlan FlightPlan { get; } = new();
+
         // How long the rope still pulls the player to its rock; 0 with no rock, or before it pulls.
         public float FlightSecondsLeft {
             get {
                 if (IsPulling == false || TryGetAnchorPoint(out Vector3 point, out NetworkIdentity rock) == false || rock == null)
                     return 0f;
+
+                if (TryGetPlant(out Vector3 plant, out Vector3 normal)) {
+                    Vector3 toSpot = plant + normal * _configuration.PlantStandHeight - Body.Position;
+                    return GrappleRope.FlungSeconds(toSpot.magnitude, Vector3.Dot(Body.Velocity, toSpot.normalized),
+                        _configuration.PlantMaxAcceleration);
+                }
 
                 Vector3 toAnchor = point - Origin;
                 float closingSpeed = Vector3.Dot(Body.Velocity, toAnchor.normalized);

@@ -8,12 +8,17 @@ namespace Features.GrappleModule {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private PlayerAnimationDriver _animation;
 
-        private void OnDisable() =>
+        private void OnDisable() {
             _animation.FlightSecondsLeft = 0f;
+            _animation.IsFlightPoseHeldBack = false;
+        }
 
         private void Update() {
             _animation.FlightSecondsLeft = _grapple.FlightSecondsLeft;
             _animation.FlightSeed = _grapple.Anchor.PullTime.GetHashCode();
+            RockFlightPlan plan = _grapple.FlightPlan;
+            _animation.IsFlightPoseHeldBack = _grapple.TryGetPlant(out _, out _)
+                                              && (plan.IsFor(_grapple.Anchor.PullTime) == false || plan.HasPose == false);
         }
     }
 }
