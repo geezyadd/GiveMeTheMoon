@@ -8134,6 +8134,42 @@ MonoBehaviour:
   - _sizeClassName: Parking sign
     _shapes:
     - {fileID: 2335527620292643973, guid: f231c6270b8b3d342b782efc4985f198, type: 3}
+  - _sizeClassName: School bus
+    _shapes:
+    - {fileID: 2677908426715747318, guid: c1393c3479997324fa9ac4c0abe2ceeb, type: 3}
+  - _sizeClassName: Ice cream van
+    _shapes:
+    - {fileID: 2677908426715747318, guid: 40f2f90321e268345a8814e3fcff7ff7, type: 3}
+  - _sizeClassName: Camper
+    _shapes:
+    - {fileID: 2677908426715747318, guid: 5d5d7cd0f75ecdd49add7267b2567173, type: 3}
+  - _sizeClassName: Speedboat
+    _shapes:
+    - {fileID: 2677908426715747318, guid: c79d6be5fb048934585dd4994fd6e4b0, type: 3}
+  - _sizeClassName: Tugboat
+    _shapes:
+    - {fileID: 2677908426715747318, guid: 7faa68de501c34441a296cdb9765a31b, type: 3}
+  - _sizeClassName: Submarine
+    _shapes:
+    - {fileID: 2677908426715747318, guid: c906fc8d5dd3d474f9ecc1b30b8de0dd, type: 3}
+  - _sizeClassName: Winston armchair
+    _shapes:
+    - {fileID: 2677908426715747318, guid: 48ea45cc5732d28429978c2d5dc0d1cf, type: 3}
+  - _sizeClassName: Malibu armchair
+    _shapes:
+    - {fileID: 2677908426715747318, guid: c5df95809832943448dafb68d240b29b, type: 3}
+  - _sizeClassName: Sunday armchair
+    _shapes:
+    - {fileID: 2677908426715747318, guid: ce3b56a4bee203247b01cb4c0234193e, type: 3}
+  - _sizeClassName: Moonlight television
+    _shapes:
+    - {fileID: 2677908426715747318, guid: c77e048394ad96e45a2d32affbcef0fc, type: 3}
+  - _sizeClassName: Picnic television
+    _shapes:
+    - {fileID: 2677908426715747318, guid: 4bfbbcc2ca31ae7409fb7f445202f80f, type: 3}
+  - _sizeClassName: Ambassador television
+    _shapes:
+    - {fileID: 2677908426715747318, guid: 2cc9d395de56487438bd2bf82fec0803, type: 3}
   _breakup: {fileID: 1629987911}
   _reward: {fileID: 1629987917}
 --- !u!114 &1629987913

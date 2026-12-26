@@ -9,6 +9,7 @@ using UnityEngine;
 namespace Features.DiveModule.Editor.Tests {
     // The props of the field: prefabs a longest side of 1 m, so a size class's size is the prop's real length.
     public sealed class DivePropPrefabTests {
+        private const string FADING_SHADER = "GiveMeTheMoon/View Fade Lit";
         private const string FOLDER = "Assets/Features/DiveModule/GameResources/Prefabs/Props";
 
         private static IEnumerable<string> Props =>
@@ -22,8 +23,9 @@ namespace Features.DiveModule.Editor.Tests {
             Assert.That(prop.GetComponent<DiveAsteroid>(), Is.Not.Null);
             Assert.That(prop.GetComponentsInChildren<Collider>().Any(hit => hit.isTrigger == false), "nothing to hook");
             Renderer[] renderers = prop.GetComponentsInChildren<MeshRenderer>();
-            Assert.That(prop.GetComponent<LODGroup>().GetLODs()[0].renderers, Is.EquivalentTo(renderers));
+            Assert.That(prop.GetComponent<LODGroup>().GetLODs().SelectMany(lod => lod.renderers), Is.EquivalentTo(renderers));
             Assert.That(renderers.All(renderer => renderer.sharedMaterial.enableInstancing), "far props are drawn instanced");
+            Assert.That(renderers.All(renderer => renderer.sharedMaterial.shader.name == FADING_SHADER), "it would block the view");
         }
 
         [TestCaseSource(nameof(Props))]

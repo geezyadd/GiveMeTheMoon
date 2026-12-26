@@ -24,14 +24,14 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   small-to-big belts looked like a pattern. `DivePlacesLayout` (pure, `Scripts/Places`):
   - A **place kind** is data (`DivePlaceKind`): a shape (`Heap`, `Bow` ending at the big rock, `Ring`, `Spiral` round it), one big rock and
     other rocks of **mixed sizes**, the gap, its distance from the platform, how many a crew of two gets and how many more each further player adds.
-    12 kinds, 70 places for two players, 80 for four, about 1 320 / 1 440 rocks with the greys (and 900 props): **as many of every
+    12 kinds, 70 places for two players, 80 for four, about 1 320 / 1 440 rocks with the greys (and 641 props): **as many of every
     size as the spirals had** (about T0 60, T1 70, T2 110, T3 95, T4 55, T5 25, seeds 330, grey 438) plus the `First crumbs` below, only mixed and moved apart. A first try with
     870 rocks and few big ones looked bare: the big ones fill the space. Rocks of a place are never sorted by size.
   - Places go in from the nearest out, each `Empty Space` 14 to 40 m from one already there, on the emptiest side: from every place the
     next one is in sight. Space is measured between rocks (`DivePlaceGroup`), not between the balls round the places.
   - `Spread` (`DivePlaceSpread`): the shape's line bends in long waves and every rock lies up to so many metres beside it, 4 to 18 m by kind; with none the
     bridges looked drawn with a ruler.
-  - `Near Rocks` / `Near Distance`: 260 props more, only 26-120 m from the platform, about 260 under 110 m in all, 16 m from one to the
+  - `Near Rocks` / `Near Distance`: 190 props more (was 260), only 26-120 m from the platform, 16 m from one to the
     next: the unbreakable anchors to fly along once the small rocks there are gone.
   - `Strewn Rocks`: about 40 single crystal rocks anywhere between the places. `DiveFieldGrid` finds the near rocks, a field is laid out in 0.06 to 0.1 s.
   - **`First crumbs`** (9 heaps at 36-68 m, 2 more per further player): small rocks and T1 with a T2 now and then, for the first upgrades. The crew may
@@ -42,8 +42,15 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
     the rocks, 900 (130 and 390 were met too seldom), to hook and fly along; the greys stay. A prop is a grey rock with another look: an unbreakable size
     class of its own at the end of `Size Classes` (count, length, mass) and its prefab in the spawner's `Shape Sets`, so the rope, the
     sync, the rest and the far drawing are the rocks'. Prefabs are 1 m on their longest side, so the class's size is
-    the real length: 1.5 of the artist's metres for all, one share, never one prop alone. `Keeps Colours` on its `DiveAsteroidDamageTint` keeps the grey off.
+    the real length: the artist's metres times 1.76, as the hero is scaled (was 1.5 until 2026-12-26), one share for all, never one prop alone. `Keeps Colours` on its `DiveAsteroidDamageTint` keeps the grey off.
+    Their materials are on `GiveMeTheMoon/View Fade Lit` (since 2026-12-26), so a prop in the camera's way breaks into dots like a rock.
     A new prop: prefab, class, shape set, `spawnPrefabs` in `GlobalScene`; `DivePropPrefabTests` holds the rules.
+  - **Big props (since 2026-12-26, models in `Global/Packages/PLX/Props02`):** a school bus, an ice cream van, a camper, a speedboat, a tugboat, a
+    submarine (6.8 to 14.5 m), three armchairs and three televisions. Fewer props in all, 900 -> 641: the ten first kinds 900 -> 307, the new ones 334.
+    Meshes are baked for the game (`Meshes/Props`): 1 m long, centred, one part per material (`Body`, `Decals` cut out, `Glass` transparent), and a hull
+    of its own (two for the van and the tugboat). Far models: the boats' are the artist's (4 LODs), the others' are the near one with its points
+    pulled together (about a quarter of the triangles, under a tenth of the screen's height). The boats' one texture is put together from the pack's
+    maps; the shared palette they need was not in the pack, so its colours were rebuilt from the pack's own list (`Preflight.json`).
   - **The fridges' doors dangle (`DivePropDoor`), on every peer by itself, not synced:** an unseen body on a `HingeJoint` (0-125 degrees)
     swings outside the prop's hierarchy, the seen door copies its angle, so it stays on its hinges on a client too. The door has no collider: the fridge is
     one box, an open door goes through a player. Farther than `Swing Distance` (50 m) from the camera, and as a far rock, the doors are shut: 122 of them swinging took 1.3 ms a frame.
