@@ -32,6 +32,23 @@ constants, to build the Emote layer from the emote catalog).
   - `MoveSpeed` (float): the locomotion state's speed, 1 unless the body is faster than the fastest clip that way
     (`StrideSpeeds.PlaybackSpeed`: 1.07 for a sprint forward, 1.4 backward, where the pack has no sprint); damped by
     `PlaybackSpeedDampingSeconds` 0.15.
+  - **Steps of a turn on the spot** (since 2026-12-26): a body that stands and turns with the camera keeps each foot on its
+    place on the ground and steps it round to the side, one foot at a time, the foot of the side it turns to first.
+    `TurnSteps` (pure) holds how far each foot is turned from the pose; `TurnStepPose` puts it over every sampled pose
+    (`AnimatedPoseSampler.PoseSampled`) and `LegPose` bends the leg to it. The faster the turn, the quicker the steps; a
+    short while after it ends a foot further than `RestDegrees` from its place comes back under the body (15 since
+    2026-12-26, was 4: the feet shuffled after every turn), a short step rises less. None while walking, in the air, in a seat, landing or on a
+    rock's side; a turning carrier is no turn. Numbers: `TurnSteps` in the configuration (`TurnStepSettings`). Nothing goes
+    over the network. The pack's `Turn01` clips are not used: they only lift the feet and look like a step at exactly
+    90 degrees per second, at any other speed the leg just twitches.
+    The body itself comes round after the camera, not with it (`BodyTurn` in the configuration, `BodyTurnSettings`; used by
+    PlayerBodyModule's `StandingBodyTurn`), so the steps have time to show.
+  - **The head looks where the player looks** (since 2026-12-26): `HeadLookPose` turns the neck and the head over every
+    sampled pose toward the shown look, to the side and up and down. `HeadLook` (pure) keeps it within the limits (45 to
+    the side, 35 up, 40 down: under the head joint's own) and eases it over 0.06 s, faster than the body comes round, so on
+    a turn the head goes first. Off, faded over 0.2 s, while the body drifts, flies on the rope or lands, and during an
+    emote. Numbers: `HeadLook` in the configuration (`HeadLookSettings`). The look's pitch goes to the other players in the
+    state packet (`BodyStatePacket.LookPitch`, `CharacterMovableBase.ShownLookPitch`).
   - **The feet must not slide**: `StrideSpeeds` (in the configuration) is how fast the clips' feet go over the ground on the
     hero, measured: walk 2.8, run 4.7 (backward 5.65), sprint 7.45 m/s. The blend tree puts every clip at its speed, so the
     legs step as fast as the body moves. Until 2026-12-25 only the walk clips were used, at 5 m/s and, 1.6 times faster, at
@@ -164,4 +181,5 @@ constants, to build the Emote layer from the emote catalog).
   `LocomotionDirectionTests` (along the facing, a turned facing, weak input, partial input keeps its length).
   `StrideSpeedsTests` (the clips' own speed while one is fast enough, faster past the fastest one).
   `FlightPosePickTests` (no poses, one pose, the same seed picks the same, every pose is shown and none twice in a row; the share of flights with a pose follows the chance).
+  `HeadLookTests` (aside, up and down, the limits, the short way round, off while the animation owns the head).
   `EyelidRuleTests` (one pose, the first pick, the next never the current, the blink shut-hold-open, its end).

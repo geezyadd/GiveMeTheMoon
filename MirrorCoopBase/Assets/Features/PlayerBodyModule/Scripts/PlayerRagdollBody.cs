@@ -1,10 +1,12 @@
 using Features.ActiveRagdollModule;
 using Features.CameraModule.Scripts.Models;
+using Features.CameraModule.Scripts.Services;
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Drift;
 using Features.CharacterMovableModule.Scripts.Landing;
 using Features.FloatingControllerModule;
 using Features.GameCoreModule.Contracts;
+using Features.PlayerAnimationModule;
 using Features.PlayerReplicaModule;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -60,6 +62,9 @@ namespace Features.PlayerBodyModule {
         private bool _isOnStance;
         private CameraCarryTurnModel _cameraCarryTurnModel;
         private FloorLandingConfiguration _landingConfiguration;
+        private IGameCameraService _cameras;
+        private PlayerAnimationConfiguration _animationConfiguration;
+        private StandingBodyTurn _standingTurn;
         private readonly FloorFlipTurn _flipTurn = new();
         private bool _isShowingFlip;
         private float _shownYaw;
@@ -69,7 +74,10 @@ namespace Features.PlayerBodyModule {
         public bool IsAwake => _isAwake;
 
         [Inject]
-        private void Construct(CameraCarryTurnModel cameraCarryTurnModel, FloorLandingConfiguration landingConfiguration) {
+        private void Construct(CameraCarryTurnModel cameraCarryTurnModel, FloorLandingConfiguration landingConfiguration,
+            IGameCameraService cameras, PlayerAnimationConfiguration animationConfiguration) {
+            _cameras = cameras;
+            _animationConfiguration = animationConfiguration;
             _cameraCarryTurnModel = cameraCarryTurnModel;
             _landingConfiguration = landingConfiguration;
         }
@@ -452,7 +460,10 @@ namespace Features.PlayerBodyModule {
         // PlayerAnimationModule's (PlayerAnimationDriver).
         private void DrivePose() {
             FloorLanding landing = _movable.FloorLanding;
-            float yaw = landing.FacingYaw ?? _movable.ShownLookYaw;
+            // The injected parts come after Awake, so it is made here.
+            _standingTurn ??= new StandingBodyTurn(_movable, _parts.Ground, _cameras, _animationConfiguration);
+            float standingYaw = _standingTurn.Step(_movable.ShownLookYaw, Time.deltaTime);
+            float yaw = landing.FacingYaw ?? standingYaw;
             if (landing.IsFlipping && _isShowingFlip == false)
                 _flipTurn.Begin(_parts.Sampler.Tilt, _shownYaw, yaw);
 

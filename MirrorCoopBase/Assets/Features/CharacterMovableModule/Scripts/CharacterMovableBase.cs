@@ -27,6 +27,8 @@ namespace Features.CharacterMovableModule.Scripts {
         private IMovementControls _remoteInput;
         private bool _hasRemoteLook;
         private float _remoteLookYaw;
+        private float _lookPitch;
+        private float _remoteLookPitch;
         private float _moveSpeed;
         private readonly JumpAndAirGravity _jump = new JumpAndAirGravity();
         private readonly JumpPush _jumpPush = new JumpPush();
@@ -51,12 +53,18 @@ namespace Features.CharacterMovableModule.Scripts {
         // The look the body shows on this peer, degrees around the up axis: a copy's packet look while it has one.
         public float ShownLookYaw => _hasRemoteLook && SimulatesSelf == false ? _remoteLookYaw : _facingYaw;
 
+        // The same up and down, degrees from the horizon, plus down. Not synced by itself: 0 on a copy with no packets.
+        public float ShownLookPitch => _hasRemoteLook && SimulatesSelf == false ? _remoteLookPitch : _lookPitch;
+
         // Grows by one on every takeoff of this body (wraps at 255): the state packet carries it, so a remote copy sees
         // every jump even when the packet of that moment is lost.
         public byte JumpCount { get; private set; }
 
         // The synced look direction around the up axis, degrees.
         public float LookYaw => _facingYaw;
+
+        // Up and down, on the peer that simulates the body, degrees from the horizon, plus down.
+        public float LookPitch => _lookPitch;
 
         // The surface the body stands on when it is not a floor; the look is taken in its tilted frame.
         public SurfaceStance SurfaceStance { get; } = new();
@@ -229,9 +237,11 @@ namespace Features.CharacterMovableModule.Scripts {
         }
 
         // On a peer that does not own this body: the look to turn toward instead of the synced one, degrees around the
-        // up axis, so a simulated copy turns at the same moment as it walks. ClearRemoteLook goes back to the synced one.
-        public void SetRemoteLook(float yaw) {
+        // up axis and from the horizon, so a simulated copy turns at the same moment as it walks. ClearRemoteLook goes back
+        // to the synced one.
+        public void SetRemoteLook(float yaw, float pitch) {
             _remoteLookYaw = yaw;
+            _remoteLookPitch = pitch;
             _hasRemoteLook = true;
         }
 
@@ -383,6 +393,7 @@ namespace Features.CharacterMovableModule.Scripts {
                 return;
 
             Vector3 flat = Quaternion.Inverse(SurfaceStance.Tilt) * cameraTransform.forward;
+            _lookPitch = -Mathf.Asin(Mathf.Clamp(flat.y, -1f, 1f)) * Mathf.Rad2Deg;
             flat.y = 0f;
             if (flat.sqrMagnitude < 0.0001f)
                 return;

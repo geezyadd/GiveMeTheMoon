@@ -6,6 +6,7 @@
         "Zenject",
         "Features.CharacterMovableModule",
         "Features.ActiveRagdollModule",
+        "Features.FloatingControllerModule",
         "Unity.Animation.Rigging",
         "Features.TargetModule"
     ],

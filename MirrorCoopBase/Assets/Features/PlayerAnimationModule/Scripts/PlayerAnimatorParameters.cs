@@ -35,6 +35,8 @@ namespace Features.PlayerAnimationModule {
         // The layer that shows an emote over the whole body; its states and triggers (one per emote) are named by the
         // emote catalog's trigger names (EmoteModule's EmoteCatalog).
         public const string EmoteLayerName = "Emote";
+        // The state of the emote and action layers that shows nothing.
+        public const string EmptyStateName = "Empty";
         // Trigger: stop the emote that plays now (back to the Emote layer's empty state).
         public const string EmoteStopName = "EmoteStop";
 
@@ -58,6 +60,7 @@ namespace Features.PlayerAnimationModule {
         public static readonly int JumpStartState = Animator.StringToHash(JumpStartStateName);
         public static readonly int LandState = Animator.StringToHash(LandStateName);
         public static readonly int FlipState = Animator.StringToHash(FlipStateName);
+        public static readonly int EmptyState = Animator.StringToHash(EmptyStateName);
         public static readonly int EmoteStop = Animator.StringToHash(EmoteStopName);
         public static readonly int MeleeSwing = Animator.StringToHash(MeleeSwingName);
         public static readonly int SwingAim = Animator.StringToHash(SwingAimName);

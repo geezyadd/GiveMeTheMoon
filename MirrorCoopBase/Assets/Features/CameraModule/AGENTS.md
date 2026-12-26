@@ -12,6 +12,11 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   shoulder.
 - The look's pitch goes from `Min Pitch` to `Max Pitch` in `CameraCatalog_Default`: -89 / 89 since 2026-12-17 (was
   -70 / 70), almost straight down and up; 90 would lose the yaw.
+- `LookInput` collects the mouse for `CameraLookDriver` (since 2026-12-26). The input system adds up the mouse's movement
+  within a frame by itself: each event of a frame carries the whole movement so far, so summing the events of a frame
+  turned the view too far (10 + 10 px came out as 30) and jerked it on fast turns whenever a frame got two events. The
+  same mouse now turns the view less than before. Not changed yet, they still sum the events: the free camera, the
+  turret, the telescope, the emote wheel, the held lever.
 - The camera does not know about Grab: `IGameCameraService.LookApplied` fires in `PresentNow()` after
   `ApplyLookRig()` and before the brain update; `HeldItemFollowSystem` (Grab) listens to it. The frame order is the
   same as before.

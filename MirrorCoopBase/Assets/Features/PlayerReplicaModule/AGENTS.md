@@ -116,7 +116,8 @@ The body is the one the movement drives (`CharacterMovableBase.DrivenBody`): the
 - `Configuration/ReplicaConfiguration` (Addressables `ReplicaConfiguration_Default`, bound in
   `ConfigurationInstaller`): send rates, the placement wait, the push limits and the correction numbers.
 - `Packets/`: `BodyStatePacket` (public fields so the network layer serializes it), `BodyStateFlags`,
-  `YawCompression` (look angle in two bytes), `PacketSequenceFilter` (drops older and out-of-order packets, number
+  `YawCompression` (look angle in two bytes; the look up and down, for the head, is `LookPitch`, whole degrees in one byte,
+  since 2026-12-26), `PacketSequenceFilter` (drops older and out-of-order packets, number
   wraps), `JumpCounterTracker` (a copy jumps once for any number of missed jumps).
 - `Correction/`: `BodyCorrectionSettings` (filled from the configuration),
   `CorrectionTarget`, `PositionCorrection` + `PositionCorrectionStep`, `VelocityReconciliation` (per axis: scale down

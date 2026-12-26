@@ -11,6 +11,10 @@ namespace Features.ActiveRagdollModule {
     [DefaultExecutionOrder(-85)]
     [RequireComponent(typeof(RagdollBody))]
     public sealed class RagdollGroundSensor : MonoBehaviour {
+        // The physics reports a contact ahead of time for a fast limb, still in the air, with its point up at the limb: a
+        // lifted foot would be taken for the floor. A contact with a wider gap than this is no touch, metres.
+        private const float MaxTouchGap = 0.01f;
+
         private readonly SupportProbe _probe = new();
         private readonly List<GroundSample> _contactSamples = new();
         private readonly FootGroundHold _footHold = new();
@@ -129,6 +133,9 @@ namespace Features.ActiveRagdollModule {
 
             for (int i = 0; i < collision.contactCount; i++) {
                 ContactPoint contact = collision.GetContact(i);
+                if (contact.separation > MaxTouchGap)
+                    continue;
+
                 GroundSample sample = new(contact.point, contact.normal, collision.collider);
                 if (IsStandable(contact.normal)) {
                     _contactSamples.Add(sample);

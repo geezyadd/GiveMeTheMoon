@@ -37,6 +37,7 @@ namespace Features.PlayerReplicaModule.Sending {
         private bool IsActive(in BodyStatePacket fresh, float idleSpeed) =>
             fresh.RelativeVelocity.magnitude > idleSpeed
             || fresh.WalkDirection != Vector2.zero
-            || fresh.LookYaw != _lastSent.LookYaw;
+            || fresh.LookYaw != _lastSent.LookYaw
+            || fresh.LookPitch != _lastSent.LookPitch;
     }
 }

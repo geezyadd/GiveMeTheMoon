@@ -21,6 +21,29 @@ MonoBehaviour:
     RunBackward: 5.65
     Sprint: 7.45
   _playbackSpeedDampingSeconds: 0.15
+  _turnSteps:
+    StepDegrees: 22
+    MaxBehindDegrees: 55
+    MaxAheadDegrees: 30
+    LiftMeters: 0.2
+    SlowStepSeconds: 0.3
+    FastStepSeconds: 0.18
+    FastTurnDegreesPerSecond: 220
+    RestSeconds: 0.2
+    RestDegrees: 15
+    AlikeDegrees: 8
+  _bodyTurn:
+    Seconds: 0.2
+    MaxDegreesPerSecond: 220
+    MaxBehindDegrees: 70
+    LetGoSeconds: 0.1
+  _headLook:
+    MaxYaw: 45
+    MaxUp: 35
+    MaxDown: 40
+    NeckShare: 0.4
+    Seconds: 0.06
+    FadeSeconds: 0.2
   _flyBlendInSeconds: 0.15
   _flyBlendOutSeconds: 0.2
   _flightPoses:
@@ -48,4 +71,6 @@ MonoBehaviour:
   _jumpStartSeconds: 0.45
   _jumpStartBlendInSeconds: 0.05
   _jumpStartBlendOutSeconds: 0.2
+  _landingBlendInSeconds: 0.1
+  _landingBlendOutSeconds: 0.2
   _fistBlendSeconds: 0.12

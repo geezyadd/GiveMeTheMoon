@@ -19,6 +19,26 @@ namespace Features.PlayerAnimationModule {
         [Tooltip("How long the clips' speed takes to follow a sprint start or stop, seconds (the animator's damping).")]
         [SerializeField, Min(0f)] private float _playbackSpeedDampingSeconds = 0.15f;
 
+        [Tooltip("The steps of a body that stands and turns with the camera.")]
+        [SerializeField] private TurnStepSettings _turnSteps = new() {
+            StepDegrees = 22f, MaxBehindDegrees = 55f, MaxAheadDegrees = 30f, LiftMeters = 0.2f,
+            SlowStepSeconds = 0.3f, FastStepSeconds = 0.18f, FastTurnDegreesPerSecond = 220f,
+            RestSeconds = 0.2f, RestDegrees = 4f
+        };
+
+        [Tooltip("How a standing body comes round after the camera (seen from outside; in first person it turns with it).")]
+        [SerializeField] private BodyTurnSettings _bodyTurn = new() {
+            Seconds = 0.2f, MaxDegreesPerSecond = 220f, MaxBehindDegrees = 70f, LetGoSeconds = 0.1f
+        };
+
+        [Tooltip("How the head turns to where the player looks: first on a turn, and up and down.")]
+        [SerializeField] private HeadLookSettings _headLook = new() {
+            MaxYaw = 45f, MaxUp = 35f, MaxDown = 40f, NeckShare = 0.4f, Seconds = 0.06f, FadeSeconds = 0.2f
+        };
+
+        public HeadLookSettings HeadLook => _headLook;
+        public BodyTurnSettings BodyTurn => _bodyTurn;
+        public TurnStepSettings TurnSteps => _turnSteps;
         public float ForwardDampingSeconds => _forwardDampingSeconds;
         public StrideSpeeds StrideSpeeds => _strideSpeeds;
         public float PlaybackSpeedDampingSeconds => _playbackSpeedDampingSeconds;

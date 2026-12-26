@@ -165,7 +165,7 @@ namespace Features.PlayerReplicaModule {
             _movable.DrivenBody.Rider?.SetCopyCarrier(_carrierFrame.Carrier);
             Quaternion heading = _carrierFrame.Heading;
             _input.SetHeading(heading);
-            _movable.SetRemoteLook(YawCompression.Unpack(packet.LookYaw) + heading.eulerAngles.y);
+            _movable.SetRemoteLook(YawCompression.Unpack(packet.LookYaw) + heading.eulerAngles.y, packet.LookPitch);
         }
 
         private void ApplyCurrent() {

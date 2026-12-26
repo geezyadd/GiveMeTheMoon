@@ -36,6 +36,10 @@ namespace Features.ActiveRagdollModule {
         // it stands to the animated pose as it stands to the real body.
         public event Action<Vector3> RigEvaluating;
 
+        // On every sample, with its seconds: the bones stand in the animated pose (the rig's work in it) and the limbs
+        // have not taken it yet. Who changes the pose over the animation moves the bones here.
+        public event Action<float> PoseSampled;
+
         // Where the body should face, degrees around the up axis; the animation is sampled turned that way, so the
         // body turns toward it by following the pose. Null: the animator's own facing.
         public float? FacingYaw { get; set; }
@@ -50,7 +54,10 @@ namespace Features.ActiveRagdollModule {
         // How the pose stands now: the facing it was last sampled at, with the tilt over it (upright on foot, head
         // first while drifting). Smooth, unlike the bones that follow it.
         public Quaternion ShownRotation =>
-            Tilt * Quaternion.Euler(0f, _hasShownFacing ? _shownFacingYaw : _animator.transform.eulerAngles.y, 0f);
+            Tilt * Quaternion.Euler(0f, ShownFacingYaw, 0f);
+
+        // The facing alone, degrees around the up axis.
+        public float ShownFacingYaw => _hasShownFacing ? _shownFacingYaw : _animator.transform.eulerAngles.y;
 
         private void Awake() {
             _body = GetComponent<RagdollBody>();
@@ -164,6 +171,7 @@ namespace Features.ActiveRagdollModule {
 
             PrepareRig();
             _graph.Evaluate(deltaTime);
+            PoseSampled?.Invoke(deltaTime);
 
             Vector3 animatedRootPosition = _body.Root.transform.position;
             _animatedRootShift = animatedRootPosition - _body.Root.Rigidbody.position;

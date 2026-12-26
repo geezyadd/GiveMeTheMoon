@@ -51,8 +51,17 @@ namespace Features.ActiveRagdollModule {
         [Tooltip("Height band, metres, over which the stand force grows from zero to full.")]
         public float StandSmoothing = 0.25f;
 
+        [Tooltip("Uneven ground: the body follows a change of the ground's height over about this time, seconds, so it does not " +
+                 "bounce with every stone its feet touch. 0: at once.")]
+        [Min(0f)]
+        public float GroundEaseSeconds = 0.12f;
+        [Tooltip("The body is never held further than this from its height over the ground for that, metres: a higher step " +
+                 "takes it along at once.")]
+        [Min(0f)]
+        public float MaxGroundEase = 0.25f;
+
         [Header("Legs reaching the floor")]
-        [Tooltip("The legs may hang this far above the floor, metres, before the trunk is lowered onto them.")]
+        [Tooltip("The legs may hang this far higher over the floor than the animation has them, metres, before the trunk is lowered onto them.")]
         [Min(0f)]
         public float LegReachTolerance = 0.05f;
         [Tooltip("How fast the trunk drops onto legs that no longer reach the floor: the time constant, seconds.")]

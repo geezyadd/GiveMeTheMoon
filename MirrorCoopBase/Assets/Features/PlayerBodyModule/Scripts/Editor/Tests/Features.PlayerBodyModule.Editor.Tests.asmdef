@@ -3,6 +3,7 @@
     "rootNamespace": "Features.PlayerBodyModule.Editor.Tests",
     "references": [
         "Features.PlayerBodyModule",
+        "Features.PlayerAnimationModule",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

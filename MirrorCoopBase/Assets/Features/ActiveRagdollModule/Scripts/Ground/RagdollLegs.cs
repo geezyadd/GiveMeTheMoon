@@ -21,6 +21,22 @@ namespace Features.ActiveRagdollModule {
             return lowest;
         }
 
+        // How much higher over the ground the lowest leg limb is than the animation has its lowest one; 0 for a body with
+        // no legs.
+        public static float HeightOverPose(RagdollBody body, float groundHeight) {
+            float lowest = float.PositiveInfinity;
+            float lowestInPose = float.PositiveInfinity;
+            foreach (RagdollLimb limb in body.Limbs) {
+                if (IsLeg(limb) == false || limb.HasTarget == false)
+                    continue;
+
+                lowest = Mathf.Min(lowest, limb.Rigidbody.position.y - groundHeight);
+                lowestInPose = Mathf.Min(lowestInPose, limb.Target.Height);
+            }
+
+            return float.IsPositiveInfinity(lowest) ? 0f : lowest - lowestInPose;
+        }
+
         // Whether a leg is over the point: the point lies inside a leg collider's bounds seen from above.
         public static bool IsOver(RagdollBody body, Vector3 point) {
             foreach (RagdollLimb limb in body.Limbs) {

@@ -55,6 +55,7 @@ namespace Features.PlayerReplicaModule.Sending {
                 RelativeVelocity = velocity,
                 WalkDirection = new Vector2(walk.x, walk.z),
                 LookYaw = YawCompression.Pack(look),
+                LookPitch = (sbyte)Mathf.RoundToInt(_movable.LookPitch),
                 States = ReadStates(input),
                 JumpCount = _movable.JumpCount,
                 AttackCount = _attackPresses != null ? _attackPresses.AttackCount : (byte)0,

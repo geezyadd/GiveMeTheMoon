@@ -262,7 +262,9 @@ MonoBehaviour:
     HeldSpotTolerance: 0.05
     StandForce: 100
     StandSmoothing: 0.25
-    LegReachTolerance: 0.05
+    GroundEaseSeconds: 0.12
+    MaxGroundEase: 0.25
+    LegReachTolerance: 0.12
     LegReachSmoothing: 0.1
     LegReachRiseSpeed: 0.5
     MaxLegReachDrop: 0.6

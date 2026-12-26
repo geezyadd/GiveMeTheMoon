@@ -137,6 +137,12 @@ one raised to the minimum along its motion, a still one toward the head).
   position, mass-weighted velocity, total mass, acceleration and velocity change on every limb, `PauseSupport` = the
   sensor's stand pause after a jump, `MoveBy` shifts every limb, `SetVelocity` shifts every limb's velocity by the same
   amount, the ride as `Rider`).
+- `StandingBodyTurn` (made by `PlayerRagdollBody`, since 2026-12-26, was: the body turned with the look at once): a
+  standing body comes round after the look softly (`BodyTurn`, pure: about 0.2 s, at most 220 degrees per second, never
+  more than 70 degrees behind; numbers `BodyTurn` in `PlayerAnimationConfiguration_Default`), and its feet step round
+  (PlayerAnimationModule's `TurnStepPose`). Not in the owner's own first person (the hand and what it holds hang on the
+  shoulders and would fall behind the aim), in a seat, walking, in the air or on a rock's side: there the body faces the
+  look as before. The look itself, the aim and what goes over the network do not change.
 - `OwnBodyHider` (on `DummyPlayer`): on the local player, while the active camera is the first-person one
   (`IGameCameraService.ActiveId == FPCamera`), the renderers of the model (Hero's `Body`, `HeadMesh`, `Legs`
   and `Courier Cap` meshes) only cast shadows, and `Hands` too while the player can only move (`PlayerActionLockModel`:

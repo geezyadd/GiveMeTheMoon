@@ -61,7 +61,8 @@ the body limp for a while and gives the control back. Not done yet: a get-up ani
   drives kept a share of their spring (0.3, then 0.2), which pulled the lying body toward the animation playing (the
   jump's), so it was replaced. `IsKnockedDown`
   while limp or recovering. Turned off, it gives the control back at once.
-- `Body/AnimatedPoseSampler` (on the body root, execution order −95, before any force): takes the animator's graph
+- `Body/AnimatedPoseSampler` (on the body root, execution order −95, before any force; `PoseSampled` lets others move the
+  bones over the animation before the limbs take the pose): takes the animator's graph
   off Unity's update (`Stop` + `DirectorUpdateMode.Manual`), and on each physics step but the first evaluates it by
   `fixedDeltaTime` (turned to `FacingYaw` if the owner sets one, at most at profile `Max Facing Turn Degrees Per
   Second` (0: at once; 540 in `PlayerRagdollProfile` since 2026-11-26, so a fast spin of the look does not whirl the
@@ -92,15 +93,23 @@ the body limp for a while and gives the control back. Not done yet: a get-up ani
   does a step with no leg over the held point (seen from above, `RagdollLegs.IsOver`): a body stepping off a ledge
   goes down at once instead of hanging. Not
   covered: a hand on a high surface (the helm console) taken as the ground.
+  A contact with a gap wider than 1 cm (`MaxTouchGap`) is no touch (since 2026-12-26): with speculative collision
+  detection the physics reports a contact ahead of time for a fast limb, its point up at the limb, so a foot lifted in a
+  run or a turn step was taken for the floor and the body hopped (the ground's height jumped by 0.1 to 0.5 m on a flat
+  floor; now it stays within 1 cm).
 - `Ground/RagdollHover` (−80): while grounded, pushes the hovered limbs up / down toward the height limb's animated
   height above the ground point. On the step it lands, `Ground/LandingSag` lowers that height for a moment by the
   landing speed times `Landing Sag Per Speed` (0.03 m per m/s, at most `Max Landing Sag` 0.3 m): the trunk sinks over
   the first `Landing Sag Sink Share` (0.3) of `Landing Sag Seconds` (0.35 s) and comes back up over the rest (profile
   `Stand`, read every step; added 2026-11-26 so a landing sags as the capsule's hover spring did). When the legs (the
-  limbs that are not hovered) no longer reach the floor (their lowest collider point more than `Leg Reach Tolerance`
-  0.05 m over the ground point, e.g. flung out by a spin), the held height drops by that gap over `Leg Reach
+  limbs that are not hovered) hang higher over the floor than the animation has them (the lowest leg limb more than `Leg
+  Reach Tolerance` over its animated height, 0.05 m, the player 0.12 m, e.g. flung out by a spin; against the pose since
+  2026-12-26, before against the floor, which pulled the body down in the flight of every running step), the held height drops by that gap over `Leg Reach
   Smoothing` (0.1 s), at most `Max Leg Reach Drop` (0.6 m), and rises back at `Leg Reach Rise Speed` (0.5 m/s) once a
   leg reaches the floor, so the body sits onto its legs instead of floating.
+  The ground's height is eased (`GroundHeightEase`, since 2026-12-26; `Ground Ease Seconds` 0.12, never more than `Max
+  Ground Ease` 0.25 m behind; heights against the carrier, so a rising deck is no jump), so feet on uneven stones do not
+  shake the body. Tests: `Features.ActiveRagdollModule.Editor.Tests`.
 - `Ground/RagdollGravity` (−80): Unity gravity only below the limp threshold; in the air its own gravity ramps up by
   time since the ground, or plain world gravity with `UsesPlainGravityInAir` (an owner with its own jump rules);
   none while grounded.

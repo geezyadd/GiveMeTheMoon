@@ -63,7 +63,7 @@ namespace Features.PlayerAnimationModule.Editor {
         private const string FlipClipPath = ResourcesFolder + "/Animations/PlayerLandingFlip.anim";
         // The flight poses' clips, made by FlightClipBaker, one per state.
         private const string FlightClipsPath = ResourcesFolder + "/Animations/Player";
-        private const string EmptyState = "Empty";
+        private const string EmptyState = PlayerAnimatorParameters.EmptyStateName;
         private const string IntroSuffix = "Intro";
 
         [MenuItem("Tools/Animation/Build Player Animator")]
