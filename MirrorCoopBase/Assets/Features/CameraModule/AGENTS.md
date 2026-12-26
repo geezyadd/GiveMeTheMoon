@@ -47,6 +47,8 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   moves the eye, the FP / TP key does nothing, and `LocalPlayerInteraction` aims at nothing (the pilot stands up with
   the jump). A camera chosen meanwhile (a dead player's) is left alone at the end.
 
+- **First-person lock:** `IGameCameraService.SetFirstPersonLock(bool)` (since 2026-12-25, a mini-game's level): the view is FP,
+  the FP / TP key does nothing and the third-person lock waits; unlocked, the view from before comes back.
 - **Third-person lock:** `IGameCameraService.SetThirdPersonLock(bool)`: while locked the view is TP and the FP / TP key
   does nothing; a FP view it left comes back on unlock (not after a retarget, e.g. a dead player's spectator view). A
   station's view and the ship view are left alone. `ThirdPersonLock` (PlayerBodyModule, on the player prefab) locks it

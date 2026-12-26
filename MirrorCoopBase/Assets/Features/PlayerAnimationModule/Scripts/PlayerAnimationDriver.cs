@@ -7,10 +7,10 @@ using Zenject;
 namespace Features.PlayerAnimationModule {
     // Sets the player's animator parameters every frame, on every peer that simulates the body (the owner's own and the
     // copies of the others), from that peer's controls and ground sensor; nothing extra goes over the network.
-    // - MoveX / MoveZ: the walk input seen from the body's facing (the shown look), not the measured speed (on a moving,
+    // - MoveX / MoveZ: the speed the keys ask for, meters per second (the walk input times the walk or sprint speed), seen from the body's facing (the shown look), not the measured speed (on a moving,
     //   rocking carrier the body always drifts a little and would shuffle); weak input is cut so the idle stays still;
     //   a held player (a seat) stands still; on a rock's surface the walk is the stance's (SurfaceStance.Walk).
-    // - MoveSpeed: the walk clips play faster while sprinting (the same clips, no run clips).
+    // - MoveSpeed: the clips play faster only for a body faster than the fastest clip that way (StrideSpeeds).
     // - Fly: the body has been off the ground for the configured delay; never while held or standing on a rock's surface. The fall layer's weight
     //   fades in with it and out when it is off.
     // - A flight known to be long (LongFlight, from FlightSecondsLeft) shows, by chance (FlightPosePick, the same on every
@@ -150,11 +150,11 @@ namespace Features.PlayerAnimationModule {
                 ? LocomotionDirection.Local(stance.IsStanding ? stance.Walk : controls.ReadWish(), _movable.ShownLookYaw, _configuration.ForwardIdleCutoff)
                 : Vector2.zero;
             IsWalking = walk != Vector2.zero;
+            walk *= _movable.GroundSpeed(controls != null && controls.SprintHeld);
             float damping = _configuration.ForwardDampingSeconds;
             _animator.SetFloat(PlayerAnimatorParameters.MoveX, walk.x, damping, deltaTime);
             _animator.SetFloat(PlayerAnimatorParameters.MoveZ, walk.y, damping, deltaTime);
-            float speed = LocomotionDirection.PlaybackSpeed(
-                IsWalking, controls != null && controls.SprintHeld, _configuration.SprintPlaybackSpeed);
+            float speed = _configuration.StrideSpeeds.PlaybackSpeed(walk);
             _animator.SetFloat(PlayerAnimatorParameters.MoveSpeed, speed, _configuration.PlaybackSpeedDampingSeconds, deltaTime);
         }
     }

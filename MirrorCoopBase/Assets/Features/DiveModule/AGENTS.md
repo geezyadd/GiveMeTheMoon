@@ -513,6 +513,7 @@ the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_De
 - `DiveShipBar` in `GameHudWindow`: at the top of the screen in the banner's style ("SHIP" with the purple glow, a thin violet line that fills, the sums under it), all money earned in the run (`CrewWallet.ServerEarn`
   adds it, sales and debug money alike; purchases do not take it back) against `Ship Goal` (6 000, a guess for about an
   hour). The trader promised the crew a ship once the bar is full; nothing happens yet when it is.
+  Hidden while the player can only move (`PlayerActionLockModel`: inside a mini-game's level).
 - **Big rocks pay more (since 2026-12-25):** a crystal of T2 6 (was 3), T3 15 (was 5), T4 32 (was 8), T5 60 (was 12); T0 1
   and T1 2 as before. For the same drilling a big rock paid 5 to 10 times less than T0, so nobody drilled them.
 - `DiveExperienceBar` in `GameHudWindow` (the level and the experience to the next one) is switched off since 2026-12-25: the players

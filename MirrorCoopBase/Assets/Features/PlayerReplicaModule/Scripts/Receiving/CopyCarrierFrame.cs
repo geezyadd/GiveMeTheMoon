@@ -39,8 +39,13 @@ namespace Features.PlayerReplicaModule.Receiving {
                 ? NetworkServer.spawned.TryGetValue(carrierId, out identity)
                 : NetworkClient.spawned.TryGetValue(carrierId, out identity);
 
-            // On the identity itself (a platform) or on a parent of it (the ship, whose identity is a child of its root).
-            return found && identity != null ? identity.GetComponentInParent<ICarrier>() : null;
+            if (found == false || identity == null)
+                return null;
+
+            // On the identity itself (a platform), on a parent of it (the ship, whose identity is a child of its root) or on
+            // a part of it (a level's crate).
+            ICarrier carrier = identity.GetComponentInParent<ICarrier>();
+            return carrier ?? identity.GetComponentInChildren<ICarrier>();
         }
     }
 }

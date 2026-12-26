@@ -133,9 +133,9 @@ types.
      `Features.InventoryModule`, `Features.ConstellationSearchModule`, `Features.PoiChallengeModule`,
      `Features.BackpackModule`, `Features.HintModule`, `Features.CutsceneModule`, `Features.UpgradeModule` (NetworkModel; it needs only layer 1).
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
-     explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`, `Features.TraderModule`, `Features.FlybyModule`, `Features.DiveModule`, `Features.DioramaModule`.
+     explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`, `Features.TraderModule`, `Features.FlybyModule`, `Features.DiveModule`.
   6. `Features.HandWeaponModule`, `Features.OxygenModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.HandHoldModule`, `Features.GrappleModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
-     WeaponModule), `Features.CustomizationModule`.
+     WeaponModule), `Features.CustomizationModule`, `Features.DioramaModule`.
   7. `Features.ShopModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`, `Features.RockFocusModule`.
   8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`, `Features.AbilityModule` (it needs the shop's catalog).
@@ -184,7 +184,7 @@ types.
 | [UiThemeModule](MirrorCoopBase/Assets/Features/UiThemeModule/AGENTS.md) | the menus' look: the purple `UiTheme` asset (colours, fonts, button colours), `ThemedGraphic` marks on prefab pieces, the editor kit that builds themed buttons / panels and the Tools/UI/Apply UI theme menu; sprites and fonts from `Assets/Global/Packages/SlimUI` |
 | [ConfirmDialogModule](MirrorCoopBase/Assets/Features/ConfirmDialogModule/AGENTS.md) | the "Are you sure?" popup for any action: `IConfirmDialogService.Show(new ConfirmDialogRequest(message, onYes, onNo))`, No / Yes / Esc answer; used by the menu's Exit and the pause menu's Leave |
 | [CutsceneModule](MirrorCoopBase/Assets/Features/CutsceneModule/AGENTS.md) | cutscenes: the stage (camera, no controls, no HUD) and the base of one the whole crew sees at once |
-| [DioramaModule](MirrorCoopBase/Assets/Features/DioramaModule/AGENTS.md) | prototype: a television on the trader's platform; E flies the camera into a toy world inside with a tilt-shift look |
+| [DioramaModule](MirrorCoopBase/Assets/Features/DioramaModule/AGENTS.md) | prototype, off until the host ticks "Mini-game televisions" in the debug window: televisions on the trader's platform with a toy world inside, a tilt-shift look; one to look at, three with test levels for two (a moat with a fridge dropped by who watches; a small 3x3 cube rolled by who watches; a maze who watches talks the runner through) |
 | [MenuModule](MirrorCoopBase/Assets/Features/MenuModule/AGENTS.md) | the main menu window and the asteroids turning behind it |
 | [SettingsModule](MirrorCoopBase/Assets/Features/SettingsModule/AGENTS.md) | the player's local settings: a definition asset per setting, their catalog, `SettingsModel` with change events, the appliers (each in the module it changes), the settings window with tabs, keyboard / gamepad navigation of windows |
 | Start console (LobbyModule, `StartRunConsole`) | the run starts at a console with a red button on the lobby island, next to the crew terminal: the host aims at it and presses E (`IConnectionSessionService.StartGame`); others see "Only the host starts the run." The HUD has no start button, balance or flight time since 2026-12-05 (the balance is in the shop window) |

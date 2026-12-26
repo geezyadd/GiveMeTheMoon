@@ -86,6 +86,9 @@ namespace Features.GrappleModule {
             if (hit.distance <= 0f)
                 return false;
 
+            if (hit.collider.GetComponentInParent<RopeProof>() != null)
+                return false;
+
             NetworkIdentity owner = hit.collider.GetComponentInParent<NetworkIdentity>();
             if (owner == null)
                 return true;

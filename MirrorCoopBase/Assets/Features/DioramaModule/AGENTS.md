@@ -6,27 +6,130 @@ here, not in the root file.
 Prototype since 2026-12-25: only the camera and the way in, to judge the feel. The plan is a puzzle inside (turning a box
 with a toy or a crewmate in it); nothing of it is built.
 
+## Off by default (since 2026-12-26)
+The televisions are tests, so none of them is there until the host ticks **"Mini-game televisions"** in the debug window
+(section Flight). It counts for the whole crew and stays as it is until the game is closed. A build without the debug
+window (not a development one) never shows them.
+- `DioramaStand` on every prefab's root switches all its children (`_parts`: a new child has to be listed, a test checks it)
+  and, on the first television, the collider and the visit of the root itself. The root stays on: it is the network object.
+- `DioramaStandsModel` holds the host's wish, the server's stands follow it and sync `_isShown`, late joiners included.
+- Whoever is inside a level is put out in front of its television first; who looks in gets their view back.
+
 ## How it works
 - `DioramaTelevision` (an interactable, hint `LookThrough`, "Look [E]"): the use stays on the player's own peer
   (`OwnerUse` sends nothing), everybody looks on their own. It is closed until the cutscene in `Open After` is over.
-- `DioramaVisit`: the camera flies from the player's own view to the `Viewpoint` (`Enter Seconds` 1.3) through CutsceneModule's
-  `CutsceneStage` (no controls, no HUD, quiet music) and back on the interact button (`Leave Seconds` 0.9), also half way in.
-  The player gets back the view they had.
-- `DioramaMiniature`: the toy look (tilt-shift). One global volume on the prefab, off outside a visit, priority 120: URP's
-  Bokeh depth of field, very shallow, sharp at the `Focus` point, plus saturation and contrast. It grows with the flight.
-  Tuning: `DioramaMiniature.asset`; a stronger blur = a longer `Focal Length` (105) or a smaller `Aperture` (4).
+- **The rule for every television and mini-game (since 2026-12-25): a black screen hides every transition.** It starts with
+  the press, never after a flight (`ILoadingScreenService.CoverBriefly`, 0.35 s to dark, 0.6 s to open), and opens when the
+  new view with its look (the tilt-shift) is already there. The same on the way out.
+- `DioramaVisit`: the look into the first television through CutsceneModule's `CutsceneStage` (no controls, no HUD, quiet
+  music). The camera starts for the `Viewpoint` while the screen goes dark and is there in the dark; the interact button
+  leads back to the view the player had.
+- `DioramaMiniature`: the toy look (tilt-shift). Two global volumes on the prefab, off outside a visit, priority 120; both
+  profiles are shared by every diorama, so a new one gets the same look:
+  - `DioramaMiniature.asset`, the blur: URP's Bokeh depth of field, sharp at the `Focus` point, which does not move. How
+    strong it is in a scene: `World Scale` on the component (a bigger number = a stronger blur; 1 for the first television,
+    5 for the moat). What the players act on must stay sharp; the blur is for what is far behind and in front of it, so a
+    scene needs surroundings there.
+  - `DioramaGrade.asset`, the colours: warm light, lifted mauve shadows, soft saturation.
 - `DioramaTurntable` turns the little ship round. The scene is real geometry in the box, so it is seen from outside too.
 - `DioramaTelevision.prefab` stands in `DiveScene` on the trader's platform, left of the shop. It is made of primitives,
   the artist's props and the hero with a dance clip: placeholder art.
 
+## The moat: a level for two (test, 2026-12-25)
+`DioramaMoat.prefab`, the second television in `DiveScene`; code in `Scripts/Level`. One player looks into the television
+and drops a fridge into a moat, the other runs inside over it; nobody can jump across without it.
+- **The level is full size and far away** (`Level`, 1500 m from the television), so the player's own body, walk and
+  camera work in it unchanged; the props are giant. The glass shows it live: `DioramaScreen` paints it with the level's
+  own camera while the local view is within `Seen Distance` 25 m.
+- `DioramaTravel` takes the local player along a `DioramaRoute` behind the black screen: a watcher's camera starts for the
+  glass while the screen closes and it opens in the level's view; a runner (in and out) keeps their own view, which just
+  closes and opens at the new place. `DioramaSeam` has the two views: right before the glass and the level's `Viewpoint`.
+- **The runner falls in from above**: `Start` is 16 m up. The server puts the body there in the dark, it lands about 0.9 s
+  later, just as the screen is open. It falls again after the water.
+- `DioramaLevelWatch` (the television, "Look [E]"): the look and `DioramaHand`, the free mouse that takes, carries and
+  drops the crate (left button held). E leaves.
+- `DioramaDoor`: the button beside the television ("Jump in [E]") and the small television inside ("Jump out [E]"). The
+  server moves the body (`DioramaPlacement`, `IPlayerBodyPlacement`) in the dark.
+- `DioramaCrate`: moved by code, not by forces. The server keeps who holds it and its spot (`DioramaCrateState`), every
+  peer moves its own copy in the physics steps. `DioramaGround` lets it down whole in the moat or whole on the far bank and
+  lifts it over the bank's edge before it goes across. Refused while another player holds it.
+- **The crate carries whoever stands on it** (since 2026-12-25, `DioramaPlatform`, an `ICarrier` like the ship's deck):
+  with a rider it moves softly (`DioramaCrateCarry`: at most 6 m/s, hardly a swing, no squash on landing), without one
+  quick and swinging. Moving, it is solid only while somebody is on it or right above it, so it pushes nobody around.
+- `DioramaWater`: who falls in splashes and is at `Start` again after 0.55 s, and so is who leaves over the outer edge.
+  `DioramaGoal`: the crystal; who reaches it is cheered and leaves through the glass, and the fridge goes home.
+- The surroundings (since 2026-12-25) are under `Style`: the land and the village (`LevelGround`, `LevelVillage`,
+  `LevelTufts` in `GameResources/Meshes`, generated), the river, one warm `KeyLight`. They have no colliders; `Walls` keep
+  the players on the two banks. The picture has no sky in it: the land fills the frame.
+- **Everything the watcher sees must be opaque, write depth and have a `DepthNormals` pass** (the ambient occlusion makes
+  the renderer take the depth from it). Else the depth of field takes it for what is behind it and blurs it wrongly: so
+  `ToyWater` is opaque and the fridge's outline is an opaque shell (`ToyOutline`, `FridgeOutline` mesh), not QuickOutline.
+- `DioramaRunnerMode` (on `Level`, since 2026-12-25): whoever is inside only walks, runs and jumps, in first
+  person only (`IGameCameraService.SetFirstPersonLock`: no hands, no own body, the camera key does nothing; the view from
+  before comes back outside). The server keeps the hand
+  empty (`ServerPutAway`, so every peer sees it) and gives the item back outside; the player's own peer locks the rope,
+  attacks, abilities, grips and emotes and hides their tiles (`PlayerActionLockModel` in CharacterMovableModule, for any
+  such place). The interact button works: the way out needs it.
+- `RopeProof` (GrappleModule) on `Level`: the rope does not hook there. `OverboardArea` gives it gravity and air, at **every**
+  point of the level: `Gravity Space` is a box round all of it (the floors alone reach only 8 m up and 2.5 m aside, so a jump
+  off the far bank ended in weightlessness). A new level needs such a box too, unless it is meant to be weightless.
+- Sizes: near bank 0 m, far bank 3 m, moat 9 m wide with its floor at -4.2 m, fridge 4.7 m high. When a size changes,
+  change `Ground` of `DioramaCrate` too.
+
+## The cube: a small puzzle for two (test, 2026-12-25)
+Prefab `DioramaCube`, on the platform across from the trader's van. Kept small on purpose: a cube with **3x3 cells on each
+face**. A free cell is a plate of a station, a taken one a rock with crystals (nobody gets over it). The crystal to reach
+is on one face, at least 3 rolls away (`DioramaCubeBaker.ROLLS`; now south, east, east).
+- **The cube rolls, the runner stays upright**: the upper face is always the one walked on, so walking and gravity are the
+  ordinary ones. A raft (`DioramaPlatform`, it carries bodies like the moat's crate) stands at one of the four sides.
+- **The watcher** clicks a side (`DioramaCubeHand`; marks and arrows only they see, no text). Another side: the raft goes
+  there, **only empty**, or the runner would be driven past the maze. The raft's own side: the cube rolls 90 degrees and
+  the raft carries whoever is on it over to the face that comes up; refused while somebody stands on the cube. A sign
+  that is refused is small.
+- **The camera shows the prize first (since 2026-12-26, `DioramaPrizeTour`)**, only to who looks into the television and
+  every time they do: 1.1 s of the whole cube, 1.8 s round it to the crystal wherever it is by then, 1.3 s there, 1.8 s
+  back. The mouse and its signs come on after it; E leaves at any time. Any level can have one (`Tour` of
+  `DioramaTravel`; the moat has none).
+- **Only the prize is golden**: big, glowing, with its own light. The small green crystals on the rocks are decoration, the
+  signs are pale blue. Asteroids stay 29 m away from the middle, or they stand before the camera on its way.
+- **The runner** walks from the raft over the free cells to another side and waits there for the raft. Who falls begins
+  again on the raft at the side where the last roll put them down (`LandingSide`).
+- `DioramaCube` on `Level`: the server keeps `DioramaCubeState` (turn, side), every peer plays the move by itself in its
+  physics steps (`DioramaCubePath`: 4 s a roll, 1 s a slide). Who joins sees it where it lies. Only the upper face's
+  walls are on, none during a roll.
+- **Baked by `Tools/Diorama/Bake cube maze`** (`Scripts/Editor/Cube`, assembly `Features.DioramaModule.Editor`) into
+  `GameResources/Cube`: `DioramaCubeMaze` lays the rocks by `SEED`, `DioramaCubePlates` makes the plates and the raft,
+  `DioramaCubeRocks` takes the rocks and crystals the game has. Bake again after a change; the crystal in the level's
+  prefab hangs on the baked `GoalSpot`, so check it is still there when the seed or the rolls change.
+- The look is our space as a toy (blue and pale plates, copper edges, violet rocks, green crystals), with the same blur
+  and grade as the other televisions.
+
+## The maze: talk the runner through (test, 2026-12-26)
+Prefab `DioramaMaze`, on the platform next to the cube. 15x15 cells seen from above. In the three tests the watcher
+turns (cube), moves (moat) and **only talks** (maze): `DioramaMazeGuide` gives them no mouse, just arrows over the runners
+that point where they look.
+- **The runner** sees only walls (3.8 m, their colliders 12 m, so nobody jumps over) and has to reach the golden crystal in
+  the far corner. Nothing chases them: finding the way is the whole game (a wind-up beetle was tried and removed).
+- **A new maze after every win.** `DioramaMaze` syncs only the seed; every peer makes the same `DioramaMazeLayout` from it:
+  a carved maze with 8 walls more taken away, so that keeping to one wall does not lead to the prize. It is kept only when
+  the shortest way is at least 55 cells (about 75 on average; 100 cells are a bit over a minute without one wrong turn).
+- **Baked by `Tools/Diorama/Bake maze`** (`Scripts/Editor/Maze`) into `GameResources/Maze`: every wall that can stand is in
+  the prefab, the layout switches them. After a change of `SIZE` bake again and set the prefab's `_walls`, start, goal spot,
+  way out, camera, light and water size anew. The materials are the cube's, so bake the cube first after a palette change.
+
 ## Assembly
-`Features.DioramaModule` (layer 5: CameraModule, CutsceneModule, GrabModule, InputModule, Mirror, Zenject, URP). No installer: what it
+`Features.DioramaModule` (layer 6: CameraModule, CharacterMovableModule, CutsceneModule, FloatingControllerModule, GameCoreModule.Contracts, GrabModule, LoadingScreenModule.Contracts, PlayerLifeModule, NetworkModelModule, InputModule, Mirror, Zenject, URP). No installer: what it
 needs is injected into the scene's components.
 
 ## Known limits
 - Esc opens the pause menu over the scene; only the interact button leaves.
 - The player stands outside meanwhile, and a drifting or dying player is not taken out of the view.
 - Not checked with two players.
+- The moat was checked by one host only (jumps included), not by two players. The cube and the maze too.
 
 ## Tests
-`Features.DioramaModule.Editor.Tests`: the glide in and back, the prefab (the toy look is off, it can be aimed at).
+`Features.DioramaModule.Editor.Tests`: the glide in, the prefab (the toy look is off, it can be aimed at).
+The moat: the seam's two views match, where the crate fits and how it falls, no empty fields, the rope is refused.
+The cube: the crystal takes exactly the rolls asked for, a roll ends at the gate across the edge, the cube passes under the
+raft. `DioramaLevelGuardTests` runs for the moat, the cube and the maze.
+The maze: every cell can be reached, the same seed gives the same maze.

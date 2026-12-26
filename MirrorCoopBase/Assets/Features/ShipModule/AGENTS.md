@@ -207,6 +207,7 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
     over its floor after `MinDriftSecondsBeforeCapture`: a contract point's platform in the field (see ContractModule).
   - **On the ground** (no ship: the lobby; or the ship standing at a station): the safe space is any `OverboardArea`
     or the standing ship's volume. An `OverboardArea` is a list of floor colliders, its space their live bounds
+    (its `Gravity Space`, a box where every point counts as over a floor, is for closed places such as a mini-game's level)
     widened the same way (`ShipOverboardRule.IsInArea`), so it follows a moving platform, and an optional return
     point. Placed on the lobby's floors in `LobbyScene` (return point: the lobby's `SpawnPoint`), on `TestPlatform`
     (MovingPlatformModule) and on `StationPad` (no return point). Lobby areas register in a

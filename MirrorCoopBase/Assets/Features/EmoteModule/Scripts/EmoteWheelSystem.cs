@@ -23,6 +23,7 @@ namespace Features.EmoteModule {
         private readonly EmoteWheelConfiguration _configuration;
         private readonly CameraLookLockModel _cameraLookLockModel;
         private readonly PlayerControlBlockModel _playerControlBlockModel;
+        private readonly PlayerActionLockModel _actionLock;
         private readonly CursorModel _cursorModel;
 
         private Vector2 _pointer;
@@ -36,6 +37,7 @@ namespace Features.EmoteModule {
             EmoteWheelConfiguration configuration,
             CameraLookLockModel cameraLookLockModel,
             PlayerControlBlockModel playerControlBlockModel,
+            PlayerActionLockModel actionLock,
             CursorModel cursorModel) {
             _inputService = inputService;
             _windowsService = windowsService;
@@ -45,6 +47,7 @@ namespace Features.EmoteModule {
             _configuration = configuration;
             _cameraLookLockModel = cameraLookLockModel;
             _playerControlBlockModel = playerControlBlockModel;
+            _actionLock = actionLock;
             _cursorModel = cursorModel;
         }
 
@@ -67,6 +70,7 @@ namespace Features.EmoteModule {
             _gameFlowStateMachineService.CurrentStateType == typeof(SessionGameFlowState)
             && _catalog.Emotes.Count > 0
             && _playerControlBlockModel.IsBlocked == false
+            && _actionLock.IsLocked == false
             && _cursorModel.IsFreeCursorRequested == false;
 
         private void OnEmoteKeyPressed() {

@@ -28,6 +28,11 @@ namespace Features.CameraModule.Scripts.Models {
         public bool IsThirdPersonLocked { get; internal set; }
         public bool ReturnsToFirstPersonAfterLock { get; internal set; }
 
+        // A place played in first person only: the view stays there and the camera switch does nothing. Stronger than the
+        // third-person lock. The camera it left comes back after it.
+        public bool IsFirstPersonLocked { get; internal set; }
+        public string CameraIdBeforeFirstPersonLock { get; internal set; }
+
         public bool IsShipView => ShipViewAnchor != null;
 
         // What a shake moves now (put back every frame before it).
@@ -82,6 +87,8 @@ namespace Features.CameraModule.Scripts.Models {
             CameraIdBeforeShipView = null;
             IsThirdPersonLocked = false;
             ReturnsToFirstPersonAfterLock = false;
+            IsFirstPersonLocked = false;
+            CameraIdBeforeFirstPersonLock = null;
         }
     }
 }

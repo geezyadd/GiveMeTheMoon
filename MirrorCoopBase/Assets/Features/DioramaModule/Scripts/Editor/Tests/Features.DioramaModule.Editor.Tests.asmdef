@@ -3,6 +3,8 @@
     "rootNamespace": "Features.DioramaModule.Editor.Tests",
     "references": [
         "Features.DioramaModule",
+        "Features.DioramaModule.Editor",
+        "Features.GrappleModule",
         "Features.GrabModule",
         "Mirror",
         "UnityEngine.TestRunner",

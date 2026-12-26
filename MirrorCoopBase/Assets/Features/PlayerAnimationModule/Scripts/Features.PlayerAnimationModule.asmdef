@@ -2,6 +2,7 @@
     "name": "Features.PlayerAnimationModule",
     "rootNamespace": "Features.PlayerAnimationModule",
     "references": [
+        "Mirror",
         "Zenject",
         "Features.CharacterMovableModule",
         "Features.ActiveRagdollModule",

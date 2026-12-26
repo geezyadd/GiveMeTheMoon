@@ -14,7 +14,7 @@ namespace Features.GrappleModule {
     // the feet at the hook: the player flies there fast and stands on the rock. Letting go of the button in flight lets go
     // of the rope; standing on the rock the player stays and walks, and a new press hooks the next target from there. The
     // jump key on the rock pushes off it and lets go. Another player's visible body under the crosshair is hooked too (GrappleCrewmateAim): the
-    // rope pulls the player to them, to bring air to one who fainted. A press is refused while the controls are blocked
+    // rope pulls the player to them, to bring air to one who fainted. A press is refused while the controls are blocked, the actions locked
     // or the cursor is free.
     public sealed class PlayerGrappleInput : MonoBehaviour {
         // Where a shot into the empty is aimed along the view, metres: far enough for the rope to look straight.
@@ -29,6 +29,7 @@ namespace Features.GrappleModule {
         private IInputService _inputService;
         private IGameCameraService _gameCameraService;
         private PlayerControlBlockModel _playerControlBlockModel;
+        private PlayerActionLockModel _actionLock;
         private CursorModel _cursorModel;
         private GrappleConfiguration _configuration;
         private bool _isGrappleHeld;
@@ -44,10 +45,11 @@ namespace Features.GrappleModule {
 
         [Inject]
         private void InjectDependencies(IInputService inputService, IGameCameraService gameCameraService,
-            PlayerControlBlockModel playerControlBlockModel, CursorModel cursorModel, GrappleConfiguration configuration) {
+            PlayerControlBlockModel playerControlBlockModel, PlayerActionLockModel actionLock, CursorModel cursorModel, GrappleConfiguration configuration) {
             _inputService = inputService;
             _gameCameraService = gameCameraService;
             _playerControlBlockModel = playerControlBlockModel;
+            _actionLock = actionLock;
             _cursorModel = cursorModel;
             _configuration = configuration;
         }
@@ -58,12 +60,14 @@ namespace Features.GrappleModule {
             _inputService.HandHold.Started += OnGrapplePressed;
             _inputService.HandHold.Canceled += OnGrappleReleased;
             _inputService.Jump.Started += OnJumpPressed;
+            _actionLock.OnChanged += OnActionLockChanged;
         }
 
         private void OnDestroy() {
             _inputService.HandHold.Started -= OnGrapplePressed;
             _inputService.HandHold.Canceled -= OnGrappleReleased;
             _inputService.Jump.Started -= OnJumpPressed;
+            _actionLock.OnChanged -= OnActionLockChanged;
         }
 
         // Still held long enough after the hook on a rock: fly there and stand on it. Once a hook.
@@ -82,12 +86,22 @@ namespace Features.GrappleModule {
         }
 
         private bool IsInputAllowed() =>
-            _playerControlBlockModel.IsBlocked == false && _cursorModel.IsFreeCursorRequested == false;
+            _playerControlBlockModel.IsBlocked == false && _actionLock.IsLocked == false && _cursorModel.IsFreeCursorRequested == false;
 
         // Standing on the rock this very press flew to (or a press that hooked nothing new): the player stays. A hook
         // still on its way is let go, or it would hold the player with the button up once it arrives.
         private bool IsHookOfThisPressConfirmed() =>
             _hasHookedThisPress == false || _grapple.Anchor.PullTime.Equals(_pullTimeAtHook) == false;
+
+        // Locked with the rope out: it is let go, or it would hold the player to a place they were taken from.
+        private void OnActionLockChanged() {
+            if (_actionLock.IsLocked == false || _grapple.isOwned == false)
+                return;
+
+            _plantRock = null;
+            if (_grapple.Anchor.IsHooked)
+                _grapple.LetGo();
+        }
 
         private void OnJumpPressed() {
             if (_grapple.isOwned == false || IsInputAllowed() == false || _grapple.IsStandingOnRock == false)

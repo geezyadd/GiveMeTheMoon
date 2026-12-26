@@ -41,6 +41,8 @@ namespace Features.PlayerAnimationModule.Editor {
         private const string ClipsFolder = "Assets/Global/Packages/KevinIglesias/HumanAnimations/Animations/Male";
         private const string IdleClipPath = ClipsFolder + "/Idles/HumanM@Idle01.fbx";
         private const string WalkClipsPath = ClipsFolder + "/Movement/Walk/HumanM@Walk01_";
+        private const string RunClipsPath = ClipsFolder + "/Movement/Run/HumanM@Run01_";
+        private const string SprintClipsPath = ClipsFolder + "/Movement/Sprint/HumanM@Sprint01_";
         private const string FallClipPath = ClipsFolder + "/Movement/Jump/HumanM@Fall01.anim";
         private const string SlapClipPath = ResourcesFolder + "/Animations/PlayerSlap.anim";
         private const string UpperBodyMaskPath = ResourcesFolder + "/PlayerUpperBody.mask";
@@ -109,7 +111,7 @@ namespace Features.PlayerAnimationModule.Editor {
             controller.AddParameter(PlayerAnimatorParameters.SwingAimName, AnimatorControllerParameterType.Float);
 
             AnimatorState locomotion = controller.CreateBlendTreeInController(LocomotionState, out BlendTree tree, 0);
-            FillLocomotion(tree);
+            FillLocomotion(tree, LoadConfiguration().StrideSpeeds);
             locomotion.speedParameter = PlayerAnimatorParameters.MoveSpeedName;
             locomotion.speedParameterActive = true;
             controller.layers[0].stateMachine.defaultState = locomotion;
@@ -125,24 +127,37 @@ namespace Features.PlayerAnimationModule.Editor {
             AddRightFistLayer(controller, rightFingers);
         }
 
-        // Idle in the middle and the eight pack walk clips around it, each at the direction it walks (x right, z forward).
-        private static void FillLocomotion(BlendTree tree) {
-            const float diagonal = 0.7071f;
+        // Idle in the middle and the pack's walk, run and sprint clips around it, each where its feet go: its direction
+        // (x right, z forward) times its speed in meters per second.
+        private static void FillLocomotion(BlendTree tree, StrideSpeeds speeds) {
             tree.blendType = BlendTreeType.FreeformDirectional2D;
             tree.blendParameter = PlayerAnimatorParameters.MoveXName;
             tree.blendParameterY = PlayerAnimatorParameters.MoveZName;
             tree.AddChild(LoadClip(IdleClipPath), Vector2.zero);
-            tree.AddChild(LoadWalkClip("Forward"), new Vector2(0f, 1f));
-            tree.AddChild(LoadWalkClip("Backward"), new Vector2(0f, -1f));
-            tree.AddChild(LoadWalkClip("Left"), new Vector2(-1f, 0f));
-            tree.AddChild(LoadWalkClip("Right"), new Vector2(1f, 0f));
-            tree.AddChild(LoadWalkClip("ForwardLeft"), new Vector2(-diagonal, diagonal));
-            tree.AddChild(LoadWalkClip("ForwardRight"), new Vector2(diagonal, diagonal));
-            tree.AddChild(LoadWalkClip("BackwardLeft"), new Vector2(-diagonal, -diagonal));
-            tree.AddChild(LoadWalkClip("BackwardRight"), new Vector2(diagonal, -diagonal));
+            AddForwardClips(tree, WalkClipsPath, speeds.Walk);
+            AddBackwardClips(tree, WalkClipsPath, speeds.Walk);
+            AddForwardClips(tree, RunClipsPath, speeds.Run);
+            AddBackwardClips(tree, RunClipsPath, speeds.RunBackward);
+            AddForwardClips(tree, SprintClipsPath, speeds.Sprint);
         }
 
-        private static AnimationClip LoadWalkClip(string direction) => LoadClip(WalkClipsPath + direction + ".fbx");
+        // Forward and sideways.
+        private static void AddForwardClips(BlendTree tree, string clipsPath, float speed) {
+            AddMoveClip(tree, clipsPath + "Forward", new Vector2(0f, 1f), speed);
+            AddMoveClip(tree, clipsPath + "Left", new Vector2(-1f, 0f), speed);
+            AddMoveClip(tree, clipsPath + "Right", new Vector2(1f, 0f), speed);
+            AddMoveClip(tree, clipsPath + "ForwardLeft", new Vector2(-1f, 1f), speed);
+            AddMoveClip(tree, clipsPath + "ForwardRight", new Vector2(1f, 1f), speed);
+        }
+
+        private static void AddBackwardClips(BlendTree tree, string clipsPath, float speed) {
+            AddMoveClip(tree, clipsPath + "Backward", new Vector2(0f, -1f), speed);
+            AddMoveClip(tree, clipsPath + "BackwardLeft", new Vector2(-1f, -1f), speed);
+            AddMoveClip(tree, clipsPath + "BackwardRight", new Vector2(1f, -1f), speed);
+        }
+
+        private static void AddMoveClip(BlendTree tree, string clipPath, Vector2 direction, float speed) =>
+            tree.AddChild(LoadClip(clipPath + ".fbx"), direction.normalized * speed);
 
         // A layer over the locomotion with only one clip, over the whole body (the fall, the jump start). It starts at
         // weight 0 and PlayerAnimationDriver fades its weight in while it is needed and out after: an empty state in an
@@ -179,8 +194,11 @@ namespace Features.PlayerAnimationModule.Editor {
         }
 
         private static IReadOnlyList<FlightPose> LoadFlightPoses() =>
+            LoadConfiguration().FlightPoses;
+
+        private static PlayerAnimationConfiguration LoadConfiguration() =>
             AddressableConfigurationLoader
-                .Load<PlayerAnimationConfiguration>(Address.Configurations.PlayerAnimationConfiguration_Default).FlightPoses;
+                .Load<PlayerAnimationConfiguration>(Address.Configurations.PlayerAnimationConfiguration_Default);
 
         private static AnimatorStateMachine AddHiddenWholeBodyLayer(AnimatorController controller, string layerName) {
             controller.AddLayer(layerName);

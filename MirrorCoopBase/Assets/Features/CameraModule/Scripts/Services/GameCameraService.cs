@@ -182,7 +182,7 @@ namespace Features.CameraModule.Scripts.Services {
         }
 
         public void ToggleFpAndTp() {
-            if (IsShipView || _model.IsThirdPersonLocked)
+            if (IsShipView || _model.IsThirdPersonLocked || _model.IsFirstPersonLocked)
                 return;
 
             string next = ActiveId == CameraIds.FPCamera ? CameraIds.TPCamera : CameraIds.FPCamera;
@@ -194,6 +194,9 @@ namespace Features.CameraModule.Scripts.Services {
                 return;
 
             _model.IsThirdPersonLocked = isLocked;
+            if (_model.IsFirstPersonLocked)
+                return;
+
             bool isOwnView = IsShipView == false && ReferenceEquals(_model.FixedViewEye, null);
             if (isLocked) {
                 _model.ReturnsToFirstPersonAfterLock = isOwnView && ActiveId == CameraIds.FPCamera;
@@ -206,6 +209,29 @@ namespace Features.CameraModule.Scripts.Services {
             _model.ReturnsToFirstPersonAfterLock = false;
             if (returns && isOwnView && ActiveId == CameraIds.TPCamera)
                 BlendTo(CameraIds.FPCamera);
+        }
+
+        public void SetFirstPersonLock(bool isLocked) {
+            if (_model.IsFirstPersonLocked == isLocked)
+                return;
+
+            _model.IsFirstPersonLocked = isLocked;
+            if (isLocked) {
+                bool cameFromFirstPerson = _model.ReturnsToFirstPersonAfterLock || ActiveId == CameraIds.FPCamera;
+                _model.ReturnsToFirstPersonAfterLock = false;
+                _model.CameraIdBeforeFirstPersonLock = cameFromFirstPerson ? CameraIds.FPCamera : CameraIds.TPCamera;
+                BlendTo(CameraIds.FPCamera, 0f);
+                return;
+            }
+
+            string previousId = _model.CameraIdBeforeFirstPersonLock;
+            _model.CameraIdBeforeFirstPersonLock = null;
+            // A camera chosen meanwhile (a dead player's) is left alone.
+            if (ActiveId != CameraIds.FPCamera)
+                return;
+
+            _model.ReturnsToFirstPersonAfterLock = _model.IsThirdPersonLocked && previousId == CameraIds.FPCamera;
+            BlendTo(_model.IsThirdPersonLocked ? CameraIds.TPCamera : previousId, 0f);
         }
 
         public void BeginFixedView(Transform eye) {

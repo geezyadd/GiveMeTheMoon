@@ -794,6 +794,8 @@ MonoBehaviour:
   - {fileID: 6217389948288571493}
   - {fileID: 6778084815320493494}
   - {fileID: 7498109115096693281}
+  _hands:
+  - {fileID: 3826645333494752155}
 --- !u!114 &3417520986104412781
 MonoBehaviour:
   m_ObjectHideFlags: 0

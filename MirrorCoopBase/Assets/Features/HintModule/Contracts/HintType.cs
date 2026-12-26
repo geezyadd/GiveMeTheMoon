@@ -44,6 +44,8 @@ namespace Features.HintModule.Contracts {
         BackpackBurst = 39,
         DriftWithKeys = 40,
         GiveAir = 41,
-        ShopBusy = 43
+        ShopBusy = 43,
+        JumpIn = 44,
+        JumpOut = 45
     }
 }

@@ -70,6 +70,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<CharacterMovableModel>().AsSingle();
             Container.Bind<DriftPushScaleModel>().AsSingle();
             Container.Bind<PlayerControlBlockModel>().AsSingle();
+            Container.Bind<PlayerActionLockModel>().AsSingle();
             Container.Bind<GameCameraModel>().AsSingle();
             Container.Bind<CameraCarryTurnModel>().AsSingle();
             Container.Bind<CameraTiltModel>().AsSingle();
@@ -169,6 +170,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<SpaceHazeModel>().AsSingle();
             Container.Bind<Features.AutoExposureModule.AutoExposureModel>().AsSingle();
             Container.Bind<Features.RockFocusModule.RockFocusModel>().AsSingle();
+            Container.Bind<Features.DioramaModule.Stand.DioramaStandsModel>().AsSingle();
             Container.Bind<ConstellationRevealModel>().AsSingle();
             Container.Bind<ConstellationSkyYawModel>().AsSingle();
             ConstellationSkyModelInstaller.Install(Container);

@@ -138,8 +138,9 @@ one raised to the minimum along its motion, a still one toward the head).
   sensor's stand pause after a jump, `MoveBy` shifts every limb, `SetVelocity` shifts every limb's velocity by the same
   amount, the ride as `Rider`).
 - `OwnBodyHider` (on `DummyPlayer`): on the local player, while the active camera is the first-person one
-  (`IGameCameraService.ActiveId == FPCamera`), every renderer of the model (Hero's `Body`, `Hands`, `HeadMesh`, `Legs`
-  and `Courier Cap` meshes) only casts shadows; in the third-person view and for other players the whole body is drawn.
+  (`IGameCameraService.ActiveId == FPCamera`), the renderers of the model (Hero's `Body`, `HeadMesh`, `Legs`
+  and `Courier Cap` meshes) only cast shadows, and `Hands` too while the player can only move (`PlayerActionLockModel`:
+  a mini-game's level); in the third-person view and for other players the whole body is drawn.
 - `RagdollBodyParts`: the ragdoll components switched together, the hand-over of locomotion, the pose reset.
 - Editor: `PlayerRagdollBaker` (Tools > Ragdoll > Bake Ragdoll Into Player): on the humanoid in `DummyPlayer` adds
   the ragdoll components, fills `GameResources/PlayerRagdollProfile` from the avatar, bakes the limbs, puts every limb

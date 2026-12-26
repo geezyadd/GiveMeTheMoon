@@ -181,3 +181,11 @@ MonoBehaviour:
     _text: Someone is shopping
     _input: 0
     _press: 0
+  - _type: 44
+    _text: Jump in
+    _input: 1
+    _press: 0
+  - _type: 45
+    _text: Jump out
+    _input: 1
+    _press: 0

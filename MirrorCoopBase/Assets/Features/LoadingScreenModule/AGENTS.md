@@ -32,6 +32,7 @@ meanwhile (a map change), stays: then only the action is called.
 | A telescope's view (in and out) | `TelescopeObservingSystem` (TelescopeModule): `CoverBriefly` |
 | The start of a cutscene the whole crew sees | `NetworkCutscene` (CutsceneModule): `CoverBriefly` with a hold |
 | The helm's ship view (sit down, stand up) | `ShipHelmStation` (ShipModule): `CoverBriefly` with `ShipFlightSettings.HelmViewCoverSeconds` / `HelmViewUncoverSeconds` (0.25 s / 0.4 s); pressing to sit or stand there covers first with a hold (`HelmSeatAnswerWaitSeconds`, 0.5 s) and sends the request in the dark, the seat's answer ends the hold |
+| Into a television's level and back | `DioramaTravel` (DioramaModule): `CoverBriefly`; the wait for the server's move is a long hold that a second call ends |
 | A dropped session | `ConnectionNetworkManager.StopSessionAndReturnToMenu` uncovers once the menu is back, so a drop during a map change does not leave the menu covered |
 
 ## Known limits

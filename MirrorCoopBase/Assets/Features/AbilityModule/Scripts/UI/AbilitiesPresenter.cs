@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.CharacterMovableModule.Scripts.Models;
 using Features.HandWeaponModule.Scripts;
 using Features.HintModule;
 using Features.MvpModule;
@@ -8,7 +9,7 @@ using UnityEngine;
 
 namespace Features.AbilityModule.UI {
     // The local player's ability slots: what they bought, in the look of its shop tile, and its cooldown. Shown only in a
-    // run, where things can be bought.
+    // run, where things can be bought, and not while the actions are locked.
     public sealed class AbilitiesPresenter : PresenterBehaviour<AbilitiesViewBase> {
         private static readonly HintInput[] KEYS = { HintInput.Ability1, HintInput.Ability2, HintInput.Ability3 };
 
@@ -16,9 +17,11 @@ namespace Features.AbilityModule.UI {
         private readonly OwnUpgradesModel _ownUpgrades;
         private readonly LocalAbilitiesModel _abilities;
         private readonly IHintKeyLabelService _keyLabels;
+        private readonly PlayerActionLockModel _actionLock;
 
         public AbilitiesPresenter(ShopCatalog shopCatalog, OwnUpgradesModel ownUpgrades, LocalAbilitiesModel abilities,
-            IHintKeyLabelService keyLabels) {
+            IHintKeyLabelService keyLabels, PlayerActionLockModel actionLock) {
+            _actionLock = actionLock;
             _shopCatalog = shopCatalog;
             _ownUpgrades = ownUpgrades;
             _abilities = abilities;
@@ -28,6 +31,7 @@ namespace Features.AbilityModule.UI {
         protected override void OnViewSet() {
             _ownUpgrades.OnChanged += Refresh;
             _abilities.OnChanged += Refresh;
+            _actionLock.OnChanged += Refresh;
             for (int slot = 0; slot < AbilitySlots.COUNT; slot++)
                 View.SetKey(slot, _keyLabels.GetLabel(KEYS[slot]));
 
@@ -37,10 +41,11 @@ namespace Features.AbilityModule.UI {
         protected override void OnDisposed() {
             _ownUpgrades.OnChanged -= Refresh;
             _abilities.OnChanged -= Refresh;
+            _actionLock.OnChanged -= Refresh;
         }
 
         private void Refresh() {
-            View.SetShown(_ownUpgrades.Levels.IsRunOn);
+            View.SetShown(_ownUpgrades.Levels.IsRunOn && _actionLock.IsLocked == false);
             for (int slot = 0; slot < AbilitySlots.COUNT; slot++)
                 RefreshSlot(slot);
         }

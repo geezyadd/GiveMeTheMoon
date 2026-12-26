@@ -11,12 +11,12 @@ and follows the pose; how the pose is turned (the look, flying head first) stays
 
 ## Status
 Being built on `demo/active-ragdoll`. Parameters: `MoveX`, `MoveZ`, `MoveSpeed`, `Fly`, `Slap`, `EmoteStop` and one trigger per emote of
-the emote catalog ([EmoteModule](../EmoteModule/AGENTS.md)). The clips are the KevinIglesias idle, the eight walk directions and fall and our
-own `PlayerSlap`; no jump, sprint or seated clips yet (a sprint plays the walk faster); the emotes are KevinIglesias and Mixamo dances. Every player sees every slap
+the emote catalog ([EmoteModule](../EmoteModule/AGENTS.md)). The clips are the KevinIglesias idle, walk, run and sprint in every direction the pack has, and fall and our
+own `PlayerSlap`; no jump or seated clips yet; the emotes are KevinIglesias and Mixamo dances. Every player sees every slap
 and every emote: their counts ride the replica packets (AttackModule, EmoteModule).
 
 ## Assembly
-`Features.PlayerAnimationModule` (layer 3; references Zenject, `CharacterMovableModule`, `ActiveRagdollModule`, `Unity.Animation.Rigging`, `TargetModule`).
+`Features.PlayerAnimationModule` (layer 3; references Mirror, Zenject, `CharacterMovableModule`, `ActiveRagdollModule`, `Unity.Animation.Rigging`, `TargetModule`).
 Editor code in `Features.PlayerAnimationModule.Editor` (also references `EmoteModule.Data` and the Addressables
 constants, to build the Emote layer from the emote catalog).
 - `PlayerAnimatorParameters`: every parameter's name (what the controller is built with) and hash (what the driver
@@ -24,13 +24,20 @@ constants, to build the Emote layer from the emote catalog).
 - `PlayerAnimationDriver` (on `DummyPlayer`, references the movement and the ragdoll): every frame, on every peer that
   simulates the body (the owner and the copies of the others, nothing extra over the network), while the ragdoll is
   awake (its animator is on):
-  - `MoveX` / `MoveZ` (floats -1..1): the walk input of the active controls seen from the body's facing (the shown
-    look yaw; x right, z forward, as long as the input), not the measured speed (on a moving carrier the body always
+  - `MoveX` / `MoveZ` (floats, meters per second since 2026-12-25, were -1..1): the speed the keys ask for, seen from the
+    body's facing (the shown look yaw; x right, z forward): the walk input of the active controls times the movement's
+    `GroundSpeed` (walk 5, sprint 8), not the measured speed (on a moving carrier the body always
     drifts a little); under `ForwardIdleCutoff` it is 0, 0; damped by `ForwardDampingSeconds`; 0 while held (a seat).
     `LocomotionDirection` (pure) turns the world input into it.
-  - `MoveSpeed` (float): the locomotion state's speed, `SprintPlaybackSpeed` 1.6 (sprint 8 over walk 5) while the
-    controls hold sprint and walk, 1 otherwise; damped by `PlaybackSpeedDampingSeconds` 0.15. A sprint is the walk
-    clips played faster, not run clips (2026-12-14: the walk at sprint speed slid).
+  - `MoveSpeed` (float): the locomotion state's speed, 1 unless the body is faster than the fastest clip that way
+    (`StrideSpeeds.PlaybackSpeed`: 1.07 for a sprint forward, 1.4 backward, where the pack has no sprint); damped by
+    `PlaybackSpeedDampingSeconds` 0.15.
+  - **The feet must not slide**: `StrideSpeeds` (in the configuration) is how fast the clips' feet go over the ground on the
+    hero, measured: walk 2.8, run 4.7 (backward 5.65), sprint 7.45 m/s. The blend tree puts every clip at its speed, so the
+    legs step as fast as the body moves. Until 2026-12-25 only the walk clips were used, at 5 m/s and, 1.6 times faster, at
+    8 m/s: the pose slid by 2.3 and 3.7 m/s, now by 1 at most. The physical legs come about 80 ms late, so at a sprint some
+    sliding is left; damping them round the animated speed instead of the body's was tried and gave no clear gain.
+    Another hero size or clip: measure again, then Build Player Animator.
   - `Fly` (bool): the ragdoll's ground sensor has seen no ground for `FlyDelaySeconds` (`AirborneDelay`), so a step or
     a bump does not turn it on (no delay in a flight known to be long, see the flight dance); off at once on the ground; never while held.
   - An action's trigger (`Slap`) fires through `Play(triggerHash)`, called by AttackModule's `Attacker` when an
@@ -112,10 +119,10 @@ constants, to build the Emote layer from the emote catalog).
   **Hero's lid bones are named the other way round**: `*LowerEyelid` moves the lid over the top of the eye, and
   `*UpperEyelid` the one under it. Only the look, picked by every peer on its own (not synced).
 - `PlayerAnimationConfiguration` (Addressables `PlayerAnimationConfiguration_Default`, bound in
-  `ConfigurationInstaller`): `ForwardDampingSeconds` 0.125, `ForwardIdleCutoff` 0.125, `SprintPlaybackSpeed` 1.6, `PlaybackSpeedDampingSeconds` 0.15, `FlyDelaySeconds` 0.3.
+  `ConfigurationInstaller`): `ForwardDampingSeconds` 0.125, `ForwardIdleCutoff` 0.125, `StrideSpeeds`, `PlaybackSpeedDampingSeconds` 0.15, `FlyDelaySeconds` 0.3.
 - `GameResources/PlayerAnimator.controller`: built from code, never edited by hand. Layers (the last, `RightFist`, below): `Base Layer` with
-  `Locomotion` (2D freeform directional blend by `MoveX` / `MoveZ`: idle at 0, 0 and the pack's `Walk01_*` clips at
-  their directions: forward, backward, left, right and the four diagonals at 0.71; state speed = `MoveSpeed`), and `Fly` (override, weight 0 by default) with only `Fall`; `LongFly` over it, the same with a state per flight pose (`FlightPose0`, `FlightPose1`, ... in the list's order), and `JumpStart` over that, with only the jump start.
+  `Locomotion` (2D freeform directional blend by `MoveX` / `MoveZ`: idle at 0, 0 and the pack's `Walk01_*`, `Run01_*` and `Sprint01_*` clips,
+  each at its direction times its speed in `StrideSpeeds`; state speed = `MoveSpeed`), and `Fly` (override, weight 0 by default) with only `Fall`; `LongFly` over it, the same with a state per flight pose (`FlightPose0`, `FlightPose1`, ... in the list's order), and `JumpStart` over that, with only the jump start.
   `PlayerAnimationDriver` fades the `Fly` layer's weight to 1 while `Fly` is on (`FlyBlendInSeconds` 0.15) and back to 0
   when it is off (`FlyBlendOutSeconds` 0.2). No empty state: an empty state in an override layer freezes the layer's
   last pose (and with written defaults pulls the body to its rest pose). `Emote` (override, no mask, weight 1):
@@ -154,7 +161,7 @@ constants, to build the Emote layer from the emote catalog).
   released request, the weight blend, the goal smoothing, the goal rotation smoothing, a plain goal dropping the rotation).
   `EyeAimRuleTests` (straight ahead and no direction at rest, right and up positive, the limits, own up and down limits, the turn points the
   rest look at the aim in any basis, the easing).
-  `LocomotionDirectionTests` (along the facing, a turned facing, weak input, partial input keeps its length, the sprint
-  playback speed only while walking).
+  `LocomotionDirectionTests` (along the facing, a turned facing, weak input, partial input keeps its length).
+  `StrideSpeedsTests` (the clips' own speed while one is fast enough, faster past the fastest one).
   `FlightPosePickTests` (no poses, one pose, the same seed picks the same, every pose is shown and none twice in a row; the share of flights with a pose follows the chance).
   `EyelidRuleTests` (one pose, the first pick, the next never the current, the blink shut-hold-open, its end).

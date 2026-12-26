@@ -15,7 +15,11 @@ MonoBehaviour:
   _forwardDampingSeconds: 0.125
   _forwardIdleCutoff: 0.125
   _flyDelaySeconds: 0.3
-  _sprintPlaybackSpeed: 1.6
+  _strideSpeeds:
+    Walk: 2.8
+    Run: 4.7
+    RunBackward: 5.65
+    Sprint: 7.45
   _playbackSpeedDampingSeconds: 0.15
   _flyBlendInSeconds: 0.15
   _flyBlendOutSeconds: 0.2

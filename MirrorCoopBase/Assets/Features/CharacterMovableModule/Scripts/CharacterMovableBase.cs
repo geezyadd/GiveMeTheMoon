@@ -275,12 +275,16 @@ namespace Features.CharacterMovableModule.Scripts {
                 return;
 
             Vector3 planar = Flatten(DrivenBody.Velocity);
-            _moveSpeed = source.SprintHeld ? ReadStat(PlayerStatType.SprintSpeed) : ReadStat(PlayerStatType.WalkSpeed);
+            _moveSpeed = GroundSpeed(source.SprintHeld);
 
             Vector3 wish = ReadWishDirection(source);
             DrivePlanar(wish, planar);
             ApplyJumpAndAirGravity();
         }
+
+        // How fast the body walks or sprints with the keys all the way down, meters per second.
+        public float GroundSpeed(bool isSprinting) =>
+            ReadStat(isSprinting ? PlayerStatType.SprintSpeed : PlayerStatType.WalkSpeed);
 
         private Vector3 ReadWishDirection(IMovementControls source) {
             Vector3 wish = source.ReadWish();

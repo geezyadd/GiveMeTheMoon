@@ -34,13 +34,6 @@ namespace Features.PlayerAnimationModule.Editor.Tests {
             AssertNear(new Vector2(0.5f, 0f), local);
         }
 
-        [Test]
-        public void WhenSprintingWhileWalking_ThenClipsPlayFaster() {
-            Assert.AreEqual(1.6f, LocomotionDirection.PlaybackSpeed(true, true, 1.6f));
-            Assert.AreEqual(1f, LocomotionDirection.PlaybackSpeed(false, true, 1.6f));
-            Assert.AreEqual(1f, LocomotionDirection.PlaybackSpeed(true, false, 1.6f));
-        }
-
         private static void AssertNear(Vector2 expected, Vector2 actual) {
             Assert.AreEqual(expected.x, actual.x, TOLERANCE);
             Assert.AreEqual(expected.y, actual.y, TOLERANCE);

@@ -14,13 +14,13 @@ namespace Features.PlayerAnimationModule {
         [Tooltip("The body must be off the ground this long before Fly turns on, seconds; a step or a bump does not count.")]
         [SerializeField, Min(0f)] private float _flyDelaySeconds = 0.2f;
 
-        [Tooltip("How fast the walk clips play while sprinting (1 = the walk's own speed); about the sprint speed over the walk speed.")]
-        [SerializeField, Min(0.1f)] private float _sprintPlaybackSpeed = 1.6f;
+        [Tooltip("How fast the clips' feet go over the ground on the hero, meters per second, as measured. After a change run Tools > Animation > Build Player Animator.")]
+        [SerializeField] private StrideSpeeds _strideSpeeds = new() { Walk = 2.8f, Run = 4.7f, RunBackward = 5.65f, Sprint = 7.45f };
         [Tooltip("How long the clips' speed takes to follow a sprint start or stop, seconds (the animator's damping).")]
         [SerializeField, Min(0f)] private float _playbackSpeedDampingSeconds = 0.15f;
 
         public float ForwardDampingSeconds => _forwardDampingSeconds;
-        public float SprintPlaybackSpeed => _sprintPlaybackSpeed;
+        public StrideSpeeds StrideSpeeds => _strideSpeeds;
         public float PlaybackSpeedDampingSeconds => _playbackSpeedDampingSeconds;
         public float ForwardIdleCutoff => _forwardIdleCutoff;
         [Tooltip("How long the fall layer takes to fade in once Fly turns on, seconds.")]

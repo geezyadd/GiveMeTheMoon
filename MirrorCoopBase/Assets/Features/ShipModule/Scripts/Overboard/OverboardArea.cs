@@ -13,6 +13,8 @@ namespace Features.ShipModule.Scripts.Overboard {
         [SerializeField] private Collider[] _floors = new Collider[0];
         [Tooltip("Where a player who drifted too far is put back. Empty: the standing ship's deck spawn point.")]
         [SerializeField] private Transform _returnPoint;
+        [Tooltip("A box with gravity at every point, whatever is under it, in this object's axes: a place of its own with nowhere to drift (a mini-game's level). Size 0: only the floors count.")]
+        [SerializeField] private Bounds _gravitySpace;
         [Tooltip("The trigger that knows the loose bodies near this area. Empty: the server checks every loose body all the time while this area is there.")]
         [SerializeField] private OverboardBodyZone _bodyZone;
         private IComponentRegistry<OverboardArea> _registry;
@@ -40,10 +42,10 @@ namespace Features.ShipModule.Scripts.Overboard {
         }
 
         public bool Contains(IShipOverboardRule rule, Vector3 point) =>
-            FloorBounds.Contains(rule, point);
+            IsInGravitySpace(point) || FloorBounds.Contains(rule, point);
 
         public bool IsOverFloor(IShipOverboardRule rule, Vector3 point) =>
-            FloorBounds.IsOverFloor(rule, point);
+            IsInGravitySpace(point) || FloorBounds.IsOverFloor(rule, point);
 
         // From the point to the nearest floor's bounds, meters (0 inside them).
         public float DistanceTo(Vector3 point) =>
@@ -66,6 +68,9 @@ namespace Features.ShipModule.Scripts.Overboard {
 
             return isFound;
         }
+
+        private bool IsInGravitySpace(Vector3 point) =>
+            _gravitySpace.size != Vector3.zero && _gravitySpace.Contains(transform.InverseTransformPoint(point));
 
         private void Register() {
             if (_isRegistered || _registry == null || isActiveAndEnabled == false)

@@ -113,7 +113,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   screen every step, W got stuck where the view looks away from the surface. The camera goes through
   the rock freely; the rock breaks into dots there (CameraModule's view fade, 2026-12-21). No jump on the rock; the craters in a rock's mesh are not in its convex
   collider, so the feet hang over them.
-- `GrappleAim` is the crosshair's ray (the exact line, or with the aim assist).
+- `GrappleAim` is the crosshair's ray (the exact line, or with the aim assist). It refuses whatever stands under a `RopeProof`: a place about jumping (the television's moat).
 - **Landing that breaks the rock (since 2026-12-19)**: `GrappleLandingBreak` (NetworkBehaviour on `DummyPlayer`; refs: the
   grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the drill with its impact upgrade),
   the owner's peer watches the flight in to a planted spot; once the body came in at least that fast and is within

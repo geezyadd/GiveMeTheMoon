@@ -13,9 +13,5 @@ namespace Features.PlayerAnimationModule {
             Vector3 local = Quaternion.Euler(0f, -facingYawDegrees, 0f) * flat.normalized;
             return new Vector2(local.x, local.z) * strength;
         }
-
-        // How fast the walk clips play: the sprint's share while sprinting and walking, normal speed otherwise.
-        public static float PlaybackSpeed(bool isWalking, bool isSprinting, float sprintPlaybackSpeed) =>
-            isWalking && isSprinting ? sprintPlaybackSpeed : 1f;
     }
 }

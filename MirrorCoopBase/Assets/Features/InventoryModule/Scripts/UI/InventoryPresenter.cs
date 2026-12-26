@@ -1,20 +1,25 @@
+using Features.CharacterMovableModule.Scripts.Models;
 using Features.InventoryModule.Scripts.Generated;
 using Features.MvpModule;
 using UnityEngine;
 
 namespace Features.InventoryModule.Scripts.UI {
-    // What the local player carries as tiles on the HUD. Nothing carried, or no player yet: nothing is shown.
+    // What the local player carries as tiles on the HUD. Nothing carried, no player yet or the actions locked: nothing is shown.
     public sealed class InventoryPresenter : PresenterBehaviour<InventoryViewBase> {
         private readonly LocalInventoryBindingModel _localInventoryBindingModel;
         private readonly InventoryConfiguration _inventoryConfiguration;
         private readonly IInventoryItemDisplaySource _inventoryItemDisplaySource;
+
+        private readonly PlayerActionLockModel _actionLock;
 
         private IReadOnlyPlayerInventoryModel _inventory;
 
         public InventoryPresenter(
             LocalInventoryBindingModel localInventoryBindingModel,
             InventoryConfiguration inventoryConfiguration,
-            IInventoryItemDisplaySource inventoryItemDisplaySource) {
+            IInventoryItemDisplaySource inventoryItemDisplaySource,
+            PlayerActionLockModel actionLock) {
+            _actionLock = actionLock;
             _localInventoryBindingModel = localInventoryBindingModel;
             _inventoryConfiguration = inventoryConfiguration;
             _inventoryItemDisplaySource = inventoryItemDisplaySource;
@@ -23,18 +28,21 @@ namespace Features.InventoryModule.Scripts.UI {
         protected override void OnViewSet() {
             View.CreateSlots(_inventoryConfiguration);
             _localInventoryBindingModel.OnInventoryChanged += Rebind;
+            _actionLock.OnChanged += Rebind;
             Rebind();
         }
 
         protected override void OnDisposed() {
             _localInventoryBindingModel.OnInventoryChanged -= Rebind;
+            _actionLock.OnChanged -= Rebind;
             Unbind();
         }
 
         private void Rebind() {
             Unbind();
             _inventory = _localInventoryBindingModel.Inventory;
-            if (_inventory == null) {
+            if (_inventory == null || _actionLock.IsLocked) {
+                _inventory = null;
                 View.HideAll();
                 return;
             }

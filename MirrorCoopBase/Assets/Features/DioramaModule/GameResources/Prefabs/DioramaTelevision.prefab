@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 5084331493426029117}
   - component: {fileID: 7600349786001618500}
   - component: {fileID: 4464671104671360746}
+  - component: {fileID: 8924694567850267531}
   m_Layer: 7
   m_Name: DioramaTelevision
   m_TagString: Untagged
@@ -53,7 +54,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sceneId: 0
-  _assetId: 0
+  _assetId: 4096117603
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
@@ -93,9 +94,10 @@ MonoBehaviour:
   _viewpoint: {fileID: 814009806799832334}
   _focus: {fileID: 5835345481340340701}
   _miniature: {fileID: 6155431569005302850}
-  _fieldOfView: 34
+  _fieldOfView: 18
   _enterSeconds: 1.3
-  _leaveSeconds: 0.9
+  _coverSeconds: 0.35
+  _uncoverSeconds: 0.6
 --- !u!114 &7600349786001618500
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -130,6 +132,30 @@ MonoBehaviour:
   _unusableHints: 
   _heldHints: 
   _source: {fileID: 0}
+--- !u!114 &8924694567850267531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 124936109803035305}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c30666e6a30a0245b0ce34749d616d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _parts:
+  - {fileID: 2869791420948998975}
+  - {fileID: 3368864034897792304}
+  - {fileID: 7259608247248960687}
+  - {fileID: 6855996657235725229}
+  _collider: {fileID: 1389606405377102036}
+  _visit: {fileID: 5084331493426029117}
+  _level: {fileID: 0}
+  _outSpot: {fileID: 0}
 --- !u!1 &222278508525308782
 GameObject:
   m_ObjectHideFlags: 0
@@ -4485,8 +4511,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5655132886728564697}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.052208472, y: -0.0036507717, z: 0.06966087, w: 0.9961969}
-  m_LocalPosition: {x: 0, y: 0.33, z: -0.1}
+  m_LocalRotation: {x: 0.29604986, y: 0.017070128, z: -0.054974794, w: 0.9534364}
+  m_LocalPosition: {x: 0.037209302, y: 0.45000002, z: 0.35465115}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5560,6 +5586,7 @@ GameObject:
   - component: {fileID: 4890618816521986022}
   - component: {fileID: 2222023270918116976}
   - component: {fileID: 6155431569005302850}
+  - component: {fileID: 7754444767416332246}
   m_Layer: 0
   m_Name: Miniature
   m_TagString: Untagged
@@ -5612,6 +5639,25 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _volume: {fileID: 2222023270918116976}
+  _grade: {fileID: 7754444767416332246}
+  _worldScale: 1
+--- !u!114 &7754444767416332246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6855996657235725229}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IsGlobal: 1
+  priority: 120
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 8c28b58268129cb4ca33765ad6889cde, type: 2}
 --- !u!1 &7031777929317663766
 GameObject:
   m_ObjectHideFlags: 0
@@ -5980,8 +6026,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7259608247248960687}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: 0.9754827, z: -0.22007616, w: 0}
-  m_LocalPosition: {x: 0, y: 1.7, z: 0.93}
+  m_LocalRotation: {x: -0.000000013507562, y: 0.95105654, z: -0.309017, w: -0.000000041572}
+  m_LocalPosition: {x: 0.00000014145303, y: 2.3401706, z: 1.4838341}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7587,7 +7633,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 101302279385046376, guid: 04e4f5d1663ed7a42a7237554e62726c, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.46
+      value: 0.48604655
       objectReference: {fileID: 0}
     - target: {fileID: 101302279385046376, guid: 04e4f5d1663ed7a42a7237554e62726c, type: 3}
       propertyPath: m_LocalPosition.y
