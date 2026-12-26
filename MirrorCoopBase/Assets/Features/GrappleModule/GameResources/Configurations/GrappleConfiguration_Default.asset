@@ -89,10 +89,9 @@ MonoBehaviour:
   _plantMaxBrake: 400
   _plantTurnSeconds: 0.25
   _rockFlipSeconds: 0.9
-  _rockFlipMinSeconds: 0.35
-  _rockFlipChance: 0.8
-  _rockFlipAfterPoseSeconds: 0.55
-  _poseBeforeRockFlipSeconds: 0.15
+  _rockFlipMinSeconds: 0.5
+  _poseEndBeforeFeetSeconds: 0.1
+  _poseInsteadOfRockFlipChance: 0.5
   _rockLandSeconds: 0.5
   _plantLandingTurnSeconds: 0.3
   _plantPoseTurnSeconds: 0.1

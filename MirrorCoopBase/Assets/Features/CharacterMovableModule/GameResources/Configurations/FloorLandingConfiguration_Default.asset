@@ -31,9 +31,8 @@ MonoBehaviour:
   _flipMaxSeconds: 0.95
   _flipMaxFallSpeed: 25
   _flipBraking: 30
-  _rockFlipMinDegrees: 270
-  _rockShortFlipMinDegrees: 120
-  _rockFullFlipSeconds: 0.7
+  _rockFlipMinDegrees: 200
+  _rockFlipMaxDegreesPerSecond: 660
   _edgeLookSeconds: 0.25
   _edgeMaxLiftSpeed: 10
   _edgeHoldSeconds: 0.3

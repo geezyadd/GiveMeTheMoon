@@ -97,6 +97,21 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   `Plant Landing Turn Seconds` 0.3 before it (`PlayerGrapple.FlightSecondsLeft`); both turns take `Plant Pose Turn Seconds`
   0.1 (the time constant). Only the pose: `GrapplePlantTilt` says it through `SurfaceStance.IsFlyingIn`, the tilt the eye and
   the look read turns to the rock at once as before; `PlayerRagdollBody` shows it.
+- **A pose or a somersault on the way to a rock (since 2026-12-26)**: `RockFlightPlan` decides once per hook, from its pull
+  time, so every peer decides the same and nothing is sent: either a flight pose and a plain landing (about 40% of the
+  flights: `FlightPoseChance` 0.8 times `Pose Instead Of Rock Flip Chance` 0.5) or a somersault at the end (all the others).
+  Never both in one flight: tried, they mixed or the somersault had no time left. A flight with less than
+  `Rock Flip Min Seconds` 0.5 to go at the hook (about 19 m) has no somersault. The pose ends
+  `Pose End Before Feet Seconds` 0.1 before the feet turn to the rock.
+  `RockSomersault` (stepped by `GrapplePlantTilt.FixedUpdate`) starts it `Rock Flip Seconds` 0.9 before the rock and has it
+  upright just before the touch, then the landing pose for `Rock Land Seconds` 0.5 or until the first step. It drives
+  `SurfaceStance.Landing`, a `FloorLanding` of its own seen in the surface's frame; the movement's `FloorLanding` must not be
+  used here, it lets go of the rope. Only the pose, never the flight. `PlayerRagdollBody` turns the body (`FloorFlipTurn`:
+  with less than `Rock Flip Min Degrees` 200 to upright it goes over once more, but not faster than
+  `Rock Flip Max Degrees Per Second` 660; both in `FloorLandingConfiguration`).
+- The time left to a planted rock is worked out from the hold's push (`GrappleRope.FlungSeconds`), since 2026-12-26; it was
+  the distance at the reel's speed, which was too short at the start, while the body is still slow. It leaves out the
+  braking at the end, so the real time is longer.
 - **Walking on the rock (since 2026-12-19)**: once landed (`SurfaceStance.IsStanding`, from `GrapplePlantCollision`) the
   walk keys move the planted point over the rock like over a small planet. `GrappleRockWalk` (on `DummyPlayer`; refs: the
   grapple, the movement, the `PlayerStatEntity`), owner's physics step: the keys' direction along the surface as seen on

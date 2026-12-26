@@ -477,7 +477,8 @@ namespace Features.PlayerBodyModule {
             float yaw = landing.FacingYaw ?? flyingYaw;
             if (isRockFlip && _isRockFlip == false)
                 _flipTurn.Begin(Quaternion.Inverse(stance.Tilt) * _parts.Sampler.Tilt, _shownYaw, yaw,
-                    _landingConfiguration.RockFlipMinDegrees(stance.Landing.FlipSeconds));
+                    _landingConfiguration.RockFlipMinDegrees,
+                    _landingConfiguration.RockFlipMaxDegreesPerSecond * stance.Landing.FlipSeconds);
             else if (landing.IsFlipping && _isShowingFlip == false)
                 _flipTurn.Begin(_parts.Sampler.Tilt, _shownYaw, yaw);
 

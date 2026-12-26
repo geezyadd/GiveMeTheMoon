@@ -162,13 +162,11 @@ namespace Features.GrappleModule {
         [Tooltip("The somersault onto the rock starts this long before it, seconds. 0: none, the feet only flip to the rock.")]
         [SerializeField, Min(0f)] private float _rockFlipSeconds = 0.9f;
         [Tooltip("A flight that has less than this left has no somersault, seconds.")]
-        [SerializeField, Min(0f)] private float _rockFlipMinSeconds = 0.35f;
-        [Tooltip("The share of landings on a rock that end with a somersault, 0 to 1; the others only flip the feet to it. Every player sees the same.")]
-        [SerializeField, Range(0f, 1f)] private float _rockFlipChance = 0.8f;
-        [Tooltip("Out of a flight pose the somersault starts this long before the rock, seconds.")]
-        [SerializeField, Min(0f)] private float _rockFlipAfterPoseSeconds = 0.55f;
-        [Tooltip("A flight pose is shown before a somersault only when it has at least this long for itself, seconds. The launch adds about 0.2 s to it: the guess leaves out the time the body takes to get going.")]
-        [SerializeField, Min(0f)] private float _poseBeforeRockFlipSeconds = 0.15f;
+        [SerializeField, Min(0f)] private float _rockFlipMinSeconds = 0.5f;
+        [Tooltip("The flight pose ends this long before the feet begin to turn to the rock, seconds.")]
+        [SerializeField, Min(0f)] private float _poseEndBeforeFeetSeconds = 0.1f;
+        [Tooltip("A flight to a rock shows either a flight pose or a somersault: the share of those with a pose picked that keep it, 0 to 1; all the others end with a somersault.")]
+        [SerializeField, Range(0f, 1f)] private float _poseInsteadOfRockFlipChance = 0.5f;
         [Tooltip("How long the landing on the feet after it lasts, seconds; a step ends it.")]
         [SerializeField, Min(0f)] private float _rockLandSeconds = 0.5f;
         [Tooltip("A body flying to its standing spot flies head first until this long before the rock, seconds, then flips its feet to it.")]
@@ -311,9 +309,8 @@ namespace Features.GrappleModule {
 
         public float RockFlipSeconds => _rockFlipSeconds;
         public float RockFlipMinSeconds => _rockFlipMinSeconds;
-        public float RockFlipChance => _rockFlipChance;
-        public float RockFlipAfterPoseSeconds => _rockFlipAfterPoseSeconds;
-        public float PoseBeforeRockFlipSeconds => _poseBeforeRockFlipSeconds;
+        public float PoseEndBeforeFeetSeconds => _poseEndBeforeFeetSeconds;
+        public float PoseInsteadOfRockFlipChance => _poseInsteadOfRockFlipChance;
         public float RockLandSeconds => _rockLandSeconds;
         public float PlantLandingTurnSeconds => _plantLandingTurnSeconds;
         public float PlantPoseTurnSeconds => _plantPoseTurnSeconds;

@@ -30,7 +30,7 @@ namespace Features.GrappleModule {
             else if (landing.IsApproaching)
                 TurnOver(landing, flight, deltaTime);
             else
-                Begin(landing, flight, plan);
+                Begin(landing, flight, plan, configuration);
         }
 
         private void Stand(FloorLanding landing, float walk, GrappleConfiguration configuration, float deltaTime) {
@@ -53,9 +53,9 @@ namespace Features.GrappleModule {
                 landing.Settle();
         }
 
-        private void Begin(FloorLanding landing, in Flight flight, RockFlightPlan plan) {
+        private void Begin(FloorLanding landing, in Flight flight, RockFlightPlan plan, GrappleConfiguration configuration) {
             if (_isSpent || flight.IsStanding || flight.SecondsLeft <= 0f || plan.HasSomersault == false
-                || flight.SecondsLeft > plan.SomersaultSeconds)
+                || flight.SecondsLeft > configuration.RockFlipSeconds)
                 return;
 
             _isSpent = true;

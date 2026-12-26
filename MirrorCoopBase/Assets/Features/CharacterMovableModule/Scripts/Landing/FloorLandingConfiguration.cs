@@ -49,13 +49,10 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         [Tooltip("How hard it brakes along the floor, over it and after the landing, down to the slide speed, metres per second squared.")]
         [SerializeField, Min(0f)] private float _flipBraking = 30f;
 
-        [Tooltip("The least a somersault onto a rock turns the body, degrees; it flies in head first, so half a turn would do.")]
-        [SerializeField, Range(1f, 360f)] private float _rockFlipMinDegrees = 270f;
-
-        [Tooltip("The same for a somersault shorter than Rock Full Flip Seconds: a big turn would be a blur.")]
-        [SerializeField, Range(1f, 360f)] private float _rockShortFlipMinDegrees = 120f;
-        [Tooltip("From this long on a somersault onto a rock is a full one, seconds.")]
-        [SerializeField, Min(0f)] private float _rockFullFlipSeconds = 0.7f;
+        [Tooltip("A somersault onto a rock with less than this to go, degrees, goes over once more, if the speed below allows.")]
+        [SerializeField, Range(1f, 360f)] private float _rockFlipMinDegrees = 200f;
+        [Tooltip("A somersault onto a rock never takes a turn more that would make it faster than this, degrees per second.")]
+        [SerializeField, Min(1f)] private float _rockFlipMaxDegreesPerSecond = 660f;
 
         [Header("A platform's edge")]
         [Tooltip("In a somersault the body looks this far ahead, seconds of its flight, for a floor higher than it comes in, and is lifted onto it.")]
@@ -120,9 +117,8 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         public float FlipMaxSeconds => _flipMaxSeconds;
         public float FlipMaxFallSpeed => _flipMaxFallSpeed;
         public float FlipBraking => _flipBraking;
-        public float RockFlipMinDegrees(float seconds) =>
-            seconds >= _rockFullFlipSeconds ? _rockFlipMinDegrees : _rockShortFlipMinDegrees;
-
+        public float RockFlipMinDegrees => _rockFlipMinDegrees;
+        public float RockFlipMaxDegreesPerSecond => _rockFlipMaxDegreesPerSecond;
         public float EdgeLookSeconds => _edgeLookSeconds;
         public float EdgeMaxLiftSpeed => _edgeMaxLiftSpeed;
         public float EdgeHoldSeconds => _edgeHoldSeconds;

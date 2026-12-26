@@ -14,16 +14,22 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         private float _startAngle;
         private float _endAngle = FullTurn;
 
-        // From this tilt over the facing shown until now to the facing the body lands with. minDegrees: it turns at
-        // least this much, up to one turn more, to be upright; 0: on to the next upright, as on a floor.
-        public void Begin(Quaternion tilt, float shownYaw, float landingYaw, float minDegrees = 0f) {
+        // From this tilt over the facing shown until now to the facing the body lands with. On a floor it
+        // goes on to the next upright. minDegrees above 0: with less than this to go it goes over once more, if that takes
+        // no more than maxDegrees.
+        public void Begin(Quaternion tilt, float shownYaw, float landingYaw, float minDegrees = 0f, float maxDegrees = 0f) {
             Quaternion landingFacing = Quaternion.Euler(0f, landingYaw, 0f);
             Quaternion start = tilt * Quaternion.Euler(0f, shownYaw, 0f) * Quaternion.Inverse(landingFacing);
             _side = landingFacing * Vector3.right;
             Vector3 up = Vector3.ProjectOnPlane(start * Vector3.up, _side);
             _startAngle = up.sqrMagnitude > 0.01f ? Vector3.SignedAngle(Vector3.up, up, _side) : 0f;
-            _endAngle = minDegrees > 0f ? Mathf.Ceil((_startAngle + minDegrees) / FullTurn) * FullTurn : FullTurn;
+            _endAngle = minDegrees > 0f ? _startAngle + Turn(minDegrees, maxDegrees) : FullTurn;
             _leftOver = Quaternion.Inverse(Quaternion.AngleAxis(_startAngle, _side)) * start;
+        }
+
+        private float Turn(float minDegrees, float maxDegrees) {
+            float toUpright = Mathf.Repeat(-_startAngle, FullTurn);
+            return toUpright < minDegrees && toUpright + FullTurn <= maxDegrees ? toUpright + FullTurn : toUpright;
         }
 
         public Quaternion Rotation(float share, bool isTurnedByClip) {
