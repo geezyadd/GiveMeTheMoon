@@ -40,7 +40,8 @@ namespace Features.CameraModule.Scripts {
             if (camera == null || _fieldOfViewModel.IsSet == false)
                 return;
 
-            float fieldOfView = _fieldOfViewModel.FirstPersonFieldOfView + _fieldOfViewModel.SpeedWidening;
+            float fieldOfView = _fieldOfViewModel.FirstPersonFieldOfView + _fieldOfViewModel.SpeedWidening
+                                + _fieldOfViewModel.VehicleWidening;
             if (camera.Kind != GameCameraKind.FirstPerson)
                 fieldOfView += _catalog.ThirdPersonFieldOfViewOffset;
 

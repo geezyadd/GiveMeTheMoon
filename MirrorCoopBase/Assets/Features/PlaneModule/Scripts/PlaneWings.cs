@@ -9,6 +9,9 @@ namespace Features.PlaneModule {
         [Tooltip("Out of the stubs left on the plane.")]
         [SerializeField] private PlaneSmoke _leftStubSmoke;
         [SerializeField] private PlaneSmoke _rightStubSmoke;
+        [Tooltip("Out of a wing that is worn but still on.")]
+        [SerializeField] private PlaneSmoke _leftWornSmoke;
+        [SerializeField] private PlaneSmoke _rightWornSmoke;
 
         private PlaneDissolveSettings _dissolve;
         private LayerMask _solid;
@@ -39,34 +42,50 @@ namespace Features.PlaneModule {
         public void Lose(PlaneWingSides sides, Vector3 planeVelocity, PlaneDamageSettings settings) {
             PlaneWingSides now = sides & ~Lost;
             if ((now & PlaneWingSides.Left) != 0)
-                _leftStubSmoke.Begin();
+                Smoke(_leftWornSmoke, _leftStubSmoke);
             if ((now & PlaneWingSides.Right) != 0)
-                _rightStubSmoke.Begin();
+                Smoke(_rightWornSmoke, _rightStubSmoke);
 
-            BreakOff(sides, planeVelocity, settings.WingSlowDown, settings);
+            BreakOff(sides, planeVelocity, settings.WingSlowDown, settings, null);
         }
 
         // The plane has blown up: what is left flies on where it flew.
-        public void Burst(Vector3 planeVelocity, PlaneDamageSettings settings) {
+        public void Burst(Vector3 planeVelocity, PlaneDamageSettings settings, PlaneBurstSettings burst) {
             _leftStubSmoke.LetGo();
             _rightStubSmoke.LetGo();
-            BreakOff(PlaneWingSides.Both, planeVelocity * settings.BurstSpeedShare, settings.BurstSlowDown, settings);
+            _leftWornSmoke.LetGo();
+            _rightWornSmoke.LetGo();
+            BreakOff(PlaneWingSides.Both, planeVelocity * settings.BurstSpeedShare, settings.BurstSlowDown, settings, burst);
         }
 
-        private void BreakOff(PlaneWingSides sides, Vector3 planeVelocity, float slowDown, PlaneDamageSettings settings) {
+        // How worn a wing is, 0 to 1.
+        public void ShowWear(PlaneWingSides side, float wear, PlaneDamageSettings settings) {
+            if ((Lost & side) == 0 && wear >= settings.WingSmokeFrom)
+                (side == PlaneWingSides.Left ? _leftWornSmoke : _rightWornSmoke)
+                    .Begin(settings.WingSmokeMost * Mathf.Lerp(0.4f, 1f, Mathf.InverseLerp(settings.WingSmokeFrom, 1f, wear)));
+        }
+
+        private static void Smoke(PlaneSmoke worn, PlaneSmoke stub) {
+            worn.LetGo();
+            stub.Begin();
+        }
+
+        private void BreakOff(PlaneWingSides sides, Vector3 planeVelocity, float slowDown, PlaneDamageSettings settings, PlaneBurstSettings burst) {
             PlaneWingSides now = sides & ~Lost;
             Lost |= now;
             if ((now & PlaneWingSides.Left) != 0)
-                BreakOff(_left, -1f, planeVelocity, slowDown, settings);
+                BreakOff(_left, -1f, planeVelocity, slowDown, settings, burst);
             if ((now & PlaneWingSides.Right) != 0)
-                BreakOff(_right, 1f, planeVelocity, slowDown, settings);
+                BreakOff(_right, 1f, planeVelocity, slowDown, settings, burst);
         }
 
-        private void BreakOff(PlaneWing wing, float side, Vector3 planeVelocity, float slowDown, PlaneDamageSettings settings) {
+        private void BreakOff(PlaneWing wing, float side, Vector3 planeVelocity, float slowDown, PlaneDamageSettings settings,
+            PlaneBurstSettings burst) {
             Vector3 thrown = (transform.right * side + transform.up * 0.5f - transform.forward * 0.2f).normalized * settings.WingThrowSpeed;
             Vector3 tumble = (transform.forward * side - transform.right * 0.6f + transform.up * (side * 0.4f)).normalized * settings.WingTumbleDegrees;
             _rocketRack.Remove(wing.Rocket);
-            wing.BreakOff(new PlaneDebrisMotion(planeVelocity + thrown, tumble, slowDown, _solid), settings.WingSeconds, _dissolve);
+            wing.BreakOff(new PlaneDebrisMotion(planeVelocity + thrown, tumble, slowDown, _solid),
+                burst != null ? new PlaneBurstPace(burst) : null, settings.WingSeconds, _dissolve);
         }
     }
 }

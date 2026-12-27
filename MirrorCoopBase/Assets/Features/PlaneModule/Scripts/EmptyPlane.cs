@@ -74,6 +74,7 @@ namespace Features.PlaneModule {
             if (Vehicle == null)
                 return;
 
+            Vehicle.Pops.Step(_burstAt - Time.time);
             if (isServer && Time.time >= _burstAt)
                 ServerBurst(Vehicle.transform.position);
             else if (isServer == false && _copy != null)
@@ -117,7 +118,7 @@ namespace Features.PlaneModule {
         }
 
         private void Burst(Vector3 velocity) {
-            Vehicle.Burst(velocity, _configuration.Damage, BurstRemainsSeconds);
+            Vehicle.Burst(velocity, _configuration, BurstRemainsSeconds);
             Vehicle = null;
         }
     }

@@ -10,6 +10,8 @@ namespace Features.PlaneModule {
         [SerializeField] private PlaneArms _arms;
         [SerializeField] private RopeHandle _ropeHandle;
         [SerializeField] private PlaneWings _wings;
+        [SerializeField] private PlanePops _pops;
+        [SerializeField] private PlaneFlightLook _look;
         [Tooltip("Where the pilot's hips are.")]
         [SerializeField] private Transform _seat;
         [Tooltip("On its back at the edge of the cabin: the feet stand here before the player hops in.")]
@@ -25,6 +27,8 @@ namespace Features.PlaneModule {
         [SerializeField] private float _maxAngularSpeed = 20f;
 
         private PlaneFlight _flight;
+        private PlaneDissolveSettings _dissolveSettings;
+        private LayerMask _solid;
         private PlaneTakeOffEase _takeOff;
         private PlaneDissolve _appearing;
         private RigidbodyInterpolation _interpolation;
@@ -40,11 +44,16 @@ namespace Features.PlaneModule {
         private bool _isPlaced;
         // The velocity it had going into the physics step: a hit has already changed the body's.
         private Vector3 _drivenVelocity;
+        private Vector3 _lastVelocity;
+        private float _lastBank;
 
         // The peer that flies it as a physical body: the pilot's, and the server once the pilot has left.
         public event Action<PlaneContact> Touched;
 
         public PlaneWings Wings => _wings;
+        public PlanePops Pops => _pops;
+        public PlaneFlightLook Look => _look;
+        public Rigidbody Body => _body;
         // The pilot's peer: a wing is gone and the plane flies by itself.
         public bool IsSpiralling => _spiral != null;
         // Every peer: its pilot is leaving it or has left, and it spins on.
@@ -55,11 +64,15 @@ namespace Features.PlaneModule {
         // The other players' ropes hold the plane here.
         public RopeHandle RopeHandle => _ropeHandle;
         // The pilot's peer: how far it leans into its turn, degrees, plus to the left.
-        public float Bank => _flight.Bank;
+        public float Bank => Mathf.Lerp(_lastBank, _flight.Bank, StepShare);
         public Transform Seat => _seat;
         public Transform StandPoint => _standPoint;
         public Transform ViewAnchor => _viewAnchor;
         public Vector3 Velocity => _body.linearVelocity;
+        // The pilot's peer: the velocity of the plane as it is drawn, between the last two physics steps. What the camera goes
+        // by has to take it: the body's own one goes in jumps, a step at a time.
+        public Vector3 ShownVelocity => Vector3.Lerp(_lastVelocity, _body.linearVelocity, StepShare);
+        private static float StepShare => Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
         public Vector3 BodyPosition => _body.position;
         public Quaternion BodyRotation => _body.rotation;
 
@@ -100,6 +113,8 @@ namespace Features.PlaneModule {
 
         // Every peer, as it is called. A peer that sees the ride late begins later in it.
         public void Appear(PlaneDissolveSettings settings, LayerMask solid, float passed) {
+            _dissolveSettings = settings;
+            _solid = solid;
             _wings.Prepare(settings, solid);
             if (passed < settings.AppearSeconds)
                 _appearing = new PlaneDissolve(transform, settings, true, passed);
@@ -129,6 +144,8 @@ namespace Features.PlaneModule {
             _body.isKinematic = false;
             _body.maxAngularVelocity = _maxAngularSpeed;
             _body.linearVelocity = transform.forward * settings.Speed;
+            _lastVelocity = _body.linearVelocity;
+            _look.ShowAir(true);
             _takeOff = new PlaneTakeOffEase(transform, _seenParts, _body.linearVelocity);
         }
 
@@ -186,9 +203,19 @@ namespace Features.PlaneModule {
             _isPlaced = true;
         }
 
-        // Blown up at this velocity: the wings fly on, the rest is not there any more. What is left of it holds the view a little longer.
-        public void Burst(Vector3 velocity, PlaneDamageSettings settings, float remainsSeconds) {
-            _wings.Burst(velocity, settings);
+        // Every peer: the wings and the pieces of the fuselage fly on at this velocity with the fire among them.
+        public void ShowBurst(Vector3 velocity, PlaneConfiguration configuration) {
+            PlaneBurstSettings burst = configuration.Burst;
+            _wings.Burst(velocity, configuration.Damage, burst);
+            PlaneWreck wreck = Instantiate(burst.Wreck, transform.position, transform.rotation);
+            wreck.transform.localScale = transform.localScale;
+            wreck.Scatter(velocity, burst, configuration.Damage, _dissolveSettings, _solid);
+            Instantiate(burst.Blast, transform.position, transform.rotation).Go(velocity, burst, _solid);
+        }
+
+        // Blown up at this velocity: the plane itself is not there any more. What is left of it holds the view a little longer.
+        public void Burst(Vector3 velocity, PlaneConfiguration configuration, float remainsSeconds) {
+            ShowBurst(velocity, configuration);
             _emptySpiral = null;
             _isPhysicalEmpty = false;
             _flyAwayVelocity = Vector3.zero;
@@ -203,12 +230,17 @@ namespace Features.PlaneModule {
 
         private void BeginEmpty(PlaneDamageSettings damage) {
             _isEmpty = true;
+            _look.ShowAir(false);
+            _look.BoostShare = 0f;
             if (_wings.Lost != PlaneWingSides.None)
                 _emptySpiral = _spiral ?? new PlaneSpiral(damage, _wings.Lost, PlaneSpiral.RatesOf(damage, _wings.Lost));
         }
 
         // A physics step on the pilot's peer.
-        public void Fly(Quaternion view, float rollSide, float deltaTime) {
+        public void Fly(Quaternion view, float rollSide, bool isBoosting, float deltaTime) {
+            _lastVelocity = _body.linearVelocity;
+            _lastBank = _flight.Bank;
+            _flight.Boost(isBoosting && _spiral == null, deltaTime);
             Quaternion next = _spiral?.Step(_body.rotation, deltaTime) ?? _flight.Turn(_body.rotation, view, rollSide, deltaTime);
             TurnBody(next, deltaTime);
             _drivenVelocity = _flight.Drive(_body.linearVelocity, next, deltaTime);

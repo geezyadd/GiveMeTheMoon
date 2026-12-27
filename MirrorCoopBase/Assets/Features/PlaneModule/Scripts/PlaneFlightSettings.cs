@@ -12,6 +12,8 @@ namespace Features.PlaneModule {
         [SerializeField, Min(0f)] private float _turnDegreesPerSecond = 75f;
         [Tooltip("How fast a turn builds up, degrees a second squared.")]
         [SerializeField, Min(0f)] private float _turnAcceleration = 160f;
+        [Tooltip("How fast the turn goes over to another side, degrees a second per second: less is heavier.")]
+        [SerializeField, Min(1f)] private float _turnChangePerSecond = 600f;
         [Tooltip("The turn slows down near its end: at most this many times the angle left, per second.")]
         [SerializeField, Min(0.1f)] private float _turnEasePerSecond = 2.5f;
         [Tooltip("How far it leans per degree left to turn sideways.")]
@@ -22,6 +24,15 @@ namespace Features.PlaneModule {
 
         [Tooltip("How fast its up goes after the view's up, shares a second.")]
         [SerializeField, Min(0f)] private float _levelPerSecond = 8f;
+        [Header("Boost")]
+        [Tooltip("Its speed while the boost is held, metres a second.")]
+        [SerializeField, Min(0f)] private float _boostSpeed = 60f;
+        [Tooltip("How long it takes to get to the boost's speed, seconds.")]
+        [SerializeField, Min(0.01f)] private float _boostUpSeconds = 0.7f;
+        [Tooltip("And back to the usual one once let go, seconds.")]
+        [SerializeField, Min(0.01f)] private float _boostDownSeconds = 1.1f;
+        [Tooltip("The share of its turn speed it keeps in a boost.")]
+        [SerializeField, Range(0.1f, 1f)] private float _boostTurnShare = 0.8f;
         [Header("Barrel roll")]
         [Tooltip("How fast it spins while a side is held, degrees a second.")]
         [SerializeField, Min(0f)] private float _rollDegreesPerSecond = 400f;
@@ -35,9 +46,14 @@ namespace Features.PlaneModule {
         [SerializeField, Min(0.1f)] private float _rollReturnStiffness = 6f;
 
         public float Speed => _speed;
+        public float BoostSpeed => _boostSpeed;
+        public float BoostUpSeconds => _boostUpSeconds;
+        public float BoostDownSeconds => _boostDownSeconds;
+        public float BoostTurnShare => _boostTurnShare;
         public float Acceleration => _acceleration;
         public float TurnDegreesPerSecond => _turnDegreesPerSecond;
         public float TurnAcceleration => _turnAcceleration;
+        public float TurnChangePerSecond => _turnChangePerSecond;
         public float TurnEasePerSecond => _turnEasePerSecond;
         public float BankPerDegree => _bankPerDegree;
         public float MaxBankDegrees => _maxBankDegrees;
@@ -48,5 +64,9 @@ namespace Features.PlaneModule {
         public float RollSpeedUpSeconds => _rollSpeedUpSeconds;
         public float RollFinishFromShare => _rollFinishFromShare;
         public float RollReturnStiffness => _rollReturnStiffness;
+
+        // How much of a boost this speed is, 0 to 1.
+        public float BoostShareAt(float speed) =>
+            Mathf.InverseLerp(_speed, _boostSpeed, speed);
     }
 }

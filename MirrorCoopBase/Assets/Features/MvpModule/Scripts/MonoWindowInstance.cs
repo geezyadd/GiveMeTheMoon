@@ -4,12 +4,20 @@ using UnityEngine;
 
 namespace Features.MvpModule {
     public class MonoWindowInstance : MonoBehaviour, IWindowInstance {
+        [Tooltip("On the window's root; only a window that fades (a HUD window) needs it.")]
+        [SerializeField] private CanvasGroup _opacity;
+
         public void Show() {
             EnableInstance();
         }
 
         public void Hide() {
             DisableInstance();
+        }
+
+        public void SetOpacity(float opacity) {
+            if (_opacity != null)
+                _opacity.alpha = opacity;
         }
 
         public void Destroy() {

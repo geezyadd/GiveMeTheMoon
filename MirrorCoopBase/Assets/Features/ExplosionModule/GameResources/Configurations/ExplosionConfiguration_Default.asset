@@ -22,6 +22,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 06f8408f7996f2b44808e1c2e22369e7, type: 2}
   - {fileID: 11400000, guid: bb80ad88cf4741d58d9655031bf2753e, type: 2}
   - {fileID: 11400000, guid: a84ddc2108c896148ac2c49f3a81b3fa, type: 2}
+  - {fileID: 11400000, guid: 45c59cbd31a104643b7cc6b0b8830396, type: 2}
   _affectedLayers:
     serializedVersion: 2
     m_Bits: 4294967295

@@ -23,8 +23,8 @@ namespace Features.PlaneModule {
         [Tooltip("The same for a player on their feet, who walked or ran.")]
         [SerializeField, Min(0.01f)] private float _walkStopSeconds = 0.12f;
         [Header("With a floor under the player it climbs out ahead of them")]
-        [Tooltip("How far ahead it comes out: the nearest free place between these, metres.")]
-        [SerializeField, Min(0f)] private float _climbNearest = 6f;
+        [Tooltip("How far ahead it comes out: the nearest free place between these, metres. Nearer than 14 its tail goes through the player.")]
+        [SerializeField, Min(0f)] private float _climbNearest = 15f;
         [SerializeField, Min(0f)] private float _climbFarthest = 42f;
         [Tooltip("How much higher than the player it levels out, metres.")]
         [SerializeField] private float _climbHeight = 4.5f;

@@ -37,7 +37,8 @@ tile, hint or tutorial step yet.
   both upside down; nothing rights them but the mouse.
 - **Getting in** (3.25 s, `Boarding` in the configuration, `PlaneBoardingMotion`): the controls go off with the key (back after
   1.5 s if the server refuses). The plane always comes from below along the camera's direction (`PlanePassage`): right under a
-  floating player; with a floor under them it climbs out ahead, at the nearest free place. The player keeps their pose and
+  floating player; with a floor under them it climbs out ahead, at the nearest free place. No nearer than `Climb Nearest` 15 m
+  (was 6): the tail reaches 10 m back from the plane's middle and went through the player at 6 to 12 m. The player keeps their pose and
   turn until the rope pulls (the figure begins with the body's own hips, `RotationWithHips`); then they fly stretched along it,
   swing the feet forward, land on the plane's back at the edge of the cabin (`StandPoint`), stand there for 0.5 s and hop in.
   The view stays still on the key: the capsule takes over the shift the flying eye had (`RagdollEyeSteadier.Shift`; without it the
@@ -71,7 +72,8 @@ The pilot's peer finds the hits (`PlaneVehicle.Touched`), `PlaneDamage` (on `Dum
 server. Numbers: `Damage` in the configuration (`PlaneDamageSettings`).
 - **A small rock** (up to 6 m; an unbreakable rock or prop up to 3.5 m): the plane goes on through it at full speed. The rock breaks
   whole (`DiveAsteroidHealth.ServerDamage`), an unbreakable one is shoved aside. The wing on that side loses 9 of its 100 health a
-  metre of the rock (`PlaneWingHealth`, server only, shown nowhere on purpose); the pieces do no more damage for 0.3 s.
+  metre of the rock (`PlaneWingHealth`, server only; the share that is gone is synced in `PlaneWingLoss` and shown only as smoke: from 35 % on the wing
+  smokes, thicker the more it is worn); the pieces do no more damage for 0.3 s.
 - **Something big** (a bigger rock or prop, the planet's remains, a platform) flown straight into (12 m/s or more toward the surface):
   hit with the fuselage, the plane blows up and the pilot dies (`DamageType.Crash`); hit with a wing, that wing comes off at
   once. Slower than that the plane scrapes along. Players, items and other planes are only bumped into.
@@ -83,19 +85,48 @@ server. Numbers: `Damage` in the configuration (`PlaneDamageSettings`).
 - **Without a wing** (`PlaneWingLoss`, synced for the ride) the plane rolls over to the lost side while its nose pulls up
   (`PlaneSpiral`): a corkscrew nobody steers. The view gets behind the plane and turns with it, the mouse is locked
   (`LocalPlaneView.FixTo`, `PlaneViewHold`), so on the screen the plane is still and the world goes round. The guns still work;
-  the rocket went with its wing. On the jump the plane spins on with the pilot climbing out of it, and the
+  the rocket went with its wing. It does not last: `Wing Loss Burst Seconds` (6 s) after the first wing came off it blows up by
+  itself with three pops as a warning, and a pilot still in it dies (`PlaneWingLoss.BurstTime`, server; once the pilot has pressed the
+  leave key the empty plane's own 4 s count). On the jump the plane spins on with the pilot climbing out of it, and the
   camera glides in to the left of the cabin and stays there, fixed to the plane (`PlaneExitShot`; `Exit Shot ...` numbers).
   From the push-off it flies on beside the player and comes level while the plane passes it (`PlaneJumpShot`, 1.2 s, a little
   longer than the jump); then it goes over to the player's own view.
 - After an explosion the wings keep the whole speed of the plane and lose only a tenth of it a second (`Burst Speed Share`,
   `Burst Slow Down`); a wing lost in flight slows down faster and falls behind. A wing bounces off what is in its way
   (`PlaneDebrisMotion`).
+- **Blowing up** (`PlaneVehicle.ShowBurst`, every peer; numbers: `Burst` in the configuration, `PlaneBurstSettings`): the fuselage comes
+  apart into four pieces (`PlaneWreck`, `EmeraldZeroWreck.fbx`, cut in Blender) that fly on with the wings, and the fire (`PlaneBlast`)
+  flies on slower among them, with burning shards. For the first 0.35 s all of it runs slowed down (`PlaneBurstPace`): only the
+  picture, the game's time is never touched. The explosion itself (`PlaneCrashExplosion`: wave, shake, sound) has no look of its own.
+  An empty plane whose time runs out gives three small pops along the fuselage first (`PlanePops`, `PlanePop.prefab`).
+- **Shake:** the far view's camera has no noise, so `PlaneViewShake` shows the common screen shake there (roll and jolts, the
+  player's shake setting counts). A lost wing shakes its pilot's view (`Wing Loss Shake`).
 - A lost wing leaves smoke (`PlaneSmoke`, `GameResources/Prefabs/PlaneSmoke.prefab`, the explosion's blobs): out of the stub on the
   plane until it blows up; what is in the air then thins out by itself. The torn off wing itself does not smoke.
-- The lost wing (`PlaneWing`) is only seen, each peer has its own: it tumbles away weightless and dissolves, gone after 5 s (was 8). It has no
+- A torn off piece (`PlaneDebris`, on the wings and on the pieces of the fuselage) is only seen, each peer has its own: it tumbles away weightless and dissolves, gone after 5 s (was 8). It has no
   collider, so it is not one of the ship's overboard items.
 - The wings are pieces of their own: `GameResources/Models/EmeraldZeroParts.fbx`, cut in Blender from the pack's model 1.3 m from the
   middle along a torn line; the stubs stay on the fuselage. The torn faces are the second material, `PlaneTorn`.
+
+## How the flight feels
+- **Boost:** `Sprint` (Shift) held: 40 -> 60 m/s in 0.7 s, back in 1.1 s, turns at 80 % of the usual rate, no limit; not in
+  the corkscrew. The pilot's peer flies it, every peer reads `PlaneFlightSettings.BoostShareAt` from the speed, nothing
+  more is sent. The view widens by 18 degrees (was 12; `CameraFieldOfViewModel.VehicleWidening`), stands 4 m farther back and
+  shakes all the while (`Boost Shake` 2.2, `PlaneViewShake.Hold`; the player's shake setting counts, the aim is not moved by it).
+- **Camera with a weight** (`PlaneViewFollow`, `View Follow` numbers): left behind the plane's changes of course and speed, so
+  the plane goes to the side it turns to; off while the view is fixed.
+- **No steps in the view:** the flight goes in physics steps (50 a second), the picture does not. What the camera goes by takes
+  `PlaneVehicle.ShownVelocity` and `Bank`, which are between the last two steps, not the body's own velocity.
+- **The turn has a weight:** the nose's turn goes over to another side at `_turnChangePerSecond` (600 degrees a second per
+  second), was at once; the bank starts and ends softly.
+- `PlaneFlightLook` on the plane, every peer, from the plane's own rotation (`PlaneTurnRate`): **flaps** (`PlaneFlap`:
+  ailerons, elevators, rudder, each on a hinge object; the ailerons are children of their wings and leave with them),
+  **wing tip trails** (`PlaneTrail`) from the very tips in hard turns, rolls and a boost. Only for the pilot:
+  fine dust hanging in space. **Exhaust flames** in a boost, on every peer. No streaks around the view (the user took them out).
+- **Close pass** (`PlaneNearMiss`, the pilot's peer, `Near Miss` numbers): solid things within 7 m of the hull shake the
+  view a little and give off dust.
+- `EmeraldZeroParts.fbx` is cut from the pack's model. After another cut compare it with the pack's: faces turned inside out
+  are not drawn and look like holes, and the colours and normals at the cuts have to be taken from the pack's model.
 
 ## Dissolve
 The called plane appears and its torn off wings go away through `PlaneDissolve`: holes with a glowing edge (`Dissolve Lit`, `Dissolve.hlsl`,

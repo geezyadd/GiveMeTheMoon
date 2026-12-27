@@ -10,7 +10,8 @@ using Zenject;
 namespace Features.PlaneModule {
     // The local player's plane key (the third ability's, which no bought ability takes yet): a press gets into the plane, the
     // next one, or the leave button, out of it. In the plane the right mouse button, held, launches the rockets; the left one
-    // is the machine gun's trigger like any weapon's (WeaponSystem); left and right, held, spin the plane in a barrel roll. Ignored while the controls are blocked, the actions locked, seated or
+    // is the machine gun's trigger like any weapon's (WeaponSystem); left and right, held, spin the plane in a barrel roll,
+    // sprint, held, speeds it up. Ignored while the controls are blocked, the actions locked, seated or
     // knocked down.
     public sealed class LocalPlaneInput : NetworkBehaviour {
         // A stick has to be pushed over halfway to a side.
@@ -26,6 +27,7 @@ namespace Features.PlaneModule {
         private CursorModel _cursor;
         private IGameCameraService _cameras;
         private bool _isRocketHeld;
+        private bool _isBoostHeld;
         private float _side;
 
         [Inject]
@@ -43,6 +45,8 @@ namespace Features.PlaneModule {
             _inputService.Release.Performed += OnLeavePressed;
             _inputService.HandHold.Started += OnRocketPressed;
             _inputService.HandHold.Canceled += OnRocketReleased;
+            _inputService.Sprint.Started += OnBoostPressed;
+            _inputService.Sprint.Canceled += OnBoostReleased;
             _inputService.Movement.VectorChangedPerformed += OnMoveChanged;
             _inputService.Movement.VectorChangedCanceled += OnMoveChanged;
         }
@@ -52,12 +56,15 @@ namespace Features.PlaneModule {
             _inputService.Release.Performed -= OnLeavePressed;
             _inputService.HandHold.Started -= OnRocketPressed;
             _inputService.HandHold.Canceled -= OnRocketReleased;
+            _inputService.Sprint.Started -= OnBoostPressed;
+            _inputService.Sprint.Canceled -= OnBoostReleased;
             _inputService.Movement.VectorChangedPerformed -= OnMoveChanged;
             _inputService.Movement.VectorChangedCanceled -= OnMoveChanged;
         }
 
         private void Update() {
             _plane.OwnerRoll(IsBlocked() ? 0f : _side);
+            _plane.OwnerBoost(_isBoostHeld && IsBlocked() == false);
             if (_isRocketHeld && _plane.IsInPlane && IsBlocked() == false)
                 _rockets.OwnerFire();
         }
@@ -85,6 +92,12 @@ namespace Features.PlaneModule {
 
         private void OnRocketReleased() =>
             _isRocketHeld = false;
+
+        private void OnBoostPressed() =>
+            _isBoostHeld = true;
+
+        private void OnBoostReleased() =>
+            _isBoostHeld = false;
 
         private void OnMoveChanged(Vector2 move) =>
             _side = Mathf.Abs(move.x) > ROLL_THRESHOLD ? Mathf.Sign(move.x) : 0f;

@@ -1,5 +1,6 @@
 using System;
 using Features.ExplosionModule.Configuration;
+using Features.ScreenShakeModule;
 using Features.VfxModule;
 using UnityEngine;
 
@@ -18,12 +19,18 @@ namespace Features.PlaneModule {
         [Tooltip("What goes off where the plane crashes.")]
         [SerializeField] private ExplosionPreset _crashExplosion;
         [Header("Wings")]
-        [Tooltip("What each wing can take. It is shown nowhere.")]
+        [Tooltip("What each wing can take. It is shown only by the smoke of a worn wing.")]
         [SerializeField, Min(1f)] private float _wingHealth = 100f;
         [Tooltip("What a small rock takes off the wing on its side, for every metre of the rock's size.")]
         [SerializeField, Min(0f)] private float _wingDamagePerMetre = 9f;
         [Tooltip("The pieces a broken rock leaves in the way do no more damage to the wing for this long, seconds.")]
         [SerializeField, Min(0f)] private float _wingSafeSeconds = 0.3f;
+        [Tooltip("A wing smokes once this share of its health is gone, the more the less is left.")]
+        [SerializeField, Range(0f, 1f)] private float _wingSmokeFrom = 0.35f;
+        [Tooltip("Its smoke just before it comes off, as a share of the smoke of a torn off one.")]
+        [SerializeField, Range(0f, 1f)] private float _wingSmokeMost = 0.7f;
+        [Tooltip("The pilot's screen as a wing comes off.")]
+        [SerializeField] private ScreenShakeProfile _wingLossShake;
         [Tooltip("Played where a wing comes off.")]
         [SerializeField] private VfxDefinition _wingLossEffect;
         [SerializeField, Min(0.01f)] private float _wingLossEffectScale = 0.4f;
@@ -42,6 +49,8 @@ namespace Features.PlaneModule {
         [Tooltip("A pilot still climbing out as it blows up is thrown back with this share of its speed.")]
         [SerializeField, Range(0f, 1f)] private float _blownOffShare = 0.25f;
         [Header("Without a wing")]
+        [Tooltip("The plane blows up by itself this long after the first wing came off, seconds; a pilot still in it dies.")]
+        [SerializeField, Min(0.1f)] private float _wingLossBurstSeconds = 6f;
         [Tooltip("The plane rolls over to the lost wing this fast, degrees a second.")]
         [SerializeField, Min(0f)] private float _spiralRollDegrees = 130f;
         [Tooltip("Its nose pulls up this fast, degrees a second: with the roll this makes the corkscrew. 0: it spins on a straight line.")]
@@ -67,6 +76,9 @@ namespace Features.PlaneModule {
         public float WingHealth => _wingHealth;
         public float WingDamagePerMetre => _wingDamagePerMetre;
         public float WingSafeSeconds => _wingSafeSeconds;
+        public float WingSmokeFrom => _wingSmokeFrom;
+        public float WingSmokeMost => _wingSmokeMost;
+        public ScreenShakeProfile WingLossShake => _wingLossShake;
         public VfxDefinition WingLossEffect => _wingLossEffect;
         public float WingLossEffectScale => _wingLossEffectScale;
         public float WingThrowSpeed => _wingThrowSpeed;
@@ -76,6 +88,7 @@ namespace Features.PlaneModule {
         public float BurstSpeedShare => _burstSpeedShare;
         public float BurstSlowDown => _burstSlowDown;
         public float BlownOffShare => _blownOffShare;
+        public float WingLossBurstSeconds => _wingLossBurstSeconds;
         public float SpiralRollDegrees => _spiralRollDegrees;
         public float SpiralPitchDegrees => _spiralPitchDegrees;
         public float SpiralBuildUpSeconds => _spiralBuildUpSeconds;

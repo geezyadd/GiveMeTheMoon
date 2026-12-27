@@ -24,7 +24,7 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   body moves fast (its own speed, a carrier's carry taken off): from `Speed Widening Start Speed` 8 m/s to `Full Speed`
   30 m/s by up to `Speed Widening Degrees` 18 (10 at first; smoothstep), widening over `Rise Seconds` 0.2 and narrowing back over
   `Fall Seconds` 0.5 (`CameraCatalog`). It goes into `CameraFieldOfViewModel.SpeedWidening`, which
-  `CameraFieldOfViewSystem` adds to every camera's field of view; only the player's own view.
+  `CameraFieldOfViewSystem` adds to every camera's field of view; only the player's own view. `VehicleWidening` adds up with it: set by what the player flies in (PlaneModule).
 - **Speed lines** (since 2026-12-17): `CameraSpeedLines` (`Scripts/SpeedLines`, every frame) emits thin streaks while
   the local body moves fast (a carrier's carry taken off): born 6-22 m ahead along the flight and 2.5-7 m off its line
   (the middle of the view stays clear), flying back at 0.6 of the body's speed, more and brighter from 10 m/s up to

@@ -16,6 +16,7 @@
         "Features.PlayerBodyModule",
         "Features.PlayerLifeModule",
         "Features.PlayerReplicaModule",
+        "Features.ScreenShakeModule",
         "Features.ShipModule",
         "Features.VfxModule",
         "Features.WeaponModule",

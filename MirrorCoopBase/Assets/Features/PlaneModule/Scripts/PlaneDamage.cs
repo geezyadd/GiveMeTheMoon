@@ -1,6 +1,7 @@
 using Features.DiveModule;
 using Features.ExplosionModule;
 using Features.PlayerLifeModule.Scripts;
+using Features.ScreenShakeModule;
 using Features.VfxModule;
 using Mirror;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace Features.PlaneModule {
     // What a player's plane flies into. The pilot's peer flies it, so it finds the hits and tells the server, which breaks
     // the small rocks, counts what the wings take and kills the pilot who flew into something big. Once the pilot has left, the
     // server flies the plane and finds the hits itself. A lost wing is synced: every peer takes it off its own plane.
+    // Without a wing the plane does not last: its time runs out and it blows up with whoever is still in it.
     public sealed class PlaneDamage : NetworkBehaviour {
         [SerializeField] private PlayerPlane _plane;
         [SerializeField] private EmptyPlane _empty;
@@ -20,6 +22,7 @@ namespace Features.PlaneModule {
         private PlaneDamageSettings _settings;
         private IExplosionService _explosions;
         private IVfxService _vfx;
+        private IScreenShakeService _screenShake;
         private PlaneWingHealth _health;
         private int _healthRide = -1;
         private PlaneVehicle _watched;
@@ -29,7 +32,9 @@ namespace Features.PlaneModule {
         private PlaneVehicle Vehicle => _plane.Vehicle != null ? _plane.Vehicle : _empty.Vehicle;
 
         [Inject]
-        private void InjectDependencies(PlaneConfiguration configuration, IExplosionService explosions, IVfxService vfx) {
+        private void InjectDependencies(PlaneConfiguration configuration, IExplosionService explosions, IVfxService vfx,
+            IScreenShakeService screenShake) {
+            _screenShake = screenShake;
             _settings = configuration.Damage;
             _explosions = explosions;
             _vfx = vfx;
@@ -44,8 +49,22 @@ namespace Features.PlaneModule {
             bool isEmpty = vehicle != null && vehicle == _empty.Vehicle;
             if (vehicle != _watched || isEmpty != _isWatchedEmpty)
                 Watch(vehicle, isEmpty);
-            if (vehicle != null && _loss.Ride == _plane.RideNumber && _loss.Lost != vehicle.Wings.Lost)
+            if (vehicle == null || _loss.Ride != _plane.RideNumber)
+                return;
+
+            if (_loss.Lost != vehicle.Wings.Lost)
                 ShowLoss(vehicle, _loss.Lost & ~vehicle.Wings.Lost);
+            vehicle.Wings.ShowWear(PlaneWingSides.Left, _loss.LeftWear / (float)byte.MaxValue, _settings);
+            vehicle.Wings.ShowWear(PlaneWingSides.Right, _loss.RightWear / (float)byte.MaxValue, _settings);
+            if (_loss.Lost != PlaneWingSides.None && isEmpty == false)
+                RunOut(vehicle, (float)(_loss.BurstTime - NetworkTime.time));
+        }
+
+        // An empty plane has its own time (EmptyPlane).
+        private void RunOut(PlaneVehicle vehicle, float secondsLeft) {
+            vehicle.Pops.Step(secondsLeft);
+            if (isServer && secondsLeft <= 0f)
+                ServerCrash(vehicle.transform.position);
         }
 
         private void Watch(PlaneVehicle vehicle, bool isEmpty) {
@@ -65,6 +84,8 @@ namespace Features.PlaneModule {
                 PlayLoss(vehicle, PlaneWingSides.Right);
 
             vehicle.LoseWings(lost, VelocityOf(vehicle), _settings);
+            if (isOwned)
+                _screenShake.Shake(_settings.WingLossShake);
         }
 
         private void PlayLoss(PlaneVehicle vehicle, PlaneWingSides side) {
@@ -131,8 +152,8 @@ namespace Features.PlaneModule {
                 rock.ServerDamage(rock.Health);
 
             TakeNewHealth();
-            if (_health.Damage(side, size, NetworkTime.time))
-                ServerLose(side);
+            bool isGone = _health.Damage(side, size, NetworkTime.time);
+            ServerSetLoss(isGone ? side : PlaneWingSides.None);
         }
 
         [Command]
@@ -143,7 +164,11 @@ namespace Features.PlaneModule {
 
         // The pilot who got out in time lives: their ride is over by then.
         [Command]
-        private void CmdCrash(Vector3 point) {
+        private void CmdCrash(Vector3 point) =>
+            ServerCrash(point);
+
+        [Server]
+        private void ServerCrash(Vector3 point) {
             if (_plane.IsRideOn == false || _plane.Vehicle == null)
                 return;
 
@@ -154,9 +179,24 @@ namespace Features.PlaneModule {
 
         [Server]
         private void ServerLose(PlaneWingSides side) {
-            PlaneWingSides lost = _loss.Ride == _plane.RideNumber ? _loss.Lost : PlaneWingSides.None;
-            _loss = new PlaneWingLoss { Ride = _plane.RideNumber, Lost = lost | side };
+            TakeNewHealth();
+            ServerSetLoss(side);
         }
+
+        // None: no more wings are lost, only the wear is new.
+        [Server]
+        private void ServerSetLoss(PlaneWingSides side) {
+            PlaneWingSides lost = _loss.Ride == _plane.RideNumber ? _loss.Lost : PlaneWingSides.None;
+            // The second wing does not put it off.
+            double burstTime = lost != PlaneWingSides.None ? _loss.BurstTime : NetworkTime.time + _settings.WingLossBurstSeconds;
+            _loss = new PlaneWingLoss {
+                Ride = _plane.RideNumber, Lost = lost | side, LeftWear = WearOf(PlaneWingSides.Left), RightWear = WearOf(PlaneWingSides.Right),
+                BurstTime = burstTime
+            };
+        }
+
+        private byte WearOf(PlaneWingSides side) =>
+            (byte)Mathf.RoundToInt(_health.WornShare(side) * byte.MaxValue);
 
         [Server]
         private void Shove(DiveAsteroidHealth rock) {

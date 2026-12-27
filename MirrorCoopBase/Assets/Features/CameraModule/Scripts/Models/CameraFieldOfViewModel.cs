@@ -6,6 +6,7 @@ namespace Features.CameraModule.Scripts.Models {
     public sealed class CameraFieldOfViewModel {
         private float _firstPersonFieldOfView;
         private float _speedWidening;
+        private float _vehicleWidening;
 
         public event Action OnChanged;
 
@@ -19,6 +20,18 @@ namespace Features.CameraModule.Scripts.Models {
                     return;
 
                 _speedWidening = value;
+                OnChanged?.Invoke();
+            }
+        }
+
+        // How much wider what the player flies in makes the view now, degrees (the plane's boost).
+        public float VehicleWidening {
+            get => _vehicleWidening;
+            set {
+                if (Math.Abs(_vehicleWidening - value) < 0.001f)
+                    return;
+
+                _vehicleWidening = value;
                 OnChanged?.Invoke();
             }
         }

@@ -5391,6 +5391,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5813019573677454141}
   - component: {fileID: 7102151820423524574}
+  - component: {fileID: 1313600389459538916}
   m_Layer: 0
   m_Name: GameHudWindow
   m_TagString: Untagged
@@ -5447,6 +5448,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3b1439183c5d1441b0b2b36596c2de9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _opacity: {fileID: 1313600389459538916}
+--- !u!225 &1313600389459538916
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6037941781309473173}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &6123229448136035690
 GameObject:
   m_ObjectHideFlags: 0

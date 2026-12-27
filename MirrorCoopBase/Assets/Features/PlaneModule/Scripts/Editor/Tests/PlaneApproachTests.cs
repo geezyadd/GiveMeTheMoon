@@ -55,6 +55,24 @@ namespace Features.PlaneModule.Editor.Tests {
             AssertNear(meeting, approach.PoseAt(_settings.ApproachSeconds).position, 0.01f);
         }
 
+        [Test]
+        public void WhenItClimbsOutAtTheNearestPlace_ThenItsHullStaysOffThePlayer() {
+            Vector3 meeting = new(0f, _settings.ClimbHeight, _settings.ClimbNearest);
+            PlaneApproach approach = new(new PlaneRide { Rotation = Quaternion.identity, PassOffset = meeting, IsClimbing = true, IsStanding = true },
+                _settings, FLIGHT_SPEED);
+            // The plane's middle line from the end of the tail to the nose, metres.
+            Vector3 tail = new(0f, 0.5f, -10.2f);
+            Vector3 nose = new(0f, 0f, 5.8f);
+            for (float time = 0f; time <= _settings.ApproachSeconds; time += STEP) {
+                Pose plane = approach.PoseAt(time);
+                for (float share = 0f; share <= 1f; share += 0.02f) {
+                    Vector3 hull = plane.position + plane.rotation * Vector3.Lerp(tail, nose, share);
+                    Vector3 player = Vector3.up * Mathf.Clamp(hull.y, -0.9f, 0.9f);
+                    Assert.Greater(Vector3.Distance(hull, player), 2.5f, $"at {time:F2} s");
+                }
+            }
+        }
+
         private PlaneApproach Approach(Vector3 velocity) =>
             new(new PlaneRide { Rotation = Quaternion.identity, PassOffset = Vector3.down * _settings.PassDistance, Velocity = velocity }, _settings, FLIGHT_SPEED);
 

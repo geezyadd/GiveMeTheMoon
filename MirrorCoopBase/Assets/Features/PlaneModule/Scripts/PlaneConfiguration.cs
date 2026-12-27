@@ -9,6 +9,7 @@ namespace Features.PlaneModule {
         [SerializeField] private PlaneFlightSettings _flight = new();
         [SerializeField] private PlaneRocketSettings _rockets = new();
         [SerializeField] private PlaneDamageSettings _damage = new();
+        [SerializeField] private PlaneBurstSettings _burst = new();
         [SerializeField] private PlaneDissolveSettings _dissolve = new();
         [Header("Aim")]
         [Tooltip("What the crosshair stops at.")]
@@ -27,6 +28,8 @@ namespace Features.PlaneModule {
         [Tooltip("How much above the plane's middle the camera looks, metres, so that the plane does not hide where it flies.")]
         [SerializeField] private float _viewHeight = 5f;
         [SerializeField] private PlaneViewLeanSettings _viewLean = new();
+        [SerializeField] private PlaneViewFollowSettings _viewFollow = new();
+        [SerializeField] private PlaneNearMissSettings _nearMiss = new();
         [Header("Network")]
         [Tooltip("The pilot sends the plane's pose this many times a second.")]
         [SerializeField, Min(1f)] private float _posesPerSecond = 20f;
@@ -40,6 +43,7 @@ namespace Features.PlaneModule {
         public PlaneFlightSettings Flight => _flight;
         public PlaneRocketSettings Rockets => _rockets;
         public PlaneDamageSettings Damage => _damage;
+        public PlaneBurstSettings Burst => _burst;
         public PlaneDissolveSettings Dissolve => _dissolve;
         public LayerMask AimLayers => _aimLayers;
         public float AimRange => _aimRange;
@@ -49,6 +53,8 @@ namespace Features.PlaneModule {
         public float ViewDistance => _viewDistance;
         public float ViewHeight => _viewHeight;
         public PlaneViewLeanSettings ViewLean => _viewLean;
+        public PlaneViewFollowSettings ViewFollow => _viewFollow;
+        public PlaneNearMissSettings NearMiss => _nearMiss;
         public float PoseInterval => 1f / _posesPerSecond;
         public float CopyCatchUpPerSecond => _copyCatchUpPerSecond;
         public float CopySnapDistance => _copySnapDistance;

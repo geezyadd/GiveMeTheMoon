@@ -12,6 +12,10 @@ namespace Features.PlaneModule {
         private Vector3 _lastForward;
         private Vector3 _up;
         private float _turnSpeed;
+        // Of the nose, degrees a second around this axis.
+        private Vector3 _turn;
+        private float _bankSpeed;
+        private float _boost;
 
         // How far it leans into the turn, degrees, plus to the left. The barrel roll is not in it.
         public float Bank { get; private set; }
@@ -31,27 +35,46 @@ namespace Features.PlaneModule {
             Quaternion level = Level(nextForward, wantedDirection, wantedUp, deltaTime);
             float wantedBank = Mathf.Clamp(-SidewaysDegrees(level, wantedDirection) * _settings.BankPerDegree,
                 -_settings.MaxBankDegrees, _settings.MaxBankDegrees);
-            Bank = Mathf.Lerp(Bank, wantedBank, 1f - Mathf.Exp(-_settings.BankPerSecond * deltaTime));
+            Bank = Mathf.SmoothDamp(Bank, wantedBank, ref _bankSpeed, 1f / _settings.BankPerSecond, Mathf.Infinity, deltaTime);
             return level * Quaternion.Euler(0f, 0f, Bank + _roll.Angle);
         }
 
+        private float BoostShare => Mathf.SmoothStep(0f, 1f, _boost);
+        private float MostTurnSpeed => _settings.TurnDegreesPerSecond * Mathf.Lerp(1f, _settings.BoostTurnShare, BoostShare);
+
+        // A step of the boost, held or let go: Turn and Drive go by it.
+        public void Boost(bool isHeld, float deltaTime) =>
+            _boost = Mathf.MoveTowards(_boost, isHeld ? 1f : 0f, deltaTime / (isHeld ? _settings.BoostUpSeconds : _settings.BoostDownSeconds));
+
         public Vector3 Drive(Vector3 velocity, Quaternion rotation, float deltaTime) =>
-            Vector3.MoveTowards(velocity, rotation * Vector3.forward * _settings.Speed, _settings.Acceleration * deltaTime);
+            Vector3.MoveTowards(velocity, rotation * Vector3.forward * Mathf.Lerp(_settings.Speed, _settings.BoostSpeed, BoostShare),
+                _settings.Acceleration * deltaTime);
 
         private Vector3 NextForward(Vector3 forward, Vector3 wantedDirection, Vector3 wantedUp, float deltaTime) {
             _loopLead.Follow(forward, wantedDirection, wantedUp);
             float left = Vector3.Angle(forward, wantedDirection);
             float wantedSpeed = _loopLead.IsAhead
-                ? _settings.TurnDegreesPerSecond
-                : Mathf.Min(_settings.TurnDegreesPerSecond, left * _settings.TurnEasePerSecond);
+                ? MostTurnSpeed
+                : Mathf.Min(MostTurnSpeed, left * _settings.TurnEasePerSecond);
             // It gathers speed, but never turns past the direction.
             _turnSpeed = Mathf.Min(wantedSpeed, _turnSpeed + _settings.TurnAcceleration * deltaTime);
-            float degrees = _turnSpeed * deltaTime;
-            if (_loopLead.IsAhead == false)
-                return Vector3.RotateTowards(forward, wantedDirection, degrees * Mathf.Deg2Rad, 0f);
+            Vector3 axis = _loopLead.IsAhead ? _loopLead.Axis : TurnAxis(forward, wantedDirection, wantedUp);
+            // The view thrown over to another side does not swing the nose there at once: the turn goes over to it.
+            _turn = Vector3.MoveTowards(Vector3.ProjectOnPlane(_turn, forward), axis * _turnSpeed,
+                _settings.TurnChangePerSecond * deltaTime);
+            Vector3 step = _turn * deltaTime;
+            if (_loopLead.IsAhead)
+                _loopLead.Turned(Vector3.Dot(step, axis));
+            return Quaternion.AngleAxis(step.magnitude, step) * forward;
+        }
 
-            _loopLead.Turned(degrees);
-            return Quaternion.AngleAxis(degrees, _loopLead.Axis) * forward;
+        private static Vector3 TurnAxis(Vector3 forward, Vector3 wantedDirection, Vector3 wantedUp) {
+            Vector3 axis = Vector3.Cross(forward, wantedDirection);
+            if (axis.sqrMagnitude > 1e-10f)
+                return axis.normalized;
+
+            // Straight ahead there is nothing to turn; right behind any side is as good.
+            return Vector3.Dot(forward, wantedDirection) > 0f ? Vector3.zero : Vector3.ProjectOnPlane(wantedUp, forward).normalized;
         }
 
         // The rotation without the bank and the roll. The up is carried along with the nose, so it has no flip at the

@@ -8,6 +8,8 @@ using Features.GrappleModule;
 using Features.PlayerBodyModule;
 using Features.PlayerLifeModule.Scripts;
 using Features.PlayerReplicaModule;
+using Features.ScreenShakeModule;
+using Features.VfxModule;
 using Features.WeaponModule.Scripts.Network;
 using Features.WeaponModule.Scripts.Parts.Delivery;
 using Mirror;
@@ -60,6 +62,8 @@ namespace Features.PlaneModule {
         private float _calledUntil;
         private float _nextPoseTime;
         private float _rollSide;
+        private bool _isBoosting;
+        private PlaneNearMiss _nearMiss;
 
         // On this peer the player flies a plane now; not while they get in or jump out.
         public bool IsInPlane => _phase == PlanePhase.Flying;
@@ -78,11 +82,13 @@ namespace Features.PlaneModule {
         [Inject]
         private void InjectDependencies(PlaneConfiguration configuration, GrappleConfiguration ropeLook, IGameCameraService cameras,
             PlayerActionLockModel actionLock, PlayerControlBlockModel controlBlock, CameraLookLockModel lookLock,
-            IShotDeliveryContext shotDelivery) {
+            IShotDeliveryContext shotDelivery, ScreenShakeModel screenShake,
+            CameraFieldOfViewModel fieldOfView, IScreenShakeService shakes, IVfxService vfx) {
+            _nearMiss = new PlaneNearMiss(configuration.NearMiss, configuration.AimLayers, vfx, shakes);
             _shotDelivery = shotDelivery;
             _configuration = configuration;
             _ropeLook = ropeLook;
-            _view = new LocalPlaneView(cameras, actionLock, lookLock);
+            _view = new LocalPlaneView(cameras, actionLock, lookLock, screenShake, fieldOfView);
             _lock = new PlaneControlLock(controlBlock, actionLock, lookLock);
         }
 
@@ -100,6 +106,8 @@ namespace Features.PlaneModule {
             _bodyChannel.OnPlaced -= OnPlacedByServer;
             _bodyChannel.OnShifted -= OnShifted;
             _lock?.Set(false);
+            if (isOwned)
+                _view?.Discard();
             _pilot?.Discard();
             _return?.End();
             if (_vehicle != null)
@@ -131,6 +139,9 @@ namespace Features.PlaneModule {
         // The barrel roll the pilot holds: -1 left, 1 right, 0 none.
         public void OwnerRoll(float side) =>
             _rollSide = side;
+
+        public void OwnerBoost(bool isHeld) =>
+            _isBoosting = isHeld;
 
         public void OwnerLeave() =>
             CmdLeave();
@@ -199,6 +210,8 @@ namespace Features.PlaneModule {
             if (_phase == PlanePhase.Flying)
                 ShowFlight();
             if (isOwned)
+                _view.Widen(Vehicle != null ? _vehicle.Look.BoostShare : 0f);
+            if (isOwned)
                 _lock.Set(_phase == PlanePhase.Boarding || _phase == PlanePhase.JumpingOut
                           || _phase == PlanePhase.None && Time.time < _calledUntil);
         }
@@ -207,7 +220,8 @@ namespace Features.PlaneModule {
             if (IsInPlane == false || isOwned == false || _vehicle == null)
                 return;
 
-            _vehicle.Fly(_view.Rotation, _rollSide, Time.fixedDeltaTime);
+            _vehicle.Fly(_view.Rotation, _rollSide, _isBoosting, Time.fixedDeltaTime);
+            _nearMiss.Step(_vehicle.Body, _vehicle.Velocity);
             SendPose();
         }
 
@@ -239,6 +253,8 @@ namespace Features.PlaneModule {
                 _pilot.StepBoarding(RideSeconds, _ride.IsStanding, _approach.Drift(RideSeconds - _begunAt), _vehicle);
             else
                 _pilot.StepFlying(_vehicle);
+            if (isOwned && IsInPlane && _view.IsOn)
+                _view.Follow(_vehicle);
         }
 
         private void Begin() {
@@ -291,6 +307,7 @@ namespace Features.PlaneModule {
         }
 
         private void ShowFlight() {
+            _vehicle.Look.BoostShare = _configuration.Flight.BoostShareAt((isOwned ? _vehicle.ShownVelocity : PlaneVelocity).magnitude);
             if (isOwned) {
                 _vehicle.Arms.AimAt(_crosshair.GetPoint(_view.Eye, _vehicle.transform.position));
                 if (_vehicle.IsSpiralling && _view.IsFixed == false)
@@ -339,6 +356,7 @@ namespace Features.PlaneModule {
 
             _view.StepExitShot(_viewedEmpty, transform.position + _hipsFromBody, isOffPlane);
             _view.Lean(0f, 0f);
+            _view.Move(_viewedEmpty);
             if (_view.IsOn && _view.IsExitShotOver)
                 _view.End();
         }
@@ -356,7 +374,7 @@ namespace Features.PlaneModule {
                 : Vector3.zero;
             PlaneVehicle vehicle = _vehicle;
             if (vehicle != null && _ride.HasCrashed && IsInPlane)
-                vehicle.Wings.Burst(PlaneVelocity, _configuration.Damage);
+                vehicle.ShowBurst(PlaneVelocity, _configuration);
 
             EndView();
             LeavePlane();
