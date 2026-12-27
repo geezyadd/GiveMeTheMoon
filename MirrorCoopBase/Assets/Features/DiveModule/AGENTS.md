@@ -645,6 +645,7 @@ ones left thrown out at 18 m/s and still after about 1 s. Not checked: a throw b
 One huge light far behind the rocks, only to be looked at: it glows where the scene's sun is and spreads softly through all the
 distance; the rocks and the planet's remains cut long shadows into it, away from its middle. A thing takes the more of it the farther it is: a rock being drilled stays clear. The object `BackdropSunRays`
 in `DiveScene`: a full-screen mesh (`Meshes/BackdropScreen`) with the material and shader of the same name, it follows the scene's sun.
+Since 2026-12-27 `MenuScene` and `LobbyScene` have the same object with the same material, so a change on the material shows in all three.
 **On by default** since 2026-12-25 (was off): checkbox "Light behind the rocks" in the debug window's Flight section, for this peer only
 (`DiveBackdropLightModel`, shown by `DiveBackdropLight` on the object); a build without the debug window always has it.
 Tuning, on the material: `Strength`, `Color`, `Core Color`, `Core Size`; `Spread` (how far it goes from the middle, degrees), `Ambient` (the light in all

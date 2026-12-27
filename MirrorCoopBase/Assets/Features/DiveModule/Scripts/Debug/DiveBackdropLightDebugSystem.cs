@@ -8,7 +8,7 @@ namespace Features.DiveModule.Debugging {
     // Debug only: the debug window's "Light behind the rocks" checkbox. For this peer only.
     public sealed class DiveBackdropLightDebugSystem : IInitializable, IDisposable {
         private const string LABEL = "Light behind the rocks";
-        private const string DESCRIPTION = "On: one huge soft light far behind the rocks, which cut long shadows into it. Seen in the dive. For you only.";
+        private const string DESCRIPTION = "On: one huge soft light far behind the rocks, which cut long shadows into it. Seen in the menu, the lobby and the dive. For you only.";
 
         private readonly IDebugActionRegistry _debugActionRegistry;
         private readonly DiveBackdropLightModel _model;
