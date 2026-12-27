@@ -52,8 +52,8 @@ tile, hint or tutorial step yet.
 - **Jumping out** (2.05 s, `PlaneJumpMotion`): the whole clip, which holds a rail and climbs over it, is played on the plane:
   `Climb Out Offset` puts the clip's rail on the edge of the cabin (measured: the hands are 0.4 m left of and 0.22 m above the
   hips). A change of the plane's size or `Seat` needs a new offset. The player leaves the plane only at 1.5 s, past its side, and
-  loses its speed over 0.8 s. Something in the way ends the jump early, but only then: before that the plane and the player go
-  through things. The body wakes in the figure's last pose (`AnimatedPoseSampler.TakeOver`), but from a standstill: for 0.3 s the
+  loses its speed over 0.8 s. Something in the way ends the jump early, but only then: before that the player goes
+  through things (the plane does not, see "What it flies into"). The body wakes in the figure's last pose (`AnimatedPoseSampler.TakeOver`), but from a standstill: for 0.3 s the
   figure stays in sight and eases into it (`PlaneBodyReturn`), and the view flies on with it (`RagdollEyeSteadier.GlideOn`).
 - The camera only moves over on the exit and does not turn: the player's own look follows the plane's view
   (`CameraLookDriver`), and `ShipCamera` blends with `IgnoreTarget`; without it Cinemachine turned the view by 50 degrees and back.
@@ -66,7 +66,43 @@ tile, hint or tutorial step yet.
   10 m at 8 m/s). Any number of them; they do not slow it down. A player stuck behind a rock tears the rope off
   once it stretches 25 m. Once the pilot leaves, the ropes let go and the towed fly on by
   their speed.
-- A plane that hits a rock stops against it and flies on once turned away; there is no damage.
+## What it flies into
+The pilot's peer finds the hits (`PlaneVehicle.Touched`), `PlaneDamage` (on `DummyPlayer`) sorts them by `PlaneHitRule` and tells the
+server. Numbers: `Damage` in the configuration (`PlaneDamageSettings`).
+- **A small rock** (up to 6 m; an unbreakable rock or prop up to 3.5 m): the plane goes on through it at full speed. The rock breaks
+  whole (`DiveAsteroidHealth.ServerDamage`), an unbreakable one is shoved aside. The wing on that side loses 9 of its 100 health a
+  metre of the rock (`PlaneWingHealth`, server only, shown nowhere on purpose); the pieces do no more damage for 0.3 s.
+- **Something big** (a bigger rock or prop, the planet's remains, a platform) flown straight into (12 m/s or more toward the surface):
+  hit with the fuselage, the plane blows up and the pilot dies (`DamageType.Crash`); hit with a wing, that wing comes off at
+  once. Slower than that the plane scrapes along. Players, items and other planes are only bumped into.
+- **A pilot who pressed the leave key in time lives.** From the key on nobody steers the plane, but it stays a physical body
+  (`EmptyPlane`, on `DummyPlayer`): the server flies it and sorts its hits by the same rules. Flown straight into something big it blows
+  up, having hit nothing it blows up by itself `Fly Away Seconds` (4 s) after the key; its wings fly off. A pilot still climbing
+  out then is thrown back with `Blown Off Share` of its speed and lives. The other peers fly their own planes without
+  collisions; after a bump they follow the server's poses. A new call blows up the player's last plane if it still flies.
+- **Without a wing** (`PlaneWingLoss`, synced for the ride) the plane rolls over to the lost side while its nose pulls up
+  (`PlaneSpiral`): a corkscrew nobody steers. The view gets behind the plane and turns with it, the mouse is locked
+  (`LocalPlaneView.FixTo`, `PlaneViewHold`), so on the screen the plane is still and the world goes round. The guns still work;
+  the rocket went with its wing. On the jump the plane spins on with the pilot climbing out of it, and the
+  camera glides in to the left of the cabin and stays there, fixed to the plane (`PlaneExitShot`; `Exit Shot ...` numbers).
+  From the push-off it flies on beside the player and comes level while the plane passes it (`PlaneJumpShot`, 1.2 s, a little
+  longer than the jump); then it goes over to the player's own view.
+- After an explosion the wings keep the whole speed of the plane and lose only a tenth of it a second (`Burst Speed Share`,
+  `Burst Slow Down`); a wing lost in flight slows down faster and falls behind. A wing bounces off what is in its way
+  (`PlaneDebrisMotion`).
+- A lost wing leaves smoke (`PlaneSmoke`, `GameResources/Prefabs/PlaneSmoke.prefab`, the explosion's blobs): out of the stub on the
+  plane until it blows up; what is in the air then thins out by itself. The torn off wing itself does not smoke.
+- The lost wing (`PlaneWing`) is only seen, each peer has its own: it tumbles away weightless and dissolves, gone after 5 s (was 8). It has no
+  collider, so it is not one of the ship's overboard items.
+- The wings are pieces of their own: `GameResources/Models/EmeraldZeroParts.fbx`, cut in Blender from the pack's model 1.3 m from the
+  middle along a torn line; the stubs stay on the fuselage. The torn faces are the second material, `PlaneTorn`.
+
+## Dissolve
+The called plane appears and its torn off wings go away through `PlaneDissolve`: holes with a glowing edge (`Dissolve Lit`, `Dissolve.hlsl`,
+a copy of the pipeline's Lit like `ViewFadeLit`). Numbers: `Dissolve` in the configuration. It takes 0.5 s from the call, behind
+the player's back: the plane comes into their view (about 0.7 s) already whole, only the crew sees it appear. The dissolving materials (`Materials/Dissolve`) are worn only meanwhile; every material
+of the plane needs its own there and in the list (`PlaneDissolveTests`): change a material, change its copy too. The colour, the size
+of the holes and the width of the edge are on those copies.
 
 ## Weapons
 - **Machine gun**: `PlayerPlane` gives `PlaneArms` to `WeaponHolderSync` on every peer (`Equip` / `Unequip`), which fires it like any
@@ -83,12 +119,13 @@ tile, hint or tutorial step yet.
 ## Data
 - `PlaneConfiguration_Default`: the vehicle, the flight, the rockets, the aim, getting in and out, the view, the network.
 - `GameResources/Prefabs/EmeraldZeroPlane`: the root is scaled by 1.76, like the hero's model (16 x 21 m; was 9 x 12 until later on 2026-12-27; `ViewAnchor` is scaled back, so the view's numbers stay metres), simple colliders
-  (body, wing, tail), no LODs. It replaced the first plane (NorthMail) on 2026-12-27.
+  (body, stubs, each wing, tail), no LODs. It replaced the first plane (NorthMail) on 2026-12-27.
 - `GameResources/Materials`: URP Lit, opaque and glass. `GameResources/Weapons`: the gun, its feel, the rocket, its blast.
 - The model and textures are in `Assets/Global/Packages/PLX/EmeraldZero` (the pack's editor installer is left out).
 
 ## Tests and limits
 - `PlaneFlightTests` (`Features.PlaneModule.Editor.Tests`): the turn and the bank;
   `PlaneApproachTests`: the way in;
+  `PlaneDamageTests`: what a hit does, the wings' health, the corkscrew, the view going over to the plane;
   `PlaneRollTests`: the spin and the return; `PlaneViewLeanTests`: the view's lean; `PlaneArmsRuleTests`: the aim's limit and the blast's damage by distance.
 - Checked in Play mode on the host only: getting in, a 90 degree turn, a crash into a rock, leaving, the gun and the rockets breaking rocks. Not checked with two players.

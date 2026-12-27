@@ -51,7 +51,7 @@ namespace Features.PlaneModule {
         // The pilot holds the button: a rocket whenever the last one is long enough ago.
         public void OwnerFire() {
             PlaneArms arms = _plane.Arms;
-            if (arms == null || Time.time < _nextShotTime)
+            if (arms == null || arms.RocketRack.HasRockets == false || Time.time < _nextShotTime)
                 return;
 
             _nextShotTime = Time.time + _settings.SecondsBetweenShots;

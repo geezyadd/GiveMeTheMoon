@@ -9,6 +9,10 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 1210166947532170968, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
+      propertyPath: FollowOffset.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1210166947532170968, guid: e95aa210c0b374740be7e49bdbb25eec, type: 3}
       propertyPath: FollowOffset.y
       value: 0
       objectReference: {fileID: 0}

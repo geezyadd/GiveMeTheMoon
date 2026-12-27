@@ -17,6 +17,7 @@
         "Features.PlayerLifeModule",
         "Features.PlayerReplicaModule",
         "Features.ShipModule",
+        "Features.VfxModule",
         "Features.WeaponModule",
         "Features.WeaponModule.Contracts",
         "FMODUnity",

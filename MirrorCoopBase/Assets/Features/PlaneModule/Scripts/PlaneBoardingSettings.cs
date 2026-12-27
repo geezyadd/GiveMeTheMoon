@@ -70,7 +70,7 @@ namespace Features.PlaneModule {
         [SerializeField, Min(0.01f)] private float _slowDownSeconds = 0.8f;
         [Tooltip("The jump ends early at something this near to the player, metres.")]
         [SerializeField, Min(0f)] private float _jumpBodyRadius = 0.8f;
-        [Tooltip("The empty plane flies on this long, seconds.")]
+        [Tooltip("The empty plane blows up this long after the leave key if it has hit nothing, seconds.")]
         [SerializeField, Min(0f)] private float _flyAwaySeconds = 4f;
         [Header("View")]
         [Tooltip("The camera stays with the player up to this share of the hop, then moves off to the plane's view.")]

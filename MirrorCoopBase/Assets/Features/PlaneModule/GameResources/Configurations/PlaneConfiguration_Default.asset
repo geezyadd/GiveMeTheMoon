@@ -64,6 +64,50 @@ MonoBehaviour:
         Data3: -485504593
         Data4: 69321797
       Path: event:/Weapon/rocket_launch
+  _damage:
+    _smallRockSize: 6
+    _smallUnbreakableSize: 3.5
+    _directHitSpeed: 12
+    _shoveShare: 0.6
+    _crashExplosion: {fileID: 11400000, guid: 05711f9ecbf9a9343833e7069b1bdd48, type: 2}
+    _wingHealth: 100
+    _wingDamagePerMetre: 9
+    _wingSafeSeconds: 0.3
+    _wingLossEffect: {fileID: 11400000, guid: 8b0dae94962fa2245b7f8d257f0027c8, type: 2}
+    _wingLossEffectScale: 0.4
+    _wingThrowSpeed: 16
+    _wingTumbleDegrees: 220
+    _wingSeconds: 5
+    _wingSlowDown: 0.6
+    _burstSpeedShare: 1
+    _burstSlowDown: 0.1
+    _blownOffShare: 0.25
+    _spiralRollDegrees: 130
+    _spiralPitchDegrees: 70
+    _spiralBuildUpSeconds: 1.2
+    _spiralViewSeconds: 0.7
+    _exitShotEye: {x: -4.9, y: 2.6, z: -2.6}
+    _exitShotTarget: {x: -0.5, y: 1, z: 0.4}
+    _exitShotSeconds: 0.8
+    _exitShotSettleSeconds: 1.2
+  _dissolve:
+    _appearSeconds: 0.5
+    _vanishSeconds: 1.5
+    _materials:
+    - Usual: {fileID: 2100000, guid: e1f43314b1e849d40a8cda9163ac760a, type: 2}
+      Dissolving: {fileID: 2100000, guid: 525cdfb35e36fdd4a9c722a2fc1aba1f, type: 2}
+    - Usual: {fileID: 2100000, guid: 78b5855b6571ffc448617a331066241f, type: 2}
+      Dissolving: {fileID: 2100000, guid: d7774850817006241a4946d275088720, type: 2}
+    - Usual: {fileID: 2100000, guid: 8eae41483a7091b48a76bc402990cd8a, type: 2}
+      Dissolving: {fileID: 2100000, guid: a7241ebf924c4ce4f9c5a07c343f84eb, type: 2}
+    - Usual: {fileID: 2100000, guid: be04f0d18df01a84face2fcc56d9314c, type: 2}
+      Dissolving: {fileID: 2100000, guid: 77011da7f333ff24784085cf6b5ffbd3, type: 2}
+    - Usual: {fileID: 2100000, guid: 526f2a0435f9dc046a0cd76b3debd53d, type: 2}
+      Dissolving: {fileID: 2100000, guid: 565b7d0541d0f09448b61db23e2b0c1d, type: 2}
+    - Usual: {fileID: 2100000, guid: bbde2048883863a4990cb388f51f9816, type: 2}
+      Dissolving: {fileID: 2100000, guid: e5e369c9f6c4d3b4e900426f78eb192c, type: 2}
+    - Usual: {fileID: 2100000, guid: 913c0e927c9b11c4faa6574b4faee3ea, type: 2}
+      Dissolving: {fileID: 2100000, guid: e42d6d707b5c69f45964a171a7020bff, type: 2}
   _aimLayers:
     serializedVersion: 2
     m_Bits: 833

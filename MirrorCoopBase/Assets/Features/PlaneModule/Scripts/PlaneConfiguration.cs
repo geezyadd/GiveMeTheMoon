@@ -8,6 +8,8 @@ namespace Features.PlaneModule {
         [SerializeField] private PlanePilotFigure _pilotPrefab;
         [SerializeField] private PlaneFlightSettings _flight = new();
         [SerializeField] private PlaneRocketSettings _rockets = new();
+        [SerializeField] private PlaneDamageSettings _damage = new();
+        [SerializeField] private PlaneDissolveSettings _dissolve = new();
         [Header("Aim")]
         [Tooltip("What the crosshair stops at.")]
         [SerializeField] private LayerMask _aimLayers = 833;
@@ -37,6 +39,8 @@ namespace Features.PlaneModule {
         public PlanePilotFigure PilotPrefab => _pilotPrefab;
         public PlaneFlightSettings Flight => _flight;
         public PlaneRocketSettings Rockets => _rockets;
+        public PlaneDamageSettings Damage => _damage;
+        public PlaneDissolveSettings Dissolve => _dissolve;
         public LayerMask AimLayers => _aimLayers;
         public float AimRange => _aimRange;
         public float AimStartAhead => _aimStartAhead;

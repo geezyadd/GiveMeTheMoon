@@ -42,6 +42,9 @@ namespace Features.PlaneModule {
 
         // The player's speed at the end of the jump; what their body goes on with.
         public Vector3 Velocity { get; private set; }
+        public Vector3 Hips => _figure.Hips;
+        // In the jump: no longer on the plane.
+        public bool IsOffPlane => _jump != null && _jumped > _settings.LeaveSeconds;
 
         public PlanePilot(PlanePilotFigure prefab, PlaneBoardingSettings settings, GrappleConfiguration ropeLook, PlaneSeat seat,
             PlayerRagdollBody body, ShownBodyMotion shown, Transform capsule, Vector3 eyeShift, bool isStanding, LayerMask solid) {
@@ -146,7 +149,7 @@ namespace Features.PlaneModule {
             _figure.KeepShown(Time.deltaTime);
         }
 
-        // The plane flies on straight with this velocity; this share of it is left to the player at the end, who comes upright
+        // The plane flies on with this velocity; this share of it is left to the player at the end, who comes upright
         // facing that way.
         public void BeginJump(PlaneVehicle vehicle, Vector3 velocity, float exitShare, float yaw) {
             _jump = new PlaneJumpMotion(_settings, vehicle, velocity, exitShare, yaw);
@@ -165,7 +168,8 @@ namespace Features.PlaneModule {
             _figure.KeepShown(deltaTime);
             Vector3 way = _figure.Hips - before;
             if (_jumped > _settings.LeaveSeconds && Physics.SphereCast(before, _settings.JumpBodyRadius, way.normalized,
-                    out RaycastHit hit, way.magnitude, _solid, QueryTriggerInteraction.Ignore)) {
+                    out RaycastHit hit, way.magnitude, _solid, QueryTriggerInteraction.Ignore)
+                && hit.collider.GetComponentInParent<PlaneVehicle>() == null) {
                 Velocity = Vector3.ProjectOnPlane(Velocity, hit.normal) * _exitShare;
                 KeepBody(before + way.normalized * hit.distance);
                 return true;

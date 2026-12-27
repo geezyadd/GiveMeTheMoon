@@ -8,6 +8,8 @@ namespace Features.PlaneModule {
         public bool IsOn;
         // Ended by the pilot, who jumps out; otherwise the ride just stops (a death, a respawn).
         public bool HasJumpedOut;
+        // The plane flew into something big; its pilot is dead.
+        public bool HasCrashed;
         // On the server's clock.
         public double StartTime;
         // The player as they called it: where, how they drifted, whether they stood on something.

@@ -10,13 +10,18 @@ namespace Features.PlaneModule {
         [SerializeField, Min(0f)] private float _emptySeconds = 0.6f;
 
         private float[] _emptyLeft;
+        private bool[] _isGone;
 
-        private void Awake() =>
+        public bool HasRockets => IndexOf(0) >= 0;
+
+        private void Awake() {
             _emptyLeft = new float[_rockets.Length];
+            _isGone = new bool[_rockets.Length];
+        }
 
         private void Update() {
             for (int i = 0; i < _rockets.Length; i++) {
-                if (_emptyLeft[i] <= 0f)
+                if (_isGone[i] || _emptyLeft[i] <= 0f)
                     continue;
 
                 _emptyLeft[i] -= Time.deltaTime;
@@ -26,12 +31,33 @@ namespace Features.PlaneModule {
         }
 
         public Vector3 GetOrigin(int shot) =>
-            _rockets[shot % _rockets.Length].position;
+            _rockets[IndexOf(shot)].position;
 
         public void Launch(int shot) {
-            int index = shot % _rockets.Length;
+            int index = IndexOf(shot);
+            if (index < 0)
+                return;
+
             _rockets[index].gameObject.SetActive(false);
             _emptyLeft[index] = _emptySeconds;
+        }
+
+        // Its wing is gone and takes the rocket along; the others are launched in its turn.
+        public void Remove(Transform rocket) {
+            int index = System.Array.IndexOf(_rockets, rocket);
+            if (index >= 0)
+                _isGone[index] = true;
+        }
+
+        // The rocket this shot is, or the next one still there; -1 with none left.
+        private int IndexOf(int shot) {
+            for (int i = 0; i < _rockets.Length; i++) {
+                int index = (shot + i) % _rockets.Length;
+                if (_isGone[index] == false)
+                    return index;
+            }
+
+            return -1;
         }
     }
 }

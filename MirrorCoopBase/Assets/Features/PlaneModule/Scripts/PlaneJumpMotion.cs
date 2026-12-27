@@ -6,9 +6,9 @@ namespace Features.PlaneModule {
     public sealed class PlaneJumpMotion {
         private readonly PlaneBoardingSettings _settings;
         private readonly PlaneVehicle _plane;
-        private readonly Quaternion _planeRotation;
-        private readonly Quaternion _landRotation;
-        private readonly Vector3 _planeVelocity;
+        private Quaternion _planeRotation;
+        private Quaternion _landRotation;
+        private Vector3 _planeVelocity;
         private readonly float _exitShare;
         private Vector3 _hips;
 
@@ -28,6 +28,12 @@ namespace Features.PlaneModule {
         public Pose Step(float seconds, float deltaTime) {
             float flown = seconds - _settings.LeaveSeconds;
             if (flown < 0f && _plane != null) {
+                _planeRotation = _plane.transform.rotation;
+                _planeVelocity = _plane.FlyAwayVelocity;
+                // A spinning plane has turned them meanwhile: they come upright facing where it flies.
+                if (_plane.IsSpirallingAway)
+                    _landRotation = Quaternion.Euler(0f, _planeRotation.eulerAngles.y, 0f);
+
                 float climbed = Mathf.SmoothStep(0f, 1f, seconds / _settings.ClimbOutSeconds);
                 _hips = _plane.Seat.position + _planeRotation * (_settings.ClimbOutOffset * climbed);
                 return new Pose(_hips, _planeRotation);
