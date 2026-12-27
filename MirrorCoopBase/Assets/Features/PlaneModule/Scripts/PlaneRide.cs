@@ -12,6 +12,9 @@ namespace Features.PlaneModule {
         public bool HasCrashed;
         // On the server's clock.
         public double StartTime;
+        public double EndTime;
+        // How long the player may fly, counted from the cabin.
+        public float FlightSeconds;
         // The player as they called it: where, how they drifted, whether they stood on something.
         public Vector3 Position;
         public Vector3 Velocity;

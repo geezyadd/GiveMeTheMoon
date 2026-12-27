@@ -6,6 +6,7 @@ namespace Features.PlaneModule {
     public sealed class PlaneConfiguration : ScriptableObject {
         [SerializeField] private PlaneVehicle _vehiclePrefab;
         [SerializeField] private PlanePilotFigure _pilotPrefab;
+        [SerializeField] private PlaneSkillSettings _skill = new();
         [SerializeField] private PlaneFlightSettings _flight = new();
         [SerializeField] private PlaneRocketSettings _rockets = new();
         [SerializeField] private PlaneDamageSettings _damage = new();
@@ -40,6 +41,7 @@ namespace Features.PlaneModule {
 
         public PlaneVehicle VehiclePrefab => _vehiclePrefab;
         public PlanePilotFigure PilotPrefab => _pilotPrefab;
+        public PlaneSkillSettings Skill => _skill;
         public PlaneFlightSettings Flight => _flight;
         public PlaneRocketSettings Rockets => _rockets;
         public PlaneDamageSettings Damage => _damage;

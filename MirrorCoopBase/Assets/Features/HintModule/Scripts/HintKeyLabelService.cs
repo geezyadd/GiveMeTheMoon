@@ -13,6 +13,9 @@ namespace Features.HintModule {
         private const string MIDDLE_MOUSE_PATH = "<Mouse>/middleButton";
         private const string MOUSE_MOVE_PATH = "<Mouse>/delta";
 
+        private const string LEFT_SHIFT_PATH = "<Keyboard>/leftShift";
+
+        private static readonly string[] SIDE_PARTS = { "left", "right" };
         private static readonly string[] MOVE_PARTS = { "up", "left", "down", "right" };
 
         private readonly InputActions _inputActions;
@@ -33,7 +36,9 @@ namespace Features.HintModule {
                 HintInput.Ability2 => ReadLabel(_inputActions.MovementMap.Ability2),
                 HintInput.Ability3 => ReadLabel(_inputActions.MovementMap.Ability3),
                 HintInput.Look => ReadLabel(_inputActions.MovementMap.Look),
-                HintInput.Move => ReadMoveLabel(_inputActions.MovementMap.Movement),
+                HintInput.Move => ReadPartsLabel(_inputActions.MovementMap.Movement, MOVE_PARTS),
+                HintInput.Sides => ReadPartsLabel(_inputActions.MovementMap.Movement, SIDE_PARTS),
+                HintInput.Sprint => ReadLabel(_inputActions.MovementMap.Sprint),
                 _ => throw new ArgumentOutOfRangeException(nameof(input), input, "No key label for this hint input.")
             };
 
@@ -42,9 +47,9 @@ namespace Features.HintModule {
             return bindingIndex < 0 ? string.Empty : ToLabel(action.bindings[bindingIndex].effectivePath);
         }
 
-        // The four move keys as one word.
-        private static string ReadMoveLabel(InputAction action) =>
-            string.Concat(MOVE_PARTS.Select(part => ReadPartLabel(action, part)));
+        // Several of the move keys as one word.
+        private static string ReadPartsLabel(InputAction action, string[] parts) =>
+            string.Concat(parts.Select(part => ReadPartLabel(action, part)));
 
         private static string ReadPartLabel(InputAction action, string part) {
             int bindingIndex = action.bindings.IndexOf(binding => binding.isPartOfComposite && binding.name == part);
@@ -57,6 +62,7 @@ namespace Features.HintModule {
                 RIGHT_MOUSE_PATH => "RMB",
                 MIDDLE_MOUSE_PATH => "MMB",
                 MOUSE_MOVE_PATH => "MOUSE",
+                LEFT_SHIFT_PATH => "SHIFT",
                 _ => path.Substring(path.LastIndexOf('/') + 1).ToUpperInvariant()
             };
     }

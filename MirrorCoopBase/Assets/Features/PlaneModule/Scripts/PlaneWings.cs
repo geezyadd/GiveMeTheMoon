@@ -83,7 +83,9 @@ namespace Features.PlaneModule {
             PlaneBurstSettings burst) {
             Vector3 thrown = (transform.right * side + transform.up * 0.5f - transform.forward * 0.2f).normalized * settings.WingThrowSpeed;
             Vector3 tumble = (transform.forward * side - transform.right * 0.6f + transform.up * (side * 0.4f)).normalized * settings.WingTumbleDegrees;
-            _rocketRack.Remove(wing.Rocket);
+            foreach (Transform rocket in wing.Rockets)
+                _rocketRack.Remove(rocket);
+
             wing.BreakOff(new PlaneDebrisMotion(planeVelocity + thrown, tumble, slowDown, _solid),
                 burst != null ? new PlaneBurstPace(burst) : null, settings.WingSeconds, _dissolve);
         }

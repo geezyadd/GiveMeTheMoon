@@ -30,13 +30,11 @@ namespace Features.AbilityModule {
         public override void OnStartLocalPlayer() {
             _inputService.Ability1.Performed += UseFirst;
             _inputService.Ability2.Performed += UseSecond;
-            _inputService.Ability3.Performed += UseThird;
         }
 
         public override void OnStopLocalPlayer() {
             _inputService.Ability1.Performed -= UseFirst;
             _inputService.Ability2.Performed -= UseSecond;
-            _inputService.Ability3.Performed -= UseThird;
         }
 
         private void UseFirst() =>
@@ -44,9 +42,6 @@ namespace Features.AbilityModule {
 
         private void UseSecond() =>
             Use(1);
-
-        private void UseThird() =>
-            Use(2);
 
         private void Use(int slot) {
             if (_playerControlBlockModel.IsBlocked || _actionLock.IsLocked || _movable.IsHeld || _movable.IsKnockedDown)

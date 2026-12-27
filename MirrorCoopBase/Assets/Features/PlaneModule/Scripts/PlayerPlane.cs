@@ -5,10 +5,12 @@ using Features.CharacterMovableModule.Scripts.Models;
 using Features.FloatingControllerModule;
 using Features.GrabModule.Scripts;
 using Features.GrappleModule;
+using Features.HintModule.Contracts;
 using Features.PlayerBodyModule;
 using Features.PlayerLifeModule.Scripts;
 using Features.PlayerReplicaModule;
 using Features.ScreenShakeModule;
+using Features.UpgradeModule;
 using Features.VfxModule;
 using Features.WeaponModule.Scripts.Network;
 using Features.WeaponModule.Scripts.Parts.Delivery;
@@ -25,6 +27,8 @@ namespace Features.PlaneModule {
         // A call the server did not answer by then was refused.
         private const float CallTimeoutSeconds = 1.5f;
         private const float LateFrameSeconds = 0.1f;
+        // The server takes a call this much before the cooldown is over: messages do not arrive evenly.
+        private const float EarlySeconds = 0.3f;
 
         [SerializeField] private CharacterMovableBase _movable;
         [SerializeField] private FloatingController _floating;
@@ -39,6 +43,8 @@ namespace Features.PlaneModule {
         private PlaneConfiguration _configuration;
         private GrappleConfiguration _ropeLook;
         private LocalPlaneView _view;
+        private LocalPlaneSkill _skill;
+        private PlayerUpgrades _upgrades;
         private PlaneControlLock _lock;
         private IShotDeliveryContext _shotDelivery;
         private PlaneCrosshairAim _crosshair;
@@ -75,6 +81,9 @@ namespace Features.PlaneModule {
         public Vector3 PlaneVelocity => isOwned ? _vehicle.Velocity : _copy.Velocity;
         public byte RideNumber => _ride.Number;
         public bool IsRideOn => _ride.IsOn;
+        private float FlightSeconds => _upgrades.ValueOf(_configuration.Skill.TimeUpgrade);
+        // Bought, and the cooldown is over.
+        public bool IsReady => FlightSeconds > 0f && NetworkTime.time >= PlaneRideRule.ReadyAt(_ride, _configuration.Skill.CooldownSeconds);
 
         private bool IsAble => _life.LifeState == PlayerLifeState.Alive && _life.IsFainted == false;
         private float RideSeconds => Mathf.Max(0f, (float)(NetworkTime.time - _ride.StartTime));
@@ -83,7 +92,9 @@ namespace Features.PlaneModule {
         private void InjectDependencies(PlaneConfiguration configuration, GrappleConfiguration ropeLook, IGameCameraService cameras,
             PlayerActionLockModel actionLock, PlayerControlBlockModel controlBlock, CameraLookLockModel lookLock,
             IShotDeliveryContext shotDelivery, ScreenShakeModel screenShake,
-            CameraFieldOfViewModel fieldOfView, IScreenShakeService shakes, IVfxService vfx) {
+            CameraFieldOfViewModel fieldOfView, IScreenShakeService shakes, IVfxService vfx, LocalPlaneSkillModel skill, FlightHintModel hints) {
+            _upgrades = GetComponent<PlayerUpgrades>();
+            _skill = new LocalPlaneSkill(configuration, skill, hints, _upgrades);
             _nearMiss = new PlaneNearMiss(configuration.NearMiss, configuration.AimLayers, vfx, shakes);
             _shotDelivery = shotDelivery;
             _configuration = configuration;
@@ -121,6 +132,8 @@ namespace Features.PlaneModule {
             EndView();
             FinishReturn();
             _lock?.Set(false);
+            if (isOwned)
+                _skill?.End();
         }
 
         // The owner: the plane comes from behind along this direction. The controls are off from this moment.
@@ -148,7 +161,8 @@ namespace Features.PlaneModule {
 
         [Command]
         private void CmdBoard(PlaneRide call) {
-            if (_ride.IsOn || _phase != PlanePhase.None || IsAble == false || _movable.IsHeld)
+            if (FlightSeconds <= 0f || _ride.IsOn || _phase != PlanePhase.None || IsAble == false || _movable.IsHeld
+                || NetworkTime.time + EarlySeconds < PlaneRideRule.ReadyAt(_ride, _configuration.Skill.CooldownSeconds))
                 return;
 
             // One plane a player: the last one's hits are not to be counted for the new one.
@@ -159,6 +173,8 @@ namespace Features.PlaneModule {
             call.HasJumpedOut = false;
             call.HasCrashed = false;
             call.StartTime = NetworkTime.time;
+            call.EndTime = 0d;
+            call.FlightSeconds = FlightSeconds;
             _ride = call;
         }
 
@@ -177,6 +193,7 @@ namespace Features.PlaneModule {
 
             PlaneRide ended = _ride;
             ended.IsOn = false;
+            ended.EndTime = NetworkTime.time;
             ended.HasJumpedOut = hasJumpedOut;
             ended.HasCrashed = hasCrashed;
             _ride = ended;
@@ -190,6 +207,9 @@ namespace Features.PlaneModule {
 
             if (isServer && _ride.IsOn && IsAble == false)
                 ServerEnd(false);
+            // The time is up: the pilot jumps out as if they had pressed the key.
+            if (isServer && _ride.IsOn && NetworkTime.time >= PlaneRideRule.TimeUpAt(_ride, _configuration.Boarding.Seconds))
+                ServerEnd(true);
 
             if (_viewedEmpty != null && IsAble == false)
                 EndView();
@@ -212,6 +232,8 @@ namespace Features.PlaneModule {
             if (isOwned)
                 _view.Widen(Vehicle != null ? _vehicle.Look.BoostShare : 0f);
             if (isOwned)
+                _skill.Show(_ride, Vehicle);
+            if (isOwned)
                 _lock.Set(_phase == PlanePhase.Boarding || _phase == PlanePhase.JumpingOut
                           || _phase == PlanePhase.None && Time.time < _calledUntil);
         }
@@ -220,7 +242,8 @@ namespace Features.PlaneModule {
             if (IsInPlane == false || isOwned == false || _vehicle == null)
                 return;
 
-            _vehicle.Fly(_view.Rotation, _rollSide, _isBoosting, Time.fixedDeltaTime);
+            bool isBoosting = _skill.StepBoost(_isBoosting && _vehicle.IsSpiralling == false, Time.fixedDeltaTime);
+            _vehicle.Fly(_view.Rotation, _rollSide, isBoosting, Time.fixedDeltaTime);
             _nearMiss.Step(_vehicle.Body, _vehicle.Velocity);
             SendPose();
         }
@@ -267,6 +290,8 @@ namespace Features.PlaneModule {
             Pose pose = _approach.PoseAt(_begunAt);
             _vehicle = Instantiate(_configuration.VehiclePrefab, pose.position, pose.rotation);
             _vehicle.BeginApproach();
+            PlaneRocketSettings rockets = _configuration.Rockets;
+            _vehicle.Arms.RocketRack.Mount(Mathf.RoundToInt(_upgrades.ValueOf(rockets.CountUpgrade)), _upgrades.ValueOf(rockets.ReloadUpgrade));
             _vehicle.Appear(_configuration.Dissolve, _configuration.AimLayers, _begunAt);
             _pilot = new PlanePilot(_configuration.PilotPrefab, _configuration.Boarding, _ropeLook, _seat, _ragdollBody, _shownBody, transform,
                 _eye.Shift, _ride.IsStanding, _configuration.AimLayers);

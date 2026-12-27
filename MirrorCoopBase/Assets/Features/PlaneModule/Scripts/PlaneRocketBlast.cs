@@ -20,13 +20,13 @@ namespace Features.PlaneModule {
             _farRocks = farRocks;
         }
 
-        public void ServerDamageRocks(Vector3 blast, PlaneRocketSettings settings, PlayerKey shooter) {
-            _farRocks.ServerKeepAwake(blast, settings.RockRadius, AWAKE_SECONDS);
+        public void ServerDamageRocks(Vector3 blast, float damage, float radius, PlayerKey shooter) {
+            _farRocks.ServerKeepAwake(blast, radius, AWAKE_SECONDS);
             // A broken rock leaves the registry and lets smaller ones out into it, so the reached ones are picked first.
             _reached.Clear();
             foreach (DiveAsteroidHealth rock in _rocks.Rocks) {
                 float share = rock != null && rock.IsAlive
-                    ? PlaneRocketBlastRule.DamageShare(blast, rock.transform.position, rock.transform.localScale.x, settings.RockRadius)
+                    ? PlaneRocketBlastRule.DamageShare(blast, rock.transform.position, rock.transform.localScale.x, radius)
                     : 0f;
                 if (share > 0f)
                     _reached.Add((rock, share));
@@ -34,7 +34,7 @@ namespace Features.PlaneModule {
 
             foreach ((DiveAsteroidHealth rock, float share) in _reached)
                 rock.ServerReceiveHit(new WeaponHit(rock.TargetId, blast, (blast - rock.transform.position).normalized,
-                    settings.RockDamage * share, shooter, WEAPON_ID));
+                    damage * share, shooter, WEAPON_ID));
         }
     }
 }

@@ -42,7 +42,8 @@ catalog instead. What follows describes the ship run's shop.
 - **The shop is four trees (four since 2026-12-23, were two; until 2026-12-20 lists):** Tools (the drill, and the binding
   bomb and the black hole as two branches, each splitting into radius and damage; both lead to the roped hole, tier 5), Upgrades (only the player's own: rope,
   air, pocket, backpack), Automation (`ShopTree_Automation`, the crew's drones, the collectors first (level 6), the drill drones from level 12: from each kind one branch for how good they
-  are, one for how many) and Communication (`ShopTree_Communication`, the crew's radio tower). A tab whose nodes all wait for a
+  are, one for how many) Communication (`ShopTree_Communication`, the crew's radio tower)
+  and Plane (`ShopTree_Plane`: the plane itself, then its flight time, rockets and boost; open from the first level for now). A tab whose nodes all wait for a
   higher level is not shown until the first of them opens (`ShopTreeDefinition.FirstTier`: Automation comes with level 6). A tab with a
   `ShopTreeDefinition` shows nodes instead of rows. `ShopTree_Tools` (Tools tab): the free drill is the root, drill power
   x2 / x4 / x8 its trunk, the drill laser (40) opens after x2, the impact landing (80) after x4, the crusher (150) after x8: upgrades of the one drill since 2026-12-20, were tools of their own. The laser's branch goes on with three ricochet levels and ends, together with drill power x8, in the laser burst (1000, tier 5, since 2026-12-24). `ShopTree_Upgrades`

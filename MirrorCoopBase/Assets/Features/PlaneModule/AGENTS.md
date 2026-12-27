@@ -1,9 +1,26 @@
 # PlaneModule
 
-The player's plane, a prototype since 2026-12-27: **C** (`Ability3`, which no bought ability takes yet) calls a plane
+The player's plane, a prototype since 2026-12-27: **C** (`Ability3`) calls a plane
 that flies up from behind and pulls the player in by a rope, **C** or **Q** (`Release`) lets them jump out; in it the **left mouse button** (`Fire`) is the machine gun and
-the **right one** (`HandHold`), held, the rockets. No price, cooldown, HUD
-tile, hint or tutorial step yet.
+the **right one** (`HandHold`), held, the rockets, **Shift** (`Sprint`), held, the boost. The plane is bought in the shop
+like the other skills and comes with the machine gun alone; the rest is bought after it (see "The skill and its upgrades"). No tutorial step yet.
+
+## The skill and its upgrades
+- A ride lasts as long as `PlaneTimeUpgrade` says, counted from the cabin; then the server ends it like the leave key
+  (`PlaneRideRule`). However it ended, the next call waits `Cooldown Seconds` (30 s). Both are in the synced `PlaneRide`.
+- Upgrades (UpgradeModule, each player's own; the shop's Plane tab, open from the first level for now, prices are placeholders):
+  | Upgrade | Values by level, the first one is free |
+  |---|---|
+  | `PlaneTimeUpgrade` ("Plane") | 0 (no plane) / 20 / 30 / 45 / 60 s in the cabin; its first purchase, 300, is the plane itself and opens the rest of the tab |
+  | `PlaneRocketsUpgrade` | 0 / 2 / 4 / 6 rockets under the wings |
+  | `PlaneRocketPowerUpgrade` | 300 / 600 / 1000 / 1600 damage to a rock |
+  | `PlaneRocketReloadUpgrade` | 4 / 2.5 / 1.5 s until another rocket hangs in the place of a launched one |
+  | `PlaneBoostUpgrade` | 0 / 2 / 4 / 7 s of boost |
+- `PlaneBoostTank` (the pilot's peer only): held, the boost runs down; let go, it stays 0.6 s and comes back at 0.35 s a second;
+  run dry, it has to be let go first. Every ride starts with a full one.
+- `LocalPlaneSkill` feeds `LocalPlaneSkillModel` (the HUD) and `PlaneHints` (the keys of what the plane has, instead of the drift's).
+- HUD: `PlaneSkillView` in `GameHudWindow.prefab` is an `AbilitySlotView` last in the row of the abilities (`Abilities/Content`), shown once the plane is bought, with a `HudLine` of the boost
+  above it: the time left in the plane, then the cooldown. It stays while the ride locks the actions; the abilities leave the row then, so it moves to its left end.
 
 ## How it works
 | Part | What it does |
@@ -141,9 +158,9 @@ of the holes and the width of the edge are on those copies.
   `plane-machine-gun`: 20 shots/s, 15 damage, 400 m, thin tracers (0.07 m). It has no sound: the game has no machine gun event yet.
 - **Rockets**: the holder keeps one weapon at a time, so they have their own commands. The pilot's peer launches a copy at once,
   the server the real one; ids have the top bit set, so they never meet `WeaponHolderSync`'s. 160 m/s (the hand launcher's: 28),
-  2.5 a second.
+  2.5 a second while loaded ones hang there (`PlaneRocketRack.IsLoaded`).
 - An explosion only throws rocks, so the server listens to `ServerExploded` for the plane's own preset and damages the rocks whose
-  surface is within `Rock Radius` (9 m): 600 at the surface, less farther off. Its look is `PlaneRocketBlast`, a smaller copy of the large air explosion without
+  surface is within `Rock Radius` (9 m): the bought damage at the surface, less farther off. Its look is `PlaneRocketBlast`, a smaller copy of the large air explosion without
   the screen-wide flares and with short smoke, so the pilot sees where they fly. No other weapon may use `PlaneRocketExplosion`.
 - Shots go at what the crosshair is on (`PlaneCrosshairAim`), at most 25 degrees off the nose (`PlaneAimRule`).
 
@@ -158,5 +175,7 @@ of the holes and the width of the edge are on those copies.
 - `PlaneFlightTests` (`Features.PlaneModule.Editor.Tests`): the turn and the bank;
   `PlaneApproachTests`: the way in;
   `PlaneDamageTests`: what a hit does, the wings' health, the corkscrew, the view going over to the plane;
+  `PlaneSkillTests`: the boost, the time and the cooldown, the hints, the first levels, a place for every rocket;
   `PlaneRollTests`: the spin and the return; `PlaneViewLeanTests`: the view's lean; `PlaneArmsRuleTests`: the aim's limit and the blast's damage by distance.
-- Checked in Play mode on the host only: getting in, a 90 degree turn, a crash into a rock, leaving, the gun and the rockets breaking rocks. Not checked with two players.
+- Checked in Play mode on the host only: getting in, a 90 degree turn, a crash into a rock, leaving, the gun and the rockets breaking rocks. The skill (2026-12-27, host): not callable before it is bought, buying it at the kiosk (the click sent by code), 20 s of the first level and the jump at the end, the cooldown, six rockets, the boost running down and coming back, the shop tab. Not checked with two players.
+- A rejoined player can call the plane at once: the cooldown lives on the player object, not in a per-player model.

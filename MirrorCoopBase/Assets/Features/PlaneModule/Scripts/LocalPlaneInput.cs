@@ -11,7 +11,7 @@ namespace Features.PlaneModule {
     // The local player's plane key (the third ability's, which no bought ability takes yet): a press gets into the plane, the
     // next one, or the leave button, out of it. In the plane the right mouse button, held, launches the rockets; the left one
     // is the machine gun's trigger like any weapon's (WeaponSystem); left and right, held, spin the plane in a barrel roll,
-    // sprint, held, speeds it up. Ignored while the controls are blocked, the actions locked, seated or
+    // sprint, held, speeds it up while there is boost left. Ignored while the controls are blocked, the actions locked, seated or
     // knocked down.
     public sealed class LocalPlaneInput : NetworkBehaviour {
         // A stick has to be pushed over halfway to a side.
@@ -75,7 +75,7 @@ namespace Features.PlaneModule {
                 return;
             }
 
-            if (IsBlocked() || _actionLock.IsLocked || _movable.IsHeld || _movable.IsKnockedDown)
+            if (_plane.IsReady == false || IsBlocked() || _actionLock.IsLocked || _movable.IsHeld || _movable.IsKnockedDown)
                 return;
 
             _plane.OwnerCall(_cameras.OutputCamera.transform.forward);

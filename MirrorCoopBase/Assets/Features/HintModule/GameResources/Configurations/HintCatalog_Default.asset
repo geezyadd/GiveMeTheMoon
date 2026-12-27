@@ -189,3 +189,23 @@ MonoBehaviour:
     _text: Jump out
     _input: 1
     _press: 0
+  - _type: 46
+    _text: Machine gun
+    _input: 2
+    _press: 0
+  - _type: 47
+    _text: Hold for rockets
+    _input: 4
+    _press: 0
+  - _type: 48
+    _text: Hold to boost
+    _input: 12
+    _press: 0
+  - _type: 49
+    _text: Hold to barrel roll
+    _input: 13
+    _press: 0
+  - _type: 50
+    _text: Jump out
+    _input: 11
+    _press: 0

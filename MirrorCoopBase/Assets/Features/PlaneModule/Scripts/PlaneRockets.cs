@@ -4,6 +4,7 @@ using Features.DiveModule.FarRocks;
 using Features.ExplosionModule;
 using Features.ExplosionModule.Configuration;
 using Features.NetworkModelModule.Scripts;
+using Features.UpgradeModule;
 using Features.WeaponModule.Scripts.Projectiles;
 using Mirror;
 using UnityEngine;
@@ -22,6 +23,7 @@ namespace Features.PlaneModule {
         [SerializeField] private PlayerPlane _plane;
 
         private PlaneRocketSettings _settings;
+        private PlayerUpgrades _upgrades;
         private IProjectileSpawner _spawner;
         private IExplosionService _explosions;
         private IPlayerIdentityService _identities;
@@ -42,16 +44,19 @@ namespace Features.PlaneModule {
             _blast = new PlaneRocketBlast(rocks, farRocks);
         }
 
+        private void Awake() =>
+            _upgrades = GetComponent<PlayerUpgrades>();
+
         public override void OnStartServer() =>
             _explosions.ServerExploded += OnServerExploded;
 
         public override void OnStopServer() =>
             _explosions.ServerExploded -= OnServerExploded;
 
-        // The pilot holds the button: a rocket whenever the last one is long enough ago.
+        // The pilot holds the button: a rocket whenever the last one is long enough ago and the next one is loaded.
         public void OwnerFire() {
             PlaneArms arms = _plane.Arms;
-            if (arms == null || arms.RocketRack.HasRockets == false || Time.time < _nextShotTime)
+            if (arms == null || arms.RocketRack.IsLoaded((ushort)(_shot + 1)) == false || Time.time < _nextShotTime)
                 return;
 
             _nextShotTime = Time.time + _settings.SecondsBetweenShots;
@@ -66,7 +71,7 @@ namespace Features.PlaneModule {
 
         [Command]
         private void CmdLaunch(Vector3 origin, Vector3 direction, ushort shot) {
-            if (_plane.Arms == null || direction.sqrMagnitude < 0.5f || NetworkTime.time < _serverNextShotTime)
+            if (_plane.Arms == null || _plane.Arms.RocketRack.HasRockets == false || direction.sqrMagnitude < 0.5f || NetworkTime.time < _serverNextShotTime)
                 return;
 
             _serverNextShotTime = NetworkTime.time + _settings.SecondsBetweenShots * SERVER_INTERVAL_SHARE;
@@ -110,7 +115,8 @@ namespace Features.PlaneModule {
 
         private void OnServerExploded(Vector3 center, ExplosionPreset preset, uint ownerNetId) {
             if (ownerNetId == netId && _settings.Projectile.Explosion.IsSameAs(preset))
-                _blast.ServerDamageRocks(center, _settings, connectionToClient != null ? _identities.GetKey(connectionToClient) : default);
+                _blast.ServerDamageRocks(center, _upgrades.ValueOf(_settings.DamageUpgrade), _settings.RockRadius,
+                    connectionToClient != null ? _identities.GetKey(connectionToClient) : default);
         }
 
         private ulong IdOf(ushort shot) =>
