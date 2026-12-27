@@ -12,6 +12,7 @@ namespace Features.RunLogModule {
             Container.Bind<RunLogHeader>().AsSingle();
             Container.BindInterfacesTo<RunLogRecorder>().AsSingle();
             Container.BindInterfacesTo<RunLogClientRecorder>().AsSingle();
+            Container.BindInterfacesTo<LaunchLogKeeper>().AsSingle();
         }
     }
 }

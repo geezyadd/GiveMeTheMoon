@@ -13,6 +13,10 @@ client sees them; the progression is only in the host's. `server_time` in `run_s
 - A file per run: `RunLogs/run_<date>_<time>_host.log` or `_client.log` in the persistent data folder
   (`%USERPROFILE%/AppData/LocalLow/DefaultCompany/MirrorCoopBase`). `Player.log` is overwritten after two launches, these
   are not.
+- `LaunchLogs/launch_<date>_<time>.log` in the same folder (since 2026-12-27, builds only): at its start the game copies
+  the log of the launch before it there, named by when that launch ended (for a crash, its moment); the last 10 are kept.
+  After a crash ask the player for this folder; the crashed launch gets there at the next start. `LaunchLogKeeper`,
+  `LaunchLogArchive`.
 
 A line: `t=<seconds since the run's start> <what> player="<name>" key=value ...`.
 
@@ -23,6 +27,7 @@ A line: `t=<seconds since the run's start> <what> player="<name>" key=value ...`
 | `opening_over`, `shop_landed` | the marks to count progression from |
 | `bought`, `not_bought`, `shop_opened`, `shop_closed`, `sold` | the shop: what, level, price, the balance after |
 | `hooked`, `rope_released` | what the rope hooked and how far; why it let go (`player`, `moved` by the server, `died`, `target_gone`, `gathered`) and after how long |
+| `rope_jump_pressed` | Space with a rope hooked, in that player's own file: whether it pushed off the rock, whether they stood, metres to the standing spot (-1: not planted), speed |
 | `drift_began`, `drift_over`, `somersault` | a player's weightlessness and the turns before a floor |
 | `problem`, `problem_over` | something does not add up, see below; how long it lasted |
 | `error` | the game's own error, the first three of each |
@@ -61,4 +66,4 @@ Counters: `hooks`, `rope_misses`, `releases`, `plants`, `trips`, `deaths`, `flow
 
 ## Assemblies and tests
 `Features.RunLogModule.Contracts` (layer 1: Mirror, NetworkModel), `Features.RunLogModule` (layer 8).
-`Features.RunLogModule.Editor.Tests`: the counters, the condition, the ledger.
+`Features.RunLogModule.Editor.Tests`: the counters, the condition, the ledger, the launch logs.
