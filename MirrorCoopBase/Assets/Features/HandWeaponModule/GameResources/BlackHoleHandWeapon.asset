@@ -23,6 +23,9 @@ MonoBehaviour:
   _weapon: {fileID: 11400000, guid: a75a75f359044e34c87034a5f2c9e0e8, type: 2}
   _replaces: []
   _abilitySlot: 1
+  _reachMeters: 18
+  _reachUpgrade: {fileID: 11400000, guid: 6751da9156bde3b4db06ecf8971c478f, type: 2}
+  _reachTakesEdges: 1
   _crosshairLayers:
     serializedVersion: 2
     m_Bits: 833

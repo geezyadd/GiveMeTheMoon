@@ -1736,7 +1736,6 @@ MonoBehaviour:
   _upgrades: {fileID: 3058527501144875951}
   _life: {fileID: 1398678206992027593}
   _grab: {fileID: 7209845104136634493}
-  _startAheadMeters: 0.6
   _maxStartDistance: 8
   _earlySeconds: 0.3
 --- !u!114 &6366187829214674035
@@ -1756,6 +1755,9 @@ MonoBehaviour:
   syncInterval: 0
   _abilities: {fileID: 8822438286163333281}
   _movable: {fileID: 2109845104136634489}
+  _grab: {fileID: 7209845104136634493}
+  _previewPrefab: {fileID: 1206206886430768368, guid: fda2fe02b091e2f40a11e42736095a64, type: 3}
+  _throwHeight: 0.5
 --- !u!114 &2235348612822483095
 MonoBehaviour:
   m_ObjectHideFlags: 0

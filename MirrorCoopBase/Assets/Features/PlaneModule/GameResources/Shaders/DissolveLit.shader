@@ -257,7 +257,7 @@ Shader "GiveMeTheMoon/Dissolve Lit"
                 DissolveVaryings output;
                 output.lit = DepthOnlyVertex(input);
                 UNITY_SETUP_INSTANCE_ID(input);
-                output.dissolvePosition = DissolvePosition(input.positionOS.xyz);
+                output.dissolvePosition = DissolvePosition(input.position.xyz);
                 return output;
             }
 

@@ -209,3 +209,11 @@ MonoBehaviour:
     _text: Jump out
     _input: 11
     _press: 0
+  - _type: 51
+    _text: Let go to throw
+    _input: 0
+    _press: 0
+  - _type: 52
+    _text: Cancel
+    _input: 4
+    _press: 0

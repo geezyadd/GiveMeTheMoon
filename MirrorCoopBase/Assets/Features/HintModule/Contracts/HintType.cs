@@ -51,6 +51,8 @@ namespace Features.HintModule.Contracts {
         PlaneRockets = 47,
         PlaneBoost = 48,
         PlaneRoll = 49,
-        PlaneLeave = 50
+        PlaneLeave = 50,
+        AbilityThrow = 51,
+        AbilityCancel = 52
     }
 }

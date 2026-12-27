@@ -1,6 +1,8 @@
 // A black hole on a sphere mesh: every pixel's view ray is bent round the hole step by step. A ray that falls in is
 // black, one that crosses the disc of hot gas takes its light, the rest show the scene behind, bent. Lengths inside are
-// in horizon radii of the fully open hole. DiveBlackHoleView opens and closes it through the "Stage" properties.
+// in horizon radii of the fully open hole. Every open hole is in the _DiveHole arrays (DiveBlackHoleShaderFeed): a ray is
+// bent by all of them, so a hole behind another is seen, bent round it. A pixel under several holes is drawn once, by the
+// nearest one, and the others leave it alone.
 Shader "GiveMeTheMoon/Black Hole" {
     Properties {
         [Header(Shape)]
@@ -17,14 +19,8 @@ Shader "GiveMeTheMoon/Black Hole" {
         [Header(Motion)]
         _Spin ("Disc speed", Float) = 9
         _Doppler ("Brighter on the side that comes nearer", Range(0, 1)) = 0.45
-        [Header(Stage)]
-        _Core ("Horizon size", Float) = 1
-        _Disc ("Disc size", Range(0, 1)) = 1
-        _Lens ("Bending", Range(0, 1.5)) = 1
-        _Flash ("Flash", Range(0, 1)) = 0
-        _Ring ("Ring radius, share of the sphere", Range(0, 1)) = 0
-        _RingLight ("Ring light", Range(0, 1)) = 0
-        _Phase ("Disc time", Float) = 0
+        [Header(Set by code)]
+        _HoleIndex ("Place in the open holes, -1 for none", Float) = -1
     }
     SubShader {
         // Before the other transparents: beams and trails near the hole are drawn over it.
@@ -46,7 +42,24 @@ Shader "GiveMeTheMoon/Black Hole" {
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
-            #define MAX_STEPS 80
+            // For one hole; a ray that meets more of them gets as many again for each, up to MAX_RAY_STEPS.
+            #define STEPS_PER_HOLE 80
+            #define MAX_RAY_STEPS 240
+            // The same number as DiveBlackHoleShaderFeed.MAX_HOLES.
+            #define MAX_HOLES 8
+            // The mesh is a little smaller than the round sphere it stands for: past this share nothing is drawn.
+            #define DRAWN_SHARE 0.97
+            #define FAR_AWAY 1e6
+
+            int _DiveHoleCount;
+            // Centre, sphere radius in metres.
+            float4 _DiveHoleSphere[MAX_HOLES];
+            // The disc's axis, the disc's time.
+            float4 _DiveHoleAxis[MAX_HOLES];
+            // Horizon size, disc size, bending, flash.
+            float4 _DiveHoleStage[MAX_HOLES];
+            // Ring radius (share of the sphere), ring light.
+            float4 _DiveHoleRing[MAX_HOLES];
 
             CBUFFER_START(UnityPerMaterial)
                 float _Reach;
@@ -60,13 +73,7 @@ Shader "GiveMeTheMoon/Black Hole" {
                 half4 _FlashColor;
                 float _Spin;
                 float _Doppler;
-                float _Core;
-                float _Disc;
-                float _Lens;
-                float _Flash;
-                float _Ring;
-                float _RingLight;
-                float _Phase;
+                float _HoleIndex;
             CBUFFER_END
 
             struct Attributes {
@@ -104,15 +111,20 @@ Shader "GiveMeTheMoon/Black Hole" {
 
             // The gas where a ray crosses the disc: light and how much it hides. Inner gas turns faster, which draws
             // the clouds out into streaks.
-            half4 DiscAt(float3 hit, float3 ray, float3 right, float3 forward, float3 up) {
-                float inner = _DiscInner * _Core;
-                float outer = inner + (_DiscOuter - _DiscInner) * _Disc;
+            half4 DiscAt(int hole, float3 hit, float3 ray) {
+                float core = _DiveHoleStage[hole].x;
+                float disc = _DiveHoleStage[hole].y;
+                float inner = _DiscInner * core;
+                float outer = inner + (_DiscOuter - _DiscInner) * disc;
                 float radius = length(hit);
                 float share = (radius - inner) / max(outer - inner, 0.001);
                 if (share <= 0.0 || share >= 1.0)
                     return 0;
 
-                float turn = _Phase * _Spin * pow(max(radius, 0.5), -1.5);
+                float3 up = _DiveHoleAxis[hole].xyz;
+                float3 right = normalize(cross(up, abs(up.z) < 0.9 ? float3(0, 0, 1) : float3(1, 0, 0)));
+                float3 forward = cross(right, up);
+                float turn = _DiveHoleAxis[hole].w * _Spin * pow(max(radius, 0.5), -1.5);
                 float s, c;
                 sincos(turn, s, c);
                 float2 flat2 = float2(dot(hit, right), dot(hit, forward)) / radius;
@@ -128,8 +140,8 @@ Shader "GiveMeTheMoon/Black Hole" {
                 half3 color = share < 0.35
                     ? lerp(_HotColor.rgb, _MidColor.rgb, share / 0.35)
                     : lerp(_MidColor.rgb, _ColdColor.rgb, (share - 0.35) / 0.65);
-                float light = edge * (0.25 + 1.5 * gas) * nearing * nearing * saturate(_Disc * 4.0);
-                return half4(color * light, saturate(edge * (0.35 + gas)) * saturate(_Disc * 4.0));
+                float light = edge * (0.25 + 1.5 * gas) * nearing * nearing * saturate(disc * 4.0);
+                return half4(color * light, saturate(edge * (0.35 + gas)) * saturate(disc * 4.0));
             }
 
             // The scene where a bent ray leaves for: what is that way, far off. Off the screen the picture is mirrored.
@@ -145,93 +157,200 @@ Shader "GiveMeTheMoon/Black Hole" {
                 return SampleSceneColor(uv);
             }
 
+            // How a straight ray from the eye paths one hole. Lengths in metres along the ray, passing in horizon radii.
+            struct HolePath {
+                float unit;
+                float middle;
+                float passing;
+                float enter;
+                float leave;
+                // A camera close to the middle sees through the hole.
+                float nearFade;
+            };
+
+            HolePath PathOf(int hole, float3 eye, float3 ray) {
+                HolePath path;
+                float radius = _DiveHoleSphere[hole].w;
+                float3 from = eye - _DiveHoleSphere[hole].xyz;
+                path.unit = max(radius / _Reach, 0.0001);
+                path.middle = -dot(from, ray);
+                float off = length(from + ray * path.middle);
+                path.passing = off / path.unit;
+                float halfChord = sqrt(max(radius * radius - off * off, 0.0));
+                path.enter = max(path.middle - halfChord, 0.0);
+                path.leave = path.middle + halfChord;
+                path.nearFade = smoothstep(1.2, 3.6, length(from) / path.unit);
+                return path;
+            }
+
+            bool IsDrawnAt(HolePath path, float seen) {
+                return path.passing < _Reach * DRAWN_SHARE && path.leave > 0.0 && seen > path.enter;
+            }
+
+            bool IsNearer(int hole, int other, float3 eye) {
+                float own = distance(_DiveHoleSphere[hole].xyz, eye);
+                float others = distance(_DiveHoleSphere[other].xyz, eye);
+                return own < others || (own == others && hole < other);
+            }
+
             half4 Frag(Varyings input) : SV_Target {
-                float3 center = TransformObjectToWorld(float3(0, 0, 0));
-                // The mesh is 1 m across.
-                float unit = 0.5 * length(TransformObjectToWorldDir(float3(1, 0, 0), false)) / _Reach;
-                float3 up = normalize(TransformObjectToWorldDir(float3(0, 1, 0)));
-                float3 right = normalize(TransformObjectToWorldDir(float3(1, 0, 0)));
-                float3 forward = cross(right, up);
+                int self = (int)round(_HoleIndex);
+                int count = min(_DiveHoleCount, MAX_HOLES);
+                if (self < 0 || self >= count)
+                    discard;
 
                 float3 eye = GetCameraPositionWS();
                 float3 ray = normalize(input.positionWS - eye);
-                float3 from = (eye - center) / unit;
-                float middle = -dot(from, ray);
-                float passing = length(from + ray * middle);
-                float halfChord = sqrt(max(_Reach * _Reach - passing * passing, 0.0));
-                float start = max(middle - halfChord, 0.0);
-
                 float2 uv = GetNormalizedScreenSpaceUV(input.positionCS);
                 float3 cameraForward = -UNITY_MATRIX_V[2].xyz;
                 float sceneDepth = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
-                float seen = sceneDepth / max(dot(ray, cameraForward), 0.01) / unit;
-                if (seen <= start)
+                float seen = sceneDepth / max(dot(ray, cameraForward), 0.01);
+
+                HolePath own = PathOf(self, eye, ray);
+                if (IsDrawnAt(own, seen) == false)
                     discard;
 
-                // A thing in front of the middle of the hole is not bent, only the disc's near part lies over it.
-                bool blocked = seen < middle;
-                float pull = blocked ? 0.0 : _Lens * _Bend;
-                float horizon = max(_Core, 0.0001);
+                // A hole the camera is inside of fades out: it is drawn alone, over the others.
+                bool alone = own.nearFade < 1.0;
+                HolePath paths[MAX_HOLES];
+                bool counts[MAX_HOLES];
+                float nearest[MAX_HOLES];
+                float bends[MAX_HOLES];
+                int met = 0;
+                int h;
+                [loop] for (h = 0; h < count; h++) {
+                    paths[h] = PathOf(h, eye, ray);
+                    counts[h] = h == self || (alone == false && paths[h].nearFade >= 1.0);
+                    nearest[h] = FAR_AWAY;
+                    bends[h] = 0.0;
+                    if (counts[h] == false)
+                        continue;
 
-                float3 p = from + ray * start;
+                    met++;
+                    if (h != self && IsDrawnAt(paths[h], seen) && IsNearer(h, self, eye))
+                        discard;
+                }
+
+                float3 p = eye;
                 float3 v = ray;
-                float travelled = start;
-                float nearest = passing;
+                float travelled = 0.0;
                 half3 light = 0;
                 float through = 1.0;
-                bool fell = false;
+                int fellInto = -1;
+                int steps = min(STEPS_PER_HOLE * met, MAX_RAY_STEPS);
 
-                for (int i = 0; i < MAX_STEPS; i++) {
-                    float r = length(p);
-                    nearest = i == 0 ? r : min(nearest, r);
-                    if (r < horizon) {
-                        fell = true;
-                        break;
+                [loop] for (int i = 0; i < steps; i++) {
+                    float stepLength = FAR_AWAY;
+                    float jump = FAR_AWAY;
+                    float3 turnBy = 0;
+                    int h1;
+                    [loop] for (h1 = 0; h1 < count; h1++) {
+                        // A thing in front of the middle of a hole is not bent by it, only the disc's near part lies over it.
+                        bool blocked = seen < paths[h1].middle;
+                        if (counts[h1] == false || (blocked && travelled > seen))
+                            continue;
+
+                        float unit = paths[h1].unit;
+                        float3 q = (p - _DiveHoleSphere[h1].xyz) / unit;
+                        float r = length(q);
+                        if (r > _Reach) {
+                            // Outside this sphere: how far along the ray it begins, if it is met at all.
+                            float ahead = -dot(q, v);
+                            float off2 = dot(q, q) - ahead * ahead;
+                            if (ahead > 0.0 && off2 < _Reach * _Reach)
+                                jump = min(jump, (ahead - sqrt(_Reach * _Reach - off2) + 0.02) * unit);
+                            continue;
+                        }
+
+                        nearest[h1] = min(nearest[h1], r);
+                        if (r < max(_DiveHoleStage[h1].x, 0.0001)) {
+                            fellInto = h1;
+                            break;
+                        }
+
+                        stepLength = min(stepLength, clamp(0.14 * r, 0.05, 1.2) * unit);
+                        if (blocked)
+                            continue;
+
+                        // The bend dies out toward the sphere's edge, so the picture has no seam there.
+                        float fade = saturate(1.0 - r / _Reach);
+                        float3 spin = cross(q, v);
+                        float3 turn = q * (1.5 * _DiveHoleStage[h1].z * _Bend * dot(spin, spin) * fade / (pow(r, 5.0) * unit));
+                        turnBy += turn;
+                        bends[h1] += length(turn);
                     }
-                    if ((r > _Reach && dot(p, v) > 0.0) || (blocked && travelled > seen) || through < 0.02)
+
+                    if (fellInto >= 0 || through < 0.02)
                         break;
 
-                    float stepLength = clamp(0.14 * r, 0.05, 1.2);
-                    // The bend dies out toward the sphere's edge, so the picture has no seam there.
-                    float fade = saturate(1.0 - r / _Reach);
-                    float3 spin = cross(p, v);
-                    v = normalize(v - p * (1.5 * pull * dot(spin, spin) * fade / pow(r, 5.0)) * stepLength);
+                    // A sphere that begins within the step is not stepped over.
+                    stepLength = min(stepLength, jump);
+                    if (stepLength >= FAR_AWAY)
+                        break;
+
+                    v = normalize(v - turnBy * stepLength);
                     float3 next = p + v * stepLength;
 
-                    float before = dot(p, up);
-                    float after = dot(next, up);
-                    if (before * after < 0.0) {
-                        half4 gas = DiscAt(lerp(p, next, before / (before - after)), v, right, forward, up);
-                        light += gas.rgb * through;
-                        through *= 1.0 - gas.a;
+                    int h2;
+                    [loop] for (h2 = 0; h2 < count; h2++) {
+                        if (counts[h2] == false || (seen < paths[h2].middle && travelled > seen))
+                            continue;
+
+                        float3 center = _DiveHoleSphere[h2].xyz;
+                        float before = dot(p - center, _DiveHoleAxis[h2].xyz);
+                        float after = dot(next - center, _DiveHoleAxis[h2].xyz);
+                        if (before * after < 0.0) {
+                            float3 hit = (lerp(p, next, before / (before - after)) - center) / paths[h2].unit;
+                            half4 gas = DiscAt(h2, hit, v);
+                            light += gas.rgb * through;
+                            through *= 1.0 - gas.a;
+                        }
                     }
 
                     p = next;
                     travelled += stepLength;
                 }
 
-                float open = saturate(_Core * 3.0);
+                bool fell = fellInto >= 0;
                 float bent = fell ? 1.0 : saturate((1.0 - dot(v, ray)) * 400.0);
+                int strongest = self;
+                float strongestBend = 0.0;
+                half3 glow = 0;
+                [loop] for (h = 0; h < count; h++) {
+                    if (counts[h] == false)
+                        continue;
+
+                    if (bends[h] > strongestBend) {
+                        strongestBend = bends[h];
+                        strongest = h;
+                    }
+
+                    float4 stage = _DiveHoleStage[h];
+                    // The thin bright line round the shadow: rays that nearly went round.
+                    if (h != fellInto && seen >= paths[h].middle)
+                        glow += _RimColor.rgb * exp(-max(nearest[h] / max(stage.x, 0.0001) - 1.5, 0.0) * 5.0)
+                            * saturate(stage.x * 3.0) * through * saturate(stage.z);
+
+                    bool behindShadow = fell && h != fellInto && paths[h].middle > paths[max(fellInto, 0)].middle;
+                    if (seen <= paths[h].middle || behindShadow || paths[h].leave <= 0.0)
+                        continue;
+
+                    float passing = paths[h].passing;
+                    float share = passing / _Reach;
+                    float flash = stage.w * smoothstep(1.0, 0.75, share)
+                        * (0.25 / (passing * passing + 0.12) + 0.9 * exp(-passing * 0.9));
+                    float ringOff = (share - _DiveHoleRing[h].x * 0.95) / 0.03;
+                    float ring = _DiveHoleRing[h].y * exp(-ringOff * ringOff) * smoothstep(1.0, 0.9, share);
+                    glow += _FlashColor.rgb * (flash + ring);
+                }
+
                 half3 behind = 0;
-                if (fell == false && blocked == false)
-                    behind = SceneToward(v, uv, dot(center - eye, cameraForward));
-                float cover = blocked ? 1.0 - through : 1.0 - through * (1.0 - bent);
-                half3 color = light + behind * (through * bent);
+                if (fell == false)
+                    behind = SceneToward(v, uv, dot(_DiveHoleSphere[strongest].xyz - eye, cameraForward));
+                float cover = 1.0 - through * (1.0 - bent);
+                half3 color = light + behind * (through * bent) + glow;
 
-                // The thin bright line round the shadow: rays that nearly went round.
-                if (fell == false && blocked == false)
-                    color += _RimColor.rgb * exp(-max(nearest / horizon - 1.5, 0.0) * 5.0) * open * through * saturate(_Lens);
-
-                float visible = seen > middle ? 1.0 : 0.0;
-                float edgeFade = smoothstep(1.0, 0.75, passing / _Reach);
-                float flash = _Flash * edgeFade * (0.25 / (passing * passing + 0.12) + 0.9 * exp(-passing * 0.9));
-                float ringOff = (passing / _Reach - _Ring * 0.95) / 0.03;
-                float ring = _RingLight * exp(-ringOff * ringOff) * smoothstep(1.0, 0.9, passing / _Reach);
-                color += _FlashColor.rgb * (flash + ring) * visible;
-
-                // A player inside the hole still sees where they are.
-                float nearFade = smoothstep(1.2, 3.6, length(from));
-                return half4(color, cover) * nearFade;
+                return half4(color, cover) * own.nearFade;
             }
             ENDHLSL
         }

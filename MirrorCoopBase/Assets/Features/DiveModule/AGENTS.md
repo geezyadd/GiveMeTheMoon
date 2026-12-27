@@ -622,6 +622,10 @@ on the prefab. The hole is one sphere with `BlackHole.shader`: each pixel's ray 
 so the sky and rocks behind are bent; it needs the pipeline's opaque and depth textures, and transparent things behind
 are not bent. `Infall` sparks and the `Glow` light are children. A player inside the middle sees through it. `Open` scales
 the root by the hole's size (1 for the first level). Tests: `DiveBlackHoleLookTests`.
+**Holes one behind another (since 2026-12-27; the front one hid the others completely):** a transparent hole is not in the
+scene's picture the shader bends, so each hole's ray goes through every open hole (`DiveBlackHoleShaderFeed` passes up to
+8 of them as shader globals); a pixel under several is drawn once, by the nearest. Exactly behind another, a hole shows as
+rings of light round it. A hole's prefab seen outside the game draws nothing.
 
 ## The roped hole (since 2026-12-23)
 The binding bomb and the black hole in one (`RopedHoleHandWeapon`, 1200, Tools tab, tier 5, opens after both branches

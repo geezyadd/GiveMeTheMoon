@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.UpgradeModule;
 using Features.WeaponModule.Scripts.Definitions;
 using UnityEngine;
 
@@ -19,6 +20,11 @@ namespace Features.HandWeaponModule.Scripts {
         [SerializeField] private HandWeaponDefinition[] _replaces = System.Array.Empty<HandWeaponDefinition>();
         [Tooltip("The ability slot (0: the first key) it fills once it is bought; it is then never held, a press launches it. -1: a weapon for the hand.")]
         [SerializeField, Min(-1)] private int _abilitySlot = -1;
+        [Tooltip("An ability: how far round the place it goes off it reaches, metres, shown while aiming. The upgrade's value when there is one.")]
+        [SerializeField, Min(0f)] private float _reachMeters = 10f;
+        [SerializeField] private UpgradeDefinition _reachUpgrade;
+        [Tooltip("An ability: it takes a rock it touches by the edge (the black hole); off, by the rock's centre.")]
+        [SerializeField] private bool _reachTakesEdges;
         [Tooltip("What the crosshair's ray can rest on; the shot flies from the muzzle to that point. Use the weapon's hit layers.")]
         [SerializeField] private LayerMask _crosshairLayers;
         [Tooltip("The point of the weapon the hand holds (the middle of the grip), in the weapon model's frame (right, up, forward): it sits in the holder's palm.")]
@@ -46,6 +52,9 @@ namespace Features.HandWeaponModule.Scripts {
         public bool IsAbility => _abilitySlot >= 0;
         public int AbilitySlot => _abilitySlot;
         public float CooldownSeconds => _weapon.ShotsPerSecond > 0f ? 1f / _weapon.ShotsPerSecond : 0f;
+        public float ReachMeters => _reachMeters;
+        public UpgradeDefinition ReachUpgrade => _reachUpgrade;
+        public bool ReachTakesEdges => _reachTakesEdges;
         public LayerMask CrosshairLayers => _crosshairLayers;
         public Vector3 GripOffset => _gripOffset;
         public float MinAimDistance => _minAimDistance;

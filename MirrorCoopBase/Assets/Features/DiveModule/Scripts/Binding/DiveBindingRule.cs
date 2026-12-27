@@ -6,13 +6,13 @@ namespace Features.DiveModule.Binding {
     public static class DiveBindingRule {
         public static void CollectInReach(IReadOnlyList<DiveAsteroidHealth> rocks, Vector3 center, float reach,
             List<DiveAsteroidHealth> gripped) {
-            float reachSquared = reach * reach;
-            for (int i = 0; i < rocks.Count; i++) {
-                DiveAsteroidHealth rock = rocks[i];
-                if (rock != null && rock.IsAlive && rock.IsUnbreakable == false
-                    && (rock.transform.position - center).sqrMagnitude <= reachSquared)
-                    gripped.Add(rock);
-            }
+            for (int i = 0; i < rocks.Count; i++)
+                if (IsInReach(rocks[i], center, reach))
+                    gripped.Add(rocks[i]);
         }
+
+        public static bool IsInReach(DiveAsteroidHealth rock, Vector3 center, float reach) =>
+            rock != null && rock.IsAlive && rock.IsUnbreakable == false
+            && (rock.transform.position - center).sqrMagnitude <= reach * reach;
     }
 }

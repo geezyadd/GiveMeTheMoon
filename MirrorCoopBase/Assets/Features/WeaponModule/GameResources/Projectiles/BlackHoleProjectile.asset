@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: BlackHoleProjectile
   m_EditorClassIdentifier: 
   _prefab: {fileID: 1865040245315049680, guid: 5dc0a0f62b6134345893ec45af81fdf1, type: 3}
-  _speed: 18
+  _speed: 75
   _usesGravity: 0
-  _lifetimeSeconds: 1.5
+  _lifetimeSeconds: 0.6
   _explodesOnImpact: 1
   _explodesOnBodyImpact: 1
   _explosion: {fileID: 11400000, guid: 6122bba85d68c704bb6601d7972559e8, type: 2}

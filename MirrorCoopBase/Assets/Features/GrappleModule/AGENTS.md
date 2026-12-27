@@ -36,7 +36,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (with `PullTime`, network time, so every peer reels the same)
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
-- `PlayerGrappleInput` (on `DummyPlayer`; owner only): listens to the `HandHold` input action (the right mouse button;
+- `PlayerGrappleInput` (on `DummyPlayer`; owner only; it leaves presses alone while something else holds `GrappleButtonClaim`: an aimed ability is called off with this button): listens to the `HandHold` input action (the right mouse button;
   the generated input is not renamed) and the `Jump` action (Space: on a rock, `TryJumpOff`; elsewhere it is the
   movement's and the backpack's); a press is refused while the controls are blocked or the cursor is free. **Every hook takes a
   press of its own** (since 2026-12-20: a held button used to hook whatever the crosshair found once the rock broke, and

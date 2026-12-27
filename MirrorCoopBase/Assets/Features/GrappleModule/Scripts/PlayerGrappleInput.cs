@@ -32,6 +32,7 @@ namespace Features.GrappleModule {
         private PlayerControlBlockModel _playerControlBlockModel;
         private PlayerActionLockModel _actionLock;
         private CursorModel _cursorModel;
+        private GrappleButtonClaim _buttonClaim;
         private GrappleConfiguration _configuration;
         private IRunLog _runLog;
         private bool _isGrappleHeld;
@@ -52,7 +53,8 @@ namespace Features.GrappleModule {
         [Inject]
         private void InjectDependencies(IInputService inputService, IGameCameraService gameCameraService,
             PlayerControlBlockModel playerControlBlockModel, PlayerActionLockModel actionLock, CursorModel cursorModel, GrappleConfiguration configuration,
-            IRunLog runLog) {
+            IRunLog runLog, GrappleButtonClaim buttonClaim) {
+            _buttonClaim = buttonClaim;
             _runLog = runLog;
             _inputService = inputService;
             _gameCameraService = gameCameraService;
@@ -136,7 +138,7 @@ namespace Features.GrappleModule {
         }
 
         private void OnGrapplePressed() {
-            if (_grapple.isOwned == false)
+            if (_grapple.isOwned == false || _buttonClaim.IsTaken)
                 return;
 
             _isGrappleHeld = true;
@@ -147,6 +149,10 @@ namespace Features.GrappleModule {
         }
 
         private void OnGrappleReleased() {
+            // The press was not the rope's (GrappleButtonClaim).
+            if (_isGrappleHeld == false)
+                return;
+
             _isGrappleHeld = false;
             _plantRock = RockGround.None;
             if (_grapple.isOwned == false || (_grapple.IsLandingOnRock && IsHookOfThisPressConfirmed()))
