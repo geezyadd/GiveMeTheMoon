@@ -23,6 +23,7 @@ it stood in the dive (the same coordinates as `DiveScene`): the field of the run
 - The key light of `MenuScene` is turned as in `DiveScene`, or the light and the giants would not match. The look and the
   vignette are the shared `GlobalVolumeProfile`, as on the maps.
 - Things reach the sides at 32:9.
+- The television that stands in front of it and is clicked is not part of the backdrop: [MenuSkitModule](../MenuSkitModule/AGENTS.md).
 
 ## The asteroids that were behind the menu (2026-12-19)
 **Off in `MenuScene` since 2026-12-27**, kept until the new view is decided on.
