@@ -12,6 +12,7 @@
         "Features.FloatingControllerModule",
         "Features.GameCoreModule.Contracts",
         "Features.GrabModule",
+        "Features.GrappleModule",
         "Features.PlayerBodyModule",
         "Features.PlayerLifeModule",
         "Features.PlayerReplicaModule",

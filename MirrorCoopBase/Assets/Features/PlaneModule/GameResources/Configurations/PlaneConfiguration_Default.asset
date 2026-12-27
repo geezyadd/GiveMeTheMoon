@@ -22,10 +22,35 @@ MonoBehaviour:
     _bankPerDegree: 1.2
     _maxBankDegrees: 55
     _bankPerSecond: 4
+    _levelPerSecond: 8
     _rollDegreesPerSecond: 400
-    _rollAcceleration: 2400
-    _rollReturnStiffness: 9
-    _rollReturnDamping: 1
+    _rollSpeedUp:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    _rollSpeedUpSeconds: 0.9
+    _rollFinishFromShare: 0.4
+    _rollReturnStiffness: 6
   _rockets:
     _projectile: {fileID: 11400000, guid: e6fcc93c8edd5dc4e8d2fe3667d6a33f, type: 2}
     _shotsPerSecond: 2.5
@@ -47,6 +72,11 @@ MonoBehaviour:
   _exitSpeedShare: 0.4
   _viewDistance: 14
   _viewHeight: 2.8
+  _viewLean:
+    _rollDegrees: 19
+    _bankShare: 0.35
+    _mostDegrees: 25
+    _seconds: 0.35
   _posesPerSecond: 20
   _copyCatchUpPerSecond: 8
   _copySnapDistance: 30

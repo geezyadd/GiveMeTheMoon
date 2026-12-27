@@ -22,6 +22,8 @@ namespace Features.GrappleModule {
         private Vector3 _lastAnchorPoint;
         private Rigidbody _cappedBody;
         private float _cappedBodyMaxTurn;
+        // The hook that held a RopeHandle.
+        private GrappleAnchor _handleAnchor;
 
         [Inject]
         private void InjectDependencies(GrappleRope rope, GrappleConfiguration configuration) {
@@ -41,6 +43,13 @@ namespace Features.GrappleModule {
                 CapTurn(null);
                 _lastAnchor = GrappleAnchor.None;
                 return;
+            }
+
+            if (HasLostHandle(anchor, target)) {
+                if (_grapple.isServer)
+                    _grapple.ServerRelease("handle_gone");
+                else if (_grapple.isOwned)
+                    _grapple.LetGo();
             }
 
             if (_grapple.isServer)
@@ -67,6 +76,12 @@ namespace Features.GrappleModule {
             if (distance <= Mathf.Epsilon)
                 return;
 
+            if (_grapple.isOwned && PlayerGrapple.TryGetHandle(target, out RopeHandle handle)
+                && distance > _grapple.RopeLength + handle.TearStretch) {
+                _grapple.LetGo();
+                return;
+            }
+
             IMovableBody body = _grapple.Body;
             // How fast the rope stretches: the hook point's own move against the whole body's speed along the rope.
             // Not the change of the distance from the rope's origin: the origin rides the hips, which sway with every
@@ -74,9 +89,7 @@ namespace Features.GrappleModule {
             float stretchSpeed = Vector3.Dot(anchorVelocity - body.Velocity, toAnchor / distance);
             Rigidbody targetBody = FindLooseBody(target);
             float reducedMass = GrappleRope.ReducedMass(body.Mass, targetBody != null ? targetBody.mass : 0f);
-            float length = _rope.LengthAfter(anchor.Length, NetworkTime.time - anchor.PullTime,
-                _rope.ReelSpeedOf(_grapple.Reach));
-            float tension = _rope.Tension(distance, stretchSpeed, length, reducedMass) * PullMultiplier();
+            float tension = _rope.Tension(distance, stretchSpeed, _grapple.RopeLength, reducedMass) * PullMultiplier();
             if (tension <= 0f)
                 return;
 
@@ -130,6 +143,16 @@ namespace Features.GrappleModule {
             Vector3 spin = targetBody.angularVelocity;
             if (spin.sqrMagnitude > maxTurn * maxTurn)
                 targetBody.angularVelocity = spin.normalized * maxTurn;
+        }
+
+        // What the rope held is gone from under its rider: the rope would jump to the rider's own body.
+        private bool HasLostHandle(GrappleAnchor anchor, NetworkIdentity target) {
+            if (PlayerGrapple.TryGetHandle(target, out _)) {
+                _handleAnchor = anchor;
+                return false;
+            }
+
+            return _handleAnchor.IsSameHook(anchor);
         }
 
         private float PullMultiplier() =>

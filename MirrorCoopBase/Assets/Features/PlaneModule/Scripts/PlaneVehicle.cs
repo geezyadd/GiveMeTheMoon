@@ -1,3 +1,4 @@
+using Features.GrappleModule;
 using UnityEngine;
 
 namespace Features.PlaneModule {
@@ -6,6 +7,7 @@ namespace Features.PlaneModule {
     public sealed class PlaneVehicle : MonoBehaviour {
         [SerializeField] private Rigidbody _body;
         [SerializeField] private PlaneArms _arms;
+        [SerializeField] private RopeHandle _ropeHandle;
         [Tooltip("Where the pilot's body is kept. It moves with the plane but does not turn with it.")]
         [SerializeField] private Transform _seat;
         [Tooltip("What the pilot's camera turns around. It moves with the plane but does not turn with it.")]
@@ -22,6 +24,8 @@ namespace Features.PlaneModule {
         private Quaternion _viewRotation = Quaternion.identity;
 
         public PlaneArms Arms => _arms;
+        // The other players' ropes hold the plane here.
+        public RopeHandle RopeHandle => _ropeHandle;
         // The pilot's peer: how far it leans into its turn, degrees, plus to the left.
         public float Bank => _flight.Bank;
         public Transform Seat => _seat;
@@ -70,8 +74,11 @@ namespace Features.PlaneModule {
             _body.linearVelocity = _flight.Drive(_body.linearVelocity, next, deltaTime);
         }
 
-        public void Place(Pose pose) =>
+        // Every frame on every other peer.
+        public void Place(Pose pose, Vector3 velocity) {
             transform.SetPositionAndRotation(pose.position, pose.rotation);
+            _ropeHandle.ReportPlaced(velocity);
+        }
 
         public void Shift(Vector3 delta) {
             _body.position += delta;

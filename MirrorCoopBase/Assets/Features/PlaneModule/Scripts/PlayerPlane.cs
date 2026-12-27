@@ -3,6 +3,7 @@ using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Models;
 using Features.FloatingControllerModule;
 using Features.GrabModule.Scripts;
+using Features.GrappleModule;
 using Features.PlayerBodyModule;
 using Features.PlayerLifeModule.Scripts;
 using Features.PlayerReplicaModule;
@@ -31,6 +32,7 @@ namespace Features.PlaneModule {
         private IShotDeliveryContext _shotDelivery;
         private PlaneCrosshairAim _crosshair;
         private IHeldItemRelease _heldItemRelease;
+        private PlayerGrapple _grapple;
         private PlaneSeat _seat;
         private PlaneVehicle _vehicle;
         private PlaneCopyMotion _copy;
@@ -56,6 +58,7 @@ namespace Features.PlaneModule {
 
         private void Awake() {
             _heldItemRelease = GetComponent<IHeldItemRelease>();
+            _grapple = GetComponent<PlayerGrapple>();
             _seat = new PlaneSeat(_movable, _ragdollBody, _floating);
             _bodyChannel.OnPlaced += OnPlacedByServer;
             _bodyChannel.OnShifted += OnShifted;
@@ -133,7 +136,7 @@ namespace Features.PlaneModule {
 
             if (_isInPlane && isOwned == false)
                 _vehicle.Place(_copy.Step(new Pose(_vehicle.transform.position, _vehicle.transform.rotation),
-                    NetworkTime.time, Time.deltaTime));
+                    NetworkTime.time, Time.deltaTime), _copy.Velocity);
         }
 
         private void FixedUpdate() {
@@ -158,6 +161,8 @@ namespace Features.PlaneModule {
             _vehicle.HoldSeatRotation(transform.rotation);
             _vehicle.LevelPoints();
             _seat.Take(_vehicle.Seat);
+            _vehicle.RopeHandle.Give(netIdentity);
+            _grapple.Handle = _vehicle.RopeHandle;
             _weaponSync.Equip(_vehicle.Arms, _vehicle.Arms);
             if (isOwned) {
                 _vehicle.BeginFlight(_configuration.Flight);
@@ -173,6 +178,7 @@ namespace Features.PlaneModule {
 
         private void Leave(bool keepsSpeed) {
             _isInPlane = false;
+            _grapple.Handle = null;
             _endedRide = _ride.Number;
             Vector3 velocity = Vector3.zero;
             if (isOwned) {

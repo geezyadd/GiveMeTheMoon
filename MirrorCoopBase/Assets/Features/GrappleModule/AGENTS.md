@@ -57,6 +57,11 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   the reach the same way. The rope pulls only the hooking player (another player is a fixed point for `GrapplePull`). The
   server refuses a dead player as a target, and `GrappleDeathRelease` lets go of a rope whose player target died
   (`target_died` in the run log): it would drag its owner to the platform after the body.
+- **What a player rides (`RopeHandle`, since 2026-12-27; PlaneModule's plane)**: it is no network object, so a rope that hits it is
+  hooked to its rider, and while they ride (`PlayerGrapple.Handle`, set on every peer) it holds the handle's point and reels in
+  to its `Tow Length` at its `Reel Speed`. Only the hooking player is pulled. When the ride ends the rope lets go
+  (`handle_gone`), or it would jump to the rider's body. Stretched `Tear Stretch` (25 m) past its
+  length the rope tears: a player stuck behind a rock was shot out at 100 m/s. The server allows its `Reach Slack` more: it is large and fast.
 - `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass,
   times the player's backpack; the rope upgrade no longer pulls harder (since 2026-12-20)
   and the puller's backpack `PullMultiplier` (since 2026-12-15, [BackpackModule](../BackpackModule/AGENTS.md), not sold now);

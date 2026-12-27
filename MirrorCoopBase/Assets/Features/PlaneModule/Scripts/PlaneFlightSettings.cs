@@ -25,12 +25,14 @@ namespace Features.PlaneModule {
         [Header("Barrel roll")]
         [Tooltip("How fast it spins while a side is held, degrees a second.")]
         [SerializeField, Min(0f)] private float _rollDegreesPerSecond = 400f;
-        [Tooltip("How fast the spin builds up, degrees a second squared.")]
-        [SerializeField, Min(0f)] private float _rollAcceleration = 2400f;
+        [Tooltip("How the spin builds up while a side is held: the share of the full speed over the share of the time below.")]
+        [SerializeField] private AnimationCurve _rollSpeedUp = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+        [Tooltip("How long it takes to reach the full speed, seconds.")]
+        [SerializeField, Min(0.01f)] private float _rollSpeedUpSeconds = 0.9f;
+        [Tooltip("Let go at this share of the full speed or faster, it finishes the round; slower, it takes the nearest way back.")]
+        [SerializeField, Range(0f, 1f)] private float _rollFinishFromShare = 0.4f;
         [Tooltip("How hard it is pulled back upright once let go.")]
-        [SerializeField, Min(0.1f)] private float _rollReturnStiffness = 9f;
-        [Tooltip("How soon it stops rocking around upright; 1 does not rock at all.")]
-        [SerializeField, Range(0.05f, 1f)] private float _rollReturnDamping = 1f;
+        [SerializeField, Min(0.1f)] private float _rollReturnStiffness = 6f;
 
         public float Speed => _speed;
         public float Acceleration => _acceleration;
@@ -42,8 +44,9 @@ namespace Features.PlaneModule {
         public float BankPerSecond => _bankPerSecond;
         public float LevelPerSecond => _levelPerSecond;
         public float RollDegreesPerSecond => _rollDegreesPerSecond;
-        public float RollAcceleration => _rollAcceleration;
+        public AnimationCurve RollSpeedUp => _rollSpeedUp;
+        public float RollSpeedUpSeconds => _rollSpeedUpSeconds;
+        public float RollFinishFromShare => _rollFinishFromShare;
         public float RollReturnStiffness => _rollReturnStiffness;
-        public float RollReturnDamping => _rollReturnDamping;
     }
 }

@@ -43,6 +43,14 @@ namespace Features.GrappleModule.Editor.Tests {
             Assert.AreEqual(15f, _rope.LengthAfter(40f, 1d, 25f), 0.001f);
 
         [Test]
+        public void FarHookOnAHandleStopsAtItsTowLength() =>
+            Assert.AreEqual(10f, _rope.LengthAfter(40f, 100d, 8f, 10f), 0.001f);
+
+        [Test]
+        public void HookNearerThanTheTowLengthKeepsItsLength() =>
+            Assert.AreEqual(5f, _rope.LengthAfter(5f, 100d, 8f, 10f), 0.001f);
+
+        [Test]
         public void FarHookStopsReelingAtTheReeledLength() =>
             Assert.AreEqual(_configuration.ReeledLength, _rope.LengthAfter(40f, 100d, 25f), 0.001f);
 

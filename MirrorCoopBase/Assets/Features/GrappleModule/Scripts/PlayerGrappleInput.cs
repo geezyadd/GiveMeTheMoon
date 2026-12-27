@@ -153,6 +153,12 @@ namespace Features.GrappleModule {
                 return;
             }
 
+            RopeHandle handle = isAimed ? hit.collider.GetComponentInParent<RopeHandle>() : null;
+            if (handle != null && handle.Rider != null) {
+                ShootAt(handle.Rider, hit.point);
+                return;
+            }
+
             if (isAimed && _grapple.IsInReach(hit.point)) {
                 Hook(hit);
                 return;
@@ -162,7 +168,8 @@ namespace Features.GrappleModule {
             _miss.Shoot((target - _grapple.Origin).normalized);
         }
 
-        // A crewmate in reach is hooked by the visible body; the rope holds their chest wherever they drift.
+        // A crewmate in reach is hooked by the visible body; the rope holds their chest wherever they drift, or what they
+        // ride (RopeHandle).
         private void ShootAt(NetworkIdentity crewmate, Vector3 touched) {
             if (_grapple.IsInReach(touched) == false) {
                 _miss.Shoot((touched - _grapple.Origin).normalized);

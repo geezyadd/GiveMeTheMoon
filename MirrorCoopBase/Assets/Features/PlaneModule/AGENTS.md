@@ -23,9 +23,10 @@ tile, hint or tutorial step yet.
 - The plane always flies forward at `Speed` (40 m/s); the mouse turns the view and the plane turns after it.
 - The pilot's peer flies the plane. Every peer makes its own plane from `PlaneRide`; it is not a network object.
 - **A / D** (`Movement`, left / right) held: a barrel roll that side (`PlaneRoll`, 400 degrees a second) on top of the bank; the
-  course stays. Let go, the plane comes back upright without rocking, on round or back, whichever is nearer.
-- The view takes its pitch and yaw from the mouse and leans a little into the turn (`PlaneViewLean`: 12 degrees to the side of a
-  held roll, 22 % of the bank in a turn, 16 degrees at most); it never goes round with the plane. It goes over the top (`OverTheTopLook` in
+  course stays. The spin builds up along a curve over 0.9 s (`Roll Speed Up`). Let go in a fast spin, the plane finishes the
+  round and eases out upright; after a short press it eases back.
+- The view takes its pitch and yaw from the mouse and leans a little into the turn (`PlaneViewLean`: 19 degrees to the side of a
+  held roll, 35 % of the bank in a turn, 25 degrees at most); it never goes round with the plane. It goes over the top (`OverTheTopLook` in
   CameraModule): pull the mouse on and the plane flies a loop, upside down with the view (`PlaneFlight` carries its up along
   with the nose). A view pulled over half a turn ahead does not turn the plane back (`PlaneLoopLead`). Half a loop leaves
   both upside down; nothing rights them but the mouse.
@@ -33,6 +34,10 @@ tile, hint or tutorial step yet.
 - A death, a faint or a move of the player by the server (respawn, map change) ends the ride.
 - A player who joins gets `PlaneRide` and sees the plane jump to its pilot's next pose. A ride is not restored after a reconnect.
 - A seated player counts as held, so there is air in the plane.
+- **Towing**: the other players' ropes hook the plane anywhere and hold its tail (`RopeHandle` of GrappleModule: a rope reels in to
+  10 m at 8 m/s). Any number of them; they do not slow it down. A player stuck behind a rock tears the rope off
+  once it stretches 25 m. Once the pilot leaves, the ropes let go and the towed fly on by
+  their speed.
 - A plane that hits a rock stops against it and flies on once turned away; there is no damage.
 
 ## Weapons

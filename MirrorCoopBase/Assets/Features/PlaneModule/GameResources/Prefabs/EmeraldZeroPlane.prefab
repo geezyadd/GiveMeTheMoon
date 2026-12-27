@@ -634,6 +634,37 @@ Transform:
   - {fileID: 4472972201061168106}
   m_Father: {fileID: 2157579766364626347}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &734923519051172776
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7585225006479212881}
+  m_Layer: 0
+  m_Name: RopePoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7585225006479212881
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 734923519051172776}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.1, z: -5.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 970868372942931578}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &880984707084803116
 GameObject:
   m_ObjectHideFlags: 0
@@ -22489,6 +22520,7 @@ GameObject:
   - component: {fileID: 5780879831716334847}
   - component: {fileID: 8676566297856612014}
   - component: {fileID: 2963706954702382286}
+  - component: {fileID: 4604247110727440003}
   m_Layer: 0
   m_Name: EmeraldZeroPlane
   m_TagString: Untagged
@@ -22513,6 +22545,7 @@ Transform:
   - {fileID: 3693068216594298083}
   - {fileID: 594099348184234093}
   - {fileID: 2157579766364626347}
+  - {fileID: 7585225006479212881}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!54 &260440733347548832
@@ -22556,6 +22589,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _body: {fileID: 260440733347548832}
   _arms: {fileID: 8676566297856612014}
+  _ropeHandle: {fileID: 4604247110727440003}
   _seat: {fileID: 3677631879307675284}
   _viewAnchor: {fileID: 3693068216594298083}
   _propellers:
@@ -22592,6 +22626,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _containerSource: 2
+--- !u!114 &4604247110727440003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8005175587539880012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b0e716d20c1baf41915ac8d366357b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _point: {fileID: 7585225006479212881}
+  _towLength: 10
+  _reelSpeed: 8
+  _reachSlack: 12
 --- !u!1 &8033181607235582491
 GameObject:
   m_ObjectHideFlags: 0

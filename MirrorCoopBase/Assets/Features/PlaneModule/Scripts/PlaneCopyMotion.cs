@@ -14,6 +14,9 @@ namespace Features.PlaneModule {
             _snapDistance = snapDistance;
         }
 
+        // The plane's own, as its pilot last sent it.
+        public Vector3 Velocity => _latest.Velocity;
+
         // Poses come unreliably: an older one than the last is dropped.
         public void Receive(PlanePose pose) {
             if (_hasLatest && pose.Time <= _latest.Time)
