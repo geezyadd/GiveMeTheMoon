@@ -14,6 +14,8 @@ namespace Features.ActiveRagdollModule {
         [SerializeField] private float _driveDamper;
         [SerializeField] private bool _hovered;
         [SerializeField] private bool _heightReference;
+        [Tooltip("The animation turns a bone between this limb and its parent limb (the neck under the head): the joint sits where that bone leaves it, not at one point of the parent.")]
+        [SerializeField] private bool _jointFollowsBone;
 
         private Quaternion _jointSpace = Quaternion.identity;
         private Vector3 _pendingForce;
@@ -37,7 +39,7 @@ namespace Features.ActiveRagdollModule {
         public bool HasTarget { get; private set; }
 
         public void Configure(Rigidbody rigidbody, ConfigurableJoint joint, Collider[] colliders, RagdollLimb parent,
-            float driveSpring, float driveDamper, bool hovered, bool heightReference) {
+            float driveSpring, float driveDamper, bool hovered, bool heightReference, bool jointFollowsBone) {
             _rigidbody = rigidbody;
             _joint = joint;
             _colliders = colliders;
@@ -46,6 +48,7 @@ namespace Features.ActiveRagdollModule {
             _driveDamper = driveDamper;
             _hovered = hovered;
             _heightReference = heightReference;
+            _jointFollowsBone = jointFollowsBone;
         }
 
         public void CaptureBindPose() {
@@ -59,6 +62,9 @@ namespace Features.ActiveRagdollModule {
             _twistLimit = _joint.angularYLimit.limit;
             _swingLimit = _joint.angularZLimit.limit;
             _hasBakedLimits = true;
+            if (_jointFollowsBone)
+                _joint.autoConfigureConnectedAnchor = false;
+            MoveJointToBone();
         }
 
         // Called while the bones stand in the animated pose.
@@ -66,11 +72,28 @@ namespace Features.ActiveRagdollModule {
             Target = new LimbPoseTarget(RotationInParent(), transform.forward, transform.up,
                 IsRoot ? Vector3.zero : transform.position - animatedRootPosition, transform.position.y - originHeight);
             HasTarget = true;
+            MoveJointToBone();
+        }
+
+        // While the bones stand in a pose: the joint holds the limb where it sits in the parent in that pose.
+        private void MoveJointToBone() {
+            if (_jointFollowsBone && _joint != null)
+                _joint.connectedAnchor = _parent.transform.InverseTransformPoint(transform.TransformPoint(_joint.anchor));
         }
 
         // Puts the bone back where its rigidbody is, so the animated pose never reaches physics or the screen.
         public void ReturnToPhysics() {
+            if (_jointFollowsBone)
+                PointBoneAtLimb();
+
             transform.SetPositionAndRotation(_rigidbody.position, _rigidbody.rotation);
+        }
+
+        // A joint under load gives a little: the bone in between turns after the limb, so they do not come apart.
+        private void PointBoneAtLimb() {
+            Transform bone = transform.parent;
+            Quaternion turn = Quaternion.FromToRotation(transform.position - bone.position, _rigidbody.position - bone.position);
+            bone.rotation = turn * bone.rotation;
         }
 
         // Scales the joint drive from limp (0) to the profile's stiffness (1).

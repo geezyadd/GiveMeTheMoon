@@ -75,6 +75,8 @@ namespace Features.PlayerBodyModule {
         private float _lastDrawnYaw;
 
         public bool IsAwake => _isAwake;
+        // The drawn model with its bones; asleep, whoever wakes the body may pose them, and it goes on from that pose.
+        public Transform Model => _ragdoll.transform;
 
         [Inject]
         private void Construct(CameraCarryTurnModel cameraCarryTurnModel, FloorLandingConfiguration landingConfiguration,
@@ -418,6 +420,7 @@ namespace Features.PlayerBodyModule {
             _ragdoll.StopAllMotion();
             _ragdoll.AddVelocityChangeToAll(velocity);
             _parts.SetRunning(true);
+            _parts.Sampler.TakeOver();
             _parts.HandLocomotionToOwner();
 
             _capsuleColliders.TurnOff();

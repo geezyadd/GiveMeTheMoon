@@ -31,11 +31,12 @@ namespace Features.CameraModule.Scripts.Services {
         // The far view around the anchor (the pilot's, of the whole ship), and back to the camera before it.
         void BeginShipView(Transform anchor);
         // The same with the eye elsewhere (metres from the anchor, in the view's frame), beginning at this pitch (degrees, plus
-        // down); over the top, the mouse can turn it all the way round.
-        void BeginShipView(Transform anchor, Vector3 eyeOffset, float startPitch, bool goesOverTheTop);
+        // down); over the top, the mouse can turn it all the way round. With no blend time it is a cut.
+        void BeginShipView(Transform anchor, Vector3 eyeOffset, float startPitch, bool goesOverTheTop,
+            float blendSeconds = 0f);
         // Leans the ship view around its own forward, degrees, plus to the left; each ship view begins level.
         void RollShipView(float degrees);
-        void EndShipView();
+        void EndShipView(float blendSeconds = 0f);
         bool TryGet(string id, out GameCamera camera);
     }
 }

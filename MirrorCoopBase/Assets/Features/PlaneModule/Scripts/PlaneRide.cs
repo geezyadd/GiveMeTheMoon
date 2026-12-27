@@ -1,12 +1,22 @@
 using UnityEngine;
 
 namespace Features.PlaneModule {
-    // Whether the player flies a plane, and where it appeared. The number tells one ride from the next: a peer that ended
-    // a ride by itself does not begin it again.
+    // A player's ride: where and when they called the plane, which every peer makes the same approach from, and whether it
+    // still goes on. The number tells one ride from the next: a peer that ended a ride by itself does not begin it again.
     public struct PlaneRide {
         public byte Number;
         public bool IsOn;
+        // Ended by the pilot, who jumps out; otherwise the ride just stops (a death, a respawn).
+        public bool HasJumpedOut;
+        // On the server's clock.
+        public double StartTime;
+        // The player as they called it: where, how they drifted, whether they stood on something.
         public Vector3 Position;
+        public Vector3 Velocity;
+        public bool IsStanding;
+        // The plane's course, where the rope catches it, from the player, and whether it climbs out there from deep below.
         public Quaternion Rotation;
+        public Vector3 PassOffset;
+        public bool IsClimbing;
     }
 }

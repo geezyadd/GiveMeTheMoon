@@ -67,6 +67,16 @@ namespace Features.ActiveRagdollModule {
 
         public bool IsSmoothing => _transition.IsOn;
 
+        // Right after the body woke up: the animator only moves the bones by hand from here on, so the limbs go on from the
+        // pose they woke in and do not jump into the animation's first one.
+        public void TakeOver() {
+            if (_graphReady || _animator.playableGraph.IsValid() == false || TryTakeGraph() == false)
+                return;
+
+            foreach (RagdollLimb limb in _body.Limbs)
+                limb.ReturnToPhysics();
+        }
+
         private void Awake() {
             _body = GetComponent<RagdollBody>();
             if (_animator == null)

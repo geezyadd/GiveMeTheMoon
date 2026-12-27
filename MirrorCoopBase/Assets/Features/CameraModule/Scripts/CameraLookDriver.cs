@@ -136,8 +136,20 @@ namespace Features.CameraModule.Scripts {
                     Turn(look, ref _yaw, ref _pitch);
             }
 
+            if (_model.IsShipView && _model.IsShipViewOverTheTop)
+                FollowShipLook();
+
             ApplyRig(rig, follow);
             LockCursor();
+        }
+
+        // The player's own look goes where this view looks, so that the camera only moves over as the view ends and does not
+        // turn between the two.
+        private void FollowShipLook() {
+            Transform anchor = _model.Eye != null ? _model.Eye : _model.Follow;
+            Vector3 forward = _model.ShipViewAnchor.rotation * Quaternion.Euler(_shipPitch, _shipYaw, 0f) * Vector3.forward;
+            PlayerLookToward.Find(Quaternion.Inverse(anchor.rotation) * forward, ref _yaw, ref _pitch);
+            _pitch = Mathf.Clamp(_pitch, _catalog.MinPitch, _catalog.MaxPitch);
         }
 
         private void Turn(Vector2 look, ref float yaw, ref float pitch) {

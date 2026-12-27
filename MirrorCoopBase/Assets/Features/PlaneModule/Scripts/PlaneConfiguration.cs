@@ -5,6 +5,7 @@ namespace Features.PlaneModule {
     [CreateAssetMenu(menuName = "Configurations/Plane/PlaneConfiguration", fileName = "PlaneConfiguration_Default")]
     public sealed class PlaneConfiguration : ScriptableObject {
         [SerializeField] private PlaneVehicle _vehiclePrefab;
+        [SerializeField] private PlanePilotFigure _pilotPrefab;
         [SerializeField] private PlaneFlightSettings _flight = new();
         [SerializeField] private PlaneRocketSettings _rockets = new();
         [Header("Aim")]
@@ -15,8 +16,7 @@ namespace Features.PlaneModule {
         [Tooltip("The crosshair's look starts this far ahead of the plane, metres: past its nose.")]
         [SerializeField, Min(0f)] private float _aimStartAhead = 12f;
         [Header("Getting in and out")]
-        [Tooltip("Called while standing on a floor, the plane appears this much higher, metres.")]
-        [SerializeField, Min(0f)] private float _liftFromFloor = 6f;
+        [SerializeField] private PlaneBoardingSettings _boarding = new();
         [Tooltip("The share of the plane's speed the player keeps on leaving it.")]
         [SerializeField, Range(0f, 1f)] private float _exitSpeedShare = 0.4f;
         [Header("Pilot's view")]
@@ -34,12 +34,13 @@ namespace Features.PlaneModule {
         [SerializeField, Min(0f)] private float _copySnapDistance = 30f;
 
         public PlaneVehicle VehiclePrefab => _vehiclePrefab;
+        public PlanePilotFigure PilotPrefab => _pilotPrefab;
         public PlaneFlightSettings Flight => _flight;
         public PlaneRocketSettings Rockets => _rockets;
         public LayerMask AimLayers => _aimLayers;
         public float AimRange => _aimRange;
         public float AimStartAhead => _aimStartAhead;
-        public float LiftFromFloor => _liftFromFloor;
+        public PlaneBoardingSettings Boarding => _boarding;
         public float ExitSpeedShare => _exitSpeedShare;
         public float ViewDistance => _viewDistance;
         public float ViewHeight => _viewHeight;

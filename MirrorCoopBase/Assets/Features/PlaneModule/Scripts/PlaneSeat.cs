@@ -5,8 +5,8 @@ using Features.ShipModule.Scripts.Riding;
 using UnityEngine;
 
 namespace Features.PlaneModule {
-    // Keeps the pilot in the plane's closed cabin: the body sleeps and is not drawn, and the capsule goes along with the
-    // seat, so everything that looks at the player (the crew, the air, the rocks near them) finds them in the plane.
+    // Keeps the player's own body for the ride: it sleeps and is not drawn, and the capsule goes along with the spot it is
+    // given, so everything that looks at the player (the crew, the air, the rocks near them) finds them in the plane.
     public sealed class PlaneSeat {
         private readonly CharacterMovableBase _movable;
         private readonly PlayerRagdollBody _ragdollBody;

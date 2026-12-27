@@ -258,7 +258,8 @@ namespace Features.CameraModule.Scripts.Services {
         public void BeginShipView(Transform anchor) =>
             BeginShipView(anchor, Vector3.back * _catalog.ShipViewDistance, _catalog.ShipViewStartPitch, false);
 
-        public void BeginShipView(Transform anchor, Vector3 eyeOffset, float startPitch, bool goesOverTheTop) {
+        public void BeginShipView(Transform anchor, Vector3 eyeOffset, float startPitch, bool goesOverTheTop,
+            float blendSeconds = 0f) {
             if (anchor == null || _model.TryGet(CameraIds.ShipCamera, out GameCamera shipCamera) == false)
                 return;
 
@@ -272,15 +273,15 @@ namespace Features.CameraModule.Scripts.Services {
 
             _model.ShipViewAnchor = anchor;
             ApplyBinding(shipCamera);
-            BlendTo(CameraIds.ShipCamera, 0f);
+            BlendTo(CameraIds.ShipCamera, blendSeconds);
         }
 
-        // Both ways are a cut: the caller hides it (the helm covers it with the black screen). A pivot gone with its ship
+        // With no blend time both ways are a cut: the caller hides it (the helm covers it with the black screen). A pivot gone with its ship
         // is made again for the next view. A camera chosen meanwhile (a dead player's) is left alone.
         public void RollShipView(float degrees) =>
             _model.ShipViewRoll = degrees;
 
-        public void EndShipView() {
+        public void EndShipView(float blendSeconds = 0f) {
             if (ReferenceEquals(_model.ShipViewAnchor, null))
                 return;
 
@@ -288,7 +289,7 @@ namespace Features.CameraModule.Scripts.Services {
             string previousId = _model.CameraIdBeforeShipView;
             _model.CameraIdBeforeShipView = null;
             if (ActiveId == CameraIds.ShipCamera)
-                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId, 0f);
+                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId, blendSeconds);
         }
 
         private void SpawnIdleCameras() {

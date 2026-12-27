@@ -8071,6 +8071,7 @@ MonoBehaviour:
   _driveDamper: 250
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &4164382818365024830
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -8264,6 +8265,7 @@ MonoBehaviour:
   _driveDamper: 100
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &8263759762745624289
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -8467,6 +8469,7 @@ MonoBehaviour:
   _driveDamper: 100
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &3451713592122772917
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -8700,6 +8703,7 @@ MonoBehaviour:
   _driveDamper: 250
   _hovered: 1
   _heightReference: 1
+  _jointFollowsBone: 1
 --- !u!136 &6303128221471371560
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -8903,6 +8907,7 @@ MonoBehaviour:
   _driveDamper: 250
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &5140282972259765565
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -9387,6 +9392,7 @@ MonoBehaviour:
   _driveDamper: 100
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &4305071944331746858
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -9590,6 +9596,7 @@ MonoBehaviour:
   _driveDamper: 0
   _hovered: 1
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &6691498284272603532
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -9676,6 +9683,7 @@ MonoBehaviour:
   _driveDamper: 100
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &1383558302788101641
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -9854,6 +9862,7 @@ MonoBehaviour:
   _driveDamper: 150
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &7654963537465195949
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -10037,6 +10046,7 @@ MonoBehaviour:
   _driveDamper: 350
   _hovered: 1
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &5547095702991526394
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -10235,6 +10245,7 @@ MonoBehaviour:
   _driveDamper: 350
   _hovered: 1
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &8376331924535457818
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -10433,6 +10444,7 @@ MonoBehaviour:
   _driveDamper: 100
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &7092492553300776201
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -10621,6 +10633,7 @@ MonoBehaviour:
   _driveDamper: 100
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &7134247720502661873
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -10814,6 +10827,7 @@ MonoBehaviour:
   _driveDamper: 150
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &1047373458931280692
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -10997,6 +11011,7 @@ MonoBehaviour:
   _driveDamper: 100
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &770576758755220993
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -11185,6 +11200,7 @@ MonoBehaviour:
   _driveDamper: 100
   _hovered: 0
   _heightReference: 0
+  _jointFollowsBone: 0
 --- !u!136 &6410376206251434136
 CapsuleCollider:
   m_ObjectHideFlags: 0

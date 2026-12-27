@@ -47,7 +47,8 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   start pitch and lets the mouse turn it all the way over the top, `OverTheTopLook`, for PlaneModule's plane; `RollShipView` leans it): the pilot's far view of the
   whole ship (`ShipHelmStation` asks for it on the seated owner's peer, around the ship's level `ShipViewAnchor`).
   `ShipCamera` stands on `ShipViewEye`, `CameraCatalog.ShipViewDistance` (35 m) behind a pivot of its own, so the
-  player's look stays as it was; the view cuts in and out (no blend: the long blend jerked), and the helm hides the cut
+  player's look stays as it was (in a view that goes over the top it follows the view, `PlayerLookToward`, so the way back is a
+  pure move; the camera blends with `IgnoreTarget`); the view cuts in and out (no blend: the long blend jerked), and the helm hides the cut
   behind `ILoadingScreenService.CoverBriefly`; the mouse turns the pivot, which starts behind the
   ship looking `ShipViewStartPitch` (20) down. A follow offset did not turn with the pitch, hence the eye. The shake
   moves the eye, the FP / TP key does nothing, and `LocalPlayerInteraction` aims at nothing (the pilot stands up with
