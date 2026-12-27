@@ -24,27 +24,31 @@ namespace Features.DioramaModule.Editor.Claw {
             Directory.CreateDirectory(FOLDER);
             AssetDatabase.Refresh();
             Material plates = GetCubeMaterial("ToyPlates");
-            Mesh cabinet = ToyAssets.SaveMesh(FOLDER, DioramaClawBlocks.BuildCabinet());
-            Mesh front = ToyAssets.SaveMesh(FOLDER, DioramaClawFront.Build());
-            Mesh bulbs = ToyAssets.SaveMesh(FOLDER, DioramaClawFront.BuildBulbs());
-            Mesh head = ToyAssets.SaveMesh(FOLDER, DioramaClawParts.BuildHead());
-            Mesh finger = ToyAssets.SaveMesh(FOLDER, DioramaClawParts.BuildFinger());
-            Mesh cable = ToyAssets.SaveMesh(FOLDER, DioramaClawParts.BuildCable());
-            Mesh bars = ToyAssets.SaveMesh(FOLDER, DioramaClawParts.BuildBars());
+            Mesh room = Save(DioramaClawBlocks.BuildRoom());
+            Mesh shell = Save(DioramaClawShell.Build());
+            Mesh head = Save(DioramaClawParts.BuildHead());
+            Mesh finger = Save(DioramaClawParts.BuildFinger());
+            Mesh cable = Save(DioramaClawParts.BuildCable());
 
             ToyAssets.Save(BODY, root => {
                 Transform still = ToyAssets.AddChild(root.transform, "Cabinet");
-                ToyAssets.AddMesh(still, cabinet, plates);
+                ToyAssets.AddMesh(still, room, plates);
                 AddColliders(still.gameObject);
-                // Its shadow would lie in bands over the whole back wall.
-                Transform face = ToyAssets.AddChild(root.transform, "Front");
-                ToyAssets.AddMesh(face, front, plates);
-                ToyAssets.AddMesh(face, bulbs, GetCubeMaterial("ToySign"));
+                // Its shadow would lie over the whole back wall.
+                Transform face = ToyAssets.AddChild(root.transform, "Shell");
+                ToyAssets.AddMesh(face, shell, plates);
+                DioramaClawBulbs bulbs = AddBulbs(face);
+                DioramaClawPanel panel = AddPanel(face, plates);
                 RemoveShadows(face);
                 DioramaClawScenery.Add(ToyAssets.AddChild(root.transform, "Scenery"), GetCubeMaterial("ToyStone"));
                 DioramaClawToyModels.Add(ToyAssets.AddChild(root.transform, "Toys"));
                 AddClaw(root.transform, head, finger, cable, plates);
-                AddGate(root.transform, bars, plates);
+                AddRoof(ToyAssets.AddChild(root.transform, "Roof").gameObject);
+                DioramaClawEyes eyes = DioramaClawBank.Add(ToyAssets.AddChild(root.transform, "Bank"), plates);
+                var show = root.AddComponent<DioramaClawShow>();
+                Set(show, "_panel", panel);
+                Set(show, "_eyes", eyes);
+                Set(show, "_bulbs", bulbs);
                 // The runner would stand in the dark. Far away and without shadows: the claw glares when it comes near a
                 // light, and these get into the pit from all its sides.
                 AddFill(root.transform, "FillBehind", new Vector3(-16f, 16f, 24f), new Color(0.62f, 0.78f, 1f), 90f, 700f);
@@ -57,46 +61,86 @@ namespace Features.DioramaModule.Editor.Claw {
             const float LEFT = DioramaClawBlocks.LEFT;
             const float RIGHT = DioramaClawBlocks.RIGHT;
             const float DEPTH = DioramaClawBlocks.DEPTH;
-            const float DIVIDER = DioramaClawBlocks.DIVIDER;
-            const float FRONT = DioramaClawBlocks.NICHE_FRONT;
-            const float BACK = DioramaClawBlocks.NICHE_BACK;
-            const float SHELF = DioramaClawBlocks.SHELF_HEIGHT;
-            const float ROOF = SHELF + DioramaClawBlocks.NICHE_HEIGHT;
             AddBox(root, new(LEFT, -1f, -DEPTH), new(RIGHT, 0f, DEPTH));
             AddBox(root, new(LEFT - 1f, 0f, -DEPTH), new(LEFT, COLLIDER_HEIGHT, DEPTH));
+            AddBox(root, new(RIGHT, 0f, -DEPTH), new(RIGHT + 1f, COLLIDER_HEIGHT, DEPTH));
             AddBox(root, new(LEFT - 1f, 0f, DEPTH), new(RIGHT + 1f, COLLIDER_HEIGHT, DEPTH + 1f));
             AddBox(root, new(LEFT - 1f, 0f, -DEPTH - 1f), new(RIGHT + 1f, COLLIDER_HEIGHT, -DEPTH));
-            AddBox(root, new(DioramaClawBlocks.SHELF_START, 0f, FRONT), new(RIGHT, SHELF, BACK));
-            // The right end is open only at the niche.
-            AddBox(root, new(DIVIDER, 0f, -DEPTH), new(RIGHT, COLLIDER_HEIGHT, FRONT));
-            AddBox(root, new(DIVIDER, 0f, BACK), new(RIGHT, COLLIDER_HEIGHT, DEPTH));
-            AddBox(root, new(DIVIDER, ROOF, FRONT), new(RIGHT, COLLIDER_HEIGHT, BACK));
-            AddBox(root, new(RIGHT, 0f, FRONT), new(RIGHT + 1f, COLLIDER_HEIGHT, BACK));
         }
 
-        private static void AddGate(Transform root, Mesh barsMesh, Material material) {
-            const float LEFT = DioramaClawBlocks.SHELF_START;
-            const float RIGHT = DioramaClawBlocks.DIVIDER;
-            const float FRONT = DioramaClawBlocks.NICHE_FRONT;
-            const float BACK = DioramaClawBlocks.NICHE_BACK;
-            const float SHELF = DioramaClawBlocks.SHELF_HEIGHT;
-            const float THICK = 0.2f;
-            Transform gate = ToyAssets.AddChild(root, "Gate");
-            AddBox(gate.gameObject, new(LEFT, SHELF, FRONT), new(LEFT + THICK, COLLIDER_HEIGHT, BACK));
-            AddBox(gate.gameObject, new(LEFT, SHELF, FRONT), new(RIGHT, COLLIDER_HEIGHT, FRONT + THICK));
-            AddBox(gate.gameObject, new(LEFT, SHELF, BACK - THICK), new(RIGHT, COLLIDER_HEIGHT, BACK));
-            Transform bars = ToyAssets.AddChild(gate, "Bars");
-            ToyAssets.AddMesh(bars, barsMesh, material);
-            var body = gate.gameObject.AddComponent<DioramaClawGate>();
-            SetAll(body, "_solids", gate.GetComponents<BoxCollider>());
-            Set(body, "_bars", bars);
-        }
-
-        private static void AddBox(GameObject root, Vector3 from, Vector3 to) {
+        public static BoxCollider AddBox(GameObject root, Vector3 from, Vector3 to) {
             var box = root.AddComponent<BoxCollider>();
             box.center = (from + to) * 0.5f;
             box.size = to - from;
+            return box;
         }
+
+        // Under the tops of the pit's walls, over the head of who jumps from the floor.
+        private static void AddRoof(GameObject root) {
+            const float ROOF = 4.65f;
+            const float THICK = 0.3f;
+            BoxCollider solid = AddBox(root, new(DioramaClawBlocks.LEFT, ROOF, -DioramaClawBlocks.DEPTH), new(DioramaClawBlocks.RIGHT, ROOF + THICK, DioramaClawBlocks.DEPTH));
+            Set(root.AddComponent<DioramaClawRoof>(), "_solid", solid);
+        }
+
+        private static DioramaClawBulbs AddBulbs(Transform face) {
+            Material lit = GetMaterial("ClawBulbLit", new Color(1f, 0.93f, 0.75f), new Color(1.1f, 0.85f, 0.45f));
+            var groups = new Object[DioramaClawShell.BULB_GROUPS];
+            for (int i = 0; i < groups.Length; i++)
+                groups[i] = AddPart(face, DioramaClawShell.BuildBulbs(i), lit).GetComponentInChildren<MeshRenderer>();
+            var bulbs = face.gameObject.AddComponent<DioramaClawBulbs>();
+            SetAll(bulbs, "_groups", groups);
+            Set(bulbs, "_lit", lit);
+            Set(bulbs, "_dark", GetMaterial("ClawBulbDark", new Color(0.5f, 0.36f, 0.26f), Color.black));
+            return bulbs;
+        }
+
+        private static DioramaClawPanel AddPanel(Transform face, Material plates) {
+            Material red = GetMaterial("ClawRed", new Color(0.86f, 0.13f, 0.12f), Color.black);
+            AddPart(face, DioramaClawPanelParts.BuildBoard(), plates);
+            Transform stick = ToyAssets.AddChild(face, "Stick");
+            stick.localPosition = DioramaClawPanelParts.STICK;
+            ToyAssets.AddMesh(stick, Save(DioramaClawPanelParts.BuildStick()), plates);
+            ToyAssets.AddMesh(stick, Save(DioramaClawPanelParts.BuildBall()), red);
+            Transform place = ToyAssets.AddChild(face, "ButtonPlace");
+            place.localPosition = DioramaClawPanelParts.BUTTON;
+            Transform button = AddPart(place, DioramaClawPanelParts.BuildButton(), red);
+            var panel = face.gameObject.AddComponent<DioramaClawPanel>();
+            Set(panel, "_stick", stick);
+            Set(panel, "_button", button);
+            return panel;
+        }
+
+        // A child of its own with the mesh in it.
+        public static Transform AddPart(Transform parent, Mesh mesh, Material material) {
+            Mesh saved = Save(mesh);
+            Transform part = ToyAssets.AddChild(parent, saved.name + "Part");
+            ToyAssets.AddMesh(part, saved, material);
+            return part;
+        }
+
+        // One that is there keeps what was tuned in it.
+        public static Material GetMaterial(string name, Color color, Color glow) {
+            string path = $"{FOLDER}/{name}.mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null)
+                return material;
+
+            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            material.SetColor("_BaseColor", color);
+            material.SetFloat("_Smoothness", 0.4f);
+            if (glow != Color.black) {
+                material.EnableKeyword("_EMISSION");
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                material.SetColor("_EmissionColor", glow);
+            }
+
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        private static Mesh Save(Mesh mesh) =>
+            ToyAssets.SaveMesh(FOLDER, mesh);
 
         private static void AddClaw(Transform root, Mesh headMesh, Mesh fingerMesh, Mesh cableMesh, Material material) {
             Transform claw = ToyAssets.AddChild(root, "Claw");
@@ -184,13 +228,13 @@ namespace Features.DioramaModule.Editor.Claw {
             return box;
         }
 
-        private static void Set(Object target, string field, Object value) {
+        public static void Set(Object target, string field, Object value) {
             var serialized = new SerializedObject(target);
             serialized.FindProperty(field).objectReferenceValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void SetAll(Object target, string field, Object[] values) {
+        public static void SetAll(Object target, string field, Object[] values) {
             var serialized = new SerializedObject(target);
             SerializedProperty list = serialized.FindProperty(field);
             list.arraySize = values.Length;

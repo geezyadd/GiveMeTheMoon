@@ -119,22 +119,28 @@ that point where they look.
 
 ## The claw: a toy machine (test, 2026-12-27)
 Prefab `DioramaClaw`, on the platform beside the moat's television; code in `Scripts/Claw`. The runner is one of the toys;
-the watcher drives a claw, takes them and drops them on the shelf before the golden crystal. In the other tests the watcher
+the watcher drives a claw, takes them and drops them into the mouth of a money box, where the golden crystal is. In the other tests the watcher
 turns, moves and talks; here **the runner commands**, because only they know how deep the claw is.
 - **The watcher sees the machine straight from the front** through a narrow lens, and the sill and the toys hide the floor.
   So nothing may tell them the depth: the claw and what it holds throw no shadow, its lamp's spot on the floor is lit only on the peers of
   those inside (`DioramaClawLook`), and there is no `DioramaPrizeTour`.
 - Controls (`DioramaClawHand`): the move keys drive the claw, a click lets it down or, when it holds something, opens it.
 - **It takes the first thing it meets, always** (nothing by chance): the highest toy at its middle, or a runner within
-  `Runner Reach` 0.8 m with nothing over them. The runner begins in a pit walled by eight toys, two on each other (5 m,
-  too high to climb: 3.4 m was the highest reached), with a ninth over it, so that one goes first and the runner can only
-  tell the watcher where to go.
+  `Runner Reach` 0.8 m with nothing over them. The runner begins in a pit walled by eight toys, two on each
+  other, with a ninth over it, so that one goes first and the runner can only tell the watcher where to go.
+- **Only the claw takes a runner up** (`DioramaClawRoof`): walls of toys do not hold them (5 m were climbed in 8 to 22 s of
+  jumping), so an unseen roof lies at 4.65 m over the whole floor. It is off while the claw holds a runner or while anybody is
+  above it (falling, or dropped on the heap). No jump from the floor reaches it.
 - `DioramaClaw` on `Level`: the server keeps `DioramaClawState` (phase, spot, height, load), every peer moves its own copy in
   its physics steps (`DioramaClawMotion`). It stands still for `Settle Seconds` 0.35 before it closes, so that the slower
   peers' claws are down too. One watcher drives; another may take over after 1 s without a word from them.
-- **The shelf stands behind bars** (`DioramaClawGate`, since 2026-12-27) that are down only while the claw holds a runner:
-  a runner climbs onto things 3 m high (measured), so over the toys they got to the crystal without the claw. Their
-  colliders go up to the top of the machine.
+- **The money box** (`DioramaClawMouth`): a round monster with the crystal behind its teeth. The lid opens while the claw holds a
+  runner, stays open 1.1 s after they are let go and snaps shut; shut, unseen walls stand round the mouth up to the top. It
+  opens to the right, where the claw never gets (`Claw Right` is the middle of the mouth). Who falls in has won
+  (`DioramaGoal`, `Reach Meters` 1.6). In the code its place is the area's "tower".
+- **What plays along** (`DioramaClawShow`, nothing is sent for it): the stick leans the way the claw goes and the button goes
+  in (`DioramaClawPanel`), the bulbs run round while it works and blink for a win (`DioramaClawBulbs`), the money box looks
+  after the claw (`DioramaClawEyes`), only along and up the machine: a look into the depth would tell the watcher.
 - **The claw stays out of the walls**: `DioramaClawArea` keeps it `Claw Margin` 2 m away, and a finger opens no further than the
   wall or the tower lets it, the swing counted in (`DioramaClawLook`). Over the tower (`IsAtTower`) an empty claw does not go
   down, it shakes. On its way to a runner the fingers are near together (`IsNarrow`): the pit is not wide.
@@ -145,18 +151,17 @@ turns, moves and talks; here **the runner commands**, because only they know how
   the start: nor so high that the claw would carry another through it (two on
   each other at most): the claw shakes and stays closed. Toys only get to the left of the tower. When the last runner leaves, and after
   a win, everything goes home.
-- The niche with the crystal is out of the claw's reach: the last steps are the runner's own. Who is dropped beside the shelf
-  falls among the toys and is taken again; no death, no timer.
-- **All the toys are one armchair for now** (the red one of the dive's props, 2.6 x 2.5 x 2.6 m; different ones come later):
-  `DioramaClawToyModels` says where each stands and what is solid of it (seat, back, arms), `Size` is the box it takes up in
-  the heap. The eight round the pit have their backs to it.
-- **The look is the cube's**: the same plates (`ToyBoard`), copper bars (`ToyBeam`), violet rocks and green crystals; only the
-  prize is golden. The fill lights stand far outside the machine: one inside glared on the claw when it came near.
-  The prize stands in a booth with a window, the machine on a rock island.
+- Who is dropped beside the money box falls among the toys and is taken again; no death, no timer.
+- **All the toys are one armchair for now** (the red one of the dive's props; different ones come later). A toy is a solid box of
+  2.6 x 2.5 x 2.6 m in the heap (`DioramaClawToyModels.SIZE`); the model lies tumbled in it, a little bigger than the box.
+- **The look: one object**, a round machine that stands on a rock in space. The body is one soft shape round the window, the
+  room behind is dark and quiet, and only the toys, the claw, the money box and the prize are bright; only the prize is golden.
+  The fill lights stand far outside: one inside glared on the claw when it came near.
 - **Baked by `Tools/Diorama/Bake claw machine`** (`Scripts/Editor/Claw`) into `GameResources/Claw`: `DioramaClawBlocks` the
-  inside, `DioramaClawFront` what the watcher sees round it, `DioramaClawParts` the claw and the bars, `DioramaClawScenery`
-  the island. The sizes of `DioramaClawBlocks` and of `DioramaClawArea` on the level are the same ones: change both. After
-  a toy is added or renamed, set `_toys` of `DioramaClawToys` anew.
+  room, `DioramaClawShell` the body with the bulbs, `DioramaClawPanelParts` the controls, `DioramaClawBank` and
+  `DioramaClawBankParts` the money box, `DioramaClawParts` the claw, `DioramaClawScenery` the rocks. The sizes of the room and
+  of the money box are the ones of `DioramaClawArea` on the level: change both. After a toy is added or renamed, set `_toys`
+  of `DioramaClawToys` anew.
 
 ## Assembly
 `Features.DioramaModule` (layer 6: CameraModule, CharacterMovableModule, CutsceneModule, FloatingControllerModule, GameCoreModule.Contracts, GrabModule, LoadingScreenModule.Contracts, PlayerLifeModule, NetworkModelModule, InputModule, Mirror, Zenject, URP). No installer: what it

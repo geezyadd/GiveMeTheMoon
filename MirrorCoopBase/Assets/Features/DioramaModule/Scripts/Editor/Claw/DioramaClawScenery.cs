@@ -2,7 +2,7 @@ using Features.DioramaModule.Editor.Cube;
 using UnityEngine;
 
 namespace Features.DioramaModule.Editor.Claw {
-    // The island the machine stands on: violet rocks round its foot with the green crystals of the cube's rocks. Only
+    // The island the machine stands on: violet rocks under it, below its body, with the green crystals of the cube's rocks. Only
     // looked at, nobody gets there.
     public static class DioramaClawScenery {
         private const string ROCKS = "Assets/Global/Packages/PolyOne/Rocks Stylized/Prefabs/SM_Rocks_";
@@ -10,21 +10,17 @@ namespace Features.DioramaModule.Editor.Claw {
 
         // Which rock, the middle of its foot, its size, its turn.
         private static readonly (string rock, Vector3 foot, Vector3 size, float turn)[] STONES = {
-            ("05", new(1.6f, -9f, 1f), new(24f, 7.2f, 16f), 0f),
-            ("07", new(-9.6f, -5.6f, -4.5f), new(6.4f, 6.2f, 6f), 20f),
-            ("02", new(-12.4f, -6.5f, 1.5f), new(6f, 10.5f, 7f), 60f),
-            ("09", new(-5.2f, -4.6f, -8.2f), new(5f, 2.9f, 3.6f), 110f),
-            ("03", new(12.6f, -5.8f, -4.6f), new(6.2f, 5.4f, 6f), 200f),
-            ("01", new(15.6f, -6.5f, 2f), new(6.6f, 8.6f, 7f), 140f),
-            ("07", new(7.8f, -4.9f, -8.4f), new(5.4f, 2.8f, 3.6f), 250f)
+            ("05", new(0f, -11.6f, 1f), new(25f, 7.6f, 17f), 0f),
+            ("07", new(-10.6f, -9.4f, -3.5f), new(6.4f, 5f, 6f), 20f),
+            ("02", new(-13f, -10f, 2.5f), new(5.4f, 7.6f, 6f), 60f),
+            ("03", new(11.2f, -9.6f, -3.6f), new(6.2f, 4.8f, 6f), 200f),
+            ("01", new(13.4f, -10f, 3f), new(5.6f, 6.8f, 6f), 140f)
         };
 
         // Which crystal, where on the rocks the watcher sees it (along the machine and up), its size.
         private static readonly (int crystal, Vector2 seen, float size)[] GEMS = {
-            (3, new(-10.4f, -0.4f), 2.6f), (4, new(-9f, -1.2f), 1.7f), (5, new(-11.5f, -1.6f), 1.5f), (2, new(-12.6f, 2f), 2.2f),
-            (5, new(-5.8f, -2.6f), 1.5f), (3, new(-4.4f, -3f), 1f),
-            (4, new(13f, -1f), 2.6f), (2, new(11.6f, -1.7f), 1.6f), (5, new(14.4f, -2f), 1.4f), (3, new(15.6f, 0.7f), 2f),
-            (2, new(8.2f, -2.8f), 1.5f), (4, new(6.8f, -3.1f), 1f)
+            (3, new(-11.4f, -6.2f), 2.2f), (4, new(-9.6f, -6.6f), 1.5f), (2, new(-13.2f, -4.4f), 1.8f),
+            (4, new(11.6f, -6.4f), 2.2f), (5, new(10f, -6.9f), 1.4f), (3, new(13.8f, -4.8f), 1.7f)
         };
 
         public static void Add(Transform parent, Material stone) {

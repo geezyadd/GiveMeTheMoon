@@ -2,19 +2,19 @@ using System;
 using UnityEngine;
 
 namespace Features.DioramaModule.Claw {
-    // The inside of the machine, in the level's axes: the floor and the tower at its right end with the shelf on top.
+    // The inside of the machine, in the level's axes: the floor and the money box at its right end, called the tower here.
     [Serializable]
     public sealed class DioramaClawArea {
         [Tooltip("Half the floor: along the machine and into its depth, metres.")]
-        public Vector2 Half = new(7f, 5.5f);
+        public Vector2 Half = new(7.8f, 5.5f);
         [Tooltip("The claw stays this far from the walls: as far as its open fingers reach.")]
         public float ClawMargin = 2f;
-        [Tooltip("How far right it goes: over the shelf, where the finger next to the wall opens less.")]
-        public float ClawRight = 5.6f;
-        [Tooltip("The tower goes from here to the right end.")]
-        public float TowerStart = 4.6f;
+        [Tooltip("How far right it goes: over the middle of the money box, short of its open lid.")]
+        public float ClawRight = 4.6f;
+        [Tooltip("The tower begins here.")]
+        public float TowerStart = 3f;
         [Tooltip("From where to where the tower stands in the depth.")]
-        public Vector2 TowerDepth = new(-0.3f, 2.3f);
+        public Vector2 TowerDepth = new(-0.6f, 2.6f);
         [Tooltip("The claw does not go down nearer than this to the tower: as far as its narrow fingers reach.")]
         public float TowerMargin = 1.4f;
 

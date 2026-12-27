@@ -18,7 +18,11 @@ namespace Features.DioramaModule.Claw {
         [SerializeField] private DioramaClawToys _toys;
         [SerializeField] private DioramaClawGrip _grip;
         [SerializeField] private DioramaClawLook _look;
-        [SerializeField] private DioramaClawGate _gate;
+        [SerializeField] private DioramaClawMouth _mouth;
+        [SerializeField] private DioramaClawRoof _roof;
+        [SerializeField] private DioramaClawShow _show;
+        [Tooltip("Not there = somebody has just won.")]
+        [SerializeField] private GameObject _prize;
         [SerializeField] private DioramaClawArea _area = new();
         [SerializeField] private DioramaClawMotion _motion = new();
         [SerializeField, Min(0.5f)] private float _driveSpeed = 3f;
@@ -75,7 +79,9 @@ namespace Features.DioramaModule.Claw {
             _toys.Step(_state.Load, _state.HasToy ? GetHeldPlace() : Vector3.zero);
             _look.Step(_state, _place, _area, _motion.SideVelocity);
             _look.Hold(_state.HasToy ? _toys.GetLook(_state.Load) : null);
-            _gate.Step(_state.HasRunner);
+            _mouth.Step(_state.HasRunner, Time.fixedDeltaTime);
+            _roof.Step(_level, _state.HasRunner);
+            _show.Step(_state, _place, _motion.SideVelocity, _prize.activeSelf == false);
         }
 
         // On the peer who looks into the machine.

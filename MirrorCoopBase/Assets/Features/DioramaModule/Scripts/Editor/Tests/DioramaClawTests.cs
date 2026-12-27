@@ -44,9 +44,9 @@ namespace Features.DioramaModule.Editor.Tests {
         public void WhenTheClawIsAtTheTower_ThenItDoesNotGoDown() {
             var area = new DioramaClawArea();
 
-            Assert.IsTrue(area.IsAtTower(new Vector2(5.6f, 1f)));
-            Assert.IsTrue(area.IsAtTower(new Vector2(4f, 1f)));
-            Assert.IsFalse(area.IsAtTower(new Vector2(5f, -3f)));
+            Assert.IsTrue(area.IsAtTower(new Vector2(4.6f, 1f)));
+            Assert.IsTrue(area.IsAtTower(new Vector2(2.4f, 1f)));
+            Assert.IsFalse(area.IsAtTower(new Vector2(4.5f, -3f)));
             Assert.IsFalse(area.IsAtTower(area.FitToy(new Vector2(20f, 1f))));
         }
 
@@ -54,10 +54,10 @@ namespace Features.DioramaModule.Editor.Tests {
         public void WhenTheClawIsNearAWall_ThenItsFingerHasOnlyThatRoom() {
             var area = new DioramaClawArea();
 
-            Assert.AreEqual(2f, area.GetRoom(new Vector2(-5f, 0f), Vector2.left, false), 0.001f);
-            Assert.AreEqual(1.4f, area.GetRoom(new Vector2(5.6f, 1f), Vector2.right, false), 0.001f);
+            Assert.AreEqual(2f, area.GetRoom(new Vector2(-5.8f, 0f), Vector2.left, false), 0.001f);
+            Assert.AreEqual(3.2f, area.GetRoom(new Vector2(4.6f, 1f), Vector2.right, false), 0.001f);
             Assert.AreEqual(2f, area.GetRoom(new Vector2(0f, 3.5f), Vector2.up, false), 0.001f);
-            Assert.AreEqual(2f, area.GetRoom(new Vector2(2.6f, 1f), Vector2.right, true), 0.001f);
+            Assert.AreEqual(2f, area.GetRoom(new Vector2(1f, 1f), Vector2.right, true), 0.001f);
         }
 
         [Test]

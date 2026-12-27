@@ -69,6 +69,30 @@ namespace Features.DioramaModule.Editor.Cube {
                 }
         }
 
+        // A smooth skin through rows of points; seen from the side where the rows go to the right when the columns go up. High
+        // points get more light.
+        public void AddSurface(Vector3[,] points, ToyColor color, float low, float high) {
+            int rows = points.GetLength(0);
+            int columns = points.GetLength(1);
+            bool isClosed = (points[0, 0] - points[0, columns - 1]).sqrMagnitude < 1e-6f;
+            int first = _vertices.Count;
+            for (int row = 0; row < rows; row++)
+                for (int column = 0; column < columns; column++) {
+                    int before = column > 0 ? column - 1 : isClosed ? columns - 2 : 0;
+                    int after = column + 1 < columns ? column + 1 : isClosed ? 1 : column;
+                    Vector3 up = points[row, after] - points[row, before];
+                    Vector3 right = points[Mathf.Min(row + 1, rows - 1), column] - points[Mathf.Max(row - 1, 0), column];
+                    AddVertex(points[row, column], Vector3.Cross(up, right), color, Mathf.InverseLerp(low, high, points[row, column].y));
+                }
+
+            for (int row = 0; row + 1 < rows; row++)
+                for (int column = 0; column + 1 < columns; column++) {
+                    int corner = first + row * columns + column;
+                    AddTriangle(corner, corner + 1, corner + columns + 1);
+                    AddTriangle(corner, corner + columns + 1, corner + columns);
+                }
+        }
+
         public Mesh Build(string name) {
             var mesh = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
             mesh.SetVertices(_vertices);

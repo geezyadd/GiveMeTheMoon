@@ -2,7 +2,7 @@ using Features.DioramaModule.Editor.Cube;
 using UnityEngine;
 
 namespace Features.DioramaModule.Editor.Claw {
-    // The meshes of what moves in the toy machine: the claw and the bars round the shelf.
+    // The meshes of the claw.
     public static class DioramaClawParts {
         public const float FINGER_PIVOT = 0.42f;
         public const float HEAD_HEIGHT = 3.1f;
@@ -41,34 +41,8 @@ namespace Features.DioramaModule.Editor.Claw {
             return mesh.Build("ClawCable");
         }
 
-        // The gate round the shelf's three open sides.
-        public static Mesh BuildBars() {
-            const float LOW = DioramaClawBlocks.SHELF_HEIGHT;
-            const float HEIGHT = 2.6f;
-            const float STEP = 0.55f;
-            const float INSET = 0.12f;
-            const float BACK = DioramaClawBlocks.NICHE_BACK - INSET;
-            const float FRONT = DioramaClawBlocks.NICHE_FRONT + INSET;
-            const float RIGHT = DioramaClawBlocks.DIVIDER;
-            const float LEFT = DioramaClawBlocks.SHELF_START + INSET;
-            var mesh = new ToyMeshBuilder();
-            foreach (float z in new[] { FRONT, BACK }) {
-                for (float x = LEFT; x < RIGHT - 0.2f; x += STEP)
-                    AddRod(mesh, new Vector3(x, LOW, z), HEIGHT);
-                ToyBeam.Add(mesh, new Vector3(LEFT, LOW + HEIGHT, z), new Vector3(RIGHT, LOW + HEIGHT, z), 0.18f, ToyColor.Copper);
-            }
-
-            for (float z = FRONT + STEP; z < BACK - 0.2f; z += STEP)
-                AddRod(mesh, new Vector3(LEFT, LOW, z), HEIGHT);
-            ToyBeam.Add(mesh, new Vector3(LEFT, LOW + HEIGHT, FRONT), new Vector3(LEFT, LOW + HEIGHT, BACK), 0.18f, ToyColor.Copper);
-            return mesh.Build("ClawBars");
-        }
-
         private static float GetWidth(int point) =>
             0.34f - point * 0.028f;
-
-        private static void AddRod(ToyMeshBuilder mesh, Vector3 foot, float height) =>
-            mesh.AddRound(foot, 1f, new Vector2[] { new(0.05f, 0f), new(0.05f, height) }, 8, ToyColor.Copper);
 
         // A disc across the finger.
         private static void AddKnuckle(ToyMeshBuilder mesh, Vector3 middle, float radius) {
