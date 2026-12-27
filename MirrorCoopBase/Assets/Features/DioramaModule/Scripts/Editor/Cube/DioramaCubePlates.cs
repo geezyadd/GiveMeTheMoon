@@ -8,9 +8,6 @@ namespace Features.DioramaModule.Editor.Cube {
         public const float CELL = 3.2f;
         public const float HALF = DioramaFaceMaze.SIZE * CELL * 0.5f;
 
-        private const float GROOVE = 0.09f;
-        private const float GROOVE_DEPTH = 0.14f;
-        private const float BEVEL = 0.12f;
         private const float EDGE = 0.32f;
 
         private static readonly Vector3[] SIDES = { Vector3.right, Vector3.forward, Vector3.left, Vector3.back };
@@ -57,36 +54,8 @@ namespace Features.DioramaModule.Editor.Cube {
             return mesh.Build("CubeRaft");
         }
 
-        // Plates in the plane of the origin; the grooves go under it.
-        public static void AddBoard(ToyMeshBuilder mesh, int count, float cell) {
-            float half = count * cell * 0.5f;
-            Vector3 low = Vector3.down * GROOVE_DEPTH;
-            mesh.AddQuad(new Vector3(-half, 0f, -half) + low, new Vector3(-half, 0f, half) + low,
-                new Vector3(half, 0f, half) + low, new Vector3(half, 0f, -half) + low, ToyColor.Groove, 0.5f);
-            for (int y = 0; y < count; y++)
-                for (int x = 0; x < count; x++) {
-                    var middle = new Vector3((x + 0.5f) * cell - half, 0f, (y + 0.5f) * cell - half);
-                    AddPlate(mesh, middle, cell * 0.5f - GROOVE, (x + y) % 2 == 0 ? ToyColor.PalePlate : ToyColor.Plate);
-                }
-        }
-
-        private static void AddPlate(ToyMeshBuilder mesh, Vector3 middle, float half, ToyColor color) {
-            float inner = half - BEVEL;
-            AddSquare(mesh, middle, inner, color, 0.75f);
-            foreach (Vector3 side in SIDES) {
-                Vector3 right = Vector3.Cross(side, Vector3.up);
-                Vector3 low = middle + Vector3.down * GROOVE_DEPTH;
-                mesh.AddQuad(low + (side - right) * half, middle + (side - right) * inner, middle + (side + right) * inner,
-                    low + (side + right) * half, color, new Vector4(0.3f, 1f, 1f, 0.3f));
-            }
-
-            // A panel let into the plate.
-            AddSquare(mesh, middle + Vector3.up * 0.004f, inner * 0.72f, color, 0.55f);
-        }
-
-        private static void AddSquare(ToyMeshBuilder mesh, Vector3 middle, float half, ToyColor color, float light) =>
-            mesh.AddQuad(middle + new Vector3(-half, 0f, -half), middle + new Vector3(-half, 0f, half),
-                middle + new Vector3(half, 0f, half), middle + new Vector3(half, 0f, -half), color, light);
+        public static void AddBoard(ToyMeshBuilder mesh, int count, float cell) =>
+            ToyBoard.Add(mesh, Vector2Int.one * count, Vector2.one * (count * cell), ToyColor.PalePlate, ToyColor.Plate);
 
         // A copper corner over the cube's edge, flat enough to walk over.
         private static void AddEdge(ToyMeshBuilder mesh, Vector3 side) {

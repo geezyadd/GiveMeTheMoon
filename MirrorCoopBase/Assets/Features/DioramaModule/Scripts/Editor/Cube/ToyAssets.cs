@@ -37,8 +37,15 @@ namespace Features.DioramaModule.Editor.Cube {
                 return mesh;
             }
 
-            EditorUtility.CopySerialized(mesh, saved);
-            saved.UploadMeshData(false);
+            // Not EditorUtility.CopySerialized: the screen goes on showing the old mesh after it.
+            saved.Clear();
+            saved.indexFormat = mesh.indexFormat;
+            saved.vertices = mesh.vertices;
+            saved.normals = mesh.normals;
+            saved.tangents = mesh.tangents;
+            saved.uv = mesh.uv;
+            saved.triangles = mesh.triangles;
+            saved.RecalculateBounds();
             EditorUtility.SetDirty(saved);
             UnityEngine.Object.DestroyImmediate(mesh);
             return saved;

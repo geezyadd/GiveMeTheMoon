@@ -117,19 +117,63 @@ that point where they look.
   the prefab, the layout switches them. After a change of `SIZE` bake again and set the prefab's `_walls`, start, goal spot,
   way out, camera, light and water size anew. The materials are the cube's, so bake the cube first after a palette change.
 
+## The claw: a toy machine (test, 2026-12-27)
+Prefab `DioramaClaw`, on the platform beside the moat's television; code in `Scripts/Claw`. The runner is one of the toys;
+the watcher drives a claw, takes them and drops them on the shelf before the golden crystal. In the other tests the watcher
+turns, moves and talks; here **the runner commands**, because only they know how deep the claw is.
+- **The watcher sees the machine straight from the front** through a narrow lens, and the sill and the toys hide the floor.
+  So nothing may tell them the depth: the claw and what it holds throw no shadow, its lamp's spot on the floor is lit only on the peers of
+  those inside (`DioramaClawLook`), and there is no `DioramaPrizeTour`.
+- Controls (`DioramaClawHand`): the move keys drive the claw, a click lets it down or, when it holds something, opens it.
+- **It takes the first thing it meets, always** (nothing by chance): the highest toy at its middle, or a runner within
+  `Runner Reach` 0.8 m with nothing over them. The runner begins in a pit walled by eight toys, two on each other (5 m,
+  too high to climb: 3.4 m was the highest reached), with a ninth over it, so that one goes first and the runner can only
+  tell the watcher where to go.
+- `DioramaClaw` on `Level`: the server keeps `DioramaClawState` (phase, spot, height, load), every peer moves its own copy in
+  its physics steps (`DioramaClawMotion`). It stands still for `Settle Seconds` 0.35 before it closes, so that the slower
+  peers' claws are down too. One watcher drives; another may take over after 1 s without a word from them.
+- **The shelf stands behind bars** (`DioramaClawGate`, since 2026-12-27) that are down only while the claw holds a runner:
+  a runner climbs onto things 3 m high (measured), so over the toys they got to the crystal without the claw. Their
+  colliders go up to the top of the machine.
+- **The claw stays out of the walls**: `DioramaClawArea` keeps it `Claw Margin` 2 m away, and a finger opens no further than the
+  wall or the tower lets it, the swing counted in (`DioramaClawLook`). Over the tower (`IsAtTower`) an empty claw does not go
+  down, it shakes. On its way to a runner the fingers are near together (`IsNarrow`): the pit is not wide.
+- **What is held does not move in the claw**: the toy comes to its middle while the fingers close (0.3 s), then goes exactly
+  with it; a loaded claw does not swing, and when it refuses to open the toy shakes with it.
+- `DioramaClawGrip`: a held runner stands on a `DioramaPlatform` with invisible walls, solid only while they are in it.
+- `DioramaClawToys` keeps where each toy lies. A toy falls when what is under it is taken. It never lands on a runner or on
+  the start: nor so high that the claw would carry another through it (two on
+  each other at most): the claw shakes and stays closed. Toys only get to the left of the tower. When the last runner leaves, and after
+  a win, everything goes home.
+- The niche with the crystal is out of the claw's reach: the last steps are the runner's own. Who is dropped beside the shelf
+  falls among the toys and is taken again; no death, no timer.
+- **All the toys are one armchair for now** (the red one of the dive's props, 2.6 x 2.5 x 2.6 m; different ones come later):
+  `DioramaClawToyModels` says where each stands and what is solid of it (seat, back, arms), `Size` is the box it takes up in
+  the heap. The eight round the pit have their backs to it.
+- **The look is the cube's**: the same plates (`ToyBoard`), copper bars (`ToyBeam`), violet rocks and green crystals; only the
+  prize is golden. The fill lights stand far outside the machine: one inside glared on the claw when it came near.
+  The prize stands in a booth with a window, the machine on a rock island.
+- **Baked by `Tools/Diorama/Bake claw machine`** (`Scripts/Editor/Claw`) into `GameResources/Claw`: `DioramaClawBlocks` the
+  inside, `DioramaClawFront` what the watcher sees round it, `DioramaClawParts` the claw and the bars, `DioramaClawScenery`
+  the island. The sizes of `DioramaClawBlocks` and of `DioramaClawArea` on the level are the same ones: change both. After
+  a toy is added or renamed, set `_toys` of `DioramaClawToys` anew.
+
 ## Assembly
 `Features.DioramaModule` (layer 6: CameraModule, CharacterMovableModule, CutsceneModule, FloatingControllerModule, GameCoreModule.Contracts, GrabModule, LoadingScreenModule.Contracts, PlayerLifeModule, NetworkModelModule, InputModule, Mirror, Zenject, URP). No installer: what it
 needs is injected into the scene's components.
 
 ## Known limits
+- The claw: a runner among the toys has no way out by themselves but the two small televisions (the pit, right front corner);
+  without a watcher they may have to leave through the pause menu.
 - Esc opens the pause menu over the scene; only the interact button leaves.
 - The player stands outside meanwhile, and a drifting or dying player is not taken out of the view.
 - Not checked with two players.
-- The moat was checked by one host only (jumps included), not by two players. The cube and the maze too.
+- The moat was checked by one host only (jumps included), not by two players. The cube, the maze and the claw too.
 
 ## Tests
 `Features.DioramaModule.Editor.Tests`: the glide in, the prefab (the toy look is off, it can be aimed at).
 The moat: the seam's two views match, where the crate fits and how it falls, no empty fields, the rope is refused.
 The cube: the crystal takes exactly the rolls asked for, a roll ends at the gate across the edge, the cube passes under the
-raft. `DioramaLevelGuardTests` runs for the moat, the cube and the maze.
+raft. `DioramaLevelGuardTests` runs for the moat, the cube, the maze and the claw.
 The maze: every cell can be reached, the same seed gives the same maze.
+The claw: what it meets first, what a toy lies on, what is out of its reach, that it stops where it is meant to be.
