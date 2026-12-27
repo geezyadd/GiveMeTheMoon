@@ -50,9 +50,9 @@ overboard query, PlayerLifeModule for the bodies and damage).
   `Most Blackout Alive` (0 since 2026-12-20: off, was 0.35); dead it is silent at once and black from `Death Blackout Delay` 1.3 s after the death
   (since 2026-12-21, was at once: the limp body is seen first; fully black at about 2.1 s, the player is moved at 3 s) until the player is back. Screen-space UI is not darkened.
 - `OxygenRule` (pure): the step, the share and the empty check.
-- HUD: `OxygenView` in `GameHudWindow.prefab` (the `Oxygen` object: a bar in the top left corner, "O₂" and a
-  fill in the inventory slots' frame and background, since 2026-12-20; the fill slides left under the track's mask; since
-  2026-12-20 a better tank is a longer bar: 300 wide for the first tank plus `Width Per Extra Second` 8, so 300 / 340 / 460 / 620
+- HUD: `OxygenView` in `GameHudWindow.prefab` (the `Oxygen` object, top left: since 2026-12-27 "O₂", a thin line
+  ([HudStyleModule](../HudStyleModule/AGENTS.md)) and the seconds under it, "38 / 50"; was a framed bar; since
+  2026-12-20 a better tank is a longer line: 300 wide for the first tank plus `Width Per Extra Second` 8, so 300 / 340 / 460 / 620
   over the upgrade's levels, `Max Width` 760; the first flight's bigger supply keeps the length), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
   not full, the low colour pulsing below `LowShare`.
 - Where there is air (since 2026-12-20, was "on a platform"): inside a bubble (`AirZone`, the sphere's own size), adrift or

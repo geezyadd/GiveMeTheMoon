@@ -1,12 +1,16 @@
+using Features.HudStyleModule;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Features.OxygenModule.Scripts.UI {
-    // The air bar on the HUD, framed like an inventory slot: a rounded fill that slides out of its track to the left as
-    // the tank empties, turning to the low colour and pulsing when little air is left. A better tank is a longer bar.
+    // The air on the HUD: a thin line that runs down to the left as the tank empties, turning to the low colour and
+    // pulsing when little air is left, with the seconds under it. A better tank is a longer line.
     public sealed class OxygenView : OxygenViewBase {
+        private const string SECONDS_FORMAT = "{0} <alpha=#88>/ {1}";
+
         [SerializeField] private GameObject _content;
-        [SerializeField] private Image _fill;
+        [SerializeField] private HudLine _line;
+        [SerializeField] private TMP_Text _seconds;
         [SerializeField] private Color _normalColor = new Color(0.55f, 0.85f, 1f, 1f);
         [SerializeField] private Color _lowColor = new Color(1f, 0.3f, 0.3f, 1f);
         [Tooltip("How many times a second the bar pulses while the air is low.")]
@@ -36,24 +40,21 @@ namespace Features.OxygenModule.Scripts.UI {
         }
 
         public override void SetAir(float share, bool isLow) {
-            // Always as long as the track, whose mask cuts off what slid out: the end stays round, and a nearly empty bar
-            // is not squeezed out of the track's round corner.
-            float end = Mathf.Clamp01(share);
-            RectTransform bar = _fill.rectTransform;
-            bar.anchorMin = new Vector2(end - 1f, bar.anchorMin.y);
-            bar.anchorMax = new Vector2(end, bar.anchorMax.y);
-            _fill.enabled = share > 0f;
+            _line.SetShare(share);
             _isLow = isLow;
             if (isLow == false)
-                _fill.color = _normalColor;
+                _line.SetColor(_normalColor);
         }
+
+        public override void SetSeconds(float left, float full) =>
+            _seconds.SetText(SECONDS_FORMAT, Mathf.CeilToInt(left), Mathf.RoundToInt(full));
 
         private void Update() {
             if (_isLow == false)
                 return;
 
             float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * _lowPulseRate * Mathf.PI * 2f);
-            _fill.color = Color.Lerp(_lowColor, Color.white, pulse * 0.5f);
+            _line.SetColor(Color.Lerp(_lowColor, Color.white, pulse * 0.5f));
         }
     }
 }

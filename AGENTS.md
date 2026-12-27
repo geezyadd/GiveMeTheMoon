@@ -116,7 +116,7 @@ types.
      `Features.LoadingScreenModule.Contracts` (no references), `Features.SettingsModule.Data` (no references),
      `Features.UiThemeModule` (UGUI, TextMeshPro; its `.Editor` assembly is in its file),
      `Features.SavingSystemModule.Contracts`,
-     `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.DirectorModule.Contracts` (no references), `Features.DirectorModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.CustomizationModule.Data` (NetworkModel), `Features.BehaviourTreeModule` (Zenject; its `.Network`
+     `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.DirectorModule.Contracts` (no references), `Features.DirectorModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.CustomizationModule.Data` (NetworkModel), `Features.HudStyleModule` (no references), `Features.BehaviourTreeModule` (Zenject; its `.Network`
      (Mirror) and `.Editor` assemblies are in its file); third-party
      `QuickOutline` also has its own asmdef (the unused `Mini Mapa(Radar)` pack was deleted on 2026-10-25).
   2. `Features.CharacterMovableModule` (Contracts, FloatingController, Address, Stats, Input),
@@ -221,6 +221,7 @@ types.
 | [CrewInviteModule](MirrorCoopBase/Assets/Features/CrewInviteModule/AGENTS.md) | the "Hire crew" terminal |
 | [NetworkModelModule](MirrorCoopBase/Assets/Features/NetworkModelModule/AGENTS.md) | synced models: model + bridge + generator |
 | [PlayerProfileModule](MirrorCoopBase/Assets/Features/PlayerProfileModule/AGENTS.md) | player names and nameplates |
+| [HudStyleModule](MirrorCoopBase/Assets/Features/HudStyleModule/AGENTS.md) | the shared look of the HUD (air, crystals, abilities, the drill): white icons over thin lines, like the ship's bar; `HudLine` |
 | [HintModule](MirrorCoopBase/Assets/Features/HintModule/AGENTS.md) | short hints of what is under the crosshair ("Grab [E]"), in the bottom right corner: a component with a list of `HintType`s on any object, texts and buttons in one catalog |
 | [CustomizationModule](MirrorCoopBase/Assets/Features/CustomizationModule/AGENTS.md) | the hero's skin and suit colours: the lobby mirror and its window (palette + custom colour), the per-player synced `PlayerAppearance` model, the local save of the pick |
 | [GameCoreModule](MirrorCoopBase/Assets/Features/GameCoreModule/AGENTS.md) | composition root (installers), shared contracts, scenes |

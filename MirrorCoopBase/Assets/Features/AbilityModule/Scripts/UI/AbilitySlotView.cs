@@ -1,23 +1,21 @@
+using Features.HudStyleModule;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.AbilityModule.UI {
-    // One ability slot, a tile like the shop tree's in the ability's own colour, with its key under it. On cooldown the
-    // tile goes dark, fills up again from the bottom and counts the seconds; ready again it jumps and its glow flashes. An
+    // One ability slot: a white icon over a thin line in the ability's own colour, with its key under it. On cooldown the
+    // icon goes dim, the line fills up again and the seconds are counted; ready again it jumps and its glow flashes. An
     // empty slot is not shown.
     public sealed class AbilitySlotView : MonoBehaviour {
         [SerializeField] private RectTransform _tile;
         [SerializeField] private Image _glow;
-        [Tooltip("The part of the tile that is ready again: a filled image, bottom to top.")]
-        [SerializeField] private Image _charge;
-        [SerializeField] private Image _border;
+        [Tooltip("How much of the cooldown is over.")]
+        [SerializeField] private HudLine _line;
         [SerializeField] private Image _icon;
         [SerializeField] private TMP_Text _seconds;
         [SerializeField] private TMP_Text _key;
         [Header("Look")]
-        [Tooltip("How much of the ability's colour the charged part of the tile takes.")]
-        [SerializeField, Range(0f, 1f)] private float _chargeAlpha = 0.35f;
         [SerializeField, Range(0f, 1f)] private float _coolingIconAlpha = 0.12f;
         [Header("Motion")]
         [Tooltip("The jump of the tile when the ability is bought or ready again, a share of its size.")]
@@ -44,7 +42,7 @@ namespace Features.AbilityModule.UI {
             _accent = accent;
             _icon.sprite = icon;
             _icon.enabled = true;
-            _border.color = accent;
+            _line.SetColor(accent);
             gameObject.SetActive(true);
             Refresh();
         }
@@ -77,9 +75,7 @@ namespace Features.AbilityModule.UI {
                 _jumpLeft = 1f;
 
             _isCooling = isCooling;
-            _charge.enabled = _hasAbility;
-            _charge.fillAmount = isCooling && _cooldownSeconds > 0f ? 1f - Mathf.Clamp01(left / _cooldownSeconds) : 1f;
-            _charge.color = WithAlpha(_accent, _chargeAlpha);
+            _line.SetShare(isCooling && _cooldownSeconds > 0f ? 1f - Mathf.Clamp01(left / _cooldownSeconds) : 1f);
             _icon.color = WithAlpha(Color.white, isCooling ? _coolingIconAlpha : 1f);
             _seconds.enabled = isCooling;
             if (isCooling)
