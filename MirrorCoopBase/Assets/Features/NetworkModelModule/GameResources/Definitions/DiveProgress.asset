@@ -27,3 +27,6 @@ MonoBehaviour:
   - _name: Experience
     _typeName: int
     _defaultValue: 
+  - _name: Blueprints
+    _typeName: int
+    _defaultValue: 

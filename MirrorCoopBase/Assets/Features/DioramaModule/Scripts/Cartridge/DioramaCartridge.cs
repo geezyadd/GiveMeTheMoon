@@ -1,0 +1,165 @@
+using System;
+using System.Linq;
+using Features.CharacterMovableModule.Scripts;
+using Features.CharacterMovableModule.Scripts.Models;
+using Features.DiveModule;
+using Features.PlayerBodyModule;
+using Features.PlayerLifeModule.Scripts;
+using Mirror;
+using UnityEngine;
+using Zenject;
+
+namespace Features.DioramaModule.Cartridge {
+    // The game cartridge: it waits at its place, flies onto the back of the player who comes near (the hand is the drill's),
+    // and a console swallows it. A carrier who dies or leaves loses it: it is at its place again. Only its look moves; the object
+    // itself stays, so a rope hooked to it stays where it was.
+    [DefaultExecutionOrder(200)]
+    public sealed class DioramaCartridge : NetworkBehaviour {
+        [Tooltip("What is seen of it; moved onto the carrier's back and into the console.")]
+        [SerializeField] private Transform _look;
+        [SerializeField] private Collider _collider;
+        [Tooltip("Turns it while it waits.")]
+        [SerializeField] private DioramaTurntable _turntable;
+        [Tooltip("The green ring marks it on the screen for a player this near while it waits, metres.")]
+        [SerializeField, Min(0f)] private float _markedWithin = 250f;
+        [Tooltip("It flies to a living player who comes this near, metres.")]
+        [SerializeField, Min(0f)] private float _pullDistance = 8f;
+        [Tooltip("Its flight onto the back.")]
+        [SerializeField, Min(0.01f)] private float _pullSeconds = 0.5f;
+        [Tooltip("Where it hangs on the carrier: from the chest bone, along that bone's own right, up and forward, metres.")]
+        [SerializeField] private Vector3 _backOffset = new(0f, 0.1f, -0.35f);
+        [SerializeField, Min(0.01f)] private float _carriedScale = 0.5f;
+
+        [SyncVar] private NetworkIdentity _carrier;
+        [SyncVar] private NetworkIdentity _console;
+
+        private DiveWantedItemModel _wantedItem;
+        private PlayerControlBlockModel _controlBlock;
+        private Pose _home;
+        private Vector3 _homeScale;
+        private NetworkIdentity _shownCarrier;
+        private Transform _chest;
+        private Pose _pulledFrom;
+        private float _pulledScale;
+        private float _pulledSeconds;
+
+        [Inject]
+        private void InjectDependencies(DiveWantedItemModel wantedItem, PlayerControlBlockModel controlBlock) {
+            _wantedItem = wantedItem;
+            _controlBlock = controlBlock;
+        }
+
+        private void Awake() {
+            _home = new Pose(_look.position, _look.rotation);
+            _homeScale = _look.localScale;
+        }
+
+        private void OnDisable() =>
+            _wantedItem?.Set(null);
+
+        public bool IsCarriedBy(NetworkIdentity player) =>
+            player != null && _carrier == player;
+
+        [Server]
+        public void ServerPutInto(NetworkIdentity console) {
+            _carrier = null;
+            _console = console;
+        }
+
+        private void Update() {
+            if (isServer && _carrier != null && IsDead(_carrier))
+                _carrier = null;
+            if (isServer && _carrier == null && _console == null)
+                _carrier = FindNearPlayer();
+        }
+
+        private NetworkIdentity FindNearPlayer() {
+            NetworkIdentity nearest = null;
+            float nearestDistance = _pullDistance;
+            foreach (NetworkConnectionToClient connection in NetworkServer.connections.Values) {
+                NetworkIdentity player = connection.identity;
+                if (player == null || IsDead(player) || player.TryGetComponent(out CharacterMovableBase movable) == false)
+                    continue;
+
+                float distance = Vector3.Distance(movable.DrivenBody.Position, _home.position);
+                if (distance > nearestDistance)
+                    continue;
+
+                nearest = player;
+                nearestDistance = distance;
+            }
+
+            return nearest;
+        }
+
+        private void LateUpdate() {
+            bool isWaiting = _carrier == null && _console == null;
+            _collider.enabled = isWaiting;
+            _turntable.enabled = isWaiting;
+            _wantedItem.Set(isWaiting && IsLocalPlayerNear() ? _home.position : null);
+            if (_carrier != null)
+                ShowOnBack(_carrier);
+            else if (_console != null)
+                ShowIn(_console);
+            else
+                ShowAtHome();
+        }
+
+        // Not while a window has the controls.
+        private bool IsLocalPlayerNear() {
+            NetworkIdentity player = NetworkClient.localPlayer;
+            return player != null && _controlBlock.IsBlocked == false && IsDead(player) == false
+                && Vector3.Distance(player.transform.position, _home.position) <= _markedWithin;
+        }
+
+        private static bool IsDead(NetworkIdentity player) =>
+            player.TryGetComponent(out PlayerLifeBody life) && life.LifeState == PlayerLifeState.Dead;
+
+        private void ShowAtHome() {
+            _shownCarrier = null;
+            if (_look.position == _home.position && _look.localScale == _homeScale)
+                return;
+
+            _look.SetPositionAndRotation(_home.position, _home.rotation);
+            _look.localScale = _homeScale;
+        }
+
+        private void ShowOnBack(NetworkIdentity carrier) {
+            if (_shownCarrier != carrier || _chest == null)
+                FindBack(carrier);
+
+            // Only the bone turns with the ragdoll (the model's root does not); the Hero's chest bone faces as the body does.
+            // The cover looks away from the back.
+            Vector3 place = _chest.position + _chest.rotation * _backOffset;
+            Quaternion turn = _chest.rotation * Quaternion.Euler(0f, 180f, 0f);
+            _pulledSeconds += Time.deltaTime;
+            float way = Mathf.Clamp01(_pulledSeconds / _pullSeconds);
+            // Slow at first, then faster and faster into the back.
+            way *= way;
+            _look.SetPositionAndRotation(Vector3.Lerp(_pulledFrom.position, place, way), Quaternion.Slerp(_pulledFrom.rotation, turn, way));
+            _look.localScale = _homeScale * Mathf.Lerp(_pulledScale, _carriedScale, way);
+        }
+
+        private void FindBack(NetworkIdentity carrier) {
+            Animator animator = carrier.GetComponent<PlayerRagdollBody>().Model.GetComponentsInChildren<Animator>(true).FirstOrDefault(found => found.isHuman);
+            if (animator == null)
+                throw new InvalidOperationException($"{carrier.name} has no humanoid body to carry the cartridge on.");
+
+            _chest = animator.GetBoneTransform(HumanBodyBones.UpperChest) ?? animator.GetBoneTransform(HumanBodyBones.Chest);
+            // The same carrier with a new body keeps it on the back.
+            if (_shownCarrier == carrier)
+                return;
+
+            _shownCarrier = carrier;
+            _pulledFrom = new Pose(_look.position, _look.rotation);
+            _pulledScale = _look.localScale.x / _homeScale.x;
+            _pulledSeconds = 0f;
+        }
+
+        private void ShowIn(NetworkIdentity console) {
+            Transform slot = console.GetComponentInChildren<DioramaConsole>().Slot;
+            _look.SetPositionAndRotation(slot.position, slot.rotation);
+            _look.localScale = _homeScale * _carriedScale;
+        }
+    }
+}

@@ -1,3 +1,4 @@
+using System;
 using Mirror;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -17,6 +18,9 @@ namespace Features.DioramaModule.Level {
         [SerializeField] private DioramaLevelPiece _piece;
 
         [SyncVar(hook = nameof(OnTakenSynced))] private bool _isTaken;
+
+        // Server only: somebody has reached it.
+        public event Action ServerReached;
 
         private float _leaveTime;
         private NetworkIdentity _winner;
@@ -49,6 +53,7 @@ namespace Features.DioramaModule.Level {
                 _winner = player;
                 _leaveTime = Time.time + _cheerSeconds;
                 RpcCheer();
+                ServerReached?.Invoke();
                 return;
             }
         }

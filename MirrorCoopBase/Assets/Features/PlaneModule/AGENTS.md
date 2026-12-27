@@ -8,7 +8,7 @@ like the other skills and comes with the machine gun alone; the rest is bought a
 ## The skill and its upgrades
 - A ride lasts as long as `PlaneTimeUpgrade` says, counted from the cabin; then the server ends it like the leave key
   (`PlaneRideRule`). However it ended, the next call waits `Cooldown Seconds` (30 s). Both are in the synced `PlaneRide`.
-- Upgrades (UpgradeModule, each player's own; the shop's Plane tab, open from the first level for now, prices are placeholders):
+- Upgrades (UpgradeModule, each player's own; the shop's Plane tab, hidden until the crew finds the first blueprint (since 2026-12-27, was open from the first level; see DioramaModule), prices are placeholders):
   | Upgrade | Values by level, the first one is free |
   |---|---|
   | `PlaneTimeUpgrade` ("Plane") | 0 (no plane) / 20 / 30 / 45 / 60 s in the cabin; its first purchase, 300, is the plane itself and opens the rest of the tab |

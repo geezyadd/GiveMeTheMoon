@@ -1,11 +1,14 @@
+using System;
+using Features.DioramaModule.Cartridge;
 using Features.DioramaModule.Level;
 using Mirror;
 using UnityEngine;
 using Zenject;
 
 namespace Features.DioramaModule.Stand {
-    // Shows a television with its level or takes both away, for every player at once, as the host's model says. Its own
-    // object stays on: it is the network object.
+    // Shows a television with its level or takes both away, for every player at once, as the host's model says. One with a
+    // console always stands there with a black glass, and a cartridge in the console brings its level too. Its own object
+    // stays on: it is the network object.
     public sealed class DioramaStand : NetworkBehaviour {
         // The body and the item in the hand are back outside by then.
         private const float EMPTY_SECONDS = 1f;
@@ -17,11 +20,18 @@ namespace Features.DioramaModule.Stand {
         [Tooltip("Whoever is in it is put out before it goes. Empty = nobody can be inside.")]
         [SerializeField] private DioramaWater _level;
         [SerializeField] private Transform _outSpot;
+        [Tooltip("A cartridge in it brings the level. Empty = only the host's checkbox does.")]
+        [SerializeField] private DioramaConsole _console;
+        [Tooltip("The parts that are there with the level off too.")]
+        [SerializeField] private GameObject[] _standingParts = Array.Empty<GameObject>();
 
         [SyncVar(hook = nameof(OnShownSynced))] private bool _isShown;
 
         private DioramaStandsModel _model;
         private float _emptySince;
+
+        public bool IsLevelOn => _isShown;
+        private bool IsWanted => _model.IsOn || (_console != null && _console.IsLoaded);
 
         [Inject]
         private void InjectDependencies(DioramaStandsModel model) =>
@@ -29,7 +39,7 @@ namespace Features.DioramaModule.Stand {
 
         // The parts have woken up by now, so what the network tells them while they are away finds them ready.
         public override void OnStartServer() {
-            _isShown = _model.IsOn;
+            _isShown = IsWanted;
             Show();
         }
 
@@ -37,13 +47,13 @@ namespace Features.DioramaModule.Stand {
             Show();
 
         private void Update() {
-            if (isServer == false || _isShown == _model.IsOn)
+            if (isServer == false || _isShown == IsWanted)
                 return;
 
             if (_isShown && ServerIsEmpty() == false)
                 return;
 
-            _isShown = _model.IsOn;
+            _isShown = IsWanted;
             Show();
         }
 
@@ -67,7 +77,7 @@ namespace Features.DioramaModule.Stand {
 
         private void Show() {
             foreach (GameObject part in _parts)
-                part.SetActive(_isShown);
+                part.SetActive(_isShown || Array.IndexOf(_standingParts, part) >= 0);
             if (_collider != null)
                 _collider.enabled = _isShown;
             if (_visit != null)

@@ -24,6 +24,11 @@ namespace Features.DiveModule.Progress {
         [SerializeField, Min(0.1f)] private float _trailSeconds = 1.6f;
         [Tooltip("How high the light's arc rises over the straight line, a share of the way's length.")]
         [SerializeField, Min(0f)] private float _trailArcShare = 0.2f;
+        [Tooltip("The arc rises at least this high, metres: for a short way.")]
+        [SerializeField, Min(0f)] private float _trailLeastRise = 1.6f;
+        [Tooltip("The light has its full size on a way this long or longer, metres; on a shorter one it is smaller.")]
+        [SerializeField, Min(1f)] private float _trailFullSizeDistance = 40f;
+        [SerializeField, Range(0.05f, 1f)] private float _trailLeastSize = 0.22f;
 
         public int StartTier => _startTier;
         public IReadOnlyList<int> TierExperience => _tierExperience;
@@ -34,5 +39,8 @@ namespace Features.DiveModule.Progress {
         public float NoticeSeconds => _noticeSeconds;
         public float TrailSeconds => _trailSeconds;
         public float TrailArcShare => _trailArcShare;
+        public float TrailLeastRise => _trailLeastRise;
+        public float TrailFullSizeDistance => _trailFullSizeDistance;
+        public float TrailLeastSize => _trailLeastSize;
     }
 }

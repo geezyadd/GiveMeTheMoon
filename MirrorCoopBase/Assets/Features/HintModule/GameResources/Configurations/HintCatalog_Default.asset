@@ -217,3 +217,11 @@ MonoBehaviour:
     _text: Cancel
     _input: 4
     _press: 0
+  - _type: 54
+    _text: Insert cartridge
+    _input: 1
+    _press: 0
+  - _type: 55
+    _text: Needs a cartridge
+    _input: 0
+    _press: 0

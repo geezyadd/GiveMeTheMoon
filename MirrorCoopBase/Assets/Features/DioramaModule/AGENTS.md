@@ -15,6 +15,43 @@ window (not a development one) never shows them.
 - `DioramaStandsModel` holds the host's wish, the server's stands follow it and sync `_isShown`, late joiners included.
 - Whoever is inside a level is put out in front of its television first; who looks in gets their view back.
 
+## The cartridge and the console (2026-12-27, `Scripts/Cartridge`)
+The moat is the exception to the checkbox: its television always stands there with a black glass, beside a console.
+- `DioramaCartridge` (`DioramaCartridge.prefab`, a scene object of `DiveScene`): it flies by itself
+  onto the back of a living player who comes within `_pullDistance` (8 m, the server picks the nearest; `_pullSeconds`
+  0.5); no key, no hint. The drill never leaves the hand, so it hangs on the back: fixed to the chest bone (`Spine2`) in
+  place and turn, on every peer, a synced carrier. The model's root does not turn with the ragdoll, so never take the turn from it. A
+  carrier who dies or leaves loses it, and it is at its place again. **Its place (0, 5, -32) is temporary**: the yellow
+  plane is to tow the crew to it.
+- While the cartridge waits at its place it is marked with the dive's green ring and edge arrow (`_markedWithin` 250 m, not
+  while a window is open or the player is dead): it sets `DiveWantedItemModel`, DiveTutorialModule draws the mark.
+- `DioramaConsole` (child `Console` of `DioramaMoat.prefab`): only the carrier can use it. A cartridge in it
+  (`IsLoaded`, synced) switches the level on (`DioramaStand.IsLevelOn`: the parts not in `_standingParts` appear, the
+  screen paints, the watch and the door open).
+- The level won (`DioramaGoal.ServerReached`) gives the crew one blueprint (`DiveProgress.ServerAddBlueprint`), once. A
+  player who is alone, from the start or after the other one left, gets it for the cartridge itself. The level won with
+  the checkbox only gives nothing.
+- The look (since 2026-12-27, was primitives): the console, its two pads and the cartridge ORBIT are the pack Moonlight Play
+  (`Assets/Global/Packages/PLX/Props02/Console/MoonlightPlay`; its television, CRT shader, editor check and the cartridges
+  SHIFT and FUSE were left out). The console stands at scale 1.5, and `_carriedScale` brings the cartridge (3.2 at its place)
+  to the same, so it fits `Slot`. The television is MenuSkitModule's `MenuTelevision`, scaled 3.3, with a material of its own
+  (`TelevisionTube`: the menu's old tube). `DioramaScreen` drives the tube's `_Power`: off without a cartridge, opening in
+  `_switchSeconds`. The other televisions are still primitives.
+  The menu's prefab casts no shadows; here the `Cabinet` does (an override), the pads' and the console's buttons do not.
+- **The moat is used at the pads:** P1 (`PadP1_Look`, `DioramaLevelWatch`) looks into the level and moves things there, P2
+  (`PadP2_JumpIn`, `DioramaDoor`) jumps in; the television itself is not used and the button beside it is gone. The pads'
+  and the console's colliders are triggers, taller than what is seen, because of the next point.
+- `PadLabels` (a part of the stand that comes with the level): "1P" in red and "2P" in blue with an arrow over the pads,
+  turned to the player's view by `DioramaFacingLabel`. They do not tell whether a pad is taken.
+- **The flat pad of `DivePlatform` is an invisible collider (y -0.09), the visible rock under it lies 0.05-0.35 m lower.** What
+  only stands there is put on the visible rock (raycast the rocks' mesh colliders), or it hangs in the air. The moat stands on
+  the flattest rock left of the shop; after moving it, set the heights of the console and the pads again. `Level` keeps
+  its own place and turn as an override in `DiveScene`, so the level's light does not depend on how the television stands.
+- `OutSpot` lies behind the pads, clear of the van.
+- The console's references to the cartridge and `DiveProgress` are overrides in `DiveScene`.
+- Checked on the host alone: taking, carrying, inserting, the blueprint, the plane in the shop. Not checked: two players,
+  the blueprint for a won level, the carrier's death.
+
 ## How it works
 - `DioramaTelevision` (an interactable, hint `LookThrough`, "Look [E]"): the use stays on the player's own peer
   (`OwnerUse` sends nothing), everybody looks on their own. It is closed until the cutscene in `Open After` is over.
@@ -46,9 +83,9 @@ and drops a fridge into a moat, the other runs inside over it; nobody can jump a
   closes and opens at the new place. `DioramaSeam` has the two views: right before the glass and the level's `Viewpoint`.
 - **The runner falls in from above**: `Start` is 16 m up. The server puts the body there in the dark, it lands about 0.9 s
   later, just as the screen is open. It falls again after the water.
-- `DioramaLevelWatch` (the television, "Look [E]"): the look and `DioramaHand`, the free mouse that takes, carries and
+- `DioramaLevelWatch` (the television, in the moat its pad P1, "Look [E]"): the look and `DioramaHand`, the free mouse that takes, carries and
   drops the crate (left button held). E leaves.
-- `DioramaDoor`: the button beside the television ("Jump in [E]") and the small television inside ("Jump out [E]"). The
+- `DioramaDoor`: the button beside the television, in the moat the pad P2 ("Jump in [E]") and the small television inside ("Jump out [E]"). The
   server moves the body (`DioramaPlacement`, `IPlayerBodyPlacement`) in the dark.
 - `DioramaCrate`: moved by code, not by forces. The server keeps who holds it and its spot (`DioramaCrateState`), every
   peer moves its own copy in the physics steps. `DioramaGround` lets it down whole in the moat or whole on the far bank and
@@ -118,7 +155,7 @@ that point where they look.
   way out, camera, light and water size anew. The materials are the cube's, so bake the cube first after a palette change.
 
 ## Assembly
-`Features.DioramaModule` (layer 6: CameraModule, CharacterMovableModule, CutsceneModule, FloatingControllerModule, GameCoreModule.Contracts, GrabModule, LoadingScreenModule.Contracts, PlayerLifeModule, NetworkModelModule, InputModule, Mirror, Zenject, URP). No installer: what it
+`Features.DioramaModule` (layer 6: CameraModule, CharacterMovableModule, CutsceneModule, DiveModule, FloatingControllerModule, GameCoreModule.Contracts, GrabModule, LoadingScreenModule.Contracts, PlayerBodyModule, PlayerLifeModule, NetworkModelModule, InputModule, Mirror, Zenject, URP). No installer: what it
 needs is injected into the scene's components.
 
 ## Known limits

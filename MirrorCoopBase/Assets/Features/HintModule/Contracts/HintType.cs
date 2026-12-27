@@ -53,6 +53,8 @@ namespace Features.HintModule.Contracts {
         PlaneRoll = 49,
         PlaneLeave = 50,
         AbilityThrow = 51,
-        AbilityCancel = 52
+        AbilityCancel = 52,
+        InsertCartridge = 54,
+        NeedsCartridge = 55
     }
 }

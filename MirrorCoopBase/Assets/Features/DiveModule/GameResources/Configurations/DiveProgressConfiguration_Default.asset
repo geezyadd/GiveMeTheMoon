@@ -23,3 +23,6 @@ MonoBehaviour:
   _noticeSeconds: 3.5
   _trailSeconds: 1.6
   _trailArcShare: 0.2
+  _trailLeastRise: 1.6
+  _trailFullSizeDistance: 40
+  _trailLeastSize: 0.22

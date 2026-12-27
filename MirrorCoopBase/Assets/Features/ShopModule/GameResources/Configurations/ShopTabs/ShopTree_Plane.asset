@@ -21,6 +21,7 @@ MonoBehaviour:
     _cell: {x: 0, y: 0.6}
     _opensAfter: 
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 578a40c3bc8256744a181987bc2fc688, type: 2}
     _level: 2
@@ -29,6 +30,7 @@ MonoBehaviour:
     _cell: {x: 1.5, y: 2.6}
     _opensAfter: 00000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 578a40c3bc8256744a181987bc2fc688, type: 2}
     _level: 3
@@ -37,6 +39,7 @@ MonoBehaviour:
     _cell: {x: 3, y: 2.6}
     _opensAfter: 01000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 578a40c3bc8256744a181987bc2fc688, type: 2}
     _level: 4
@@ -45,6 +48,7 @@ MonoBehaviour:
     _cell: {x: 4.5, y: 2.6}
     _opensAfter: 02000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 5e4f2f039aa69b14faeb37f517ee5494, type: 2}
     _level: 1
@@ -53,6 +57,7 @@ MonoBehaviour:
     _cell: {x: 1.5, y: 0.6}
     _opensAfter: 00000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 5e4f2f039aa69b14faeb37f517ee5494, type: 2}
     _level: 2
@@ -61,6 +66,7 @@ MonoBehaviour:
     _cell: {x: 3, y: 1.5}
     _opensAfter: 04000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 5e4f2f039aa69b14faeb37f517ee5494, type: 2}
     _level: 3
@@ -69,6 +75,7 @@ MonoBehaviour:
     _cell: {x: 4.5, y: 1.5}
     _opensAfter: 05000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: b147ba4489dbba44eaea53772a473177, type: 2}
     _level: 1
@@ -77,6 +84,7 @@ MonoBehaviour:
     _cell: {x: 3, y: 0.6}
     _opensAfter: 04000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: b147ba4489dbba44eaea53772a473177, type: 2}
     _level: 2
@@ -85,6 +93,7 @@ MonoBehaviour:
     _cell: {x: 4.5, y: 0.6}
     _opensAfter: 07000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: b147ba4489dbba44eaea53772a473177, type: 2}
     _level: 3
@@ -93,6 +102,7 @@ MonoBehaviour:
     _cell: {x: 6, y: 0.6}
     _opensAfter: 08000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 70ba2600b2698aa409ed993402cedcee, type: 2}
     _level: 1
@@ -101,6 +111,7 @@ MonoBehaviour:
     _cell: {x: 3, y: -0.3}
     _opensAfter: 04000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 70ba2600b2698aa409ed993402cedcee, type: 2}
     _level: 2
@@ -109,6 +120,7 @@ MonoBehaviour:
     _cell: {x: 4.5, y: -0.3}
     _opensAfter: 0a000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 3201eec1cee98244696e6488461d97c7, type: 2}
     _level: 1
@@ -117,6 +129,7 @@ MonoBehaviour:
     _cell: {x: 1.5, y: -1.4}
     _opensAfter: 00000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 3201eec1cee98244696e6488461d97c7, type: 2}
     _level: 2
@@ -125,6 +138,7 @@ MonoBehaviour:
     _cell: {x: 3, y: -1.4}
     _opensAfter: 0c000000
     _tier: 0
+    _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 3201eec1cee98244696e6488461d97c7, type: 2}
     _level: 3
@@ -133,3 +147,4 @@ MonoBehaviour:
     _cell: {x: 4.5, y: -1.4}
     _opensAfter: 0d000000
     _tier: 0
+    _blueprint: 1

@@ -1,9 +1,10 @@
+using System.Collections.Generic;
 using Features.DiveModule.Progress;
 using Features.DiveModule.Progress.Generated;
 using Features.MvpModule;
 
 namespace Features.DiveModule.UI {
-    // The crew's experience opened new stock in the shop: every player reads in the middle of the screen what is new. The tier a run
+    // The crew's experience or a blueprint they found opened new stock in the shop: every player reads in the middle of the screen what is new. The tier a run
     // starts with, or the one a late joiner finds, says nothing.
     public sealed class DiveStockNoticePresenter : PresenterBehaviour<DiveStockNoticeViewBase> {
         private readonly IReadOnlyDiveProgressModel _model;
@@ -11,6 +12,7 @@ namespace Features.DiveModule.UI {
         private readonly IDiveStockNews _news;
 
         private int _shownTier = -1;
+        private int _shownBlueprints = -1;
 
         public DiveStockNoticePresenter(IReadOnlyDiveProgressModel model, DiveProgressConfiguration configuration,
             IDiveStockNews news) {
@@ -21,17 +23,21 @@ namespace Features.DiveModule.UI {
 
         protected override void OnViewSet() {
             _model.OnOpenTierChanged += OnTierChanged;
+            _model.OnBlueprintsChanged += OnBlueprintsChanged;
             _model.OnAvailableChanged += Remember;
             Remember();
         }
 
         protected override void OnDisposed() {
             _model.OnOpenTierChanged -= OnTierChanged;
+            _model.OnBlueprintsChanged -= OnBlueprintsChanged;
             _model.OnAvailableChanged -= Remember;
         }
 
-        private void Remember() =>
+        private void Remember() {
             _shownTier = _model.IsAvailable ? _model.OpenTier : -1;
+            _shownBlueprints = _model.IsAvailable ? _model.Blueprints : -1;
+        }
 
         private void OnTierChanged() {
             if (_model.IsAvailable == false)
@@ -41,11 +47,24 @@ namespace Features.DiveModule.UI {
             int before = _shownTier;
             _shownTier = _model.OpenTier;
             if (isNew)
-                Show(before);
+                Show(_news.NamesOpened(before, _model.OpenTier));
         }
 
-        private void Show(int before) {
-            string names = DiveStockNewsText.Of(_news.NamesOpened(before, _model.OpenTier), _configuration.NoticeMostNames);
+        private void OnBlueprintsChanged() {
+            if (_model.IsAvailable == false)
+                return;
+
+            int before = _shownBlueprints;
+            _shownBlueprints = _model.Blueprints;
+            if (before >= 0 && _model.Blueprints > before && _model.Blueprints < int.MaxValue)
+                Show(_news.NamesOpenedByBlueprints(before, _model.Blueprints));
+        }
+
+        private void Show(IReadOnlyList<string> opened) {
+            if (opened.Count == 0)
+                return;
+
+            string names = DiveStockNewsText.Of(opened, _configuration.NoticeMostNames);
             View.Show(_configuration.NoticeTitle, string.Format(_configuration.NoticeSubtitle, names),
                 _configuration.NoticeSeconds);
         }

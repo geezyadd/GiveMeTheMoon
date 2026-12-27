@@ -163,6 +163,7 @@ namespace Features.ShopModule.Editor.Tests {
         // Every tier open: the trees as the lobby shows them.
         private sealed class AllStock : IShopStock {
             public int OpenTier => int.MaxValue;
+            public int Blueprints => int.MaxValue;
             public int StartTier => 1;
 
             public event System.Action OnChanged {

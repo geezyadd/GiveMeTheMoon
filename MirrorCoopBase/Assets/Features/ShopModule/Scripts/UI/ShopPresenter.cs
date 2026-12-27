@@ -151,11 +151,11 @@ namespace Features.ShopModule.Scripts.UI {
             return titles;
         }
 
-        // A tree whose every node still waits for a higher level has nothing to show: its tab comes with the first of them.
+        // A tree whose every node still waits for a higher level or a blueprint has nothing to show: its tab comes with the first of them.
         private void ShowStockedTabs() {
             for (int i = 0; i < _shopCatalog.Tabs.Count; i++) {
                 ShopTreeDefinition tree = _shopCatalog.Tabs[i].Tree;
-                View.SetTabShown(i, tree == null || tree.FirstTier <= _stock.OpenTier);
+                View.SetTabShown(i, tree == null || tree.HasStock(_stock.OpenTier, _stock.Blueprints));
             }
         }
 

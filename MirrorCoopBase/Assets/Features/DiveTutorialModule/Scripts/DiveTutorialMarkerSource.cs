@@ -3,6 +3,7 @@ namespace Features.DiveTutorialModule {
         TutorialRock,
         GatheringPlatform,
         DeathPlace,
-        FaintedCrewmate
+        FaintedCrewmate,
+        WantedItem
     }
 }

@@ -38,7 +38,7 @@ own camera into a render texture (`Textures/MenuTelevision`, 1024x768, the 4:3 o
 The television is `Prefabs/MenuTelevision` (since 2026-12-27 the Moonlight Deluxe 1959, before it the dive's Moonlight 1956 prop
 with a made up screen laid over its glass): the cabinet, two knobs and the `Screen`, the model's own mesh of the tube with 4:3
 UVs, which carries the picture through the shader `MenuSkits/Television Screen` (`_Power`, `_Noise` are animated; the material's
-own `_Power` is 0, so a television nobody animates is off). `MenuBackdrop`'s nearest television is the same prefab; the far ones and
+own `_Power` is 0, so a television nobody animates is off). `MenuBackdrop`'s nearest television and DioramaModule's moat (with a material of its own) use the same prefab; the far ones and
 the dive keep the old prop. Meshes, textures and the body's material are in
 `Assets/Global/Packages/PLX/Props02/Television/Moonlight1959` (the pack's installer, FBX, own CRT shader and Built-in variant were left out).
 The screen's shader draws an old tube: scan lines, colour stripes, a rolling bar, bursts of tearing, a ghost, colour

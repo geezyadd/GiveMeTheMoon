@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Features.CameraModule.Scripts.Services;
+using Features.DiveModule;
 using Features.DiveTutorialModule.Crewmates;
 using Features.DiveTutorialModule.Death;
 using Features.DiveTutorialModule.Gathering;
@@ -11,12 +12,14 @@ using Zenject;
 namespace Features.DiveTutorialModule {
     // Once a frame, right after the camera has moved (any earlier and the marker lags a frame behind the view and shakes):
     // where the marked place is on the screen, or at which edge of it, and its lines. A fainted crewmate goes first: they
-    // have seconds left; then the platform the crew gathers on, then the place the player died at, then the tutorial's rock.
+    // have seconds left; then the platform the crew gathers on, then the place the player died at, then the tutorial's rock,
+    // and last a thing to go and get.
     public sealed class DiveTutorialMarkerSystem : IInitializable, IDisposable {
         private readonly DiveTutorialModel _model;
         private readonly DiveGatheringMarkModel _gatheringMark;
         private readonly DiveDeathMarkModel _deathMark;
         private readonly DiveFaintedCrewmateFinder _faintedCrewmates;
+        private readonly DiveWantedItemModel _wantedItem;
         private readonly DiveTutorialConfiguration _configuration;
         private readonly IGameCameraService _gameCameraService;
         private readonly DiveTutorialMarkerFade _fade = new();
@@ -33,7 +36,8 @@ namespace Features.DiveTutorialModule {
         public DiveTutorialMarkerSystem(DiveTutorialModel model, DiveGatheringMarkModel gatheringMark,
                                         DiveDeathMarkModel deathMark, DiveTutorialConfiguration configuration,
                                         IGameCameraService gameCameraService,
-                                        DiveFaintedCrewmateFinder faintedCrewmates) {
+                                        DiveFaintedCrewmateFinder faintedCrewmates, DiveWantedItemModel wantedItem) {
+            _wantedItem = wantedItem;
             _faintedCrewmates = faintedCrewmates;
             _model = model;
             _gatheringMark = gatheringMark;
@@ -77,13 +81,18 @@ namespace Features.DiveTutorialModule {
                     Array.Empty<HintType>());
 
             if (_model.Rock == null || _model.Step == DiveTutorialStep.None)
-                return null;
+                return FindWantedItem();
 
             DiveTutorialStepDefinition step = _configuration.Get(_model.Step);
             return step.MarksRock
                 ? new DiveTutorialMarkerTarget(DiveTutorialMarkerSource.TutorialRock, _model.Rock.position, step.Hints)
                 : null;
         }
+
+        private DiveTutorialMarkerTarget? FindWantedItem() =>
+            _wantedItem.Place.HasValue
+                ? new DiveTutorialMarkerTarget(DiveTutorialMarkerSource.WantedItem, _wantedItem.Place.Value, Array.Empty<HintType>())
+                : null;
 
         private void SetHints(IReadOnlyList<HintType> hints) {
             if (ReferenceEquals(Hints, hints))
