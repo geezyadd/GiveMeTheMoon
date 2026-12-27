@@ -53,7 +53,7 @@ namespace Features.DiveModule.BlackHole {
             _spheres[index] = sphere;
             _axes[index] = new Vector4(axis.x, axis.y, axis.z, view.Phase);
             _stages[index] = new Vector4(look.Core, look.Disc, look.Lens, look.Flash);
-            _rings[index] = new Vector4(look.Ring, look.RingLight, 0f, 0f);
+            _rings[index] = new Vector4(look.Ring, look.RingLight, view.IsClosing ? 1f : -1f, 0f);
         }
     }
 }

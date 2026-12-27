@@ -622,6 +622,10 @@ on the prefab. The hole is one sphere with `BlackHole.shader`: each pixel's ray 
 so the sky and rocks behind are bent; it needs the pipeline's opaque and depth textures, and transparent things behind
 are not bent. `Infall` sparks and the `Glow` light are children. A player inside the middle sees through it. `Open` scales
 the root by the hole's size (1 for the first level). Tests: `DiveBlackHoleLookTests`.
+**Its wave (since 2026-12-27, was an even ring of light):** `WaveAt` in the shader: rays with bright tips and pieces of a
+thin front, streaks drawn out behind them, and the picture behind is pushed aside where it passes; it falls into an
+opening hole and runs out of a closing one (`DiveBlackHoleView.IsClosing`). Its numbers are the material's `Wave` ones; the stages' `Ring` and `Ring
+Light` curves move it. A bright arc in another colour is not it but a bright thing right behind the hole, bent.
 **Holes one behind another (since 2026-12-27; the front one hid the others completely):** a transparent hole is not in the
 scene's picture the shader bends, so each hole's ray goes through every open hole (`DiveBlackHoleShaderFeed` passes up to
 8 of them as shader globals); a pixel under several is drawn once, by the nearest. Exactly behind another, a hole shows as
@@ -647,7 +651,7 @@ ones left thrown out at 18 m/s and still after about 1 s. Not checked: a throw b
 
 ## The light in the background (since 2026-12-24)
 One huge light far behind the rocks, only to be looked at: it glows where the scene's sun is and spreads softly through all the
-distance; the rocks and the planet's remains cut long shadows into it, away from its middle. A thing takes the more of it the farther it is: a rock being drilled stays clear. The object `BackdropSunRays`
+distance; the rocks and the planet's remains cut long shadows into it, away from its middle. A thing takes the more of it the farther it is: a rock being drilled stays clear. It is drawn after the black holes and added over them, so it leaves an open hole alone (`PastHoles`, since 2026-12-27; `HOLE_REACH` there is `_Reach` of `BlackHole.mat`): before, the hole's shadow was blue-grey and its disc pale. The object `BackdropSunRays`
 in `DiveScene`: a full-screen mesh (`Meshes/BackdropScreen`) with the material and shader of the same name, it follows the scene's sun.
 Since 2026-12-27 `MenuScene` and `LobbyScene` have the same object with the same material, so a change on the material shows in all three.
 **On by default** since 2026-12-25 (was off): checkbox "Light behind the rocks" in the debug window's Flight section, for this peer only

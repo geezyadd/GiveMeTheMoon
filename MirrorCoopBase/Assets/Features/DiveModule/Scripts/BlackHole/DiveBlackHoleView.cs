@@ -28,6 +28,8 @@ namespace Features.DiveModule.BlackHole {
         public Transform Hole => _hole.transform;
         public DiveBlackHoleLook Look { get; private set; }
         public float Phase { get; private set; }
+        // The wave falls into an opening hole and runs out of a closing one.
+        public bool IsClosing => _age >= _openSeconds;
 
         // The hole pulls for openSeconds; it closes after that. Size: times the prefab's.
         public void Open(float openSeconds, float size) {

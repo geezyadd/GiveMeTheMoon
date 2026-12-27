@@ -15,7 +15,13 @@ Shader "GiveMeTheMoon/Black Hole" {
         [HDR] _MidColor ("Disc middle colour", Color) = (2.2, 0.6, 4.4, 1)
         [HDR] _ColdColor ("Disc outer colour", Color) = (0.25, 0.05, 1, 1)
         [HDR] _RimColor ("Light round the shadow", Color) = (2.6, 1.4, 4.5, 1)
-        [HDR] _FlashColor ("Flash and ring colour", Color) = (3, 1.6, 6, 1)
+        [HDR] _FlashColor ("Flash and wave colour", Color) = (3, 1.6, 6, 1)
+        [Header(Wave)]
+        _WaveLight ("Light of its front", Range(0, 6)) = 2.6
+        _WaveWidth ("Width of its front, a share of the sphere", Range(0.002, 0.05)) = 0.008
+        _WaveTail ("Length of the streaks behind it, a share of the sphere", Range(0.02, 0.6)) = 0.2
+        _WaveRagged ("How uneven its front is", Range(0, 0.2)) = 0.05
+        _WaveBend ("How far it moves the picture behind", Range(0, 0.3)) = 0.09
         [Header(Motion)]
         _Spin ("Disc speed", Float) = 9
         _Doppler ("Brighter on the side that comes nearer", Range(0, 1)) = 0.45
@@ -58,7 +64,7 @@ Shader "GiveMeTheMoon/Black Hole" {
             float4 _DiveHoleAxis[MAX_HOLES];
             // Horizon size, disc size, bending, flash.
             float4 _DiveHoleStage[MAX_HOLES];
-            // Ring radius (share of the sphere), ring light.
+            // Wave radius (share of the sphere), wave light, 1 when it runs out and -1 when it falls in.
             float4 _DiveHoleRing[MAX_HOLES];
 
             CBUFFER_START(UnityPerMaterial)
@@ -74,6 +80,11 @@ Shader "GiveMeTheMoon/Black Hole" {
                 float _Spin;
                 float _Doppler;
                 float _HoleIndex;
+                float _WaveLight;
+                float _WaveWidth;
+                float _WaveTail;
+                float _WaveRagged;
+                float _WaveBend;
             CBUFFER_END
 
             struct Attributes {
@@ -155,6 +166,39 @@ Shader "GiveMeTheMoon/Black Hole" {
                 if (LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams) < holeDepth)
                     uv = ownUv;
                 return SampleSceneColor(uv);
+            }
+
+            // Uneven rays round a hole, 0 to 1; around: from its middle to where the view ray passes it.
+            float StreaksAt(float3 around, float detail) {
+                float streaks = Noise(around * detail + 5.0) * 0.65 + Noise(around * detail * 2.3 + 31.0) * 0.35;
+                return smoothstep(0.38, 0.78, streaks);
+            }
+
+            // The wave that falls into an opening hole and runs out of a closed one: rays with
+            // bright tips and pieces of a thin front between them, drawn out behind it. moved: how far it pushes the picture along around.
+            half3 WaveAt(int hole, float share, float3 around, out float moved) {
+                moved = 0.0;
+                float strength = _DiveHoleRing[hole].y;
+                if (strength <= 0.001)
+                    return 0;
+
+                float streaks = StreaksAt(around, 26.0);
+                float patches = smoothstep(0.35, 0.8, Noise(around * 2.6 + 23.0));
+                // The rays reach unevenly far, so their tips make no closed line.
+                float ragged = (Noise(around * 2.0 + 3.0) - 0.5) + (streaks - 0.5) * 0.45;
+                float ahead = _DiveHoleRing[hole].z;
+                float radius = _DiveHoleRing[hole].x * (0.9 + ahead * ragged * _WaveRagged * 2.0);
+                // Positive behind the front, where it has already been.
+                float behind = (radius - share) * ahead;
+                float rim = smoothstep(1.0, 0.88, share);
+                // Sharp ahead, drawn out behind.
+                float tip = behind > 0.0 ? exp(-behind / (_WaveWidth * 5.0)) : exp(-behind * behind / (_WaveWidth * _WaveWidth * 9.0));
+                float front = tip * (streaks * (0.25 + 0.75 * patches) + 0.35 * patches * patches);
+                float tail = behind > 0.0 ? exp(-behind / _WaveTail) * streaks * (0.3 + 0.6 * patches) : 0.0;
+                float wide = behind / 0.06;
+                moved = strength * _WaveBend * wide * exp(-wide * wide) * rim;
+                half3 light = lerp(_FlashColor.rgb, _HotColor.rgb, 0.45) * front * _WaveLight + _FlashColor.rgb * tail;
+                return light * strength * rim;
             }
 
             // How a straight ray from the eye paths one hole. Lengths in metres along the ray, passing in horizon radii.
@@ -316,6 +360,7 @@ Shader "GiveMeTheMoon/Black Hole" {
                 int strongest = self;
                 float strongestBend = 0.0;
                 half3 glow = 0;
+                float3 moved = 0;
                 [loop] for (h = 0; h < count; h++) {
                     if (counts[h] == false)
                         continue;
@@ -339,9 +384,17 @@ Shader "GiveMeTheMoon/Black Hole" {
                     float share = passing / _Reach;
                     float flash = stage.w * smoothstep(1.0, 0.75, share)
                         * (0.25 / (passing * passing + 0.12) + 0.9 * exp(-passing * 0.9));
-                    float ringOff = (share - _DiveHoleRing[h].x * 0.95) / 0.03;
-                    float ring = _DiveHoleRing[h].y * exp(-ringOff * ringOff) * smoothstep(1.0, 0.9, share);
-                    glow += _FlashColor.rgb * (flash + ring);
+                    float3 aside = eye + ray * paths[h].middle - _DiveHoleSphere[h].xyz;
+                    float3 around = aside / max(length(aside), 0.0001);
+                    float waveMoves;
+                    glow += WaveAt(h, share, around, waveMoves);
+                    glow += _FlashColor.rgb * flash * (0.65 + 0.7 * StreaksAt(around, 9.0));
+                    moved += around * waveMoves;
+                }
+
+                if (fell == false && dot(moved, moved) > 0.0) {
+                    bent = max(bent, saturate(length(moved) * 300.0));
+                    v = normalize(v + moved);
                 }
 
                 half3 behind = 0;
