@@ -139,22 +139,36 @@ namespace Features.GrappleModule {
             get {
                 if (IsStandingOnRock)
                     return true;
-                if (TryGetPlant(out Vector3 point, out Vector3 normal) == false)
-                    return false;
-
-                float distance = Vector3.Distance(Body.Position, point + normal * _configuration.PlantStandHeight);
-                return distance <= _configuration.LandingKeepDistance
-                    || distance <= Body.Velocity.magnitude * _configuration.LandingKeepSeconds;
+                return TryGetSpotDistance(out float distance)
+                    && (distance <= _configuration.LandingKeepDistance
+                        || distance <= Body.Velocity.magnitude * _configuration.LandingKeepSeconds);
             }
         }
 
-        // The owner's peer: lets go of the rock it stands on and pushes the body off it along the surface's normal.
-        public void JumpOff() {
-            if (IsStandingOnRock == false || TryGetPlant(out _, out Vector3 normal) == false)
-                return;
+        // The planted rope holds the body at the rock: it stands there, or is as near its standing spot as the rope is
+        // kept from (it hangs a little off it, or still swings).
+        public bool IsHeldAtRock =>
+            IsStandingOnRock || (TryGetSpotDistance(out float distance) && distance <= _configuration.LandingKeepDistance);
 
+        // How far the body is from where it stands on the planted rock; none with no plant.
+        public bool TryGetSpotDistance(out float distance) {
+            distance = 0f;
+            if (TryGetPlant(out Vector3 point, out Vector3 normal) == false)
+                return false;
+
+            distance = Vector3.Distance(Body.Position, point + normal * _configuration.PlantStandHeight);
+            return true;
+        }
+
+        // The owner's peer: lets go of the rock that holds it and pushes the body off it along the surface's normal.
+        public bool TryJumpOff() {
+            if (IsHeldAtRock == false || TryGetPlant(out _, out Vector3 normal) == false)
+                return false;
+
+            Vector3 rockVelocity = TryGetRock(out RockGround rock) ? rock.VelocityAt(Body.Position) : Vector3.zero;
             LetGo();
-            Body.AddVelocityChange(normal * _configuration.JumpOffSpeed);
+            Body.AddVelocityChange(RockPushOff.VelocityChange(Body.Velocity - rockVelocity, normal, _configuration.JumpOffSpeed));
+            return true;
         }
 
         // Plants the player's feet on the hooked rock, at any distance: the plant's hold flings the body there. Point and

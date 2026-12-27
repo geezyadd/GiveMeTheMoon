@@ -1,6 +1,7 @@
 using Features.CameraModule.Contracts;
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Drift;
+using Features.GrappleModule;
 using Features.OxygenModule.Scripts;
 using Features.RunLogModule.Contracts;
 using Features.UpgradeModule;
@@ -11,7 +12,8 @@ using Zenject;
 namespace Features.BackpackFlightModule {
     // A press of the jump button in open space: the backpack throws the player where the move keys point (with none,
     // where the player looks) for some air of the tank. The owner's peer moves its body at once, the server takes the
-    // air, every peer sees the jet. Not while the feet stand on a rock, nor with less air than a burst burns.
+    // air, every peer sees the jet. Not while the feet stand on a rock, nor on
+    // the press that pushed the player off one, nor with less air than a burst burns.
     public sealed class PlayerBackpackFlight : NetworkBehaviour {
         [SerializeField] private CharacterMovableBase _movable;
         [SerializeField] private CharacterDrift _drift;
@@ -25,6 +27,7 @@ namespace Features.BackpackFlightModule {
         private ILocalViewDirectionSource _view;
         private BackpackHintModel _hint;
         private IRunLog _runLog;
+        private PlayerGrappleInput _grappleInput;
         private bool _wasPressed;
         private Vector3 _direction;
         private float _burstLeft;
@@ -43,6 +46,9 @@ namespace Features.BackpackFlightModule {
             _runLog = runLog;
         }
 
+        private void Awake() =>
+            _grappleInput = GetComponent<PlayerGrappleInput>();
+
         public override void OnStopClient() {
             if (isOwned)
                 _hint?.Set(false, false);
@@ -57,7 +63,8 @@ namespace Features.BackpackFlightModule {
             bool canBurst = isFlying && BurstSpeed > 0f;
             _hint.Set(isFlying && _drift.Settings.MoveKeysPush, canBurst);
             bool isPressed = _input.JumpHeld;
-            if (isPressed && _wasPressed == false && canBurst && Time.time >= _nextBurstTime && HasAir())
+            if (isPressed && _wasPressed == false && canBurst && _grappleInput.HasJumpPressLeftRock == false
+                && Time.time >= _nextBurstTime && HasAir())
                 Burst();
 
             _wasPressed = isPressed;
