@@ -136,7 +136,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   the number with it: the crystals over it are not paid to anybody but hang at the rock until someone with room comes (`DiveDroppedCrystals`, see "Death"; since 2026-12-20, before that they went out and were lost). A sale takes
   crystals out by their share of the worth. Coming near the trader sells it (see the sale below). Every crystal
   that goes into the local player makes the HUD number grow (`DiveCrystalCountModel`, plain, bound in `DataInstaller`: it follows the
-  arriving crystals and ends at the synced pocket; shown as "12/20", orange while full), and that player alone hears the configuration's `Collect Sound`
+  arriving crystals and ends at the synced pocket; shown since 2026-12-27 as a white gem and "12 / 20" over a thin line of how full the pocket is, orange while full), and that player alone hears the configuration's `Collect Sound`
   (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), always at its own pitch; it can climb with every crystal in a row (`DiveCrystalPitchClimb`), **off for now**: `Collect
   Pitch Step Semitones` 0 (1 is a semitone a crystal), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. The HUD shows it top right: `UI/DiveCrystalCounterView` on the
   `CrystalCounter` object of `GameHudWindow.prefab` (LobbyModule) with `DiveCrystalCounterPresenter`, hidden at none,
@@ -645,6 +645,7 @@ ones left thrown out at 18 m/s and still after about 1 s. Not checked: a throw b
 One huge light far behind the rocks, only to be looked at: it glows where the scene's sun is and spreads softly through all the
 distance; the rocks and the planet's remains cut long shadows into it, away from its middle. A thing takes the more of it the farther it is: a rock being drilled stays clear. The object `BackdropSunRays`
 in `DiveScene`: a full-screen mesh (`Meshes/BackdropScreen`) with the material and shader of the same name, it follows the scene's sun.
+Since 2026-12-27 `MenuScene` and `LobbyScene` have the same object with the same material, so a change on the material shows in all three.
 **On by default** since 2026-12-25 (was off): checkbox "Light behind the rocks" in the debug window's Flight section, for this peer only
 (`DiveBackdropLightModel`, shown by `DiveBackdropLight` on the object); a build without the debug window always has it.
 Tuning, on the material: `Strength`, `Color`, `Core Color`, `Core Size`; `Spread` (how far it goes from the middle, degrees), `Ambient` (the light in all

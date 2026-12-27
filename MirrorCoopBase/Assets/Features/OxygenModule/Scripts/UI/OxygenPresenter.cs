@@ -68,6 +68,8 @@ namespace Features.OxygenModule.Scripts.UI {
             float share = hasTank ? OxygenRule.Share(_tank.Oxygen, _tank.TankSeconds) : 1f;
             View.SetBarVisible(hasTank && share < 1f);
             View.SetAir(share, share < _configuration.LowShare);
+            if (hasTank)
+                View.SetSeconds(_tank.Oxygen, _tank.TankSeconds);
         }
     }
 }

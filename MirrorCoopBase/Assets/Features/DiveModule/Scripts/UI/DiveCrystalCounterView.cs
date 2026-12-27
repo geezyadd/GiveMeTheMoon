@@ -1,13 +1,17 @@
+using Features.HudStyleModule;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Features.DiveModule.UI {
-    // The crystal counter on the HUD: a number that swells at every crystal and settles back. Crystals coming one
-    // after another swell it a little more each, up to the top size.
+    // The crystal counter on the HUD: a number over a thin line that shows how full the pocket is. It swells at every
+    // crystal and settles back; crystals coming one after another swell it a little more each, up to the top size.
     public sealed class DiveCrystalCounterView : DiveCrystalCounterViewBase {
         [SerializeField] private GameObject _content;
-        [SerializeField] private Text _count;
-        [Tooltip("What swells: the number with its icon.")]
+        [SerializeField] private TMP_Text _count;
+        [Tooltip("How full the pocket is.")]
+        [SerializeField] private HudLine _line;
+        [SerializeField] private Color _lineColor = new(0.6f, 1f, 0.12f, 1f);
+        [Tooltip("What swells: the number with its icon and line.")]
         [SerializeField] private RectTransform _pulsed;
         [Tooltip("How much bigger one crystal makes the counter, a share of its size.")]
         [SerializeField, Min(0f)] private float _pulseSize = 0.35f;
@@ -18,7 +22,7 @@ namespace Features.DiveModule.UI {
         [Tooltip("The number's colour at the top of a pulse; it fades back to its own.")]
         [SerializeField] private Color _pulseColor = new(0.75f, 1f, 0.2f, 1f);
 
-        [Tooltip("The number's colour while the pocket is full.")]
+        [Tooltip("The number's and the line's colour while the pocket is full.")]
         [SerializeField] private Color _fullColor = new(1f, 0.45f, 0.2f, 1f);
 
         private Color _ownColor;
@@ -32,9 +36,12 @@ namespace Features.DiveModule.UI {
             _content.SetActive(isVisible);
 
         public override void SetCount(int count, int capacity) {
-            _count.text = $"{count}/{capacity}";
-            _restColor = count >= capacity ? _fullColor : _ownColor;
+            bool isFull = count >= capacity;
+            _restColor = isFull ? _fullColor : _ownColor;
+            _count.text = $"{count} <alpha=#88>/ {capacity}";
             _count.color = _restColor;
+            _line.SetColor(isFull ? _fullColor : _lineColor);
+            _line.SetShare(capacity > 0 ? (float)count / capacity : 0f);
         }
 
         public override void Pulse() =>
@@ -46,7 +53,8 @@ namespace Features.DiveModule.UI {
 
             _swell = Mathf.Max(_swell - Mathf.Max(_swell, _pulseSize) * Time.unscaledDeltaTime / _settleSeconds, 0f);
             _pulsed.localScale = Vector3.one * (1f + _swell);
-            _count.color = Color.Lerp(_restColor, _pulseColor, Mathf.Clamp01(_swell / Mathf.Max(_pulseSize, 0.0001f)));
+            float heat = Mathf.Clamp01(_swell / Mathf.Max(_pulseSize, 0.0001f));
+            _count.color = Color.Lerp(_restColor, _pulseColor, heat);
         }
     }
 }

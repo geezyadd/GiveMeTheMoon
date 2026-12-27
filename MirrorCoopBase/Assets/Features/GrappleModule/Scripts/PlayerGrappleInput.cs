@@ -3,6 +3,7 @@ using Features.CameraModule.Scripts.Services;
 using Features.CharacterMovableModule.Scripts.Models;
 using Features.DiveModule;
 using Features.InputModule.Realization.Scripts.Generated;
+using Features.RunLogModule.Contracts;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -32,6 +33,7 @@ namespace Features.GrappleModule {
         private PlayerActionLockModel _actionLock;
         private CursorModel _cursorModel;
         private GrappleConfiguration _configuration;
+        private IRunLog _runLog;
         private bool _isGrappleHeld;
         // This press asked for a hook, and the anchor's pull time when it did: until the anchor changes the server has
         // not answered, and the old plant on a rock may still be the anchor.
@@ -44,9 +46,14 @@ namespace Features.GrappleModule {
         private Vector3 _plantNormal;
         private float _plantTime;
 
+        // The last press of the jump key pushed the player off a rock: the press is spent, the backpack leaves it alone.
+        public bool HasJumpPressLeftRock { get; private set; }
+
         [Inject]
         private void InjectDependencies(IInputService inputService, IGameCameraService gameCameraService,
-            PlayerControlBlockModel playerControlBlockModel, PlayerActionLockModel actionLock, CursorModel cursorModel, GrappleConfiguration configuration) {
+            PlayerControlBlockModel playerControlBlockModel, PlayerActionLockModel actionLock, CursorModel cursorModel, GrappleConfiguration configuration,
+            IRunLog runLog) {
+            _runLog = runLog;
             _inputService = inputService;
             _gameCameraService = gameCameraService;
             _playerControlBlockModel = playerControlBlockModel;
@@ -114,11 +121,18 @@ namespace Features.GrappleModule {
         }
 
         private void OnJumpPressed() {
-            if (_grapple.isOwned == false || IsInputAllowed() == false || _grapple.IsStandingOnRock == false)
+            HasJumpPressLeftRock = false;
+            if (_grapple.isOwned == false || IsInputAllowed() == false || _grapple.Anchor.IsHooked == false)
                 return;
 
-            _plantRock = RockGround.None;
-            _grapple.JumpOff();
+            bool isPlanted = _grapple.Anchor.IsPlanted;
+            bool isStanding = _grapple.IsStandingOnRock;
+            float distance = _grapple.TryGetSpotDistance(out float toSpot) ? toSpot : -1f;
+            float speed = _grapple.Body.Velocity.magnitude;
+            HasJumpPressLeftRock = _grapple.TryJumpOff();
+            _runLog.Write("rope_jump_pressed", $"pushed_off={HasJumpPressLeftRock} standing={isStanding} planted={isPlanted} spot_distance={distance:0.00} speed={speed:0.0}");
+            if (HasJumpPressLeftRock)
+                _plantRock = RockGround.None;
         }
 
         private void OnGrapplePressed() {

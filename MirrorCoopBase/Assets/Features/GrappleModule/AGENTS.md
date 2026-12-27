@@ -8,7 +8,10 @@ The space-dive prototype's rope (2026-12-13). A press of the right mouse button 
 hooks the rope there. **In flight the rope holds only while the button is held** (since 2026-12-22: letting go of it
 lets go of the rope; before, a click hooked and the rope stayed). **Standing on a rock the button can be let go**: the
 player stays and walks, and a new press hooks the next target from there. **The jump key (Space) on the rock pushes off**
-along the surface's normal at `Jump Off Speed` 6 m/s and lets go (`PlayerGrapple.JumpOff`). R no longer does anything
+along the surface's normal at `Jump Off Speed` 6 m/s and lets go (`PlayerGrapple.TryJumpOff`), also
+(since 2026-12-27) while the planted rope holds the player near the standing spot without standing yet (`IsHeldAtRock`: within `Landing
+Keep Distance` 2 m; was only standing, 0.6 m and 1.5 m/s: Space fired the backpack and the rope pulled the player back). A body
+still coming in is stopped first (`RockPushOff`). The run log has a `rope_jump_pressed` line for every Space with a rope hooked. R no longer does anything
 for the rope (2026-12-22, the user found it unintuitive; it let go since 2026-12-20, Q before that).
 A shot that hooks nothing, too far or into the empty, throws the rope out and back (`GrappleMiss`). The rope's length is the distance at the
 hook, so it only pulls once something moves away: the player and a loose rock are pulled toward each other, the lighter
@@ -34,7 +37,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
 - `PlayerGrappleInput` (on `DummyPlayer`; owner only): listens to the `HandHold` input action (the right mouse button;
-  the generated input is not renamed) and the `Jump` action (Space: on a rock, `JumpOff`; elsewhere it is the
+  the generated input is not renamed) and the `Jump` action (Space: on a rock, `TryJumpOff`; elsewhere it is the
   movement's and the backpack's); a press is refused while the controls are blocked or the cursor is free. **Every hook takes a
   press of its own** (since 2026-12-20: a held button used to hook whatever the crosshair found once the rock broke, and
   to hop to another rock while drilling; players were carried off to rocks they did not choose). Letting go of the button

@@ -1,6 +1,6 @@
 # InventoryModule — the tool a player carries
 
-One slot (count from the config, was 4 until 2026-12-25): the tool in the hand, shown as one tile at the bottom centre of
+One slot (count from the config, was 4 until 2026-12-25): the tool in the hand, shown as one icon at the bottom centre of
 the HUD while it is carried. There are no keys or wheel to pick a slot; Q drops or throws,
 but not the drill: it stays in the hand. The bombs are abilities on their own
 keys now ([AbilityModule](../AbilityModule/AGENTS.md)). Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules,
@@ -22,7 +22,7 @@ talks to it through `IHeldItemStorage`, which `PlayerInventory` binds on the han
 | Bridge and server rules | `PlayerInventory` (on `DummyPlayer`): pickup, throw (`CmdThrow`), drop everything; it hands the slots to `HeldItemRegistry.SetCarried` on every peer. |
 | Slot rules | `InventorySlots` (pure, tested): pickup slot, lookups, hand item. |
 | Input | `LocalInventoryInput` (on `DummyPlayer`): `Release` (Q) as tap or hold (`ReleasePress`). |
-| HUD | `InventoryView` in `GameHudWindow.prefab` (bottom centre), `InventoryPresenter`, slot prefab `GameResources/Prefabs/InventorySlotView.prefab` (the shop tree's tile sprites; shown only with an item), `LocalInventoryBindingModel` (the local inventory). |
+| HUD | `InventoryView` in `GameHudWindow.prefab` (bottom centre), `InventoryPresenter`, slot prefab `GameResources/Prefabs/InventorySlotView.prefab` (since 2026-12-27 a white icon over a thin white line, was the shop tree's tile; `White Icons` holds the white icon of a coloured one, the drill's for now; shown only with an item), `LocalInventoryBindingModel` (the local inventory). |
 | Config | `GameResources/InventoryConfiguration_Default` (Addressables, `Configurations`): `SlotCount` 1, slot view prefab, `ThrowHoldSeconds` 0.3, `ThrowSpeed` 9 m/s, `DropScatterRadius` 0.4 m, icon fade 10/s. |
 
 ## Behaviour

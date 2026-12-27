@@ -6,6 +6,7 @@
         "Zenject",
         "Features.CharacterMovableModule",
         "Features.CameraModule.Contracts",
+        "Features.GrappleModule",
         "Features.HintModule.Contracts",
         "Features.OxygenModule",
         "Features.RunLogModule.Contracts",
