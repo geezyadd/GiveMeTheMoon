@@ -53,7 +53,7 @@ overboard query, PlayerLifeModule for the bodies and damage).
 - HUD: `OxygenView` in `GameHudWindow.prefab` (the `Oxygen` object, top left: since 2026-12-27 "O₂", a thin line
   ([HudStyleModule](../HudStyleModule/AGENTS.md)) and the seconds under it, "38 / 50"; was a framed bar; since
   2026-12-20 a better tank is a longer line: 300 wide for the first tank plus `Width Per Extra Second` 8, so 300 / 340 / 460 / 620
-  over the upgrade's levels, `Max Width` 760; the first flight's bigger supply keeps the length), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
+  over the upgrade's levels, `Max Width` 660 since 2026-12-27, was 760 and ran into the ship's bar; the first flight's bigger supply keeps the length), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
   not full, the low colour pulsing below `LowShare`.
 - Where there is air (since 2026-12-20, was "on a platform"): inside a bubble (`AirZone`, the sphere's own size), adrift or
   standing. Up to `Owned Meters` 15 past its surface the bubble alone decides; farther away, at a platform with no bubble (the

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.DebugModule.Scripts.UI {
-    // The small see-through button in the bottom-right corner: the only raycast target of the window while the
+    // The small see-through button at the right edge, half way up: the only raycast target of the window while the
     // panel is closed, so it takes no clicks from the game around it.
     public sealed class DebugToggleView : DebugToggleViewBase {
         private const string CLOSED_LABEL = "DEBUG";

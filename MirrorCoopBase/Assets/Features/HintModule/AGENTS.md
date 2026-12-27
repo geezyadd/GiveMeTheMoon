@@ -3,8 +3,8 @@
 Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map). Change this module's description
 here, not in the root file.
 
-A hint is two or three words and a key badge ("Grab [E]") in the bottom right corner, above
-the DEBUG button, lines stacked upwards: no panel, no title, no
+A hint is two or three words and a key badge ("Grab [E]") at the very bottom of the right
+corner (since 2026-12-27, was above the DEBUG button), lines stacked upwards: no panel, no title, no
 description (since 2026-12-19; it replaced TooltipModule's 680 × 180 panel). An item's name, description and stats are
 in the shop only.
 
