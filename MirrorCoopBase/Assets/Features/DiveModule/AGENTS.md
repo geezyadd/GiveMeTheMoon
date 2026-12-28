@@ -358,9 +358,13 @@ identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
   controls come back, about 17 s in all. The blast's seed is the start time, so it is the same on every peer.
   `DiveOpeningShot` puts the one take into CameraModule's `CinematicCameraModel` (`DiveOpeningShotShape`, pure: 26 m
   behind the crew creeping in to 18 m, 0.9 m over their feet, 10 degrees up, 40 degrees wide), blocks the controls,
-  turns the player to the planet (`CharacterMovableBase.SetOwnerLook`: blocked controls freeze the body's facing) and hides the HUD. A player who comes after the blast began gets no shot: the planet is gone and the remains stand in place
+  turns the player to the planet and lifts their head (`CharacterMovableBase.SetOwnerLook`, since 2026-12-28 the pitch too: blocked controls freeze both) and hides the HUD. A player who comes after the blast began gets no shot: the planet is gone and the remains stand in place
   (`ShowBlownUp`). No skip yet; other players' name plates stay. Checked on the host from the lobby's start, not with two
   players.
+- **The field is out of sight during the shot** (2026-12-28, `Opening/DiveFieldReveal` on `DiveAsteroidField`): the blast passed the
+  field's rocks and they stood still. `DiveFarRockDrawer` draws none until the shot is over, then they grow in over `Grow Seconds`
+  (3 s). With no shot (start at the shop, a late player) they are there at once. A look only, each peer by itself. The path's rocks
+  fly out of the blast and stay in the shot, and so do the air islands. Checked on the host by frames of the shot.
 - **The shop flies in** (2026-12-20, `Scripts/ShopArrival`): until the crew has gathered on `DivePlatform` (DiveTutorialModule's
   `DiveGathering` starts it) there is no shop. Then the cutscene `DiveShopArrival` (on `DivePlatform`, a CutsceneModule
   `NetworkCutscene`): the crew is put in a row on `DiveShopPlaces`, the trader's van flies in on one curve right onto its
@@ -685,6 +689,7 @@ Since 2026-12-27 `MenuScene` and `LobbyScene` have the same object with the same
 Tuning, on the material: `Strength`, `Color`, `Core Color`, `Core Size`; `Spread` (how far it goes from the middle, degrees), `Ambient` (the light in all
 directions, away from the sun too); `Ray Count`, `Ray Contrast`, `Ray Drift` (rays beside the shadows, kept soft); `Shadow Contrast` (the rocks' shadows in it), `Least Shadow`
 (what is smaller on the screen cuts none, 2.5 % of its height, since 2026-12-25); `Start` and `Full` (metres where things begin to sink in the light).
+**While the planet is whole** (2026-12-28, `DivePlanetView` gives its place as `_DivePlanetSphere`) the light keeps off its disc, where it lay as a veil. **During the opening shot** it has no shadows and rays: the planet and its flying remains drew lines across the sky; they come in with the field's rocks (`DiveFieldReveal` sets `_DiveStreaksHidden`).
 `Shadow Reach` is the shadows' length on the screen. Rays and shadows melt between `Melt From` and `Melt Full` degrees from the light:
 straight away from it they would meet in a point, like a second light.
 The shadows are read off the screen, so a rock outside the picture casts none. The shadows are read in 80 steps (was 24, which left a

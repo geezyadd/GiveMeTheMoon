@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.DiveModule.Opening;
 using Features.DiveModule.Veins;
 using UnityEngine;
 using Zenject;
@@ -23,6 +24,7 @@ namespace Features.DiveModule.FarRocks {
         }
 
         [SerializeField] private DiveAsteroidSpawner _spawner;
+        [SerializeField] private DiveFieldReveal _reveal;
 
         private readonly Dictionary<(int sizeClass, int shape, int variant), DiveFarRockLook> _looks = new();
         private readonly List<DiveFarRockLook> _lookList = new();
@@ -61,11 +63,13 @@ namespace Features.DiveModule.FarRocks {
             float screenShare = DiveFarRockLodRule.ScreenShare(view.fieldOfView, QualitySettings.lodBias);
             Shader.SetGlobalVector(FAR_VIEW,
                 new Vector4(screenShare, _configuration.FarRockMostFog, _configuration.FarRockVanishStart));
-            if (_model.RockCount == 0)
+            float shown = _reveal.Share;
+            if (_model.RockCount == 0 || shown <= 0f)
                 return;
 
             GeometryUtility.CalculateFrustumPlanes(view, _planes);
             Vector3 eye = view.transform.position;
+            Matrix4x4 shrink = Matrix4x4.Scale(Vector3.one * shown);
             int count = Mathf.Min(_model.SlotCount, _drawn.Length);
             for (int slot = 0; slot < count; slot++) {
                 ref Drawn rock = ref _drawn[slot];
@@ -74,7 +78,7 @@ namespace Features.DiveModule.FarRocks {
 
                 float distance = Mathf.Max(Vector3.Distance(rock.Position, eye), 0.01f);
                 if (IsInView(rock.Position, rock.Size + distance * VIEW_MARGIN))
-                    rock.Look.Add(rock.Place, rock.Size * screenShare / distance);
+                    rock.Look.Add(shown < 1f ? rock.Place * shrink : rock.Place, rock.Size * shown * screenShare / distance);
             }
 
             foreach (DiveFarRockLook look in _lookList)

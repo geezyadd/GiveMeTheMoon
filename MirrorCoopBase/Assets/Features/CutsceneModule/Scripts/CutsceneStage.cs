@@ -52,7 +52,7 @@ namespace Features.CutsceneModule {
             _camera.IsActive = true;
             // The blocked controls freeze the body's facing where the player looked before.
             if (frame.KeepsLook == false && _characterMovable.LocalMovable != null)
-                _characterMovable.LocalMovable.SetOwnerLook(frame.BodyYaw);
+                _characterMovable.LocalMovable.SetOwnerLook(frame.BodyYaw, frame.LookPitch);
         }
 
         // Nothing for a cutscene that is not on.

@@ -239,9 +239,13 @@ namespace Features.CharacterMovableModule.Scripts {
 
         // On the owner while the controls are blocked, when the camera does not turn the body (a scripted shot): where it
         // looks, degrees around the up axis. The other peers get it like any look.
-        public void SetOwnerLook(float yaw) {
-            if (isOwned)
-                _facingYaw = yaw;
+        // The pitch is from the horizon, plus down: without it the head stays bowed as it was when the controls were blocked.
+        public void SetOwnerLook(float yaw, float pitch) {
+            if (isOwned == false)
+                return;
+
+            _facingYaw = yaw;
+            _lookPitch = pitch;
         }
 
         // On a peer that does not own this body: the look to turn toward instead of the synced one, degrees around the

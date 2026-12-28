@@ -59,6 +59,11 @@ Shader "Features/DiveModule/BackdropSunRays" {
             float4 _DiveHoleSphere[MAX_HOLES];
             float4 _DiveHoleStage[MAX_HOLES];
 
+            // The whole planet before it blows up (DivePlanetView): middle and radius, radius 0 when there is none.
+            float4 _DivePlanetSphere;
+            // 1 during the dive's opening shot (DiveFieldReveal): no shadows and rays, 0 all of them.
+            float _DiveStreaksHidden;
+
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 half4 _CoreColor;
@@ -184,6 +189,16 @@ Shader "Features/DiveModule/BackdropSunRays" {
                 return left;
             }
 
+            // 0 on the planet's disc: the light would lie over it like a veil.
+            float PastPlanet(float3 way) {
+                float3 toPlanet = _DivePlanetSphere.xyz - _WorldSpaceCameraPos;
+                float middle = dot(toPlanet, way);
+                if (_DivePlanetSphere.w <= 0.0 || middle <= 0.0)
+                    return 1.0;
+
+                return smoothstep(0.97, 1.0, length(toPlanet - way * middle) / _DivePlanetSphere.w);
+            }
+
             half4 Frag(Varyings input) : SV_Target {
                 float3 sun = normalize(_MainLightPosition.xyz);
                 float2 uv = GetNormalizedScreenSpaceUV(input.positionCS);
@@ -192,12 +207,13 @@ Shader "Features/DiveModule/BackdropSunRays" {
                 float3 way = seen / distance;
                 float angle = degrees(acos(clamp(dot(way, sun), -1.0, 1.0)));
                 float far = smoothstep(_Start, _Full, distance);
-                far *= PastHoles(way, distance);
+                far *= PastHoles(way, distance) * PastPlanet(way);
                 if (far <= 0.0)
                     discard;
 
                 // Straight away from the light all rays and shadows meet in a point, like a second light: they melt before it.
                 float streaks = 1.0 - smoothstep(_MeltFrom, _MeltFull, angle);
+                streaks *= 1.0 - _DiveStreaksHidden;
                 float open = lerp(1.0, pow(saturate(OpenWay(way, sun, input.positionCS.xy)), _ShadowContrast), streaks);
                 float halo = _Ambient + (1.0 - _Ambient) * exp(-angle * angle / (_Spread * _Spread));
                 float light = halo * lerp(1.0, RaysAt(way, sun, angle), streaks) * open * far * _Strength;

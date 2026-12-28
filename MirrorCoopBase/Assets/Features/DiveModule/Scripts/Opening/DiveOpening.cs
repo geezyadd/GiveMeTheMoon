@@ -32,6 +32,7 @@ namespace Features.DiveModule.Opening {
 
         // This peer's player has the controls: the shot is over, or there was none.
         public bool IsOver => _isBlown && _shot.IsOn == false;
+        public bool IsShotOn => _shot.IsOn;
         // The run started at the shop, with the planet already gone.
         public bool IsSkipped => _isSkipped;
 

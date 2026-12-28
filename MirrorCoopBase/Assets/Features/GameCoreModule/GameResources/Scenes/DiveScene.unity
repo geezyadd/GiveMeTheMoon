@@ -9038,6 +9038,7 @@ GameObject:
   - component: {fileID: 1629987935}
   - component: {fileID: 1629987934}
   - component: {fileID: 1629987937}
+  - component: {fileID: 1629987938}
   m_Layer: 0
   m_Name: DiveAsteroidField
   m_TagString: Untagged
@@ -9403,6 +9404,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _spawner: {fileID: 1629987912}
+  _reveal: {fileID: 1629987938}
 --- !u!114 &1629987936
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9432,6 +9434,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _island: {fileID: 6423633958082106376, guid: 6c793929d44bd6044b4a7426bec3f692, type: 3}
+--- !u!114 &1629987938
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1629987907}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 401132709ee69f246bb91ef7590285f3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _opening: {fileID: 1629987916}
+  _growSeconds: 3
 --- !u!1001 &1639053183
 PrefabInstance:
   m_ObjectHideFlags: 0
