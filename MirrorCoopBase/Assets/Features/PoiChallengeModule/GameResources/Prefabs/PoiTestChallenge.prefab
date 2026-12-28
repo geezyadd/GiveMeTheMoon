@@ -52,7 +52,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   sceneId: 0
-  _assetId: 0
+  _assetId: 183283909
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
@@ -103,6 +103,7 @@ MonoBehaviour:
   _floors:
   - {fileID: 7533536858563467920}
   _returnPoint: {fileID: 0}
+  _bodyZone: {fileID: 0}
 --- !u!1 &503673142174182561
 GameObject:
   m_ObjectHideFlags: 0
