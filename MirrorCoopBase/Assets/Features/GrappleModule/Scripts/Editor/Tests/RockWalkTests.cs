@@ -7,6 +7,8 @@ namespace Features.GrappleModule.Editor.Tests {
     public sealed class RockWalkTests {
         private const string REMAINS = "Assets/Features/DiveModule/GameResources/Planet/DivePlanetRemains.prefab";
         private const float STAND_HEIGHT = 0.8f;
+        // One physics step at the default Walk Screen Follow Seconds.
+        private const float SCREEN_SHARE = 0.125f;
 
         private GameObject _rock;
 
@@ -82,7 +84,7 @@ namespace Features.GrappleModule.Editor.Tests {
             float turned = 0f;
             for (int i = 0; i < 430; i++) {
                 Vector3 before = normal;
-                Vector3 direction = keys.Read(Vector2.up, Vector3.forward, Vector3.right, normal);
+                Vector3 direction = keys.Read(Vector2.up, Vector3.forward, Vector3.right, normal, SCREEN_SHARE);
                 Assert.IsTrue(surface.TryStep(ref point, ref normal, direction * 0.05f, STAND_HEIGHT));
                 keys.Turn(Quaternion.FromToRotation(before, normal));
                 turned += Vector3.SignedAngle(before, normal, Vector3.right);
@@ -131,9 +133,55 @@ namespace Features.GrappleModule.Editor.Tests {
         [Test]
         public void TurningTheViewTurnsAHeldWalk() {
             RockWalkFrame keys = new();
-            keys.Read(Vector2.up, Vector3.forward, Vector3.right, Vector3.up);
+            keys.Read(Vector2.up, Vector3.forward, Vector3.right, Vector3.up, SCREEN_SHARE);
 
-            AssertAlong(Vector3.right, keys.Read(Vector2.up, Vector3.right, Vector3.back, Vector3.up));
+            AssertAlong(Vector3.right, keys.Read(Vector2.up, Vector3.right, Vector3.back, Vector3.up, SCREEN_SHARE));
+        }
+
+        // Minutes over a round rock with the keys never all up and the view turning: wherever the screen's direction has been
+        // clear for a while, the key leads along it (or against it, past the far side), not somewhere between.
+        [TestCase(0f, 1f)]
+        [TestCase(1f, 1f)]
+        [TestCase(1f, 0f)]
+        public void ALongHeldWalkStaysOnTheScreensDirection(float stickX, float stickY) {
+            RockWalkFrame keys = new();
+            Vector3 normal = Vector3.up;
+            float clearSeconds = 0f;
+            int checkedSteps = 0;
+            for (int i = 0; i < 12000; i++) {
+                float seconds = i * 0.02f;
+                Quaternion view = Quaternion.Euler(15f, 70f * Mathf.Sin(seconds * 0.7f) + seconds * 5f, 0f);
+                Vector3 forward = view * Vector3.forward;
+                Vector3 right = view * Vector3.right;
+                Vector3 walk = keys.Read(new Vector2(stickX, stickY), forward, right, normal, SCREEN_SHARE);
+                Assert.AreEqual(0f, Vector3.Dot(walk, normal), 0.001f);
+
+                RockWalkDirection screen = RockWalkDirection.On(forward, right, normal);
+                clearSeconds = screen.RightClarity > 0.6f ? clearSeconds + 0.02f : 0f;
+                if (clearSeconds > 1f) {
+                    checkedSteps++;
+                    Vector3 same = (screen.Forward * stickY + screen.Right * stickX).normalized;
+                    Vector3 mirrored = (screen.Forward * stickY - screen.Right * stickX).normalized;
+                    float share = Mathf.Max(Mathf.Abs(Vector3.Dot(walk, same)), Mathf.Abs(Vector3.Dot(walk, mirrored)));
+                    Assert.Greater(share, Mathf.Cos(20f * Mathf.Deg2Rad), $"step {i} normal {normal}");
+                }
+
+                Vector3 next = (normal + walk * 0.02f).normalized;
+                keys.Turn(Quaternion.FromToRotation(normal, next));
+                normal = next;
+            }
+
+            Assert.Greater(checkedSteps, 500);
+        }
+
+        [Test]
+        public void AKeyPressedWhileAnotherIsHeldTakesTheScreensDirection() {
+            RockWalkFrame keys = new();
+            keys.Read(Vector2.up, Vector3.forward, Vector3.right, Vector3.up, 0f);
+            keys.Turn(Quaternion.AngleAxis(60f, Vector3.up));
+            keys.Read(Vector2.one, Vector3.forward, Vector3.right, Vector3.up, 0f);
+
+            AssertAlong(Vector3.right, keys.Read(Vector2.right, Vector3.forward, Vector3.right, Vector3.up, 0f));
         }
 
         private static Vector3 Walk(Vector2 stick, Quaternion view, Vector3 normal) =>
