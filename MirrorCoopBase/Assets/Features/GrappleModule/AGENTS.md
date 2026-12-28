@@ -110,7 +110,10 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   time, so every peer decides the same and nothing is sent: either a flight pose and a plain landing (about 40% of the
   flights: `FlightPoseChance` 0.8 times `Pose Instead Of Rock Flip Chance` 0.5) or a somersault at the end (all the others).
   Never both in one flight: tried, they mixed or the somersault had no time left. A flight with less than
-  `Rock Flip Min Seconds` 0.5 to go at the hook (about 19 m) has no somersault. The pose ends
+  `Rock Flip Min Seconds` 0.5 to go at the hook (about 19 m) has no somersault. It is a hop (since 2026-12-28, was: a flat hit in
+  the flight pose; about 40% of the hooks in the run logs): the feet turn to the rock from the start (`Rock Hop Turn Seconds` 0.08), the push off
+  clip, then the landing clip `Rock Hop Settle Seconds` 0.12 before the touch (`RockFlightPlan.HasHop`, `SurfaceStance.IsHopping`); under
+  `Rock Hop Min Seconds` 0.15 nothing plays. Tests: `RockHopTests`. The pose ends
   `Pose End Before Feet Seconds` 0.1 before the feet turn to the rock.
   `RockSomersault` (stepped by `GrapplePlantTilt.FixedUpdate`) starts it `Rock Flip Seconds` 0.9 before the rock and has it
   upright just before the touch, then the landing pose for `Rock Land Seconds` 0.5 or until the first step. It drives

@@ -19,7 +19,7 @@ namespace Features.PlayerAnimationModule {
     //   fades in with it and out when it is off.
     // - A flight known to be long (LongFlight, from FlightSecondsLeft) shows, by chance (FlightPosePick, the same on every
     //   peer), a random flight pose (LongFlightPose) over the fall as soon as the body is off the ground, with no Fly delay; it goes out just before the body lands.
-    // - Leaving a floor on the rope (the movement's IsLaunched) shows the jump start once over the flight (JumpStartPose).
+    // - Leaving a floor on the rope (the movement's IsLaunched) or a hop to a near rock (SurfaceStance.IsHopping) shows the jump start once over the flight (JumpStartPose).
     // - Running or jumping fast off a platform's edge shows a random dive (DiveStart, DivePose).
     // - Landing on a floor after a flight (the movement's FloorLanding) shows a random somersault and the landing (LandingPose).
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
@@ -117,8 +117,8 @@ namespace Features.PlayerAnimationModule {
             _animator.SetBool(PlayerAnimatorParameters.Fly, isFlying);
             _flyFade.Step(isFlying, _configuration.FlyBlendInSeconds, _configuration.FlyBlendOutSeconds, deltaTime);
             ShowLongFlight(isFlying, deltaTime);
-            if (_jumpStart.Step(_movable.IsLaunched, _configuration, deltaTime))
-                SmoothOver(_configuration.FlightSmoothSeconds);
+            if (_jumpStart.Step(_movable.IsLaunched || _movable.SurfaceStance.IsHopping, _configuration, deltaTime))
+                SmoothOver(_movable.SurfaceStance.IsHopping ? _configuration.HopSmoothSeconds : _configuration.FlightSmoothSeconds);
 
             ShowTurnSteps(_isInAir);
             ShowHeadLook();
@@ -140,7 +140,7 @@ namespace Features.PlayerAnimationModule {
             if (_landingPose.Step(landing, FlightSeed, bodyTurn, _configuration, Time.fixedDeltaTime))
                 SmoothOver(landing.IsFlipping && landing.IsTurnedByClip
                     ? _configuration.FlightSmoothSeconds
-                    : _configuration.LandingSmoothSeconds);
+                    : stance.IsHopping ? _configuration.HopSmoothSeconds : _configuration.LandingSmoothSeconds);
         }
 
         private void SmoothOver(float seconds) {

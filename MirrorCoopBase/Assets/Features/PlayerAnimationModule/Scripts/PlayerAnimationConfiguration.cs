@@ -79,8 +79,11 @@ namespace Features.PlayerAnimationModule {
         [SerializeField, Min(0f)] private float _flightSmoothSeconds = 0.4f;
         [Tooltip("The same into a landing or a somersault.")]
         [SerializeField, Min(0f)] private float _landingSmoothSeconds = 0.3f;
+        [Tooltip("The same into the push off and the landing of a hop from rock to rock, seconds: it is over in half a second.")]
+        [SerializeField, Min(0f)] private float _hopSmoothSeconds = 0.12f;
 
         public float FlightSmoothSeconds => _flightSmoothSeconds;
+        public float HopSmoothSeconds => _hopSmoothSeconds;
         public float LandingSmoothSeconds => _landingSmoothSeconds;
 
         [Header("Jump start (off a floor on the rope)")]

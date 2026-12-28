@@ -32,6 +32,8 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         private bool _hasFlown;
         private float _airSeconds;
         private float _lostSeconds;
+        private float _flipFallLimit;
+        private bool _isWaitingToFlip;
 
         [Inject]
         private void InjectDependencies(FloorLandingConfiguration configuration) {
@@ -65,6 +67,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         private void StartOver() {
             _hasFlown = false;
             _airSeconds = 0f;
+            _isWaitingToFlip = false;
             End();
         }
 
@@ -83,6 +86,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
             _hasFlown = false;
             _airSeconds = 0f;
             _lostSeconds = 0f;
+            _isWaitingToFlip = false;
         }
 
         private void TouchDown(FloorLanding landing) {
@@ -145,7 +149,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
 
             if (_hasFlown && landing.IsClimbing == false && _airSeconds >= _configuration.MinFlightSeconds
                 && _trace.TryFindTouchdown(body.Position, body.Velocity, _configuration, out float distance,
-                    out float floorHeight)) {
+                    out float floorHeight, _isWaitingToFlip)) {
                 _lostSeconds = 0f;
                 Approach(landing, body, distance, floorHeight);
                 return;
@@ -164,7 +168,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
             if (landing.IsApproaching == false)
                 BeginApproach(landing, velocity, distance, floorHeight);
 
-            if (landing.IsFlip)
+            if (landing.IsFlip || _isWaitingToFlip)
                 return;
 
             if (distance <= velocity.magnitude * _configuration.SettleLeadSeconds)
@@ -178,6 +182,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         }
 
         private void BeginApproach(FloorLanding landing, Vector3 velocity, float distance, float floorHeight) {
+            _isWaitingToFlip = false;
             bool isFlip = velocity.magnitude >= _configuration.FlipMinSpeed;
             if (isFlip == false) {
                 landing.Approach(false, FacingAlong(velocity));
@@ -186,6 +191,14 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
 
             float seconds = FloorFlip.SecondsTo(distance, velocity.magnitude, _configuration.FlipMinSeconds,
                 _configuration.FlipMaxSeconds);
+            float drop = _movable.DrivenBody.Position.y - floorHeight - _configuration.StandHeight;
+            bool canReach = FloorFlip.CanReach(drop, seconds, _configuration.FlipMaxFallSpeed);
+            // From here it would be slowed down far over the floor and end the somersault in the air: it flies on for now.
+            _isWaitingToFlip = canReach == false && drop > _configuration.FastFlipStartHeight;
+            if (_isWaitingToFlip)
+                return;
+
+            _flipFallLimit = canReach ? _configuration.FlipMaxFallSpeed : Mathf.Max(_configuration.FlipMaxFallSpeed, -velocity.y);
             Vector3 along = new Vector3(velocity.x, 0f, velocity.z).normalized;
             float touchFloor = _trace.HighestFloorAt(_movable.DrivenBody.Position + velocity.normalized * distance, along,
                 floorHeight, _configuration);
@@ -233,7 +246,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
             }
 
             _flip.RaiseTo(_edge.FloorAhead(body.Position, velocity, _configuration) + _configuration.StandHeight);
-            float fall = Mathf.Min(_flip.VerticalSpeed(position.y, _configuration.FlipMaxFallSpeed),
+            float fall = Mathf.Min(_flip.VerticalSpeed(position.y, _flipFallLimit),
                 _configuration.EdgeMaxLiftSpeed) - velocity.y;
             // Short of the floor it must not slow down, or it would come down before the edge.
             bool isOverFloor = _trace.IsOverFloor(body.Position, _configuration, out _);

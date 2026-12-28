@@ -30,6 +30,7 @@ MonoBehaviour:
   _flipMinSeconds: 0.5
   _flipMaxSeconds: 0.95
   _flipMaxFallSpeed: 25
+  _fastFlipStartHeight: 15
   _flipBraking: 30
   _rockFlipMinDegrees: 200
   _rockFlipMaxDegreesPerSecond: 660

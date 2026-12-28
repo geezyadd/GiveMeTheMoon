@@ -90,6 +90,9 @@ MonoBehaviour:
   _plantTurnSeconds: 0.25
   _rockFlipSeconds: 0.9
   _rockFlipMinSeconds: 0.5
+  _rockHopMinSeconds: 0.15
+  _rockHopTurnSeconds: 0.08
+  _rockHopSettleSeconds: 0.12
   _poseEndBeforeFeetSeconds: 0.1
   _poseInsteadOfRockFlipChance: 0.5
   _rockLandSeconds: 0.5

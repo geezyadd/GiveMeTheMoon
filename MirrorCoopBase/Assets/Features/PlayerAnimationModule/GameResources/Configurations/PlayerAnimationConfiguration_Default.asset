@@ -70,6 +70,7 @@ MonoBehaviour:
   _longFlyBlendOutSeconds: 0.2
   _flightSmoothSeconds: 0.4
   _landingSmoothSeconds: 0.3
+  _hopSmoothSeconds: 0.12
   _jumpStartSeconds: 0.45
   _jumpStartBlendInSeconds: 0
   _jumpStartBlendOutSeconds: 0.3

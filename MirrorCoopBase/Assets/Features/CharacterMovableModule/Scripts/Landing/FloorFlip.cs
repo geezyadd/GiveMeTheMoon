@@ -20,6 +20,10 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         public static float SecondsTo(float distance, float speed, float minSeconds, float maxSeconds) =>
             Mathf.Clamp(FrontLoad * distance / Mathf.Max(speed, 0.01f), minSeconds, maxSeconds);
 
+        // At this limit of the fall it gets down by the drop before it is over.
+        public static bool CanReach(float drop, float seconds, float maxFallSpeed) =>
+            drop <= maxFallSpeed * seconds;
+
         public void Begin(float seconds, float touchHeight) {
             _seconds = seconds;
             _elapsed = 0f;

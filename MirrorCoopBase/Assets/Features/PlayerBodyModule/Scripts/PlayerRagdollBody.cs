@@ -488,7 +488,7 @@ namespace Features.PlayerBodyModule {
 
             _isRockFlip = isRockFlip;
             _isShowingFlip = landing.IsFlipping || isRockFlip;
-            _parts.Follower.TurnsWhole = _isShowingFlip || _movable.PlatformDive.IsActive || IsTurningInFlight();
+            _parts.Follower.TurnsWhole = _isShowingFlip || stance.IsHopping || _movable.PlatformDive.IsActive || IsTurningInFlight();
             _slipperyLimbs.Set(landing.IsSlidingIn || landing.IsSliding || landing.IsRunningOut);
             _shownYaw = yaw;
             _parts.Sampler.FacingYaw = yaw;

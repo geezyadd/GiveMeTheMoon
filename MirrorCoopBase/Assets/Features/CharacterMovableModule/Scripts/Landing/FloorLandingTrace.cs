@@ -6,6 +6,8 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
     // height. A loose object (anything with a rigidbody, a rock) and a moving carrier are no such floor.
     public sealed class FloorLandingTrace {
         private const int Samples = 16;
+        // A dense search has a sample at least this often, metres: a fast body's path is long, and between the usual ones it could miss the floor.
+        private const float DenseSpacing = 1.5f;
         // The rays start a little above the path, so a body already low over the floor still finds it.
         private const float RayLift = 0.5f;
         // A platform's rim is lower than its floor in places. From this far before the touchdown to this far behind it, metres,
@@ -18,11 +20,12 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         // The distance along the path to the touchdown and the floor's height there. A floor over the body is no landing: it
         // would have to go through it.
         public bool TryFindTouchdown(Vector3 position, Vector3 velocity, FloorLandingConfiguration configuration,
-            out float distance, out float floorHeight) {
+            out float distance, out float floorHeight, bool isDense = false) {
             float reach = velocity.magnitude * configuration.ApproachSeconds;
+            int samples = isDense ? Mathf.Max(Samples, Mathf.CeilToInt(reach / DenseSpacing)) : Samples;
             Vector3 direction = velocity.normalized;
-            for (int i = 0; i <= Samples; i++) {
-                distance = reach * i / Samples;
+            for (int i = 0; i <= samples; i++) {
+                distance = reach * i / samples;
                 if (IsOverFloor(position + direction * distance, configuration, out floorHeight)
                     && position.y >= floorHeight)
                     return true;

@@ -46,6 +46,8 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         [SerializeField, Min(0.1f)] private float _flipMaxSeconds = 0.85f;
         [Tooltip("How fast it may come down, metres per second.")]
         [SerializeField, Min(0f)] private float _flipMaxFallSpeed = 25f;
+        [Tooltip("Falling too fast to get down within the somersault at that limit, the body starts it only this high over its standing height, metres, and the limit is its own fall.")]
+        [SerializeField, Min(1f)] private float _fastFlipStartHeight = 15f;
         [Tooltip("How hard it brakes along the floor, over it and after the landing, down to the slide speed, metres per second squared.")]
         [SerializeField, Min(0f)] private float _flipBraking = 30f;
 
@@ -116,6 +118,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         public float FlipMinSeconds => _flipMinSeconds;
         public float FlipMaxSeconds => _flipMaxSeconds;
         public float FlipMaxFallSpeed => _flipMaxFallSpeed;
+        public float FastFlipStartHeight => _fastFlipStartHeight;
         public float FlipBraking => _flipBraking;
         public float RockFlipMinDegrees => _rockFlipMinDegrees;
         public float RockFlipMaxDegreesPerSecond => _rockFlipMaxDegreesPerSecond;

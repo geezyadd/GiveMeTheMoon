@@ -92,7 +92,7 @@ constants, to build the Emote layer from the emote catalog).
 - The jump start (since 2026-12-20): when the rope carries the body off a floor (the movement's `IsLaunched` turns on,
   on every peer), `JumpStartPose` plays the pack's `HumanM@Jump01 - Begin` once on the `JumpStart` layer over both flight
   layers: in over `JumpStartBlendInSeconds` 0.05, shown for `JumpStartSeconds` 0.45, out over `JumpStartBlendOutSeconds`
-  0.2 into the flight pose under it. An ordinary jump does not show it.
+  0.2 into the flight pose under it. An ordinary jump does not show it. Since 2026-12-28 a hop between near rocks (`SurfaceStance.IsHopping`) shows it too, eased in over `HopSmoothSeconds` 0.12.
 - Going over between poses (since 2026-12-26): into a jump start, a flight dance and a dive, out of a dive (also when the
   rope takes the body in the middle of one), `FlightSmoothSeconds` 0.4; into a landing or a somersault,
   `LandingSmoothSeconds` 0.3. The layers switch at once (their blends in are 0: were 0.05 jump start, 0.12 flight dance,

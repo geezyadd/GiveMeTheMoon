@@ -24,6 +24,8 @@ namespace Features.CharacterMovableModule.Scripts {
         // The somersault onto the surface and the landing on the feet after it, seen in the surface's own frame (Tilt). The
         // floor's landing, but nothing slides here. Set by whoever stands the body there.
         public FloorLanding Landing { get; } = new();
+        // A short jump over to the surface: feet first from the start, no somersault.
+        public bool IsHopping => IsActive && Landing.IsApproaching && Landing.IsFlip == false;
 
         public void Set(bool isActive, bool isStanding, Quaternion tilt) {
             IsActive = isActive;
