@@ -27,6 +27,8 @@ catalog instead. What follows describes the ship run's shop.
   numbers are in [DiveModule](../DiveModule/AGENTS.md), "Selling the crystals").
   The run starts with 0 (was 460) and the drill is free. The Weapons and Crew tabs and the sound test drill are off the
   catalog (their assets stay): only Tools (the drill 0 and its upgrades) and Upgrades are sold, so a dead crewmate cannot be bought back for now.
+- **Coming back into a running dive (2026-12-28):** `RejoinToolSystem` (server) gives a player who joins a running dive the tools
+  of their own record once they are alive (`ShopToolReturn`, also used by RunSaveModule): the drill goes with a player who leaves.
 - **A bought tool is in the buyer's inventory at once (since 2026-12-20, was thrown by the trader at their head):**
   (An ability, `HandWeaponDefinition.IsAbility`, is not handed out: it is bought once and fills its HUD slot, [AbilityModule](../AbilityModule/AGENTS.md).)
   `ShopToolHandout` (server) spawns it and gives it to the buyer's hand or a free slot (a full inventory: it lies at their

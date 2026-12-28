@@ -38,6 +38,8 @@ namespace Features.DioramaModule.Cartridge {
         [SyncVar] private bool _isOffered;
         [SyncVar] private bool _isSpent;
 
+        // Server: its game is won, the console has yet to throw it out.
+        private bool _isWon;
         private DiveWantedItemModel _wantedItem;
         private PlayerControlBlockModel _controlBlock;
         private Pose _firstHome;
@@ -79,6 +81,28 @@ namespace Features.DioramaModule.Cartridge {
         [Server]
         public void ServerOffer() =>
             _isOffered = true;
+
+        [Server]
+        public void ServerMarkWon() =>
+            _isWon = true;
+
+        [Server]
+        public DioramaCartridgeState ServerGetState() {
+            if (_isSpent || _isWon)
+                return DioramaCartridgeState.Spent;
+            if (_isOffered == false)
+                return DioramaCartridgeState.NotOffered;
+
+            return _wasTaken ? DioramaCartridgeState.Taken : DioramaCartridgeState.OnIsland;
+        }
+
+        // A saved run goes on.
+        [Server]
+        public void ServerRestore(DioramaCartridgeState state) {
+            _isOffered = state != DioramaCartridgeState.NotOffered;
+            _wasTaken = state is DioramaCartridgeState.Taken or DioramaCartridgeState.Spent;
+            _isSpent = state == DioramaCartridgeState.Spent;
+        }
 
         // Its game is over: the console is free for the next one.
         [Server]

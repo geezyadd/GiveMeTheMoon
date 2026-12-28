@@ -30,7 +30,7 @@ The loop runs from start to end, but it does not match the design yet:
   timeout;
 - the run has no goal: it ends only when the whole crew is dead or the hull is destroyed (`PlayerLifeSystem` →
   lobby);
-- players can join or come back in the lobby or while the ship stands at a station (`Build`); in flight, in a wreck,
+- players can join or come back in the lobby, at any moment of a dive, or while the ship stands at a station (`Build`); in the ship's flight, in a wreck,
   while the map changes and with a full crew they are turned away with a reason the menu shows (see "Player data and
   rejoin");
 - sound: everything from before was removed on 2026-10-27; since 2026-11-27 sound comes back through FMOD and
@@ -123,7 +123,7 @@ types.
      `Features.GameFlowStateMachineModule` (Contracts, SceneLoader), `Features.FlightFieldModule`,
      `Features.SpaceHazeModule`, `Features.ActiveRagdollModule` (FloatingController),
      `Features.TargetModule`, `Features.VfxModule` (PoolModule), `Features.LoadingScreenModule`,
-     `Features.SavingSystemModule`, `Features.ScreenShakeModule` (SettingsModule.Data), `Features.AudioModule`, `Features.AutoExposureModule`, `Features.SettingsModule` (the video
+     `Features.SavingSystemModule`, `Features.RunSaveModule.Data` (SavingSystemModule.Contracts), `Features.ScreenShakeModule` (SettingsModule.Data), `Features.AudioModule`, `Features.AutoExposureModule`, `Features.SettingsModule` (the video
      settings and the settings window; see its file), `Features.DangerModule`.
   3. `Features.CameraModule`, `Features.GrabModule`, `Features.DebugModule`, `Features.PlayerReplicaModule`,
      `Features.PlayerAnimationModule`, `Features.AmbienceModule`, `Features.ConstellationModule`,
@@ -140,7 +140,8 @@ types.
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`, `Features.RockFocusModule`, `Features.MenuSkitModule`.
   8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`, `Features.AbilityModule` (it needs the shop's catalog).
   9. `Features.PlaneModule` (it needs GrappleModule for the tow and AbilityModule for its HUD tile, DioramaModule for the cartridge the yellow plane waits for).
-  10. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
+  10. `Features.RunSaveModule` (it reads the shop, the dive, the upgrades and the plane).
+  11. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
   `NetworkModelModule.Editor.Tests`); its file says what they cover. The loop and coop tests in `Assets/Tests` have
   their own `Tests.*` assemblies (see [Tests/PlayMode/LoopSmoke](MirrorCoopBase/Assets/Tests/PlayMode/LoopSmoke/AGENTS.md)).
@@ -188,11 +189,12 @@ types.
 | [CutsceneModule](MirrorCoopBase/Assets/Features/CutsceneModule/AGENTS.md) | cutscenes: the stage (camera, no controls, no HUD) and the base of one the whole crew sees at once |
 | [DioramaModule](MirrorCoopBase/Assets/Features/DioramaModule/AGENTS.md) | prototype: a television with a console by the shop and toy worlds inside, a tilt-shift look; three cartridges the yellow plane leads to start its three games for two, one after the other (the claw: a moat with a fridge dropped by who watches; a small 3x3 cube rolled by who watches; a maze who watches talks the runner through) |
 | [NewYearModule](MirrorCoopBase/Assets/Features/NewYearModule/AGENTS.md) | the New Year look on one checkbox of the debug window: a tree at the trader's, a hat in place of the cap |
-| [MenuModule](MirrorCoopBase/Assets/Features/MenuModule/AGENTS.md) | the main menu window and the asteroids turning behind it |
+| [MenuModule](MirrorCoopBase/Assets/Features/MenuModule/AGENTS.md) | the main menu window, the window of save slots, the view behind it |
+| [RunSaveModule](MirrorCoopBase/Assets/Features/RunSaveModule/AGENTS.md) | saved runs on the host's computer: slots, autosave of the crew, the players and the rocks, continuing from the menu |
 | [MenuSkitModule](MirrorCoopBase/Assets/Features/MenuSkitModule/AGENTS.md) | the television that stands behind the main menu in static: a click hits it and it shows one of four programmes at random; keys 1-4 in the editor |
 | [SettingsModule](MirrorCoopBase/Assets/Features/SettingsModule/AGENTS.md) | the player's local settings: a definition asset per setting, their catalog, `SettingsModel` with change events, the appliers (each in the module it changes), the settings window with tabs, keyboard / gamepad navigation of windows |
 | Start console (LobbyModule, `StartRunConsole`) | the run starts at a console with a red button on the lobby island, next to the crew terminal: the host aims at it and presses E (`IConnectionSessionService.StartGame`); others see "Only the host starts the run." The HUD has no start button, balance or flight time since 2026-12-05 (the balance is in the shop window) |
-| Pause menu (LobbyModule, `Scripts/Pause`) | Esc in the lobby and the game: Continue, Settings, Leave (the `LeaveSessionView` moved here from the HUD; Leave asks "Leave the session?" through ConfirmDialogModule first); the game goes on, the local player's movement and look are off and the cursor is free while it is open; Esc closes an open shop / sonar / emote wheel / settings window first (`PauseMenuEscapeSystem`; windows that stay open the whole session implement `IBackgroundWindow`: the HUD, the debug overlay) |
+| Pause menu (LobbyModule, `Scripts/Pause`) | Esc in the lobby and the game: Continue, Invite friends (CrewInviteModule, since 2026-12-28), Settings, Leave (the `LeaveSessionView` moved here from the HUD; Leave asks "Leave the session?" through ConfirmDialogModule first); the game goes on, the local player's movement and look are off and the cursor is free while it is open; Esc closes an open shop / sonar / emote wheel / settings window first (`PauseMenuEscapeSystem`; windows that stay open the whole session implement `IBackgroundWindow`: the HUD, the debug overlay) |
 | [CoroutineRunnerModule](MirrorCoopBase/Assets/Features/CoroutineRunnerModule/AGENTS.md) | `ICoroutineRunner`: plain classes run coroutines from one object in GlobalScene |
 | [VfxModule](MirrorCoopBase/Assets/Features/VfxModule/AGENTS.md) | pooled visual effects: an effect as a `VfxDefinition`, particle systems now, VFX Graph when its package is in |
 | [AudioModule](MirrorCoopBase/Assets/Features/AudioModule/AGENTS.md) | sounds through FMOD: `IAudioService`, one-shots at a point or with no position; who plays what (being built) |
@@ -326,7 +328,7 @@ How the sync flow, atomic models, `Scope` / `PerPlayer` registries and the gener
   When you touch a file with a non-English comment, translate that comment.
 
 ## Player data and rejoin (rule for all new features)
-Players can **join a running session while the crew is at a station** (Build phase; joining is closed in flight, see
+Players can **join a running dive at any moment** (since 2026-12-28) and, in the ship mode, a session **while the crew is at a station** (Build phase; joining is closed in flight, see
 "Joining a running session" in [Connection](MirrorCoopBase/Assets/Features/Connection/AGENTS.md)). A player who
 disconnected and joined again **gets their data back**: life
 state, name and the shared crew state come from the models; the hand is empty (the item dropped on leaving); the

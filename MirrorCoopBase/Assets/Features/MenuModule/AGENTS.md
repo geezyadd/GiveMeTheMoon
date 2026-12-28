@@ -4,8 +4,14 @@ Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map)
 here, not in the root file.
 
 ## The window
-`MenuWindow` (prefab `GameResources/Prefabs/MenuWindow`): the address field, Host / Join (local and Steam), Settings,
-Exit (asks through ConfirmDialogModule).
+`MenuWindow` (prefab `GameResources/Prefabs/MenuWindow`): Host, Settings, Exit (asks through ConfirmDialogModule).
+- **Host** (Steam) opens `RunSlotsWindow` (`Scripts/RunSlots`, since 2026-12-28): four slots of saved runs, each with
+  Continue and New game / Overwrite (asks first); the choice starts hosting at once.
+  Esc or Back closes it. The saves are [RunSaveModule](../RunSaveModule/AGENTS.md)'s.
+- There is no Join: friends join by the Steam invite.
+- **Debug: local network** (`MenuDebugPanel`, only in the editor and development builds) opens the address field with the
+  local Host and Join. Such a run is not saved. Tests host this way (`MenuSessionViewBase.OnHostClicked`).
+
 `SideShade`, the window's first child (since 2026-12-27): a dark fade from the left edge (`Textures/MenuSideShade`, 1200
 units wide, its strength is the Image's alpha) that keeps the texts readable over the light behind the rocks.
 

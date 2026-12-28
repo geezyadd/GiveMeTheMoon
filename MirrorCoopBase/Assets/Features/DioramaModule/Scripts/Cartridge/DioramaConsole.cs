@@ -89,6 +89,7 @@ namespace Features.DioramaModule.Cartridge {
                 return;
 
             _isBlueprintGiven = true;
+            _games[game].Cartridge.ServerMarkWon();
             _throwOutTime = Time.time + _throwOutSeconds;
             _progress.ServerAddBlueprint(_slot.position);
         }

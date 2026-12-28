@@ -11,12 +11,12 @@ namespace Features.DiveModule.Rest {
         [SerializeField] private DiveRockSync _sync;
 
         private float _awakeUntil;
-        private bool _isKeptAsObject;
         private RigidbodyInterpolation _interpolation;
         private RigidbodyConstraints _constraints;
 
         public DiveRockSync Sync => _sync;
         public bool IsResting { get; private set; }
+        public bool IsKeptAsObject { get; private set; }
         // Held in its place whatever is near or pushes it (the debug window's switch).
         public bool IsFrozen { get; private set; }
 
@@ -26,11 +26,11 @@ namespace Features.DiveModule.Rest {
 
         // Whoever made the rock needs its object: it may rest but never becomes a far rock.
         public void ServerKeepAsObject() =>
-            _isKeptAsObject = true;
+            IsKeptAsObject = true;
 
         // The rock may be data only (DiveFarRocks): nothing holds or moves it. Whether it is whole is not asked here.
         public bool ServerCanLeave(bool isNear, float stillSpeed) =>
-            isNear == false && _isKeptAsObject == false && IsFrozen == false && Time.time >= _awakeUntil && IsStill(stillSpeed);
+            isNear == false && IsKeptAsObject == false && IsFrozen == false && Time.time >= _awakeUntil && IsStill(stillSpeed);
 
         public void ServerCheck(bool isNear, float stillSpeed) {
             if (IsFrozen)

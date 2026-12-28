@@ -17,6 +17,14 @@ namespace Game.Connection.Editor.Tests {
             Assert.That(_rule.Evaluate(Request(runWindow: RunJoinWindow.AtStation)), Is.EqualTo(ConnectionRejectReason.Accepted));
 
         [Test]
+        public void WhenMapTakesPlayersAtAnyMoment_ThenPlayerIsAccepted() =>
+            Assert.That(_rule.Evaluate(Request(runWindow: RunJoinWindow.AlwaysOpen)), Is.EqualTo(ConnectionRejectReason.Accepted));
+
+        [Test]
+        public void WhenMapTakesPlayersAtAnyMomentButCrewIsFull_ThenPlayerIsRejectedAsFull() =>
+            Assert.That(_rule.Evaluate(Request(runWindow: RunJoinWindow.AlwaysOpen, playerCount: PLAYER_SLOTS)), Is.EqualTo(ConnectionRejectReason.ServerFull));
+
+        [Test]
         public void WhenShipIsInFlight_ThenPlayerIsRejectedInFlight() =>
             Assert.That(_rule.Evaluate(Request(runWindow: RunJoinWindow.InFlight)), Is.EqualTo(ConnectionRejectReason.InFlight));
 

@@ -430,6 +430,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dab139ccfa4cd7446a54df8ca07aff3f
+    m_Address: RunSaveConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: db1ed9bf8d24e634ebbdd6be52f69789
     m_Address: DiveAsteroidFieldConfiguration_Default
     m_ReadOnly: 0

@@ -1,0 +1,9 @@
+{
+    "name": "Features.RunSaveModule.Data",
+    "rootNamespace": "Features.RunSaveModule.Data",
+    "references": [
+        "Features.SavingSystemModule.Contracts",
+        "UniTask"
+    ],
+    "autoReferenced": true
+}

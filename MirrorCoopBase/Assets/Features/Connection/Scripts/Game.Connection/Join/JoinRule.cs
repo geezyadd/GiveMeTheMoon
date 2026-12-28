@@ -3,7 +3,8 @@ using Features.GameCoreModule.Contracts;
 
 namespace Game.Connection
 {
-    // A player may come in while the session is in the lobby or the ship stands at a station, if a slot is free.
+    // A player may come in while the session is in the lobby, the map takes players at any moment (the dive)
+    // or the ship stands at a station, if a slot is free.
     // A map that is loading, or loaded without a run bound yet, is between states: the player is asked to retry.
     public sealed class JoinRule : IJoinRule
     {
@@ -28,7 +29,8 @@ namespace Game.Connection
         }
 
         public bool IsJoinWindowOpen(JoinRequest request) =>
-            request.IsChangingMap == false && (request.IsInLobby || request.RunWindow == RunJoinWindow.AtStation);
+            request.IsChangingMap == false
+            && (request.IsInLobby || request.RunWindow is RunJoinWindow.AtStation or RunJoinWindow.AlwaysOpen);
 
         private static ConnectionRejectReason ClosedWindowReason(RunJoinWindow window) =>
             window switch

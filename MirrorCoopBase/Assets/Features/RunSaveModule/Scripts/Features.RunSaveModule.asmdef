@@ -1,0 +1,19 @@
+{
+    "name": "Features.RunSaveModule",
+    "rootNamespace": "Features.RunSaveModule",
+    "references": [
+        "Mirror",
+        "Zenject",
+        "Features.DioramaModule",
+        "Features.DiveModule",
+        "Features.HandWeaponModule",
+        "Features.PlaneModule",
+        "Features.PlayerLifeModule",
+        "Features.RunLogModule.Contracts",
+        "Features.RunSaveModule.Data",
+        "Features.ShopModule",
+        "Features.UpgradeModule",
+        "NetworkModelModule"
+    ],
+    "autoReferenced": true
+}

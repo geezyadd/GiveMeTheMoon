@@ -25,6 +25,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 09f3a8cb23c29b04d855acef9fedd996
+    m_Address: RunSlotsWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 150e53e1c00383f4cb4a878954ac92ab
     m_Address: GameHudWindow
     m_ReadOnly: 0

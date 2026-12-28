@@ -345,7 +345,11 @@ are inside it, hidden until it blows up. The players start on `DiveStartPlatform
 identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
 - **Starting at the shop (2026-12-19, for testing)**: with `Starts At Shop` on in `DiveStartConfiguration_Default` (the host's
   copy decides) the crew starts on `DiveShopPlaces` in front of the trader with no opening shot, the planet already blown
-  up and the path's rocks flying in. Turn it off for a build given to players. Who joins later still comes at `SpawnPoint`.
+  up and the path's rocks flying in. Turn it off for a build given to players.
+- **Joining a running dive** (since 2026-12-28): the dive takes players at any moment. `DiveJoinPlace` (on `DiveDeath`) is the
+  map's `IMapJoinPlace` in `MapJoinModel`: a newcomer appears at the trader's (`DiveShopPlaces`); while nobody has got to the
+  shop yet (`DiveFirstFlightModel.IsCrewOnWay`) they start the first flight like the crew did, with its bigger air supply.
+  One who comes back gets their record: upgrades, crystals and the drill (ShopModule's `RejoinToolSystem`).
 - **The opening shot** (`Scripts/Opening`): when every peer has loaded the scene (`ConnectionNetworkEvents.MapReady` on the
   server) `DiveOpening` (on `DiveAsteroidField`, which has the network object) lines the crew up on `DiveOpeningPlaces`
   (4 places on the start platform, facing the planet) and syncs the opening's start in network time. Every peer runs it by
@@ -499,6 +503,12 @@ of 0.25 to 0.7 s, 1.4 s of quiet, then the whole planet; the next press brings i
   (`ExplosionPlanet`). The events end at 100 m and the planet is much farther, so both presets have `Max Sound Distance` 1:
   heard from the planet's side at full volume. The session's music starts only after the opening, when the player gets the
   controls (`DiveOpeningMusic`, at once in a run that starts at the shop).
+
+## Continuing a saved run (since 2026-12-28, `Scripts/Continuation`)
+`DiveContinuationModel.Field` set before the field is laid out (by [RunSaveModule](../RunSaveModule/AGENTS.md)): the field and the
+air islands stand as saved instead of being generated, and `DiveOpening` is skipped, everybody starts at the shop.
+`DiveFieldCapture` reads the field for a save: near rocks from their objects with the health left, far ones from
+`DiveFarRocks`.
 
 ## Tests
 `DiveFarRockTests`: slots are used again and counted, taken in any order; which far rocks a view points at; the LOD by height.

@@ -125,6 +125,11 @@ namespace Features.DiveModule {
             _shineSound?.Dispose();
         }
 
+        // A rock of a saved run: it was this far broken. Its cracks are not saved.
+        [Server]
+        public void ServerRestoreHealth(float health) =>
+            _health = Mathf.Clamp(health, 1f, MaxHealth);
+
         // Runs only while the rock sounds: most rocks of the field are never touched.
         private void Update() {
             _shineSound?.Advance(transform.position, Time.deltaTime / Mathf.Max(_configuration.ShaftFlySeconds, 0.01f));

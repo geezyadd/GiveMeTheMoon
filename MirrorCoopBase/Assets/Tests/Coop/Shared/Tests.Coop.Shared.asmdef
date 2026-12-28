@@ -2,6 +2,9 @@
     "name": "Tests.Coop.Shared",
     "rootNamespace": "Tests.Coop.Shared",
     "references": [
+        "Features.DiveModule",
+        "Features.DioramaModule",
+        "Features.UpgradeModule",
         "GUID:03a835aea0a645a7b43f5f0c61e8d191",
         "GUID:0c44bd8d13774f0eab89b8401770257b",
         "GUID:0c752da273b17c547ae705acf0f2adf2",

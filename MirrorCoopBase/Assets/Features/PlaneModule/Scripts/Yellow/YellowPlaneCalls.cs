@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Features.CharacterMovableModule.Scripts;
 using Features.DebugModule.Contracts;
@@ -70,6 +71,19 @@ namespace Features.PlaneModule.Yellow {
                 _cartridges[_offered++].ServerOffer();
 
             _plane.ServerFlyPast();
+        }
+
+        [Server]
+        public DioramaCartridgeState[] ServerGetCartridges() =>
+            _cartridges.Select(cartridge => cartridge.ServerGetState()).ToArray();
+
+        // A saved run goes on: the cartridges are as they were, one still on the island is flown to again.
+        [Server]
+        public void ServerRestore(IReadOnlyList<DioramaCartridgeState> states) {
+            for (int i = 0; i < Mathf.Min(states.Count, _cartridges.Length); i++)
+                _cartridges[i].ServerRestore(states[i]);
+
+            _offered = states.Take(_cartridges.Length).Count(state => state != DioramaCartridgeState.NotOffered);
         }
 
         private float ShareOfBest() {

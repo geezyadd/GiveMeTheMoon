@@ -10,6 +10,7 @@ namespace Game.Connection
         {
             Container.BindInterfacesTo<ConnectionSessionService>().AsSingle();
             Container.BindInterfacesTo<SteamLobbyService>().AsSingle();
+            Container.Bind<SteamLaunchInvite>().AsSingle();
             Container.BindInterfacesTo<SteamLobbyJoinableSystem>().AsSingle();
             Container.Bind<IJoinRule>().To<JoinRule>().AsSingle();
             Container.BindInterfacesTo<ConnectionJoinPolicy>().AsSingle();

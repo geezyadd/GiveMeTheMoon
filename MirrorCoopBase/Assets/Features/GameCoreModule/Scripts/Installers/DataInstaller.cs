@@ -63,6 +63,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
         public override void InstallBindings() {
             Container.Bind<ConnectionSessionModel>().AsSingle();
             Container.Bind<ConnectionSpawnModel>().AsSingle();
+            Container.Bind<Features.GameCoreModule.Contracts.MapJoinModel>().AsSingle();
             Container.Bind<ConnectionNetworkEvents>().AsSingle();
             Container.Bind<SteamLobbyModel>().AsSingle();
             Container.Bind<ConnectionRejectModel>().AsSingle();
@@ -133,6 +134,9 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Features.UpgradeModule.Generated.PlayerUpgradesModelInstaller.Install(Container);
             Features.UpgradeModule.Generated.CrewUpgradesModelInstaller.Install(Container);
             Container.Bind<Features.DiveModule.DiveFieldPlaceModel>().AsSingle();
+            Container.Bind<Features.DiveModule.Continuation.DiveContinuationModel>().AsSingle();
+            Container.Bind<Features.RunSaveModule.Data.RunSaveSession>().AsSingle();
+            Container.Bind<Features.MenuModule.Scripts.RunSlots.RunSlotsWindowModel>().AsSingle();
             Container.Bind<Features.UpgradeModule.UpgradeRunModel>().AsSingle();
             Container.Bind<Features.UpgradeModule.OwnUpgradesModel>().AsSingle();
             Container.Bind<Features.AbilityModule.LocalAbilitiesModel>().AsSingle();

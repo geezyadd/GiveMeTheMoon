@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.DiveModule.Continuation;
 using Features.DiveModule.Veins;
 using Features.ShipModule.Scripts.Overboard;
 using Mirror;
@@ -64,16 +65,37 @@ namespace Features.DiveModule.FarRocks {
                         Random.Range(0, DiveRockVeins.VARIANT_COUNT)));
             }
 
-            foreach (NetworkConnectionToClient connection in _asked)
-                _nextSlots[connection] = 0;
+            ServerSendAllAnew();
+        }
+
+        // The field of a saved run: whole rocks as data, a damaged one as an object, for its health is only there.
+        [Server]
+        public void ServerRestore(IReadOnlyList<DiveSavedRock> rocks) {
+            foreach (DiveSavedRock saved in rocks) {
+                DiveFarRock rock = saved.Rock;
+                if (_spawner.ShapesOf(rock.SizeClassIndex).Length == 0)
+                    continue;
+
+                if (saved.IsWhole)
+                    _model.Add(new DiveFarRock(rock.Position, rock.Rotation, rock.Size, rock.SizeClassIndex,
+                        rock.ShapeIndex % _spawner.ShapesOf(rock.SizeClassIndex).Length, rock.VeinVariant));
+                else
+                    ServerSpawn(rock).ServerRestoreHealth(saved.Health);
+            }
+
+            ServerSendAllAnew();
+        }
+
+        public static DiveFarRock DataOf(DiveAsteroidHealth rock) {
+            Transform place = rock.transform;
+            return new DiveFarRock(place.position, place.rotation, place.localScale.x, rock.Asteroid.SizeClassIndex,
+                rock.Asteroid.ServerShapeIndex, rock.VeinVariant);
         }
 
         // The rock's object goes, its line stays.
         [Server]
         public void ServerStore(DiveAsteroidHealth rock) {
-            Transform place = rock.transform;
-            var farRock = new DiveFarRock(place.position, place.rotation, place.localScale.x, rock.Asteroid.SizeClassIndex,
-                rock.Asteroid.ServerShapeIndex, rock.VeinVariant);
+            DiveFarRock farRock = DataOf(rock);
             NetworkServer.Destroy(rock.gameObject);
             RpcSet(_model.Add(farRock), farRock);
         }
@@ -84,12 +106,22 @@ namespace Features.DiveModule.FarRocks {
             if (_model.TryGet(slot, out DiveFarRock rock) == false)
                 return null;
 
-            Rigidbody body = _spawner.ServerSpawn(new DiveAsteroidPlacement(rock.Position, rock.Size, rock.Rotation,
-                rock.ShapeIndex, rock.SizeClassIndex, rock.VeinVariant));
+            DiveAsteroidHealth woken = ServerSpawn(rock);
             _model.Remove(slot);
             RpcSet(slot, default);
+            return woken;
+        }
+
+        private DiveAsteroidHealth ServerSpawn(in DiveFarRock rock) {
+            Rigidbody body = _spawner.ServerSpawn(new DiveAsteroidPlacement(rock.Position, rock.Size, rock.Rotation,
+                rock.ShapeIndex, rock.SizeClassIndex, rock.VeinVariant));
             _looseBodyDrift.ServerStartDrift(body);
             return body.GetComponent<DiveAsteroidHealth>();
+        }
+
+        private void ServerSendAllAnew() {
+            foreach (NetworkConnectionToClient connection in _asked)
+                _nextSlots[connection] = 0;
         }
 
         // This peer's player aims at far rocks: the server makes objects of them, so a long rope can take one.

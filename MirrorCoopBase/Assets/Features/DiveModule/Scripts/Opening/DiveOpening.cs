@@ -1,3 +1,4 @@
+using Features.DiveModule.Continuation;
 using Features.DiveModule.Death;
 using Features.DiveModule.Planet;
 using Features.DiveModule.ShopArrival;
@@ -10,7 +11,8 @@ using Zenject;
 namespace Features.DiveModule.Opening {
     // The start of a run: once every player has loaded the scene, the server lines the crew up and syncs when the
     // opening began; every peer shows the shot and blows the planet up by that clock, so all see the same. A player who
-    // comes later finds the planet already gone. DiveStartConfiguration can skip it all and start the crew at the shop.
+    // comes later finds the planet already gone. DiveStartConfiguration can skip it all and start the crew at the shop;
+    // a run that goes on from a saved one always does.
     public sealed class DiveOpening : NetworkBehaviour {
         [SerializeField] private DivePlanetBlastStage _stage;
         [SerializeField] private DiveOpeningPlaces _places;
@@ -35,6 +37,7 @@ namespace Features.DiveModule.Opening {
 
         private ConnectionNetworkEvents _networkEvents;
         private DiveStartConfiguration _startConfiguration;
+        private DiveContinuationModel _continuation;
         private bool _isShown;
         private bool _isBlown;
         private IRunLog _runLog;
@@ -42,7 +45,8 @@ namespace Features.DiveModule.Opening {
 
         [Inject]
         private void InjectDependencies(ConnectionNetworkEvents networkEvents, DiveStartConfiguration startConfiguration,
-            IRunLog runLog) {
+            IRunLog runLog, DiveContinuationModel continuation) {
+            _continuation = continuation;
             _runLog = runLog;
             _startConfiguration = startConfiguration;
             _networkEvents = networkEvents;
@@ -86,7 +90,7 @@ namespace Features.DiveModule.Opening {
             if (isServer == false || _startTime > 0d)
                 return;
 
-            _isSkipped = _startConfiguration.StartsAtShop;
+            _isSkipped = _startConfiguration.StartsAtShop || _continuation.IsContinued;
             (_isSkipped ? _shopPlaces : _places).ServerLineUp();
             _reward.ServerEmptyPockets();
             if (_isSkipped)

@@ -64,6 +64,9 @@ its watcher drops the fridge), the cube, the maze, in the order of `DioramaConso
 - Checked on the host alone: the three cartridges one after the other (taking, inserting, blueprint, thrown out), each game looked into and
   jumped into from the pads and won. Not checked: two players, the blueprint for a won level.
 
+**In a save** (since 2026-12-28): `DioramaCartridgeState` (not offered, on the island, taken, spent), read and set by
+`YellowPlaneCalls` for [RunSaveModule](../RunSaveModule/AGENTS.md). A taken one comes back at the shop.
+
 ## How it works
 - `DioramaTelevision` (an interactable, hint `LookThrough`, "Look [E]"): the use stays on the player's own peer
   (`OwnerUse` sends nothing), everybody looks on their own. It is closed until the cutscene in `Open After` is over.

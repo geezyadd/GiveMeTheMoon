@@ -10,6 +10,10 @@ namespace Tests.Coop.Shared {
         public const string JOIN = "join";
         // Joins and waits to be turned away; the report carries the reason and whether the menu shows its text.
         public const string JOIN_EXPECT_REJECT = "join-expect-reject";
+        // Joins a running dive under the argument's name; the report's message is the dive as the client sees it.
+        public const string JOIN_DIVE = "join-dive";
+        // The dive as the client sees it now.
+        public const string DIVE = "dive";
         public const string BOARD = "board";
         public const string SIT_AT_HELM = "sit-at-helm";
         public const string SIT_AT_TURRET = "sit-at-turret";

@@ -5,6 +5,7 @@
         "Features.BackpackFlightModule",
         "Features.PlaneModule",
         "Features.RunLogModule",
+        "Features.RunSaveModule.Data",
         "Features.AbilityModule",
         "Features.AutoExposureModule",
         "Features.RockFocusModule",

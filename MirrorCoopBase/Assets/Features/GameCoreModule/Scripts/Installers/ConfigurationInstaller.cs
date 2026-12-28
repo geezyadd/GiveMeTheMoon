@@ -135,6 +135,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<SettingsCatalog>(Address.Configurations.SettingsCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<VideoSettingsConfiguration>(Address.Configurations.VideoSettingsConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<SettingsWindowConfiguration>(Address.Configurations.SettingsWindowConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.RunSaveModule.Data.RunSaveConfiguration>(Address.Configurations.RunSaveConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<SavingSystemConfiguration>(Address.Configurations.SavingSystemConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ConstellationCatalog>(Address.Configurations.ConstellationCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<ConstellationHighlightConfiguration>(Address.Configurations.ConstellationHighlightConfiguration_Default).AsSingle();

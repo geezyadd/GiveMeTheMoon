@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -9,6 +10,7 @@ namespace Features.DiveModule.Death {
         [Tooltip("A player this near the shop has arrived, metres.")]
         [SerializeField, Min(1f)] private float _arrivalMeters = 40f;
 
+        private readonly HashSet<uint> _seen = new();
         private DiveFirstFlightModel _model;
 
         [Inject]
@@ -19,14 +21,23 @@ namespace Features.DiveModule.Death {
             _model?.Clear();
 
         public void ServerBegin() {
+            _model.BeginCrew();
+            BeginNew();
+        }
+
+        // Also whoever joins while the crew is on its way: they start at the same place.
+        private void BeginNew() {
             foreach (NetworkConnectionToClient connection in NetworkServer.connections.Values)
-                if (connection.identity != null)
+                if (connection.identity != null && _seen.Add(connection.identity.netId))
                     _model.Begin(connection.identity.netId);
         }
 
         private void Update() {
             if (NetworkServer.active == false)
                 return;
+
+            if (_model.IsCrewOnWay)
+                BeginNew();
 
             foreach (NetworkConnectionToClient connection in NetworkServer.connections.Values)
                 if (connection.identity != null && _model.IsOn(connection.identity.netId) &&

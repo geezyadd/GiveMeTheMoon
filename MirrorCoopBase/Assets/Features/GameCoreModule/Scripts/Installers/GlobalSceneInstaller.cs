@@ -124,6 +124,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             PoiPathModuleInstaller.Install(Container);
             PoiEyeModuleInstaller.Install(Container);
             PoiFakeCardsModuleInstaller.Install(Container);
+            Container.Bind<Features.RunSaveModule.Data.RunSaveSlots>().AsSingle();
             ConnectionModuleInstaller.Install(Container);
             WindowsModuleInstaller.Install(Container);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
