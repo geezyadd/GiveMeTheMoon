@@ -15,6 +15,8 @@ namespace Features.PlaneModule {
         [SerializeField] private PlaneEngineSound _engineSound;
         [Tooltip("The pieces of its fuselage, once it has blown up.")]
         [SerializeField] private PlaneWreck _wreck;
+        [Tooltip("The glass over its cabin. Empty = the cabin is always open.")]
+        [SerializeField] private PlaneCanopy _canopy;
         [Tooltip("Where the pilot's hips are.")]
         [SerializeField] private Transform _seat;
         [Tooltip("On its back at the edge of the cabin: the feet stand here before the player hops in.")]
@@ -60,6 +62,8 @@ namespace Features.PlaneModule {
         public PlaneFlightLook Look => _look;
         public PlaneEngineSound EngineSound => _engineSound;
         public PlaneWreck Wreck => _wreck;
+        // Null for a plane with an open cabin.
+        public PlaneCanopy Canopy => _canopy;
         public Rigidbody Body => _body;
         // The pilot's peer: a wing is gone and the plane flies by itself.
         public bool IsSpiralling => _spiral != null;

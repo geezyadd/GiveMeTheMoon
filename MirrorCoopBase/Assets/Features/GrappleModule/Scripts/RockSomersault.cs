@@ -3,7 +3,7 @@ using Features.CharacterMovableModule.Scripts.Landing;
 namespace Features.GrappleModule {
     // The somersault a body flying to its rock ends the flight with: begun a set time before the rock, it is upright just
     // before the feet touch, then the knees give in. Once per hook, if the flight's plan (RockFlightPlan) has one. A flight
-    // planned as a hop comes in feet first from its start instead, with the same landing. Only the pose: how
+    // planned as a hop is a leap from its start instead, and one with a flight pose only comes down on its feet; the landing is the same. Only the pose: how
     // the body flies is the rope's and the plant's.
     public sealed class RockSomersault {
         private const float NoWalk = 0.01f;
@@ -48,15 +48,12 @@ namespace Features.GrappleModule {
                 return;
             }
 
-            if (landing.IsFlip == false) {
-                if (flight.SecondsLeft <= configuration.RockHopSettleSeconds)
-                    landing.Settle();
-                return;
-            }
-
             float share = flight.SecondsLeft > deltaTime ? deltaTime / flight.SecondsLeft : 1f;
             landing.FlipShare += (1f - landing.FlipShare) * share;
-            if (landing.FlipShare >= FloorFlipTurn.UprightShare)
+            bool isOpen = landing.IsFlip == false
+                ? flight.SecondsLeft <= configuration.RockHopSettleSeconds
+                : landing.FlipShare >= FloorFlipTurn.UprightShare;
+            if (isOpen)
                 landing.Settle();
         }
 
@@ -65,6 +62,15 @@ namespace Features.GrappleModule {
                 return;
 
             if (plan.IsHopOf(flight.PullTime)) {
+                _isSpent = true;
+                landing.Hop(flight.FacingYaw);
+                return;
+            }
+
+            if (plan.HasPose && plan.IsFor(flight.PullTime)) {
+                if (flight.SecondsLeft > configuration.PlantLandingTurnSeconds)
+                    return;
+
                 _isSpent = true;
                 landing.Approach(false, flight.FacingYaw);
                 return;

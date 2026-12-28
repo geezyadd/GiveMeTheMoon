@@ -4,27 +4,35 @@ using UnityEngine;
 namespace Features.PlayerAnimationModule {
     // Shows a landing on a floor after a flight: a random somersault as far as the somersault is, then what the landing
     // ends in (FloorLandingEnd): the landing clip once from its first frame, begun just before the touchdown; the slide and
-    // getting up out of it; or nothing, the run under it. Then fades out over the walk. The first somersault is
+    // getting up out of it; or nothing, the run under it. A hop to a near rock shows
+    // the configuration's jumps one after another (our tuck when it has none). Then fades out over the walk. The first somersault is
     // our own tuck, turned by PlayerBodyModule; the configuration's ones turn the body themselves.
     public sealed class LandingPose {
         private readonly Animator _animator;
         private readonly AnimatorLayerFade _fade;
         private readonly SomersaultChoice _somersault = new();
         private readonly int[] _flipStates;
+        private readonly int[] _hopStates;
 
         private FloorLanding _landing;
         private int _shownFlipCount;
+        private int _shownHopCount;
         private int _shownSettleCount;
         private bool _isShowingSlide;
         private float _slideUpSecondsLeft;
 
-        public LandingPose(Animator animator, int clipFlipCount) {
+        public LandingPose(Animator animator, int clipFlipCount, int rockHopCount) {
             _animator = animator;
             _fade = new AnimatorLayerFade(animator, PlayerAnimatorParameters.LandingLayerName);
             _flipStates = new int[clipFlipCount + 1];
             _flipStates[0] = PlayerAnimatorParameters.FlipState;
             for (int i = 0; i < clipFlipCount; i++)
                 _flipStates[i + 1] = Animator.StringToHash(PlayerAnimatorParameters.ClipFlipStateName(i));
+
+            _hopStates = new int[Mathf.Max(rockHopCount, 1)];
+            _hopStates[0] = PlayerAnimatorParameters.FlipState;
+            for (int i = 0; i < rockHopCount; i++)
+                _hopStates[i] = Animator.StringToHash(PlayerAnimatorParameters.RockHopStateName(i));
         }
 
         // bodyTurn: how the body is turned now, seen from the facing it lands with. True when a somersault or a landing
@@ -35,6 +43,12 @@ namespace Features.PlayerAnimationModule {
             if (landing.IsFlipping)
                 ShowFlip(landing, flightSeed, bodyTurn, configuration);
 
+            if (landing.IsHopping) {
+                isStarting |= landing.HopCount != _shownHopCount;
+                _shownHopCount = landing.HopCount;
+                ShowHop(landing);
+            }
+
             if (landing.SettleCount != _shownSettleCount) {
                 _shownSettleCount = landing.SettleCount;
                 isStarting |= landing.IsFlip == false;
@@ -42,7 +56,7 @@ namespace Features.PlayerAnimationModule {
             }
 
             ShowSlide(landing, configuration, deltaTime);
-            bool isShown = landing.IsFlipping || landing.IsSettling || _isShowingSlide || _slideUpSecondsLeft > 0f;
+            bool isShown = landing.IsFlipping || landing.IsHopping || landing.IsSettling || _isShowingSlide || _slideUpSecondsLeft > 0f;
             _fade.Step(isShown, configuration.LandingBlendInSeconds,
                 configuration.LandingBlendOutSeconds, deltaTime);
             return isStarting;
@@ -55,6 +69,7 @@ namespace Features.PlayerAnimationModule {
 
             _landing = landing;
             _shownFlipCount = landing.IsFlipping ? landing.FlipCount - 1 : landing.FlipCount;
+            _shownHopCount = landing.IsHopping ? landing.HopCount - 1 : landing.HopCount;
             _shownSettleCount = landing.IsSettling ? landing.SettleCount - 1 : landing.SettleCount;
         }
 
@@ -74,6 +89,12 @@ namespace Features.PlayerAnimationModule {
                 : landing.FlipShare;
             if (TryGetLayer(out int layer))
                 _animator.Play(_flipStates[_somersault.Shown], layer, share);
+        }
+
+        // The next jump in turn, as far as the hop is; the body only turns its feet to the rock meanwhile (HopTurn).
+        private void ShowHop(FloorLanding landing) {
+            if (landing.IsSettling == false && TryGetLayer(out int layer))
+                _animator.Play(_hopStates[(landing.HopCount - 1) % _hopStates.Length], layer, landing.FlipShare);
         }
 
         private void ShowSlide(FloorLanding landing, PlayerAnimationConfiguration configuration, float deltaTime) {

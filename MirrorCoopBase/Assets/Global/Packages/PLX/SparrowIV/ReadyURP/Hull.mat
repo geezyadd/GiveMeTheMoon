@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  m_ObjectHideFlags: 0
+  serializedVersion: 8
+  m_Name: Hull
+  m_Shader: {fileID: 4800000, guid: d0cfeb93c00bde604c85f54b4be1d667, type: 3}
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 0
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Avatar:
+        m_Texture: {fileID: 2800000, guid: 1e999c6bedf39620b974ff224a5a9ce6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Core:
+        m_Texture: {fileID: 2800000, guid: 6adf4391da4946c8f0768b27241693a5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Dash:
+        m_Texture: {fileID: 2800000, guid: 12f6ba4256777663077051a58d581aba, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Seat:
+        m_Texture: {fileID: 2800000, guid: ebed64e0b69032b18ed7f402776df74b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Sparrow_Flight:
+        m_Texture: {fileID: 2800000, guid: 54d9740488724f77c53b52dba1c823af, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Vent:
+        m_Texture: {fileID: 2800000, guid: f1e2bbd8eb4241fe3deef87a2117108c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Hue: 0.5
+    - _Saturation: 1
+    - _Value: 1
+    - _Glow: 1
+    - _Opacity: 0.145
+    m_Colors: []

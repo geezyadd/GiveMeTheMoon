@@ -111,9 +111,10 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   flights: `FlightPoseChance` 0.8 times `Pose Instead Of Rock Flip Chance` 0.5) or a somersault at the end (all the others).
   Never both in one flight: tried, they mixed or the somersault had no time left. A flight with less than
   `Rock Flip Min Seconds` 0.5 to go at the hook (about 19 m) has no somersault. It is a hop (since 2026-12-28, was: a flat hit in
-  the flight pose; about 40% of the hooks in the run logs): the feet turn to the rock from the start (`Rock Hop Turn Seconds` 0.08), the push off
-  clip, then the landing clip `Rock Hop Settle Seconds` 0.12 before the touch (`RockFlightPlan.HasHop`, `SurfaceStance.IsHopping`); under
-  `Rock Hop Min Seconds` 0.15 nothing plays. Tests: `RockHopTests`. The pose ends
+  the flight pose; about 40% of the hooks in the run logs): from its start the body tucks in (our own tuck clip, as far as the hop is:
+  `FloorLanding.Hop`, `FlipShare`), turns its feet to the rock only while it is tucked (`HopTurn` in PlayerBodyModule; the stance itself
+  turns by `Rock Hop Turn Seconds` 0.08), opens up, then the landing clip `Rock Hop Settle Seconds` 0.06 before the touch
+  (`RockFlightPlan.HasHop`, `SurfaceStance.IsHopping`); under `Rock Hop Min Seconds` 0.15 nothing plays. Tests: `RockHopTests`. The pose ends
   `Pose End Before Feet Seconds` 0.1 before the feet turn to the rock.
   `RockSomersault` (stepped by `GrapplePlantTilt.FixedUpdate`) starts it `Rock Flip Seconds` 0.9 before the rock and has it
   upright just before the touch, then the landing pose for `Rock Land Seconds` 0.5 or until the first step. It drives
@@ -173,6 +174,15 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   16 m/s², so 0.55 s to the top; the rope reels and pulls, and a plant flings, only from `Launch Pull Lead Seconds` 0.15
   before it: the anchor's `PullTime`) and keeps it launched (`CharacterMovableBase.IsLaunched`: weightless, no walk, no brake, no support) until the
   drift takes it, the rope lets go or the rock is nearer than that distance. Copies get it as `BodyStateFlags.Launched`.
+- **Hop off a rock (2026-12-28, feel not judged)**: a player standing on a rock who hooks another one farther than `Launch Min Distance`
+  hops off along the surface's normal first (`RockHopOff`, `Rock Hop Off Height`, now 0 = off while it is judged; at 2.4 m the rope pulls 0.4 s after the hook,
+  `GrappleHopKind.Rock`), with the jump start and the rock's tilt kept meanwhile (`SurfaceStance.IsPushingOff`, every peer from the anchor).
+  Not over the same rock and not off a flying top.
+- **Slower hop to a near rock (2026-12-28, feel not judged)**: a flight planned as a hop (`PlayerGrapple.IsHopping`) goes at an even speed
+  over `Rock Hop Seconds` 0.5 (0.65 was too slow; before, the fling, 0.15-0.5 s; `RockHopFlight`), a body already faster keeps its speed; letting go of the
+  button on the way keeps the rope. On the landing (of every flight to a rock, not on a flying top; a flight
+  with a pose has the landing clip too since then) the hips go down with the knees and up again (`RockLandingDip`, `Rock Land Dip` 0.5 m,
+  `Rock Land Dip Seconds` 0.55): the hold kept them at one height, so the clip's crouch only lifted the feet.
 - `GrappleFloorLanding` (on `DummyPlayer`, since 2026-12-20): a player flying in to a platform used to be dragged over its
   floor by the rope, which stayed hooked. Now a rope on still ground lets go on the owner's peer as soon as the movement's
   `FloorLanding` starts (`PlayerGrapple.LetGo`: at once, without waiting for the server), and while the player flies to a

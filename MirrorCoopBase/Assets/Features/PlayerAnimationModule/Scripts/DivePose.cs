@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Features.PlayerAnimationModule {
     // Shows a dive on its own layer over the flight and tells the body (PlatformDive) that the clip turns it. It comes and
     // goes at once: the whole pose is smoothed over the change (AnimatedPoseSampler.SmoothOver). Every peer picks the dive
-    // by its own count: two of them, so they take turns.
+    // by its own count: never the same twice in a row. A throw has the somersaults of its own besides.
     public sealed class DivePose {
         private readonly Animator _animator;
         private readonly AnimatorLayerFade _fade;
@@ -21,11 +21,12 @@ namespace Features.PlayerAnimationModule {
             _fade = new AnimatorLayerFade(animator, PlayerAnimatorParameters.DiveLayerName);
         }
 
-        public void Begin(DiveSettings settings) {
-            if (settings.Clips.Length == 0)
+        public void Begin(DiveSettings settings, bool isThrown) {
+            int choices = settings.Clips.Length + (isThrown ? settings.ThrowClips.Length : 0);
+            if (choices == 0)
                 return;
 
-            _shown = _pick.Next(++_count, settings.Clips.Length);
+            _shown = _pick.Next(++_count, choices);
             _seconds = 0f;
             _isPlaying = true;
             _isStarting = true;

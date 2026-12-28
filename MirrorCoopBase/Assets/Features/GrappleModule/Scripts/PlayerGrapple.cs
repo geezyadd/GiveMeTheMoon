@@ -1,5 +1,6 @@
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Body;
+using Features.CharacterMovableModule.Scripts.Landing;
 using Features.DiveModule;
 using Features.FloatingControllerModule;
 using Features.PlayerLifeModule.Scripts;
@@ -45,11 +46,20 @@ namespace Features.GrappleModule {
         // The rope pulls now: a player who hooked it from a floor hops to the top first.
         public bool IsPulling => IsLetGo == false && NetworkTime.time >= Anchor.PullTime;
 
+        // Hooked, and the player still hops off what they stood on: the rope does not pull yet.
+        public bool IsWaitingToPull => Anchor.IsHooked && IsLetGo == false && NetworkTime.time < Anchor.PullTime;
+
         // The owner has let go of this hook (LetGo) and the server has not answered yet.
         public bool IsLetGo => Anchor.IsHooked && Anchor.PullTime.Equals(_letGoPullTime);
 
         // What the flight to the planted rock shows.
         public RockFlightPlan FlightPlan { get; } = new();
+
+        // The landing on the rock the rope takes the player to (RockSomersault sets it).
+        public FloorLanding Landing => _movable.SurfaceStance.Landing;
+
+        // The rope takes the player over to a near rock (RockHopFlight).
+        public bool IsHopping => FlightPlan.IsHopOf(Anchor.PullTime);
 
         // How long the rope still pulls the player to its rock; 0 with no rock, or before it pulls.
         public float FlightSecondsLeft {
@@ -61,8 +71,10 @@ namespace Features.GrappleModule {
                 if (TryGetPlant(out Vector3 plant, out Vector3 normal)) {
                     Vector3 spot = plant + normal * _configuration.PlantStandHeight;
                     Vector3 toSpot = (rock.Top != null ? rock.Top.AimAt(Body.Position, spot) : spot) - Body.Position;
-                    return GrappleRope.FlungSeconds(toSpot.magnitude, Vector3.Dot(VelocityTo(rock), toSpot.normalized),
-                        _configuration.PlantMaxAcceleration);
+                    float closing = Vector3.Dot(VelocityTo(rock), toSpot.normalized);
+                    return IsHopping
+                        ? RockHopFlight.SecondsLeft(toSpot.magnitude, closing, _configuration.RockHopSeconds)
+                        : GrappleRope.FlungSeconds(toSpot.magnitude, closing, _configuration.PlantMaxAcceleration);
                 }
 
                 Vector3 toAnchor = point - Origin;
@@ -142,9 +154,9 @@ namespace Features.GrappleModule {
         // The target goes as its net id, not as a NetworkIdentity: one the server has already destroyed (a rock that
         // burst while the request was on its way) would arrive as null and turn the target-local point into a world
         // point near the origin, hooking the station.
-        // A player who hops off a floor first (GrappleLaunch) is pulled only from about the top of the hop.
-        public void RequestHook(NetworkIdentity target, Vector3 point, bool hopsFirst) =>
-            CmdHook(target != null ? target.netId : GrappleAnchor.NO_TARGET, point, hopsFirst);
+        // A player who hops off a floor or a rock first (GrappleLaunch) is pulled only from about the top of the hop.
+        public void RequestHook(NetworkIdentity target, Vector3 point, GrappleHopKind hop) =>
+            CmdHook(target != null ? target.netId : GrappleAnchor.NO_TARGET, point, hop);
 
         public void RequestRelease() =>
             CmdRelease();
@@ -168,7 +180,7 @@ namespace Features.GrappleModule {
                 if (IsStandingOnRock)
                     return true;
                 return TryGetSpotDistance(out float distance)
-                    && (distance <= _configuration.LandingKeepDistance
+                    && (IsHopping || distance <= _configuration.LandingKeepDistance
                         || distance <= Body.Velocity.magnitude * _configuration.LandingKeepSeconds);
             }
         }
@@ -306,7 +318,7 @@ namespace Features.GrappleModule {
         }
 
         [Command]
-        private void CmdHook(uint targetNetId, Vector3 point, bool hopsFirst) {
+        private void CmdHook(uint targetNetId, Vector3 point, GrappleHopKind hop) {
             NetworkIdentity target = null;
             if (targetNetId != GrappleAnchor.NO_TARGET && TryFindSpawned(targetNetId, out target) == false)
                 return;
@@ -317,10 +329,10 @@ namespace Features.GrappleModule {
             if (target == netIdentity || distance > Reach + slack || IsDeadPlayer(target) || IsHandleGone(target))
                 return;
 
-            double pullTime = NetworkTime.time + (hopsFirst ? _configuration.LaunchPullDelaySeconds : 0f);
+            double pullTime = NetworkTime.time + _configuration.PullDelaySeconds(hop);
             _anchor = new GrappleAnchor(targetNetId, point, _rope.LengthAt(distance), pullTime);
             _runLog.Count("hooks", connectionToClient);
-            _runLog.Write("hooked", connectionToClient, $"to={(target != null ? target.name : "ground")} distance={distance:0} reach={Reach:0} hops={hopsFirst}");
+            _runLog.Write("hooked", connectionToClient, $"to={(target != null ? target.name : "ground")} distance={distance:0} reach={Reach:0} hops={hop}");
         }
 
         [Command]

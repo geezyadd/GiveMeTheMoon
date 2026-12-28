@@ -7,6 +7,8 @@ namespace Features.PlayerAnimationModule {
     public sealed class DiveSettings {
         [Tooltip("The dives, a random one each time. A clip should end with the body head first or lying along its flight. After changing the list run Tools > Animation > Build Player Animator.")]
         [SerializeField] private ClipPart[] _clips = Array.Empty<ClipPart>();
+        [Tooltip("Somersaults only a throw in open space (the backpack's burst) shows, besides the dives above. After changing the list run Tools > Animation > Build Player Animator.")]
+        [SerializeField] private ClipPart[] _throwClips = Array.Empty<ClipPart>();
         [Tooltip("Leaving the edge slower than this along the floor, metres per second, is no dive. A sprint is 8.")]
         [SerializeField, Min(0f)] private float _minSpeed = 6f;
         [Tooltip("Off the floor for longer than this, seconds, it no longer starts.")]
@@ -26,6 +28,8 @@ namespace Features.PlayerAnimationModule {
         [SerializeField, Min(1f)] private float _outTurnPerSecond = 200f;
 
         public ClipPart[] Clips => _clips;
+        // Their states come after the dives' ones.
+        public ClipPart[] ThrowClips => _throwClips;
         public float MinSpeed => _minSpeed;
         public float MaxAirSeconds => _maxAirSeconds;
         public float FloorDepth => _floorDepth;

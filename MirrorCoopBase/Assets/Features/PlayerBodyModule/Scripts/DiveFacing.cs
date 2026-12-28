@@ -7,6 +7,10 @@ namespace Features.PlayerBodyModule {
     public sealed class DiveFacing {
         private float? _yaw;
 
+        // The dive goes this way, whatever the body faced.
+        public void Face(float yaw) =>
+            _yaw = yaw;
+
         // shownYaw: the facing shown until now; wantedYaw: where the body faces without a dive.
         public float Step(bool isDiving, bool isFlying, float shownYaw, float wantedYaw, float turnPerSecond, float deltaTime) {
             if (isDiving) {

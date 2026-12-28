@@ -8,12 +8,14 @@ namespace Features.GrappleModule {
     // the floor and flies from there weightless, with no walk brake and no support (CharacterMovableBase.IsLaunched), so
     // the rope does not drag the body over the platform; the rope pulls from about the top of the hop. It lasts until the open space takes the body (the drift), the
     // rope lets go or the rock is near. The copies follow the owner's packets.
+    // Off a rock the player stands on it is a smaller hop, off the surface (RockHopOff).
     public sealed class GrappleLaunch : MonoBehaviour {
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private CharacterMovableBase _movable;
         [SerializeField] private GrappleVault _vault;
 
         private readonly GrappleHop _hop = new();
+        private readonly RockHopOff _rockHop = new();
 
         private GrappleConfiguration _configuration;
 
@@ -30,6 +32,7 @@ namespace Features.GrappleModule {
             if (_configuration == null || _grapple.isOwned == false || _vault.IsVaulting)
                 return;
 
+            _rockHop.Step(_grapple, _configuration, Time.fixedDeltaTime);
             if (CanFly() == false) {
                 _movable.SetLaunched(false);
                 return;
@@ -41,8 +44,26 @@ namespace Features.GrappleModule {
                 HopOff();
         }
 
+        // What the player hops off with a rope hooked there now. Asked right before the hook.
+        public GrappleHopKind HopFor(RockGround rock, Vector3 point) {
+            _rockHop.Cancel();
+            if (HopsTo(rock.IsThere, point))
+                return GrappleHopKind.Floor;
+
+            if (HopsOffRockTo(rock, point) == false || _grapple.TryGetPlant(out _, out Vector3 normal) == false)
+                return GrappleHopKind.None;
+
+            _rockHop.Ask(normal, _grapple.Anchor.PullTime);
+            return GrappleHopKind.Rock;
+        }
+
+        // Not over the same rock, and not off a flying top: it would fly away from under the hop.
+        private bool HopsOffRockTo(RockGround rock, Vector3 point) =>
+            _configuration.RockHopOffHeight > 0f && rock.IsThere && _movable.IsDrifting && _grapple.IsStandingOnRock && IsFar(point)
+            && _grapple.TryGetRock(out RockGround stoodOn) && stoodOn.Top == null && stoodOn.Equals(rock) == false;
+
         // A rope hooked there now would make the player hop off the floor it stands on.
-        public bool HopsTo(bool isRock, Vector3 point) =>
+        private bool HopsTo(bool isRock, Vector3 point) =>
             _movable.IsLaunched == false && _movable.IsSupported && IsFree() && isRock && IsFar(point);
 
         private bool CanFly() =>

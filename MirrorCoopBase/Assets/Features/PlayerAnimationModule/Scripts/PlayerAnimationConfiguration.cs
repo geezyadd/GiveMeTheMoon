@@ -80,11 +80,16 @@ namespace Features.PlayerAnimationModule {
         [Tooltip("The same into a landing or a somersault.")]
         [SerializeField, Min(0f)] private float _landingSmoothSeconds = 0.3f;
         [Tooltip("The same into the push off and the landing of a hop from rock to rock, seconds: it is over in half a second.")]
-        [SerializeField, Min(0f)] private float _hopSmoothSeconds = 0.12f;
+        [SerializeField, Min(0f)] private float _hopSmoothSeconds = 0.06f;
 
         public float FlightSmoothSeconds => _flightSmoothSeconds;
         public float HopSmoothSeconds => _hopSmoothSeconds;
         public float LandingSmoothSeconds => _landingSmoothSeconds;
+
+        [Tooltip("The jumps a hop from rock to near rock shows, one after another; none: our own tuck. Each is stretched to the hop's time. After changing the list run Tools > Animation > Build Player Animator.")]
+        [SerializeField] private ClipPart[] _rockHopClips = System.Array.Empty<ClipPart>();
+
+        public IReadOnlyList<ClipPart> RockHopClips => _rockHopClips;
 
         [Header("Jump start (off a floor on the rope)")]
         [Tooltip("How long the jump start shows before it fades into the flight, seconds (the clip is 0.67 long).")]

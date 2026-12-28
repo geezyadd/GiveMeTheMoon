@@ -64,7 +64,7 @@ one raised to the minimum along its motion, a still one toward the head).
     capsule already turns the view).
   - Each frame: the sampled animation is turned to the shown look and, while the player drifts overboard, smoothly
     tilted to fly head first (`AnimatedPoseSampler.Tilt`, `CharacterDriftHeadFirstTurn`), coming down on a floor turned feet
-    down or over in a somersault, facing where it flies (the movement's `FloorLanding`); the local player's camera
+    down, over in a somersault or leaping to a near rock (`HopTurn`: chest along the way, `FloorLanding.HopDirection`, off the back leg, then feet onto the surface, the front one first), facing where it flies (the movement's `FloorLanding`); the local player's camera
     turns with the carrier the ragdoll rides (`CameraCarryTurnModel`). The animator's parameters are set by
     `PlayerAnimationDriver` (PlayerAnimationModule). While a landed body slides or runs its speed out, its limbs have no
     friction (`SlipperyLimbs`): lying on the floor they gripped it and stopped the slide at once.

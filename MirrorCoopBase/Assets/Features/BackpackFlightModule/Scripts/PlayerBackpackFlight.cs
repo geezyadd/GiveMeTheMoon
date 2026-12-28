@@ -3,6 +3,7 @@ using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Drift;
 using Features.GrappleModule;
 using Features.OxygenModule.Scripts;
+using Features.PlayerAnimationModule;
 using Features.RunLogModule.Contracts;
 using Features.UpgradeModule;
 using Mirror;
@@ -12,7 +13,7 @@ using Zenject;
 namespace Features.BackpackFlightModule {
     // A press of the jump button in open space: the backpack throws the player where the move keys point (with none,
     // where the player looks) for some air of the tank. The owner's peer moves its body at once, the server takes the
-    // air, every peer sees the jet. Not while the feet stand on a rock, nor on
+    // air, every peer sees the jet and the body dive over that way. Not while the feet stand on a rock, nor on
     // the press that pushed the player off one, nor with less air than a burst burns.
     public sealed class PlayerBackpackFlight : NetworkBehaviour {
         [SerializeField] private CharacterMovableBase _movable;
@@ -28,6 +29,7 @@ namespace Features.BackpackFlightModule {
         private BackpackHintModel _hint;
         private IRunLog _runLog;
         private PlayerGrappleInput _grappleInput;
+        private PlayerAnimationDriver _animation;
         private bool _wasPressed;
         private Vector3 _direction;
         private float _burstLeft;
@@ -46,8 +48,10 @@ namespace Features.BackpackFlightModule {
             _runLog = runLog;
         }
 
-        private void Awake() =>
+        private void Awake() {
             _grappleInput = GetComponent<PlayerGrappleInput>();
+            _animation = GetComponent<PlayerAnimationDriver>();
+        }
 
         public override void OnStopClient() {
             if (isOwned)
@@ -91,23 +95,28 @@ namespace Features.BackpackFlightModule {
             _direction = keys.sqrMagnitude > 0.01f ? keys.normalized : _view.Forward;
             _burstLeft = _configuration.BurstSeconds;
             _nextBurstTime = Time.time + _configuration.BurstGapSeconds;
-            _jet.Play(true);
-            CmdBurst();
+            Show(_direction);
+            CmdBurst(_direction);
         }
 
         [Command]
-        private void CmdBurst() {
+        private void CmdBurst(Vector3 direction) {
             if (BurstSpeed <= 0f)
                 return;
 
             _oxygen.ServerSpend(AirPerBurst);
             _runLog.Count("bursts", connectionToClient);
             _runLog.Count("burst_air_s", connectionToClient, AirPerBurst);
-            RpcBurst();
+            RpcBurst(direction);
         }
 
         [ClientRpc(includeOwner = false)]
-        private void RpcBurst() =>
+        private void RpcBurst(Vector3 direction) =>
+            Show(direction);
+
+        private void Show(Vector3 direction) {
             _jet.Play(true);
+            _animation.PlayDive(direction);
+        }
     }
 }

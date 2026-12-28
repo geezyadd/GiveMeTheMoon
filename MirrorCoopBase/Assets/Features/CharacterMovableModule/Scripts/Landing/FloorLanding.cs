@@ -1,7 +1,11 @@
+using UnityEngine;
+
 namespace Features.CharacterMovableModule.Scripts.Landing {
     // A body coming down on a floor after a flight: approaching it (feet first, or through a somersault that ends on the
     // feet), then landed for a moment. FloorLandingWatch sets it on every peer; the pose, the animation and the rope read it.
     public sealed class FloorLanding {
+        private bool _isHop;
+
         public bool IsApproaching { get; private set; }
         public bool IsLanded { get; private set; }
         public bool IsActive => IsApproaching || IsLanded;
@@ -23,9 +27,15 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         public float SlideBraking { get; set; }
         // The legs run with the speed that is left, unless the player walks.
         public bool IsRunningOut => IsLanded && End == FloorLandingEnd.Run;
+        // A short jump over to a rock: the body leaps off the back leg and lands on the front one, with no somersault.
+        public bool IsHopping => IsApproaching && _isHop;
+        // Grows by one on every such jump.
+        public int HopCount { get; private set; }
+        // Where such a jump goes, in the world; zero: not known. Set by whoever flies the body there.
+        public Vector3 HopDirection { get; set; }
         // How long the somersault takes, seconds.
         public float FlipSeconds { get; set; }
-        // How much of the somersault is done, 0 to 1.
+        // How much of the somersault or the hop is done, 0 to 1.
         public float FlipShare { get; set; }
         // Where it faces meanwhile, degrees around the up axis; null: where it looks.
         public float? FacingYaw { get; private set; }
@@ -47,8 +57,15 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
         public void Throw(FloorThrow arc) =>
             Thrown = arc;
 
+        public void Hop(float? facingYaw) {
+            Approach(false, facingYaw);
+            _isHop = true;
+            HopCount++;
+        }
+
         public void Approach(bool isFlip, float? facingYaw) {
             IsApproaching = true;
+            _isHop = false;
             IsLanded = false;
             IsSlidingIn = false;
             IsFlip = isFlip;
@@ -97,6 +114,7 @@ namespace Features.CharacterMovableModule.Scripts.Landing {
             IsSlidingIn = false;
             IsLanded = false;
             IsFlip = false;
+            _isHop = false;
             FlipShare = 0f;
             FacingYaw = null;
             Thrown = null;

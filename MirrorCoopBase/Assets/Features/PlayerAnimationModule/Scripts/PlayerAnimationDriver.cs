@@ -19,8 +19,8 @@ namespace Features.PlayerAnimationModule {
     //   fades in with it and out when it is off.
     // - A flight known to be long (LongFlight, from FlightSecondsLeft) shows, by chance (FlightPosePick, the same on every
     //   peer), a random flight pose (LongFlightPose) over the fall as soon as the body is off the ground, with no Fly delay; it goes out just before the body lands.
-    // - Leaving a floor on the rope (the movement's IsLaunched) or a hop to a near rock (SurfaceStance.IsHopping) shows the jump start once over the flight (JumpStartPose).
-    // - Running or jumping fast off a platform's edge shows a random dive (DiveStart, DivePose).
+    // - Leaving a floor on the rope (the movement's IsLaunched) or hopping off a rock (SurfaceStance.IsPushingOff) shows the jump start once over the flight (JumpStartPose); a hop to a near rock shows the tuck instead (LandingPose).
+    // - Running or jumping fast off a platform's edge shows a random dive (DiveStart, DivePose); so does a throw in open space (PlayDive).
     // - Landing on a floor after a flight (the movement's FloorLanding) shows a random somersault and the landing (LandingPose).
     // - An action's trigger (an attack's, from the AttackModule's Attacker; an emote's, from the EmoteModule's
     //   EmotePlayer) fires through Play while the animator runs; ResetTrigger takes back one not taken yet.
@@ -46,6 +46,7 @@ namespace Features.PlayerAnimationModule {
         private BodyTurn _bodyTurn;
         private readonly DiveStart _diveStart = new();
         private DivePose _dive;
+        private Vector3? _askedDive;
         private TurnStepPose _turnSteps;
         private HeadLookPose _headLook;
         private int _emoteLayer;
@@ -117,8 +118,8 @@ namespace Features.PlayerAnimationModule {
             _animator.SetBool(PlayerAnimatorParameters.Fly, isFlying);
             _flyFade.Step(isFlying, _configuration.FlyBlendInSeconds, _configuration.FlyBlendOutSeconds, deltaTime);
             ShowLongFlight(isFlying, deltaTime);
-            if (_jumpStart.Step(_movable.IsLaunched || _movable.SurfaceStance.IsHopping, _configuration, deltaTime))
-                SmoothOver(_movable.SurfaceStance.IsHopping ? _configuration.HopSmoothSeconds : _configuration.FlightSmoothSeconds);
+            if (_jumpStart.Step(_movable.IsLaunched || _movable.SurfaceStance.IsPushingOff, _configuration, deltaTime))
+                SmoothOver(_configuration.FlightSmoothSeconds);
 
             ShowTurnSteps(_isInAir);
             ShowHeadLook();
@@ -132,7 +133,7 @@ namespace Features.PlayerAnimationModule {
 
             ShowDive(_isInAir, Time.fixedDeltaTime);
             // The configuration comes after Awake, so the pose is made here.
-            _landingPose ??= new LandingPose(_animator, _configuration.LandingFlips.Count);
+            _landingPose ??= new LandingPose(_animator, _configuration.LandingFlips.Count, _configuration.RockHopClips.Count);
             SurfaceStance stance = _movable.SurfaceStance;
             FloorLanding landing = stance.Landing.IsActive ? stance.Landing : _movable.FloorLanding;
             Quaternion bodyTurn = _bodyTurn.From(landing.FacingYaw ?? _movable.ShownLookYaw,
@@ -140,7 +141,8 @@ namespace Features.PlayerAnimationModule {
             if (_landingPose.Step(landing, FlightSeed, bodyTurn, _configuration, Time.fixedDeltaTime))
                 SmoothOver(landing.IsFlipping && landing.IsTurnedByClip
                     ? _configuration.FlightSmoothSeconds
-                    : stance.IsHopping ? _configuration.HopSmoothSeconds : _configuration.LandingSmoothSeconds);
+                    : stance.IsHopping == false ? _configuration.LandingSmoothSeconds
+                    : landing.IsSettling ? _configuration.FlipToLandingSeconds : _configuration.HopSmoothSeconds);
         }
 
         private void SmoothOver(float seconds) {
@@ -154,11 +156,28 @@ namespace Features.PlayerAnimationModule {
                            && _movable.IsKnockedDown == false && _movable.SurfaceStance.IsActive == false
                            && _movable.FloorLanding.IsActive == false;
             if (_diveStart.Step(isInAir, canDive, _ragdoll.Root.Rigidbody.position, _ragdoll.AverageVelocity, _configuration.Dive, deltaTime))
-                _dive.Begin(_configuration.Dive);
+                BeginDive(null);
+
+            // Pulled by the rope or landing just now: the throw shows no dive, now or later.
+            if (_askedDive.HasValue && canDive) {
+                _diveStart.Spend();
+                BeginDive(_askedDive);
+            }
+
+            _askedDive = null;
 
             if (_dive.Step(canDive, _movable.PlatformDive, _configuration.Dive, deltaTime))
                 SmoothOver(_movable.PlatformDive.IsActive ? _configuration.FlightSmoothSeconds : _configuration.Dive.OutSmoothSeconds);
         }
+
+        private void BeginDive(Vector3? direction) {
+            _movable.PlatformDive.Aim(direction);
+            _dive.Begin(_configuration.Dive, direction.HasValue);
+        }
+
+        // Something throws the body that way in open space (the backpack): it dives along, each time anew.
+        public void PlayDive(Vector3 direction) =>
+            _askedDive = direction;
 
         // The configuration comes after Awake, so the pose is made here.
         private void ShowTurnSteps(bool isInAir) {

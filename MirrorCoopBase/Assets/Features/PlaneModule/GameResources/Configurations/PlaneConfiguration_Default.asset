@@ -67,6 +67,14 @@ MonoBehaviour:
       _againSeconds: 0.25
       _breakShake: {fileID: 0}
       _breakShakePause: 0.6
+      _knock:
+        _maxSize: 16
+        _aheadShare: 1.25
+        _sideShare: 0.5
+        _spinDegreesPerSecond: 300
+        _untouchedSeconds: 1
+        _effect: {fileID: 0}
+        _effectScalePerMeter: 1
       _hitShake: {fileID: 0}
       _slide:
         _seconds: 0.5
@@ -75,6 +83,10 @@ MonoBehaviour:
         _leastSpeed: 30
         _noseDegreesPerSecond: 360
         _steerDegreesPerSecond: 90
+    _exitShot:
+      _isAlwaysShown: 0
+      _eye: {x: -4.9, y: 2.6, z: -2.6}
+      _target: {x: -0.5, y: 1, z: 0.4}
   - _upgrade: {fileID: 11400000, guid: 7943b110211a4680b73630f263a6ba8b, type: 2}
     _vehiclePrefab: {fileID: 5780879831716334847, guid: bebbd754d5591b54188031e046d95cab, type: 3}
     _flight:
@@ -129,6 +141,14 @@ MonoBehaviour:
       _againSeconds: 0.25
       _breakShake: {fileID: 0}
       _breakShakePause: 0.6
+      _knock:
+        _maxSize: 16
+        _aheadShare: 1.25
+        _sideShare: 0.5
+        _spinDegreesPerSecond: 300
+        _untouchedSeconds: 1
+        _effect: {fileID: 0}
+        _effectScalePerMeter: 1
       _hitShake: {fileID: 0}
       _slide:
         _seconds: 0.5
@@ -137,6 +157,10 @@ MonoBehaviour:
         _leastSpeed: 30
         _noseDegreesPerSecond: 360
         _steerDegreesPerSecond: 90
+    _exitShot:
+      _isAlwaysShown: 0
+      _eye: {x: -4.9, y: 2.6, z: -2.6}
+      _target: {x: -0.5, y: 1, z: 0.4}
   - _upgrade: {fileID: 11400000, guid: c5f237637f974cd9a238469dbacd67de, type: 2}
     _vehiclePrefab: {fileID: 8389503649179518700, guid: 693c2068aefe97141bc0d45d575cbccb, type: 3}
     _flight:
@@ -209,7 +233,7 @@ MonoBehaviour:
         _steerDegreesPerSecond: 90
     _exitShot:
       _isAlwaysShown: 1
-      _eye: {x: -7, y: 5, z: -5}
+      _eye: {x: -8.5, y: 5.5, z: -2.5}
       _target: {x: -0.9, y: 1, z: 0.2}
   _pilotPrefab: {fileID: 4726673813566173587, guid: efe9f25dde72ae24ea00739f7d603343, type: 3}
   _skill:
@@ -295,8 +319,10 @@ MonoBehaviour:
       Dissolving: {fileID: 2100000, guid: edd622b0a33475e45af301e98200a061, type: 2}
     - Usual: {fileID: 2100000, guid: 2d67f79714193fa4f965a1cf66e54149, type: 2}
       Dissolving: {fileID: 2100000, guid: db03c2eccdf60464f977725ea10caf01, type: 2}
-    - Usual: {fileID: 2100000, guid: ebafd71831350b64fb2db1e09255e9dd, type: 2}
-      Dissolving: {fileID: 2100000, guid: b0ac4721d6f64174291571f2ce110f85, type: 2}
+    - Usual: {fileID: 2100000, guid: 9ce04e780ffc227478b9cb360b2f9fbe, type: 2}
+      Dissolving: {fileID: 2100000, guid: 9ce04e780ffc227478b9cb360b2f9fbe, type: 2}
+    - Usual: {fileID: 2100000, guid: d7bec21a8bfad5246a10e2255b9ac35f, type: 2}
+      Dissolving: {fileID: 2100000, guid: d7bec21a8bfad5246a10e2255b9ac35f, type: 2}
   _aimLayers:
     serializedVersion: 2
     m_Bits: 833
@@ -327,6 +353,7 @@ MonoBehaviour:
     _standSeconds: 0.5
     _hopSeconds: 0.6
     _hopHeight: 0.5
+    _canopyLeadSeconds: 0.3
     _jumpSeconds: 2.05
     _climbOutSeconds: 0.6
     _climbOutOffset: {x: -0.48, y: 0.49, z: 0.3}

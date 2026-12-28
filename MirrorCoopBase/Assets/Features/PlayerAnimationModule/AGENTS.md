@@ -92,7 +92,7 @@ constants, to build the Emote layer from the emote catalog).
 - The jump start (since 2026-12-20): when the rope carries the body off a floor (the movement's `IsLaunched` turns on,
   on every peer), `JumpStartPose` plays the pack's `HumanM@Jump01 - Begin` once on the `JumpStart` layer over both flight
   layers: in over `JumpStartBlendInSeconds` 0.05, shown for `JumpStartSeconds` 0.45, out over `JumpStartBlendOutSeconds`
-  0.2 into the flight pose under it. An ordinary jump does not show it. Since 2026-12-28 a hop between near rocks (`SurfaceStance.IsHopping`) shows it too, eased in over `HopSmoothSeconds` 0.12.
+  0.2 into the flight pose under it. An ordinary jump does not show it. A hop between near rocks (`SurfaceStance.IsHopping`, 2026-12-28) shows a jump instead: `Rock Hop Clips` one after another (Mixamo Running Jump from `Global/Packages/Mixamo/Hops`, only the part in the air, being judged; PlayerBodyModule's `HopTurn` turns the body with it; an empty list: our own tuck; `LandingPose.ShowHop`), eased in over `HopSmoothSeconds` 0.06.
 - Going over between poses (since 2026-12-26): into a jump start, a flight dance and a dive, out of a dive (also when the
   rope takes the body in the middle of one), `FlightSmoothSeconds` 0.4; into a landing or a somersault,
   `LandingSmoothSeconds` 0.3. The layers switch at once (their blends in are 0: were 0.05 jump start, 0.12 flight dance,
@@ -113,6 +113,7 @@ constants, to build the Emote layer from the emote catalog).
   one dive per time in the air. `DivePose` stretches the clip to `Seconds` 0.95; it comes and goes at once, the pose smoothing below goes over (out of the dive in `OutSmoothSeconds` 0.8, was 0.4).
   `ClipPartBaker` turns a dive's clip on its way so that its head ends up forward. The clip turns the body, so
   `PlatformDive` (CharacterMovableModule) tells PlayerBodyModule to keep its own head first tilt off until its end.
+  The backpack's burst shows the same dives and, besides, the somersaults of `Throw Clips` (Front Flip, Front Twist Flip; `PlayDive`).
   Nothing is sent: every peer starts it from the body's own flight, so two peers may show different clips. Tests:
   `DiveStartTests`.
 - The landing on a floor after a flight (since 2026-12-20, the movement's `FloorLanding`): `LandingPose` on the `Landing`

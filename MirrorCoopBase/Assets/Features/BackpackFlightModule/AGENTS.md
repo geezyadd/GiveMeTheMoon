@@ -10,7 +10,7 @@ and burns air of the tank. So the tank, the rope and the backpack pull on the sa
 
 ## Assembly
 `Features.BackpackFlightModule` (layer 7; references CharacterMovableModule, CameraModule.Contracts, GrappleModule, HintModule.Contracts,
-OxygenModule, UpgradeModule, RunLogModule.Contracts, Mirror, Zenject).
+OxygenModule, PlayerAnimationModule, UpgradeModule, RunLogModule.Contracts, Mirror, Zenject).
 
 ## How it works
 - The upgrade `BackpackUpgrade` (id `backpack`): the speed one burst gives, 0 / 18 / 26 / 36 m/s.
@@ -20,6 +20,8 @@ OxygenModule, UpgradeModule, RunLogModule.Contracts, Mirror, Zenject).
   brakes a faster body), the server takes the air (`PlayerOxygen.ServerSpend`), the other peers see the jet
   (`BackpackJet` on the main bone, `Hips`: the trail of the trader's van, `ShopVanTrail`, made smaller and short; it blows straight down
   that bone and lives in its space, so it stays along the body however it turns and whatever way the burst goes). No burst while standing on a rock, on the press that pushed off one (`PlayerGrappleInput.HasJumpPressLeftRock`, since 2026-12-27), knocked down, or with less air than it burns.
+- Each burst shows the dives of a jump off a platform's edge (since 2026-12-28, `PlayerAnimationDriver.PlayDive`, the burst's direction goes to
+  every peer): the body faces and tilts along the burst (`PlatformDive.Aim`). Not on a pulling rope or when landing.
 - The move keys push a player adrift weakly again since 2026-12-21 (`Move Keys Push` in `ShipOverboardConfiguration_Default`, was off for a
   day): 2 m/s² up to 2 m/s along the view, free, so a player out of the rope's reach can get to a rock or the platform on the first tank
   (about 40 m) instead of hanging there. It never brakes a faster flight. The debug window's Flight checkbox makes it 10 times stronger.

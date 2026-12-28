@@ -25,6 +25,8 @@ namespace Features.GrappleModule {
         private Quaternion _tilt = Quaternion.identity;
         private Quaternion _viewTilt = Quaternion.identity;
         private float _viewTurnSpeed;
+        // It stands on the rock, or hops off it and the rope to the next one does not pull yet.
+        private bool _isOnRockOrOver;
         // The hook whose flight has come to its landing: it does not go back to flying in.
         private double _landingPullTime = double.NaN;
 
@@ -40,6 +42,7 @@ namespace Features.GrappleModule {
             _tilt = Quaternion.identity;
             _viewTilt = Quaternion.identity;
             _viewTurnSpeed = 0f;
+            _isOnRockOrOver = false;
             _movable.SurfaceStance.Clear();
             if (_grapple.isOwned && _cameraTiltModel != null)
                 _cameraTiltModel.Tilt = Quaternion.identity;
@@ -50,12 +53,16 @@ namespace Features.GrappleModule {
                 return;
 
             bool isPlanted = _grapple.TryGetPlant(out _, out Vector3 normal);
-            _tilt = GrapplePlantTurn.Step(_tilt, isPlanted, normal,
+            bool isPushingOff = isPlanted == false && _isOnRockOrOver && _grapple.IsWaitingToPull;
+            _isOnRockOrOver = isPushingOff || (isPlanted && _collision.IsStanding);
+            if (isPushingOff == false)
+                _tilt = GrapplePlantTurn.Step(_tilt, isPlanted, normal,
                 isPlanted && IsHopping() ? _configuration.RockHopTurnSeconds : _configuration.PlantTurnSeconds, Time.deltaTime);
             if (isPlanted == false && Quaternion.Angle(_tilt, Quaternion.identity) < 0.1f)
                 _tilt = Quaternion.identity;
 
-            _movable.SurfaceStance.Set(isPlanted, isPlanted && _collision.IsStanding, _tilt);
+            _movable.SurfaceStance.Set(isPlanted || isPushingOff, isPlanted && _collision.IsStanding, _tilt);
+            _movable.SurfaceStance.IsPushingOff = isPushingOff;
             _movable.SurfaceStance.SetFlyingIn(isPlanted && IsFlyingIn(), _configuration.PlantPoseTurnSeconds);
             if (_grapple.isOwned == false)
                 return;
@@ -73,11 +80,15 @@ namespace Features.GrappleModule {
                 return;
 
             SurfaceStance stance = _movable.SurfaceStance;
-            var flight = new RockSomersault.Flight(_grapple.TryGetPlant(out _, out _), _collision.IsStanding,
+            var flight = new RockSomersault.Flight(_grapple.TryGetPlant(out Vector3 point, out Vector3 normal), _collision.IsStanding,
                 _grapple.Anchor.PullTime, _grapple.FlightSecondsLeft, _movable.ShownLookYaw, stance.Walk.magnitude);
             if (flight.IsPlanted)
                 _grapple.FlightPlan.Step(flight.PullTime, flight.SecondsLeft, _configuration, _animationConfiguration.FlightPoseChance,
                     _grapple.TryGetRock(out RockGround rock) && rock.Top != null);
+            // Taken by the pose when a hop begins.
+            stance.Landing.HopDirection = flight.IsPlanted && _grapple.Body != null
+                ? (point + normal * _configuration.PlantStandHeight - _grapple.Body.Position).normalized
+                : Vector3.zero;
             _somersault.Step(stance.Landing, flight, _grapple.FlightPlan, _configuration, Time.fixedDeltaTime);
         }
 

@@ -33,7 +33,8 @@ namespace Features.PlaneModule.Editor.Tests {
                     Material dissolving = _configuration.Dissolve.DissolvingOf(material);
                     Assert.IsNotNull(dissolving, $"{part.name}: {material.name}");
                     Assert.IsTrue(dissolving.HasProperty("_Dissolve"), dissolving.name);
-                    Assert.AreEqual(material.GetColor("_BaseColor"), dissolving.GetColor("_BaseColor"), dissolving.name);
+                    if (material != dissolving)
+                        Assert.AreEqual(material.GetColor("_BaseColor"), dissolving.GetColor("_BaseColor"), dissolving.name);
                 }
         }
 
@@ -42,7 +43,10 @@ namespace Features.PlaneModule.Editor.Tests {
             MeshRenderer part = _plane.GetComponentInChildren<MeshRenderer>();
             Material usual = part.sharedMaterial;
             PlaneDissolve dissolve = new(_plane.transform, _configuration.Dissolve, true);
-            Assert.AreNotEqual(usual, part.sharedMaterial);
+            MaterialPropertyBlock shown = new();
+            part.GetPropertyBlock(shown);
+            Assert.AreEqual(_configuration.Dissolve.DissolvingOf(usual), part.sharedMaterial);
+            Assert.AreEqual(1f, shown.GetFloat("_Dissolve"));
 
             dissolve.Step(_configuration.Dissolve.AppearSeconds);
 

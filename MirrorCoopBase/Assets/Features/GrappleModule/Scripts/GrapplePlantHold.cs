@@ -7,7 +7,7 @@ namespace Features.GrappleModule {
     // Each physics step on the owner's peer, a player whose feet are planted on the hooked rock is held at its standing
     // spot: the planted point plus the stand height along the surface's normal, riding the rock as it drifts and turns
     // (GrapplePlantSpring); a body flying in from afar is braked to nearly a stop
-    // before its spot. To a flying top (RopeTop) the body rides the top's carrier all the way, so the whole flight is against
+    // before its spot; a hop to a near rock has its own even flight (RockHopFlight). To a flying top (RopeTop) the body rides the top's carrier all the way, so the whole flight is against
     // it. Copies follow their owner's packets.
     public sealed class GrapplePlantHold : MonoBehaviour {
         // How fast the planted point's measured speed settles, seconds (a client sees the rock move once a frame).
@@ -27,6 +27,8 @@ namespace Features.GrappleModule {
         // Still flying in: the hold does not damp the speed toward the rock until the body stops closing in (it hit the
         // rock) or reaches its spot.
         private bool _isLanding;
+        private readonly RockHopFlight _hopFlight = new();
+        private readonly RockLandingDip _dip = new();
 
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration, GrappleRope rope) {
@@ -41,6 +43,9 @@ namespace Features.GrappleModule {
         }
 
         private void FixedUpdate() {
+            if (_grapple.Body != null)
+                _hopFlight.Follow(_grapple.Anchor.PullTime, _grapple.Body.Velocity.magnitude);
+
             if (_configuration == null || _grapple.isOwned == false
                 || _grapple.TryGetPlant(out Vector3 point, out Vector3 normal) == false) {
                 if (_configuration != null && _grapple.isOwned)
@@ -71,7 +76,9 @@ namespace Features.GrappleModule {
             _riddenCarrier = carrier;
             Pose frame = carrier != null ? carrier.PoseBefore : Pose.identity;
 
-            Vector3 spot = point + normal * _configuration.PlantStandHeight;
+            float dip = _dip.Step(pullTime, HasComeDown(point, normal), _configuration.RockLandDip,
+                _configuration.RockLandDipSeconds, Time.fixedDeltaTime);
+            Vector3 spot = point + normal * (_configuration.PlantStandHeight - dip);
             Vector3 spotInFrame = CarrierMotion.ToLocalPoint(frame, spot);
             float deltaTime = Time.fixedDeltaTime;
             if (_hasSpot) {
@@ -93,6 +100,13 @@ namespace Features.GrappleModule {
             if (_isLanding && (closing <= 0f || toSpot.magnitude <= LANDED_DISTANCE))
                 _isLanding = false;
 
+            if (_grapple.IsHopping && _hopFlight.TryStep(toSpot, body.Velocity, _spotVelocity, _configuration.RockHopSeconds,
+                    _configuration.PlantMaxAcceleration, deltaTime, out Vector3 flight)) {
+                body.AddAcceleration(flight);
+                _isLanding = false;
+                return;
+            }
+
             Vector3 hold = _isLanding
                 ? GrapplePlantSpring.Landing(body.Position, body.Velocity, spot, _spotVelocity,
                     _configuration.PlantStiffness, _configuration.PlantDamping, _configuration.PlantMaxAcceleration)
@@ -101,6 +115,16 @@ namespace Features.GrappleModule {
             body.AddAcceleration(GrapplePlantSpring.Brake(body.Position, body.Velocity, spot, _spotVelocity, hold,
                 _configuration.PlantApproachBraking * FlightPace(), _configuration.PlantApproachEndSpeed,
                 _configuration.PlantMaxBrake, deltaTime));
+        }
+
+        // A hop's flight is over, or a longer one shows its landing already and is at the rock. Not on a flying top.
+        private bool HasComeDown(Vector3 point, Vector3 normal) {
+            if (_grapple.IsHopping)
+                return _hopFlight.HasComeDown;
+
+            Vector3 spot = point + normal * _configuration.PlantStandHeight;
+            return _riddenCarrier == null && _grapple.Landing.IsSettling
+                   && Vector3.Distance(_grapple.Body.Position, spot) <= _configuration.LandingTouchDistance;
         }
 
         // A faster rope flies the body faster too: it brakes later and harder, and lands at the same speed as ever.

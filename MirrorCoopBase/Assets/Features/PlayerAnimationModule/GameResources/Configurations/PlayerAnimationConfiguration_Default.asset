@@ -70,7 +70,13 @@ MonoBehaviour:
   _longFlyBlendOutSeconds: 0.2
   _flightSmoothSeconds: 0.4
   _landingSmoothSeconds: 0.3
-  _hopSmoothSeconds: 0.12
+  _hopSmoothSeconds: 0.06
+  _rockHopClips:
+  - Clip: {fileID: -203655887218126122, guid: 0e6f79a8e9ee7034985549fac62ff39c, type: 3}
+    StartSeconds: 0.05
+    EndSeconds: 0.64
+    MaxSpeed: 0
+    Turns: []
   _jumpStartSeconds: 0.45
   _jumpStartBlendInSeconds: 0
   _jumpStartBlendOutSeconds: 0.3
@@ -84,6 +90,17 @@ MonoBehaviour:
     - Clip: {fileID: -203655887218126122, guid: 8a7a215983e2b3446880bafbe707ab64, type: 3}
       StartSeconds: 0.15
       EndSeconds: 1
+      MaxSpeed: 0
+      Turns: []
+    _throwClips:
+    - Clip: {fileID: -203655887218126122, guid: 643152cf4c2d4c848a80b17218ee01f8, type: 3}
+      StartSeconds: 0.5
+      EndSeconds: 1.42
+      MaxSpeed: 0
+      Turns: []
+    - Clip: {fileID: -203655887218126122, guid: 3224870088978b84cb4ad0aa1cab069e, type: 3}
+      StartSeconds: 0.5
+      EndSeconds: 1.37
       MaxSpeed: 0
       Turns: []
     _minSpeed: 6

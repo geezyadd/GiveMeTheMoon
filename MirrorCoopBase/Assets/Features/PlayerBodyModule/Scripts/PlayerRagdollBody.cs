@@ -67,6 +67,7 @@ namespace Features.PlayerBodyModule {
         private StandingBodyTurn _standingTurn;
         private SlipperyLimbs _slipperyLimbs;
         private readonly FloorFlipTurn _flipTurn = new();
+        private readonly HopTurn _hopTurn = new();
         private readonly DiveFacing _diveFacing = new();
         private bool _isShowingFlip;
         private float _shownYaw;
@@ -476,6 +477,8 @@ namespace Features.PlayerBodyModule {
             SurfaceStance stance = _movable.SurfaceStance;
             bool isRockFlip = stance.IsActive && stance.Landing.IsFlipping;
             bool isFlyingFree = (_movable.IsDrifting && landing.IsActive == false) || stance.IsActive;
+            if (_movable.PlatformDive.IsActive && _movable.PlatformDive.FacingYaw.HasValue)
+                _diveFacing.Face(_movable.PlatformDive.FacingYaw.Value);
             float flyingYaw = _diveFacing.Step(_movable.PlatformDive.IsActive || isRockFlip, isFlyingFree, _shownYaw, standingYaw,
                 _animationConfiguration.Dive.OutTurnPerSecond, Time.deltaTime);
             float yaw = landing.FacingYaw ?? flyingYaw;
@@ -515,7 +518,7 @@ namespace Features.PlayerBodyModule {
         // and the pose's smoothing goes over between the two.
         private void TurnThroughDive() {
             const float atOncePerSecond = 1000f;
-            _parts.Sampler.Tilt = Quaternion.identity;
+            _parts.Sampler.Tilt = _movable.PlatformDive.Tilt;
             _headFirstTurn.Step(_drift.IsDrifting, _ragdoll.AverageVelocity, _drift.Settings, atOncePerSecond, Time.deltaTime);
         }
 
@@ -527,6 +530,14 @@ namespace Features.PlayerBodyModule {
             if (_isRockFlip) {
                 _isOnStance = false;
                 _parts.Sampler.Tilt = stance.Tilt * _flipTurn.Rotation(stance.Landing.FlipShare, stance.Landing.IsTurnedByClip);
+                _headFirstTurn.Hold(_parts.Sampler.Tilt);
+                return;
+            }
+
+            if (stance.IsHopping) {
+                _isOnStance = false;
+                _parts.Sampler.Tilt = _hopTurn.Tilt(_parts.Sampler.Tilt, stance.Tilt,
+                    Quaternion.Euler(0f, _parts.Sampler.ShownFacingYaw, 0f), stance.Landing);
                 _headFirstTurn.Hold(_parts.Sampler.Tilt);
                 return;
             }

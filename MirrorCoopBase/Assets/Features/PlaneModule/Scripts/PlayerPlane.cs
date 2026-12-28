@@ -319,12 +319,16 @@ namespace Features.PlaneModule {
             _vehicle.Place(pose, _approach.Velocity(shown));
             if (isOwned && _view.IsOn == false && seconds >= _configuration.Boarding.ViewFrom)
                 _view.Begin(_vehicle, _configuration);
+            if (_vehicle.Canopy != null && isIn == false && seconds >= _configuration.Boarding.CanopyFrom)
+                _vehicle.Canopy.Open();
             if (isIn)
                 TakeOff(pose, shown);
         }
 
         private void TakeOff(Pose pose, float shown) {
             _phase = PlanePhase.Flying;
+            if (_vehicle.Canopy != null)
+                _vehicle.Canopy.Close();
             _vehicle.RopeHandle.Give(netIdentity);
             _grapple.Handle = _vehicle.RopeHandle;
             _weaponSync.Equip(_vehicle.Arms, _vehicle.Arms);
@@ -374,6 +378,8 @@ namespace Features.PlaneModule {
             float yaw = (isOwned ? _view.Rotation : _vehicle.transform.rotation).eulerAngles.y;
             _pilot.BeginJump(_vehicle, velocity, _configuration.ExitSpeedShare, yaw);
             PlaneVehicle empty = _vehicle;
+            if (empty.Canopy != null)
+                empty.Canopy.ThrowOpen();
             if (isOwned && (empty.IsSpiralling || Model.ExitShot.IsAlwaysShown)) {
                 if (_view.IsFixed == false)
                     _view.FixTo(empty, _configuration.Damage.SpiralViewSeconds);

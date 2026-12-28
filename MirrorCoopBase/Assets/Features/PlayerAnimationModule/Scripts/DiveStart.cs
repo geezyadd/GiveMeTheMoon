@@ -9,6 +9,10 @@ namespace Features.PlayerAnimationModule {
         private float _airSeconds;
         private bool _isSpent = true;
 
+        // Another dive has begun: this time in the air has no more of its own.
+        public void Spend() =>
+            _isSpent = true;
+
         // canDive: nothing else carries, holds or turns the body.
         public bool Step(bool isInAir, bool canDive, Vector3 position, Vector3 velocity, DiveSettings settings, float deltaTime) {
             if (isInAir == false) {

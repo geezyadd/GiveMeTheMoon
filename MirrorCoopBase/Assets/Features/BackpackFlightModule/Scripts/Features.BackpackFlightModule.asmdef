@@ -9,6 +9,7 @@
         "Features.GrappleModule",
         "Features.HintModule.Contracts",
         "Features.OxygenModule",
+        "Features.PlayerAnimationModule",
         "Features.RunLogModule.Contracts",
         "Features.UpgradeModule",
         "NetworkModelModule"

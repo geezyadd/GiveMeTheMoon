@@ -203,21 +203,39 @@ namespace Features.PlayerAnimationModule.Editor {
                     state.motion = ClipPartBaker.Bake(flips[i], $"{ClipFlipsPath}{stateName}.anim", false);
             }
 
+            AddRockHopStates(machine, LoadConfiguration().RockHopClips);
             AddSlideState(machine, PlayerAnimatorParameters.SlideStateName, LoadConfiguration().Slide);
             AddSlideState(machine, PlayerAnimatorParameters.SlideUpStateName, LoadConfiguration().SlideUp);
+        }
+
+        private static void AddRockHopStates(AnimatorStateMachine machine, IReadOnlyList<ClipPart> hops) {
+            for (int i = 0; i < hops.Count; i++) {
+                string stateName = PlayerAnimatorParameters.RockHopStateName(i);
+                AnimatorState state = machine.AddState(stateName);
+                if (hops[i].Clip == null)
+                    Debug.LogError($"Animation: the jump to a near rock {i} has no clip.");
+                else
+                    state.motion = ClipPartBaker.Bake(hops[i], $"{ClipFlipsPath}{stateName}.anim", false);
+            }
         }
 
         // The same kind of layer with a state per dive off a platform: DivePose plays the one it picks.
         private static void AddDiveLayer(AnimatorController controller) {
             AnimatorStateMachine machine = AddHiddenWholeBodyLayer(controller, PlayerAnimatorParameters.DiveLayerName);
-            ClipPart[] dives = LoadConfiguration().Dive.Clips;
+            DiveSettings settings = LoadConfiguration().Dive;
+            AddDiveStates(machine, settings.Clips, 0, true);
+            // These come round onto the feet: there is no head to turn forward at their end.
+            AddDiveStates(machine, settings.ThrowClips, settings.Clips.Length, false);
+        }
+
+        private static void AddDiveStates(AnimatorStateMachine machine, ClipPart[] dives, int firstIndex, bool endsHeadForward) {
             for (int i = 0; i < dives.Length; i++) {
-                string stateName = PlayerAnimatorParameters.DiveStateName(i);
+                string stateName = PlayerAnimatorParameters.DiveStateName(firstIndex + i);
                 AnimatorState state = machine.AddState(stateName);
                 if (dives[i].Clip == null)
-                    Debug.LogError($"Animation: the dive {i} has no clip.");
+                    Debug.LogError($"Animation: the dive {firstIndex + i} has no clip.");
                 else
-                    state.motion = ClipPartBaker.Bake(dives[i], $"{ClipFlipsPath}{stateName}.anim", false, true);
+                    state.motion = ClipPartBaker.Bake(dives[i], $"{ClipFlipsPath}{stateName}.anim", false, endsHeadForward);
             }
         }
 

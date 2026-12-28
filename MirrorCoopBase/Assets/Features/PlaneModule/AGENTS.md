@@ -21,8 +21,13 @@ one is synced in `PlaneRide.Model`, so every peer builds the same. Bought upgrad
 - The pieces a plane leaves when it blows up are its own (`PlaneVehicle._wreck`).
 - A new plane: a prefab, an upgrade with the values 0 / 1 (in the upgrade catalog and in `Not Counted` of the yellow plane's calls),
   an entry in `Models`, a node in `ShopTree_Plane`.
-- **The space ship is on a temporary model:** the Sparrow fighter the flyby uses, 0.4 of its size, cut by its loose parts into `Models/SpaceShip` (a body, two wings with
-  the engine pods, four wreck pieces). `SpaceShip.prefab` is a variant of the emerald one with `Look/Model` replaced; it has no propeller and no flaps, and four exhausts.
+- **The space ship is the artist's Sparrow IV** (`Assets/Global/Packages/PLX/SparrowIV`: prefab, meshes, textures and shaders; the
+  prefab and `ReadyMesh` are only the source, the game uses the textures). Its 40-odd parts are combined into `Models/SpaceShip`: a body, a canopy
+  (its origin is the hinge), two wings with the engine pods, four wreck pieces. UV2 and UV3 hold the colours and the surface's
+  number: never regenerate them. A changed pack: combine the same parts again. `SpaceShip.prefab` is a variant of the emerald one with `Look/Ship`
+  replaced; no propeller and no flaps, four exhausts.
+  `SpaceShipHull.shader` / `SpaceShipGlass.shader` are the pack's look with the dissolve, so each material is its own pair; the
+  hull also writes the depth and casts a shadow. The pack's own shader does not: the haze was drawn over the hull and it looked see-through.
 
 ## The skill and its upgrades
 - A ride lasts as long as `PlaneTimeUpgrade` says, counted from the cabin; then the server ends it like the leave key
@@ -94,7 +99,10 @@ one is synced in `PlaneRide.Model`, so every peer builds the same. Bought upgrad
   figure stays in sight and eases into it (`PlaneBodyReturn`), and the view flies on with it (`RagdollEyeSteadier.GlideOn`).
 - The camera only moves over on the exit and does not turn: the player's own look follows the plane's view
   (`CameraLookDriver`), and `ShipCamera` blends with `IgnoreTarget`; without it Cinemachine turned the view by 50 degrees and back.
-- The cabin's canopy (`EZ_Canopy`) is off: the hero's head does not fit under it.
+- **The canopy** (`PlaneCanopy`, only the space ship has one; `PlaneVehicle.Canopy` is null for the others): it swings up on its front
+  hinge from `Canopy Lead Seconds` 0.3 s before the rope pulls, closes over 0.45 s once the player sits, and is thrown open in 0.2 s
+  as they climb out; the empty ship flies on with it open. Every peer moves it by itself from the ride's phase, nothing is sent.
+  The emerald plane's `EZ_Canopy` is off: the hero's head does not fit under it.
 - On leaving, the player keeps `Exit Speed Share` of its speed.
 - A death, a faint or a move of the player by the server (respawn, map change) ends the ride.
 - A player who joins gets `PlaneRide` and sees the plane jump to its pilot's next pose. A ride is not restored after a reconnect.

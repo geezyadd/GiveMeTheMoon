@@ -201,7 +201,7 @@ namespace Features.GrappleModule {
                 return;
             }
 
-            _grapple.RequestHook(crewmate, Vector3.zero, false);
+            _grapple.RequestHook(crewmate, Vector3.zero, GrappleHopKind.None);
             MarkHookedThisPress();
             _plantRock = RockGround.None;
         }
@@ -232,7 +232,7 @@ namespace Features.GrappleModule {
 
         // Point and normal in the rock's space.
         private void HookAndPlant(RockGround rock, NetworkIdentity target, Vector3 point, Vector3 normal, Vector3 touched) {
-            _grapple.RequestHook(target, point, _launch.HopsTo(rock.IsThere, touched));
+            _grapple.RequestHook(target, point, _launch.HopFor(rock, touched));
             MarkHookedThisPress();
             _plantRock = rock;
             _plantPoint = point;

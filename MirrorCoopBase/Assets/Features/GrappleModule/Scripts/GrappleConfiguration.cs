@@ -32,6 +32,8 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0.1f)] private float _launchHopBraking = 16f;
         [Tooltip("The rope starts to reel in this long before the top of the hop, seconds: it takes a moment to stretch, so the pull is felt at the top.")]
         [SerializeField, Min(0f)] private float _launchPullLeadSeconds = 0.15f;
+        [Tooltip("The same hop off a rock the player stands on, to another rock: how high it lifts the body, metres. 0: none, the rope pulls at once.")]
+        [SerializeField, Min(0f)] private float _rockHopOffHeight = 2.4f;
         [Header("Hooked to a platform, or pushing against it, from under its floor: the vault over its edge")]
         [Tooltip("Only a player outside the platform with the hips at most this high over its floor, metres; higher, the rope pulls straight.")]
         [SerializeField, Min(0f)] private float _vaultMaxStartHeight = 4f;
@@ -165,10 +167,16 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _rockFlipMinSeconds = 0.5f;
         [Tooltip("A flight to a rock too short for a somersault is a hop, a plain jump; shorter than this, seconds, it is only a step.")]
         [SerializeField, Min(0f)] private float _rockHopMinSeconds = 0.15f;
+        [Tooltip("How long a hop to a near rock takes, seconds, however far the rock is: more is slower. A body already flying faster keeps its speed.")]
+        [SerializeField, Min(0.05f)] private float _rockHopSeconds = 0.5f;
+        [Tooltip("How far the hips go down as the knees give in on landing on a rock, metres. 0: none.")]
+        [SerializeField, Range(0f, 0.8f)] private float _rockLandDip = 0.5f;
+        [Tooltip("How long going down and up again takes, seconds.")]
+        [SerializeField, Min(0.05f)] private float _rockLandDipSeconds = 0.55f;
         [Tooltip("How fast the body turns its feet to the rock in a hop: the time constant, seconds.")]
         [SerializeField, Min(0.01f)] private float _rockHopTurnSeconds = 0.08f;
         [Tooltip("The landing of a hop starts this long before the feet touch, seconds.")]
-        [SerializeField, Min(0f)] private float _rockHopSettleSeconds = 0.12f;
+        [SerializeField, Min(0f)] private float _rockHopSettleSeconds = 0.06f;
         [Tooltip("The flight pose ends this long before the feet begin to turn to the rock, seconds.")]
         [SerializeField, Min(0f)] private float _poseEndBeforeFeetSeconds = 0.1f;
         [Tooltip("A flight to a rock shows either a flight pose or a somersault: the share of those with a pose picked that keep it, 0 to 1; all the others end with a somersault.")]
@@ -207,9 +215,13 @@ namespace Features.GrappleModule {
         public float LaunchMinDistance => _launchMinDistance;
         public float LaunchHopHeight => _launchHopHeight;
         public float LaunchHopBraking => _launchHopBraking;
-        // From the hook to the rope's pull, for a player who hops off a floor first.
-        public float LaunchPullDelaySeconds =>
-            Mathf.Max(GrappleHop.Seconds(_launchHopHeight, _launchHopBraking) - _launchPullLeadSeconds, 0f);
+        // From the hook to the rope's pull, for a player who hops off a floor or a rock first.
+        public float PullDelaySeconds(GrappleHopKind hop) => hop switch {
+            GrappleHopKind.Floor => PullDelayFor(_launchHopHeight),
+            GrappleHopKind.Rock => PullDelayFor(_rockHopOffHeight),
+            _ => 0f
+        };
+        public float RockHopOffHeight => _rockHopOffHeight;
         public LayerMask AimMask =>
             _aimMask;
 
@@ -317,6 +329,9 @@ namespace Features.GrappleModule {
 
         public float RockFlipSeconds => _rockFlipSeconds;
         public float RockHopMinSeconds => _rockHopMinSeconds;
+        public float RockHopSeconds => _rockHopSeconds;
+        public float RockLandDip => _rockLandDip;
+        public float RockLandDipSeconds => _rockLandDipSeconds;
         public float RockHopTurnSeconds => _rockHopTurnSeconds;
         public float RockHopSettleSeconds => _rockHopSettleSeconds;
         public float RockFlipMinSeconds => _rockFlipMinSeconds;
@@ -396,5 +411,8 @@ namespace Features.GrappleModule {
 
         public float ReachServerSlack =>
             _reachServerSlack;
+
+        private float PullDelayFor(float height) =>
+            Mathf.Max(GrappleHop.Seconds(height, _launchHopBraking) - _launchPullLeadSeconds, 0f);
     }
 }

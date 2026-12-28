@@ -55,6 +55,8 @@ namespace Features.PlaneModule {
         [SerializeField, Min(0.1f)] private float _hopSeconds = 0.6f;
         [Tooltip("How high the hop goes, metres.")]
         [SerializeField, Min(0f)] private float _hopHeight = 0.5f;
+        [Tooltip("A plane with a canopy opens it from this long before the rope pulls the player, seconds; it closes once they sit.")]
+        [SerializeField, Min(0f)] private float _canopyLeadSeconds = 0.3f;
         [Header("Jumping out")]
         [Tooltip("From the key to the player's own body again, seconds: the whole clip.")]
         [SerializeField, Min(0.1f)] private float _jumpSeconds = 2.05f;
@@ -114,6 +116,7 @@ namespace Features.PlaneModule {
 
         // Moments of the way in, seconds from the key.
         public float RopeFrom => Mathf.Max(0f, _approachSeconds - _ropeLeadSeconds);
+        public float CanopyFrom => Mathf.Max(0f, _approachSeconds - _canopyLeadSeconds);
         public float StandFrom => _approachSeconds + _pullSeconds;
         public float HopFrom => StandFrom + _standSeconds;
         public float ViewFrom => HopFrom + _hopSeconds * _viewFromHopShare;

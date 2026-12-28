@@ -3,7 +3,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 namespace Features.GrappleModule.Editor.Tests {
-    // A flight to a rock too short for a somersault is a hop: feet first from its start, then a landing on the feet.
+    // A flight to a rock too short for a somersault is a hop: tucked in from its start, then a landing on the feet.
     public sealed class RockHopTests {
         private const double Hook = 12.5;
         private const float Step = 0.02f;
@@ -39,14 +39,17 @@ namespace Features.GrappleModule.Editor.Tests {
             _plan.Step(Hook, 0.3f, _configuration, 1f);
 
             Fly(somersault, landing, 0.3f, false);
-            Assert.IsTrue(landing.IsApproaching);
+            Assert.IsTrue(landing.IsHopping);
+            Assert.AreEqual(1, landing.HopCount);
             Assert.IsFalse(landing.IsFlip || landing.IsSettling);
 
             Fly(somersault, landing, _configuration.RockHopSettleSeconds * 0.5f, false);
             Assert.IsTrue(landing.IsSettling);
+            Assert.Greater(landing.FlipShare, 0f);
 
             Fly(somersault, landing, 0f, true);
             Assert.IsTrue(landing.IsLanded);
+            Assert.IsFalse(landing.IsHopping);
             Assert.AreEqual(1, landing.SettleCount);
         }
 

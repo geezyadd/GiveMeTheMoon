@@ -64,6 +64,9 @@ namespace Features.PlayerAnimationModule {
         // The landing layer's state that plays the configuration's somersault of this index.
         public static string ClipFlipStateName(int index) => "ClipFlip" + index;
 
+        // The landing layer's state that plays the configuration's jump to a near rock of this index.
+        public static string RockHopStateName(int index) => "RockHop" + index;
+
         public static readonly int MoveX = Animator.StringToHash(MoveXName);
         public static readonly int MoveZ = Animator.StringToHash(MoveZName);
         public static readonly int MoveSpeed = Animator.StringToHash(MoveSpeedName);
