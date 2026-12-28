@@ -135,7 +135,7 @@ types.
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
      explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`, `Features.TraderModule`, `Features.FlybyModule`, `Features.DiveModule`.
   6. `Features.HandWeaponModule`, `Features.OxygenModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.HandHoldModule`, `Features.GrappleModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
-     WeaponModule), `Features.CustomizationModule`, `Features.DioramaModule`.
+     WeaponModule), `Features.CustomizationModule`, `Features.DioramaModule`, `Features.NewYearModule` (Mirror, the debug contracts).
   7. `Features.ShopModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`, `Features.RockFocusModule`, `Features.MenuSkitModule`.
   8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`, `Features.AbilityModule` (it needs the shop's catalog).
@@ -187,6 +187,7 @@ types.
 | [ConfirmDialogModule](MirrorCoopBase/Assets/Features/ConfirmDialogModule/AGENTS.md) | the "Are you sure?" popup for any action: `IConfirmDialogService.Show(new ConfirmDialogRequest(message, onYes, onNo))`, No / Yes / Esc answer; used by the menu's Exit and the pause menu's Leave |
 | [CutsceneModule](MirrorCoopBase/Assets/Features/CutsceneModule/AGENTS.md) | cutscenes: the stage (camera, no controls, no HUD) and the base of one the whole crew sees at once |
 | [DioramaModule](MirrorCoopBase/Assets/Features/DioramaModule/AGENTS.md) | prototype, off until the host ticks "Mini-game televisions" in the debug window: televisions on the trader's platform with a toy world inside, a tilt-shift look; one to look at, three with test levels for two (a moat with a fridge dropped by who watches; a small 3x3 cube rolled by who watches; a maze who watches talks the runner through) |
+| [NewYearModule](MirrorCoopBase/Assets/Features/NewYearModule/AGENTS.md) | the New Year look on one checkbox of the debug window: a tree at the trader's, a hat in place of the cap |
 | [MenuModule](MirrorCoopBase/Assets/Features/MenuModule/AGENTS.md) | the main menu window and the asteroids turning behind it |
 | [MenuSkitModule](MirrorCoopBase/Assets/Features/MenuSkitModule/AGENTS.md) | the television that stands behind the main menu in static: a click hits it and it shows one of four programmes at random; keys 1-4 in the editor |
 | [SettingsModule](MirrorCoopBase/Assets/Features/SettingsModule/AGENTS.md) | the player's local settings: a definition asset per setting, their catalog, `SettingsModel` with change events, the appliers (each in the module it changes), the settings window with tabs, keyboard / gamepad navigation of windows |

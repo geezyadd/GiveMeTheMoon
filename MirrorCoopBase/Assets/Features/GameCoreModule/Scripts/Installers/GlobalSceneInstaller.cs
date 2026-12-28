@@ -97,6 +97,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Features.AutoExposureModule.AutoExposureModuleInstaller.Install(Container);
             Features.RockFocusModule.RockFocusModuleInstaller.Install(Container);
             Features.DioramaModule.DioramaModuleInstaller.Install(Container);
+            Features.NewYearModule.NewYearModuleInstaller.Install(Container);
             TelescopeModuleInstaller.Install(Container);
             DangerModuleInstaller.Install(Container);
             AmbienceModuleInstaller.Install(Container);

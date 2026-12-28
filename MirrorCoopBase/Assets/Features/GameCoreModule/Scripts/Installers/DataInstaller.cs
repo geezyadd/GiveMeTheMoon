@@ -174,6 +174,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.AutoExposureModule.AutoExposureModel>().AsSingle();
             Container.Bind<Features.RockFocusModule.RockFocusModel>().AsSingle();
             Container.Bind<Features.DioramaModule.Stand.DioramaStandsModel>().AsSingle();
+            Container.Bind<Features.NewYearModule.NewYearModel>().AsSingle();
             Container.Bind<ConstellationRevealModel>().AsSingle();
             Container.Bind<ConstellationSkyYawModel>().AsSingle();
             ConstellationSkyModelInstaller.Install(Container);

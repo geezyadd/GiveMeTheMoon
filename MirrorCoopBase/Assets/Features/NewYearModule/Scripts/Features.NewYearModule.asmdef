@@ -1,0 +1,18 @@
+{
+    "name": "Features.NewYearModule",
+    "rootNamespace": "Features.NewYearModule",
+    "references": [
+        "Features.DebugModule.Contracts",
+        "Mirror",
+        "Zenject"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -207,6 +207,8 @@ namespace Features.PlaneModule {
                     if (part.name != source.name)
                         continue;
 
+                    // The cap or the hat.
+                    part.gameObject.SetActive(source.gameObject.activeSelf);
                     part.sharedMaterials = source.sharedMaterials;
                     for (int slot = 0; slot < part.sharedMaterials.Length; slot++) {
                         source.GetPropertyBlock(block, slot);
