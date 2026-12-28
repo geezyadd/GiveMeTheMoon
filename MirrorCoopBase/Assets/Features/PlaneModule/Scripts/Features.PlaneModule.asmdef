@@ -9,6 +9,8 @@
         "Features.AudioModule",
         "Features.CameraModule",
         "Features.CharacterMovableModule",
+        "Features.DebugModule.Contracts",
+        "Features.DioramaModule",
         "Features.DiveModule",
         "Features.ExplosionModule",
         "Features.FloatingControllerModule",

@@ -50,6 +50,11 @@ namespace Features.GrappleModule {
                     _grapple.ServerRelease("handle_gone");
                 else if (_grapple.isOwned)
                     _grapple.LetGo();
+
+                // The point it held is gone too: not one more step of the pull.
+                CapTurn(null);
+                _lastAnchor = GrappleAnchor.None;
+                return;
             }
 
             if (_grapple.isServer)

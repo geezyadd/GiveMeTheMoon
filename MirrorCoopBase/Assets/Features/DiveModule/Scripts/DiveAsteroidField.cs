@@ -22,6 +22,8 @@ namespace Features.DiveModule {
         [SerializeField] private DiveRockPath _path;
         [SerializeField] private DiveShopArrival _shopArrival;
         [SerializeField] private DiveAirIslands _islands;
+        [Tooltip("The places of other things in the field.")]
+        [SerializeField] private DiveClearSpace[] _clearSpaces;
 
         private readonly DiveAsteroidLayout _layout = new();
         private readonly DivePlacesLayout _placesLayout = new();
@@ -62,6 +64,14 @@ namespace Features.DiveModule {
         }
 
         private bool IsFree(Vector3 point, float radius) =>
-            _shopArrival.IsOffWay(point, radius) && _remains.IsClear(point, radius);
+            _shopArrival.IsOffWay(point, radius) && IsOffClearSpaces(point, radius) && _remains.IsClear(point, radius);
+
+        private bool IsOffClearSpaces(Vector3 point, float radius) {
+            foreach (DiveClearSpace space in _clearSpaces)
+                if (space.IsOff(point, radius) == false)
+                    return false;
+
+            return true;
+        }
     }
 }

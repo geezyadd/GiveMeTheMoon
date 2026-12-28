@@ -12,12 +12,19 @@ namespace Features.GrappleModule {
         public bool HasSomersault { get; private set; }
         public bool HasPose { get; private set; }
 
-        // secondsLeft: to the rock, 0 while the rope does not pull yet.
-        public void Step(double pullTime, float secondsLeft, GrappleConfiguration configuration, float poseChance) {
+        // secondsLeft: to the rock, 0 while the rope does not pull yet. alwaysFlips: however short, and with no pose.
+        public void Step(double pullTime, float secondsLeft, GrappleConfiguration configuration, float poseChance,
+            bool alwaysFlips = false) {
             if (secondsLeft <= 0f || IsFor(pullTime))
                 return;
 
             _pullTime = pullTime;
+            if (alwaysFlips) {
+                HasPose = false;
+                HasSomersault = true;
+                return;
+            }
+
             int seed = pullTime.GetHashCode();
             HasPose = FlightPosePick.IsShown(seed, poseChance);
             if (secondsLeft < configuration.RockFlipMinSeconds) {

@@ -136,6 +136,10 @@ MonoBehaviour:
       Dissolving: {fileID: 2100000, guid: e5e369c9f6c4d3b4e900426f78eb192c, type: 2}
     - Usual: {fileID: 2100000, guid: 913c0e927c9b11c4faa6574b4faee3ea, type: 2}
       Dissolving: {fileID: 2100000, guid: e42d6d707b5c69f45964a171a7020bff, type: 2}
+    - Usual: {fileID: 2100000, guid: 0879432ebc2c943499e375f6371ea3f0, type: 2}
+      Dissolving: {fileID: 2100000, guid: 0879432ebc2c943499e375f6371ea3f0, type: 2}
+    - Usual: {fileID: 2100000, guid: f3bdc0ea6c2395c4589046ba68af9ae6, type: 2}
+      Dissolving: {fileID: 2100000, guid: f3bdc0ea6c2395c4589046ba68af9ae6, type: 2}
   _aimLayers:
     serializedVersion: 2
     m_Bits: 833
@@ -201,6 +205,27 @@ MonoBehaviour:
     _leastStrength: 0.35
     _shake: {fileID: 11400000, guid: 58bde177b76ffa3469314f950d7554f9, type: 2}
     _dust: {fileID: 11400000, guid: c7f2af08ae6dbd3499d6ed3aaab9e812, type: 2}
+  _yellow:
+    _speed: 13
+    _passDistance: 24
+    _passHeight: 10
+    _metersBefore: 160
+    _passSide: 180
+    _passSideSpread: 65
+    _arriveDistance: 31
+    _arriveHeight: -8
+    _circleHeight: -3
+    _crewDistance: 45
+    _emptyWaitSeconds: 5
+    _othersWaitSeconds: 10
+    _comeBackSeconds: 5
+    _goneAfter: 10
+    _leastRoom: 12.5
+    _wideRoom: 16
+    _leanPerTurnSpeed: 0.6
+    _mostLean: 12
+    _swayDegrees: 3
+    _swaySeconds: 3.5
   _posesPerSecond: 20
   _copyCatchUpPerSecond: 8
   _copySnapDistance: 30

@@ -75,7 +75,8 @@ namespace Features.GrappleModule {
             var flight = new RockSomersault.Flight(_grapple.TryGetPlant(out _, out _), _collision.IsStanding,
                 _grapple.Anchor.PullTime, _grapple.FlightSecondsLeft, _movable.ShownLookYaw, stance.Walk.magnitude);
             if (flight.IsPlanted)
-                _grapple.FlightPlan.Step(flight.PullTime, flight.SecondsLeft, _configuration, _animationConfiguration.FlightPoseChance);
+                _grapple.FlightPlan.Step(flight.PullTime, flight.SecondsLeft, _configuration, _animationConfiguration.FlightPoseChance,
+                    _grapple.TryGetRock(out RockGround rock) && rock.Top != null);
             _somersault.Step(stance.Landing, flight, _grapple.FlightPlan, _configuration, Time.fixedDeltaTime);
         }
 

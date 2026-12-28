@@ -4,6 +4,7 @@ using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.CharacterMovableModule.Scripts.Landing;
 using Features.ShipModule.Scripts.Overboard;
+using Mirror;
 using UnityEngine;
 using Zenject;
 
@@ -86,7 +87,9 @@ namespace Features.GrappleModule {
 
         private bool TryGetHook(out Vector3 hook) {
             hook = default;
-            return _grapple.IsPulling && _grapple.TryGetAnchorPoint(out hook, out _);
+            // What flies and holds the rope is no platform: it tows the player, or the plant takes them onto its top (RopeTop).
+            return _grapple.IsPulling && _grapple.TryGetAnchorPoint(out hook, out NetworkIdentity target)
+                   && PlayerGrapple.TryGetHandle(target, out _) == false;
         }
 
         private bool CanFly() =>

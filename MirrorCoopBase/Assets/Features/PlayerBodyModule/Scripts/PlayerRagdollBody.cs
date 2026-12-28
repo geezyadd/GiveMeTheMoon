@@ -231,9 +231,10 @@ namespace Features.PlayerBodyModule {
             if (_wasHeld) {
                 LogSplit($"released from hold: capsule {_capsule.position} root {_ragdoll.Root.Rigidbody.position}");
                 _lastPlacedCapsule = _capsule.position;
-                _parts.Ride.HoldOn(null);
             }
             _wasHeld = false;
+            // Feet planted on something that flies (the yellow plane): it carries the body.
+            _parts.Ride.HoldOn(_movable.SurfaceStance.Carrier);
 
             FollowCapsuleTeleport();
             // Others may turn the capsule dynamic again; while the ragdoll leads it only follows.

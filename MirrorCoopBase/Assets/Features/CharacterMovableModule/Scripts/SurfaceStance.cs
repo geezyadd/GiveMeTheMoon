@@ -1,4 +1,5 @@
 using Features.CharacterMovableModule.Scripts.Landing;
+using Features.FloatingControllerModule;
 using UnityEngine;
 
 namespace Features.CharacterMovableModule.Scripts {
@@ -15,6 +16,10 @@ namespace Features.CharacterMovableModule.Scripts {
         public bool IsFlyingIn { get; private set; }
         // How fast the pose goes head first on the way and then turns to the tilt: the time constant, seconds.
         public float PoseTurnSeconds { get; private set; }
+
+        // The moving carrier the surface is on: the owner's body rides it for as long as it is set. Null for a surface that only
+        // drifts (a rock).
+        public ICarrier Carrier { get; set; }
 
         // The somersault onto the surface and the landing on the feet after it, seen in the surface's own frame (Tilt). The
         // floor's landing, but nothing slides here. Set by whoever stands the body there.
@@ -38,6 +43,7 @@ namespace Features.CharacterMovableModule.Scripts {
             Set(false, false, Quaternion.identity);
             SetFlyingIn(false, 0f);
             Walk = Vector3.zero;
+            Carrier = null;
             Landing.Clear();
         }
     }

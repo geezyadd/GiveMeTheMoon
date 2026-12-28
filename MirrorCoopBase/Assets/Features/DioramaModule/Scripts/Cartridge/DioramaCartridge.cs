@@ -57,6 +57,9 @@ namespace Features.DioramaModule.Cartridge {
         private void OnDisable() =>
             _wantedItem?.Set(null);
 
+        // Nobody has taken it: it is at its place.
+        public bool IsWaiting => _carrier == null && _console == null;
+
         public bool IsCarriedBy(NetworkIdentity player) =>
             player != null && _carrier == player;
 
@@ -69,7 +72,7 @@ namespace Features.DioramaModule.Cartridge {
         private void Update() {
             if (isServer && _carrier != null && IsDead(_carrier))
                 _carrier = null;
-            if (isServer && _carrier == null && _console == null)
+            if (isServer && IsWaiting)
                 _carrier = FindNearPlayer();
         }
 
@@ -93,7 +96,7 @@ namespace Features.DioramaModule.Cartridge {
         }
 
         private void LateUpdate() {
-            bool isWaiting = _carrier == null && _console == null;
+            bool isWaiting = IsWaiting;
             _collider.enabled = isWaiting;
             _turntable.enabled = isWaiting;
             _wantedItem.Set(isWaiting && IsLocalPlayerNear() ? _home.position : null);

@@ -1,3 +1,4 @@
+using Features.PlaneModule.Yellow;
 using UnityEngine;
 
 namespace Features.PlaneModule {
@@ -31,6 +32,8 @@ namespace Features.PlaneModule {
         [SerializeField] private PlaneViewLeanSettings _viewLean = new();
         [SerializeField] private PlaneViewFollowSettings _viewFollow = new();
         [SerializeField] private PlaneNearMissSettings _nearMiss = new();
+        [Header("The yellow plane nobody flies")]
+        [SerializeField] private YellowPlaneSettings _yellow = new();
         [Header("Network")]
         [Tooltip("The pilot sends the plane's pose this many times a second.")]
         [SerializeField, Min(1f)] private float _posesPerSecond = 20f;
@@ -57,6 +60,7 @@ namespace Features.PlaneModule {
         public PlaneViewLeanSettings ViewLean => _viewLean;
         public PlaneViewFollowSettings ViewFollow => _viewFollow;
         public PlaneNearMissSettings NearMiss => _nearMiss;
+        public YellowPlaneSettings Yellow => _yellow;
         public float PoseInterval => 1f / _posesPerSecond;
         public float CopyCatchUpPerSecond => _copyCatchUpPerSecond;
         public float CopySnapDistance => _copySnapDistance;

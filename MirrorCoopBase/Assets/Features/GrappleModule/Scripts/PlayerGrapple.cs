@@ -1,6 +1,7 @@
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.DiveModule;
+using Features.FloatingControllerModule;
 using Features.PlayerLifeModule.Scripts;
 using Features.PlayerReplicaModule;
 using Features.RunLogModule.Contracts;
@@ -53,12 +54,14 @@ namespace Features.GrappleModule {
         // How long the rope still pulls the player to its rock; 0 with no rock, or before it pulls.
         public float FlightSecondsLeft {
             get {
-                if (IsPulling == false || TryGetAnchorPoint(out Vector3 point, out _) == false || TryGetRock(out _) == false)
+                if (IsPulling == false || TryGetAnchorPoint(out Vector3 point, out _) == false
+                    || TryGetRock(out RockGround rock) == false)
                     return 0f;
 
                 if (TryGetPlant(out Vector3 plant, out Vector3 normal)) {
-                    Vector3 toSpot = plant + normal * _configuration.PlantStandHeight - Body.Position;
-                    return GrappleRope.FlungSeconds(toSpot.magnitude, Vector3.Dot(Body.Velocity, toSpot.normalized),
+                    Vector3 spot = plant + normal * _configuration.PlantStandHeight;
+                    Vector3 toSpot = (rock.Top != null ? rock.Top.AimAt(Body.Position, spot) : spot) - Body.Position;
+                    return GrappleRope.FlungSeconds(toSpot.magnitude, Vector3.Dot(VelocityTo(rock), toSpot.normalized),
                         _configuration.PlantMaxAcceleration);
                 }
 
@@ -67,6 +70,18 @@ namespace Features.GrappleModule {
                 return GrappleRope.FlightSeconds(toAnchor.magnitude, closingSpeed, _rope.ReelSpeedOf(Reach));
             }
         }
+
+        // The body's speed that brings it to the rock. A flying top is fast, so there it is the speed against it; in a physics
+        // step a body that rides it already has only that speed (RagdollCarrierRide).
+        private Vector3 VelocityTo(RockGround rock) {
+            bool isAgainstIt = rock.Top == null
+                               || (Time.inFixedTimeStep && ReferenceEquals(Body.Rider?.Carrier, rock.Top.Carrier));
+            return isAgainstIt ? Body.Velocity : Body.Velocity - rock.VelocityAt(Body.Position);
+        }
+
+        // The owner's peer: the body rides this carrier, whatever is under its feet (null: none).
+        public void Ride(ICarrier carrier) =>
+            _movable.SurfaceStance.Carrier = carrier;
 
         // The rope pulls the body this step (the owner's peer).
         public void ReportPull() =>
@@ -180,6 +195,9 @@ namespace Features.GrappleModule {
 
             Vector3 rockVelocity = TryGetRock(out RockGround rock) ? rock.VelocityAt(Body.Position) : Vector3.zero;
             LetGo();
+            // The feet could stand on a flying top without the rope: it would hold the body back.
+            if (rock.Top != null)
+                Body.PauseSupport();
             Body.AddVelocityChange(RockPushOff.VelocityChange(Body.Velocity - rockVelocity, normal, _configuration.JumpOffSpeed));
             return true;
         }
@@ -208,16 +226,18 @@ namespace Features.GrappleModule {
                 return false;
 
             // A still rock has no target: the place on it is in world space.
-            point = target != null ? target.transform.TransformPoint(Anchor.PlantPoint) : Anchor.PlantPoint;
-            normal = (target != null ? target.transform.TransformDirection(Anchor.PlantNormal) : Anchor.PlantNormal).normalized;
+            Transform frame = RockGround.FrameOf(target);
+            point = frame != null ? frame.TransformPoint(Anchor.PlantPoint) : Anchor.PlantPoint;
+            normal = (frame != null ? frame.TransformDirection(Anchor.PlantNormal) : Anchor.PlantNormal).normalized;
             return true;
         }
 
         // What the rope is on, if that is something the feet can be planted on: whatever is spawned, or a huge still rock.
-        // Not what tows the player (RopeHandle): there is no flight to its end.
+        // Not what only tows the player (a RopeHandle with no top): there is no flight to its end.
         public bool TryGetRock(out RockGround rock) {
             rock = RockGround.None;
-            if (TryGetAnchorPoint(out _, out NetworkIdentity target) == false || TryGetHandle(target, out _))
+            if (TryGetAnchorPoint(out _, out NetworkIdentity target) == false 
+                || (TryGetHandle(target, out RopeHandle handle) && handle.Top == null))
                 return false;
 
             if (target != null)
@@ -251,18 +271,29 @@ namespace Features.GrappleModule {
         // body and lies apart from a limp one.
         private static Vector3 PointOn(NetworkIdentity target, Vector3 localPoint) {
             if (TryGetHandle(target, out RopeHandle handle))
-                return handle.Point;
+                return handle.Top != null ? handle.Top.transform.TransformPoint(localPoint) : handle.Point;
 
             return target.TryGetComponent(out PlayerGrapple player)
                 ? player.Origin
                 : target.transform.TransformPoint(localPoint);
         }
 
-        // The target is a player riding something the ropes hold.
+        // The target is a player riding something the ropes hold, or flies by itself and is held.
         public static bool TryGetHandle(NetworkIdentity target, out RopeHandle handle) {
-            handle = target != null && target.TryGetComponent(out PlayerGrapple player) ? player.Handle : null;
+            handle = null;
+            if (target == null)
+                return false;
+
+            if (target.TryGetComponent(out PlayerGrapple player))
+                handle = player.Handle;
+            else if (target.TryGetComponent(out RopeHandle own) && own.Rider == target)
+                handle = own;
             return handle != null;
         }
+
+        // It flew by itself and is gone by now: there is nothing to hold.
+        private static bool IsHandleGone(NetworkIdentity target) =>
+            target != null && target.TryGetComponent(out RopeHandle _) && TryGetHandle(target, out _) == false;
 
         // The reason goes to the run's log.
         [Server]
@@ -283,7 +314,7 @@ namespace Features.GrappleModule {
             Vector3 worldPoint = target != null ? PointOn(target, point) : point;
             float distance = Vector3.Distance(Origin, worldPoint);
             float slack = _configuration.ReachServerSlack + (TryGetHandle(target, out RopeHandle handle) ? handle.ReachSlack : 0f);
-            if (target == netIdentity || distance > Reach + slack || IsDeadPlayer(target))
+            if (target == netIdentity || distance > Reach + slack || IsDeadPlayer(target) || IsHandleGone(target))
                 return;
 
             double pullTime = NetworkTime.time + (hopsFirst ? _configuration.LaunchPullDelaySeconds : 0f);

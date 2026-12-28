@@ -6,7 +6,7 @@ using Zenject;
 
 namespace Features.GrappleModule {
     // The rope of a player coming down on a floor. On every peer: a rope hooked to something that moves (a rock, another
-    // player) or to a huge still rock, where the feet are planted, carries the player there, so no floor on
+    // player) or to a huge still rock or a flying top, where the feet are planted, carries the player there, so no floor on
     // its way is a landing (FloorLanding.IsBoundElsewhere). On the owner's
     // peer a rope hooked to still ground lets go as soon as the player comes down on the floor, or it would drag the
     // landed body along it; and while the player flies to a hook on a floor, the rope pulls to a standing height over it.
@@ -34,7 +34,7 @@ namespace Features.GrappleModule {
             bool isHooked = _grapple.TryGetAnchorPoint(out _, out NetworkIdentity target) && _grapple.IsLetGo == false;
             bool isOnMoving = isHooked && target != null
                               && (target.TryGetComponent(out Rigidbody _) || target.TryGetComponent(out PlayerGrapple _));
-            bool isBound = isOnMoving || (isHooked && target == null && _grapple.TryGetRock(out _));
+            bool isBound = isOnMoving || (isHooked && _grapple.TryGetRock(out RockGround rock) && (target == null || rock.Top != null));
             _movable.FloorLanding.IsBoundElsewhere = isBound;
             if (isHooked && isBound == false && _grapple.isOwned && _movable.FloorLanding.IsActive)
                 _grapple.LetGo();

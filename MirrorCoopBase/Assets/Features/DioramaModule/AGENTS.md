@@ -21,9 +21,9 @@ The moat is the exception to the checkbox: its television always stands there wi
   onto the back of a living player who comes within `_pullDistance` (8 m, the server picks the nearest; `_pullSeconds`
   0.5); no key, no hint. The drill never leaves the hand, so it hangs on the back: fixed to the chest bone (`Spine2`) in
   place and turn, on every peer, a synced carrier. The model's root does not turn with the ragdoll, so never take the turn from it. A
-  carrier who dies or leaves loses it, and it is at its place again. **Its place (0, 5, -32) is temporary**: the yellow
-  plane is to tow the crew to it.
-- While the cartridge waits at its place it is marked with the dive's green ring and edge arrow (`_markedWithin` 250 m, not
+  carrier who dies or leaves loses it, and it is at its place again. Its place is the middle of `CartridgeIsland` (DiveModule), where the
+  yellow plane takes the crew (PlaneModule).
+- While the cartridge waits at its place it is marked with the dive's green ring and edge arrow (`_markedWithin` 60 m in `DiveScene`, so that it is not seen from the shop; not
   while a window is open or the player is dead): it sets `DiveWantedItemModel`, DiveTutorialModule draws the mark.
 - `DioramaConsole` (child `Console` of `DioramaMoat.prefab`): only the carrier can use it. A cartridge in it
   (`IsLoaded`, synced) switches the level on (`DioramaStand.IsLevelOn`: the parts not in `_standingParts` appear, the

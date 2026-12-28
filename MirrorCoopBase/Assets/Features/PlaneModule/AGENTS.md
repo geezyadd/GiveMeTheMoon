@@ -84,6 +84,48 @@ like the other skills and comes with the machine gun alone; the rest is bought a
   10 m at 8 m/s). Any number of them; they do not slow it down. A player stuck behind a rock tears the rope off
   once it stretches 25 m. Once the pilot leaves, the ropes let go and the towed fly on by
   their speed.
+## The yellow plane (`Scripts/Yellow`, since 2026-12-28)
+It flies past the shop, takes whoever rides it to the island with the cartridge, circles there until they are ready and flies them back; started by the debug window's Flight →
+"Yellow plane: fly past" (host). No crate with a note, no timer yet.
+- `YellowPlane` is a network object in `DiveScene`, standing on the shop's platform; only its child `Plane` moves. The one synced
+  value is `YellowPlanePass` (start time, the points its way bends after, how many of the last ones are a circle flown on and on), every peer builds the same `YellowPlaneRoute` and puts its own plane where the time says, so a late joiner sees it too.
+- **It is a carrier the players stand on (`ICarrier`):** moved each physics step by a smoothed server clock. The rope takes whoever
+  hooks it onto its top (`RopeTop` on `Plane`: the wing, the back up to the tail, the nose up to the propeller; see
+  [GrappleModule](../GrappleModule/AGENTS.md)). `Holds` is false: only the rope keeps a player on it. It leans at most 12 degrees and
+  sways 3 (was 45 and 7), so that one can stand. Gone, it gives its riders its speed.
+- Numbers: `Yellow` in the configuration (`YellowPlaneSettings`): 13 m/s, 24 m from the middle of the platform, 10 m above it (4 m
+  is among props and the platform's rocks), 160 m before; about 44 s to the island, about 40 s back.
+- **It flies around things (`YellowPlaneCourse`, server, when the flight begins):** a grid of places across the straight line, slice
+  after slice, the cheapest way through it: free first (12.5 m to its middle), then with room (16 m), then near the clear line; near the platform (30 m to
+  either side) and on the last 20 m it is held to its place, so the ropes reach. About 30 ms a way (a frame each). The way does not change in flight: a rock moved into it later is flown through.
+  What is in the way comes from `YellowPlaneObstacles`: colliders and **the far rocks, which are only data (`DiveFarRockModel`)**;
+  asking the physics alone it flew through nearly all of them.
+- **It circles the cartridge's island (`YellowPlaneCircle`; since 2026-12-28, was: gone there, a new flight came for the players):** `CartridgeIsland` in
+  `DiveScene`, `_island` on `YellowPlane`; 31 m from its middle (`Arrive Distance`), 3 m under it (`Circle Height`), a round in 15 s. The way in ends on the circle
+  (`YellowPlaneLine`: straight past the platform, 30 m on, then one bend). The same plane then leaves it: the new pass begins with the round it flies, so it goes on
+  where it is on every peer, and at least 5 points of 16 further on it turns off to the shop.
+- **When it leaves (`YellowPlaneStay`, server, on the prefab; the rule is `YellowPlaneStayRule`):** it waits until the cartridge is taken (`DioramaCartridge.IsWaiting`), then
+  until all living players within 45 m of the island (`Crew Distance`) stand on it; with some of them still on the island it leaves 10 s after (`Others Wait Seconds`). With nobody
+  there it leaves after 5 s (`Empty Wait Seconds`). Whoever is left on the island with no plane in the air is fetched: 5 s later (`Come Back Seconds`) it comes straight
+  to the island, some 12 s, and circles again.
+- **It ends beside the shop's platform:** 31 m from its middle, 8 m under it (`Arrive Height`), 10 m past that (`Gone After`), and dissolves: the platform's edge is in the
+  rope's reach for some 2.5 s before.
+- **Which way (`YellowPlaneCourse.Search`):** its starts (`YellowPlaneStart`: 12 headings past the shop, `Pass Side` 180 +- 65 degrees; 12 straight to the island; or the circle's
+  points where it flies towards the shop anyway) times 6 places round the goal, those with the fewest things in the way at both ends first; one way is laid a frame, up to
+  12, until a good one. So it sets off, or leaves its circle, some frames after it is sent.
+- **The shop is crowded:** round its platform hardly a place is free for the wings, so two `DiveClearSpace`s of `DiveScene` (`YellowPlaneArrivalClearSpace`, `...End`,
+  17 m each) keep the field off the end of the way back, before the shop. Without them it ended 39-55 m away, out of the first rope's reach (35 m).
+- **It must fly lower than the floor of the island and the shop.** From there the rope brings the player round the edge (`GrappleVault`), which brakes them, and they
+  stop some 8 m from the middle. From 5 m above, the rope swung them over the floor at 28 m/s and off the far side.
+- The ropes hold it by a `RopeHandle` on its own network object, which is its own rider while it flies (GrappleModule). At the end it
+  dissolves and the ropes let go.
+- There is air on it and around it (`Air`, OxygenModule's `AirZone`). The island has air too; the way back to the shop is 340 m, too far for the first tank (20 s): the plane takes the players back.
+- Look: "North Mail" of the AircraftRetro01 pack (`Global/Packages/PLX/AircraftRetro01`: the model and its textures; the pack's own
+  installer is not used), 1.6 times larger like the other props, with the shader `RetroAircraft` (palette and prints, dissolves by
+  itself; it needs its own `DepthNormals` and `DepthOnly` passes, without them the haze is drawn over the plane and it looks see-through: in the configuration's dissolve list its materials are paired with themselves).
+- Sound: `passing_ship`, a stand-in until the motor has one of its own.
+- Checked on the host: passed, hooked from the platform at 20-30 m, landed on, walked to every edge, jumped off, hooked again in the air, ridden to the end; 12 ways measured: one came within 10 m of something, the others did not. Not checked: a client.
+
 ## What it flies into
 The pilot's peer finds the hits (`PlaneVehicle.Touched`), `PlaneDamage` (on `DummyPlayer`) sorts them by `PlaneHitRule` and tells the
 server. Numbers: `Damage` in the configuration (`PlaneDamageSettings`).
