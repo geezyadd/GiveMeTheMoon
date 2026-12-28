@@ -85,8 +85,16 @@ like the other skills and comes with the machine gun alone; the rest is bought a
   once it stretches 25 m. Once the pilot leaves, the ropes let go and the towed fly on by
   their speed.
 ## The yellow plane (`Scripts/Yellow`, since 2026-12-28)
-It flies past the shop, takes whoever rides it to the island with the cartridge, circles there until they are ready and flies them back; started by the debug window's Flight →
-"Yellow plane: fly past" (host). No timer yet.
+It flies past the shop, takes whoever rides it to the island with the cartridge, circles there until they are ready and flies them back.
+- **It comes by itself (`YellowPlaneCalls`, server, on the prefab; since 2026-12-28, was: the debug button only):** by how far the most upgraded player online is
+  (`UpgradeProgress.ShareOf`, UpgradeModule: bought levels out of all levels of their own upgrades, every level the same). At 30 %, 55 % and 80 %
+  (`Yellow Calls` → `Shares`) it brings the next of three cartridges (DioramaModule: a game each) to the island and flies past. Not counted: what the crew
+  buys together, and the plane's own upgrades (`Not Counted`; they wait for a blueprint). 32 levels count now. In the runs up to 2026-12-24 (24-50 min) 30 % came after 12-34 min,
+  the best player ended at 34-53 %: 80 % has never been reached.
+- While the cartridge is still on the island it comes again 120 s after it was gone (`Again Seconds`). The next cartridge waits until the one before has been
+  taken from the island. It comes only while a living player is within 60 m of the shop (`Seen Within`), so that somebody sees it.
+- The debug window's Flight → "Yellow plane: fly past" (host) does the same at once, whatever is bought.
+- Blueprints 2 and 3 open nothing yet: the shop has one plane.
 - `YellowPlane` is a network object in `DiveScene`, standing on the shop's platform; only its child `Plane` moves. The one synced
   value is `YellowPlanePass` (start time, the points its way bends after, how many of the last ones are a circle flown on and on), every peer builds the same `YellowPlaneRoute` and puts its own plane where the time says, so a late joiner sees it too.
 - **It is a carrier the players stand on (`ICarrier`):** moved each physics step by a smoothed server clock. The rope takes whoever
@@ -105,7 +113,7 @@ It flies past the shop, takes whoever rides it to the island with the cartridge,
   (`YellowPlaneLine`: straight past the platform, 30 m on, then one bend). The same plane then leaves it: the new pass begins with the round it flies, so it goes on
   where it is on every peer, and 3 to 4 points of 16 further on (about 1 s each; was 5 to 21) it turns off to the shop, from nearly anywhere on the circle: before, it
   flew on until it headed for the shop anyway, up to 19 s with everybody already on it, which looked as if it did not leave.
-- **When it leaves (`YellowPlaneStay`, server, on the prefab; the rule is `YellowPlaneStayRule`):** it waits until the cartridge is taken (`DioramaCartridge.IsOnIsland`), then
+- **When it leaves (`YellowPlaneStay`, server, on the prefab; the rule is `YellowPlaneStayRule`):** it waits until the cartridge is taken (`YellowPlaneCalls.IsCartridgeOnIsland`), then
   until all living players within 45 m of the island (`Crew Distance`) stand on it; with some of them still on the island it leaves 10 s after (`Others Wait Seconds`). With nobody
   there it leaves after 5 s (`Empty Wait Seconds`). Whoever is left on the island with no plane in the air is fetched: 5 s later (`Come Back Seconds`) it comes straight
   to the island, some 12 s, and circles again.

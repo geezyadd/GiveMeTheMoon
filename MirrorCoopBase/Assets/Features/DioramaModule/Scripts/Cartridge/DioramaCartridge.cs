@@ -12,7 +12,7 @@ using Zenject;
 namespace Features.DioramaModule.Cartridge {
     // The game cartridge: it waits at its place, flies onto the back of the player who comes near (the hand is the drill's),
     // and a console swallows it. A carrier who dies or leaves loses it: it waits at the shop then, nobody has to fly for it again.
-    // Only its look moves with the carrier; the object itself stands where it waits, so a rope hooked to it stays where it was.
+    // It is not there until it is offered, and gone for good once its game is over. Only its look moves with the carrier; the object itself stands where it waits, so a rope hooked to it stays where it was.
     [DefaultExecutionOrder(200)]
     public sealed class DioramaCartridge : NetworkBehaviour {
         [Tooltip("What is seen of it; moved onto the carrier's back and into the console.")]
@@ -35,6 +35,8 @@ namespace Features.DioramaModule.Cartridge {
         [SyncVar] private NetworkIdentity _carrier;
         [SyncVar] private NetworkIdentity _console;
         [SyncVar] private bool _wasTaken;
+        [SyncVar] private bool _isOffered;
+        [SyncVar] private bool _isSpent;
 
         private DiveWantedItemModel _wantedItem;
         private PlayerControlBlockModel _controlBlock;
@@ -61,15 +63,29 @@ namespace Features.DioramaModule.Cartridge {
             _wantedItem?.Set(this, null);
 
         // Nobody has it: it is at its place.
-        private bool IsWaiting => _carrier == null && _console == null;
+        private bool IsWaiting => IsThere && _carrier == null && _console == null;
+
+        private bool IsThere => _isOffered && _isSpent == false;
 
         // Nobody has ever taken it: it is where the yellow plane takes the crew.
-        public bool IsOnIsland => _wasTaken == false;
+        public bool IsOnIsland => IsThere && _wasTaken == false;
 
         private Pose Home => _wasTaken ? new Pose(_shopPlace.position, _shopPlace.rotation) : _firstHome;
 
         public bool IsCarriedBy(NetworkIdentity player) =>
             player != null && _carrier == player;
+
+        // It appears on the island.
+        [Server]
+        public void ServerOffer() =>
+            _isOffered = true;
+
+        // Its game is over: the console is free for the next one.
+        [Server]
+        public void ServerSpend() {
+            _isSpent = true;
+            _console = null;
+        }
 
         [Server]
         public void ServerPutInto(NetworkIdentity console) {
@@ -109,6 +125,7 @@ namespace Features.DioramaModule.Cartridge {
 
         private void LateUpdate() {
             bool isWaiting = IsWaiting;
+            _look.gameObject.SetActive(IsThere);
             _collider.enabled = isWaiting;
             _turntable.enabled = isWaiting;
             _wantedItem.Set(this, isWaiting && IsLocalPlayerNear() ? Home.position : null);

@@ -5210,6 +5210,7 @@ GameObject:
   - component: {fileID: 1654667267658548210}
   - component: {fileID: 2428268259227831595}
   - component: {fileID: 5830274619283746105}
+  - component: {fileID: 7752682394281242590}
   m_Layer: 0
   m_Name: YellowPlane
   m_TagString: Untagged
@@ -5286,9 +5287,41 @@ MonoBehaviour:
   _plane: {fileID: 2891739484257750343}
   _body: {fileID: 7854762203628725778}
   _ropeHandle: {fileID: 1654667267658548210}
+  _island: {fileID: 0}
   _solid:
     serializedVersion: 2
     m_Bits: 321
+--- !u!114 &5830274619283746105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7022651192229931338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4e71bd3bdb44379bab6ae1a86018584, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _plane: {fileID: 2428268259227831595}
+  _calls: {fileID: 7752682394281242590}
+--- !u!114 &7752682394281242590
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7022651192229931338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4fd8cf3da064eb4aa73c1f14b9f7c77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _plane: {fileID: 2428268259227831595}
+  _cartridges: []
 --- !u!1 &8349076968254228171
 GameObject:
   m_ObjectHideFlags: 0
@@ -5499,17 +5532,3 @@ MeshRenderer:
   m_CorrespondingSourceObject: {fileID: 7264875804062509288, guid: 815a4d09ba9d1294dbb968c0a7d33877, type: 3}
   m_PrefabInstance: {fileID: 2218398430643300708}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &5830274619283746105
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7022651192229931338}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4e71bd3bdb44379bab6ae1a86018584, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _plane: {fileID: 2428268259227831595}
-  _cartridge: {fileID: 0}

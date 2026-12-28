@@ -76,6 +76,15 @@ namespace Features.DioramaModule.Level {
             _glass.SetPropertyBlock(_block);
         }
 
+        // The glass is the next game's.
+        private void OnDisable() {
+            if (_power == 0f || _glass == null)
+                return;
+
+            _power = 0f;
+            ShowPower();
+        }
+
         private void OnDestroy() {
             _camera.targetTexture = null;
             _picture.Release();

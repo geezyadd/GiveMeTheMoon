@@ -226,6 +226,19 @@ MonoBehaviour:
     _mostLean: 12
     _swayDegrees: 3
     _swaySeconds: 3.5
+  _yellowCalls:
+    _shares:
+    - 0.3
+    - 0.55
+    - 0.8
+    _notCounted:
+    - {fileID: 11400000, guid: 578a40c3bc8256744a181987bc2fc688, type: 2}
+    - {fileID: 11400000, guid: 3201eec1cee98244696e6488461d97c7, type: 2}
+    - {fileID: 11400000, guid: 5e4f2f039aa69b14faeb37f517ee5494, type: 2}
+    - {fileID: 11400000, guid: b147ba4489dbba44eaea53772a473177, type: 2}
+    - {fileID: 11400000, guid: 70ba2600b2698aa409ed993402cedcee, type: 2}
+    _againSeconds: 120
+    _seenWithin: 60
   _posesPerSecond: 20
   _copyCatchUpPerSecond: 8
   _copySnapDistance: 30

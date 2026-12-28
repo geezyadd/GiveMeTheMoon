@@ -4440,14 +4440,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3787256599272790236}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.1, y: 0.025, z: -0.95}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1115585894609099516}
   - {fileID: 4223077513375385563}
-  m_Father: {fileID: 8150331272259859480}
+  m_Father: {fileID: 8455933528368551356}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3923231815948292017
 GameObject:
@@ -11195,7 +11195,6 @@ Transform:
   - {fileID: 9169958678447434511}
   - {fileID: 1209925207233339948}
   - {fileID: 8455933528368551356}
-  - {fileID: 380192347715898426}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &231686901991692840
@@ -11234,9 +11233,11 @@ MonoBehaviour:
   - {fileID: 3152276288681475406}
   - {fileID: 5482066421757503777}
   - {fileID: 7554256458370184485}
-  - {fileID: 3787256599272790236}
   _collider: {fileID: 0}
-  _visit: {fileID: 0}
+  _levelColliders:
+  - {fileID: 8464762364645104455}
+  - {fileID: 4262219236578121951}
+  _visit: {fileID: 116860470746371821}
   _level: {fileID: 8467179059977117179}
   _outSpot: {fileID: 116444153241927585}
   _console: {fileID: 3098739494309202703}
@@ -18069,6 +18070,7 @@ Transform:
   m_Children:
   - {fileID: 3480240646525389611}
   - {fileID: 3137002140978144527}
+  - {fileID: 380192347715898426}
   m_Father: {fileID: 8150331272259859480}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!65 &4780277463084549044
@@ -18108,11 +18110,12 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _outline: {fileID: 3539672964864926363}
-  _cartridge: {fileID: 0}
+  _games: []
   _progress: {fileID: 0}
-  _goal: {fileID: 5401581830922778729}
   _slot: {fileID: 3137002140978144527}
   _collider: {fileID: 4780277463084549044}
+  _padLabels: {fileID: 3787256599272790236}
+  _throwOutSeconds: 8
 --- !u!114 &886417429643244970
 MonoBehaviour:
   m_ObjectHideFlags: 0

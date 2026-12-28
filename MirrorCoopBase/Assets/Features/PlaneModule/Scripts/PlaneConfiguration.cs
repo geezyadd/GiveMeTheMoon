@@ -34,6 +34,7 @@ namespace Features.PlaneModule {
         [SerializeField] private PlaneNearMissSettings _nearMiss = new();
         [Header("The yellow plane nobody flies")]
         [SerializeField] private YellowPlaneSettings _yellow = new();
+        [SerializeField] private YellowPlaneCallSettings _yellowCalls = new();
         [Header("Network")]
         [Tooltip("The pilot sends the plane's pose this many times a second.")]
         [SerializeField, Min(1f)] private float _posesPerSecond = 20f;
@@ -61,6 +62,7 @@ namespace Features.PlaneModule {
         public PlaneViewFollowSettings ViewFollow => _viewFollow;
         public PlaneNearMissSettings NearMiss => _nearMiss;
         public YellowPlaneSettings Yellow => _yellow;
+        public YellowPlaneCallSettings YellowCalls => _yellowCalls;
         public float PoseInterval => 1f / _posesPerSecond;
         public float CopyCatchUpPerSecond => _copyCatchUpPerSecond;
         public float CopySnapDistance => _copySnapDistance;

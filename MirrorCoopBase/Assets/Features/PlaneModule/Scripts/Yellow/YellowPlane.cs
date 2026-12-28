@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Features.DebugModule.Contracts;
 using Features.DiveModule.FarRocks;
 using Features.FloatingControllerModule;
 using Features.GameCoreModule.Contracts;
@@ -46,14 +45,6 @@ namespace Features.PlaneModule.Yellow {
         // Server only.
         private Coroutine _planning;
         private YellowPlaneCircle _circle;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private IDebugActionRegistry _debugActions;
-        private IDisposable _debugAction;
-
-        [Inject]
-        private void InjectDebugActions(IDebugActionRegistry debugActions) =>
-            _debugActions = debugActions;
-#endif
 
         public bool IsInSight => _plane.gameObject.activeSelf;
         public Vector3 IslandPosition => _island.position;
@@ -85,15 +76,6 @@ namespace Features.PlaneModule.Yellow {
             _clock = new SmoothServerClock(ClockMaxRateChange, ClockCatchUpPerSecond, ClockJumpGap);
             _plane.gameObject.SetActive(false);
         }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        public override void OnStartServer() =>
-            _debugAction = _debugActions.Register(new DebugActionDefinition(DebugSections.FLIGHT, "Yellow plane: fly past",
-                "The yellow plane flies past the shop's platform, circles the cartridge's island until the cartridge is taken and flies back; hook it with the rope. Only the host.", () => null, ServerFlyPast));
-
-        public override void OnStopServer() =>
-            _debugAction?.Dispose();
-#endif
 
         // Past the shop's platform to the island and around it. One already on its way starts over.
         [Server]
