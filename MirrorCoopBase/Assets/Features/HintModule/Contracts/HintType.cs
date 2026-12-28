@@ -46,6 +46,15 @@ namespace Features.HintModule.Contracts {
         GiveAir = 41,
         ShopBusy = 43,
         JumpIn = 44,
-        JumpOut = 45
+        JumpOut = 45,
+        PlaneGun = 46,
+        PlaneRockets = 47,
+        PlaneBoost = 48,
+        PlaneRoll = 49,
+        PlaneLeave = 50,
+        AbilityThrow = 51,
+        AbilityCancel = 52,
+        InsertCartridge = 54,
+        NeedsCartridge = 55
     }
 }

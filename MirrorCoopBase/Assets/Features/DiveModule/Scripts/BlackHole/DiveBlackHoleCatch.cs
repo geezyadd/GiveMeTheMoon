@@ -70,7 +70,7 @@ namespace Features.DiveModule.BlackHole {
         public void CatchNew(IReadOnlyList<DiveAsteroidHealth> rocks, HashSet<Rigidbody> taken) {
             for (int i = 0; i < rocks.Count; i++) {
                 DiveAsteroidHealth rock = rocks[i];
-                if (rock == null || rock.IsAlive == false || rock.IsUnbreakable || IsTouched(rock.transform) == false
+                if (DiveBlackHoleRule.IsCaught(rock, _center, _reach) == false
                     || rock.TryGetComponent(out Rigidbody body) == false || body.isKinematic || taken.Add(body) == false)
                     continue;
 
@@ -79,11 +79,6 @@ namespace Features.DiveModule.BlackHole {
                 _held.Add(held);
                 _group.Add(body);
             }
-        }
-
-        private bool IsTouched(Transform rock) {
-            float reach = _reach + rock.localScale.x * 0.5f;
-            return (rock.position - _center).sqrMagnitude <= reach * reach;
         }
 
         private void DropGone(HashSet<Rigidbody> taken) {

@@ -1,5 +1,6 @@
 using System;
 using Features.CutsceneModule;
+using Features.DioramaModule.Stand;
 using Features.GrabModule.Scripts;
 using Mirror;
 using UnityEngine;
@@ -17,12 +18,14 @@ namespace Features.DioramaModule.Level {
         [SerializeField] private Transform _destination;
         [Tooltip("Closed until this cutscene is over. Empty = always open.")]
         [SerializeField] private NetworkCutscene _openAfter;
+        [Tooltip("Closed while this stand's level is off. Empty = the level is there whenever this is.")]
+        [SerializeField] private DioramaStand _stand;
 
         public Transform Destination => _destination;
 
         // Says nothing about the camera: the server asks this too, and its camera is its own player's.
         public override bool CanUse(NetworkIdentity user, GrabController grab) =>
-            _openAfter == null || _openAfter.IsOver;
+            (_stand == null || _stand.IsLevelOn) && (_openAfter == null || _openAfter.IsOver);
 
         public override void OwnerUse(Action send) =>
             Travel(send);

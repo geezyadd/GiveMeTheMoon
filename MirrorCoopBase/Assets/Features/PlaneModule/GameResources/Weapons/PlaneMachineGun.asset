@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b605cd8debde17c4994371d03cc65001, type: 3}
+  m_Name: PlaneMachineGun
+  m_EditorClassIdentifier: 
+  _id: plane-machine-gun
+  _displayName: Plane machine gun
+  _shotsPerSecond: 20
+  _damagePerHit: 15
+  _damageUpgrade: {fileID: 0}
+  _rangeMeters: 400
+  _beamUpgrade: {fileID: 0}
+  _beamFromMeters: 0
+  _beamPlainDamageShare: 1
+  _fireMode:
+    rid: 3002219236546576460
+  _delivery:
+    rid: 3002219236546576461
+  _hitEffects:
+  - rid: 3002219236546576462
+  _feelProfile: {fileID: 11400000, guid: 9a7d3bbeb763a44468073231bad56a9a, type: 2}
+  _magazineCapacity: 0
+  _reloadSeconds: 0
+  _impactPushSpeed: 0
+  _impactKnockdownSeconds: 0
+  _landingBreakSpeed: 0
+  _landingBreakUpgrade: {fileID: 0}
+  _durabilitySharePerHit: 0
+  _crushUpgrade: {fileID: 0}
+  _ricochetUpgrade: {fileID: 0}
+  _ricochetSplitUpgrade: {fileID: 0}
+  _airPerCrushingHit: 0
+  _plainDamageShare: 1
+  _projectile: {fileID: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: 3002219236546576460
+      type: {class: AutoFireModeDefinition, ns: Features.WeaponModule.Scripts.Parts.FireModes, asm: Features.WeaponModule}
+      data:
+        _spinUpSeconds: 0.1
+        _spinDownSeconds: 0.4
+    - rid: 3002219236546576461
+      type: {class: HitscanDeliveryDefinition, ns: Features.WeaponModule.Scripts.Parts.Delivery, asm: Features.WeaponModule}
+      data:
+        _spreadDegrees: 0.35
+        _hitLayers:
+          serializedVersion: 2
+          m_Bits: 833
+    - rid: 3002219236546576462
+      type: {class: DamageHitEffect, ns: Features.WeaponModule.Scripts.Parts.Effects, asm: Features.WeaponModule}
+      data: 

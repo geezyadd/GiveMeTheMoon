@@ -123,6 +123,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             PlayerLifeModelInstaller.Install(Container);
             Container.Bind<Features.PlayerLifeModule.Scripts.PlayerRespawnModel>().AsSingle();
             Container.Bind<Features.DiveModule.DiveFirstFlightModel>().AsSingle();
+            Container.Bind<Features.DiveModule.DiveWantedItemModel>().AsSingle();
             Container.Bind<Features.DiveModule.Backdrop.DiveBackdropLightModel>().AsSingle();
             Container.Bind<Features.DiveModule.Death.DiveCrystalDropsModel>().AsSingle();
             PlayerHandModelInstaller.Install(Container);
@@ -135,6 +136,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.UpgradeModule.UpgradeRunModel>().AsSingle();
             Container.Bind<Features.UpgradeModule.OwnUpgradesModel>().AsSingle();
             Container.Bind<Features.AbilityModule.LocalAbilitiesModel>().AsSingle();
+            Container.Bind<Features.GrappleModule.GrappleButtonClaim>().AsSingle();
+            Container.Bind<Features.PlaneModule.LocalPlaneSkillModel>().AsSingle();
             Features.DiveModule.Generated.PlayerCrystalsModelInstaller.Install(Container);
             PlayerProfileModelInstaller.Install(Container);
             PlayerVoiceModelInstaller.Install(Container);
@@ -171,6 +174,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.AutoExposureModule.AutoExposureModel>().AsSingle();
             Container.Bind<Features.RockFocusModule.RockFocusModel>().AsSingle();
             Container.Bind<Features.DioramaModule.Stand.DioramaStandsModel>().AsSingle();
+            Container.Bind<Features.NewYearModule.NewYearModel>().AsSingle();
             Container.Bind<ConstellationRevealModel>().AsSingle();
             Container.Bind<ConstellationSkyYawModel>().AsSingle();
             ConstellationSkyModelInstaller.Install(Container);

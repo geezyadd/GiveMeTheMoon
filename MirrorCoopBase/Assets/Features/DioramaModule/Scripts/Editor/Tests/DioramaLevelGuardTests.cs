@@ -11,7 +11,7 @@ namespace Features.DioramaModule.Editor.Tests {
     [TestFixture("Assets/Features/DioramaModule/GameResources/Prefabs/DioramaMaze.prefab")]
     [TestFixture("Assets/Features/DioramaModule/GameResources/Prefabs/DioramaClaw.prefab")]
     public sealed class DioramaLevelGuardTests {
-        private static readonly HashSet<string> OPTIONAL = new() { "_openAfter", "_tour", "_collider", "_visit" };
+        private static readonly HashSet<string> OPTIONAL = new() { "_openAfter", "_tour", "_collider", "_visit", "_stand", "_console", "_cartridge", "_progress" };
 
         private readonly string _path;
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Features.DiveModule;
 using Features.DiveModule.Death;
 using Features.DiveModule.FarRocks;
+using Features.DroneModule.Flight;
 using Features.ShopModule.Scripts.Core;
 using Features.UpgradeModule;
 using Mirror;
@@ -38,6 +39,17 @@ namespace Features.DroneModule {
         [SerializeField, Min(1f)] private float _searchMeters = 140f;
         [Tooltip("Seconds between a drill drone's strikes.")]
         [SerializeField, Min(0.05f)] private float _drillSeconds = 0.4f;
+        [Header("Places in the air over home")]
+        [Tooltip("New drones appear this high over home, clear of the station, metres.")]
+        [SerializeField, Min(0f)] private float _spawnHeight = 11f;
+        [Tooltip("The drill drones with nothing to do hang about this high over home, metres.")]
+        [SerializeField, Min(0f)] private float _drillIdleHeight = 12f;
+        [Tooltip("The collectors with nothing to do hang about this high over home, metres.")]
+        [SerializeField, Min(0f)] private float _collectorIdleHeight = 8.5f;
+        [Tooltip("The collectors sell from this high over the trader, clear of the trader's shop, metres.")]
+        [SerializeField, Min(0f)] private float _sellHeight = 7f;
+        [Header("Flight")]
+        [SerializeField] private DroneFlightSettings _flight = new();
 
         private readonly List<DiveDrone> _drills = new();
         private readonly List<DiveDrone> _collectors = new();
@@ -45,13 +57,16 @@ namespace Features.DroneModule {
         private DiveRockRegistry _rocks;
         private DiveFarRockWaker _farRocks;
         private ICrewWalletBindingModel _wallet;
+        private DroneObstacles _obstacles;
 
         public DroneTargetClaims Claims { get; } = new();
         public DiveRockRegistry Rocks => _rocks;
         public DiveFarRockWaker FarRocks => _farRocks;
         public IReadOnlyList<DiveCrystalDrop> Drops => _droppedCrystals.Drops;
         public Vector3 Home => _home.position;
-        public Vector3 Trader => _trader.position;
+        public Vector3 DrillIdlePoint => Home + Vector3.up * _drillIdleHeight;
+        public Vector3 CollectorIdlePoint => Home + Vector3.up * _collectorIdleHeight;
+        public Vector3 SellPoint => _trader.position + Vector3.up * _sellHeight;
         public float SearchMeters => _searchMeters;
         public float DrillDamage => ValueOf(_drillDamageUpgrade);
         public float DrillSeconds => _drillSeconds;
@@ -61,12 +76,18 @@ namespace Features.DroneModule {
 
         [Inject]
         private void InjectDependencies(OwnUpgradesModel upgrades, DiveRockRegistry rocks, ICrewWalletBindingModel wallet,
-            DiveFarRockWaker farRocks) {
+            DiveFarRockWaker farRocks, DiveFarRockModel farRockModel) {
+            _obstacles = new DroneObstacles(farRockModel, _flight.Solid);
             _farRocks = farRocks;
             _upgrades = upgrades;
             _rocks = rocks;
             _wallet = wallet;
         }
+
+        // No drone gets to it now: all leave it alone for a while.
+        [Server]
+        public void ServerLeaveAlone(object target) =>
+            Claims.LeaveAlone(target, _flight.UnreachableSeconds);
 
         [Server]
         public int ServerTakeDrop(int dropId, int room, uint takerNetId, out long worth) =>
@@ -95,7 +116,9 @@ namespace Features.DroneModule {
         private void Keep(List<DiveDrone> drones, DiveDrone prefab, int count) {
             drones.RemoveAll(drone => drone == null);
             while (drones.Count < count && prefab != null) {
-                DiveDrone drone = Instantiate(prefab, Home + Random.insideUnitSphere * 3f + Vector3.up * 4f, Quaternion.identity);
+                DiveDrone drone = Instantiate(prefab, Home + Vector3.up * _spawnHeight + Random.insideUnitSphere * 2f,
+                    Quaternion.identity);
+                drone.ServerSetFlight(_obstacles, _flight);
                 // Before the spawn: the brain is built in OnStartServer and asks the hangar.
                 drone.GetComponent<IDroneHangarUser>().ServerSetHangar(this);
                 NetworkServer.Spawn(drone.gameObject);

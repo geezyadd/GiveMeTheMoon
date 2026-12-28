@@ -6,6 +6,9 @@ namespace Features.ShopModule.Scripts.Core {
         // Shop nodes of a higher tier are hidden.
         public int OpenTier { get; }
 
+        // How many blueprints the crew has found: nodes that wait for a later one are hidden.
+        public int Blueprints { get; }
+
         // Nodes of a tier past this one were opened during the run: they are new until a player looks at them.
         public int StartTier { get; }
 

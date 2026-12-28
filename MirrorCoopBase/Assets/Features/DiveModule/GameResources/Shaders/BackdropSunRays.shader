@@ -48,6 +48,17 @@ Shader "Features/DiveModule/BackdropSunRays" {
             // Fewer leave a grain in the shadows.
             #define STEPS 80
 
+            // The open black holes (DiveBlackHoleShaderFeed, the same arrays as BlackHole.shader): they swallow this light.
+            #define MAX_HOLES 8
+            // Lengths in the hole's own radii: all the light is gone up to the first, all of it is there from the second.
+            #define HOLE_SWALLOWS 3.2
+            #define HOLE_LEAVES 8.0
+            // The sphere's radius in horizon radii, _Reach of BlackHole.mat.
+            #define HOLE_REACH 12.0
+            int _DiveHoleCount;
+            float4 _DiveHoleSphere[MAX_HOLES];
+            float4 _DiveHoleStage[MAX_HOLES];
+
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 half4 _CoreColor;
@@ -157,6 +168,22 @@ Shader "Features/DiveModule/BackdropSunRays" {
                 return lerp(1.0, rays, _RayContrast * smoothstep(0.0, _CoreSize * 2.0, angle));
             }
 
+            // 0 where the light would lie over a hole and wash its shadow and disc out; it dies toward the hole softly.
+            float PastHoles(float3 way, float distance) {
+                float left = 1.0;
+                for (int i = 0; i < min(_DiveHoleCount, MAX_HOLES); i++) {
+                    float3 toHole = _DiveHoleSphere[i].xyz - _WorldSpaceCameraPos;
+                    float middle = dot(toHole, way);
+                    if (middle <= 0.0 || middle > distance)
+                        continue;
+
+                    float core = _DiveHoleSphere[i].w / HOLE_REACH * max(_DiveHoleStage[i].x, 0.0001);
+                    left *= smoothstep(HOLE_SWALLOWS, HOLE_LEAVES, length(toHole - way * middle) / core);
+                }
+
+                return left;
+            }
+
             half4 Frag(Varyings input) : SV_Target {
                 float3 sun = normalize(_MainLightPosition.xyz);
                 float2 uv = GetNormalizedScreenSpaceUV(input.positionCS);
@@ -165,6 +192,7 @@ Shader "Features/DiveModule/BackdropSunRays" {
                 float3 way = seen / distance;
                 float angle = degrees(acos(clamp(dot(way, sun), -1.0, 1.0)));
                 float far = smoothstep(_Start, _Full, distance);
+                far *= PastHoles(way, distance);
                 if (far <= 0.0)
                     discard;
 

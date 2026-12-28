@@ -44,6 +44,7 @@ namespace Features.DiveModule.BlackHole {
         private readonly List<DiveBlackHoleCatch> _catches = new();
         // The rocks some hole holds: two holes never lead the same one.
         private readonly HashSet<Rigidbody> _taken = new();
+        private readonly DiveBlackHoleShaderFeed _shaderFeed = new();
         private IExplosionService _explosions;
         private DiveRockRegistry _rocks;
         private FarRocks.DiveFarRockWaker _farRocks;
@@ -139,8 +140,16 @@ namespace Features.DiveModule.BlackHole {
 
         [ClientRpc]
         private void RpcOpen(Vector3 center, float openSeconds, float size) {
-            if (_viewPrefab != null)
-                Instantiate(_viewPrefab, center, Quaternion.identity).GetComponent<DiveBlackHoleView>().Open(openSeconds, size);
+            if (_viewPrefab == null)
+                return;
+
+            DiveBlackHoleView view = Instantiate(_viewPrefab, center, Quaternion.identity).GetComponent<DiveBlackHoleView>();
+            view.Open(openSeconds, size);
+            _shaderFeed.Add(view);
         }
+
+        // After the views' own Update.
+        private void LateUpdate() =>
+            _shaderFeed.Push();
     }
 }

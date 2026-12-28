@@ -25,6 +25,9 @@ namespace Features.ShopModule.Scripts.Configurations {
         [Tooltip("The crew's level that opens the node in a dive: it stays hidden until the crew has the experience for it " +
             "(DiveProgress). 0: there from the start.")]
         [SerializeField, Min(0)] private int _tier;
+        [Tooltip("The node stays hidden until the crew has found this many blueprints in a dive (the prizes of the television's " +
+            "mini-games). 0: needs none.")]
+        [SerializeField, Min(0)] private int _blueprint;
 
         public HandWeaponDefinition HandWeapon => _handWeapon;
         public UpgradeDefinition Upgrade => _upgrade;
@@ -35,6 +38,10 @@ namespace Features.ShopModule.Scripts.Configurations {
         public IReadOnlyList<int> OpensAfter => _opensAfter;
         public bool IsHandWeapon => _handWeapon != null;
         public int Tier => _tier;
+        public int Blueprint => _blueprint;
+
+        public bool IsInStock(int openTier, int blueprints) =>
+            _tier <= openTier && _blueprint <= blueprints;
 
         public bool SellsUpgrade(UpgradeDefinition upgrade) =>
             IsHandWeapon == false && _upgrade != null && _upgrade.Id == upgrade.Id;

@@ -1,14 +1,16 @@
 using UnityEngine;
 
 namespace Features.AbilityModule.UI {
-    // The ability slots at the bottom left of the HUD, one per key.
+    // The ability slots at the bottom left of the HUD, one per key. Only the shown ones take a place in the row, which other
+    // skills' tiles (the plane's) stand in too.
     public sealed class AbilitiesView : AbilitiesViewBase {
-        [SerializeField] private GameObject _content;
         [Tooltip("By slot, left to right.")]
         [SerializeField] private AbilitySlotView[] _slots;
 
-        public override void SetShown(bool isShown) =>
-            _content.SetActive(isShown);
+        public override void SetShown(bool isShown) {
+            foreach (AbilitySlotView slot in _slots)
+                slot.SetShown(isShown);
+        }
 
         public override void SetKey(int slot, string key) =>
             _slots[slot].SetKey(key);

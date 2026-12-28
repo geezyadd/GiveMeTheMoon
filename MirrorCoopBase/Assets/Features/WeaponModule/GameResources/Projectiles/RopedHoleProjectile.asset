@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: RopedHoleProjectile
   m_EditorClassIdentifier: 
   _prefab: {fileID: 1865040245315049680, guid: 8bc5aa8d759f415d8e96b11c01a55432, type: 3}
-  _speed: 18
+  _speed: 75
   _usesGravity: 0
-  _lifetimeSeconds: 1.5
+  _lifetimeSeconds: 0.6
   _explodesOnImpact: 1
   _explodesOnBodyImpact: 1
   _explosion: {fileID: 11400000, guid: bb80ad88cf4741d58d9655031bf2753e, type: 2}

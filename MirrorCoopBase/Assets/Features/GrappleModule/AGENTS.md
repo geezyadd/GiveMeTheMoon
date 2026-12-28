@@ -36,7 +36,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (with `PullTime`, network time, so every peer reels the same)
   (`SyncVar`: hooked, the target's net id or none, the point in the target's local space or the world, the length), so a
   late joiner sees every rope. `Origin` = the driven body's position + `Origin Height`.
-- `PlayerGrappleInput` (on `DummyPlayer`; owner only): listens to the `HandHold` input action (the right mouse button;
+- `PlayerGrappleInput` (on `DummyPlayer`; owner only; it leaves presses alone while something else holds `GrappleButtonClaim`: an aimed ability is called off with this button): listens to the `HandHold` input action (the right mouse button;
   the generated input is not renamed) and the `Jump` action (Space: on a rock, `TryJumpOff`; elsewhere it is the
   movement's and the backpack's); a press is refused while the controls are blocked or the cursor is free. **Every hook takes a
   press of its own** (since 2026-12-20: a held button used to hook whatever the crosshair found once the rock broke, and
@@ -60,6 +60,11 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   the reach the same way. The rope pulls only the hooking player (another player is a fixed point for `GrapplePull`). The
   server refuses a dead player as a target, and `GrappleDeathRelease` lets go of a rope whose player target died
   (`target_died` in the run log): it would drag its owner to the platform after the body.
+- **What a player rides (`RopeHandle`, since 2026-12-27; PlaneModule's plane)**: it is no network object, so a rope that hits it is
+  hooked to its rider, and while they ride (`PlayerGrapple.Handle`, set on every peer) it holds the handle's point and reels in
+  to its `Tow Length` at its `Reel Speed`. Only the hooking player is pulled. When the ride ends the rope lets go
+  (`handle_gone`), or it would jump to the rider's body. Stretched `Tear Stretch` (25 m) past its
+  length the rope tears: a player stuck behind a rock was shot out at 100 m/s. The server allows its `Reach Slack` more: it is large and fast.
 - `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass,
   times the player's backpack; the rope upgrade no longer pulls harder (since 2026-12-20)
   and the puller's backpack `PullMultiplier` (since 2026-12-15, [BackpackModule](../BackpackModule/AGENTS.md), not sold now);
@@ -126,9 +131,11 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   `Walk Send Seconds` 0.1 s (`CmdWalk`, the owner's word) and syncs it. Every peer puts the walk into
   `SurfaceStance.Walk` for the animation (a copy measures how the point moves). The view stays
   level (`Walk Turns View` off since 2026-12-19: turning with the player made the user dizzy; on, it turns from the first
-  step over `Plant View Turn Seconds`). So a held key keeps going round the rock, its direction is taken from the screen
-  when the first key goes down and then follows the surface and the view's turns (`RockWalkFrame`, pure): read from the
-  screen every step, W got stuck where the view looks away from the surface. The camera goes through
+  step over `Plant View Turn Seconds`). So a held key keeps going round the rock (`RockWalkFrame`, pure): each key takes its
+  direction from the screen as it goes down, then every step follows the surface and the view's turns and is drawn back to
+  the screen's direction (`Walk Screen Follow Seconds` 0.15, since 2026-12-28; before, it was read once until all the keys
+  were up, and a long walk gathered an error). Only read from the screen every step, W got stuck where the view looks away
+  from the surface: there it is not drawn, and past it W keeps going, now against the screen's forward, until pressed anew. The camera goes through
   the rock freely; the rock breaks into dots there (CameraModule's view fade, 2026-12-21). No jump on the rock; the craters in a rock's mesh are not in its convex
   collider, so the feet hang over them.
 - **The planet's remains are rocks to stand on too (since 2026-12-26)**: the huge still rocks of `DivePlanetRemains` have no network
@@ -240,4 +247,4 @@ body on the reel, and checking how the ignore is put back when the plant ends.
 `Features.GrappleModule.Editor.Tests`: `VaultPathTests` (over the crest to the end, never back, its speed can always be braked), `GrappleLineMotionTests` (the first throw's points are finite: they were NaN until 2026-12-19, which logged bursts of "Invalid AABB" / `IsFinite` errors), `GrappleMissMotionTests` (out, hangs, back), `GrappleRopeTests` (slack rope, the stretch pull, no push while shortening, the
 cap, a close hook keeps its length, a far one reels in at the speed and stops at the reeled length, the minimum length,
 `RockWalkTests` (the keys on a floor, a wall and under a rock, a direction wherever the view looks, all the way round a
-cube with no jump of the normal, a held key going round under a level view and turning with the view), `GrapplePlantTests` (the hold's spring, damping on the rock's speed and cap; the turn to a side and an under normal and back), reduced mass of a fixed point and of equal masses).
+cube with no jump of the normal, a held key going round under a level view, turning with the view, and staying on the screen's direction on a long walk; a key pressed while another is held), `GrapplePlantTests` (the hold's spring, damping on the rock's speed and cap; the turn to a side and an under normal and back), reduced mass of a fixed point and of equal masses).

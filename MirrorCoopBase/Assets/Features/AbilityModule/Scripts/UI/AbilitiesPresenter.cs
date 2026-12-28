@@ -11,7 +11,7 @@ namespace Features.AbilityModule.UI {
     // The local player's ability slots: what they bought, in the look of its shop tile, and its cooldown. Shown only in a
     // run, where things can be bought, and not while the actions are locked.
     public sealed class AbilitiesPresenter : PresenterBehaviour<AbilitiesViewBase> {
-        private static readonly HintInput[] KEYS = { HintInput.Ability1, HintInput.Ability2, HintInput.Ability3 };
+        private static readonly HintInput[] KEYS = { HintInput.Ability1, HintInput.Ability2 };
 
         private readonly ShopCatalog _shopCatalog;
         private readonly OwnUpgradesModel _ownUpgrades;

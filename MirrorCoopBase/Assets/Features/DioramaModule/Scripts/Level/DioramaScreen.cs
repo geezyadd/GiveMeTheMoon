@@ -1,4 +1,5 @@
 using Features.CameraModule.Scripts.Services;
+using Features.DioramaModule.Stand;
 using UnityEngine;
 using Zenject;
 
@@ -9,6 +10,7 @@ namespace Features.DioramaModule.Level {
         private const int SAMPLES = 4;
 
         private static readonly int PICTURE = Shader.PropertyToID("_BaseMap");
+        private static readonly int POWER = Shader.PropertyToID("_Power");
 
         [SerializeField] private DioramaSeam _seam;
         [Tooltip("Stands in the level, off by default.")]
@@ -16,9 +18,17 @@ namespace Features.DioramaModule.Level {
         [SerializeField] private Renderer _glass;
         [SerializeField, Min(1f)] private float _seenDistance = 25f;
         [SerializeField, Min(64)] private int _pictureHeight = 900;
+        [Tooltip("The tube is off while this stand's level is off. Empty = never.")]
+        [SerializeField] private DioramaStand _stand;
+        [Tooltip("How long the tube takes to open once the level is on.")]
+        [SerializeField, Min(0.01f)] private float _switchSeconds = 0.7f;
 
         private IGameCameraService _cameras;
         private RenderTexture _picture;
+        private MaterialPropertyBlock _block;
+        private float _power;
+
+        private bool IsLevelOn => _stand == null || _stand.IsLevelOn;
 
         [Inject]
         private void InjectDependencies(IGameCameraService cameras) =>
@@ -28,17 +38,21 @@ namespace Features.DioramaModule.Level {
             Vector2 size = _seam.GlassSize;
             int width = Mathf.RoundToInt(_pictureHeight * size.x / size.y);
             _picture = new RenderTexture(width, _pictureHeight, DEPTH_BITS, RenderTextureFormat.DefaultHDR) {
-                antiAliasing = SAMPLES
+                antiAliasing = SAMPLES,
+                // The tube's glow is read from the blurred levels.
+                useMipMap = true
             };
             _camera.targetTexture = _picture;
-            var block = new MaterialPropertyBlock();
-            block.SetTexture(PICTURE, _picture);
-            _glass.SetPropertyBlock(block);
+            _block = new MaterialPropertyBlock();
+            _block.SetTexture(PICTURE, _picture);
+            _power = IsLevelOn ? 1f : 0f;
+            ShowPower();
         }
 
         private void LateUpdate() {
+            Switch();
             Camera view = _cameras.OutputCamera;
-            bool isOn = view != null && IsSeenFrom(view.transform.position);
+            bool isOn = view != null && IsLevelOn && IsSeenFrom(view.transform.position);
             _camera.enabled = isOn;
             if (isOn == false)
                 return;
@@ -46,6 +60,20 @@ namespace Features.DioramaModule.Level {
             Pose pose = _seam.LevelPose;
             _camera.transform.SetPositionAndRotation(pose.position, pose.rotation);
             _camera.fieldOfView = _seam.GetPaintFieldOfView(view.aspect);
+        }
+
+        private void Switch() {
+            float wanted = IsLevelOn ? 1f : 0f;
+            if (_power == wanted)
+                return;
+
+            _power = Mathf.MoveTowards(_power, wanted, Time.deltaTime / _switchSeconds);
+            ShowPower();
+        }
+
+        private void ShowPower() {
+            _block.SetFloat(POWER, _power);
+            _glass.SetPropertyBlock(_block);
         }
 
         private void OnDestroy() {

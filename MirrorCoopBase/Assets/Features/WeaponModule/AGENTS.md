@@ -55,12 +55,17 @@ Runs on Mirror and on Unity physics (no projectile physics of its own, on purpos
   `ExplosionPreset`, prewarm count), `Projectile` (a Rigidbody flown by Unity physics; ignores the shooter's body and the weapon's
   colliders, `WeaponHolderColliders`), `ProjectilePool` (one `ProjectilePrefabPool` per prefab, a `PoolBase` from
   PoolModule; every projectile of the `WeaponCatalog` is prewarmed at start; no maximum, so a projectile in flight is
-  never taken back and the pool grows instead; rebuilt when its root went away with a scene), `ProjectileLifetimeSystem` (`IFixedTickable`), `ProjectileSpawner`. The **server's**
+  never taken back and the pool grows instead; a reused projectile's trails are cleared on launch, or they would start where it ended before; rebuilt when its root went away with a scene), `ProjectileLifetimeSystem` (`IFixedTickable`), `ProjectileSpawner`. The **server's**
   projectile is the real one: where it ends, `IExplosionService.ServerExplode(..., showsEffect: false)` sets off the
   wave on every peer and `RpcProjectileEnded` ends the other peers' copies (a copy flies from the same launch). Every
   projectile that ends on a peer, the server's or a copy (by itself or by that message), plays the explosion's look
   there by itself (`IExplosionEffects`: the air explosion and the screen shake); the look never goes over the network. Projectile
   id = holder netId << 16 | shot sequence, the same on the owner and the server.
+- **A projectile that goes off at a chosen distance** (since 2026-12-27, the abilities): `ProjectileFlight` trims the speed so that
+  a whole number of physics steps ends there; the spawner takes its lifetime instead of the definition's.
+- **The abilities' orbs** (`BlackHoleOrb`, `RopedHoleOrb`, `BindingBombOrb`; 75 m/s for 0.6 s = 45 m, was 18 m/s for 1.5 s = 27 m): a
+  dark core in a boiling skin (`AbilityOrb.shader`) and a `ProjectileTail`: a hot trail, thin strands winding round it
+  (`AbilityTrail.shader`) and sparks. The tail stays behind and fades when the orb goes off, instead of vanishing with it.
 - Data rules: a weapon with a projectile needs no hit effect (`WeaponCatalogValidator`, `WeaponCatalogGuardTests`).
 
 ## Hand weapons now (lobby, `WeaponRack` row at x -3.5..-1.1, z 1.5)

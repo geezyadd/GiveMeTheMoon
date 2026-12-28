@@ -255,22 +255,33 @@ namespace Features.CameraModule.Scripts.Services {
                 BlendTo(previousId, 0f);
         }
 
-        public void BeginShipView(Transform anchor) {
+        public void BeginShipView(Transform anchor) =>
+            BeginShipView(anchor, Vector3.back * _catalog.ShipViewDistance, _catalog.ShipViewStartPitch, false);
+
+        public void BeginShipView(Transform anchor, Vector3 eyeOffset, float startPitch, bool goesOverTheTop,
+            float blendSeconds = 0f) {
             if (anchor == null || _model.TryGet(CameraIds.ShipCamera, out GameCamera shipCamera) == false)
                 return;
 
+            _model.ShipViewEyeOffset = eyeOffset;
+            _model.IsShipViewOverTheTop = goesOverTheTop;
+            _model.ShipViewRoll = 0f;
+            _model.ShipViewStartPitch = startPitch;
             EnsureShipViewPivot();
             if (_model.IsShipView == false && ActiveId != CameraIds.ShipCamera)
                 _model.CameraIdBeforeShipView = ActiveId;
 
             _model.ShipViewAnchor = anchor;
             ApplyBinding(shipCamera);
-            BlendTo(CameraIds.ShipCamera, 0f);
+            BlendTo(CameraIds.ShipCamera, blendSeconds);
         }
 
-        // Both ways are a cut: the caller hides it (the helm covers it with the black screen). A pivot gone with its ship
+        // With no blend time both ways are a cut: the caller hides it (the helm covers it with the black screen). A pivot gone with its ship
         // is made again for the next view. A camera chosen meanwhile (a dead player's) is left alone.
-        public void EndShipView() {
+        public void RollShipView(float degrees) =>
+            _model.ShipViewRoll = degrees;
+
+        public void EndShipView(float blendSeconds = 0f) {
             if (ReferenceEquals(_model.ShipViewAnchor, null))
                 return;
 
@@ -278,7 +289,7 @@ namespace Features.CameraModule.Scripts.Services {
             string previousId = _model.CameraIdBeforeShipView;
             _model.CameraIdBeforeShipView = null;
             if (ActiveId == CameraIds.ShipCamera)
-                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId, 0f);
+                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId, blendSeconds);
         }
 
         private void SpawnIdleCameras() {
@@ -393,7 +404,7 @@ namespace Features.CameraModule.Scripts.Services {
         }
 
         private void PlaceShipViewEye() =>
-            _model.ShipViewEye.SetLocalPositionAndRotation(Vector3.back * _catalog.ShipViewDistance, Quaternion.identity);
+            _model.ShipViewEye.SetLocalPositionAndRotation(_model.ShipViewEyeOffset, Quaternion.identity);
 
         private void ReturnLookPivotToRoot() {
             Transform pivot = _model.LookPivot;

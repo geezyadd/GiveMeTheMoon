@@ -13,15 +13,13 @@ namespace Features.ShopModule.Scripts.Configurations {
 
         public IReadOnlyList<ShopTreeNode> Nodes => _nodes;
 
-        // The level of the crew that opens the first of its nodes.
-        public int FirstTier {
-            get {
-                int first = int.MaxValue;
-                foreach (ShopTreeNode node in _nodes)
-                    first = Mathf.Min(first, node.Tier);
+        // Whether it has anything to show at the crew's level with the blueprints they found.
+        public bool HasStock(int openTier, int blueprints) {
+            foreach (ShopTreeNode node in _nodes)
+                if (node.IsInStock(openTier, blueprints))
+                    return true;
 
-                return first;
-            }
+            return false;
         }
 
         public bool SellsHandWeapon(HandWeaponDefinition handWeapon) {

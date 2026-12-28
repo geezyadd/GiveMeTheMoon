@@ -1,5 +1,6 @@
 using System;
 using Features.AudioModule;
+using Features.MvpModule;
 using Features.OxygenModule.Scripts.Generated;
 using Features.PlayerLifeModule.Scripts;
 using UnityEngine;
@@ -8,12 +9,13 @@ using Object = UnityEngine.Object;
 
 namespace Features.OxygenModule.Scripts {
     // The local player sees and hears the air running out: the view goes dark (AirLossRule), the heart beats, silent
-    // once they are dead and black a moment later (their limp body is seen first; at once after a faint) until they are back, and clears again. Only where the dead come back by themselves: elsewhere they watch the others.
+    // once they are dead and black a moment later (their limp body is seen first; at once after a faint) until they are back, and clears again. The HUD, drawn over the darkened picture, fades with it. Only where the dead come back by themselves: elsewhere they watch the others.
     public sealed class AirLossSystem : ITickable, IDisposable {
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
         private readonly PlayerRespawnModel _respawnModel;
         private readonly OxygenConfiguration _configuration;
         private readonly AirLossHeart _heart;
+        private readonly HudVisibilityModel _hudVisibility;
 
         private PlayerLifeBody _body;
         private PlayerOxygen _oxygen;
@@ -24,7 +26,8 @@ namespace Features.OxygenModule.Scripts {
         private float _faintedSeconds;
 
         public AirLossSystem(IPlayerBodyRegistry playerBodyRegistry, PlayerRespawnModel respawnModel,
-            OxygenConfiguration configuration, IAudioService audioService) {
+            OxygenConfiguration configuration, IAudioService audioService, HudVisibilityModel hudVisibility) {
+            _hudVisibility = hudVisibility;
             _heart = new AirLossHeart(audioService, configuration.HeartSound);
             _playerBodyRegistry = playerBodyRegistry;
             _respawnModel = respawnModel;
@@ -33,6 +36,7 @@ namespace Features.OxygenModule.Scripts {
 
         public void Dispose() {
             _heart.Dispose();
+            _hudVisibility.Darkness = 0f;
             if (_view != null)
                 Object.Destroy(_view.gameObject);
         }
@@ -54,6 +58,7 @@ namespace Features.OxygenModule.Scripts {
             }
 
             _view.Show(_edges, _blackout);
+            _hudVisibility.Darkness = _blackout;
         }
 
         private void ReadWanted(out float edges, out float blackout, out bool isDead) {

@@ -10,25 +10,31 @@ namespace Features.DiveModule.Progress.Generated {
         public int OpenTier { get; private set; }
         public int Earned { get; private set; }
         public int Experience { get; private set; }
+        public int Blueprints { get; private set; }
 
         public event Action OnOpenTierChanged;
         public event Action OnEarnedChanged;
         public event Action OnExperienceChanged;
+        public event Action OnBlueprintsChanged;
 
         internal void ApplyState(DiveProgressState state) {
             bool openTierChanged = EqualityComparer<int>.Default.Equals(OpenTier, state.OpenTier) == false;
             bool earnedChanged = EqualityComparer<int>.Default.Equals(Earned, state.Earned) == false;
             bool experienceChanged = EqualityComparer<int>.Default.Equals(Experience, state.Experience) == false;
+            bool blueprintsChanged = EqualityComparer<int>.Default.Equals(Blueprints, state.Blueprints) == false;
             OpenTier = state.OpenTier;
             Earned = state.Earned;
             Experience = state.Experience;
+            Blueprints = state.Blueprints;
             if (openTierChanged)
                 OnOpenTierChanged?.Invoke();
             if (earnedChanged)
                 OnEarnedChanged?.Invoke();
             if (experienceChanged)
                 OnExperienceChanged?.Invoke();
-            if (openTierChanged || earnedChanged || experienceChanged)
+            if (blueprintsChanged)
+                OnBlueprintsChanged?.Invoke();
+            if (openTierChanged || earnedChanged || experienceChanged || blueprintsChanged)
                 RaiseChanged();
         }
     }

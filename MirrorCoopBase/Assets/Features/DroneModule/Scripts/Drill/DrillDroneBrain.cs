@@ -1,5 +1,6 @@
 using Features.BehaviourTreeModule;
 using Features.DiveModule;
+using Features.DroneModule.Flight;
 using UnityEngine;
 
 namespace Features.DroneModule.Drill {
@@ -51,7 +52,15 @@ namespace Features.DroneModule.Drill {
                 return Fail();
 
             _rock.Rest.ServerKeepAwake(KEEP_AWAKE_SECONDS);
-            return _drone.FlyTo(_rock.transform.position, ReachOf(_rock), deltaTime) ? BtStatus.Success : BtStatus.Running;
+            switch (_drone.FlyTo(TargetAt(_rock), deltaTime)) {
+                case DroneFlightState.Arrived:
+                    return BtStatus.Success;
+                case DroneFlightState.Unreachable:
+                    _hangar.ServerLeaveAlone(_rock);
+                    return Fail();
+                default:
+                    return BtStatus.Running;
+            }
         }
 
         public BtStatus DrillRock(float deltaTime) {
@@ -62,9 +71,17 @@ namespace Features.DroneModule.Drill {
             }
 
             _rock.Rest.ServerKeepAwake(KEEP_AWAKE_SECONDS);
-            Vector3 point = _rock.transform.position;
-            _drone.FlyTo(point, ReachOf(_rock), deltaTime);
-            _drone.ServerShowWork(true, point);
+            // It has drifted out of reach or behind another rock: after it, with the laser off.
+            DroneFlightState flight = _drone.FlyTo(TargetAt(_rock), deltaTime);
+            _drone.ServerShowWork(flight == DroneFlightState.Arrived, _rock.transform.position);
+            if (flight == DroneFlightState.Unreachable) {
+                _hangar.ServerLeaveAlone(_rock);
+                return Fail();
+            }
+
+            if (flight == DroneFlightState.Flying)
+                return BtStatus.Running;
+
             _untilStrike -= deltaTime;
             if (_untilStrike <= 0f) {
                 _untilStrike = _hangar.DrillSeconds;
@@ -76,7 +93,7 @@ namespace Features.DroneModule.Drill {
 
         public BtStatus Idle(float deltaTime) {
             _drone.ServerShowWork(false, default);
-            _drone.Hover(_hangar.Home + Vector3.up * 6f, 8f, deltaTime);
+            _drone.Hover(_hangar.DrillIdlePoint, 8f, deltaTime);
             return BtStatus.Running;
         }
 
@@ -93,9 +110,10 @@ namespace Features.DroneModule.Drill {
             _rock = null;
         }
 
-        private static float ReachOf(DiveAsteroidHealth rock) {
+        private static DroneTarget TargetAt(DiveAsteroidHealth rock) {
             Vector3 scale = rock.transform.lossyScale;
-            return Mathf.Max(scale.x, Mathf.Max(scale.y, scale.z)) * 0.6f + 2.5f;
+            float reach = Mathf.Max(scale.x, Mathf.Max(scale.y, scale.z)) * 0.6f + 2.5f;
+            return new DroneTarget(rock.transform.position, reach, rock.transform);
         }
     }
 }

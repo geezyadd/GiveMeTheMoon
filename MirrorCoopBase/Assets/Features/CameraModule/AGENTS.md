@@ -24,7 +24,7 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   body moves fast (its own speed, a carrier's carry taken off): from `Speed Widening Start Speed` 8 m/s to `Full Speed`
   30 m/s by up to `Speed Widening Degrees` 18 (10 at first; smoothstep), widening over `Rise Seconds` 0.2 and narrowing back over
   `Fall Seconds` 0.5 (`CameraCatalog`). It goes into `CameraFieldOfViewModel.SpeedWidening`, which
-  `CameraFieldOfViewSystem` adds to every camera's field of view; only the player's own view.
+  `CameraFieldOfViewSystem` adds to every camera's field of view; only the player's own view. `VehicleWidening` adds up with it: set by what the player flies in (PlaneModule).
 - **Speed lines** (since 2026-12-17): `CameraSpeedLines` (`Scripts/SpeedLines`, every frame) emits thin streaks while
   the local body moves fast (a carrier's carry taken off): born 6-22 m ahead along the flight and 2.5-7 m off its line
   (the middle of the view stays clear), flying back at 0.6 of the body's speed, more and brighter from 10 m/s up to
@@ -43,10 +43,12 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   shake is ScreenShakeModule's, through the Cinemachine noise of the FP / TP cameras (`CameraShaker`, bound by
   `GameCameraService` when it spawns a camera).
 
-- **Ship view:** `IGameCameraService.BeginShipView(anchor)` / `EndShipView()` (`IsShipView`): the pilot's far view of the
+- **Ship view:** `IGameCameraService.BeginShipView(anchor)` / `EndShipView()` (`IsShipView`; an overload takes its own eye offset and
+  start pitch and lets the mouse turn it all the way over the top, `OverTheTopLook`, for PlaneModule's plane; `RollShipView` leans it): the pilot's far view of the
   whole ship (`ShipHelmStation` asks for it on the seated owner's peer, around the ship's level `ShipViewAnchor`).
   `ShipCamera` stands on `ShipViewEye`, `CameraCatalog.ShipViewDistance` (35 m) behind a pivot of its own, so the
-  player's look stays as it was; the view cuts in and out (no blend: the long blend jerked), and the helm hides the cut
+  player's look stays as it was (in a view that goes over the top it follows the view, `PlayerLookToward`, so the way back is a
+  pure move; the camera blends with `IgnoreTarget`); the view cuts in and out (no blend: the long blend jerked), and the helm hides the cut
   behind `ILoadingScreenService.CoverBriefly`; the mouse turns the pivot, which starts behind the
   ship looking `ShipViewStartPitch` (20) down. A follow offset did not turn with the pitch, hence the eye. The shake
   moves the eye, the FP / TP key does nothing, and `LocalPlayerInteraction` aims at nothing (the pilot stands up with

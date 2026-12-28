@@ -52,6 +52,19 @@ namespace Features.DioramaModule.Editor.Tests {
         public void WhenTheGameStarts_ThenTheTelevisionsAreOff() =>
             Assert.IsFalse(new DioramaStandsModel().IsOn);
 
+        // The black television and its console wait for the cartridge; the level far away and the pads' labels come with it.
+        [Test]
+        public void WhenNoCartridgeIsIn_ThenTheMoatShowsAllButItsLevel() {
+            GameObject moat = AssetDatabase.LoadAssetAtPath<GameObject>(MOAT_PREFAB);
+            SerializedObject stand = new(moat.GetComponent<DioramaStand>());
+            SerializedProperty standing = stand.FindProperty("_standingParts");
+            var listed = Enumerable.Range(0, standing.arraySize).Select(i => standing.GetArrayElementAtIndex(i).objectReferenceValue);
+
+            Assert.IsNotNull(stand.FindProperty("_console").objectReferenceValue);
+            CollectionAssert.AreEquivalent(
+                moat.transform.Cast<Transform>().Where(part => part.name is not ("Level" or "PadLabels")).Select(part => part.gameObject), listed);
+        }
+
         [Test]
         public void TheTelevisionCanBeAimedAt() {
             DioramaTelevision television = _television.GetComponentInChildren<DioramaTelevision>();

@@ -48,7 +48,7 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenEveryOpenNodeIsBoughtInTurn_ThenTheWholeTreeIsBought([Values(0, 1, 2, 3)] int tab) {
+        public void WhenEveryOpenNodeIsBoughtInTurn_ThenTheWholeTreeIsBought([Values(0, 1, 2, 3, 4)] int tab) {
             ShopTreeDefinition tree = _catalog.Tabs[tab].Tree;
             for (int i = 0; i < tree.Nodes.Count; i++) {
                 List<int> open = OpenNodes(tree);
@@ -78,7 +78,7 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenTheTreeIsShown_ThenEveryNodeHasAnIconAndACellOfItsOwn([Values(0, 1, 2, 3)] int tab) {
+        public void WhenTheTreeIsShown_ThenEveryNodeHasAnIconAndACellOfItsOwn([Values(0, 1, 2, 3, 4)] int tab) {
             HashSet<UnityEngine.Vector2> cells = new();
             foreach (ShopTreeNode node in _catalog.Tabs[tab].Tree.Nodes) {
                 Assert.IsNotNull(node.Icon);
@@ -163,6 +163,7 @@ namespace Features.ShopModule.Editor.Tests {
         // Every tier open: the trees as the lobby shows them.
         private sealed class AllStock : IShopStock {
             public int OpenTier => int.MaxValue;
+            public int Blueprints => int.MaxValue;
             public int StartTier => 1;
 
             public event System.Action OnChanged {

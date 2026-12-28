@@ -61,12 +61,29 @@ namespace Features.PlayerBodyModule {
         private bool _hasState;
         private float _weight;
         private float _standingSeconds;
+        private readonly EyeGlide _glide = new();
+
+        // How far the shown eye is from its place on the capsule. Whoever takes the body over needs it to keep the view still:
+        // a held or sleeping body's eye is on its place at once.
+        public Vector3 Shift => _eye.position - _eye.parent.TransformPoint(_restLocal);
+
+        // The view goes on with this speed and eases back onto the body within the time.
+        public void GlideOn(Vector3 velocity, float seconds) =>
+            _glide.Begin(_eye.position, velocity, seconds, Time.time);
+
+        // The player was put elsewhere at once: the view goes along.
+        public void StopGlide() =>
+            _glide.Stop();
+
+        public void ShiftGlide(Vector3 delta) =>
+            _glide.Shift(delta);
 
         private void Awake() =>
             _restLocal = _eye.localPosition;
 
         private void OnDisable() {
             _eye.localPosition = _restLocal;
+            _glide.Stop();
             _hasState = false;
             _weight = 0f;
             _hasFlightEye = false;
@@ -74,6 +91,11 @@ namespace Features.PlayerBodyModule {
         }
 
         private void LateUpdate() {
+            PlaceEye();
+            _eye.position = _glide.Place(_eye.position, Time.time);
+        }
+
+        private void PlaceEye() {
             Vector3 restLocal = TiltedRestLocal();
             _eye.localPosition = restLocal;
             bool isFree = _body.IsAwake && _ragdoll != null && _ragdoll.Root != null && _movable.IsHeld == false

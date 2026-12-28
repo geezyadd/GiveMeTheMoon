@@ -60,6 +60,16 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
+        public void ThePlaneWaitsForTheFirstBlueprint() {
+            ShopTreeDefinition plane = _trees.Single(tree => tree.name == "ShopTree_Plane");
+            ShopStockNews news = new(LoadAll<ShopCatalog>().Single());
+
+            Assert.IsFalse(plane.HasStock(LastTier, 0));
+            Assert.IsTrue(plane.HasStock(_progress.StartTier, 1));
+            CollectionAssert.Contains(news.NamesOpenedByBlueprints(0, 1), "Plane");
+        }
+
+        [Test]
         public void ManyNamesAreCutShort() {
             Assert.AreEqual("Rope", DiveStockNewsText.Of(new[] { "Rope" }, 3));
             Assert.AreEqual("A, B and 2 more", DiveStockNewsText.Of(new[] { "A", "B", "C", "D" }, 2));

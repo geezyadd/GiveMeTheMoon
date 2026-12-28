@@ -21,6 +21,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 1
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 0, y: 0, z: 0}
       MinBend: -45
@@ -35,6 +36,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 1
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 1, y: 0, z: 0}
       MinBend: -20
@@ -49,6 +51,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 1
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 1, y: 0, z: 0}
       MinBend: -15
@@ -63,6 +66,7 @@ MonoBehaviour:
     FallbackLength: 0.26611176
     Hovered: 1
     HeightReference: 1
+    JointFollowsBone: 1
     Limits:
       BendAxis: {x: 1, y: 0, z: 0}
       MinBend: -40
@@ -77,6 +81,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 1, y: 0, z: 0}
       MinBend: -100
@@ -91,6 +96,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 1, y: 0, z: 0}
       MinBend: -2
@@ -105,6 +111,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 1, y: 0, z: 0}
       MinBend: -30
@@ -119,6 +126,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 1, y: 0, z: 0}
       MinBend: -100
@@ -133,6 +141,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 1, y: 0, z: 0}
       MinBend: -2
@@ -147,6 +156,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 1, y: 0, z: 0}
       MinBend: -30
@@ -161,6 +171,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 0, y: 1, z: 0}
       MinBend: -60
@@ -175,6 +186,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 0, y: 1, z: 0}
       MinBend: -2
@@ -189,6 +201,7 @@ MonoBehaviour:
     FallbackLength: 0.12095989
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 0, y: 0, z: 1}
       MinBend: -70
@@ -203,6 +216,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 0, y: -1, z: 0}
       MinBend: -60
@@ -217,6 +231,7 @@ MonoBehaviour:
     FallbackLength: 0.18143985
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 0, y: -1, z: 0}
       MinBend: -2
@@ -231,6 +246,7 @@ MonoBehaviour:
     FallbackLength: 0.12095989
     Hovered: 0
     HeightReference: 0
+    JointFollowsBone: 0
     Limits:
       BendAxis: {x: 0, y: 0, z: 1}
       MinBend: -70
@@ -247,6 +263,9 @@ MonoBehaviour:
   _poseDamping: 4
   _poseTorque: 15
   _rootSwingDamping: 100
+  _wholeTurnClosePerSecond: 10
+  _wholeTurnMaxSpin: 35
+  _wholeTurnShare: 0.4
   _maxFacingTurnDegreesPerSecond: 1000
   _stand:
     GroundMask:
@@ -256,10 +275,16 @@ MonoBehaviour:
     MinSupportMass: 500
     ProbeRadius: 0.15
     ProbeExtraLength: 0.3
+    FootGroundHoldHeight: 0.1
+    FootGroundHoldSeconds: 0.3
     StandPauseAfterJump: 0.3
     HeldSpotSpring: 4
     HeldSpotDamping: 4
     HeldSpotTolerance: 0.05
+    HeldSpotSnapDistance: 1
+    HeldFloorTolerance: 0.15
+    HeldFloorSpring: 40
+    HeldFloorDamping: 10
     StandForce: 100
     StandSmoothing: 0.25
     GroundEaseSeconds: 0.12

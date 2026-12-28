@@ -92,7 +92,8 @@ namespace Features.GrappleModule {
 
         private void Walk(Vector3 point, Vector3 normal, float deltaTime) {
             Vector2 stick = _input.IsBlocked ? Vector2.zero : _input.MoveStick;
-            Vector3 wish = _keys.Read(stick, _view.Forward, _view.Right, normal);
+            float screenShare = 1f - Mathf.Exp(-deltaTime / _configuration.WalkScreenFollowSeconds);
+            Vector3 wish = _keys.Read(stick, _view.Forward, _view.Right, normal, screenShare);
             bool isSteering = wish != Vector3.zero;
             float speed = _stats.Read(_input.SprintHeld ? PlayerStatType.SprintSpeed : PlayerStatType.WalkSpeed);
             float rate = _stats.Read(isSteering ? PlayerStatType.Acceleration : PlayerStatType.Deceleration);

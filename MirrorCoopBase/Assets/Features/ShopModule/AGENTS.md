@@ -42,8 +42,9 @@ catalog instead. What follows describes the ship run's shop.
 - **The shop is four trees (four since 2026-12-23, were two; until 2026-12-20 lists):** Tools (the drill, and the binding
   bomb and the black hole as two branches, each splitting into radius and damage; both lead to the roped hole, tier 5), Upgrades (only the player's own: rope,
   air, pocket, backpack), Automation (`ShopTree_Automation`, the crew's drones, the collectors first (level 6), the drill drones from level 12: from each kind one branch for how good they
-  are, one for how many) and Communication (`ShopTree_Communication`, the crew's radio tower). A tab whose nodes all wait for a
-  higher level is not shown until the first of them opens (`ShopTreeDefinition.FirstTier`: Automation comes with level 6). A tab with a
+  are, one for how many) Communication (`ShopTree_Communication`, the crew's radio tower)
+  and Plane (`ShopTree_Plane`: the plane itself, then its flight time, rockets and boost; open from the first level for now). A tab whose nodes all wait for a
+  higher level is not shown until the first of them opens (`ShopTreeDefinition.HasStock`: Automation comes with level 6). A tab with a
   `ShopTreeDefinition` shows nodes instead of rows. `ShopTree_Tools` (Tools tab): the free drill is the root, drill power
   x2 / x4 / x8 its trunk, the drill laser (40) opens after x2, the impact landing (80) after x4, the crusher (150) after x8: upgrades of the one drill since 2026-12-20, were tools of their own. The laser's branch goes on with three ricochet levels and ends, together with drill power x8, in the laser burst (1000, tier 5, since 2026-12-24). `ShopTree_Upgrades`
   (Upgrades tab): the rope, the air, the pocket; the rope and the air are open from the start, the pocket opens after the first tank. A node sells a hand weapon or one level of an upgrade and has an icon, its branch's colour, a cell
@@ -77,6 +78,10 @@ catalog instead. What follows describes the ship run's shop.
 - debug money: the debug window's Shop → "+1000" (`ShopDebugMoneySystem`, editor / development builds, any player)
   raises `ShopDebugMoneyRequestEventClass`; `CrewWallet.CmdDebugGrantMoney` makes the server add
   `WalletConfiguration.DebugGrantAmount` (1 000) through `ServerEarn`;
+  - **Stock by blueprints (since 2026-12-27).** A node's `Blueprint` (0 = needs none) hides it the same way until the crew has
+    found that many (`DiveProgress.Blueprints`, `IShopStock.Blueprints`, `ShopTreeNode.IsInStock`). The whole Plane tab waits
+    for the first one; it is announced like a new level and blinks. In the debug window: Upgrades → "Give a blueprint" (host);
+    "Open all shop items" opens these nodes too;
 - the whole stock for tests (since 2026-12-22): the debug window's Upgrades → "Open all shop items"
   (`ShopDebugOpenAllSystem`, editor / development builds, any player) raises `ShopDebugOpenAllRequestEventClass`; `CrewWallet.CmdDebugOpenAll` opens every tier for the crew until the
   run ends (`DiveProgress.ServerOpenAllTiers`); the nodes are still bought one after another, for money;

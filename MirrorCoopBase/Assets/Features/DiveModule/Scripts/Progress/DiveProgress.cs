@@ -1,3 +1,5 @@
+using System;
+using Features.DebugModule.Contracts;
 using Features.DiveModule.Progress.Generated;
 using Features.NetworkModelModule.Scripts;
 using Features.RunLogModule.Contracts;
@@ -8,11 +10,20 @@ using Zenject;
 namespace Features.DiveModule.Progress {
     // The server's record of the crew's way through a dive: every broken rock gives experience, and enough of it opens the
     // shop's next tier (the light flies from the rock to the shop on every peer), and every earned coin moves the ship's bar.
+    // A found blueprint opens the shop's nodes that wait for it.
     public sealed class DiveProgress : DiveProgressBridge {
         [SerializeField] private DiveStockTrail _trail;
 
         private DiveProgressConfiguration _configuration;
         private IRunLog _runLog;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private IDebugActionRegistry _debugActions;
+        private IDisposable _debugAction;
+
+        [Inject]
+        private void InjectDebugActions(IDebugActionRegistry debugActions) =>
+            _debugActions = debugActions;
+#endif
 
         [Inject]
         private void InjectDependencies(DiveProgressConfiguration configuration, IRunLog runLog) {
@@ -22,8 +33,20 @@ namespace Features.DiveModule.Progress {
 
         public override void OnStartServer() {
             base.OnStartServer();
-            ServerSetState(new DiveProgressState { OpenTier = _configuration.StartTier, Earned = 0, Experience = 0 });
+            ServerSetState(new DiveProgressState { OpenTier = _configuration.StartTier, Earned = 0, Experience = 0, Blueprints = 0 });
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            _debugAction = _debugActions.Register(new DebugActionDefinition(DebugSections.UPGRADES, "Give a blueprint",
+                "The crew has found the next blueprint, as if the mini-game was won. Only the host.", () => null,
+                () => ServerAddBlueprint(transform.position)));
+#endif
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public override void OnStopServer() {
+            _debugAction?.Dispose();
+            base.OnStopServer();
+        }
+#endif
 
         [Server]
         public void ServerAddExperience(int amount, Vector3 from, PlayerKey opener) {
@@ -43,10 +66,25 @@ namespace Features.DiveModule.Progress {
             RpcFlyTrail(from);
         }
 
-        // For tests: the whole stock at once, with no rock broken.
+        // The light flies to the shop from where it was found.
         [Server]
-        public void ServerOpenAllTiers() =>
-            ServerSetOpenTier(int.MaxValue);
+        public void ServerAddBlueprint(Vector3 from) {
+            if (State.Blueprints == int.MaxValue)
+                return;
+
+            ServerSetBlueprints(State.Blueprints + 1);
+            _runLog.Write("blueprint_found", $"count={State.Blueprints}");
+            RpcFlyTrail(from);
+        }
+
+        // For tests: the whole stock at once, with no rock broken and no blueprint found.
+        [Server]
+        public void ServerOpenAllTiers() {
+            DiveProgressState state = State;
+            state.OpenTier = int.MaxValue;
+            state.Blueprints = int.MaxValue;
+            ServerSetState(state);
+        }
 
         [Server]
         public void ServerAddEarned(long amount) {

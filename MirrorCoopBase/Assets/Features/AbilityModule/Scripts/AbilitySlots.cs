@@ -6,7 +6,7 @@ namespace Features.AbilityModule {
     // Which ability sits in which slot: the bought ones, each in the slot its definition names. One that a later purchase
     // took the place of is gone from its slot.
     public static class AbilitySlots {
-        public const int COUNT = 3;
+        public const int COUNT = 2;
         public const int NONE = -1;
 
         // The index in the shop's hand weapons of the ability in this slot, NONE for an empty one.

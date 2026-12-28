@@ -122,6 +122,8 @@ one raised to the minimum along its motion, a still one toward the head).
   the pose shows the stance's tilt instead of the head-first turn (`CharacterDriftHeadFirstTurn.Hold`, so flying on
   starts from it), and `RagdollEyeSteadier` turns the eye's rest place with the tilt round the hips (round the capsule
   it ended up a metre past the head) and does not steady it.
+- `EyeGlide` (used by `RagdollEyeSteadier`: `GlideOn`, `ShiftGlide`, `StopGlide`): the eye flies on at a given speed and eases
+  onto its place, for a body that wakes from a standstill (the jump out of the plane, PlaneModule).
 - `RagdollEyeSteadier` (on `DummyPlayer`; refs: the camera eye, `PlayerRagdollBody`, the ragdoll, its ground sensor,
   the movement): keeps the camera eye steady while the ragdoll leads. The capsule follows the root limb, which sways
   and bounces when the limbs move hard (a hammer blow sent the hips 13 cm and 2.5 m/s, the view with them). The eye's

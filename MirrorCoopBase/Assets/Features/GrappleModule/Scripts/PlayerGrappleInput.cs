@@ -32,6 +32,7 @@ namespace Features.GrappleModule {
         private PlayerControlBlockModel _playerControlBlockModel;
         private PlayerActionLockModel _actionLock;
         private CursorModel _cursorModel;
+        private GrappleButtonClaim _buttonClaim;
         private GrappleConfiguration _configuration;
         private IRunLog _runLog;
         private bool _isGrappleHeld;
@@ -52,7 +53,8 @@ namespace Features.GrappleModule {
         [Inject]
         private void InjectDependencies(IInputService inputService, IGameCameraService gameCameraService,
             PlayerControlBlockModel playerControlBlockModel, PlayerActionLockModel actionLock, CursorModel cursorModel, GrappleConfiguration configuration,
-            IRunLog runLog) {
+            IRunLog runLog, GrappleButtonClaim buttonClaim) {
+            _buttonClaim = buttonClaim;
             _runLog = runLog;
             _inputService = inputService;
             _gameCameraService = gameCameraService;
@@ -136,7 +138,7 @@ namespace Features.GrappleModule {
         }
 
         private void OnGrapplePressed() {
-            if (_grapple.isOwned == false)
+            if (_grapple.isOwned == false || _buttonClaim.IsTaken)
                 return;
 
             _isGrappleHeld = true;
@@ -147,6 +149,10 @@ namespace Features.GrappleModule {
         }
 
         private void OnGrappleReleased() {
+            // The press was not the rope's (GrappleButtonClaim).
+            if (_isGrappleHeld == false)
+                return;
+
             _isGrappleHeld = false;
             _plantRock = RockGround.None;
             if (_grapple.isOwned == false || (_grapple.IsLandingOnRock && IsHookOfThisPressConfirmed()))
@@ -167,6 +173,12 @@ namespace Features.GrappleModule {
                 return;
             }
 
+            RopeHandle handle = isAimed ? hit.collider.GetComponentInParent<RopeHandle>() : null;
+            if (handle != null && handle.Rider != null) {
+                ShootAt(handle.Rider, hit.point);
+                return;
+            }
+
             if (isAimed && _grapple.IsInReach(hit.point)) {
                 Hook(hit);
                 return;
@@ -176,7 +188,8 @@ namespace Features.GrappleModule {
             _miss.Shoot((target - _grapple.Origin).normalized);
         }
 
-        // A crewmate in reach is hooked by the visible body; the rope holds their chest wherever they drift.
+        // A crewmate in reach is hooked by the visible body; the rope holds their chest wherever they drift, or what they
+        // ride (RopeHandle).
         private void ShootAt(NetworkIdentity crewmate, Vector3 touched) {
             if (_grapple.IsInReach(touched) == false) {
                 _miss.Shoot((touched - _grapple.Origin).normalized);

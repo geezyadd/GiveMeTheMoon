@@ -70,7 +70,8 @@ namespace Features.ActiveRagdollModule.Editor {
 
             Undo.RecordObject(limb, "Bake ragdoll");
             limb.Configure(limb.GetComponent<Rigidbody>(), joint, LimbColliders(limb, capsule), parent,
-                limbProfile.DriveSpring, damper, limbProfile.Hovered, limbProfile.HeightReference);
+                limbProfile.DriveSpring, damper, limbProfile.Hovered, limbProfile.HeightReference,
+                limbProfile.JointFollowsBone);
             EditorUtility.SetDirty(limb);
             if (joint != null)
                 RagdollJointLimitsBaker.Apply(body, limb, limbProfile);

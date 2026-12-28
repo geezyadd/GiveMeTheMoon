@@ -12,6 +12,8 @@ namespace Features.HintModule {
         Jump = 8,
         Ability1 = 9,
         Ability2 = 10,
-        Ability3 = 11
+        Ability3 = 11,
+        Sprint = 12,
+        Sides = 13
     }
 }

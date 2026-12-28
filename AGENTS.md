@@ -135,11 +135,12 @@ types.
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
      explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`, `Features.TraderModule`, `Features.FlybyModule`, `Features.DiveModule`.
   6. `Features.HandWeaponModule`, `Features.OxygenModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.HandHoldModule`, `Features.GrappleModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
-     WeaponModule), `Features.CustomizationModule`, `Features.DioramaModule`.
+     WeaponModule), `Features.CustomizationModule`, `Features.DioramaModule`, `Features.NewYearModule` (Mirror, the debug contracts).
   7. `Features.ShopModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`, `Features.RockFocusModule`, `Features.MenuSkitModule`.
   8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`, `Features.AbilityModule` (it needs the shop's catalog).
-  9. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
+  9. `Features.PlaneModule` (it needs GrappleModule for the tow and AbilityModule for its HUD tile).
+  10. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
   `NetworkModelModule.Editor.Tests`); its file says what they cover. The loop and coop tests in `Assets/Tests` have
   their own `Tests.*` assemblies (see [Tests/PlayMode/LoopSmoke](MirrorCoopBase/Assets/Tests/PlayMode/LoopSmoke/AGENTS.md)).
@@ -172,8 +173,9 @@ types.
 | [GrappleModule](MirrorCoopBase/Assets/Features/GrappleModule/AGENTS.md) | prototype: the rope on the right mouse button; a press hooks where the camera aims (over the old hook), a miss lets go; the stretched rope pulls the player and a loose rock toward each other |
 | [DiveModule](MirrorCoopBase/Assets/Features/DiveModule/AGENTS.md) | the space dive's physical asteroids floating all around `DiveScene`'s platform, their health (broken by the hammer and guns, darkening as they lose it) |
 | [DiveTutorialModule](MirrorCoopBase/Assets/Features/DiveTutorialModule/AGENTS.md) | the tutorial after the dive's opening: aim at a rock, click or hold to get there, stand, walk; a marker on the rock with an arrow at the screen's edge; then the crew gathers on the platform (marker, a synced count on the HUD) |
-| [DroneModule](MirrorCoopBase/Assets/Features/DroneModule/AGENTS.md) | the crew's drones in the dive (primitives for now): drill drones break rocks, collector drones carry loose crystals to the trader; crew-wide upgrades, behaviour-tree brains |
+| [DroneModule](MirrorCoopBase/Assets/Features/DroneModule/AGENTS.md) | the crew's drones in the dive: drill drones break rocks, collector drones carry loose crystals to the trader, both fly round obstacles; crew-wide upgrades, behaviour-tree brains |
 | [BackpackFlightModule](MirrorCoopBase/Assets/Features/BackpackFlightModule/AGENTS.md) | the backpack's bursts in open space: Space throws the player for air of the tank, an upgrade with levels |
+| [PlaneModule](MirrorCoopBase/Assets/Features/PlaneModule/AGENTS.md) | prototype: a key puts the player straight into a plane that flies forward and turns after the mouse, with a machine gun and fast rockets that break rocks; small rocks wear its wings down until one breaks off and it winds down in a corkscrew, a big rock hit head on kills the pilot; the same key or Q lets them out; a skill with a flight time, a cooldown and upgrades in the shop (time, rockets, boost) |
 | [BackpackModule](MirrorCoopBase/Assets/Features/BackpackModule/AGENTS.md) | the player's backpack levels: bought one after another in the shop's Backpacks tab, a per-player synced level, a better one pulls the grapple rope harder |
 | [UpgradeModule](MirrorCoopBase/Assets/Features/UpgradeModule/AGENTS.md) | the players' upgrades as data (drill damage, oxygen tank, rope, crystal pocket): levels with a price and a value, each player's own synced levels and bought tools, the service whoever uses a value asks |
 | [RunLogModule](MirrorCoopBase/Assets/Features/RunLogModule/AGENTS.md) | the diary of a dive run, a file at every player: purchases, sales, broken rocks, trips, deaths, the numbers it was played with (host), and `problem` lines for what does not add up (a shifted body, a kept rope, a refused shop) |
@@ -185,6 +187,7 @@ types.
 | [ConfirmDialogModule](MirrorCoopBase/Assets/Features/ConfirmDialogModule/AGENTS.md) | the "Are you sure?" popup for any action: `IConfirmDialogService.Show(new ConfirmDialogRequest(message, onYes, onNo))`, No / Yes / Esc answer; used by the menu's Exit and the pause menu's Leave |
 | [CutsceneModule](MirrorCoopBase/Assets/Features/CutsceneModule/AGENTS.md) | cutscenes: the stage (camera, no controls, no HUD) and the base of one the whole crew sees at once |
 | [DioramaModule](MirrorCoopBase/Assets/Features/DioramaModule/AGENTS.md) | prototype, off until the host ticks "Mini-game televisions" in the debug window: televisions on the trader's platform with a toy world inside, a tilt-shift look; one to look at, four with test levels for two (a moat with a fridge dropped by who watches; a small 3x3 cube rolled by who watches; a maze who watches talks the runner through; a toy machine whose claw who watches drives by the runner's word) |
+| [NewYearModule](MirrorCoopBase/Assets/Features/NewYearModule/AGENTS.md) | the New Year look on one checkbox of the debug window: a tree at the trader's, a hat in place of the cap |
 | [MenuModule](MirrorCoopBase/Assets/Features/MenuModule/AGENTS.md) | the main menu window and the asteroids turning behind it |
 | [MenuSkitModule](MirrorCoopBase/Assets/Features/MenuSkitModule/AGENTS.md) | the television that stands behind the main menu in static: a click hits it and it shows one of four programmes at random; keys 1-4 in the editor |
 | [SettingsModule](MirrorCoopBase/Assets/Features/SettingsModule/AGENTS.md) | the player's local settings: a definition asset per setting, their catalog, `SettingsModel` with change events, the appliers (each in the module it changes), the settings window with tabs, keyboard / gamepad navigation of windows |
@@ -215,7 +218,7 @@ types.
 | [ShopModule](MirrorCoopBase/Assets/Features/ShopModule/AGENTS.md) | the station shop, the crew wallet, buying back a dead crewmate |
 | [GrabModule](MirrorCoopBase/Assets/Features/GrabModule/AGENTS.md) | interaction: aim, grab, use, hold to use |
 | [InventoryModule](MirrorCoopBase/Assets/Features/InventoryModule/AGENTS.md) | the one tool a player carries in the hand (the drill) and its tile on the HUD; the drill stays in the hand, other items Q drops / throws; no item slots or slot keys since 2026-12-25 |
-| [AbilityModule](MirrorCoopBase/Assets/Features/AbilityModule/AGENTS.md) | the bought abilities (binding bomb, black hole, roped hole) on their own keys (Z / X / C for now): launched at once along the view, a cooldown each, the HUD slots at the bottom left |
+| [AbilityModule](MirrorCoopBase/Assets/Features/AbilityModule/AGENTS.md) | the bought abilities (binding bomb, black hole, roped hole) on their own keys (Z / X; C is the plane): launched at once along the view, a cooldown each, the HUD slots at the bottom left |
 | [CameraModule](MirrorCoopBase/Assets/Features/CameraModule/AGENTS.md) | the camera and the camera shake |
 | [PlayerLifeModule](MirrorCoopBase/Assets/Features/PlayerLifeModule/AGENTS.md) | death, damage, spectator |
 | [Connection](MirrorCoopBase/Assets/Features/Connection/AGENTS.md) | connection, authentication, joining a running session |

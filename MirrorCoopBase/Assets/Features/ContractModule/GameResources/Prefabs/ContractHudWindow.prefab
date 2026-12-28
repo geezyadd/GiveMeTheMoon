@@ -168,6 +168,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8558419222413724060}
   - component: {fileID: 1591228242571257453}
+  - component: {fileID: 7913430986418035486}
   m_Layer: 0
   m_Name: ContractHudWindow
   m_TagString: Untagged
@@ -207,6 +208,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3b1439183c5d1441b0b2b36596c2de9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _opacity: {fileID: 7913430986418035486}
+--- !u!225 &7913430986418035486
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1681803567710262958}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &3566646263730368251
 GameObject:
   m_ObjectHideFlags: 0

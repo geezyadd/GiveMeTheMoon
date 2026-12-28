@@ -38,6 +38,9 @@ namespace Features.GrappleModule {
             isOwned && _anchor.IsPlanted && _walkedAnchor.IsSameHook(_anchor) ? _walkedAnchor : _anchor;
         public IMovableBody Body => _movable.DrivenBody;
 
+        // What this player rides that the others' ropes hold instead of the player; null while they ride nothing.
+        public RopeHandle Handle { get; set; }
+
         // The rope pulls now: a player who hooked it from a floor hops to the top first.
         public bool IsPulling => IsLetGo == false && NetworkTime.time >= Anchor.PullTime;
 
@@ -106,6 +109,16 @@ namespace Features.GrappleModule {
             _isOnFirstFlight || _upgrades.IsRunOn == false
                 ? float.PositiveInfinity
                 : _upgrades.ValueOf(_configuration.ReachUpgrade);
+
+        // The rope's length now: a far hook reels in, on a RopeHandle to its own length.
+        public float RopeLength {
+            get {
+                double seconds = NetworkTime.time - Anchor.PullTime;
+                return TryFindSpawned(Anchor.TargetNetId, out NetworkIdentity target) && TryGetHandle(target, out RopeHandle handle)
+                    ? _rope.LengthAfter(Anchor.Length, seconds, handle.ReelSpeed, handle.TowLength)
+                    : _rope.LengthAfter(Anchor.Length, seconds, _rope.ReelSpeedOf(Reach));
+            }
+        }
 
         public bool IsInReach(Vector3 worldPoint) =>
             Vector3.Distance(Origin, worldPoint) <= Reach;
@@ -201,9 +214,10 @@ namespace Features.GrappleModule {
         }
 
         // What the rope is on, if that is something the feet can be planted on: whatever is spawned, or a huge still rock.
+        // Not what tows the player (RopeHandle): there is no flight to its end.
         public bool TryGetRock(out RockGround rock) {
             rock = RockGround.None;
-            if (TryGetAnchorPoint(out _, out NetworkIdentity target) == false)
+            if (TryGetAnchorPoint(out _, out NetworkIdentity target) == false || TryGetHandle(target, out _))
                 return false;
 
             if (target != null)
@@ -235,10 +249,20 @@ namespace Features.GrappleModule {
 
         // On a player the rope holds the visible body's chest: the player object (the capsule) trails behind a flying
         // body and lies apart from a limp one.
-        private static Vector3 PointOn(NetworkIdentity target, Vector3 localPoint) =>
-            target.TryGetComponent(out PlayerGrapple player)
+        private static Vector3 PointOn(NetworkIdentity target, Vector3 localPoint) {
+            if (TryGetHandle(target, out RopeHandle handle))
+                return handle.Point;
+
+            return target.TryGetComponent(out PlayerGrapple player)
                 ? player.Origin
                 : target.transform.TransformPoint(localPoint);
+        }
+
+        // The target is a player riding something the ropes hold.
+        public static bool TryGetHandle(NetworkIdentity target, out RopeHandle handle) {
+            handle = target != null && target.TryGetComponent(out PlayerGrapple player) ? player.Handle : null;
+            return handle != null;
+        }
 
         // The reason goes to the run's log.
         [Server]
@@ -258,7 +282,8 @@ namespace Features.GrappleModule {
 
             Vector3 worldPoint = target != null ? PointOn(target, point) : point;
             float distance = Vector3.Distance(Origin, worldPoint);
-            if (target == netIdentity || distance > Reach + _configuration.ReachServerSlack || IsDeadPlayer(target))
+            float slack = _configuration.ReachServerSlack + (TryGetHandle(target, out RopeHandle handle) ? handle.ReachSlack : 0f);
+            if (target == netIdentity || distance > Reach + slack || IsDeadPlayer(target))
                 return;
 
             double pullTime = NetworkTime.time + (hopsFirst ? _configuration.LaunchPullDelaySeconds : 0f);

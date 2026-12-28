@@ -23,8 +23,12 @@ namespace Features.GrappleModule {
 
         // The rope's length some time after it hooked: a far hook reels in to the reeled length at the reel speed,
         // a hook within the reeled length keeps its length.
-        public float LengthAfter(float hookLength, double secondsSinceHook, float reelSpeed) {
-            float reeled = Mathf.Min(hookLength, Mathf.Max(_configuration.ReeledLength, _configuration.MinLength));
+        public float LengthAfter(float hookLength, double secondsSinceHook, float reelSpeed) =>
+            LengthAfter(hookLength, secondsSinceHook, reelSpeed, _configuration.ReeledLength);
+
+        // The same for a rope that reels in to another length (a RopeHandle's tow).
+        public float LengthAfter(float hookLength, double secondsSinceHook, float reelSpeed, float reeledLength) {
+            float reeled = Mathf.Min(hookLength, Mathf.Max(reeledLength, _configuration.MinLength));
             float reeledIn = hookLength - reelSpeed * (float)System.Math.Max(secondsSinceHook, 0d);
             return Mathf.Max(reeled, reeledIn);
         }

@@ -86,4 +86,8 @@ Checked on the host in Play mode, every step of the table. **Not checked with tw
 `DiveFaintedCrewmateFinder`: the nearest crewmate who fainted (OxygenModule) is marked with the ring, before any other marker,
 while the local player has the controls.
 
+## A thing to go and get (2026-12-27)
+`DiveWantedItemModel` (DiveModule, local, `DataInstaller`): whoever owns the thing sets its place, null when there is nothing to
+mark. The same ring and edge arrow, without lines, after every other marker. Used by the cartridge (DioramaModule).
+
 `Features.DiveTutorialModule.Editor.Tests`: the step rule, the marker's place and arrow, a definition for every step.

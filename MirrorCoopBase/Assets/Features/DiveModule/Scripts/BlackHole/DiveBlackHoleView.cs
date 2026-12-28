@@ -4,13 +4,7 @@ namespace Features.DiveModule.BlackHole {
     // The black hole as a peer sees it: space caves in and the hole grows out of a point, it turns for as long as it is
     // open, then the disc is swallowed, the hole falls in on itself and the view removes itself.
     public sealed class DiveBlackHoleView : MonoBehaviour {
-        private static readonly int _coreId = Shader.PropertyToID("_Core");
-        private static readonly int _discId = Shader.PropertyToID("_Disc");
-        private static readonly int _lensId = Shader.PropertyToID("_Lens");
-        private static readonly int _flashId = Shader.PropertyToID("_Flash");
-        private static readonly int _ringId = Shader.PropertyToID("_Ring");
-        private static readonly int _ringLightId = Shader.PropertyToID("_RingLight");
-        private static readonly int _phaseId = Shader.PropertyToID("_Phase");
+        private static readonly int _holeIndexId = Shader.PropertyToID("_HoleIndex");
 
         [SerializeField] private Renderer _hole;
         [Tooltip("Sparks that fall into the hole; they stop when it starts to close.")]
@@ -30,6 +24,13 @@ namespace Features.DiveModule.BlackHole {
 
         public float ClosingSeconds => _closing.Seconds;
 
+        // What DiveBlackHoleShaderFeed tells the shader about this hole.
+        public Transform Hole => _hole.transform;
+        public DiveBlackHoleLook Look { get; private set; }
+        public float Phase { get; private set; }
+        // The wave falls into an opening hole and runs out of a closing one.
+        public bool IsClosing => _age >= _openSeconds;
+
         // The hole pulls for openSeconds; it closes after that. Size: times the prefab's.
         public void Open(float openSeconds, float size) {
             transform.localScale *= size;
@@ -41,6 +42,13 @@ namespace Features.DiveModule.BlackHole {
 
         public DiveBlackHoleLook LookAt(float age, float openSeconds) =>
             age < openSeconds ? _opening.LookAt(age) : _closing.LookAt(age - openSeconds);
+
+        // Its place among the open holes the shader knows.
+        public void SetHoleIndex(int index) {
+            _properties ??= new MaterialPropertyBlock();
+            _properties.SetFloat(_holeIndexId, index);
+            _hole.SetPropertyBlock(_properties);
+        }
 
         private void Update() {
             _age += Time.deltaTime;
@@ -56,17 +64,9 @@ namespace Features.DiveModule.BlackHole {
         }
 
         private void ShowAt(float age) {
-            DiveBlackHoleLook look = LookAt(age, _openSeconds);
-            _properties ??= new MaterialPropertyBlock();
-            _properties.SetFloat(_coreId, look.Core);
-            _properties.SetFloat(_discId, look.Disc);
-            _properties.SetFloat(_lensId, look.Lens);
-            _properties.SetFloat(_flashId, look.Flash);
-            _properties.SetFloat(_ringId, look.Ring);
-            _properties.SetFloat(_ringLightId, look.RingLight);
-            _properties.SetFloat(_phaseId, PhaseAt(age));
-            _hole.SetPropertyBlock(_properties);
-            _glow.intensity = _glowIntensity * (look.Disc + look.Flash);
+            Look = LookAt(age, _openSeconds);
+            Phase = PhaseAt(age);
+            _glow.intensity = _glowIntensity * (Look.Disc + Look.Flash);
         }
 
         // The disc's own time: it runs ahead smoothly while the hole closes.

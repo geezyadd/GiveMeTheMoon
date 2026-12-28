@@ -1,5 +1,7 @@
 using Features.BehaviourTreeModule;
 using Features.DiveModule.Death;
+using Features.DroneModule.Flight;
+using Features.DroneModule.Look;
 using UnityEngine;
 
 namespace Features.DroneModule.Collector {
@@ -8,7 +10,7 @@ namespace Features.DroneModule.Collector {
     // until it is full or nothing is left, carries them to the trader and sells them for the crew.
     public sealed class CollectorDroneBrain {
         private const float TAKE_METERS = 3f;
-        private const float SELL_METERS = 5f;
+        private const float SELL_METERS = 1.5f;
 
         private readonly DiveDrone _drone;
         private readonly DroneHangar _hangar;
@@ -37,8 +39,18 @@ namespace Features.DroneModule.Collector {
             return BtStatus.Success;
         }
 
-        public BtStatus FlyToDrop(float deltaTime) =>
-            _drone.FlyTo(_dropPoint, TAKE_METERS, deltaTime) ? BtStatus.Success : BtStatus.Running;
+        public BtStatus FlyToDrop(float deltaTime) {
+            switch (_drone.FlyTo(new DroneTarget(_dropPoint, TAKE_METERS), deltaTime)) {
+                case DroneFlightState.Arrived:
+                    return BtStatus.Success;
+                case DroneFlightState.Unreachable:
+                    _hangar.ServerLeaveAlone(_dropId);
+                    Release();
+                    return BtStatus.Failure;
+                default:
+                    return BtStatus.Running;
+            }
+        }
 
         public BtStatus TakeDrop(float deltaTime) {
             int taken = _hangar.ServerTakeDrop(_dropId, _hangar.CollectorCapacity - _carried, _drone.netId, out long worth);
@@ -48,23 +60,23 @@ namespace Features.DroneModule.Collector {
 
             _carried += taken;
             _worth += worth;
-            _drone.ServerShowCargo(true);
+            _drone.ServerShowCargo(_carried >= _hangar.CollectorCapacity ? DroneCargoLevel.Full : DroneCargoLevel.Half);
             return BtStatus.Success;
         }
 
         public BtStatus Sell(float deltaTime) {
-            if (_drone.FlyTo(_hangar.Trader + Vector3.up * 3f, SELL_METERS, deltaTime) == false)
+            if (_drone.FlyTo(new DroneTarget(_hangar.SellPoint, SELL_METERS), deltaTime) != DroneFlightState.Arrived)
                 return BtStatus.Running;
 
             _hangar.ServerSell(_worth);
             _carried = 0;
             _worth = 0;
-            _drone.ServerShowCargo(false);
+            _drone.ServerShowCargo(DroneCargoLevel.Empty);
             return BtStatus.Success;
         }
 
         public BtStatus Idle(float deltaTime) {
-            _drone.Hover(_hangar.Home + Vector3.up * 8f, 6f, deltaTime);
+            _drone.Hover(_hangar.CollectorIdlePoint, 6f, deltaTime);
             return BtStatus.Running;
         }
 

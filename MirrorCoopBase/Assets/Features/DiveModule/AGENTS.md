@@ -326,6 +326,11 @@ collect sound, and `CrystalShopPulse` makes the van's hull (`GD000_Hull_Shell`) 
 (`CrystalPulseSpring`), the last crystal the hardest. All numbers are in `CrystalSaleConfiguration_Default`; tests:
 `CrystalSaleTests`. Checked on the host, not with two players.
 
+## Blueprints (2026-12-27)
+`DiveProgress.Blueprints`: how many the crew has found in the run (synced, 0 at its start). `ServerAddBlueprint(from)` adds
+one, writes `blueprint_found` to the run log and flies the light to the shop; `DiveStockNoticePresenter` names what it opened
+(not to a player who joins later). Given by DioramaModule's console, read by the shop's stock.
+
 ## The layout of the run's start (2026-12-19, being built)
 The planet is the centre of `DiveScene` (the origin): `DivePlatform` with the shop and the asteroid field (up to 180 m)
 are inside it, hidden until it blows up. The players start on `DiveStartPlatform` (a 0.65 copy of the island, no network
@@ -514,7 +519,10 @@ the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_De
   faster). The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
   and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
   `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer: a smoky wisp and a bright wavy core (two
-  trails on Vefects' trail textures 04 and 03) and sparks.
+  trails on Vefects' trail textures 04 and 03), a round head and sparks. Since 2026-12-27 it is as big as its way is long
+  (`Trail Full Size Distance` 40 m, `Trail Least Size` 0.22; from the console to the shop, 7 m, the full one was a stump), its
+  arc rises at least `Trail Least Rise` 1.6 m, it ends in the shop's window (`_targetOffset`; was the ground under it) and thins
+  out there (`DiveStockTrailLook`).
 - `DiveStockNotice` in `GameHudWindow`: a banner "NEW STOCK" / the names of what this level brought (`IDiveStockNews`, answered by ShopModule's `ShopStockNews`; at most `Notice Most Names` 3, "and N more") / "at the gem dealer" above the middle of the screen (Poppins of the menu with a purple glow, materials `DiveStockNoticeTitle` / `Subtitle`; it rises into place from below, the subtitle follows the title, then it rises on and fades),
   for `Notice Seconds` 3.5 (a text the user asked for until there are effects); not for the tier a run starts with or a late joiner's.
 - `DiveShipBar` in `GameHudWindow`: at the top of the screen in the banner's style ("SHIP" with the purple glow, a thin violet line that fills, the sums under it), all money earned in the run (`CrewWallet.ServerEarn`
@@ -622,6 +630,14 @@ on the prefab. The hole is one sphere with `BlackHole.shader`: each pixel's ray 
 so the sky and rocks behind are bent; it needs the pipeline's opaque and depth textures, and transparent things behind
 are not bent. `Infall` sparks and the `Glow` light are children. A player inside the middle sees through it. `Open` scales
 the root by the hole's size (1 for the first level). Tests: `DiveBlackHoleLookTests`.
+**Its wave (since 2026-12-27, was an even ring of light):** `WaveAt` in the shader: rays with bright tips and pieces of a
+thin front, streaks drawn out behind them, and the picture behind is pushed aside where it passes; it falls into an
+opening hole and runs out of a closing one (`DiveBlackHoleView.IsClosing`). Its numbers are the material's `Wave` ones; the stages' `Ring` and `Ring
+Light` curves move it. A bright arc in another colour is not it but a bright thing right behind the hole, bent.
+**Holes one behind another (since 2026-12-27; the front one hid the others completely):** a transparent hole is not in the
+scene's picture the shader bends, so each hole's ray goes through every open hole (`DiveBlackHoleShaderFeed` passes up to
+8 of them as shader globals); a pixel under several is drawn once, by the nearest. Exactly behind another, a hole shows as
+rings of light round it. A hole's prefab seen outside the game draws nothing.
 
 ## The roped hole (since 2026-12-23)
 The binding bomb and the black hole in one (`RopedHoleHandWeapon`, 1200, Tools tab, tier 5, opens after both branches
@@ -643,7 +659,7 @@ ones left thrown out at 18 m/s and still after about 1 s. Not checked: a throw b
 
 ## The light in the background (since 2026-12-24)
 One huge light far behind the rocks, only to be looked at: it glows where the scene's sun is and spreads softly through all the
-distance; the rocks and the planet's remains cut long shadows into it, away from its middle. A thing takes the more of it the farther it is: a rock being drilled stays clear. The object `BackdropSunRays`
+distance; the rocks and the planet's remains cut long shadows into it, away from its middle. A thing takes the more of it the farther it is: a rock being drilled stays clear. It is drawn after the black holes and added over them, so it leaves an open hole alone (`PastHoles`, since 2026-12-27; `HOLE_REACH` there is `_Reach` of `BlackHole.mat`): before, the hole's shadow was blue-grey and its disc pale. The object `BackdropSunRays`
 in `DiveScene`: a full-screen mesh (`Meshes/BackdropScreen`) with the material and shader of the same name, it follows the scene's sun.
 Since 2026-12-27 `MenuScene` and `LobbyScene` have the same object with the same material, so a change on the material shows in all three.
 **On by default** since 2026-12-25 (was off): checkbox "Light behind the rocks" in the debug window's Flight section, for this peer only

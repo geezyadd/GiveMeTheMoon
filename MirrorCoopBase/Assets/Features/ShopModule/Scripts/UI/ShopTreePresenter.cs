@@ -98,7 +98,7 @@ namespace Features.ShopModule.Scripts.UI {
         }
 
         private bool IsNew(ShopTreeDefinition tree, int index, ShopTreeNodeState state) =>
-            state != ShopTreeNodeState.Hidden && tree.Nodes[index].Tier > _stock.StartTier
+            state != ShopTreeNodeState.Hidden && (tree.Nodes[index].Tier > _stock.StartTier || tree.Nodes[index].Blueprint > 0)
             && _newStock.IsSeen(tree.name, index) == false;
 
         // A bought hand weapon can be bought again once the player no longer carries it: in place of a lost one. An ability
