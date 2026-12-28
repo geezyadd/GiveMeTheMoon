@@ -3837,6 +3837,10 @@ PrefabInstance:
       value: 3249971523
       objectReference: {fileID: 0}
     - target: {fileID: 6667075303239646310, guid: e3a21a0a25d3edf46b4ec7bb0480bd63, type: 3}
+      propertyPath: _shopPlace
+      value: 
+      objectReference: {fileID: 641207331}
+    - target: {fileID: 6667075303239646310, guid: e3a21a0a25d3edf46b4ec7bb0480bd63, type: 3}
       propertyPath: _markedWithin
       value: 60
       objectReference: {fileID: 0}
@@ -22599,6 +22603,113 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 4
   m_IsActive: 1
+--- !u!114 &53071891 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2428268259227831595, guid: 7f45e183bf6acce4fa1466b953b292dd, type: 3}
+  m_PrefabInstance: {fileID: 53071890}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a32e423caecac54fb78fcfaa92226c2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!1001 &731904410
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3960908676442435749, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: _plane
+      value: 
+      objectReference: {fileID: 53071891}
+    - target: {fileID: 4852638768363753471, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4852638768363753471, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4852638768363753471, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -16
+      objectReference: {fileID: 0}
+    - target: {fileID: 4852638768363753471, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4852638768363753471, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4852638768363753471, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4852638768363753471, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4852638768363753471, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4852638768363753471, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4852638768363753471, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8285183365851364886, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: m_Name
+      value: YellowPlaneNote
+      objectReference: {fileID: 0}
+    - target: {fileID: 9102239706253085723, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+      propertyPath: sceneId
+      value: 1734920561
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 52e4fd7e732bf9e4baba050ae9a5f21e, type: 3}
+--- !u!1 &641207330
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 641207331}
+  m_Layer: 0
+  m_Name: CartridgeShopPlace
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &641207331
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 641207330}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7.2, y: 3.6, z: -2.8}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -22630,3 +22741,5 @@ SceneRoots:
   - {fileID: 475043551}
   - {fileID: 812604119}
   - {fileID: 812604129}
+  - {fileID: 731904410}
+  - {fileID: 641207331}

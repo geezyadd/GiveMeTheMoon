@@ -6,8 +6,8 @@ namespace Features.PlaneModule.Yellow {
     // One of the ways the yellow plane may begin its flight: from where and which way, before it bends to its goal.
     public readonly struct YellowPlaneStart {
         private const int Headings = 12;
-        // It leaves its circle only where it flies this near to the way to its goal, degrees.
-        private const float LeaveSpread = 65f;
+        // It does not leave its circle where it flies nearly straight away from its goal, degrees off the way there.
+        private const float LeaveSpread = 150f;
         private const float PassStraightMeters = 30f;
 
         public readonly Vector3 Place;
@@ -48,9 +48,11 @@ namespace Features.PlaneModule.Yellow {
             });
         }
 
-        // Off the circle, where it flies towards the goal anyway.
-        public static IEnumerable<YellowPlaneStart> OffCircle(YellowPlaneCircle circle, Vector3 goal) =>
-            Enumerable.Range(0, YellowPlaneCircle.Points)
+        // Off the circle, the soonest place first: the riders wait to be off. One point is left for the time the way is looked for: a
+        // place missed by then would cost a whole round.
+        public static IEnumerable<YellowPlaneStart> OffCircle(YellowPlaneCircle circle, Vector3 goal, float shareFlown) =>
+            Enumerable.Range(YellowPlaneCircle.SoonestLeave(shareFlown) + 1, YellowPlaneCircle.Points)
+                .Select(point => point % YellowPlaneCircle.Points)
                 .Where(point => Vector3.Angle(circle.HeadingAt(point), Vector3.ProjectOnPlane(goal - circle.PointAt(point), Vector3.up)) <= LeaveSpread)
                 .Select(point => new YellowPlaneStart(circle.PointAt(point), circle.HeadingAt(point), 0f, 0f, 0f, point));
 

@@ -45,14 +45,15 @@ namespace Features.PlaneModule.Yellow {
 
         // Lays one way after another and gives the best one so far each time, so that the caller can spread it over frames (one takes
         // some 30 ms). Those that are free where they start and where they end come first, of them those with the nearest ends; it is
-        // over with the first good way.
+        // over with the first good way. Off the circle the soonest place comes before all that: its riders wait.
         public IEnumerable<YellowPlaneWay> Search(IEnumerable<YellowPlaneStart> starts, YellowPlaneEnd end) {
             YellowPlaneStart[] all = starts.ToArray();
             var lines = (from isFarSide in new[] { false, true }
                     from turn in ArriveTurns
                     from start in all
                     select (Start: start, Line: new YellowPlaneLine(start, end, turn, isFarSide, _settings.ArriveDistance)))
-                .OrderBy(way => CountBlockedAtEnds(way.Start, way.Line)).Take(MostLaid);
+                .OrderBy(way => way.Start.CirclePoint < 0 ? 0 : Array.IndexOf(all, way.Start))
+                .ThenBy(way => CountBlockedAtEnds(way.Start, way.Line)).Take(MostLaid);
             YellowPlaneWay best = default;
             float bestCost = float.PositiveInfinity;
             foreach ((YellowPlaneStart start, YellowPlaneLine line) in lines) {

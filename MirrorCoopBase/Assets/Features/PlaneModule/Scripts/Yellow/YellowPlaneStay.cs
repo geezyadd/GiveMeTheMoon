@@ -11,7 +11,7 @@ namespace Features.PlaneModule.Yellow {
     // (YellowPlaneStayRule), and calls it back for whoever is left on the island.
     public sealed class YellowPlaneStay : MonoBehaviour {
         [SerializeField] private YellowPlane _plane;
-        [Tooltip("The plane waits until somebody has taken it.")]
+        [Tooltip("The plane waits until somebody has taken it from the island.")]
         [SerializeField] private DioramaCartridge _cartridge;
 
         private PlaneConfiguration _configuration;
@@ -30,7 +30,7 @@ namespace Features.PlaneModule.Yellow {
             YellowPlaneSettings settings = _configuration.Yellow;
             float? secondsToWait = null;
             if (_plane.IsCircling)
-                secondsToWait = YellowPlaneStayRule.SecondsToLeave(near, aboard, _cartridge.IsWaiting, settings);
+                secondsToWait = YellowPlaneStayRule.SecondsToLeave(near, aboard, _cartridge.IsOnIsland, settings);
             else if (_plane.IsFlying == false && near > 0)
                 secondsToWait = settings.ComeBackSeconds;
 

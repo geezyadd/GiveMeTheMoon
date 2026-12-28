@@ -10,7 +10,7 @@ namespace Features.PlaneModule.Yellow {
         // The way needs this many points more to be the same curve round after round.
         private const int Overlap = 3;
         // The way bends after its points this far ahead, and every peer hears of the change before it.
-        private const int LeavePointsAhead = 5;
+        private const int LeavePointsAhead = 3;
         private const float StepDegrees = 360f / Points;
 
         private readonly Vector3 _center;
@@ -35,10 +35,14 @@ namespace Features.PlaneModule.Yellow {
         public Vector3[] Join(Vector3[] wayIn) =>
             wayIn.Take(wayIn.Length - 2).Concat(Round(Points + Overlap)).ToArray();
 
+        // The first point it can still leave at; past the last one it is in the next round.
+        public static int SoonestLeave(float shareFlown) =>
+            Mathf.FloorToInt(shareFlown * Points) + LeavePointsAhead;
+
         // From point 0 of the round it flies now to the point it leaves at, and the way out, which starts at that point.
         // shareFlown: how much of that round it has flown.
         public Vector3[] Leave(Vector3[] wayOut, int leavePoint, float shareFlown) {
-            int soonest = Mathf.FloorToInt(shareFlown * Points) + LeavePointsAhead;
+            int soonest = SoonestLeave(shareFlown);
             while (leavePoint < soonest)
                 leavePoint += Points;
 

@@ -15,6 +15,7 @@
         "Features.ExplosionModule",
         "Features.FloatingControllerModule",
         "Features.GameCoreModule.Contracts",
+        "Features.GameFlowStateMachineModule",
         "Features.GrabModule",
         "Features.GrappleModule",
         "Features.HintModule",

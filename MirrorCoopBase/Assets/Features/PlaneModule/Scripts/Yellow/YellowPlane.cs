@@ -55,6 +55,7 @@ namespace Features.PlaneModule.Yellow {
             _debugActions = debugActions;
 #endif
 
+        public bool IsInSight => _plane.gameObject.activeSelf;
         public Vector3 IslandPosition => _island.position;
         public bool IsFlying => _planning != null || _plane.gameObject.activeSelf || (_pass.IsOn && Seconds < FlightSeconds);
 
@@ -70,6 +71,9 @@ namespace Features.PlaneModule.Yellow {
         private float Speed => _configuration.Yellow.Speed;
         private float FlightSeconds => _route == null ? 0f : _route.IsEndless ? float.PositiveInfinity : _route.Length / Speed;
         private float Seconds => (float)(_clock.Time - _pass.StartTime);
+
+        // How much of the round around the island it has flown.
+        private float ShareOfRound => Mathf.Repeat((Seconds * Speed - _route.CircleStart) / _route.CircleLength, 1f);
 
         [Inject]
         private void InjectDependencies(PlaneConfiguration configuration, DiveFarRockModel farRocks) {
@@ -109,7 +113,7 @@ namespace Features.PlaneModule.Yellow {
 
             YellowPlaneSettings settings = _configuration.Yellow;
             YellowPlaneEnd end = new(transform.position, settings.ArriveHeight, settings.GoneAfter);
-            _planning = StartCoroutine(Plan(YellowPlaneStart.OffCircle(_circle, transform.position), end, LeaveCircle));
+            _planning = StartCoroutine(Plan(YellowPlaneStart.OffCircle(_circle, transform.position, ShareOfRound), end, LeaveCircle));
         }
 
         private void ServerFlyIn(IEnumerable<YellowPlaneStart> starts) {
@@ -126,7 +130,7 @@ namespace Features.PlaneModule.Yellow {
 
         // Looks for the way over some frames; the plane goes on as before meanwhile.
         private IEnumerator Plan(IEnumerable<YellowPlaneStart> starts, YellowPlaneEnd end, Action<YellowPlaneWay> fly) {
-            YellowPlaneObstacles obstacles = new(_farRocks, _solid, _configuration.Yellow.WideRoom);
+            YellowPlaneObstacles obstacles = new(_farRocks, _solid, _configuration.Yellow.WideRoom, _plane);
             YellowPlaneWay way = default;
             foreach (YellowPlaneWay best in new YellowPlaneCourse(_configuration.Yellow, obstacles.IsBlocked).Search(starts, end)) {
                 way = best;
@@ -144,12 +148,11 @@ namespace Features.PlaneModule.Yellow {
 
         // The new pass begins with the round it flies now, so on every peer the plane goes on where it is.
         private void LeaveCircle(YellowPlaneWay way) {
-            float flown = Seconds * Speed - _route.CircleStart;
-            float rounds = Mathf.Floor(flown / _route.CircleLength);
-            float roundStart = _route.CircleStart + rounds * _route.CircleLength;
+            float share = ShareOfRound;
+            float roundStart = Seconds * Speed - share * _route.CircleLength;
             Fly(new YellowPlanePass {
                 StartTime = _pass.StartTime + roundStart / (double)Speed,
-                Points = _circle.Leave(way.Points, way.Start.CirclePoint, flown / _route.CircleLength - rounds),
+                Points = _circle.Leave(way.Points, way.Start.CirclePoint, share),
                 FlownBefore = _pass.FlownBefore + roundStart
             });
         }

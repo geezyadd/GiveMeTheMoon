@@ -86,7 +86,7 @@ like the other skills and comes with the machine gun alone; the rest is bought a
   their speed.
 ## The yellow plane (`Scripts/Yellow`, since 2026-12-28)
 It flies past the shop, takes whoever rides it to the island with the cartridge, circles there until they are ready and flies them back; started by the debug window's Flight →
-"Yellow plane: fly past" (host). No crate with a note, no timer yet.
+"Yellow plane: fly past" (host). No timer yet.
 - `YellowPlane` is a network object in `DiveScene`, standing on the shop's platform; only its child `Plane` moves. The one synced
   value is `YellowPlanePass` (start time, the points its way bends after, how many of the last ones are a circle flown on and on), every peer builds the same `YellowPlaneRoute` and puts its own plane where the time says, so a late joiner sees it too.
 - **It is a carrier the players stand on (`ICarrier`):** moved each physics step by a smoothed server clock. The rope takes whoever
@@ -99,19 +99,20 @@ It flies past the shop, takes whoever rides it to the island with the cartridge,
   after slice, the cheapest way through it: free first (12.5 m to its middle), then with room (16 m), then near the clear line; near the platform (30 m to
   either side) and on the last 20 m it is held to its place, so the ropes reach. About 30 ms a way (a frame each). The way does not change in flight: a rock moved into it later is flown through.
   What is in the way comes from `YellowPlaneObstacles`: colliders and **the far rocks, which are only data (`DiveFarRockModel`)**;
-  asking the physics alone it flew through nearly all of them.
+  asking the physics alone it flew through nearly all of them. Its own colliders do not count: it looks for the way back while it circles.
 - **It circles the cartridge's island (`YellowPlaneCircle`; since 2026-12-28, was: gone there, a new flight came for the players):** `CartridgeIsland` in
   `DiveScene`, `_island` on `YellowPlane`; 31 m from its middle (`Arrive Distance`), 3 m under it (`Circle Height`), a round in 15 s. The way in ends on the circle
   (`YellowPlaneLine`: straight past the platform, 30 m on, then one bend). The same plane then leaves it: the new pass begins with the round it flies, so it goes on
-  where it is on every peer, and at least 5 points of 16 further on it turns off to the shop.
-- **When it leaves (`YellowPlaneStay`, server, on the prefab; the rule is `YellowPlaneStayRule`):** it waits until the cartridge is taken (`DioramaCartridge.IsWaiting`), then
+  where it is on every peer, and 3 to 4 points of 16 further on (about 1 s each; was 5 to 21) it turns off to the shop, from nearly anywhere on the circle: before, it
+  flew on until it headed for the shop anyway, up to 19 s with everybody already on it, which looked as if it did not leave.
+- **When it leaves (`YellowPlaneStay`, server, on the prefab; the rule is `YellowPlaneStayRule`):** it waits until the cartridge is taken (`DioramaCartridge.IsOnIsland`), then
   until all living players within 45 m of the island (`Crew Distance`) stand on it; with some of them still on the island it leaves 10 s after (`Others Wait Seconds`). With nobody
   there it leaves after 5 s (`Empty Wait Seconds`). Whoever is left on the island with no plane in the air is fetched: 5 s later (`Come Back Seconds`) it comes straight
   to the island, some 12 s, and circles again.
 - **It ends beside the shop's platform:** 31 m from its middle, 8 m under it (`Arrive Height`), 10 m past that (`Gone After`), and dissolves: the platform's edge is in the
   rope's reach for some 2.5 s before.
 - **Which way (`YellowPlaneCourse.Search`):** its starts (`YellowPlaneStart`: 12 headings past the shop, `Pass Side` 180 +- 65 degrees; 12 straight to the island; or the circle's
-  points where it flies towards the shop anyway) times 6 places round the goal, those with the fewest things in the way at both ends first; one way is laid a frame, up to
+  points, the soonest first, but not where it flies straight away from the shop, over 150 degrees off) times 6 places round the goal, those with the fewest things in the way at both ends first (off the circle: the soonest point before that); one way is laid a frame, up to
   12, until a good one. So it sets off, or leaves its circle, some frames after it is sent.
 - **The shop is crowded:** round its platform hardly a place is free for the wings, so two `DiveClearSpace`s of `DiveScene` (`YellowPlaneArrivalClearSpace`, `...End`,
   17 m each) keep the field off the end of the way back, before the shop. Without them it ended 39-55 m away, out of the first rope's reach (35 m).
@@ -120,6 +121,12 @@ It flies past the shop, takes whoever rides it to the island with the cartridge,
 - The ropes hold it by a `RopeHandle` on its own network object, which is its own rider while it flies (GrappleModule). At the end it
   dissolves and the ropes let go.
 - There is air on it and around it (`Air`, OxygenModule's `AirZone`). The island has air too; the way back to the shop is 340 m, too far for the first tank (20 s): the plane takes the players back.
+- **It leaves a note on its first pass (`Scripts/Yellow/Note`, since 2026-12-28):** an airmail envelope flies off the plane as it moves away from the platform
+  (`YellowPlanePassWatch`) and hangs in space at the place of `YellowPlaneNote` in `DiveScene`, (2.8, 2.2, -16), some 6 m off the edge, so it can be taken from the platform
+  too. The green ring marks it within 60 m. It flies to a player within 8 m by itself and opens `YellowPlaneNoteWindow`: a drawing, no words (rope on the plane, it takes
+  you to the cartridge); a click, the cross or Esc closes it. Taking it is local: the others still see it and take it themselves, and it shows once to each; only the drop is
+  synced (`YellowPlaneNoteDrop`), so who joins later finds it hanging, and who rejoins can take it again. One drop a run: later passes leave nothing.
+  The pictures are in `GameResources/Textures`; the window opens through `YellowPlaneNoteWindowModel` and `YellowPlaneNoteWindowSystem` (bound in `PlaneModuleInstaller`).
 - Look: "North Mail" of the AircraftRetro01 pack (`Global/Packages/PLX/AircraftRetro01`: the model and its textures; the pack's own
   installer is not used), 1.6 times larger like the other props, with the shader `RetroAircraft` (palette and prints, dissolves by
   itself; it needs its own `DepthNormals` and `DepthOnly` passes, without them the haze is drawn over the plane and it looks see-through: in the configuration's dissolve list its materials are paired with themselves).

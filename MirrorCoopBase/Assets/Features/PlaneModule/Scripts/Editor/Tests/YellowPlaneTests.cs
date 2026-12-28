@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Features.PlaneModule.Yellow;
+using Features.PlaneModule.Yellow.Note;
 using NUnit.Framework;
 using UnityEngine;
 using Random = System.Random;
@@ -82,12 +83,17 @@ namespace Features.PlaneModule.Editor.Tests {
         [Test]
         public void LeavesItsCircleWhereItIsAndEndsBesideThePlatform([Values(0f, 0.3f, 0.6f, 0.95f)] float shareFlown) {
             YellowPlaneRoute circling = ToCircle(out YellowPlaneCircle circle);
-            YellowPlaneWay way = Course(Array.Empty<Vector4>()).Choose(YellowPlaneStart.OffCircle(circle, Center),
+            YellowPlaneWay way = Course(Array.Empty<Vector4>()).Choose(YellowPlaneStart.OffCircle(circle, Center, shareFlown),
                 new YellowPlaneEnd(Center, _settings.ArriveHeight, _settings.GoneAfter));
             YellowPlaneRoute leaving = new(circle.Leave(way.Points, way.Start.CirclePoint, shareFlown));
 
+            // It turns off soon: no more than half a round after it is sent.
+            int points = Enumerable.Range(YellowPlaneCircle.SoonestLeave(shareFlown), YellowPlaneCircle.Points)
+                .First(point => point % YellowPlaneCircle.Points == way.Start.CirclePoint);
+            Assert.LessOrEqual(points - shareFlown * YellowPlaneCircle.Points, YellowPlaneCircle.Points / 2f);
+
             float now = shareFlown * circling.CircleLength;
-            for (float at = 0f; at < now + 20f; at += 2f) {
+            for (float at = 0f; at < now + 10f; at += 2f) {
                 float round = circling.CircleStart + circling.CircleLength * 3f;
                 Assert.Less(Vector3.Distance(circling.PlaceAt(round + at), leaving.PlaceAt(at)), 0.02f);
             }
@@ -103,8 +109,29 @@ namespace Features.PlaneModule.Editor.Tests {
         [TestCase(2, 0, false, null)]
         [TestCase(2, 1, false, 10f)]
         [TestCase(2, 2, false, 0f)]
-        public void WaitsForTheCartridgeAndThePlayers(int near, int aboard, bool isCartridgeWaiting, float? expected) =>
-            Assert.AreEqual(expected, YellowPlaneStayRule.SecondsToLeave(near, aboard, isCartridgeWaiting, _settings));
+        public void WaitsForTheCartridgeAndThePlayers(int near, int aboard, bool isCartridgeOnIsland, float? expected) =>
+            Assert.AreEqual(expected, YellowPlaneStayRule.SecondsToLeave(near, aboard, isCartridgeOnIsland, _settings));
+
+        [Test]
+        public void TheNoteIsDroppedOnceThePlaneFliesAway() {
+            YellowPlanePassWatch watch = new(45f);
+            foreach (float distance in new[] { 160f, 90f, 40f, 28f })
+                Assert.IsFalse(watch.HasJustPassed(distance));
+            Assert.IsTrue(watch.HasJustPassed(29f));
+
+            // Around the island, far from the platform.
+            watch.Reset();
+            foreach (float distance in new[] { 310f, 300f, 330f })
+                Assert.IsFalse(watch.HasJustPassed(distance));
+        }
+
+        [Test]
+        public void TheNoteFliesFromThePlaneToItsPlace() {
+            Vector3 from = new(10f, 10f, -26f);
+            Vector3 to = new(2f, 2f, -16f);
+            Assert.AreEqual(from, YellowPlaneNoteMotion.PlaceAt(from, to, 0f, 5f));
+            Assert.AreEqual(to, YellowPlaneNoteMotion.PlaceAt(from, to, 60f, 5f));
+        }
 
         [Test]
         public void LeansIntoItsTurn() {
