@@ -43,7 +43,7 @@ catalog instead. What follows describes the ship run's shop.
   bomb and the black hole as two branches, each splitting into radius and damage; both lead to the roped hole, tier 5), Upgrades (only the player's own: rope,
   air, pocket, backpack), Automation (`ShopTree_Automation`, the crew's drones, the collectors first (level 6), the drill drones from level 12: from each kind one branch for how good they
   are, one for how many) Communication (`ShopTree_Communication`, the crew's radio tower)
-  and Plane (`ShopTree_Plane`: the plane itself, then its flight time, rockets and boost; open from the first level for now). A tab whose nodes all wait for a
+  and Plane (`ShopTree_Plane`: the junk plane with blueprint 1, the emerald one with blueprint 2, the space ship with blueprint 3, their flight time, boost and rockets by the crew's level). A tab whose nodes all wait for a
   higher level is not shown until the first of them opens (`ShopTreeDefinition.HasStock`: Automation comes with level 6). A tab with a
   `ShopTreeDefinition` shows nodes instead of rows. `ShopTree_Tools` (Tools tab): the free drill is the root, drill power
   x2 / x4 / x8 its trunk, the drill laser (40) opens after x2, the impact landing (80) after x4, the crusher (150) after x8: upgrades of the one drill since 2026-12-20, were tools of their own. The laser's branch goes on with three ricochet levels and ends, together with drill power x8, in the laser burst (1000, tier 5, since 2026-12-24). `ShopTree_Upgrades`
@@ -80,7 +80,8 @@ catalog instead. What follows describes the ship run's shop.
   `WalletConfiguration.DebugGrantAmount` (1 000) through `ServerEarn`;
   - **Stock by blueprints (since 2026-12-27).** A node's `Blueprint` (0 = needs none) hides it the same way until the crew has
     found that many (`DiveProgress.Blueprints`, `IShopStock.Blueprints`, `ShopTreeNode.IsInStock`). The whole Plane tab waits
-    for the first one; it is announced like a new level and blinks. In the debug window: Upgrades → "Give a blueprint" (host);
+    for the first one; it is announced like a new level and blinks.
+    What waits for both a level and a blueprint is announced once it has both (`IDiveStockNews.NamesOpened(before, now)`). In the debug window: Upgrades → "Give a blueprint" (host);
     "Open all shop items" opens these nodes too;
 - the whole stock for tests (since 2026-12-22): the debug window's Upgrades → "Open all shop items"
   (`ShopDebugOpenAllSystem`, editor / development builds, any player) raises `ShopDebugOpenAllRequestEventClass`; `CrewWallet.CmdDebugOpenAll` opens every tier for the crew until the

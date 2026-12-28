@@ -23,7 +23,7 @@ namespace Features.PlaneModule.UI {
         }
 
         private bool IsBought =>
-            _ownUpgrades.Levels.IsRunOn && _ownUpgrades.Levels.ValueOf(_configuration.Skill.TimeUpgrade) > 0f;
+            _ownUpgrades.Levels.IsRunOn && PlaneModelChoice.BestOf(_configuration.Models, _ownUpgrades.Levels) != PlaneModelChoice.None;
 
         protected override void OnViewSet() {
             _skill.OnChanged += Refresh;

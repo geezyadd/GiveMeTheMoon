@@ -48,6 +48,12 @@ namespace Features.AudioModule {
                 _instance.setVolume(Mathf.Clamp01(volume));
         }
 
+        // How high it sounds: 1 as made, 2 an octave higher; it also plays that much faster.
+        public void SetPitch(float pitch) {
+            if (_isDisposed == false && _instance.isValid())
+                _instance.setPitch(pitch);
+        }
+
         // fadeOut: lets the event's own fade (AHDSR release) play out; false cuts it at once.
         public void Stop(bool fadeOut = true) {
             if (_instance.isValid())

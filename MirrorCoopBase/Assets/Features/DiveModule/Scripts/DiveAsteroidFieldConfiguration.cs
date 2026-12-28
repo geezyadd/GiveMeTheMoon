@@ -123,6 +123,9 @@ namespace Features.DiveModule {
         [SerializeField, Min(0f)] private float _crackJumpFlash = 1f;
         [Tooltip("How long that flash takes to fade, seconds.")]
         [SerializeField, Min(0.01f)] private float _crackJumpFlashSeconds = 0.25f;
+        [Tooltip("How fast the flight of a rock dies down once something fast knocked it away, whatever its kind has.")]
+        [SerializeField, Min(0f)] private float _pushedDriftDamping = 1.2f;
+
         [Header("Break flash")]
         [Tooltip("The flash a rock bursts with (the explosion pack's flash and flares), played on every peer.")]
         [SerializeField] private Features.VfxModule.VfxDefinition _breakFlash;
@@ -303,6 +306,7 @@ namespace Features.DiveModule {
         public Color CrystalGlowLightColor => _crystalGlowLightColor;
         public float GlowReferenceSize => _glowReferenceSize;
         public float GlowSizeFalloff => _glowSizeFalloff;
+        public float PushedDriftDamping => _pushedDriftDamping;
         public Features.VfxModule.VfxDefinition BreakFlash => _breakFlash;
         public float BreakFlashScalePerMeter => _breakFlashScalePerMeter;
         public Features.VfxModule.VfxDefinition BreakSparks => _breakSparks;

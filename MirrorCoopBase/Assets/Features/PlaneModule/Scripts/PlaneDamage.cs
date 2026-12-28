@@ -16,6 +16,7 @@ namespace Features.PlaneModule {
         [SerializeField] private PlayerPlane _plane;
         [SerializeField] private EmptyPlane _empty;
         [SerializeField] private PlayerLifeBody _life;
+        [SerializeField] private PlaneRam _ram;
 
         [SyncVar] private PlaneWingLoss _loss;
 
@@ -38,7 +39,7 @@ namespace Features.PlaneModule {
             _settings = configuration.Damage;
             _explosions = explosions;
             _vfx = vfx;
-            _health = new PlaneWingHealth(_settings);
+            _health = new PlaneWingHealth(_settings, 1f);
         }
 
         private void OnDestroy() =>
@@ -97,13 +98,18 @@ namespace Features.PlaneModule {
         private void OnTouched(PlaneContact contact) {
             DiveAsteroidHealth rock = contact.Other.GetComponentInParent<DiveAsteroidHealth>();
             if (rock == null && contact.Other.attachedRigidbody != null) {
-                if (_isWatchedEmpty)
+                if (_isWatchedEmpty && contact.IsNew)
                     _empty.ServerBumped();
                 return;
             }
 
             PlaneWingSides wing = _watched.Wings.WingOf(contact.Own);
             bool isSmall = rock != null && IsSmall(rock);
+            if (_isWatchedEmpty == false && _ram.TryRam(_watched, contact, rock, isSmall))
+                return;
+            if (contact.IsNew == false)
+                return;
+
             switch (PlaneHitRule.KindOf(isSmall, wing != PlaneWingSides.None, contact.DirectSpeed, _settings)) {
                 case PlaneHitKind.Smash:
                     _watched.GoThrough(rock.GetComponentsInChildren<Collider>());
@@ -150,6 +156,9 @@ namespace Features.PlaneModule {
                 Shove(rock);
             else
                 rock.ServerDamage(rock.Health);
+
+            if (_plane.Model.Ram.IsArmoured)
+                return;
 
             TakeNewHealth();
             bool isGone = _health.Damage(side, size, NetworkTime.time);
@@ -213,7 +222,7 @@ namespace Features.PlaneModule {
                 return;
 
             _healthRide = _plane.RideNumber;
-            _health.Restore();
+            _health.Restore(_plane.Model.WingHealth);
         }
     }
 }

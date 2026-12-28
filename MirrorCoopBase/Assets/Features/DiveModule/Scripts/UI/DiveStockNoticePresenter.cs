@@ -47,7 +47,7 @@ namespace Features.DiveModule.UI {
             int before = _shownTier;
             _shownTier = _model.OpenTier;
             if (isNew)
-                Show(_news.NamesOpened(before, _model.OpenTier));
+                Show(_news.NamesOpened(new DiveStock(before, _model.Blueprints), new DiveStock(_model.OpenTier, _model.Blueprints)));
         }
 
         private void OnBlueprintsChanged() {
@@ -57,7 +57,7 @@ namespace Features.DiveModule.UI {
             int before = _shownBlueprints;
             _shownBlueprints = _model.Blueprints;
             if (before >= 0 && _model.Blueprints > before && _model.Blueprints < int.MaxValue)
-                Show(_news.NamesOpenedByBlueprints(before, _model.Blueprints));
+                Show(_news.NamesOpened(new DiveStock(_model.OpenTier, before), new DiveStock(_model.OpenTier, _model.Blueprints)));
         }
 
         private void Show(IReadOnlyList<string> opened) {

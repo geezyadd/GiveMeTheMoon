@@ -4,19 +4,22 @@ namespace Features.PlaneModule {
     // The server's count of what the wings of one plane still take. It is seen only as the smoke of a worn wing.
     public sealed class PlaneWingHealth {
         private readonly PlaneDamageSettings _settings;
+        private float _whole;
         private float _left;
         private float _right;
         private double _leftSafeUntil;
         private double _rightSafeUntil;
 
-        public PlaneWingHealth(PlaneDamageSettings settings) {
+        public PlaneWingHealth(PlaneDamageSettings settings, float whole) {
             _settings = settings;
-            Restore();
+            Restore(whole);
         }
 
-        public void Restore() {
-            _left = _settings.WingHealth;
-            _right = _settings.WingHealth;
+        // A new plane whose wings take this much each.
+        public void Restore(float whole) {
+            _whole = whole;
+            _left = whole;
+            _right = whole;
             _leftSafeUntil = double.NegativeInfinity;
             _rightSafeUntil = double.NegativeInfinity;
         }
@@ -29,7 +32,7 @@ namespace Features.PlaneModule {
 
         // 0: whole, 1: nothing left.
         public float WornShare(PlaneWingSides side) =>
-            1f - Mathf.Clamp01((side == PlaneWingSides.Left ? _left : _right) / _settings.WingHealth);
+            1f - Mathf.Clamp01((side == PlaneWingSides.Left ? _left : _right) / _whole);
 
         private bool Damage(ref float health, ref double safeUntil, float rockSize, double time) {
             if (time >= safeUntil) {

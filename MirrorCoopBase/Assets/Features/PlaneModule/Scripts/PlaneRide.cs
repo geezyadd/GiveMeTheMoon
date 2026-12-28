@@ -5,6 +5,8 @@ namespace Features.PlaneModule {
     // still goes on. The number tells one ride from the next: a peer that ended a ride by itself does not begin it again.
     public struct PlaneRide {
         public byte Number;
+        // The place of the plane in the configuration's list.
+        public byte Model;
         public bool IsOn;
         // Ended by the pilot, who jumps out; otherwise the ride just stops (a death, a respawn).
         public bool HasJumpedOut;

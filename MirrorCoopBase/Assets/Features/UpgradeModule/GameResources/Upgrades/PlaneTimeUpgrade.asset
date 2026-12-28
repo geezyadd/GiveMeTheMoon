@@ -13,15 +13,12 @@ MonoBehaviour:
   m_Name: PlaneTimeUpgrade
   m_EditorClassIdentifier: 
   _id: plane_time
-  _displayName: Plane
-  _description: Calls a plane with a machine gun. Every level lets you fly longer
-    before you have to jump out.
+  _displayName: Plane flight time
+  _description: Every level lets you fly longer before you have to jump out.
   _valueFormat: '{0:0} s'
   _icon: {fileID: 0}
   _levels:
   - _price: 0
-    _value: 0
-  - _price: 300
     _value: 20
   - _price: 40
     _value: 30

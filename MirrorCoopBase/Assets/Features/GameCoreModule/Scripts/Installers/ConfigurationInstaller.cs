@@ -131,6 +131,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ExplosionConfiguration>(Address.Configurations.ExplosionConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<AmbienceConfiguration>(Address.Configurations.AmbienceConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<VoiceConfiguration>(Address.Configurations.VoiceConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.AudioModule.Mix.AudioMixConfiguration>(Address.Configurations.AudioMixConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<SettingsCatalog>(Address.Configurations.SettingsCatalog_Default).AsSingle();
             Container.BindConfigurationFromAddressables<VideoSettingsConfiguration>(Address.Configurations.VideoSettingsConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<SettingsWindowConfiguration>(Address.Configurations.SettingsWindowConfiguration_Default).AsSingle();

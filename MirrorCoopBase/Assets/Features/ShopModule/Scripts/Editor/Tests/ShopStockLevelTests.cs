@@ -56,7 +56,7 @@ namespace Features.ShopModule.Editor.Tests {
             ShopStockNews news = new(LoadAll<ShopCatalog>().Single());
 
             for (int tier = _progress.StartTier + 1; tier <= LastTier; tier++)
-                Assert.IsNotEmpty(DiveStockNewsText.Of(news.NamesOpened(tier - 1, tier), _progress.NoticeMostNames), $"level {tier}");
+                Assert.IsNotEmpty(DiveStockNewsText.Of(news.NamesOpened(new DiveStock(tier - 1, 0), new DiveStock(tier, 0)), _progress.NoticeMostNames), $"level {tier}");
         }
 
         [Test]
@@ -66,7 +66,19 @@ namespace Features.ShopModule.Editor.Tests {
 
             Assert.IsFalse(plane.HasStock(LastTier, 0));
             Assert.IsTrue(plane.HasStock(_progress.StartTier, 1));
-            CollectionAssert.Contains(news.NamesOpenedByBlueprints(0, 1), "Plane");
+            CollectionAssert.AreEqual(new[] { "Junk plane" }, NamesOfBlueprint(news, _progress.StartTier, 1));
+            CollectionAssert.AreEqual(new[] { "Emerald plane" }, NamesOfBlueprint(news, _progress.StartTier, 2));
+            CollectionAssert.AreEqual(new[] { "Space ship" }, NamesOfBlueprint(news, _progress.StartTier, 3));
+        }
+
+        [Test]
+        public void ThePlanesUpgradesAreNewsOnlyWithTheirPlane() {
+            ShopStockNews news = new(LoadAll<ShopCatalog>().Single());
+
+            for (int tier = _progress.StartTier + 1; tier <= LastTier; tier++)
+                Assert.IsFalse(news.NamesOpened(new DiveStock(tier - 1, 0), new DiveStock(tier, 0)).Any(name => name.StartsWith("Plane")),
+                    $"level {tier}");
+            CollectionAssert.Contains(NamesOfBlueprint(news, LastTier, 1), "Plane boost");
         }
 
         [Test]
@@ -74,6 +86,9 @@ namespace Features.ShopModule.Editor.Tests {
             Assert.AreEqual("Rope", DiveStockNewsText.Of(new[] { "Rope" }, 3));
             Assert.AreEqual("A, B and 2 more", DiveStockNewsText.Of(new[] { "A", "B", "C", "D" }, 2));
         }
+
+        private static IReadOnlyList<string> NamesOfBlueprint(ShopStockNews news, int tier, int blueprint) =>
+            news.NamesOpened(new DiveStock(tier, blueprint - 1), new DiveStock(tier, blueprint));
 
         // Something new to play with; the rest are better numbers of what the crew has.
         private static bool IsAToy(ShopTreeNode node) =>

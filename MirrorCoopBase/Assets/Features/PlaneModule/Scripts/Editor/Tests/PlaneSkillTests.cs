@@ -82,19 +82,60 @@ namespace Features.PlaneModule.Editor.Tests {
         }
 
         [Test]
-        public void ThePlaneIsBoughtWithTheGunAloneAndHasAPlaceForEveryRocket() {
-            PlaneConfiguration plane = AddressableConfigurationLoader.Load<PlaneConfiguration>(Address.Configurations.PlaneConfiguration_Default);
+        public void EveryPlaneIsBoughtByItselfAndIsBetterThanTheOneBefore() {
+            PlaneConfiguration plane = Load();
+
+            Assert.AreEqual(3, plane.Models.Count);
+            foreach (PlaneModel model in plane.Models) {
+                Assert.IsNotNull(model.VehiclePrefab);
+                Assert.IsNotNull(model.VehiclePrefab.Wreck);
+                CollectionAssert.AreEqual(new[] { 0f, 1f }, model.Upgrade.Levels.Select(level => level.Value));
+                Assert.Greater(model.Flight.BoostSpeed, model.Flight.Speed);
+            }
+
+            for (int i = 1; i < plane.Models.Count; i++) {
+                PlaneModel worse = plane.Models[i - 1];
+                PlaneModel better = plane.Models[i];
+                Assert.Greater(better.Upgrade.Levels[1].Price, worse.Upgrade.Levels[1].Price);
+                Assert.Greater(better.Flight.Speed, worse.Flight.Speed);
+                Assert.Greater(better.Flight.BoostSpeed - better.Flight.Speed, worse.Flight.BoostSpeed - worse.Flight.Speed);
+                Assert.Greater(better.WingHealth, worse.WingHealth);
+            }
+        }
+
+        [TestCase(PlaneModelChoice.None)]
+        [TestCase(0, 0)]
+        [TestCase(1, 0, 1)]
+        [TestCase(2, 0, 1, 2)]
+        [TestCase(2, 2)]
+        public void TheBestBoughtPlaneComes(int expected, params int[] boughtModels) {
+            PlaneConfiguration plane = Load();
+            BoughtUpgrades bought = new();
+            foreach (int model in boughtModels)
+                bought.Upgrades.Add(plane.Models[model].Upgrade);
+
+            Assert.AreEqual(expected, PlaneModelChoice.BestOf(plane.Models, bought));
+        }
+
+        [Test]
+        public void EveryPlaneFliesAndBoostsAtOnce_AndOnlyTheJunkOneHasNoRockets() {
+            PlaneConfiguration plane = Load();
 
             Assert.IsNotNull(plane.Skill.Icon);
-            Assert.AreEqual(0f, plane.Skill.TimeUpgrade.Levels[0].Value);
-            Assert.Greater(plane.Skill.TimeUpgrade.Levels[1].Value, 0f);
-            Assert.AreEqual(0f, plane.Skill.BoostUpgrade.Levels[0].Value);
+            Assert.Greater(plane.Skill.TimeUpgrade.Levels[0].Value, 0f);
+            Assert.Greater(plane.Skill.BoostUpgrade.Levels[0].Value, 0f);
             Assert.AreEqual(0f, plane.Rockets.CountUpgrade.Levels[0].Value);
             Assert.Greater(plane.Rockets.DamageUpgrade.Levels[0].Value, 0f);
+            CollectionAssert.AreEqual(new[] { false, true, true }, plane.Models.Select(model => model.HasRockets));
 
-            int places = new SerializedObject(plane.VehiclePrefab.Arms.RocketRack).FindProperty("_rockets").arraySize;
-            Assert.AreEqual(plane.Rockets.CountUpgrade.Levels.Last().Value, places);
+            foreach (PlaneModel model in plane.Models.Where(model => model.HasRockets)) {
+                int places = new SerializedObject(model.VehiclePrefab.Arms.RocketRack).FindProperty("_rockets").arraySize;
+                Assert.AreEqual(plane.Rockets.CountUpgrade.Levels.Last().Value, places);
+            }
         }
+
+        private static PlaneConfiguration Load() =>
+            AddressableConfigurationLoader.Load<PlaneConfiguration>(Address.Configurations.PlaneConfiguration_Default);
 
         // How long it boosted, seconds.
         private float Hold(bool isHeld, float seconds) {

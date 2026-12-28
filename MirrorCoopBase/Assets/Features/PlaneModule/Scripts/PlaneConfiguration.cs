@@ -1,14 +1,16 @@
+using System;
+using System.Collections.Generic;
 using Features.PlaneModule.Yellow;
 using UnityEngine;
 
 namespace Features.PlaneModule {
-    // The plane a player calls with a key: how it flies, how it is seen by its pilot and how often its pose is sent.
+    // The planes a player calls with a key: which there are, how they are seen by their pilot and how often their pose is sent.
     [CreateAssetMenu(menuName = "Configurations/Plane/PlaneConfiguration", fileName = "PlaneConfiguration_Default")]
     public sealed class PlaneConfiguration : ScriptableObject {
-        [SerializeField] private PlaneVehicle _vehiclePrefab;
+        [Tooltip("From the worst to the best: the best one the player has bought comes for them.")]
+        [SerializeField] private PlaneModel[] _models = Array.Empty<PlaneModel>();
         [SerializeField] private PlanePilotFigure _pilotPrefab;
         [SerializeField] private PlaneSkillSettings _skill = new();
-        [SerializeField] private PlaneFlightSettings _flight = new();
         [SerializeField] private PlaneRocketSettings _rockets = new();
         [SerializeField] private PlaneDamageSettings _damage = new();
         [SerializeField] private PlaneBurstSettings _burst = new();
@@ -43,10 +45,9 @@ namespace Features.PlaneModule {
         [Tooltip("Another player's plane farther than this from its sent pose jumps there, metres.")]
         [SerializeField, Min(0f)] private float _copySnapDistance = 30f;
 
-        public PlaneVehicle VehiclePrefab => _vehiclePrefab;
+        public IReadOnlyList<PlaneModel> Models => _models;
         public PlanePilotFigure PilotPrefab => _pilotPrefab;
         public PlaneSkillSettings Skill => _skill;
-        public PlaneFlightSettings Flight => _flight;
         public PlaneRocketSettings Rockets => _rockets;
         public PlaneDamageSettings Damage => _damage;
         public PlaneBurstSettings Burst => _burst;

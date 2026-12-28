@@ -12,6 +12,9 @@ namespace Features.PlaneModule {
         [SerializeField] private PlaneWings _wings;
         [SerializeField] private PlanePops _pops;
         [SerializeField] private PlaneFlightLook _look;
+        [SerializeField] private PlaneEngineSound _engineSound;
+        [Tooltip("The pieces of its fuselage, once it has blown up.")]
+        [SerializeField] private PlaneWreck _wreck;
         [Tooltip("Where the pilot's hips are.")]
         [SerializeField] private Transform _seat;
         [Tooltip("On its back at the edge of the cabin: the feet stand here before the player hops in.")]
@@ -36,6 +39,8 @@ namespace Features.PlaneModule {
         private int _flyAwayFrame;
         private PlaneViewHold _view = new();
         private PlaneSpiral _spiral;
+        // Of an armoured plane, once it has touched something.
+        private PlaneSlide _slide;
         // The same corkscrew once its pilot has left: every peer turns the empty plane by itself.
         private PlaneSpiral _emptySpiral;
         private bool _isEmpty;
@@ -53,6 +58,8 @@ namespace Features.PlaneModule {
         public PlaneWings Wings => _wings;
         public PlanePops Pops => _pops;
         public PlaneFlightLook Look => _look;
+        public PlaneEngineSound EngineSound => _engineSound;
+        public PlaneWreck Wreck => _wreck;
         public Rigidbody Body => _body;
         // The pilot's peer: a wing is gone and the plane flies by itself.
         public bool IsSpiralling => _spiral != null;
@@ -75,6 +82,8 @@ namespace Features.PlaneModule {
         private static float StepShare => Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
         public Vector3 BodyPosition => _body.position;
         public Quaternion BodyRotation => _body.rotation;
+        // What it was last given to fly at, before anything it touched slowed it.
+        public Vector3 DrivenVelocity => _drivenVelocity;
 
         private void Awake() =>
             _interpolation = _body.interpolation;
@@ -102,13 +111,19 @@ namespace Features.PlaneModule {
             transform.position += _flyAwayVelocity * Time.deltaTime;
         }
 
-        private void OnCollisionEnter(Collision collision) {
+        private void OnCollisionEnter(Collision collision) =>
+            Report(collision, true);
+
+        private void OnCollisionStay(Collision collision) =>
+            Report(collision, false);
+
+        private void Report(Collision collision, bool isNew) {
             if (_body.isKinematic || collision.contactCount == 0)
                 return;
 
             ContactPoint contact = collision.GetContact(0);
-            Touched?.Invoke(new PlaneContact(contact.thisCollider, contact.otherCollider, contact.point,
-                Mathf.Abs(Vector3.Dot(_drivenVelocity, contact.normal))));
+            Touched?.Invoke(new PlaneContact(isNew, contact.thisCollider, contact.otherCollider, contact.point,
+                contact.normal, _drivenVelocity));
         }
 
         // Every peer, as it is called. A peer that sees the ride late begins later in it.
@@ -207,7 +222,7 @@ namespace Features.PlaneModule {
         public void ShowBurst(Vector3 velocity, PlaneConfiguration configuration) {
             PlaneBurstSettings burst = configuration.Burst;
             _wings.Burst(velocity, configuration.Damage, burst);
-            PlaneWreck wreck = Instantiate(burst.Wreck, transform.position, transform.rotation);
+            PlaneWreck wreck = Instantiate(_wreck, transform.position, transform.rotation);
             wreck.transform.localScale = transform.localScale;
             wreck.Scatter(velocity, burst, configuration.Damage, _dissolveSettings, _solid);
             Instantiate(burst.Blast, transform.position, transform.rotation).Go(velocity, burst, _solid);
@@ -216,6 +231,7 @@ namespace Features.PlaneModule {
         // Blown up at this velocity: the plane itself is not there any more. What is left of it holds the view a little longer.
         public void Burst(Vector3 velocity, PlaneConfiguration configuration, float remainsSeconds) {
             ShowBurst(velocity, configuration);
+            _engineSound.End();
             _emptySpiral = null;
             _isPhysicalEmpty = false;
             _flyAwayVelocity = Vector3.zero;
@@ -241,10 +257,25 @@ namespace Features.PlaneModule {
             _lastVelocity = _body.linearVelocity;
             _lastBank = _flight.Bank;
             _flight.Boost(isBoosting && _spiral == null, deltaTime);
+            if (_slide is { IsOn: true })
+                StepSlide(view, deltaTime);
+            else
+                StepCourse(view, rollSide, deltaTime);
+
+            _body.linearVelocity = _drivenVelocity;
+        }
+
+        private void StepCourse(Quaternion view, float rollSide, float deltaTime) {
             Quaternion next = _spiral?.Step(_body.rotation, deltaTime) ?? _flight.Turn(_body.rotation, view, rollSide, deltaTime);
             TurnBody(next, deltaTime);
-            _drivenVelocity = _flight.Drive(_body.linearVelocity, next, deltaTime);
-            _body.linearVelocity = _drivenVelocity;
+            _drivenVelocity = _flight.Drive(_body.linearVelocity, next * Vector3.forward, deltaTime);
+        }
+
+        // It already goes along the surface while the nose still swings there.
+        private void StepSlide(Quaternion view, float deltaTime) {
+            _slide.Step(view * Vector3.forward, deltaTime);
+            TurnBody(_flight.Swing(_body.rotation, _slide.Direction, view * Vector3.up, _slide.NoseDegreesPerSecond, deltaTime), deltaTime);
+            _drivenVelocity = _flight.Drive(_body.linearVelocity, _slide.Direction, deltaTime);
         }
 
         private void TurnBody(Quaternion next, float deltaTime) {
@@ -258,10 +289,21 @@ namespace Features.PlaneModule {
 
         // The peer that flies it: it flies on through this as if it had not been there.
         public void GoThrough(Collider[] others) {
+            SetTouches(others, false);
+            _body.linearVelocity = _drivenVelocity;
+        }
+
+        public void SetTouches(Collider[] others, bool isTouching) {
             foreach (Collider own in _arms.Colliders)
                 foreach (Collider other in others)
-                    Physics.IgnoreCollision(own, other, true);
+                    if (own != null && other != null)
+                        Physics.IgnoreCollision(own, other, isTouching == false);
+        }
 
+        // The peer that flies it: for a while it goes along the surface it touched.
+        public void Slide(Vector3 normal, PlaneSlideSettings settings) {
+            _slide ??= new PlaneSlide(settings);
+            _drivenVelocity = _slide.Touch(_drivenVelocity, _body.rotation * Vector3.up, normal);
             _body.linearVelocity = _drivenVelocity;
         }
 

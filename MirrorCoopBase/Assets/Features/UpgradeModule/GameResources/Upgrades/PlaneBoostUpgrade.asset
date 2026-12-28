@@ -16,15 +16,15 @@ MonoBehaviour:
   _displayName: Plane boost
   _description: Hold sprint in the plane to boost. It comes back while you do not
     hold it.
-  _valueFormat: '{0:0} s'
+  _valueFormat: '{0:0.#} s'
   _icon: {fileID: 0}
   _levels:
   - _price: 0
-    _value: 0
+    _value: 1.5
   - _price: 50
-    _value: 2
+    _value: 3
   - _price: 120
-    _value: 4
+    _value: 5
   - _price: 250
-    _value: 7
+    _value: 8
   _crewWide: 0

@@ -39,7 +39,7 @@ namespace Features.PlaneModule.Editor.Tests {
             Assert.AreEqual(CARTRIDGES, settings.Shares.Count);
             CollectionAssert.IsOrdered(settings.Shares);
             Assert.AreEqual(0.8f, settings.Shares[CARTRIDGES - 1], 0.001f);
-            Assert.AreEqual(5, settings.NotCounted.Count);
+            Assert.AreEqual(8, settings.NotCounted.Count);
             Assert.IsTrue(settings.NotCounted.All(upgrade => upgrade != null && upgrade.Id.StartsWith("plane")));
         }
     }

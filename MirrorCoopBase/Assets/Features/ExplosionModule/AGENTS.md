@@ -49,6 +49,10 @@ explosion during the flight's world shift is not moved with the world; a wave re
   off) and their `...Vfx` definitions (prewarm 1, max 6, life 0.5..6 s); `ScreenShake_ExplosionSmall/Medium/Large`
   (amplitude 2.5 / 4 / 6 since 2026-11-27: at 0.45 / 0.7 / 1.0 the `6D Shake` noise moved the view by ~0.1 degree and nobody saw it; frequency 1, 0.3 / 0.35 / 0.45 s); shake distances 15 / 25 / 40 m. The pack itself sits
   in `Assets/GabrielAguiarProductions` (imported by the user; not yet moved under `Global/Packages`).
+- **Explosions together** (`ExplosionCrowd`, `Crowd` in the configuration, since 2026-12-28): one alone sounds at 0.45 of its event (was 1:
+  it peaked at 1.56 by itself and broke up); each one that went off in the last 1.2 s makes the next 0.6 as loud, and with four of them
+  there the next is not heard. One much nearer (under 0.6 of the other's distance) does not count the farther ones. Only the sound: the
+  look and the wave are not touched. Tests: `ExplosionCrowdTests`.
 - **Ground or air look** (2026-11-27, `demo/ground-explosion`): `ExplosionEffects.Play` asks `ExplosionGroundProbe`
   whether the explosion went off on the ground: a surface on the configuration's `Ground Layers` (Default, Ground,
   FieldRock) at most `Ground Probe Distance` (1 m) under the centre, leaning at most `Ground Max Slope Degrees` (40)

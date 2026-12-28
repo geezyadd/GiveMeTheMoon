@@ -3,16 +3,23 @@ using UnityEditor;
 using UnityEngine;
 
 namespace Features.PlaneModule.Editor.Tests {
+    [TestFixture(0)]
+    [TestFixture(1)]
+    [TestFixture(2)]
     public sealed class PlaneDissolveTests {
         private const string CONFIGURATION = "Assets/Features/PlaneModule/GameResources/Configurations/PlaneConfiguration_Default.asset";
 
+        private readonly int _model;
         private PlaneConfiguration _configuration;
         private PlaneVehicle _plane;
+
+        public PlaneDissolveTests(int model) =>
+            _model = model;
 
         [SetUp]
         public void SetUp() {
             _configuration = AssetDatabase.LoadAssetAtPath<PlaneConfiguration>(CONFIGURATION);
-            _plane = Object.Instantiate(_configuration.VehiclePrefab);
+            _plane = Object.Instantiate(_configuration.Models[_model].VehiclePrefab);
         }
 
         [TearDown]

@@ -268,6 +268,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   reference size 2 m, recoil 4 m/s, view kick 2.5° over 0.35 s, hit stop 0.3 s, was 0.07 s), and since 2026-12-17 a
   screen shake `Break Shake` (`CameraShake_RockBreak`: 3°, 0.03 m, 14 swings a second over 0.4 s) at the burst's
   strength. No debris pieces by choice.
+- **Knocked away** (2026-12-28, `DiveAsteroid.ServerPush`): something fast throws a rock or a prop off; from then on it slows down by `Pushed Drift Damping` 1.2, also a
+  grey anchor rock (5 on its own, it stopped after a few metres). A client that pushed it sees it at once (`DiveRockSync.ShowPushed`).
+- **Break warm-up** (2026-12-28, `DiveRockBreakWarmUp`): the flash and the sparks are made at the start of the game, not at the first broken rock.
 - **Break flash** (2026-12-17): `DiveAsteroidHealth.Burst` plays the configuration's `Break Flash` (VfxModule's
   `GameResources/Effects/RockBreakFlashVfx`, prefab `RockBreakFlash`: the explosion pack's small 360 v2 with only its
   `FlashCenter` and two flares on, moved down to the root (the pack's sits 3 m up) and tinted green

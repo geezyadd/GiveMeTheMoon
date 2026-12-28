@@ -12,7 +12,205 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5a45f8ccb931b1340b9a8bf20acfe57a, type: 3}
   m_Name: PlaneConfiguration_Default
   m_EditorClassIdentifier: 
-  _vehiclePrefab: {fileID: 5780879831716334847, guid: bebbd754d5591b54188031e046d95cab, type: 3}
+  _models:
+  - _upgrade: {fileID: 11400000, guid: 25cbdd4fd1ff4e4098527f193005d438, type: 2}
+    _vehiclePrefab: {fileID: 7025404555607805652, guid: a474f900d0c03094f9befa1e9858efd7, type: 3}
+    _flight:
+      _speed: 30
+      _acceleration: 45
+      _turnDegreesPerSecond: 60
+      _turnAcceleration: 160
+      _turnChangePerSecond: 600
+      _turnEasePerSecond: 2.5
+      _bankPerDegree: 1.2
+      _maxBankDegrees: 55
+      _bankPerSecond: 4
+      _levelPerSecond: 8
+      _boostSpeed: 40
+      _boostUpSeconds: 1.1
+      _boostDownSeconds: 1.1
+      _boostTurnShare: 0.8
+      _rollDegreesPerSecond: 400
+      _rollSpeedUp:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      _rollSpeedUpSeconds: 0.9
+      _rollFinishFromShare: 0.4
+      _rollReturnStiffness: 6
+    _wingHealth: 45
+    _hasRockets: 0
+    _ram:
+      _isArmoured: 0
+      _damage: 600
+      _boostDamage: 7500
+      _againSeconds: 0.25
+      _breakShake: {fileID: 0}
+      _breakShakePause: 0.6
+      _hitShake: {fileID: 0}
+      _slide:
+        _seconds: 0.5
+        _awayShare: 0.2
+        _headOnSpeedShare: 0.6
+        _leastSpeed: 30
+        _noseDegreesPerSecond: 360
+        _steerDegreesPerSecond: 90
+  - _upgrade: {fileID: 11400000, guid: 7943b110211a4680b73630f263a6ba8b, type: 2}
+    _vehiclePrefab: {fileID: 5780879831716334847, guid: bebbd754d5591b54188031e046d95cab, type: 3}
+    _flight:
+      _speed: 40
+      _acceleration: 60
+      _turnDegreesPerSecond: 75
+      _turnAcceleration: 160
+      _turnChangePerSecond: 600
+      _turnEasePerSecond: 2.5
+      _bankPerDegree: 1.2
+      _maxBankDegrees: 55
+      _bankPerSecond: 4
+      _levelPerSecond: 8
+      _boostSpeed: 60
+      _boostUpSeconds: 0.7
+      _boostDownSeconds: 1.1
+      _boostTurnShare: 0.8
+      _rollDegreesPerSecond: 400
+      _rollSpeedUp:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      _rollSpeedUpSeconds: 0.9
+      _rollFinishFromShare: 0.4
+      _rollReturnStiffness: 6
+    _wingHealth: 100
+    _hasRockets: 1
+    _ram:
+      _isArmoured: 0
+      _damage: 600
+      _boostDamage: 7500
+      _againSeconds: 0.25
+      _breakShake: {fileID: 0}
+      _breakShakePause: 0.6
+      _hitShake: {fileID: 0}
+      _slide:
+        _seconds: 0.5
+        _awayShare: 0.2
+        _headOnSpeedShare: 0.6
+        _leastSpeed: 30
+        _noseDegreesPerSecond: 360
+        _steerDegreesPerSecond: 90
+  - _upgrade: {fileID: 11400000, guid: c5f237637f974cd9a238469dbacd67de, type: 2}
+    _vehiclePrefab: {fileID: 8389503649179518700, guid: 693c2068aefe97141bc0d45d575cbccb, type: 3}
+    _flight:
+      _speed: 50
+      _acceleration: 80
+      _turnDegreesPerSecond: 85
+      _turnAcceleration: 160
+      _turnChangePerSecond: 600
+      _turnEasePerSecond: 2.5
+      _bankPerDegree: 1.2
+      _maxBankDegrees: 55
+      _bankPerSecond: 4
+      _levelPerSecond: 8
+      _boostSpeed: 80
+      _boostUpSeconds: 0.7
+      _boostDownSeconds: 1.1
+      _boostTurnShare: 0.8
+      _rollDegreesPerSecond: 400
+      _rollSpeedUp:
+        serializedVersion: 2
+        m_Curve:
+        - serializedVersion: 3
+          time: 0
+          value: 0
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        - serializedVersion: 3
+          time: 1
+          value: 1
+          inSlope: 0
+          outSlope: 0
+          tangentMode: 0
+          weightedMode: 0
+          inWeight: 0
+          outWeight: 0
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      _rollSpeedUpSeconds: 0.9
+      _rollFinishFromShare: 0.4
+      _rollReturnStiffness: 6
+    _wingHealth: 200
+    _hasRockets: 1
+    _ram:
+      _isArmoured: 1
+      _damage: 600
+      _boostDamage: 7500
+      _againSeconds: 0.25
+      _breakShake: {fileID: 11400000, guid: a35f4038b52e06a4aa35e984288248f4, type: 2}
+      _breakShakePause: 0.6
+      _knock:
+        _maxSize: 16
+        _aheadShare: 1.25
+        _sideShare: 0.5
+        _spinDegreesPerSecond: 300
+        _untouchedSeconds: 1
+        _effect: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
+        _effectScalePerMeter: 1
+      _hitShake: {fileID: 11400000, guid: e806a1e324f3c6c43abfd30b89c24ce4, type: 2}
+      _slide:
+        _seconds: 0.5
+        _awayShare: 0.2
+        _headOnSpeedShare: 0.6
+        _leastSpeed: 30
+        _noseDegreesPerSecond: 360
+        _steerDegreesPerSecond: 90
+    _exitShot:
+      _isAlwaysShown: 1
+      _eye: {x: -7, y: 5, z: -5}
+      _target: {x: -0.9, y: 1, z: 0.2}
   _pilotPrefab: {fileID: 4726673813566173587, guid: efe9f25dde72ae24ea00739f7d603343, type: 3}
   _skill:
     _icon: {fileID: 21300000, guid: 61846a8140cca024384201f1d742b2e7, type: 3}
@@ -22,49 +220,6 @@ MonoBehaviour:
     _boostUpgrade: {fileID: 11400000, guid: 3201eec1cee98244696e6488461d97c7, type: 2}
     _boostBackPerSecond: 0.35
     _boostBackAfterSeconds: 0.6
-  _flight:
-    _speed: 40
-    _acceleration: 60
-    _turnDegreesPerSecond: 75
-    _turnAcceleration: 160
-    _turnChangePerSecond: 600
-    _turnEasePerSecond: 2.5
-    _bankPerDegree: 1.2
-    _maxBankDegrees: 55
-    _bankPerSecond: 4
-    _levelPerSecond: 8
-    _boostSpeed: 60
-    _boostUpSeconds: 0.7
-    _boostDownSeconds: 1.1
-    _boostTurnShare: 0.8
-    _rollDegreesPerSecond: 400
-    _rollSpeedUp:
-      serializedVersion: 2
-      m_Curve:
-      - serializedVersion: 3
-        time: 0
-        value: 0
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      - serializedVersion: 3
-        time: 1
-        value: 1
-        inSlope: 0
-        outSlope: 0
-        tangentMode: 0
-        weightedMode: 0
-        inWeight: 0
-        outWeight: 0
-      m_PreInfinity: 2
-      m_PostInfinity: 2
-      m_RotationOrder: 4
-    _rollSpeedUpSeconds: 0.9
-    _rollFinishFromShare: 0.4
-    _rollReturnStiffness: 6
   _rockets:
     _projectile: {fileID: 11400000, guid: e6fcc93c8edd5dc4e8d2fe3667d6a33f, type: 2}
     _countUpgrade: {fileID: 11400000, guid: 5e4f2f039aa69b14faeb37f517ee5494, type: 2}
@@ -85,7 +240,6 @@ MonoBehaviour:
     _directHitSpeed: 12
     _shoveShare: 0.6
     _crashExplosion: {fileID: 11400000, guid: 45c59cbd31a104643b7cc6b0b8830396, type: 2}
-    _wingHealth: 100
     _wingDamagePerMetre: 9
     _wingSafeSeconds: 0.3
     _wingSmokeFrom: 0.35
@@ -105,15 +259,12 @@ MonoBehaviour:
     _spiralPitchDegrees: 70
     _spiralBuildUpSeconds: 1.2
     _spiralViewSeconds: 0.7
-    _exitShotEye: {x: -4.9, y: 2.6, z: -2.6}
-    _exitShotTarget: {x: -0.5, y: 1, z: 0.4}
     _exitShotSeconds: 0.8
     _exitShotSettleSeconds: 1.2
   _burst:
     _blast: {fileID: 136231360351402319, guid: e187086eb499a9341be23d13339aafa9, type: 3}
     _blastSpeedShare: 0.5
     _blastSlowDown: 1.2
-    _wreck: {fileID: 7608157558326344376, guid: 33beb622389d473458c9779fb1ba52b9, type: 3}
     _wreckThrowSpeed: 14
     _wreckTumbleDegrees: 170
     _slowShare: 0.2
@@ -140,6 +291,12 @@ MonoBehaviour:
       Dissolving: {fileID: 2100000, guid: 0879432ebc2c943499e375f6371ea3f0, type: 2}
     - Usual: {fileID: 2100000, guid: f3bdc0ea6c2395c4589046ba68af9ae6, type: 2}
       Dissolving: {fileID: 2100000, guid: f3bdc0ea6c2395c4589046ba68af9ae6, type: 2}
+    - Usual: {fileID: 2100000, guid: b46d15a94ececcd478ed972dec610899, type: 2}
+      Dissolving: {fileID: 2100000, guid: edd622b0a33475e45af301e98200a061, type: 2}
+    - Usual: {fileID: 2100000, guid: 2d67f79714193fa4f965a1cf66e54149, type: 2}
+      Dissolving: {fileID: 2100000, guid: db03c2eccdf60464f977725ea10caf01, type: 2}
+    - Usual: {fileID: 2100000, guid: ebafd71831350b64fb2db1e09255e9dd, type: 2}
+      Dissolving: {fileID: 2100000, guid: b0ac4721d6f64174291571f2ce110f85, type: 2}
   _aimLayers:
     serializedVersion: 2
     m_Bits: 833
@@ -214,11 +371,6 @@ MonoBehaviour:
     _passSideSpread: 65
     _arriveDistance: 31
     _arriveHeight: -8
-    _circleHeight: -3
-    _crewDistance: 45
-    _emptyWaitSeconds: 5
-    _othersWaitSeconds: 10
-    _comeBackSeconds: 5
     _goneAfter: 10
     _leastRoom: 12.5
     _wideRoom: 16
@@ -226,12 +378,20 @@ MonoBehaviour:
     _mostLean: 12
     _swayDegrees: 3
     _swaySeconds: 3.5
+    _circleHeight: -3
+    _crewDistance: 45
+    _emptyWaitSeconds: 5
+    _othersWaitSeconds: 10
+    _comeBackSeconds: 5
   _yellowCalls:
     _shares:
     - 0.3
     - 0.55
     - 0.8
     _notCounted:
+    - {fileID: 11400000, guid: 25cbdd4fd1ff4e4098527f193005d438, type: 2}
+    - {fileID: 11400000, guid: 7943b110211a4680b73630f263a6ba8b, type: 2}
+    - {fileID: 11400000, guid: c5f237637f974cd9a238469dbacd67de, type: 2}
     - {fileID: 11400000, guid: 578a40c3bc8256744a181987bc2fc688, type: 2}
     - {fileID: 11400000, guid: 3201eec1cee98244696e6488461d97c7, type: 2}
     - {fileID: 11400000, guid: 5e4f2f039aa69b14faeb37f517ee5494, type: 2}

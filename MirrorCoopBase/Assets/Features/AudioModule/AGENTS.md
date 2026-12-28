@@ -24,6 +24,8 @@ already gets. Users now:
 - DiveModule: `DiveAsteroidFieldConfiguration.BreakSound` where a dive rock bursts (`rock_break`); `ShineSound`
   looped at a rock that glows (`rock_shine`); `CollectSound` when a
   crystal goes into the local player (`green_gem_earn`, only that player, 2D).
+- PlaneModule: the engine loop of a player's plane (`PlaneEngineSound`: `plane_loop`, the space ship `spaceship_loop`), 5
+  semitones lower than made, as made in a boost.
 - GrabModule: `Grabbable.EquipSound` where an item comes into a hand (pickup or taken out of an inventory slot), played
   by `HeldItemRegistry` on every peer from the hand model's change. The four hand weapons use `weapon_equip`; any other
   item gets one by setting the field.
@@ -39,7 +41,7 @@ already gets. Users now:
 - `SessionMusicModel`: whether the session's background music plays now (see AmbienceModule).
 
 ## Assembly
-`Features.AudioModule` (layer 2; references Zenject, FMODUnity, Features.SettingsModule.Data). Bindings: `AudioModuleInstaller`, called from
+Tests: `Features.AudioModule.Editor.Tests`. `Features.AudioModule` (layer 2; references Zenject, FMODUnity, Features.SettingsModule.Data). Bindings: `AudioModuleInstaller`, called from
 GameCore's `GlobalSceneInstaller`.
 
 ## Parts
@@ -47,13 +49,21 @@ GameCore's `GlobalSceneInstaller`.
   `PlayOneShot2D(sound, pitch)` (no position: the event should have no spatializer in FMOD Studio). An empty reference plays
   nothing.
 - `SoundInstance` (`IAudioService.CreateInstance(sound)`): a long sound (music, ambience, loops) around one FMOD
-  `EventInstance`: `Start`, `Stop(fadeOut)`, `IsPlaying`, `SetPosition` (a 3D event's source, before `Start` and as it moves), `SetVolume` (0 to 1), `SetIntensity` (the event's own FMOD parameter `Intensity`, 0 to 1; an event without it is reported once and plays on; a snapshot fades with it too, its volume does not change its strength). The music uses it (AmbienceModule). Its owner must `Dispose` it: that stops it with its fade and
+  `EventInstance`: `Start`, `Stop(fadeOut)`, `IsPlaying`, `SetPosition` (a 3D event's source, before `Start` and as it moves), `SetVolume` (0 to 1), `SetPitch` (1 as made, 2 an octave higher), `SetIntensity` (the event's own FMOD parameter `Intensity`, 0 to 1; an event without it is reported once and plays on; a snapshot fades with it too, its volume does not change its strength). The music uses it (AmbienceModule). Its owner must `Dispose` it: that stops it with its fade and
   releases the instance. An empty reference gives an instance that does nothing.
 - `PcmSoundInstance` (`IAudioService.CreatePcmInstance(sound, source)`, `Scripts/Streaming`): an event whose programmer
   instrument plays live mono samples from an `IPcmSource`, read on FMOD's threads: `SetPosition`, `Start`,
   `SetParameter`, `IsPlaying`. Its owner must `Dispose` it. VoiceModule uses it.
 - `MixerPump` (`IAudioService.CreateMixerPump(onMix)`): calls back on FMOD's mixer thread for every mixed block, at
   `MixerSampleRate`; what it plays is silence. Its owner must `Dispose` it. VoiceModule writes the voices by it.
+- `Mix/EffectsBusGuard` (since 2026-12-28, numbers in `AudioMixConfiguration_Default`): on the bus `bus:/All/Sfx`, before its fader, a
+  limiter (`Ceiling` -6 dB, so there is room left for voices and music) and after it a gain that takes the effects 9 dB down while
+  the bus `bus:/All/Voice` is heard (`VoiceDuck`: down in 0.08 s, back in 1 s). Made in code, not in the FMOD project: FMOD's own
+  compressor with a sidechain from the voices' bus was tried and did not hear them. Measured in the lobby (effects slider at 100 %): 12
+  explosions at once peaked at 6.8 (1 is the most there is), now 0.5, under a voice 0.18. Checked with a tone in place of a voice,
+  not with two players. Tests: `VoiceDuckTests`.
+- FMOD settings (`FMODStudioSettings`, the default platform): 128 real channels and 1024 virtual ones in a build; was FMOD's 32 and 128,
+  too few for a dozen explosions of three sounds each, so sounds cut each other off (the editor always had 256).
 - `SetBusVolume(busPath, volume)`: an FMOD Studio bus's volume (0–1); a bus the banks lack is warned about once.
 - `Volume/AudioVolumeSettingsApplier` (bound in `AudioModuleInstaller`): the settings `audio.master_volume`,
   `audio.music_volume`, `audio.sfx_volume` (0–100 %) into the buses `bus:/All`, `bus:/All/Music`, `bus:/All/Sfx`; at

@@ -59,6 +59,7 @@ namespace Features.DiveModule {
 
         public Rest.DiveRockRest Rest => _rest;
         public DiveAsteroid Asteroid => _asteroid;
+        public Sync.DiveRockSync Sync => _rest.Sync;
         public int VeinVariant => _veins != null ? _veins.ServerVariant : 0;
         // Nothing hit it yet: it is as whole as when it was made.
         public bool IsUntouched =>
@@ -169,6 +170,16 @@ namespace Features.DiveModule {
             ServerLastWeaponId = weaponId;
             if (IsAlive && (_veins == null || _veins.ServerOpenNearest(point) == false))
                 ServerDamage(_health);
+        }
+
+        // Something heavy hit it here: it cracks there, veins or not.
+        [Server]
+        public void ServerDamageAt(Vector3 point, float damage) {
+            if (IsAlive == false || IsUnbreakable)
+                return;
+
+            ServerCrack(transform.InverseTransformPoint(point), damage);
+            ServerDamage(damage);
         }
 
         [Server]

@@ -82,8 +82,8 @@ namespace Features.PlaneModule {
             vehicle.TurnViewWithPlane(Quaternion.Inverse(_fixedLook), seconds);
         }
 
-        // The pilot climbs out of the spinning plane: the fixed view goes over to a shot of that.
-        public void BeginExitShot(PlaneVehicle vehicle, PlaneDamageSettings settings) {
+        // The pilot climbs out of the plane: the fixed view goes over to a shot of that.
+        public void BeginExitShot(PlaneVehicle vehicle, PlaneExitShotPlace place, PlaneDamageSettings settings) {
             Transform plane = vehicle.transform;
             Quaternion toPlane = Quaternion.Inverse(plane.rotation);
             Quaternion eye = vehicle.ViewAnchor.rotation * _fixedLook;
@@ -92,7 +92,7 @@ namespace Features.PlaneModule {
             _exitSettleSeconds = settings.ExitShotSettleSeconds;
             _jumpShot = null;
             _shake.Hold(0f, 0f);
-            _exitShot = new PlaneExitShot(settings, new Pose(toPlane * (eyePosition - plane.position), toPlane * eye),
+            _exitShot = new PlaneExitShot(place, settings.ExitShotSeconds, new Pose(toPlane * (eyePosition - plane.position), toPlane * eye),
                 toPlane * (vehicle.Seat.position - plane.position));
         }
 

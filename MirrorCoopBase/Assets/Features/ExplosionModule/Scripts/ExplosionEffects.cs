@@ -21,6 +21,7 @@ namespace Features.ExplosionModule {
         private readonly ExplosionConfiguration _configuration;
         private readonly ExplosionDarknessPlayer _darknessPlayer;
         private readonly ExplosionStageModel _stageModel;
+        private readonly ExplosionCrowd _crowd;
         private readonly ExplosionGroundProbe _groundProbe = new();
 
         public ExplosionEffects(IVfxService vfxService, IScreenShakeService screenShakeService, IGameCameraService gameCameraService,
@@ -33,6 +34,7 @@ namespace Features.ExplosionModule {
             _gameCameraService = gameCameraService;
             _audioService = audioService;
             _configuration = configuration;
+            _crowd = new ExplosionCrowd(configuration.Crowd);
         }
 
         public void Play(Vector3 center, ExplosionPreset preset) {
@@ -58,7 +60,7 @@ namespace Features.ExplosionModule {
 
         // What reaches the player whatever the effect looks like: the sound, the impact frame, the dark and the shakes.
         private void PlayOnPlayer(Vector3 center, Vector3 up, ExplosionPreset preset) {
-            _audioService.PlayOneShot(preset.Sound, SoundPoint(center, preset));
+            PlaySound(center, preset);
 
             if (preset.ImpactFrame != null && TryGetCameraDistance(center, out float frameDistance))
                 _vfxService.Play(preset.ImpactFrame, center, Quaternion.identity, frameDistance * preset.ImpactFrameScalePerMeter);
@@ -70,6 +72,16 @@ namespace Features.ExplosionModule {
                 _screenShakeService.Shake(preset.Shake, ShakeStrength(center, preset));
             if (preset.Rumble != null)
                 _screenShakeService.Shake(preset.Rumble, ShakeStrength(center, preset));
+        }
+
+        private void PlaySound(Vector3 center, ExplosionPreset preset) {
+            if (preset.Sound.IsNull)
+                return;
+
+            Vector3 point = SoundPoint(center, preset);
+            TryGetCameraDistance(point, out float distance);
+            if (_crowd.TryJoin(Time.time, distance, out float volume))
+                _audioService.PlayOneShot(preset.Sound, point, volume);
         }
 
         private Vector3 SoundPoint(Vector3 center, ExplosionPreset preset) {

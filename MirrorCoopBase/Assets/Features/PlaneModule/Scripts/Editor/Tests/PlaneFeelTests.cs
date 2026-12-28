@@ -132,7 +132,7 @@ namespace Features.PlaneModule.Editor.Tests {
         private static Vector3 Fly(PlaneFlight flight, Vector3 velocity, bool isBoosting, float seconds) {
             for (float time = 0f; time < seconds; time += STEP) {
                 flight.Boost(isBoosting, STEP);
-                velocity = flight.Drive(velocity, Quaternion.identity, STEP);
+                velocity = flight.Drive(velocity, Vector3.forward, STEP);
             }
 
             return velocity;
