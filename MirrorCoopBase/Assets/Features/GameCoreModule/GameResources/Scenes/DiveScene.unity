@@ -5370,6 +5370,21 @@ MonoBehaviour:
   - 500
   _searchMeters: 140
   _drillSeconds: 0.4
+  _spawnHeight: 11
+  _drillIdleHeight: 12
+  _collectorIdleHeight: 8.5
+  _sellHeight: 7
+  _flight:
+    _solid:
+      serializedVersion: 2
+      m_Bits: 449
+    _bodyRadius: 0.65
+    _wayRadius: 0.95
+    _checkSeconds: 0.15
+    _searchStep: {x: 2, y: 6}
+    _placesPerFrame: 60
+    _maxPlaces: 3000
+    _unreachableSeconds: 20
 --- !u!114 &1172595667
 MonoBehaviour:
   m_ObjectHideFlags: 0

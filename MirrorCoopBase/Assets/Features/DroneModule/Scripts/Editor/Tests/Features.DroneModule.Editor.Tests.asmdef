@@ -1,0 +1,25 @@
+{
+    "name": "Features.DroneModule.Editor.Tests",
+    "rootNamespace": "Features.DroneModule.Editor.Tests",
+    "references": [
+        "GUID:ea37ff9650fcbf74b80ec3523a28af74",
+        "GUID:0eac207b85bc4def93d3b0e6e96ba792",
+        "GUID:27619889b8ba8c24980f49ee34dbb44a",
+        "GUID:0acc523941302664db1f4e527237feb3"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
