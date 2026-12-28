@@ -174,6 +174,11 @@ namespace Features.GrappleModule {
             }
 
             RopeHandle handle = isAimed ? hit.collider.GetComponentInParent<RopeHandle>() : null;
+            if (handle != null && handle.Rider != null && handle.Top != null) {
+                ShootAtTop(handle, hit.point);
+                return;
+            }
+
             if (handle != null && handle.Rider != null) {
                 ShootAt(handle.Rider, hit.point);
                 return;
@@ -201,6 +206,17 @@ namespace Features.GrappleModule {
             _plantRock = RockGround.None;
         }
 
+        // Wherever it is hit, the rope takes the player up to its top and plants the feet there.
+        private void ShootAtTop(RopeHandle handle, Vector3 touched) {
+            if (_grapple.IsInReach(touched) == false) {
+                _miss.Shoot((touched - _grapple.Origin).normalized);
+                return;
+            }
+
+            Vector3 point = handle.Top.LandingFor(touched, _grapple.Body.Position);
+            HookAndPlant(new RockGround(handle.Rider), handle.Rider, point, Vector3.up, touched);
+        }
+
         private void MarkHookedThisPress() {
             _hasHookedThisPress = true;
             _pullTimeAtHook = _grapple.Anchor.PullTime;
@@ -211,11 +227,16 @@ namespace Features.GrappleModule {
             var target = hit.collider.GetComponentInParent<NetworkIdentity>();
             RockGround rock = RockOf(hit, target);
             Vector3 point = target != null ? target.transform.InverseTransformPoint(hit.point) : hit.point;
-            _grapple.RequestHook(target, point, _launch.HopsTo(rock.IsThere, hit.point));
+            HookAndPlant(rock, target, point, rock.ToLocalDirection(hit.normal), hit.point);
+        }
+
+        // Point and normal in the rock's space.
+        private void HookAndPlant(RockGround rock, NetworkIdentity target, Vector3 point, Vector3 normal, Vector3 touched) {
+            _grapple.RequestHook(target, point, _launch.HopsTo(rock.IsThere, touched));
             MarkHookedThisPress();
             _plantRock = rock;
             _plantPoint = point;
-            _plantNormal = rock.ToLocalDirection(hit.normal);
+            _plantNormal = normal;
             _plantTime = Time.time + _configuration.PlantHoldSeconds;
         }
     }

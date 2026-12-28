@@ -52,7 +52,7 @@ namespace Features.DioramaModule.Editor.Tests {
         public void WhenTheGameStarts_ThenTheTelevisionsAreOff() =>
             Assert.IsFalse(new DioramaStandsModel().IsOn);
 
-        // The black television and its console wait for the cartridge; the level far away and the pads' labels come with it.
+        // The black television and its console wait for the cartridge; the level far away comes with it.
         [Test]
         public void WhenNoCartridgeIsIn_ThenTheMoatShowsAllButItsLevel() {
             GameObject moat = AssetDatabase.LoadAssetAtPath<GameObject>(MOAT_PREFAB);
@@ -62,7 +62,7 @@ namespace Features.DioramaModule.Editor.Tests {
 
             Assert.IsNotNull(stand.FindProperty("_console").objectReferenceValue);
             CollectionAssert.AreEquivalent(
-                moat.transform.Cast<Transform>().Where(part => part.name is not ("Level" or "PadLabels")).Select(part => part.gameObject), listed);
+                moat.transform.Cast<Transform>().Where(part => part.name != "Level").Select(part => part.gameObject), listed);
         }
 
         [Test]

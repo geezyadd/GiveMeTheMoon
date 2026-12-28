@@ -103,6 +103,7 @@ namespace Features.GrappleModule {
                 return;
             }
 
+            Vector3 from = point;
             Vector3 walkedNormal = normal;
             if (_surface.TryStep(ref point, ref walkedNormal, _velocity * deltaTime, _configuration.PlantStandHeight) == false) {
                 _velocity = Vector3.zero;
@@ -112,6 +113,9 @@ namespace Features.GrappleModule {
             // The speed and the keys turn with the surface, so they stay along it round an edge.
             Quaternion surfaceTurn = Quaternion.FromToRotation(normal, walkedNormal);
             _velocity = surfaceTurn * _velocity;
+            // An edge of a flying top has held the step back: no speed is kept against it.
+            if (_rock.Top != null)
+                _velocity = Vector3.ProjectOnPlane(point - from, normal) / deltaTime;
             _keys.Turn(surfaceTurn);
             _grapple.WalkPlant(_rock.ToLocalPoint(point), _rock.ToLocalDirection(walkedNormal), HookPoint(point));
             _hasUnsentStep = true;

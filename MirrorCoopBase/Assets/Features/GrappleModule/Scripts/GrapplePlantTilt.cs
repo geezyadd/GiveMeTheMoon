@@ -50,7 +50,8 @@ namespace Features.GrappleModule {
                 return;
 
             bool isPlanted = _grapple.TryGetPlant(out _, out Vector3 normal);
-            _tilt = GrapplePlantTurn.Step(_tilt, isPlanted, normal, _configuration.PlantTurnSeconds, Time.deltaTime);
+            _tilt = GrapplePlantTurn.Step(_tilt, isPlanted, normal,
+                isPlanted && IsHopping() ? _configuration.RockHopTurnSeconds : _configuration.PlantTurnSeconds, Time.deltaTime);
             if (isPlanted == false && Quaternion.Angle(_tilt, Quaternion.identity) < 0.1f)
                 _tilt = Quaternion.identity;
 
@@ -75,9 +76,13 @@ namespace Features.GrappleModule {
             var flight = new RockSomersault.Flight(_grapple.TryGetPlant(out _, out _), _collision.IsStanding,
                 _grapple.Anchor.PullTime, _grapple.FlightSecondsLeft, _movable.ShownLookYaw, stance.Walk.magnitude);
             if (flight.IsPlanted)
-                _grapple.FlightPlan.Step(flight.PullTime, flight.SecondsLeft, _configuration, _animationConfiguration.FlightPoseChance);
+                _grapple.FlightPlan.Step(flight.PullTime, flight.SecondsLeft, _configuration, _animationConfiguration.FlightPoseChance,
+                    _grapple.TryGetRock(out RockGround rock) && rock.Top != null);
             _somersault.Step(stance.Landing, flight, _grapple.FlightPlan, _configuration, Time.fixedDeltaTime);
         }
+
+        private bool IsHopping() =>
+            _grapple.FlightPlan.IsHopOf(_grapple.Anchor.PullTime) && _collision.IsStanding == false;
 
         // Far from the rock the body flies head first; its feet come to the rock only just before it lands.
         private bool IsFlyingIn() {
@@ -85,7 +90,8 @@ namespace Features.GrappleModule {
             if (pullTime.Equals(_landingPullTime))
                 return false;
 
-            if (_collision.IsStanding == false && _grapple.FlightSecondsLeft > _configuration.PlantLandingTurnSeconds)
+            // In a hop the feet are turned to the rock from the start.
+            if (IsHopping() == false && _collision.IsStanding == false && _grapple.FlightSecondsLeft > _configuration.PlantLandingTurnSeconds)
                 return true;
 
             _landingPullTime = pullTime;

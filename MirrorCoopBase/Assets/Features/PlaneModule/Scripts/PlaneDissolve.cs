@@ -61,7 +61,8 @@ namespace Features.PlaneModule {
                 part.Renderer.SetPropertyBlock(_block);
         }
 
-        private void WearUsual() {
+        // Also for a root that is used again after it has vanished.
+        public void WearUsual() {
             foreach (Part part in _parts) {
                 part.Renderer.sharedMaterials = part.Usual;
                 part.Renderer.SetPropertyBlock(null);

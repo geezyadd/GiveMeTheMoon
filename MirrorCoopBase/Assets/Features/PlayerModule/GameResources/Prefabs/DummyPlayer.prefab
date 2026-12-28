@@ -284,6 +284,8 @@ GameObject:
   - component: {fileID: 890480218318491503}
   - component: {fileID: 2901908572388871564}
   - component: {fileID: 6310691859352525036}
+  - component: {fileID: 7943148174562637457}
+  - component: {fileID: 6905546210887041035}
   - component: {fileID: 7707385740826181004}
   - component: {fileID: 8358131588338579193}
   m_Layer: 0
@@ -1836,6 +1838,7 @@ MonoBehaviour:
   _plane: {fileID: 2235348612822483095}
   _empty: {fileID: 6310691859352525036}
   _life: {fileID: 1398678206992027593}
+  _ram: {fileID: 7943148174562637457}
 --- !u!114 &6310691859352525036
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1851,6 +1854,39 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
+--- !u!114 &7943148174562637457
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: affbf8d2facfdf149bb7d26bca8c04e3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _plane: {fileID: 2235348612822483095}
+  _knock: {fileID: 6905546210887041035}
+--- !u!114 &6905546210887041035
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1091338388048282597}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d1053b61b865d48b31ac822e63f389, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _plane: {fileID: 2235348612822483095}
 --- !u!114 &7707385740826181004
 MonoBehaviour:
   m_ObjectHideFlags: 0

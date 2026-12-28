@@ -64,7 +64,7 @@ namespace Features.PlaneModule.Editor.Tests {
             PlaneFlight flight = new(settings);
             Vector3 velocity = Vector3.left * 10f;
             for (int i = 0; i < 100; i++)
-                velocity = flight.Drive(velocity, Quaternion.identity, STEP);
+                velocity = flight.Drive(velocity, Vector3.forward, STEP);
             Assert.Less((velocity - Vector3.forward * settings.Speed).magnitude, 0.01f);
         }
 

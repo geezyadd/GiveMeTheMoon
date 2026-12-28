@@ -3,6 +3,7 @@
     "rootNamespace": "Features.GrappleModule",
     "references": [
         "Features.RunLogModule.Contracts",
+        "Features.FloatingControllerModule",
         "Features.PlayerReplicaModule",
         "Features.PlayerLifeModule",
         "Features.ShipModule",

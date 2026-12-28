@@ -8,11 +8,13 @@ namespace Features.GrappleModule {
     public sealed class RockWalkSurface {
         private readonly List<Collider> _colliders = new();
         private readonly RockWalkMesh _mesh = new();
+        private RopeTop _top;
 
-        public bool IsWalkable => _colliders.Count > 0 || _mesh.IsEmpty == false;
+        public bool IsWalkable => _top != null || _colliders.Count > 0 || _mesh.IsEmpty == false;
 
         public void Set(in RockGround ground) {
-            Set(ground.Rock != null ? ground.Rock.gameObject : null);
+            _top = ground.Top;
+            Set(ground.Rock != null && _top == null ? ground.Rock.gameObject : null);
             _mesh.Set(ground.Still);
         }
 
@@ -28,6 +30,14 @@ namespace Features.GrappleModule {
 
         // Moves the standing place by a step along the surface; false when there is no surface under it (it stays).
         public bool TryStep(ref Vector3 point, ref Vector3 normal, Vector3 step, float standHeight) {
+            if (_top != null) {
+                // Only along the top: its edges stop the step and nothing turns the body over them.
+                Transform pose = _top.transform;
+                point = pose.TransformPoint(_top.Closest(pose.InverseTransformPoint(point + step)));
+                normal = pose.up;
+                return true;
+            }
+
             Vector3 centre = point + normal * standHeight + step;
             float nearest = float.MaxValue;
             Vector3 foot = point;
@@ -35,8 +45,8 @@ namespace Features.GrappleModule {
                 if (rockCollider == null || rockCollider.enabled == false)
                     continue;
 
-                Transform pose = rockCollider.transform;
-                Vector3 candidate = Physics.ClosestPoint(centre, rockCollider, pose.position, pose.rotation);
+                Transform rockPose = rockCollider.transform;
+                Vector3 candidate = Physics.ClosestPoint(centre, rockCollider, rockPose.position, rockPose.rotation);
                 float distance = Vector3.Distance(candidate, centre);
                 if (distance >= nearest)
                     continue;

@@ -163,6 +163,12 @@ namespace Features.GrappleModule {
         [SerializeField, Min(0f)] private float _rockFlipSeconds = 0.9f;
         [Tooltip("A flight that has less than this left has no somersault, seconds.")]
         [SerializeField, Min(0f)] private float _rockFlipMinSeconds = 0.5f;
+        [Tooltip("A flight to a rock too short for a somersault is a hop, a plain jump; shorter than this, seconds, it is only a step.")]
+        [SerializeField, Min(0f)] private float _rockHopMinSeconds = 0.15f;
+        [Tooltip("How fast the body turns its feet to the rock in a hop: the time constant, seconds.")]
+        [SerializeField, Min(0.01f)] private float _rockHopTurnSeconds = 0.08f;
+        [Tooltip("The landing of a hop starts this long before the feet touch, seconds.")]
+        [SerializeField, Min(0f)] private float _rockHopSettleSeconds = 0.12f;
         [Tooltip("The flight pose ends this long before the feet begin to turn to the rock, seconds.")]
         [SerializeField, Min(0f)] private float _poseEndBeforeFeetSeconds = 0.1f;
         [Tooltip("A flight to a rock shows either a flight pose or a somersault: the share of those with a pose picked that keep it, 0 to 1; all the others end with a somersault.")]
@@ -310,6 +316,9 @@ namespace Features.GrappleModule {
             _plantMaxBrake;
 
         public float RockFlipSeconds => _rockFlipSeconds;
+        public float RockHopMinSeconds => _rockHopMinSeconds;
+        public float RockHopTurnSeconds => _rockHopTurnSeconds;
+        public float RockHopSettleSeconds => _rockHopSettleSeconds;
         public float RockFlipMinSeconds => _rockFlipMinSeconds;
         public float PoseEndBeforeFeetSeconds => _poseEndBeforeFeetSeconds;
         public float PoseInsteadOfRockFlipChance => _poseInsteadOfRockFlipChance;

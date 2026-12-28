@@ -23,7 +23,8 @@ network; each peer plays an effect where it sees the thing happen.
   the asmdef's version define); it is not installed now.
 - `VfxDefinition` (Create > Vfx > Definition): the prefab, prewarm count, max count, min and max lifetime. A new effect
   is a new asset, never a new enum value.
-- `IVfxService` / `VfxService`: `Play(definition, position, rotation, scale)` for a free-standing effect,
+- `IVfxService` / `VfxService`: `Prepare(definition)` makes the effect's pool ahead, so its first play does not hold a frame up;
+  `Play(definition, position, rotation, scale)` for a free-standing effect,
   `Attach(definition, target)` for one that follows a transform (`VfxHandle.Stop`, safe against a reused instance).
 - `VfxPoolRegistry`: one `VfxPool` per definition, made on its first play (prewarmed then), under one root kept across
   scene changes (DontDestroyOnLoad); a root gone with play mode starts the pools over.

@@ -4,6 +4,19 @@ using UnityEngine;
 
 namespace Features.CharacterMovableModule.Editor.Tests {
     public sealed class FloorLandingTests {
+        [TestCase(8f, true)]
+        [TestCase(20f, true)]
+        [TestCase(30f, true)]
+        [TestCase(60f, false)]
+        [TestCase(100f, false)]
+        public void WhenFallingStraightDown_ThenOnlyAFastBodyCannotReachTheFloorInTheUsualSomersault(float speed, bool expected) {
+            var configuration = ScriptableObject.CreateInstance<FloorLandingConfiguration>();
+            float drop = speed * configuration.ApproachSeconds;
+            float seconds = FloorFlip.SecondsTo(drop, speed, configuration.FlipMinSeconds, configuration.FlipMaxSeconds);
+            Assert.AreEqual(expected, FloorFlip.CanReach(drop, seconds, configuration.FlipMaxFallSpeed));
+            Object.DestroyImmediate(configuration);
+        }
+
         private const float TOLERANCE = 0.01f;
         private const float STEP_SECONDS = 0.02f;
 

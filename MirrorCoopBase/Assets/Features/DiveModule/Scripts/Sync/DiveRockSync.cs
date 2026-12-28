@@ -98,6 +98,15 @@ namespace Features.DiveModule.Sync {
             enabled = true;
         }
 
+        // A client that pushed the rock sees it fly off at once; the server's own motion comes a little later.
+        public void ShowPushed(Vector3 velocity, Vector3 spin) {
+            _coming.Clear();
+            _positionStep = Vector3.zero;
+            _rotationStep = Quaternion.identity;
+            _motion = new DiveRockMotion(NetworkTime.time, transform.position, transform.rotation, velocity, spin);
+            enabled = true;
+        }
+
         private void Show(double time) {
             while (_coming.Count > 0 && _coming.Peek().Time <= time)
                 TurnTo(_coming.Dequeue(), time);

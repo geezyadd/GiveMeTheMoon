@@ -6,31 +6,43 @@ here, not in the root file.
 Prototype since 2026-12-25: only the camera and the way in, to judge the feel. The plan is a puzzle inside (turning a box
 with a toy or a crewmate in it); nothing of it is built.
 
-## Off by default (since 2026-12-26)
-The televisions are tests, so none of them is there until the host ticks **"Mini-game televisions"** in the debug window
-(section Flight). It counts for the whole crew and stays as it is until the game is closed. A build without the debug
-window (not a development one) never shows them.
+## What is there without a cartridge
+Only the console's television, black, with its console and two pads. The rest are tests in the debug window (section Flight), the
+host's checkboxes for the whole crew; a build without the debug window (not a development one) never shows them:
+- **"Television with the toy ship"**: the first television, to look into (`DioramaStandsModel.IsOn`).
+- **"Mini-game: claw / cube / maze"** (since 2026-12-28, was one "Mini-game televisions" for all): that game on the console's
+  television without its cartridge, one at a time (`DioramaStandsModel.Game`). Won like this it gives no blueprint; a cartridge in the console goes first.
 - `DioramaStand` on every prefab's root switches all its children (`_parts`: a new child has to be listed, a test checks it)
   and, on the first television, the collider and the visit of the root itself. The root stays on: it is the network object.
-- `DioramaStandsModel` holds the host's wish, the server's stands follow it and sync `_isShown`, late joiners included.
+  The server syncs `_isShown`, late joiners included.
 - Whoever is inside a level is put out in front of its television first; who looks in gets their view back.
 
 ## The cartridge and the console (2026-12-27, `Scripts/Cartridge`)
-The moat is the exception to the checkbox: its television always stands there with a black glass, beside a console.
+**Three cartridges, three games, one television, one after the other (since 2026-12-28, was: only the moat):** the claw (the moat,
+its watcher drops the fridge), the cube, the maze, in the order of `DioramaConsole._games` (an override in `DiveScene`: cartridge, stand, goal).
+- **One cartridge at a time.** While one is in the console no other fits. `_throwOutSeconds` (8) after its game is won it is gone for good
+  (`DioramaCartridge.ServerSpend`), the television goes black and the next one can go in.
+- A cartridge does not exist until it is offered (`ServerOffer`, by PlaneModule's `YellowPlaneCalls`): not seen, not marked.
+- `DioramaMoat` has the television, the console, the pads and their labels. `DioramaCube` and `DioramaMaze` stand at the very same place
+  in `DiveScene` with their own television's look switched off (`Body`, `Glass`): in the scene their seam and screen are given the moat's glass, their
+  watch and door lie over the pads P1 and P2 and light up those pads' outlines. The moat's own pads are off while its level is (`_levelColliders`).
+  **Moving the television means moving all three stands and putting their `Level` back**; a stand comes on only when the others are off.
+- All three cartridges look alike (ORBIT).
 - `DioramaCartridge` (`DioramaCartridge.prefab`, a scene object of `DiveScene`): it flies by itself
   onto the back of a living player who comes within `_pullDistance` (8 m, the server picks the nearest; `_pullSeconds`
   0.5); no key, no hint. The drill never leaves the hand, so it hangs on the back: fixed to the chest bone (`Spine2`) in
   place and turn, on every peer, a synced carrier. The model's root does not turn with the ragdoll, so never take the turn from it. A
-  carrier who dies or leaves loses it, and it is at its place again. **Its place (0, 5, -32) is temporary**: the yellow
-  plane is to tow the crew to it.
-- While the cartridge waits at its place it is marked with the dive's green ring and edge arrow (`_markedWithin` 250 m, not
+  carrier who dies or leaves loses it. Its place is the middle of `CartridgeIsland` (DiveModule), where the
+  yellow plane takes the crew (PlaneModule); once it was taken (`_wasTaken`, synced) and lost, its place is `CartridgeShopPlace` in `DiveScene`, over the
+  moat's television by the shop, so nobody has to fly for it twice (since 2026-12-28, was: back on the island, where no plane came for it).
+- While the cartridge waits at its place it is marked with the dive's green ring and edge arrow (`_markedWithin` 60 m in `DiveScene`, so that it is not seen from the shop; not
   while a window is open or the player is dead): it sets `DiveWantedItemModel`, DiveTutorialModule draws the mark.
 - `DioramaConsole` (child `Console` of `DioramaMoat.prefab`): only the carrier can use it. A cartridge in it
-  (`IsLoaded`, synced) switches the level on (`DioramaStand.IsLevelOn`: the parts not in `_standingParts` appear, the
+  (`_game`, synced) switches its game's level on (`DioramaStand.IsLevelOn`: the parts not in `_standingParts` appear, the
   screen paints, the watch and the door open).
-- The level won (`DioramaGoal.ServerReached`) gives the crew one blueprint (`DiveProgress.ServerAddBlueprint`), once. A
+- The level won (`DioramaGoal.ServerReached`) gives the crew one blueprint (`DiveProgress.ServerAddBlueprint`), once a cartridge. A
   player who is alone, from the start or after the other one left, gets it for the cartridge itself. The level won with
-  the checkbox only gives nothing.
+  a checkbox only gives nothing.
 - The look (since 2026-12-27, was primitives): the console, its two pads and the cartridge ORBIT are the pack Moonlight Play
   (`Assets/Global/Packages/PLX/Props02/Console/MoonlightPlay`; its television, CRT shader, editor check and the cartridges
   SHIFT and FUSE were left out). The console stands at scale 1.5, and `_carriedScale` brings the cartridge (3.2 at its place)
@@ -41,16 +53,16 @@ The moat is the exception to the checkbox: its television always stands there wi
 - **The moat is used at the pads:** P1 (`PadP1_Look`, `DioramaLevelWatch`) looks into the level and moves things there, P2
   (`PadP2_JumpIn`, `DioramaDoor`) jumps in; the television itself is not used and the button beside it is gone. The pads'
   and the console's colliders are triggers, taller than what is seen, because of the next point.
-- `PadLabels` (a part of the stand that comes with the level): "1P" in red and "2P" in blue with an arrow over the pads,
+- `PadLabels` (child of the console, there while a game is on): "1P" in red and "2P" in blue with an arrow over the pads,
   turned to the player's view by `DioramaFacingLabel`. They do not tell whether a pad is taken.
 - **The flat pad of `DivePlatform` is an invisible collider (y -0.09), the visible rock under it lies 0.05-0.35 m lower.** What
   only stands there is put on the visible rock (raycast the rocks' mesh colliders), or it hangs in the air. The moat stands on
   the flattest rock left of the shop; after moving it, set the heights of the console and the pads again. `Level` keeps
   its own place and turn as an override in `DiveScene`, so the level's light does not depend on how the television stands.
 - `OutSpot` lies behind the pads, clear of the van.
-- The console's references to the cartridge and `DiveProgress` are overrides in `DiveScene`.
-- Checked on the host alone: taking, carrying, inserting, the blueprint, the plane in the shop. Not checked: two players,
-  the blueprint for a won level, the carrier's death.
+- The console's reference to `DiveProgress` is an override in `DiveScene`.
+- Checked on the host alone: the three cartridges one after the other (taking, inserting, blueprint, thrown out), each game looked into and
+  jumped into from the pads and won. Not checked: two players, the blueprint for a won level.
 
 ## How it works
 - `DioramaTelevision` (an interactable, hint `LookThrough`, "Look [E]"): the use stays on the player's own peer
@@ -114,7 +126,7 @@ and drops a fridge into a moat, the other runs inside over it; nobody can jump a
   change `Ground` of `DioramaCrate` too.
 
 ## The cube: a small puzzle for two (test, 2026-12-25)
-Prefab `DioramaCube`, on the platform across from the trader's van. Kept small on purpose: a cube with **3x3 cells on each
+Prefab `DioramaCube`, on the console's television (its own primitive one is switched off). Kept small on purpose: a cube with **3x3 cells on each
 face**. A free cell is a plate of a station, a taken one a rock with crystals (nobody gets over it). The crystal to reach
 is on one face, at least 3 rolls away (`DioramaCubeBaker.ROLLS`; now south, east, east).
 - **The cube rolls, the runner stays upright**: the upper face is always the one walked on, so walking and gravity are the
@@ -142,7 +154,7 @@ is on one face, at least 3 rolls away (`DioramaCubeBaker.ROLLS`; now south, east
   and grade as the other televisions.
 
 ## The maze: talk the runner through (test, 2026-12-26)
-Prefab `DioramaMaze`, on the platform next to the cube. 15x15 cells seen from above. In the three tests the watcher
+Prefab `DioramaMaze`, on the console's television too. 15x15 cells seen from above. In the three tests the watcher
 turns (cube), moves (moat) and **only talks** (maze): `DioramaMazeGuide` gives them no mouse, just arrows over the runners
 that point where they look.
 - **The runner** sees only walls (3.8 m, their colliders 12 m, so nobody jumps over) and has to reach the golden crystal in

@@ -12,6 +12,9 @@ namespace Features.DiveModule {
     // holds it, the server keeps it turning slowly around a random axis (its idle spin); a rope on it (the grapple
     // calls ServerHoldSpin / ServerReleaseSpin) stops that, and the drift's spin damping calms it.
     public sealed class DiveAsteroid : NetworkBehaviour {
+        // A push older than this is not made up for in full.
+        private const float MOST_LAG_SECONDS = 0.3f;
+
         [SerializeField] private Rigidbody _body;
         [SerializeField] private OverboardDriftBody _driftBody;
 
@@ -56,6 +59,26 @@ namespace Features.DiveModule {
         [Server]
         public void ServerReleaseSpin() =>
             _spinHolds = Mathf.Max(_spinHolds - 1, 0);
+
+        // Something fast knocked it away this long ago: it is already that far on its way. It flies off as easily as any
+        // loose rock, however hard its kind is to move.
+        [Server]
+        public void ServerPush(Vector3 velocity, Vector3 spin, float secondsAgo) {
+            if (_body.isKinematic)
+                return;
+
+            _driftBody.SetDriftDamping(_configuration.PushedDriftDamping, _driftBody.DriftAngularDamping);
+            // It drifts already and got its damping as it began to.
+            if (_body.useGravity == false)
+                _body.linearDamping = _configuration.PushedDriftDamping;
+
+            Vector3 way = velocity * Mathf.Clamp(secondsAgo, 0f, MOST_LAG_SECONDS);
+            bool isFree = way == Vector3.zero || _body.SweepTest(way.normalized, out _, way.magnitude, QueryTriggerInteraction.Ignore) == false;
+            if (isFree)
+                _body.position += way;
+            _body.linearVelocity = velocity;
+            _body.angularVelocity = spin;
+        }
 
         private void FixedUpdate() {
             if (isServer == false || _spinHolds > 0 || _body.isKinematic)

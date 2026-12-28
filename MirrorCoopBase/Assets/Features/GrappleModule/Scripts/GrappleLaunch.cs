@@ -54,7 +54,7 @@ namespace Features.GrappleModule {
             && _movable.SurfaceStance.IsStanding == false && _movable.DrivenBody.IsKinematic == false;
 
         private bool IsOnRock() =>
-            _grapple.TryGetRock(out RockGround rock) && (rock.Still != null || rock.Rock.TryGetComponent(out DiveAsteroid _));
+            _grapple.TryGetRock(out RockGround rock) && (rock.Still != null || rock.Top != null || rock.Rock.TryGetComponent(out DiveAsteroid _));
 
         private bool IsFar(Vector3 point) =>
             Vector3.Distance(point, _grapple.Origin) > _configuration.LaunchMinDistance;

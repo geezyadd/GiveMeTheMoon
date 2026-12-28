@@ -11,9 +11,7 @@ namespace Features.PlaneModule {
         [SerializeField, Range(0f, 1f)] private float _blastSpeedShare = 0.5f;
         [Tooltip("And loses it this fast, a share a second.")]
         [SerializeField, Min(0f)] private float _blastSlowDown = 1.2f;
-        [Tooltip("The pieces of the fuselage.")]
-        [SerializeField] private PlaneWreck _wreck;
-        [Tooltip("How fast the pieces fly apart, metres a second.")]
+        [Tooltip("How fast the pieces of the fuselage fly apart, metres a second.")]
         [SerializeField, Min(0f)] private float _wreckThrowSpeed = 14f;
         [Tooltip("How fast they tumble, degrees a second.")]
         [SerializeField, Min(0f)] private float _wreckTumbleDegrees = 170f;
@@ -26,7 +24,6 @@ namespace Features.PlaneModule {
         public PlaneBlast Blast => _blast;
         public float BlastSpeedShare => _blastSpeedShare;
         public float BlastSlowDown => _blastSlowDown;
-        public PlaneWreck Wreck => _wreck;
         public float WreckThrowSpeed => _wreckThrowSpeed;
         public float WreckTumbleDegrees => _wreckTumbleDegrees;
         public float SlowShare => _slowShare;

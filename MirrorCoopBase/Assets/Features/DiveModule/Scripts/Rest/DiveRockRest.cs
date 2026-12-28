@@ -15,6 +15,7 @@ namespace Features.DiveModule.Rest {
         private RigidbodyInterpolation _interpolation;
         private RigidbodyConstraints _constraints;
 
+        public DiveRockSync Sync => _sync;
         public bool IsResting { get; private set; }
         // Held in its place whatever is near or pushes it (the debug window's switch).
         public bool IsFrozen { get; private set; }

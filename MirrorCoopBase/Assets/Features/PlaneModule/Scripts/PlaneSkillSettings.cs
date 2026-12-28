@@ -9,7 +9,7 @@ namespace Features.PlaneModule {
         [Tooltip("The HUD tile's white icon.")]
         [SerializeField] private Sprite _icon;
         [SerializeField] private Color _accent = Color.white;
-        [Tooltip("The upgrade whose value is how long the player flies, seconds, from the moment they sit in the cabin; 0: they have not bought the plane.")]
+        [Tooltip("The upgrade whose value is how long the player flies, seconds, from the moment they sit in the cabin.")]
         [SerializeField] private UpgradeDefinition _timeUpgrade;
         [Tooltip("After the ride, however it ended, the plane cannot be called for this long, seconds.")]
         [SerializeField, Min(0f)] private float _cooldownSeconds = 30f;

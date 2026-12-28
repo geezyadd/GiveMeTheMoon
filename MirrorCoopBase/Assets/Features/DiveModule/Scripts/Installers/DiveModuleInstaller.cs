@@ -12,6 +12,7 @@ namespace Features.DiveModule.Installers {
             container.BindInterfacesTo<DiveFarRockSystem>().AsSingle();
             container.BindInterfacesTo<DiveRockRestSystem>().AsSingle();
             container.BindInterfacesAndSelfTo<DiveRockMaterials>().AsSingle();
+            container.BindInterfacesTo<DiveRockBreakWarmUp>().AsSingle();
             container.Bind<DiveCrackSteps>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             container.BindInterfacesTo<DiveRockPhysicsDebugSystem>().AsSingle();

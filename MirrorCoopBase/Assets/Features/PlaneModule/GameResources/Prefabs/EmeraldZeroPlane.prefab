@@ -43429,6 +43429,7 @@ GameObject:
   - component: {fileID: 5373432378764689976}
   - component: {fileID: 6320925771743969395}
   - component: {fileID: 5041082324009571529}
+  - component: {fileID: 3150876484180653883}
   m_Layer: 0
   m_Name: EmeraldZeroPlane
   m_TagString: Untagged
@@ -43503,6 +43504,8 @@ MonoBehaviour:
   _wings: {fileID: 5373432378764689976}
   _pops: {fileID: 6320925771743969395}
   _look: {fileID: 5041082324009571529}
+  _engineSound: {fileID: 3150876484180653883}
+  _wreck: {fileID: 7608157558326344376, guid: 33beb622389d473458c9779fb1ba52b9, type: 3}
   _seat: {fileID: 3677631879307675284}
   _standPoint: {fileID: 1966015596204690132}
   _viewAnchor: {fileID: 3693068216594298083}
@@ -43561,6 +43564,7 @@ MonoBehaviour:
   _reelSpeed: 8
   _reachSlack: 12
   _tearStretch: 25
+  _top: {fileID: 0}
 --- !u!114 &5373432378764689976
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43632,6 +43636,29 @@ MonoBehaviour:
   - {fileID: 4602045051232700485}
   - {fileID: 703676665180401100}
   _dust: {fileID: 2969848431259358151}
+--- !u!114 &3150876484180653883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8005175587539880012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd32bd6581bc1f948ac5db46e51dd4c9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _look: {fileID: 5041082324009571529}
+  _engine:
+    Guid:
+      Data1: 1698500727
+      Data2: 1339681548
+      Data3: 1341183147
+      Data4: -1028708244
+    Path: event:/Gameplay/Sfx/SpaceShip/plane_loop
+  _cruiseSemitones: -5
+  _boostSemitones: 0
+  _pitchSeconds: 1
 --- !u!1 &8033181607235582491
 GameObject:
   m_ObjectHideFlags: 0

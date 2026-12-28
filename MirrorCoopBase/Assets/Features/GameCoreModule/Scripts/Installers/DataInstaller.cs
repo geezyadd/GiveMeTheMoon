@@ -138,6 +138,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.AbilityModule.LocalAbilitiesModel>().AsSingle();
             Container.Bind<Features.GrappleModule.GrappleButtonClaim>().AsSingle();
             Container.Bind<Features.PlaneModule.LocalPlaneSkillModel>().AsSingle();
+            Container.Bind<Features.PlaneModule.Yellow.Note.YellowPlaneNoteWindowModel>().AsSingle();
             Features.DiveModule.Generated.PlayerCrystalsModelInstaller.Install(Container);
             PlayerProfileModelInstaller.Install(Container);
             PlayerVoiceModelInstaller.Install(Container);

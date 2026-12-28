@@ -64,7 +64,8 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   hooked to its rider, and while they ride (`PlayerGrapple.Handle`, set on every peer) it holds the handle's point and reels in
   to its `Tow Length` at its `Reel Speed`. Only the hooking player is pulled. When the ride ends the rope lets go
   (`handle_gone`), or it would jump to the rider's body. Stretched `Tear Stretch` (25 m) past its
-  length the rope tears: a player stuck behind a rock was shot out at 100 m/s. The server allows its `Reach Slack` more: it is large and fast.
+  length the rope tears: a player stuck behind a rock was shot out at 100 m/s. Something nobody rides (PlaneModule's yellow plane)
+  has the handle on its own network object and is its own `Rider` while it can be held (since 2026-12-28); it has a `RopeTop`, so it does not tow (below). The server allows its `Reach Slack` more: it is large and fast.
 - `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass,
   times the player's backpack; the rope upgrade no longer pulls harder (since 2026-12-20)
   and the puller's backpack `PullMultiplier` (since 2026-12-15, [BackpackModule](../BackpackModule/AGENTS.md), not sold now);
@@ -109,7 +110,10 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   time, so every peer decides the same and nothing is sent: either a flight pose and a plain landing (about 40% of the
   flights: `FlightPoseChance` 0.8 times `Pose Instead Of Rock Flip Chance` 0.5) or a somersault at the end (all the others).
   Never both in one flight: tried, they mixed or the somersault had no time left. A flight with less than
-  `Rock Flip Min Seconds` 0.5 to go at the hook (about 19 m) has no somersault. The pose ends
+  `Rock Flip Min Seconds` 0.5 to go at the hook (about 19 m) has no somersault. It is a hop (since 2026-12-28, was: a flat hit in
+  the flight pose; about 40% of the hooks in the run logs): the feet turn to the rock from the start (`Rock Hop Turn Seconds` 0.08), the push off
+  clip, then the landing clip `Rock Hop Settle Seconds` 0.12 before the touch (`RockFlightPlan.HasHop`, `SurfaceStance.IsHopping`); under
+  `Rock Hop Min Seconds` 0.15 nothing plays. Tests: `RockHopTests`. The pose ends
   `Pose End Before Feet Seconds` 0.1 before the feet turn to the rock.
   `RockSomersault` (stepped by `GrapplePlantTilt.FixedUpdate`) starts it `Rock Flip Seconds` 0.9 before the rock and has it
   upright just before the touch, then the landing pose for `Rock Land Seconds` 0.5 or until the first step. It drives
@@ -145,6 +149,15 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   more is sent. Flying there, the somersault, the hop off a floor, walking and jumping off are the rocks'. Their colliders are not
   convex, so `RockWalkSurface` takes the nearest place on the triangles (`RockWalkMesh`; the mesh must be readable). They are solid
   only once they have come to rest after the blast. Their shader has no view fade.
+- **On top of something that flies (`RopeTop`, since 2026-12-28; the yellow plane)**: a `RopeHandle` with a `Top` does not tow, it is
+  a third kind of `RockGround`: wherever it is hit, the rope plants the feet on its top (`PlayerGrappleInput.ShootAtTop`,
+  `RopeTop.LandingFor`: from below on the wing, clear of the body; from above where it was hit), always with the somersault. From
+  below the flight goes round the wing's nearer edge and comes down on it (`RopeTop.AimAt`), not through it. The walk is the
+  rocks', the rope is hooked anew behind the player too, but only over the top's strips (rectangles with a height at their back and front):
+  an edge stops the step, the normal is always the top's up, so nobody goes round or falls off. Space jumps off. Places are in the
+  top's space (`RockGround.FrameOf`), the network object itself stays put. It is fast, so the body rides its carrier from the
+  hook on (`SurfaceStance.Carrier`, set by `GrapplePlantHold`, held by `PlayerRagdollBody`) and speeds are against it; the
+  copies follow by the carrier in the packets. Tests: `RopeTopTests`.
 - `GrappleAim` is the crosshair's ray (the exact line, or with the aim assist). It refuses whatever stands under a `RopeProof`: a place about jumping (the television's moat).
 - **Landing that breaks the rock (since 2026-12-19)**: `GrappleLandingBreak` (NetworkBehaviour on `DummyPlayer`; refs: the
   grapple, the `WeaponHolderSync`): with a weapon whose `Landing Break Speed` is above 0 in the hand (the drill with its impact upgrade),

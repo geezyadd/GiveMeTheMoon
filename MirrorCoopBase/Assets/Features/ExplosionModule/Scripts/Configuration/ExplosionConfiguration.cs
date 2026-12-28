@@ -12,6 +12,9 @@ namespace Features.ExplosionModule.Configuration {
         [Tooltip("The debug window's explosions go off this far in front of the host's camera, m.")]
         [SerializeField, Min(0f)] private float _debugDistance = 4f;
 
+        [Header("Sound")]
+        [SerializeField] private ExplosionCrowdSettings _crowd = new();
+
         [Header("Ground look")]
         [Tooltip("What an explosion can go off on: the ground effect plays only over these layers.")]
         [SerializeField] private LayerMask _groundLayers = (1 << 0) | (1 << 6) | (1 << 8);
@@ -25,6 +28,7 @@ namespace Features.ExplosionModule.Configuration {
         public IReadOnlyList<ExplosionPreset> Presets => _presets;
         public LayerMask AffectedLayers => _affectedLayers;
         public float DebugDistance => _debugDistance;
+        public ExplosionCrowdSettings Crowd => _crowd;
         public ExplosionGroundSettings Ground =>
             new(_groundLayers, _groundProbeDistance, _groundMaxSlopeDegrees, _groundFlatTolerance);
 

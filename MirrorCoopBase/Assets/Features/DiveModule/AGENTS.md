@@ -58,6 +58,11 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   - `Is New Every Run`: another field each run; the seed is in the run log (`field_laid_out`). Off: always the field's `Seed`.
   - **Islands with air (a trial, may go again):** `Island Count` 4 at 140-380 m, `DiveAirIsland.prefab` (the start platform's island, an overboard
     area with no return point, a 22 m air bubble), spawned by `DiveAirIslands`. Checked on the host: gravity holds, the tank refills.
+  - **The cartridge's island** (`CartridgeIsland`, since 2026-12-28) is a scene instance of `DiveAirIsland.prefab` at (260, -42, -219), 340 m from the
+    shop, behind the planet's remains: it must not be seen from there (100 of 100 sight lines from the platform to it and its bubble end on the remains; was (140, 30, 0), in plain
+    sight). Scale 1.7 (0.65 for the others: a player who ropes onto it from the yellow plane comes in fast and slid off a small one), its `AirBubble` 23.5 so that the bubble (20 m) stays hidden. Its `ZenAutoInjecter` is removed there: on
+    an object of the scene it breaks the scene's injection. `DiveClearSpace` (46 m, a scene object at the same place) keeps the field's rocks away; the
+    field asks every one in `_clearSpaces`; two more keep the yellow plane's way back free before the shop (PlaneModule). Moving the island: move both and the cartridge, clear of the planet's remains but behind them.
   - Not checked: a client, the feel of the distances, the crystals' value against the prices.
 - **Before that, and with the places off, the field is four spirals of rocks (since 2026-12-20; before that day's change ten straight chains, whose far rocks
   hid behind the near ones seen from the station, and first an even ball, which looked like noise).**
@@ -263,6 +268,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   reference size 2 m, recoil 4 m/s, view kick 2.5° over 0.35 s, hit stop 0.3 s, was 0.07 s), and since 2026-12-17 a
   screen shake `Break Shake` (`CameraShake_RockBreak`: 3°, 0.03 m, 14 swings a second over 0.4 s) at the burst's
   strength. No debris pieces by choice.
+- **Knocked away** (2026-12-28, `DiveAsteroid.ServerPush`): something fast throws a rock or a prop off; from then on it slows down by `Pushed Drift Damping` 1.2, also a
+  grey anchor rock (5 on its own, it stopped after a few metres). A client that pushed it sees it at once (`DiveRockSync.ShowPushed`).
+- **Break warm-up** (2026-12-28, `DiveRockBreakWarmUp`): the flash and the sparks are made at the start of the game, not at the first broken rock.
 - **Break flash** (2026-12-17): `DiveAsteroidHealth.Burst` plays the configuration's `Break Flash` (VfxModule's
   `GameResources/Effects/RockBreakFlashVfx`, prefab `RockBreakFlash`: the explosion pack's small 360 v2 with only its
   `FlashCenter` and two flares on, moved down to the root (the pack's sits 3 m up) and tinted green

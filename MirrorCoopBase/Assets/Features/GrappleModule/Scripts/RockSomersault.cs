@@ -2,7 +2,8 @@ using Features.CharacterMovableModule.Scripts.Landing;
 
 namespace Features.GrappleModule {
     // The somersault a body flying to its rock ends the flight with: begun a set time before the rock, it is upright just
-    // before the feet touch, then the knees give in. Once per hook, if the flight's plan (RockFlightPlan) has one. Only the pose: how
+    // before the feet touch, then the knees give in. Once per hook, if the flight's plan (RockFlightPlan) has one. A flight
+    // planned as a hop comes in feet first from its start instead, with the same landing. Only the pose: how
     // the body flies is the rope's and the plant's.
     public sealed class RockSomersault {
         private const float NoWalk = 0.01f;
@@ -28,7 +29,7 @@ namespace Features.GrappleModule {
             if (landing.IsLanded)
                 Stand(landing, flight.Walk, configuration, deltaTime);
             else if (landing.IsApproaching)
-                TurnOver(landing, flight, deltaTime);
+                TurnOver(landing, flight, configuration, deltaTime);
             else
                 Begin(landing, flight, plan, configuration);
         }
@@ -40,10 +41,16 @@ namespace Features.GrappleModule {
         }
 
         // It comes round right at the rock, however the flight's speed changes on the way.
-        private void TurnOver(FloorLanding landing, in Flight flight, float deltaTime) {
+        private void TurnOver(FloorLanding landing, in Flight flight, GrappleConfiguration configuration, float deltaTime) {
             if (flight.IsStanding) {
                 landing.Land(FloorLandingEnd.Stand);
                 _landedSeconds = 0f;
+                return;
+            }
+
+            if (landing.IsFlip == false) {
+                if (flight.SecondsLeft <= configuration.RockHopSettleSeconds)
+                    landing.Settle();
                 return;
             }
 
@@ -54,8 +61,16 @@ namespace Features.GrappleModule {
         }
 
         private void Begin(FloorLanding landing, in Flight flight, RockFlightPlan plan, GrappleConfiguration configuration) {
-            if (_isSpent || flight.IsStanding || flight.SecondsLeft <= 0f || plan.HasSomersault == false
-                || flight.SecondsLeft > configuration.RockFlipSeconds)
+            if (_isSpent || flight.IsStanding || flight.SecondsLeft <= 0f)
+                return;
+
+            if (plan.IsHopOf(flight.PullTime)) {
+                _isSpent = true;
+                landing.Approach(false, flight.FacingYaw);
+                return;
+            }
+
+            if (plan.HasSomersault == false || flight.SecondsLeft > configuration.RockFlipSeconds)
                 return;
 
             _isSpent = true;

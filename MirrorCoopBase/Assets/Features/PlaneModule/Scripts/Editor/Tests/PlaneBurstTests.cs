@@ -23,8 +23,8 @@ namespace Features.PlaneModule.Editor.Tests {
         }
 
         [Test]
-        public void EveryPieceOfTheFuselage_CanDissolveAndIsMostlyPainted() {
-            foreach (MeshRenderer piece in _configuration.Burst.Wreck.GetComponentsInChildren<MeshRenderer>()) {
+        public void EveryPieceOfTheFuselage_CanDissolveAndIsMostlyPainted([Values(0, 1, 2)] int model) {
+            foreach (MeshRenderer piece in _configuration.Models[model].VehiclePrefab.Wreck.GetComponentsInChildren<MeshRenderer>()) {
                 foreach (Material material in piece.sharedMaterials)
                     Assert.IsNotNull(_configuration.Dissolve.DissolvingOf(material), $"{piece.name}: {material.name}");
 
@@ -37,7 +37,7 @@ namespace Features.PlaneModule.Editor.Tests {
 
         [Test]
         public void WhenAWingIsHit_ThenItIsMoreWorn() {
-            PlaneWingHealth health = new(_configuration.Damage);
+            PlaneWingHealth health = new(_configuration.Damage, 100f);
             Assert.AreEqual(0f, health.WornShare(PlaneWingSides.Left));
 
             health.Damage(PlaneWingSides.Left, 3f, 0d);

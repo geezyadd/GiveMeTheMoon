@@ -6,7 +6,15 @@ namespace Features.DiveModule {
         // Null: nothing to mark now.
         public Vector3? Place { get; private set; }
 
-        public void Set(Vector3? place) =>
+        private object _owner;
+
+        // Each thing sets its own place every frame; one with no place does not take away another's.
+        public void Set(object owner, Vector3? place) {
+            if (place == null && _owner != owner)
+                return;
+
+            _owner = place == null ? null : owner;
             Place = place;
+        }
     }
 }

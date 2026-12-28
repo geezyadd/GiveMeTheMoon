@@ -2,8 +2,9 @@ using Mirror;
 using UnityEngine;
 
 namespace Features.GrappleModule {
-    // Something a player rides (a plane) that the others' ropes hold on to. It is no network object of its own: a rope on it
-    // is hooked to its rider and holds this point while they ride (PlayerGrapple.Handle), so it tows whoever hooked it.
+    // Something that flies and that the ropes hold on to: it tows whoever hooked it, or takes them onto its top (RopeTop). A rope on it is hooked to its rider and
+    // holds this point while they ride. A player's plane is no network object of its own (PlayerGrapple.Handle); one nobody
+    // flies has this on its own network object and is its own rider while it flies.
     public sealed class RopeHandle : MonoBehaviour {
         [Tooltip("Where the ropes hold it.")]
         [SerializeField] private Transform _point;
@@ -17,11 +18,15 @@ namespace Features.GrappleModule {
         [Tooltip("Stretched this much past its length, metres, the rope tears: the towed player is stuck behind something, and would be shot out of there.")]
         [SerializeField, Min(1f)] private float _tearStretch = 25f;
 
+        [Tooltip("Its top, where the rope brings whoever hooks it and they stand and walk. Empty: they are towed.")]
+        [SerializeField] private RopeTop _top;
+
         private Vector3 _velocity;
         private float _placedTime;
 
         // Who rides it; null while nobody does.
         public NetworkIdentity Rider { get; private set; }
+        public RopeTop Top => _top;
         public float TowLength => _towLength;
         public float ReelSpeed => _reelSpeed;
         public float ReachSlack => _reachSlack;

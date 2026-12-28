@@ -65,6 +65,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d648e9fbd4be2084cb1c6e4c9c8220dd
+    m_Address: YellowPlaneNoteWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e338f63978985174ea63a6e91ddb9b11
     m_Address: DebugWindow
     m_ReadOnly: 0

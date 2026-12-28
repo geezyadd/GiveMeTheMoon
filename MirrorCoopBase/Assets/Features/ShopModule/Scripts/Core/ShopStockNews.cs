@@ -12,11 +12,8 @@ namespace Features.ShopModule.Scripts.Core {
         public ShopStockNews(ShopCatalog catalog) =>
             _catalog = catalog;
 
-        public IReadOnlyList<string> NamesOpened(int aboveTier, int upToTier) =>
-            Names(node => node.Tier > aboveTier && node.Tier <= upToTier);
-
-        public IReadOnlyList<string> NamesOpenedByBlueprints(int above, int upTo) =>
-            Names(node => node.Blueprint > above && node.Blueprint <= upTo);
+        public IReadOnlyList<string> NamesOpened(DiveStock before, DiveStock now) =>
+            Names(node => node.IsInStock(now.Tier, now.Blueprints) && node.IsInStock(before.Tier, before.Blueprints) == false);
 
         private IReadOnlyList<string> Names(Func<ShopTreeNode, bool> isOpened) =>
             _catalog.Tabs.Where(tab => tab.Tree != null)

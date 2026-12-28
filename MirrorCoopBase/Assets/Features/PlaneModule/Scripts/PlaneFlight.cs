@@ -7,7 +7,7 @@ namespace Features.PlaneModule {
     public sealed class PlaneFlight {
         private readonly PlaneFlightSettings _settings;
         private readonly PlaneRoll _roll;
-        private readonly PlaneLoopLead _loopLead = new();
+        private PlaneLoopLead _loopLead = new();
 
         private Vector3 _lastForward;
         private Vector3 _up;
@@ -32,7 +32,22 @@ namespace Features.PlaneModule {
             Vector3 wantedUp = view * Vector3.up;
             Vector3 nextForward = NextForward(rotation * Vector3.forward, wantedDirection, wantedUp, deltaTime);
 
-            Quaternion level = Level(nextForward, wantedDirection, wantedUp, deltaTime);
+            return Lean(Level(nextForward, wantedDirection, wantedUp, deltaTime), wantedDirection, deltaTime);
+        }
+
+        // The rotation after this step while something else than the view turns the nose, this fast. The turn after the
+        // view starts anew from there.
+        public Quaternion Swing(Quaternion rotation, Vector3 direction, Vector3 wantedUp, float degreesPerSecond, float deltaTime) {
+            _roll.Step(0f, deltaTime);
+            _loopLead = new PlaneLoopLead();
+            _turn = Vector3.zero;
+            _turnSpeed = 0f;
+            Vector3 nextForward = Vector3.RotateTowards(rotation * Vector3.forward, direction,
+                degreesPerSecond * Mathf.Deg2Rad * deltaTime, 0f);
+            return Lean(Level(nextForward, direction, wantedUp, deltaTime), direction, deltaTime);
+        }
+
+        private Quaternion Lean(Quaternion level, Vector3 wantedDirection, float deltaTime) {
             float wantedBank = Mathf.Clamp(-SidewaysDegrees(level, wantedDirection) * _settings.BankPerDegree,
                 -_settings.MaxBankDegrees, _settings.MaxBankDegrees);
             Bank = Mathf.SmoothDamp(Bank, wantedBank, ref _bankSpeed, 1f / _settings.BankPerSecond, Mathf.Infinity, deltaTime);
@@ -46,8 +61,8 @@ namespace Features.PlaneModule {
         public void Boost(bool isHeld, float deltaTime) =>
             _boost = Mathf.MoveTowards(_boost, isHeld ? 1f : 0f, deltaTime / (isHeld ? _settings.BoostUpSeconds : _settings.BoostDownSeconds));
 
-        public Vector3 Drive(Vector3 velocity, Quaternion rotation, float deltaTime) =>
-            Vector3.MoveTowards(velocity, rotation * Vector3.forward * Mathf.Lerp(_settings.Speed, _settings.BoostSpeed, BoostShare),
+        public Vector3 Drive(Vector3 velocity, Vector3 direction, float deltaTime) =>
+            Vector3.MoveTowards(velocity, direction * Mathf.Lerp(_settings.Speed, _settings.BoostSpeed, BoostShare),
                 _settings.Acceleration * deltaTime);
 
         private Vector3 NextForward(Vector3 forward, Vector3 wantedDirection, Vector3 wantedUp, float deltaTime) {

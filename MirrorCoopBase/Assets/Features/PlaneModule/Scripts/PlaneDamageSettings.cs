@@ -19,8 +19,6 @@ namespace Features.PlaneModule {
         [Tooltip("What goes off where the plane crashes.")]
         [SerializeField] private ExplosionPreset _crashExplosion;
         [Header("Wings")]
-        [Tooltip("What each wing can take. It is shown only by the smoke of a worn wing.")]
-        [SerializeField, Min(1f)] private float _wingHealth = 100f;
         [Tooltip("What a small rock takes off the wing on its side, for every metre of the rock's size.")]
         [SerializeField, Min(0f)] private float _wingDamagePerMetre = 9f;
         [Tooltip("The pieces a broken rock leaves in the way do no more damage to the wing for this long, seconds.")]
@@ -59,11 +57,7 @@ namespace Features.PlaneModule {
         [SerializeField, Min(0.01f)] private float _spiralBuildUpSeconds = 1.2f;
         [Tooltip("The view gets behind the plane, to turn with it, over this time, seconds.")]
         [SerializeField, Min(0.01f)] private float _spiralViewSeconds = 0.7f;
-        [Tooltip("The shot of the pilot climbing out: where the camera is, from the seat along the plane's own axes, metres.")]
-        [SerializeField] private Vector3 _exitShotEye = new(-4.9f, 2.6f, -2.6f);
-        [Tooltip("What it looks at, from the seat, metres.")]
-        [SerializeField] private Vector3 _exitShotTarget = new(-0.5f, 1f, 0.4f);
-        [Tooltip("The camera glides there over this time, seconds.")]
+        [Tooltip("The shot of the pilot climbing out: the camera glides to its place at the plane over this time, seconds.")]
         [SerializeField, Min(0.01f)] private float _exitShotSeconds = 0.8f;
         [Tooltip("After the push-off the camera flies on beside the player and comes level over this time, seconds; then it goes over to them.")]
         [SerializeField, Min(0.01f)] private float _exitShotSettleSeconds = 1.2f;
@@ -73,7 +67,6 @@ namespace Features.PlaneModule {
         public float DirectHitSpeed => _directHitSpeed;
         public float ShoveShare => _shoveShare;
         public ExplosionPreset CrashExplosion => _crashExplosion;
-        public float WingHealth => _wingHealth;
         public float WingDamagePerMetre => _wingDamagePerMetre;
         public float WingSafeSeconds => _wingSafeSeconds;
         public float WingSmokeFrom => _wingSmokeFrom;
@@ -93,8 +86,6 @@ namespace Features.PlaneModule {
         public float SpiralPitchDegrees => _spiralPitchDegrees;
         public float SpiralBuildUpSeconds => _spiralBuildUpSeconds;
         public float SpiralViewSeconds => _spiralViewSeconds;
-        public Vector3 ExitShotEye => _exitShotEye;
-        public Vector3 ExitShotTarget => _exitShotTarget;
         public float ExitShotSeconds => _exitShotSeconds;
         public float ExitShotSettleSeconds => _exitShotSettleSeconds;
     }

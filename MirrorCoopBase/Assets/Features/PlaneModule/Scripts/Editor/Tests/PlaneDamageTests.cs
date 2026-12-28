@@ -27,7 +27,7 @@ namespace Features.PlaneModule.Editor.Tests {
 
         [Test]
         public void WhenOneWingKeepsHittingRocks_ThenOnlyItGivesOut() {
-            PlaneWingHealth health = new(_settings);
+            PlaneWingHealth health = new(_settings, 100f);
             int hits = 1;
             while (health.Damage(PlaneWingSides.Left, 3f, hits) == false)
                 hits++;
@@ -38,7 +38,7 @@ namespace Features.PlaneModule.Editor.Tests {
 
         [Test]
         public void WhenThePiecesOfARockFollow_ThenTheyDoNoMoreDamage() {
-            PlaneWingHealth health = new(_settings);
+            PlaneWingHealth health = new(_settings, 100f);
             for (int i = 0; i < 20; i++)
                 Assert.IsFalse(health.Damage(PlaneWingSides.Left, 3f, i * 0.01));
         }
@@ -89,12 +89,13 @@ namespace Features.PlaneModule.Editor.Tests {
         public void WhenThePilotClimbsOut_ThenTheCameraGlidesFromTheFarViewToTheCabin() {
             Pose far = new(new Vector3(0f, 4f, -22f), Quaternion.identity);
             Vector3 seat = new(0f, 0.35f, -1.1f);
-            PlaneExitShot shot = new(_settings, far, seat);
+            PlaneExitShotPlace place = new();
+            PlaneExitShot shot = new(place, _settings.ExitShotSeconds, far, seat);
 
             Assert.Less(Vector3.Distance(far.position, shot.Step(0f).position), 0.01f);
             Pose near = shot.Step(_settings.ExitShotSeconds);
-            Assert.Less(Vector3.Distance(seat + _settings.ExitShotEye, near.position), 0.01f);
-            Assert.Less(Vector3.Angle(seat + _settings.ExitShotTarget - near.position, near.rotation * Vector3.forward), 0.1f);
+            Assert.Less(Vector3.Distance(seat + place.Eye, near.position), 0.01f);
+            Assert.Less(Vector3.Angle(seat + place.Target - near.position, near.rotation * Vector3.forward), 0.1f);
             Assert.Less(Vector3.Distance(near.position, shot.Step(1f).position), 0.01f);
         }
 

@@ -11,13 +11,15 @@ using Zenject;
 
 namespace Features.DioramaModule.Cartridge {
     // The game cartridge: it waits at its place, flies onto the back of the player who comes near (the hand is the drill's),
-    // and a console swallows it. A carrier who dies or leaves loses it: it is at its place again. Only its look moves; the object
-    // itself stays, so a rope hooked to it stays where it was.
+    // and a console swallows it. A carrier who dies or leaves loses it: it waits at the shop then, nobody has to fly for it again.
+    // It is not there until it is offered, and gone for good once its game is over. Only its look moves with the carrier; the object itself stands where it waits, so a rope hooked to it stays where it was.
     [DefaultExecutionOrder(200)]
     public sealed class DioramaCartridge : NetworkBehaviour {
         [Tooltip("What is seen of it; moved onto the carrier's back and into the console.")]
         [SerializeField] private Transform _look;
         [SerializeField] private Collider _collider;
+        [Tooltip("Where it waits once somebody has taken it and lost it: by the shop.")]
+        [SerializeField] private Transform _shopPlace;
         [Tooltip("Turns it while it waits.")]
         [SerializeField] private DioramaTurntable _turntable;
         [Tooltip("The green ring marks it on the screen for a player this near while it waits, metres.")]
@@ -32,10 +34,13 @@ namespace Features.DioramaModule.Cartridge {
 
         [SyncVar] private NetworkIdentity _carrier;
         [SyncVar] private NetworkIdentity _console;
+        [SyncVar] private bool _wasTaken;
+        [SyncVar] private bool _isOffered;
+        [SyncVar] private bool _isSpent;
 
         private DiveWantedItemModel _wantedItem;
         private PlayerControlBlockModel _controlBlock;
-        private Pose _home;
+        private Pose _firstHome;
         private Vector3 _homeScale;
         private NetworkIdentity _shownCarrier;
         private Transform _chest;
@@ -50,15 +55,37 @@ namespace Features.DioramaModule.Cartridge {
         }
 
         private void Awake() {
-            _home = new Pose(_look.position, _look.rotation);
+            _firstHome = new Pose(_look.position, _look.rotation);
             _homeScale = _look.localScale;
         }
 
         private void OnDisable() =>
-            _wantedItem?.Set(null);
+            _wantedItem?.Set(this, null);
+
+        // Nobody has it: it is at its place.
+        private bool IsWaiting => IsThere && _carrier == null && _console == null;
+
+        private bool IsThere => _isOffered && _isSpent == false;
+
+        // Nobody has ever taken it: it is where the yellow plane takes the crew.
+        public bool IsOnIsland => IsThere && _wasTaken == false;
+
+        private Pose Home => _wasTaken ? new Pose(_shopPlace.position, _shopPlace.rotation) : _firstHome;
 
         public bool IsCarriedBy(NetworkIdentity player) =>
             player != null && _carrier == player;
+
+        // It appears on the island.
+        [Server]
+        public void ServerOffer() =>
+            _isOffered = true;
+
+        // Its game is over: the console is free for the next one.
+        [Server]
+        public void ServerSpend() {
+            _isSpent = true;
+            _console = null;
+        }
 
         [Server]
         public void ServerPutInto(NetworkIdentity console) {
@@ -69,19 +96,23 @@ namespace Features.DioramaModule.Cartridge {
         private void Update() {
             if (isServer && _carrier != null && IsDead(_carrier))
                 _carrier = null;
-            if (isServer && _carrier == null && _console == null)
-                _carrier = FindNearPlayer();
+            if (isServer == false || IsWaiting == false)
+                return;
+
+            _carrier = FindNearPlayer();
+            _wasTaken |= _carrier != null;
         }
 
         private NetworkIdentity FindNearPlayer() {
             NetworkIdentity nearest = null;
             float nearestDistance = _pullDistance;
+            Vector3 home = Home.position;
             foreach (NetworkConnectionToClient connection in NetworkServer.connections.Values) {
                 NetworkIdentity player = connection.identity;
                 if (player == null || IsDead(player) || player.TryGetComponent(out CharacterMovableBase movable) == false)
                     continue;
 
-                float distance = Vector3.Distance(movable.DrivenBody.Position, _home.position);
+                float distance = Vector3.Distance(movable.DrivenBody.Position, home);
                 if (distance > nearestDistance)
                     continue;
 
@@ -93,10 +124,11 @@ namespace Features.DioramaModule.Cartridge {
         }
 
         private void LateUpdate() {
-            bool isWaiting = _carrier == null && _console == null;
+            bool isWaiting = IsWaiting;
+            _look.gameObject.SetActive(IsThere);
             _collider.enabled = isWaiting;
             _turntable.enabled = isWaiting;
-            _wantedItem.Set(isWaiting && IsLocalPlayerNear() ? _home.position : null);
+            _wantedItem.Set(this, isWaiting && IsLocalPlayerNear() ? Home.position : null);
             if (_carrier != null)
                 ShowOnBack(_carrier);
             else if (_console != null)
@@ -109,7 +141,7 @@ namespace Features.DioramaModule.Cartridge {
         private bool IsLocalPlayerNear() {
             NetworkIdentity player = NetworkClient.localPlayer;
             return player != null && _controlBlock.IsBlocked == false && IsDead(player) == false
-                && Vector3.Distance(player.transform.position, _home.position) <= _markedWithin;
+                && Vector3.Distance(player.transform.position, Home.position) <= _markedWithin;
         }
 
         private static bool IsDead(NetworkIdentity player) =>
@@ -117,10 +149,12 @@ namespace Features.DioramaModule.Cartridge {
 
         private void ShowAtHome() {
             _shownCarrier = null;
-            if (_look.position == _home.position && _look.localScale == _homeScale)
+            Pose home = Home;
+            if (_look.position == home.position && _look.localScale == _homeScale)
                 return;
 
-            _look.SetPositionAndRotation(_home.position, _home.rotation);
+            transform.position = home.position;
+            _look.SetPositionAndRotation(home.position, home.rotation);
             _look.localScale = _homeScale;
         }
 

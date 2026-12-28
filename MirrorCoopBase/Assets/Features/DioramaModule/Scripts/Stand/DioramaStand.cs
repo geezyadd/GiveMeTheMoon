@@ -7,7 +7,7 @@ using Zenject;
 
 namespace Features.DioramaModule.Stand {
     // Shows a television with its level or takes both away, for every player at once, as the host's model says. One with a
-    // console always stands there with a black glass, and a cartridge in the console brings its level too. Its own object
+    // console shows its level when the console wants it (its cartridge, or the debug window's game). Its own object
     // stays on: it is the network object.
     public sealed class DioramaStand : NetworkBehaviour {
         // The body and the item in the hand are back outside by then.
@@ -16,11 +16,13 @@ namespace Features.DioramaModule.Stand {
         [SerializeField] private GameObject[] _parts;
         [Tooltip("What has to go off on the television's own object.")]
         [SerializeField] private Collider _collider;
+        [Tooltip("What of the standing parts is used only with this level on: the pads, which the games share.")]
+        [SerializeField] private Collider[] _levelColliders = Array.Empty<Collider>();
         [SerializeField] private Behaviour _visit;
         [Tooltip("Whoever is in it is put out before it goes. Empty = nobody can be inside.")]
         [SerializeField] private DioramaWater _level;
         [SerializeField] private Transform _outSpot;
-        [Tooltip("A cartridge in it brings the level. Empty = only the host's checkbox does.")]
+        [Tooltip("It says when the level is on. Empty = the host's checkbox does.")]
         [SerializeField] private DioramaConsole _console;
         [Tooltip("The parts that are there with the level off too.")]
         [SerializeField] private GameObject[] _standingParts = Array.Empty<GameObject>();
@@ -31,7 +33,7 @@ namespace Features.DioramaModule.Stand {
         private float _emptySince;
 
         public bool IsLevelOn => _isShown;
-        private bool IsWanted => _model.IsOn || (_console != null && _console.IsLoaded);
+        private bool IsWanted => _console != null ? _console.IsWanted(this) : _model.IsOn;
 
         [Inject]
         private void InjectDependencies(DioramaStandsModel model) =>
@@ -78,6 +80,8 @@ namespace Features.DioramaModule.Stand {
         private void Show() {
             foreach (GameObject part in _parts)
                 part.SetActive(_isShown || Array.IndexOf(_standingParts, part) >= 0);
+            foreach (Collider levelCollider in _levelColliders)
+                levelCollider.enabled = _isShown;
             if (_collider != null)
                 _collider.enabled = _isShown;
             if (_visit != null)

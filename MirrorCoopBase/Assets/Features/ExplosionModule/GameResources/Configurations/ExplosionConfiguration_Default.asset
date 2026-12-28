@@ -27,6 +27,12 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   _debugDistance: 4
+  _crowd:
+    _volume: 0.45
+    _seconds: 1.2
+    _nearerShare: 0.6
+    _nextShare: 0.6
+    _most: 4
   _groundLayers:
     serializedVersion: 2
     m_Bits: 321
