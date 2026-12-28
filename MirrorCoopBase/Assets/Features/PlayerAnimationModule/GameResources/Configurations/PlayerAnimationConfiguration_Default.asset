@@ -43,6 +43,7 @@ MonoBehaviour:
     MaxDown: 40
     NeckShare: 0.4
     Seconds: 0.06
+    WeightlessUpDownSeconds: 0.25
     FadeSeconds: 0.2
   _flyBlendInSeconds: 0.15
   _flyBlendOutSeconds: 0.2

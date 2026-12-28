@@ -46,8 +46,11 @@ constants, to build the Emote layer from the emote catalog).
   - **The head looks where the player looks** (since 2026-12-26): `HeadLookPose` turns the neck and the head over every
     sampled pose toward the shown look, to the side and up and down. `HeadLook` (pure) keeps it within the limits (45 to
     the side, 35 up, 40 down: under the head joint's own) and eases it over 0.06 s, faster than the body comes round, so on
-    a turn the head goes first. Off, faded over 0.2 s, while the body drifts, flies on the rope or lands, and during an
-    emote. Numbers: `HeadLook` in the configuration (`HeadLookSettings`). The look's pitch goes to the other players in the
+    a turn the head goes first. **Adrift in open space too** (since 2026-12-29, `CharacterMovableBase.IsAdrift`; before, the head
+    stood still there): the body may lie any way round, so `WeightlessLook` takes the look against the body itself, the physical
+    one, which comes round behind its pose; so the head goes first and the body's own turn is as it was.
+    Up and down it is slower there: `Weightless Up Down Seconds` 0.25 (0.06 like the turn was too sharp). Off, faded over 0.2 s, while
+    the body flies on the rope, dives or lands, and during an emote. Numbers: `HeadLook` in the configuration (`HeadLookSettings`). The look's pitch goes to the other players in the
     state packet (`BodyStatePacket.LookPitch`, `CharacterMovableBase.ShownLookPitch`).
   - **The feet must not slide**: `StrideSpeeds` (in the configuration) is how fast the clips' feet go over the ground on the
     hero, measured: walk 2.8, run 4.7 (backward 5.65), sprint 7.45 m/s. The blend tree puts every clip at its speed, so the

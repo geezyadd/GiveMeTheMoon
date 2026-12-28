@@ -117,6 +117,10 @@ namespace Features.CharacterMovableModule.Scripts {
         // The body drifts in open space (CharacterDrift moves it): weightless, and the movement neither walks nor jumps.
         public bool IsDrifting { get; private set; }
 
+        // Drifting by itself in open space: no rope pulls it, it stands on no rock, dives and lands nowhere.
+        public bool IsAdrift => IsDrifting && IsLaunched == false && SurfaceStance.IsActive == false
+                                && FloorLanding.IsActive == false && PlatformDive.IsActive == false;
+
         public void SetDrifting(bool isDrifting) {
             IsDrifting = isDrifting;
             DrivenBody.SetWeightless(IsWeightless);

@@ -15,6 +15,8 @@ namespace Features.PlayerAnimationModule {
         [Range(0f, 1f)] public float NeckShare;
         [Tooltip("The head closes most of the gap to the look in this time, seconds. Shorter than the body's turn, so the head goes first.")]
         [Min(0f)] public float Seconds;
+        [Tooltip("The same up and down for a body adrift in open space, seconds: there the head nods slower than it turns.")]
+        [Min(0f)] public float WeightlessUpDownSeconds;
         [Tooltip("How long the head takes to leave the look and come back to it (a flight, an emote), seconds.")]
         [Min(0f)] public float FadeSeconds;
     }

@@ -14,7 +14,7 @@ namespace Features.PlayerAnimationModule {
     //   After a landing with speed left (FloorLanding.IsRunningOut) and no key held, the legs run at the body's speed.
     // - MoveSpeed: the clips play faster only for a body faster than the fastest clip that way (StrideSpeeds).
     // - A standing body that turns with the look steps round, foot by foot (TurnStepPose, over the sampled pose).
-    // - The head turns to where the player looks (HeadLookPose, over the sampled pose), except in a flight and an emote.
+    // - The head turns to where the player looks (HeadLookPose, over the sampled pose), adrift too, except in a flight on the rope, a dive, a landing and an emote.
     // - Fly: the body has been off the ground for the configured delay; never while held or standing on a rock's surface. The fall layer's weight
     //   fades in with it and out when it is off.
     // - A flight known to be long (LongFlight, from FlightSecondsLeft) shows, by chance (FlightPosePick, the same on every
@@ -195,8 +195,10 @@ namespace Features.PlayerAnimationModule {
             if (_sampler == null)
                 return;
 
-            _headLook ??= new HeadLookPose(_sampler, _animator, _movable, _configuration.HeadLook);
-            _headLook.IsLooking = _movable.IsDrifting == false && _movable.IsLaunched == false
+            _headLook ??= new HeadLookPose(_sampler, _ragdoll, _animator, _movable, _configuration.HeadLook);
+            bool isAdrift = _movable.IsAdrift;
+            _headLook.IsWeightless = isAdrift;
+            _headLook.IsLooking = (isAdrift ? FlightSecondsLeft <= 0f : _movable.IsDrifting == false && _movable.IsLaunched == false)
                                   && _movable.FloorLanding.IsActive == false && _movable.PlatformDive.IsActive == false
                                   && _movable.SurfaceStance.Landing.IsActive == false
                                   && IsShowingEmote() == false;
