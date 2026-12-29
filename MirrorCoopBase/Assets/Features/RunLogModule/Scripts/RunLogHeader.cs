@@ -44,7 +44,7 @@ namespace Features.RunLogModule {
                 _log.Write("config_rock", $"name={rock.Name} count={rock.Count} size={rock.MinSize}-{rock.MaxSize} distance={rock.DistanceShare.x}-{rock.DistanceShare.y} health={rock.Health} crystals={rock.CrystalCount}x{rock.CrystalPrice} shards={rock.ShardCount}x{rock.ShardClassName}");
 
             _log.Write("config_field", $"seed={_field.Seed} inner={_field.InnerRadius} outer={_field.OuterRadius}");
-            _log.Write("config_air", $"first_flight={_oxygen.FirstFlightSeconds} refill={_oxygen.RefillSeconds} damage={_oxygen.SuffocationDamage} tick={_oxygen.SuffocationTickSeconds}");
+            _log.Write("config_air", $"first_flight={_oxygen.FirstFlightSeconds} refill={_oxygen.RefillSeconds} grace={_oxygen.GraceSeconds}");
         }
 
         private void WriteUpgrade(UpgradeDefinition upgrade) {

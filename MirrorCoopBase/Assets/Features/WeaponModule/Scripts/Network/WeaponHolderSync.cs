@@ -1,5 +1,6 @@
 using Features.NetworkModelModule.Scripts;
 using Features.UpgradeModule;
+using Features.WeaponModule.Contracts;
 using Features.WeaponModule.Scripts.Core;
 using Features.WeaponModule.Scripts.Definitions;
 using Features.WeaponModule.Scripts.Hits;
@@ -42,6 +43,7 @@ namespace Features.WeaponModule.Scripts.Network {
         private IWeaponImpactLookup _impactLookup;
         private IProjectileSpawner _projectileSpawner;
         private WeaponShotPresenter _shotPresenter;
+        private LocalWeaponHitModel _localHits;
         private WeaponCatalog _weaponCatalog;
 
         private IWeapon _weapon;
@@ -94,6 +96,7 @@ namespace Features.WeaponModule.Scripts.Network {
             IWeaponImpactLookup impactLookup,
             IProjectileSpawner projectileSpawner,
             WeaponShotPresenter shotPresenter,
+            LocalWeaponHitModel localHits,
             WeaponCatalog weaponCatalog) {
             _weaponHitService = weaponHitService;
             _playerIdentityService = playerIdentityService;
@@ -103,6 +106,7 @@ namespace Features.WeaponModule.Scripts.Network {
             _impactLookup = impactLookup;
             _projectileSpawner = projectileSpawner;
             _shotPresenter = shotPresenter;
+            _localHits = localHits;
             _weaponCatalog = weaponCatalog;
         }
 
@@ -224,11 +228,17 @@ namespace Features.WeaponModule.Scripts.Network {
             WeaponShotMessage message = WeaponShotMessage.From(outcome, _weaponIndex, ++_sequence);
             _shotPresenter.Present(_weapon.Definition, _weapon.Feel, outcome, ProjectileId(message.Sequence), spawnsCopy: isServer == false,
                 _ownColliders.Colliders);
+            if (isLocalPlayer && outcome.IsTargetHit)
+                _localHits.Report(HitKindOf(outcome));
+
             if (IsServerHolder)
                 ServerTakeShot(message);
             else
                 CmdShot(message);
         }
+
+        private static WeaponHitKind HitKindOf(in WeaponShotOutcome outcome) =>
+            outcome.ImpactFeedback is IWeaponHitKindSource source ? source.HitKindAt(outcome.EndPoint) : WeaponHitKind.Plain;
 
         private void SendAim(Vector3 frameAimDirection, bool isTriggerHeld) {
             _isSentTriggerHeld = isTriggerHeld;

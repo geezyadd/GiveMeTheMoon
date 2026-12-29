@@ -68,6 +68,13 @@ Runs on Mirror and on Unity physics (no projectile physics of its own, on purpos
   (`AbilityTrail.shader`) and sparks. The tail stays behind and fades when the orb goes off, instead of vanishing with it.
 - Data rules: a weapon with a projectile needs no hit effect (`WeaponCatalogValidator`, `WeaponCatalogGuardTests`).
 
+## The hit mark (2026-12-29)
+Every hit of the local player's weapon on a target is reported to `LocalWeaponHitModel` (Contracts, bound in `DataInstaller`) by `WeaponHolderSync` with
+a `WeaponHitKind`: what the struck collider's `IWeaponHitKindSource` says (`WeakSpot` a rock's vein, `None` takes no damage: no mark), `Plain` without one.
+`WeaponHitMarkView` in `GameHudWindow` (LobbyModule) shows it on the crosshair's ring: a faint white glow on plain stone; on a weak spot the ring
+turns orange, opens a little and sends soft waves out. It eases, because a drill hits ten times a second. Only the look: the server decides the damage.
+Looks: `_plain` and `_weakSpot` on `WeaponHitMark`. Hard ticks round the crosshair were tried and rejected. Two players unchecked.
+
 ## Hand weapons now (lobby, `WeaponRack` row at x -3.5..-1.1, z 1.5)
 | Weapon (id) | Fire | Magazine | Hits | Body struck |
 |---|---|---|---|---|

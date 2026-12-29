@@ -15,6 +15,8 @@ MonoBehaviour:
   _hitReachShare: 0.25
   _light: {x: 1, y: 2}
   _lightSpeed: 4
+  _hitEffect: {fileID: 11400000, guid: 71f7f74b0a3685f4da9abf202e2e6617, type: 2}
+  _hitEffectScale: 1.6
   _openFlash: {fileID: 11400000, guid: 48b8232b5f1530449a406dbaba6d1ed2, type: 2}
   _openSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
   _openEffectShare: 0.45

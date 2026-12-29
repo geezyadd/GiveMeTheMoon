@@ -55,6 +55,18 @@ namespace Features.DiveModule {
         public void ServerAdd(int crystals, long worth) =>
             ServerSetState(new PlayerCrystalsState { Count = Carried + crystals, Worth = Worth + worth });
 
+        // Takes this many crystals out of the pocket with their share of the worth, and gives that worth.
+        [Server]
+        public long ServerTakeCrystals(int crystals) {
+            long taken = CrystalPocketRule.WorthOf(crystals, Carried, Worth);
+            ServerSetState(new PlayerCrystalsState {
+                Count = System.Math.Max(0, Carried - crystals),
+                Worth = Worth - taken
+            });
+
+            return taken;
+        }
+
         // Takes this much out of the pocket, or what is left in it, and gives what was taken.
         [Server]
         public long ServerTake(long worth) {

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.DiveModule.ShopArrival {
@@ -7,7 +8,7 @@ namespace Features.DiveModule.ShopArrival {
     public sealed class DiveShopCraft : MonoBehaviour {
         [Tooltip("The van; its place in the scene is where it lands, its forward is its nose.")]
         [SerializeField] private Transform _van;
-        [Tooltip("What flies along: the seller, the counter.")]
+        [Tooltip("What flies along: the seller, the counter, the crystal receiver.")]
         [SerializeField] private Transform[] _riders = Array.Empty<Transform>();
         [Tooltip("Off until the shop stands: buying crystals.")]
         [SerializeField] private Behaviour[] _trade = Array.Empty<Behaviour>();
@@ -21,7 +22,7 @@ namespace Features.DiveModule.ShopArrival {
 
         private void Awake() {
             Place = new Pose(_van.position, _van.rotation);
-            _solids = GetComponentsInChildren<Collider>(true);
+            _solids = FindSolids();
             _seats = Array.ConvertAll(_riders, SeatOf);
             SetThere(false);
             SetOpen(false);
@@ -48,6 +49,14 @@ namespace Features.DiveModule.ShopArrival {
             foreach (ParticleSystem trail in _trails)
                 trail.Stop(true, ParticleSystemStopBehavior.StopEmitting);
             SetOpen(true);
+        }
+
+        // A rider may stand beside this object, not under it: it is as solid as the van.
+        private Collider[] FindSolids() {
+            List<Collider> solids = new(GetComponentsInChildren<Collider>(true));
+            foreach (Transform rider in _riders)
+                solids.AddRange(rider.GetComponentsInChildren<Collider>(true));
+            return solids.ToArray();
         }
 
         private Pose SeatOf(Transform rider) {

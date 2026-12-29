@@ -24,6 +24,7 @@ namespace Features.OxygenModule.Scripts {
         private float _blackout;
         private float _deadSeconds;
         private float _faintedSeconds;
+        private float _noAirSeconds;
 
         public AirLossSystem(IPlayerBodyRegistry playerBodyRegistry, PlayerRespawnModel respawnModel,
             OxygenConfiguration configuration, IAudioService audioService, HudVisibilityModel hudVisibility) {
@@ -72,7 +73,7 @@ namespace Features.OxygenModule.Scripts {
 
             IReadOnlyPlayerOxygenModel tank = _oxygen != null ? _oxygen.Tank : null;
             if (_respawnModel.IsOn == false || _body == null || _body.Life == null || tank == null ||
-                tank.TankSeconds <= 0f || _body.Life.MaxHealth <= 0f)
+                tank.TankSeconds <= 0f)
                 return;
 
             isDead = _body.LifeState == PlayerLifeState.Dead;
@@ -81,6 +82,7 @@ namespace Features.OxygenModule.Scripts {
                 _faintedSeconds += Time.deltaTime;
             else if (isDead == false)
                 _faintedSeconds = 0f;
+            _noAirSeconds = isDead == false && OxygenRule.IsEmpty(tank.Oxygen) ? _noAirSeconds + Time.deltaTime : 0f;
             edges = isDead ? 1f : AirLossRule.Edges(tank.Oxygen, _configuration.DarkenFromSeconds);
             if (_body.Life.IsFainted) {
                 blackout = AirLossRule.FaintBlackout(_faintedSeconds, _configuration.FaintSeconds,
@@ -89,7 +91,7 @@ namespace Features.OxygenModule.Scripts {
             }
 
             bool isBlackedOut = isDead && (_faintedSeconds > 0f || _deadSeconds > _configuration.DeathBlackoutDelay);
-            blackout = AirLossRule.Blackout(tank.Oxygen, _body.Life.Health / _body.Life.MaxHealth,
+            blackout = AirLossRule.Blackout(_noAirSeconds, _configuration.GraceSeconds,
                 _configuration.MostBlackoutAlive, isBlackedOut);
         }
     }

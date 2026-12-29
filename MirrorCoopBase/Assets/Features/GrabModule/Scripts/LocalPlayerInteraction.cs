@@ -111,6 +111,7 @@ namespace Features.GrabModule.Scripts {
 
         public void EndInteract() {
             EndHeldControl();
+            _use.RequestLetGoHeldControl();
             if (_use.RequestedHoldTarget != null && _use.RequestedHoldTarget.IsHeldWithInteract)
                 EndHoldUse();
         }
@@ -162,7 +163,13 @@ namespace Features.GrabModule.Scripts {
             _heldItemModel.SetItem(CanUseHand() ? _grab.Held : null);
             if (IsHoldTargetLost())
                 _use.RequestEndHold();
+            if (IsHeldUseLost())
+                _use.RequestLetGoHeldControl();
         }
+
+        // A held use with nothing to move leaves the view free, so it ends when the crosshair leaves it.
+        private bool IsHeldUseLost() =>
+            _heldControl == null && _use.RequestedHeldControl != null && _use.RequestedHeldControl != _target.Usable;
 
         private bool CanUseHand() =>
             _controlBlock.IsBlocked == false && _movable.IsHeld == false && _movable.IsKnockedDown == false;

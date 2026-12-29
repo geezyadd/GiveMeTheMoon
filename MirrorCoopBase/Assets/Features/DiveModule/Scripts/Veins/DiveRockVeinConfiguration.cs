@@ -15,6 +15,11 @@ namespace Features.DiveModule.Veins {
         [Tooltip("How fast the light follows the drilling, its strength a second.")]
         [SerializeField, Min(0.1f)] private float _lightSpeed = 4f;
 
+        [Header("A hit on a vein")]
+        [Tooltip("The sparks a shot throws out of a vein, over the weapon's own impact effect. Empty: none.")]
+        [SerializeField] private VfxDefinition _hitEffect;
+        [SerializeField, Min(0.01f)] private float _hitEffectScale = 1.6f;
+
         [Header("Opening")]
         [SerializeField] private VfxDefinition _openFlash;
         [SerializeField] private VfxDefinition _openSparks;
@@ -27,6 +32,8 @@ namespace Features.DiveModule.Veins {
         public float HitReachShare => _hitReachShare;
         public Vector2 Light => _light;
         public float LightSpeed => _lightSpeed;
+        public VfxDefinition HitEffect => _hitEffect;
+        public float HitEffectScale => _hitEffectScale;
         public VfxDefinition OpenFlash => _openFlash;
         public VfxDefinition OpenSparks => _openSparks;
         public float OpenEffectShare => _openEffectShare;
