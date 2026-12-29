@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f106055f1c7924c44bc6c4b6af286621, type: 3}
   m_Name: TelescopeConfiguration_Default
   m_EditorClassIdentifier: 
-  _minPitchDegrees: -40
-  _maxPitchDegrees: 75
+  _minPitchDegrees: -16
+  _maxPitchDegrees: 27
   _visibleLayers:
     serializedVersion: 2
     m_Bits: 1024

@@ -11,11 +11,13 @@ namespace Features.HintModule {
         [SerializeField] private HintInput _input;
         [Tooltip("Shown before the key when a click and a hold of the button do different things.")]
         [SerializeField] private HintPress _press;
+        [SerializeField] private HintSpot _spot;
 
         public HintType Type => _type;
         public string Text => _text;
         public HintInput Input => _input;
         public HintPress Press => _press;
+        public HintSpot Spot => _spot;
 
         public HintDefinition(HintType type, string text, HintInput input, HintPress press = HintPress.Unspecified) {
             _type = type;

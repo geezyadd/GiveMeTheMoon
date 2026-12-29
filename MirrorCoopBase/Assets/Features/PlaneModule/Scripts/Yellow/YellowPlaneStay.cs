@@ -1,6 +1,3 @@
-using Features.CharacterMovableModule.Scripts;
-using Features.GrappleModule;
-using Features.PlayerLifeModule.Scripts;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -25,8 +22,13 @@ namespace Features.PlaneModule.Yellow {
             if (NetworkServer.active == false)
                 return;
 
-            CountPlayers(out int near, out int aboard);
+            // Before the island is there nobody is waited for or fetched at its place.
+            if (_calls.IsIslandThere == false)
+                return;
+
             YellowPlaneSettings settings = _configuration.Yellow;
+            int near = YellowPlaneCrew.CountNear(_plane.IslandPosition, settings.CrewDistance);
+            int aboard = YellowPlaneCrew.CountAboard(_plane, _plane.IslandPosition, settings.CrewDistance);
             float? secondsToWait = null;
             if (_plane.IsCircling)
                 secondsToWait = YellowPlaneStayRule.SecondsToLeave(near, aboard, _calls.IsCartridgeOnIsland, settings);
@@ -50,23 +52,5 @@ namespace Features.PlaneModule.Yellow {
             else
                 _plane.ServerFlyToIsland();
         }
-
-        private void CountPlayers(out int near, out int aboard) {
-            near = 0;
-            aboard = 0;
-            foreach (NetworkConnectionToClient connection in NetworkServer.connections.Values) {
-                NetworkIdentity player = connection.identity;
-                if (player == null || player.TryGetComponent(out CharacterMovableBase movable) == false || IsDead(player)
-                    || Vector3.Distance(movable.DrivenBody.Position, _plane.IslandPosition) > _configuration.Yellow.CrewDistance)
-                    continue;
-
-                near++;
-                if (player.TryGetComponent(out PlayerGrapple grapple) && grapple.Anchor.IsPlanted && grapple.Anchor.TargetNetId == _plane.netId)
-                    aboard++;
-            }
-        }
-
-        private static bool IsDead(NetworkIdentity player) =>
-            player.TryGetComponent(out PlayerLifeBody life) && life.LifeState == PlayerLifeState.Dead;
     }
 }

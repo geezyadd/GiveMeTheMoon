@@ -10,7 +10,7 @@ namespace Features.ConstellationSearchModule.Scripts.Systems {
     // chart stays for the hold, so the players see they found it, and then goes off; a new search or the end of the
     // search does not wait for the hold. Writes the chart only when the search's own wish changes.
     public sealed class ConstellationSearchChartSystem : IInitializable, IDisposable, ITickable {
-        private readonly IReadOnlyConstellationSearchModel _constellationSearchModel;
+        private readonly IShownConstellationSearch _constellationSearchModel;
         private readonly ConstellationChartModel _constellationChartModel;
         private readonly ConstellationSearchConfiguration _constellationSearchConfiguration;
         private readonly ConstellationObservationModel _constellationObservationModel;
@@ -19,7 +19,7 @@ namespace Features.ConstellationSearchModule.Scripts.Systems {
         private bool _isHeld;
         private float _holdSecondsLeft;
 
-        public ConstellationSearchChartSystem(IReadOnlyConstellationSearchModel constellationSearchModel, ConstellationChartModel constellationChartModel,
+        public ConstellationSearchChartSystem(IShownConstellationSearch constellationSearchModel, ConstellationChartModel constellationChartModel,
                                               ConstellationSearchConfiguration constellationSearchConfiguration,
                                               ConstellationObservationModel constellationObservationModel) {
             _constellationSearchModel = constellationSearchModel;

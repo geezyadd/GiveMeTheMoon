@@ -8,8 +8,13 @@ namespace Features.PlaneModule.Yellow {
         public Vector3[] Points;
         // The last so many points are a circle it flies until it gets another pass; 0: it ends with its way.
         public int CirclePoints;
-        // How far it had flown before this pass: its rocking goes on evenly.
-        public float FlownBefore;
+        public YellowPlanePace Pace;
+        // It is gone this far on its way, metres; 0: at its end.
+        public float GoneAt;
+        // How long it had flown before this pass, seconds: its rocking goes on evenly.
+        public float SecondsBefore;
+        // Only to be seen: no rope hooks it.
+        public bool IsIntro;
 
         public bool IsOn => Points != null && Points.Length >= YellowPlaneRoute.FewestPoints;
     }

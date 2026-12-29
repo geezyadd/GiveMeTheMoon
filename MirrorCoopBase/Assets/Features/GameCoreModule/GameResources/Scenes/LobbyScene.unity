@@ -971,7 +971,7 @@ GameObject:
   - component: {fileID: 50976794}
   - component: {fileID: 50976793}
   - component: {fileID: 50976792}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: BackdropSunRays
   m_TagString: Untagged
   m_Icon: {fileID: 0}

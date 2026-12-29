@@ -13,3 +13,4 @@ MonoBehaviour:
   m_Name: DiveStartConfiguration_Default
   m_EditorClassIdentifier: 
   _startsAtShop: 0
+  _startsAtCartridgeIsland: 0

@@ -22,6 +22,8 @@ namespace Features.DioramaModule.Cartridge {
         [SerializeField] private Transform _shopPlace;
         [Tooltip("Turns it while it waits.")]
         [SerializeField] private DioramaTurntable _turntable;
+        [Tooltip("On the island it is locked away, not seen and not taken, until somebody lets it out (the television there).")]
+        [SerializeField] private bool _isLockedAtFirst;
         [Tooltip("The green ring marks it on the screen for a player this near while it waits, metres.")]
         [SerializeField, Min(0f)] private float _markedWithin = 250f;
         [Tooltip("It flies to a living player who comes this near, metres.")]
@@ -37,6 +39,7 @@ namespace Features.DioramaModule.Cartridge {
         [SyncVar] private bool _wasTaken;
         [SyncVar] private bool _isOffered;
         [SyncVar] private bool _isSpent;
+        [SyncVar] private bool _isLocked;
 
         // Server: its game is won, the console has yet to throw it out.
         private bool _isWon;
@@ -65,12 +68,15 @@ namespace Features.DioramaModule.Cartridge {
             _wantedItem?.Set(this, null);
 
         // Nobody has it: it is at its place.
-        private bool IsWaiting => IsThere && _carrier == null && _console == null;
+        private bool IsWaiting => IsThere && _isLocked == false && _carrier == null && _console == null;
 
         private bool IsThere => _isOffered && _isSpent == false;
 
         // Nobody has ever taken it: it is where the yellow plane takes the crew.
         public bool IsOnIsland => IsThere && _wasTaken == false;
+
+        // On the island, but nobody has let it out yet.
+        public bool IsLocked => IsOnIsland && _isLocked;
 
         private Pose Home => _wasTaken ? new Pose(_shopPlace.position, _shopPlace.rotation) : _firstHome;
 
@@ -79,8 +85,15 @@ namespace Features.DioramaModule.Cartridge {
 
         // It appears on the island.
         [Server]
-        public void ServerOffer() =>
+        public void ServerOffer() {
             _isOffered = true;
+            _isLocked = _isLockedAtFirst;
+        }
+
+        // It lies on the island for whoever comes near.
+        [Server]
+        public void ServerUnlock() =>
+            _isLocked = false;
 
         [Server]
         public void ServerMarkWon() =>
@@ -102,6 +115,7 @@ namespace Features.DioramaModule.Cartridge {
             _isOffered = state != DioramaCartridgeState.NotOffered;
             _wasTaken = state is DioramaCartridgeState.Taken or DioramaCartridgeState.Spent;
             _isSpent = state == DioramaCartridgeState.Spent;
+            _isLocked = _isLockedAtFirst && state == DioramaCartridgeState.OnIsland;
         }
 
         // Its game is over: the console is free for the next one.
@@ -149,9 +163,10 @@ namespace Features.DioramaModule.Cartridge {
 
         private void LateUpdate() {
             bool isWaiting = IsWaiting;
-            _look.gameObject.SetActive(IsThere);
+            _look.gameObject.SetActive(IsThere && _isLocked == false);
             _collider.enabled = isWaiting;
-            _turntable.enabled = isWaiting;
+            // Let out, it lies where it fell.
+            _turntable.enabled = isWaiting && (_wasTaken || _isLockedAtFirst == false);
             _wantedItem.Set(this, isWaiting && IsLocalPlayerNear() ? Home.position : null);
             if (_carrier != null)
                 ShowOnBack(_carrier);

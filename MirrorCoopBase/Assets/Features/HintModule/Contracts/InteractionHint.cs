@@ -17,6 +17,10 @@ namespace Features.HintModule.Contracts {
         [Tooltip("The interactable these hints belong to, when the object has several. Empty = any.")]
         [SerializeField] private Component _source;
 
+        [Tooltip("Where in the world its hints are shown that the catalog has by the object. Empty = in the corner like the rest.")]
+        [SerializeField] private Transform _place;
+
+        public Transform Place => _place;
         public IReadOnlyList<HintType> HeldHints => _heldHints;
 
         public IReadOnlyList<HintType> Select(bool isUsable) =>

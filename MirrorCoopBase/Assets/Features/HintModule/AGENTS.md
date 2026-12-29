@@ -23,6 +23,9 @@ A new hint: the next free number in `HintType` (prefabs store the numbers, never
 (`HintInput`; the key's name is read from the input bindings, `None` = no badge;
 `Press` puts CLICK or HOLD before it when the two do different things).
 
+**In the corner or by the object (since 2026-12-29):** `Spot` in the catalog, `Corner` for all but one. A `ByObject` hint is shown at the `Place` of the object's `InteractionHint`, 1.4 times larger,
+kept inside the screen; with no `Place` it is in the corner. Only "Needs a cartridge" (over the television) is one: players did not notice it in the corner.
+
 **Controls changed? Change the texts here and the dive tutorial in the same change, or tell the user they are stale**
 (rule in the root file).
 
@@ -31,7 +34,7 @@ A new hint: the next free number in `HintType` (prefabs store the numbers, never
 |---|---|
 | Contracts | `Contracts/`: `HintType`, `InteractionHint`, `IHintStateProvider` |
 | Lines | `HintLineService`: a state provider's hints if one knows the object, else the object's own; texts from `HintCatalog`, keys from `HintKeyLabelService` |
-| Look | `InteractionHint` in LobbyModule's `GameHudWindow.prefab` (`InteractionHintView`, rows copied from `RowTemplate`, text material `GameResources/HintText`); `InteractionHintPresenter` hides it while a window has the cursor |
+| Look | `InteractionHint` in LobbyModule's `GameHudWindow.prefab` (`InteractionHintView`, rows copied from `RowTemplate`, those by an object under `Placed`, text material `GameResources/HintText`); `InteractionHintPresenter` hides it while a window has the cursor |
 | The item in the hand | `HeldItemModel` (GrabModule), set by `LocalPlayerInteraction` every frame |
 | A tutorial's line | `GuideHintModel` (Contracts): hints shown first whatever the crosshair is on (DiveTutorialModule) |
 | What the player can do in flight | `FlightHintModel` (Contracts), shown after the tutorial's line: the move keys' weak push and the backpack's burst (BackpackFlightModule); in the plane its own keys instead (`SetVehicleHints`, PlaneModule); while an ability is aimed, how to throw it and call it off, before both (`SetAimingHints`, AbilityModule) |

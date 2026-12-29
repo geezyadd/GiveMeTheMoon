@@ -9,7 +9,11 @@ namespace Features.DiveModule.Opening {
         [Tooltip("On: the crew starts in front of the trader's shop, with no opening shot and the planet already blown up " +
             "(for testing). Off: the normal start on the far platform with the opening.")]
         [SerializeField] private bool _startsAtShop;
+        [Tooltip("On: like at the shop, but the crew stands on the yellow plane's island, where the first cartridge already is " +
+            "(for testing).")]
+        [SerializeField] private bool _startsAtCartridgeIsland;
 
         public bool StartsAtShop => _startsAtShop;
+        public bool StartsAtCartridgeIsland => _startsAtCartridgeIsland;
     }
 }

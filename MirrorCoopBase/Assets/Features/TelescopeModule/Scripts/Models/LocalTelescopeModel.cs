@@ -7,6 +7,11 @@ namespace Features.TelescopeModule.Models {
         public Telescope Current { get; private set; }
 
         public event Action OnChanged;
+        // Somebody else ends the visit; the view changes in the dark, as when the player leaves.
+        public event Action OnLeaveRequested;
+
+        public void RequestLeave() =>
+            OnLeaveRequested?.Invoke();
 
         public void Take(Telescope telescope) {
             if (ReferenceEquals(Current, telescope))

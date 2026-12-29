@@ -30,7 +30,7 @@ namespace Features.GrabModule.Scripts {
         // A hold target held with the interact button (E) instead of the fire button: the hand may be busy with a tool.
         public virtual bool IsHeldWithInteract => false;
 
-        public void SetHovered(bool hovered) {
+        public virtual void SetHovered(bool hovered) {
             if (_outline == null)
                 return;
 

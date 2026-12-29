@@ -37,7 +37,9 @@ its watcher drops the fridge), the cube, the maze, in the order of `DioramaConso
   moat's television by the shop, so nobody has to fly for it twice (since 2026-12-28, was: back on the island, where no plane came for it).
 - While the cartridge waits at its place it is marked with the dive's green ring and edge arrow (`_markedWithin` 60 m in `DiveScene`, so that it is not seen from the shop; not
   while a window is open or the player is dead): it sets `DiveWantedItemModel`, DiveTutorialModule draws the mark.
-- `DioramaConsole` (child `Console` of `DioramaMoat.prefab`): only the carrier can use it. A cartridge in it
+- On the island it is locked at first (`_isLockedAtFirst`, synced `_isLocked`): not seen and not taken until StarTelevisionModule's television lets it out (`ServerUnlock`, since 2026-12-29).
+- `DioramaConsole` (child `Console` of `DioramaMoat.prefab`): only the carrier can use it. The television is aimed at as well as the console (`TelevisionAim`, since 2026-12-29), both are outlined; without a cartridge
+  "Needs a cartridge" stands over the television (`HintPlace`). A cartridge in it
   (`_game`, synced) switches its game's level on (`DioramaStand.IsLevelOn`: the parts not in `_standingParts` appear, the
   screen paints, the watch and the door open).
 - The level won (`DioramaGoal.ServerReached`) gives the crew one blueprint (`DiveProgress.ServerAddBlueprint`), once a cartridge. A
@@ -51,12 +53,11 @@ its watcher drops the fridge), the cube, the maze, in the order of `DioramaConso
   `_switchSeconds`. The other televisions are still primitives.
   The menu's prefab casts no shadows; here the `Cabinet` does (an override), the pads' and the console's buttons do not.
 - **The moat is used at the pads:** P1 (`PadP1_Look`, `DioramaLevelWatch`) looks into the level and moves things there, P2
-  (`PadP2_JumpIn`, `DioramaDoor`) jumps in; the television itself is not used and the button beside it is gone. The pads'
+  (`PadP2_JumpIn`, `DioramaDoor`) jumps in; while a game is on the television itself is not used and the button beside it is gone. The pads'
   and the console's colliders are triggers, taller than what is seen, because of the next point.
 - `PadLabels` (child of the console, there while a game is on): "1P" in red and "2P" in blue with an arrow over the pads,
   turned to the player's view by `DioramaFacingLabel`. They do not tell whether a pad is taken.
-- **The flat pad of `DivePlatform` is an invisible collider (y -0.09), the visible rock under it lies 0.05-0.35 m lower.** What
-  only stands there is put on the visible rock (raycast the rocks' mesh colliders), or it hangs in the air. The moat stands on
+- The players stand on the visible rock of `DivePlatform` (since 2026-12-29 its flat invisible pad is off): put things on it by a raycast of the rocks' mesh colliders. The moat stands on
   the flattest rock left of the shop; after moving it, set the heights of the console and the pads again. `Level` keeps
   its own place and turn as an override in `DiveScene`, so the level's light does not depend on how the television stands.
 - `OutSpot` lies behind the pads, clear of the van.

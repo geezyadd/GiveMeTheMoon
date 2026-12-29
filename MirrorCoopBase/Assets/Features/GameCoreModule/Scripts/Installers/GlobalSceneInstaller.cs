@@ -47,6 +47,7 @@ using Features.TentacleModule.Scripts.Installers;
 using Features.WatcherModule.Installers;
 using Features.FlybyModule.Scripts.Installers;
 using Features.TraderModule.Scripts.Installers;
+using Features.StarTelevisionModule;
 using Features.TelescopeModule;
 using Features.VignetteModule;
 using Features.SettingsModule;
@@ -100,6 +101,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Features.PlaneModule.PlaneModuleInstaller.Install(Container);
             Features.NewYearModule.NewYearModuleInstaller.Install(Container);
             TelescopeModuleInstaller.Install(Container);
+            StarTelevisionModuleInstaller.Install(Container);
             DangerModuleInstaller.Install(Container);
             AmbienceModuleInstaller.Install(Container);
             ContractModuleInstaller.Install(Container);

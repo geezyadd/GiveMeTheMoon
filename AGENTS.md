@@ -138,7 +138,7 @@ types.
      WeaponModule), `Features.CustomizationModule`, `Features.DioramaModule`, `Features.NewYearModule` (Mirror, the debug contracts).
   7. `Features.ShopModule`, `Features.CrewInviteModule`,
      `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`, `Features.RockFocusModule`, `Features.MenuSkitModule`.
-  8. `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`, `Features.AbilityModule` (it needs the shop's catalog).
+  8. `Features.StarTelevisionModule`, `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`, `Features.AbilityModule` (it needs the shop's catalog).
   9. `Features.PlaneModule` (it needs GrappleModule for the tow and AbilityModule for its HUD tile, DioramaModule for the cartridge the yellow plane waits for).
   10. `Features.RunSaveModule` (it reads the shop, the dive, the upgrades and the plane).
   11. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
@@ -188,6 +188,7 @@ types.
 | [ConfirmDialogModule](MirrorCoopBase/Assets/Features/ConfirmDialogModule/AGENTS.md) | the "Are you sure?" popup for any action: `IConfirmDialogService.Show(new ConfirmDialogRequest(message, onYes, onNo))`, No / Yes / Esc answer; used by the menu's Exit and the pause menu's Leave |
 | [CutsceneModule](MirrorCoopBase/Assets/Features/CutsceneModule/AGENTS.md) | cutscenes: the stage (camera, no controls, no HUD) and the base of one the whole crew sees at once |
 | [DioramaModule](MirrorCoopBase/Assets/Features/DioramaModule/AGENTS.md) | prototype: a television with a console by the shop and toy worlds inside, a tilt-shift look; three cartridges the yellow plane leads to start its three games for two, one after the other (the claw: a moat with a fridge dropped by who watches; a small 3x3 cube rolled by who watches; a maze who watches talks the runner through) |
+| [StarTelevisionModule](MirrorCoopBase/Assets/Features/StarTelevisionModule/AGENTS.md) | the cartridge's island: the crew finds a constellation each through telescopes, then the cartridge comes out of a television's screen |
 | [NewYearModule](MirrorCoopBase/Assets/Features/NewYearModule/AGENTS.md) | the New Year look on one checkbox of the debug window: a tree at the trader's, a hat in place of the cap |
 | [MenuModule](MirrorCoopBase/Assets/Features/MenuModule/AGENTS.md) | the main menu window, the window of save slots, the view behind it |
 | [RunSaveModule](MirrorCoopBase/Assets/Features/RunSaveModule/AGENTS.md) | saved runs on the host's computer: slots, autosave of the crew, the players and the rocks, continuing from the menu |

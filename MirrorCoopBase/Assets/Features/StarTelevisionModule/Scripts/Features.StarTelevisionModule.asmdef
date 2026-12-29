@@ -1,0 +1,16 @@
+{
+    "name": "Features.StarTelevisionModule",
+    "rootNamespace": "Features.StarTelevisionModule",
+    "references": [
+        "Features.CameraModule",
+        "Features.ConstellationModule",
+        "Features.ConstellationSearchModule",
+        "Features.ConstellationSearchModule.Data",
+        "Features.DioramaModule",
+        "Features.GrabModule",
+        "Features.TelescopeModule",
+        "Mirror",
+        "Zenject"
+    ],
+    "autoReferenced": true
+}

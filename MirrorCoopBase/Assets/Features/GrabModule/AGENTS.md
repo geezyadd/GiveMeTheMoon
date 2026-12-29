@@ -17,7 +17,7 @@ offer. `HeldItemRegistry.SetCarried` gets each holder's slot items: one outside 
 held out of sight, hidden renderers and colliders), and the hand moving between carried items never releases one. The
 release button (Q, drop / throw) is handled by InventoryModule's `LocalInventoryInput`; `LocalPlayerInteraction.ReleaseHeld`
 is the drop it calls. Death only empties the hand (`IHeldItemRelease.ServerPutAway`), the slots stay; a trigger zone (the shop's counter) does not hide an item
-that lies in it from the aim (`InteractionAim`). See
+that lies in it, nor a solid thing to use on it (the note on the shop), from the aim (`InteractionAim`). See
 [InventoryModule](../InventoryModule/AGENTS.md).
 
 An item leaving a hand fires `HeldItemRegistry.OnItemReleased` on that peer (the flying ship's deck catches an item let

@@ -45,7 +45,7 @@ namespace Features.HintModule {
                 HintPress.Click => $"{CLICK_LABEL} {key}",
                 HintPress.Hold => $"{HOLD_LABEL} {key}",
                 _ => key
-            });
+            }, definition.Spot);
         }
 
         private void AddMissing(IReadOnlyList<HintType> hints) {

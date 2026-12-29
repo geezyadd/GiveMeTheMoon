@@ -16,6 +16,7 @@ namespace Features.CameraModule.Scripts {
         private readonly CameraLookSettingsModel _lookSettingsModel;
         private readonly CameraTiltModel _cameraTiltModel;
         private readonly CinematicCameraModel _cinematicCameraModel;
+        private readonly CameraLookTarget _cameraLookTarget;
 
         public static bool DebugPitchOverride;
         public static float DebugPitch;
@@ -41,7 +42,8 @@ namespace Features.CameraModule.Scripts {
             CameraCarryTurnModel cameraCarryTurnModel,
             CameraLookSettingsModel lookSettingsModel,
             CameraTiltModel cameraTiltModel,
-            CinematicCameraModel cinematicCameraModel) {
+            CinematicCameraModel cinematicCameraModel,
+            CameraLookTarget cameraLookTarget) {
             _input = input;
             _model = model;
             _catalog = catalog;
@@ -51,6 +53,7 @@ namespace Features.CameraModule.Scripts {
             _lookSettingsModel = lookSettingsModel;
             _cameraTiltModel = cameraTiltModel;
             _cinematicCameraModel = cinematicCameraModel;
+            _cameraLookTarget = cameraLookTarget;
         }
 
         public void Initialize() {
@@ -119,6 +122,12 @@ namespace Features.CameraModule.Scripts {
             }
 
             BeginShipViewLook();
+
+            if (_cameraLookTarget.IsOn && _model.IsShipView == false) {
+                _cameraLookTarget.Turn(_model.Eye != null ? _model.Eye : follow, ref _yaw, ref _pitch);
+                _pitch = Mathf.Clamp(_pitch, _catalog.MinPitch, _catalog.MaxPitch);
+                _lookInput.Drop();
+            }
 
             if (_cursorWantedLocked == false || _cursorModel.IsFreeCursorRequested) {
                 UnlockCursor();

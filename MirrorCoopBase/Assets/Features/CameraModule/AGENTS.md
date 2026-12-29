@@ -62,6 +62,8 @@ The game camera and the camera shake. Read the [root AGENTS.md](../../../../AGEN
   on the local player while the body is knocked down (and getting up), emoting or drifting weightless (a jump
   or a fall under gravity does not lock it).
 
+- **Look target (since 2026-12-29):** `CameraLookTarget.Begin(owner, point)` turns the player's look to a point of the world softly and holds it there, the mouse does nothing until `End(owner)`
+  (StarTelevisionModule).
 - **Look lock:** while any owner holds `CameraLookLockModel` (bound in `CameraModuleInstaller`) the mouse does not turn
   the view (`CameraLookDriver` drops the look input; the cursor stays locked). The Grab module takes it while a held
   control (the throttle lever) is moved by the mouse.

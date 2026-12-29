@@ -18,6 +18,8 @@ namespace Features.DiveModule.Opening {
         [SerializeField] private DiveOpeningPlaces _places;
         [Tooltip("In front of the trader's window, used when the run starts at the shop.")]
         [SerializeField] private DiveOpeningPlaces _shopPlaces;
+        [Tooltip("In front of the television on the yellow plane's island, used when the run starts there.")]
+        [SerializeField] private DiveOpeningPlaces _cartridgeIslandPlaces;
         [SerializeField] private DiveOpeningShot _shot;
         [SerializeField] private DiveCrystalReward _reward;
         [SerializeField] private DiveFirstFlight _firstFlight;
@@ -91,14 +93,22 @@ namespace Features.DiveModule.Opening {
             if (isServer == false || _startTime > 0d)
                 return;
 
-            _isSkipped = _startConfiguration.StartsAtShop || _continuation.IsContinued;
-            (_isSkipped ? _shopPlaces : _places).ServerLineUp();
+            bool isOnIsland = _startConfiguration.StartsAtCartridgeIsland && _continuation.IsContinued == false;
+            _isSkipped = _startConfiguration.StartsAtShop || isOnIsland || _continuation.IsContinued;
+            PlacesFor(isOnIsland).ServerLineUp();
             _reward.ServerEmptyPockets();
             if (_isSkipped)
                 _shopArrival.ServerSkip();
             else
                 _firstFlight.ServerBegin();
             _startTime = NetworkTime.time;
+        }
+
+        private DiveOpeningPlaces PlacesFor(bool isOnIsland) {
+            if (isOnIsland)
+                return _cartridgeIslandPlaces;
+
+            return _isSkipped ? _shopPlaces : _places;
         }
     }
 }

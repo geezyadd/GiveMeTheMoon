@@ -1,7 +1,7 @@
 using UnityEngine;
 
 namespace Features.PlaneModule.Yellow {
-    // The smooth way along the points (a cubic B-spline: it cuts the corners and has no kinks), flown at an even speed, with
+    // The smooth way along the points (a cubic B-spline: it cuts the corners and has no kinks), with
     // the plane leaning into its turns. It may end in a circle that goes on and on.
     public sealed class YellowPlaneRoute {
         public const int FewestPoints = 4;
@@ -32,13 +32,13 @@ namespace Features.PlaneModule.Yellow {
             CircleStart = _lengths[(spans - circlePoints) * StepsPerPoint];
         }
 
-        public Pose PoseAt(float meters, YellowPlaneSettings settings, float flownBefore = 0f) {
+        public Pose PoseAt(float meters, YellowPlaneSettings settings, float seconds) {
             Vector3 direction = DirectionAt(meters);
             Vector3 before = DirectionAt(meters - TurnReach);
             Vector3 after = DirectionAt(meters + TurnReach);
             float turn = Vector3.SignedAngle(Flat(before), Flat(after), Vector3.up) / (2f * TurnReach);
             float lean = Mathf.Clamp(-turn * settings.Speed * settings.LeanPerTurnSpeed, -settings.MostLean, settings.MostLean);
-            float sway = Mathf.Sin((meters + flownBefore) / settings.Speed / settings.SwaySeconds * 2f * Mathf.PI) * settings.SwayDegrees;
+            float sway = Mathf.Sin(seconds / settings.SwaySeconds * 2f * Mathf.PI) * settings.SwayDegrees;
             return new Pose(PlaceAt(meters), Quaternion.LookRotation(direction) * Quaternion.Euler(0f, 0f, lean + sway));
         }
 

@@ -55,6 +55,7 @@ namespace Features.HintModule.Contracts {
         AbilityThrow = 51,
         AbilityCancel = 52,
         InsertCartridge = 54,
-        NeedsCartridge = 55
+        NeedsCartridge = 55,
+        ReadNote = 56
     }
 }

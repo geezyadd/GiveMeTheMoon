@@ -4,6 +4,7 @@
     "references": [
         "Features.BackpackFlightModule",
         "Features.PlaneModule",
+        "Features.StarTelevisionModule",
         "Features.RunLogModule",
         "Features.RunSaveModule.Data",
         "Features.AbilityModule",

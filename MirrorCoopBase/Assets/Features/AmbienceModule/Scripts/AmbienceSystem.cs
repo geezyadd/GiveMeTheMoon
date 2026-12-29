@@ -19,7 +19,7 @@ namespace Features.AmbienceModule {
         private readonly IGameFlowStateMachineService _gameFlow;
         private readonly AmbienceConfiguration _configuration;
         private readonly DangerModel _dangerModel;
-        private readonly IReadOnlyConstellationSearchModel _constellationSearchModel;
+        private readonly IShownConstellationSearch _constellationSearchModel;
         private readonly MusicMuteModel _musicMuteModel;
         private readonly SessionMusicModel _sessionMusicModel;
         private readonly IntensityTrack _idle;
@@ -30,7 +30,7 @@ namespace Features.AmbienceModule {
         private bool _isInSession;
 
         public AmbienceSystem(IGameFlowStateMachineService gameFlow, IAudioService audioService, AmbienceConfiguration configuration,
-                              DangerModel dangerModel, IReadOnlyConstellationSearchModel constellationSearchModel,
+                              DangerModel dangerModel, IShownConstellationSearch constellationSearchModel,
                               MusicMuteModel musicMuteModel, SessionMusicModel sessionMusicModel) {
             _sessionMusicModel = sessionMusicModel;
             _gameFlow = gameFlow;

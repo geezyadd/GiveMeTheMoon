@@ -31,7 +31,7 @@ namespace Features.PlaneModule.Editor.Tests {
             for (float at = 5f; at < route.Length - 5f; at += 3f) {
                 Vector3 step = route.PlaceAt(at + 1f) - route.PlaceAt(at);
                 Assert.AreEqual(1f, step.magnitude, 0.03f);
-                Assert.Less(Vector3.Angle(step, route.PoseAt(at + 0.5f, _settings).rotation * Vector3.forward), 3f);
+                Assert.Less(Vector3.Angle(step, route.PoseAt(at + 0.5f, _settings, 0f).rotation * Vector3.forward), 3f);
             }
         }
 
@@ -137,9 +137,36 @@ namespace Features.PlaneModule.Editor.Tests {
         public void LeansIntoItsTurn() {
             Vector3[] rightTurn = Enumerable.Range(0, 12).Select(i => new Vector3(-Mathf.Cos(i * 0.2f), 0f, Mathf.Sin(i * 0.2f)) * 60f).ToArray();
             YellowPlaneRoute route = new(rightTurn);
-            // At the middle of a sway, where it adds nothing.
-            float calm = _settings.SwaySeconds * _settings.Speed;
-            Assert.Less((route.PoseAt(calm, _settings).rotation * Vector3.right).y, -0.1f);
+            // At a moment where the sway adds nothing.
+            Assert.Less((route.PoseAt(route.Length * 0.5f, _settings, 0f).rotation * Vector3.right).y, -0.1f);
+        }
+
+        [Test]
+        public void SpeedsUpAndIsSlowAgainWhereItShould([Values(60f, 400f)] float slowAgainAt) {
+            YellowPlanePace pace = YellowPlanePace.Steady(_settings.Speed).SpeedUp(3f, slowAgainAt, _settings.FastSpeed, _settings.Acceleration);
+            const float step = 0.02f;
+            float fastest = 0f;
+            float speed = _settings.Speed;
+            for (float at = 0f; at < 60f; at += step) {
+                float now = (pace.MetersAt(at + step) - pace.MetersAt(at)) / step;
+                Assert.Less(Mathf.Abs(now - speed), _settings.Acceleration * step * 2f + 0.05f);
+                if (at < 3f - step || pace.MetersAt(at) > slowAgainAt)
+                    Assert.AreEqual(_settings.Speed, now, 0.05f);
+                fastest = Mathf.Max(fastest, now);
+                speed = now;
+            }
+
+            Assert.LessOrEqual(fastest, _settings.FastSpeed + 0.05f);
+            Assert.Greater(fastest, _settings.Speed + 1f);
+            Assert.AreEqual(slowAgainAt + 50f, pace.MetersAt(pace.SecondsAt(slowAgainAt + 50f)), 0.01f);
+        }
+
+        [Test]
+        public void TheFirstFlightStaysFarFromThePlatformAndGoesAroundWhatIsThere() {
+            Vector4[] rocks = Rocks(1);
+            Vector3[] line = YellowPlaneIntro.Search(Center, _settings, (point, room) => rocks.Any(rock => Vector3.Distance(point, rock) < rock.w + room), 0.3f).Last();
+            Assert.GreaterOrEqual(line.Min(point => Vector3.Distance(point, Center)), _settings.IntroDistance);
+            Assert.AreEqual(0, line.Count(point => rocks.Any(rock => Vector3.Distance(point, rock) < rock.w + _settings.LeastRoom)));
         }
 
         private YellowPlaneEnd Beside => new(Island, _settings.CircleHeight, 0f);

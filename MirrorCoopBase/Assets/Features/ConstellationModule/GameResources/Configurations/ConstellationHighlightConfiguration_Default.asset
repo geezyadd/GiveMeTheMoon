@@ -30,8 +30,8 @@ MonoBehaviour:
   _twinkleSpeed: 3
   _lineColor: {r: 0.45, g: 0.62, b: 1, a: 1}
   _lineWidthPixels: 3
-  _lineIntensity: 0.06
-  _lineGlowIntensity: 0.008
+  _lineIntensity: 0.3
+  _lineGlowIntensity: 0.04
   _lineGapDegrees: 0.3
   _lineEndFadeDegrees: 0.25
   _starFadeInSeconds: 0.3

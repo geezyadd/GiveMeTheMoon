@@ -12,6 +12,7 @@ namespace Features.CameraModule.Scripts {
         public override void InstallBindings() {
             Container.Bind<CursorModel>().AsSingle();
             Container.Bind<CameraLookLockModel>().AsSingle();
+            Container.Bind<CameraLookTarget>().AsSingle();
             Container.Bind<CameraViewMotion>().AsSingle();
             Container.BindInterfacesTo<GameCameraService>().AsSingle();
             Container.BindInterfacesTo<CameraLookDriver>().AsSingle();

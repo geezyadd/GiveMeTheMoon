@@ -10,7 +10,7 @@ using Zenject;
 namespace Features.DioramaModule.Cartridge {
     // The console beside the television: the cartridge put into it switches its game on, and the game won gives the crew a
     // blueprint, once. It takes one cartridge at a time and throws it out after its game, then the next one fits. The games
-    // take two, so a player who is alone gets the blueprint for the cartridge itself.
+    // take two, so a player who is alone gets the blueprint for the cartridge itself. The television can be aimed at as well.
     public sealed class DioramaConsole : InteractableBase {
         private const int PLAYERS_FOR_A_LEVEL = 2;
         private const int NO_GAME = -1;
@@ -23,6 +23,9 @@ namespace Features.DioramaModule.Cartridge {
         [SerializeField] private Transform _slot;
         [Tooltip("Cannot be aimed at while it is loaded.")]
         [SerializeField] private Collider _collider;
+        [Tooltip("The same around the television.")]
+        [SerializeField] private Collider _televisionCollider;
+        [SerializeField] private Outline _televisionOutline;
         [Tooltip("Which pad is whose; there while a game is on.")]
         [SerializeField] private GameObject _padLabels;
         [Tooltip("The cartridge stays in this long after the blueprint is given, seconds: the winner has to get out first.")]
@@ -70,8 +73,14 @@ namespace Features.DioramaModule.Cartridge {
             _game = game;
         }
 
+        public override void SetHovered(bool hovered) {
+            base.SetHovered(hovered);
+            _televisionOutline.enabled = hovered;
+        }
+
         private void Update() {
             _collider.enabled = IsLoaded == false;
+            _televisionCollider.enabled = IsLoaded == false;
             _padLabels.SetActive(_games.Any(game => game.Stand.IsLevelOn));
             if (isServer == false || IsLoaded == false)
                 return;

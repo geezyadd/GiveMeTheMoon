@@ -11,7 +11,7 @@ using Zenject;
 using Random = UnityEngine.Random;
 
 namespace Features.PlaneModule.Yellow {
-    // The yellow plane nobody flies: it passes the crew's platform, flies around the cartridge's
+    // The yellow plane nobody flies: once it only passes the crew's platform, fast and far off (ServerFlyIntro); then it passes slowly, flies around the cartridge's
     // island until its players are ready and takes them back (YellowPlaneStay). Whoever hooks it is taken onto its top (RopeTop) and
     // walks there (it is a carrier). This object stays on the platform, only the plane under it moves; every peer moves its own by the time,
     // each physics step before its riders.
@@ -23,6 +23,8 @@ namespace Features.PlaneModule.Yellow {
         private const float ClockJumpGap = 0.5f;
         // Gone, it goes on this long as a carrier only, so its riders get its speed as they leave it.
         private const float LeavingSeconds = 0.5f;
+        // It speeds up this long after the server says so, so that every peer has heard of it.
+        private const float SpeedUpDelay = 0.4f;
 
         [Tooltip("The plane itself, off between its flights.")]
         [SerializeField] private Transform _plane;
@@ -41,17 +43,25 @@ namespace Features.PlaneModule.Yellow {
         private YellowPlaneRoute _route;
         private SmoothServerClock _clock;
         private PlaneDissolve _dissolve;
-        private bool _isVanishing;
+        private Collider[] _colliders;
         // Server only.
         private Coroutine _planning;
         private YellowPlaneCircle _circle;
+        private bool _isPassingToIsland;
 
         public bool IsInSight => _plane.gameObject.activeSelf;
         public Vector3 IslandPosition => _island.position;
         public bool IsFlying => _planning != null || _plane.gameObject.activeSelf || (_pass.IsOn && Seconds < FlightSeconds);
 
+        public bool IsIntro => IsInSight && _pass.IsIntro;
+        public bool IsVanishing { get; private set; }
+
+        // On the server: it passes the shop slowly for whoever wants on, and neither speeds up nor vanishes yet.
+        public bool IsTakingAboard => _planning == null && IsInSight && _isPassingToIsland;
+        public float MetersPastPlatform => Meters - _configuration.Yellow.MetersBefore;
+
         // It has got to its circle around the island and stays on it.
-        public bool IsCircling => _planning == null && _route is { IsEndless: true } && Seconds * Speed >= _route.CircleStart;
+        public bool IsCircling => _planning == null && _route is { IsEndless: true } && Seconds < FlightSeconds && Meters >= _route.CircleStart;
 
         public uint CarrierId => netId;
         public Pose PoseBefore { get; private set; }
@@ -60,11 +70,13 @@ namespace Features.PlaneModule.Yellow {
         public Vector3 DrawnPosition => _plane.position;
 
         private float Speed => _configuration.Yellow.Speed;
-        private float FlightSeconds => _route == null ? 0f : _route.IsEndless ? float.PositiveInfinity : _route.Length / Speed;
+        private float FlightSeconds => _route == null ? 0f : _pass.GoneAt > 0f ? _pass.Pace.SecondsAt(_pass.GoneAt)
+            : _route.IsEndless ? float.PositiveInfinity : _pass.Pace.SecondsAt(_route.Length);
         private float Seconds => (float)(_clock.Time - _pass.StartTime);
+        private float Meters => _pass.Pace.MetersAt(Seconds);
 
         // How much of the round around the island it has flown.
-        private float ShareOfRound => Mathf.Repeat((Seconds * Speed - _route.CircleStart) / _route.CircleLength, 1f);
+        private float ShareOfRound => Mathf.Repeat((Meters - _route.CircleStart) / _route.CircleLength, 1f);
 
         [Inject]
         private void InjectDependencies(PlaneConfiguration configuration, DiveFarRockModel farRocks) {
@@ -74,18 +86,47 @@ namespace Features.PlaneModule.Yellow {
 
         private void Awake() {
             _clock = new SmoothServerClock(ClockMaxRateChange, ClockCatchUpPerSecond, ClockJumpGap);
+            _colliders = _plane.GetComponentsInChildren<Collider>(true);
             _plane.gameObject.SetActive(false);
+        }
+
+        // Fast past the shop's platform, far off, and gone.
+        [Server]
+        public void ServerFlyIntro() {
+            ServerStop();
+            _planning = StartCoroutine(PlanIntro());
         }
 
         // Past the shop's platform to the island and around it. One already on its way starts over.
         [Server]
-        public void ServerFlyPast() =>
+        public void ServerFlyPast() {
             ServerFlyIn(YellowPlaneStart.PastPlatform(transform.position, _configuration.Yellow, Random.value));
+            _isPassingToIsland = true;
+        }
 
         // Straight to the island and around it, for whoever is there.
         [Server]
         public void ServerFlyToIsland() =>
             ServerFlyIn(YellowPlaneStart.ToIsland(_island.position, transform.position, _configuration.Yellow, Random.value));
+
+        // Its riders do not have to wait: fast to the island, slow again before it.
+        [Server]
+        public void ServerSpeedUp() {
+            _isPassingToIsland = false;
+            YellowPlaneSettings settings = _configuration.Yellow;
+            YellowPlanePass pass = _pass;
+            pass.Pace = pass.Pace.SpeedUp(Seconds + SpeedUpDelay, _route.CircleStart - settings.SlowAgainBefore, settings.FastSpeed, settings.Acceleration);
+            _pass = pass;
+        }
+
+        // It dissolves and is gone.
+        [Server]
+        public void ServerVanish() {
+            _isPassingToIsland = false;
+            YellowPlanePass pass = _pass;
+            pass.GoneAt = pass.Pace.MetersAt(Seconds + _configuration.Dissolve.VanishSeconds + SpeedUpDelay);
+            _pass = pass;
+        }
 
         // Off its circle to the shop's platform, where it is gone.
         [Server]
@@ -99,6 +140,13 @@ namespace Features.PlaneModule.Yellow {
         }
 
         private void ServerFlyIn(IEnumerable<YellowPlaneStart> starts) {
+            ServerStop();
+            YellowPlaneEnd end = new(_island.position, _configuration.Yellow.CircleHeight, 0f);
+            _planning = StartCoroutine(Plan(starts, end, FlyToCircle));
+        }
+
+        private void ServerStop() {
+            _isPassingToIsland = false;
             if (_planning != null)
                 StopCoroutine(_planning);
             // Not in its own way.
@@ -106,8 +154,19 @@ namespace Features.PlaneModule.Yellow {
                 Show(false, 0f);
 
             Fly(default);
-            YellowPlaneEnd end = new(_island.position, _configuration.Yellow.CircleHeight, 0f);
-            _planning = StartCoroutine(Plan(starts, end, FlyToCircle));
+        }
+
+        private IEnumerator PlanIntro() {
+            YellowPlaneSettings settings = _configuration.Yellow;
+            YellowPlaneObstacles obstacles = new(_farRocks, _solid, settings.WideRoom, _plane);
+            Vector3[] points = null;
+            foreach (Vector3[] best in YellowPlaneIntro.Search(transform.position, settings, obstacles.IsBlocked, Random.value)) {
+                points = best;
+                yield return null;
+            }
+
+            _planning = null;
+            Fly(new YellowPlanePass { StartTime = NetworkTime.time, Points = points, Pace = YellowPlanePace.Steady(settings.IntroSpeed), IsIntro = true });
         }
 
         // Looks for the way over some frames; the plane goes on as before meanwhile.
@@ -125,17 +184,28 @@ namespace Features.PlaneModule.Yellow {
 
         private void FlyToCircle(YellowPlaneWay way) {
             _circle = new YellowPlaneCircle(_island.position, way.EndPlace, way.EndHeading);
-            Fly(new YellowPlanePass { StartTime = NetworkTime.time, Points = _circle.Join(way.Points), CirclePoints = YellowPlaneCircle.Points });
+            Fly(new YellowPlanePass {
+                StartTime = NetworkTime.time,
+                Points = _circle.Join(way.Points),
+                CirclePoints = YellowPlaneCircle.Points,
+                Pace = YellowPlanePace.Steady(Speed)
+            });
         }
 
         // The new pass begins with the round it flies now, so on every peer the plane goes on where it is.
         private void LeaveCircle(YellowPlaneWay way) {
             float share = ShareOfRound;
-            float roundStart = Seconds * Speed - share * _route.CircleLength;
+            float roundStart = Seconds - share * _route.CircleLength / Speed;
+            Vector3[] points = _circle.Leave(way.Points, way.Start.CirclePoint, share);
+            // Off the circle it speeds up.
+            float metersOnCircle = (points.Length - way.Points.Length + 1) * _route.CircleLength / YellowPlaneCircle.Points;
+            YellowPlaneSettings settings = _configuration.Yellow;
             Fly(new YellowPlanePass {
-                StartTime = _pass.StartTime + roundStart / (double)Speed,
-                Points = _circle.Leave(way.Points, way.Start.CirclePoint, share),
-                FlownBefore = _pass.FlownBefore + roundStart
+                StartTime = _pass.StartTime + roundStart,
+                Points = points,
+                Pace = YellowPlanePace.Steady(Speed).SpeedUp(metersOnCircle / Speed, new YellowPlaneRoute(points).Length - settings.SlowAgainBefore,
+                    settings.FastSpeed, settings.Acceleration),
+                SecondsBefore = _pass.SecondsBefore + roundStart
             });
         }
 
@@ -174,7 +244,7 @@ namespace Features.PlaneModule.Yellow {
             float seconds = Seconds;
             bool isFlying = seconds >= 0f && seconds < FlightSeconds;
             if (isFlying)
-                PoseNow = _route.PoseAt(seconds * Speed, _configuration.Yellow, _pass.FlownBefore);
+                PoseNow = _route.PoseAt(Meters, _configuration.Yellow, seconds + _pass.SecondsBefore);
             else if (_route != null && seconds >= FlightSeconds && seconds < FlightSeconds + LeavingSeconds)
                 PoseNow = new Pose(PoseNow.position + lastMove, PoseNow.rotation);
 
@@ -195,20 +265,22 @@ namespace Features.PlaneModule.Yellow {
                 _plane.SetPositionAndRotation(PoseNow.position, PoseNow.rotation);
             }
 
+            foreach (Collider part in _colliders)
+                part.enabled = _pass.IsIntro == false;
             _ropeHandle.Give(isFlying ? netIdentity : null);
             _plane.gameObject.SetActive(isFlying);
             _dissolve?.WearUsual();
             _dissolve = null;
-            _isVanishing = false;
+            IsVanishing = false;
             if (isFlying && seconds < _configuration.Dissolve.AppearSeconds)
                 _dissolve = new PlaneDissolve(_plane, _configuration.Dissolve, true, seconds);
         }
 
         private void StepDissolve(float secondsLeft) {
-            if (_isVanishing == false && secondsLeft <= _configuration.Dissolve.VanishSeconds) {
+            if (IsVanishing == false && secondsLeft <= _configuration.Dissolve.VanishSeconds) {
                 _dissolve?.WearUsual();
                 _dissolve = new PlaneDissolve(_plane, _configuration.Dissolve, false);
-                _isVanishing = true;
+                IsVanishing = true;
             }
 
             _dissolve?.Step(Time.deltaTime);

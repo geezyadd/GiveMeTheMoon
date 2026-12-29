@@ -345,7 +345,8 @@ are inside it, hidden until it blows up. The players start on `DiveStartPlatform
 identity) at (0, -333, -1565), looking at the planet; `SpawnPoint` is there.
 - **Starting at the shop (2026-12-19, for testing)**: with `Starts At Shop` on in `DiveStartConfiguration_Default` (the host's
   copy decides) the crew starts on `DiveShopPlaces` in front of the trader with no opening shot, the planet already blown
-  up and the path's rocks flying in. Turn it off for a build given to players.
+  up and the path's rocks flying in. `Starts At Cartridge Island` (since 2026-12-29) does the same on the cartridge's island
+  (`DiveCartridgeIslandPlaces`), the first cartridge already there. Turn both off for a build given to players.
 - **Joining a running dive** (since 2026-12-28): the dive takes players at any moment. `DiveJoinPlace` (on `DiveDeath`) is the
   map's `IMapJoinPlace` in `MapJoinModel`: a newcomer appears at the trader's (`DiveShopPlaces`); while nobody has got to the
   shop yet (`DiveFirstFlightModel.IsCrewOnWay`) they start the first flight like the crew did, with its bigger air supply.

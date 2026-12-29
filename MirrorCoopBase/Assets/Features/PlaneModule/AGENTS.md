@@ -113,23 +113,30 @@ one is synced in `PlaneRide.Model`, so every peer builds the same. Bought upgrad
   their speed.
 ## The yellow plane (`Scripts/Yellow`, since 2026-12-28)
 It flies past the shop, takes whoever rides it to the island with the cartridge, circles there until they are ready and flies them back.
+- **The first time it is only seen (`YellowPlaneIntro`, since 2026-12-29):** 50 m/s, straight, 75 m from the middle of the platform and 15 m or more above it, along the free line of 12 headings
+  by 3 heights. Its colliders are off, so no rope hooks it. It brings nothing but the note (below). 25 s after it is gone (`After Intro Seconds`) it comes for the crew.
+- **The island is not there before that second flight (`YellowPlaneIsland`, on `CartridgeIsland`; since 2026-12-29, was: from the start):** synced `_isThere`. Its plain parts are switched off,
+  of its network objects (television, telescopes) only renderers, colliders and lights. The flight waits until no living player is within 200 m of the island (`Island Clear Within`), so
+  nobody sees it appear; the debug button does not wait. It stays for the rest of the run and is there in a continued one. A new part of the island goes into its lists.
 - **It comes by itself (`YellowPlaneCalls`, server, on the prefab; since 2026-12-28, was: the debug button only):** by how far the most upgraded player online is
   (`UpgradeProgress.ShareOf`, UpgradeModule: bought levels out of all levels of their own upgrades, every level the same). At 30 %, 55 % and 80 %
   (`Yellow Calls` → `Shares`) it brings the next of three cartridges (DioramaModule: a game each) to the island and flies past. Not counted: what the crew
   buys together, and the plane's own upgrades (`Not Counted`; they wait for a blueprint). 32 levels count now. In the runs up to 2026-12-24 (24-50 min) 30 % came after 12-34 min,
   the best player ended at 34-53 %: 80 % has never been reached.
-- While the cartridge is still on the island it comes again 120 s after it was gone (`Again Seconds`). The next cartridge waits until the one before has been
+- While the cartridge is still on the island it comes again 60 s (was 120) after it was gone (`Again Seconds`). The next cartridge waits until the one before has been
   taken from the island. It comes only while a living player is within 60 m of the shop (`Seen Within`), so that somebody sees it.
-- The debug window's Flight → "Yellow plane: fly past" (host) does the same at once, whatever is bought.
+- The debug window's Flight → "Yellow plane: fly past" (host) does the same at once, whatever is bought: first the flight with the note, pressed again the one for the crew.
 - Blueprint 3 opens the space ship.
 - `YellowPlane` is a network object in `DiveScene`, standing on the shop's platform; only its child `Plane` moves. The one synced
-  value is `YellowPlanePass` (start time, the points its way bends after, how many of the last ones are a circle flown on and on), every peer builds the same `YellowPlaneRoute` and puts its own plane where the time says, so a late joiner sees it too.
+  value is `YellowPlanePass` (start time, its pace, the points its way bends after, how many of the last ones are a circle flown on and on), every peer builds the same `YellowPlaneRoute` and puts its own plane where the time says, so a late joiner sees it too.
 - **It is a carrier the players stand on (`ICarrier`):** moved each physics step by a smoothed server clock. The rope takes whoever
   hooks it onto its top (`RopeTop` on `Plane`: the wing, the back up to the tail, the nose up to the propeller; see
   [GrappleModule](../GrappleModule/AGENTS.md)). `Holds` is false: only the rope keeps a player on it. It leans at most 12 degrees and
   sways 3 (was 45 and 7), so that one can stand. Gone, it gives its riders its speed.
 - Numbers: `Yellow` in the configuration (`YellowPlaneSettings`): 13 m/s, 24 m from the middle of the platform, 10 m above it (4 m
-  is among props and the platform's rocks), 160 m before; about 44 s to the island, about 40 s back.
+  is among props and the platform's rocks), 160 m before.
+- **With somebody on it it hurries (`YellowPlanePace`, `YellowPlaneBoarding`, since 2026-12-29):** once somebody has hooked it and it is 30 m past the platform (until then the others can hook it too)
+  it goes up to 40 m/s at 7 m/s², and is slow again 30 m before the circle; the same on the way back. With nobody on it it dissolves 90 m past the platform and comes again.
 - **It flies around things (`YellowPlaneCourse`, server, when the flight begins):** a grid of places across the straight line, slice
   after slice, the cheapest way through it: free first (12.5 m to its middle), then with room (16 m), then near the clear line; near the platform (30 m to
   either side) and on the last 20 m it is held to its place, so the ropes reach. About 30 ms a way (a frame each). The way does not change in flight: a rock moved into it later is flown through.
@@ -156,15 +163,18 @@ It flies past the shop, takes whoever rides it to the island with the cartridge,
 - The ropes hold it by a `RopeHandle` on its own network object, which is its own rider while it flies (GrappleModule). At the end it
   dissolves and the ropes let go.
 - There is air on it and around it (`Air`, OxygenModule's `AirZone`). The island has air too; the way back to the shop is 340 m, too far for the first tank (20 s): the plane takes the players back.
-- **It leaves a note on its first pass (`Scripts/Yellow/Note`, since 2026-12-28):** an airmail envelope flies off the plane as it moves away from the platform
+- **It leaves a note on its first flight (`Scripts/Yellow/Note`, since 2026-12-28):** an airmail envelope flies off the plane as it moves away from the platform
   (`YellowPlanePassWatch`) and hangs in space at the place of `YellowPlaneNote` in `DiveScene`, (2.8, 2.2, -16), some 6 m off the edge, so it can be taken from the platform
   too. The green ring marks it within 60 m. It flies to a player within 8 m by itself and opens `YellowPlaneNoteWindow`: a drawing, no words (rope on the plane, it takes
-  you to the cartridge); a click, the cross or Esc closes it. Taking it is local: the others still see it and take it themselves, and it shows once to each; only the drop is
-  synced (`YellowPlaneNoteDrop`), so who joins later finds it hanging, and who rejoins can take it again. One drop a run: later passes leave nothing.
+  you to the cartridge); a click, the cross or Esc closes it. **Every player reads their own:** the others still see it and take it themselves; only the drop is
+  synced (`YellowPlaneNoteDrop`), so who joins later finds it hanging, and who rejoins takes it again. One drop a run.
+  Read and closed, it hangs under the shop's counter for that player (`Hung`, since 2026-12-29); E opens it again (`YellowPlaneHungNote`, hint `ReadNote`), nothing is sent.
+  Not in a save: in a run continued after the first cartridge was offered there is no note.
   The pictures are in `GameResources/Textures`; the window opens through `YellowPlaneNoteWindowModel` and `YellowPlaneNoteWindowSystem` (bound in `PlaneModuleInstaller`).
 - Look: "North Mail" of the AircraftRetro01 pack (`Global/Packages/PLX/AircraftRetro01`: the model and its textures; the pack's own
   installer is not used), 1.6 times larger like the other props, with the shader `RetroAircraft` (palette and prints, dissolves by
   itself; it needs its own `DepthNormals` and `DepthOnly` passes, without them the haze is drawn over the plane and it looks see-through: in the configuration's dissolve list its materials are paired with themselves).
+- Trails off the wing tips all the way (`YellowPlaneTrails`, as on the emerald plane); its smoke is gone (2026-12-29).
 - Sound: `passing_ship`, a stand-in until the motor has one of its own.
 - Checked on the host: passed, hooked from the platform at 20-30 m, landed on, walked to every edge, jumped off, hooked again in the air, ridden to the end; 12 ways measured: one came within 10 m of something, the others did not. Not checked: a client.
 

@@ -195,6 +195,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<ContractSightingRequests>().AsSingle();
             Container.Bind<ConstellationBeckonModel>().AsSingle();
             ConstellationSearchModelInstaller.Install(Container);
+            Container.Bind(typeof(ShownConstellationSearch), typeof(IShownConstellationSearch)).To<ShownConstellationSearch>().AsSingle();
             Container.Bind<ConstellationSearchBindingModel>().AsSingle();
             Container.Bind<ConstellationSearchRequests>().AsSingle();
             Container.Bind<ConstellationChartModel>().AsSingle();

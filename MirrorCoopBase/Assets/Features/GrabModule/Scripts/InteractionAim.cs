@@ -28,8 +28,8 @@ namespace Features.GrabModule.Scripts {
         private Rigidbody _cachedCarrierBody;
         private float _nearestBlocker;
         private float _nearestTarget;
-        private Collider _itemTarget;
-        private float _nearestItem;
+        private Collider _solidTarget;
+        private float _nearestSolid;
         private float _lastHitTime = float.NegativeInfinity;
 
         // What the last successful TryGetLookedAt found.
@@ -87,16 +87,16 @@ namespace Features.GrabModule.Scripts {
             Ray ray = new(view.position + direction * behindEye, direction);
             _nearestBlocker = float.MaxValue;
             _nearestTarget = float.MaxValue;
-            _itemTarget = null;
-            _nearestItem = float.MaxValue;
+            _solidTarget = null;
+            _nearestSolid = float.MaxValue;
             Rigidbody carrier = FindCarrierBody(player);
             Cast(player, ray, carrier, false, ref target);
             if (carrier != null)
                 Cast(player, MoveToPhysicsPose(ray, carrier), carrier, true, ref target);
 
-            // A zone to use (a shop's counter) does not hide an item that lies in it.
-            if (target != null && target.isTrigger && _itemTarget != null && _nearestItem <= _nearestBlocker) {
-                target = _itemTarget;
+            // A zone to use (a shop's counter) does not hide an item that lies in it or a solid thing to use on it.
+            if (target != null && target.isTrigger && _solidTarget != null && _nearestSolid <= _nearestBlocker) {
+                target = _solidTarget;
                 return true;
             }
 
@@ -120,15 +120,18 @@ namespace Features.GrabModule.Scripts {
                         _nearestTarget = hit.distance;
                         target = collider;
                     }
-                    if (collider.isTrigger == false && hit.distance < _nearestItem && collider.GetComponentInParent<Grabbable>() != null) {
-                        _nearestItem = hit.distance;
-                        _itemTarget = collider;
+                    if (collider.isTrigger == false && hit.distance < _nearestSolid && IsItemOrUsable(collider)) {
+                        _nearestSolid = hit.distance;
+                        _solidTarget = collider;
                     }
                 } else if (collider.isTrigger == false && hit.distance < _nearestBlocker) {
                     _nearestBlocker = hit.distance;
                 }
             }
         }
+
+        private static bool IsItemOrUsable(Collider collider) =>
+            collider.GetComponentInParent<Grabbable>() != null || collider.GetComponentInParent<InteractableBase>() != null;
 
         // The body of what carries the player, standing or seated; a carrier destroyed under the player counts as none
         // (through the interface a destroyed object is not null).

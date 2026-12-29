@@ -9,15 +9,18 @@ using Zenject;
 namespace Features.PlaneModule.Yellow.Note {
     // The note the yellow plane leaves on its first pass: an envelope that flies off the plane and hangs in space by the platform (this
     // object's place). It flies to a player who comes near and opens its picture (YellowPlaneNoteWindow). That is for each player alone:
-    // the others still see it and take it themselves. Only the drop is synced.
+    // the others still see it and take it themselves. Once read, it hangs open on the shop. Only the drop is synced.
     public sealed class YellowPlaneNote : NetworkBehaviour {
         [SerializeField] private YellowPlane _plane;
         [Tooltip("What is seen of it.")]
         [SerializeField] private Transform _look;
         [Tooltip("For the ropes, while it hangs.")]
         [SerializeField] private Collider _collider;
+        [Tooltip("The open note on the shop, for the player who has read it.")]
+        [SerializeField] private Transform _hung;
+        [SerializeField, Min(0.01f)] private float _hangSeconds = 0.35f;
         [Tooltip("The plane has passed once it was this near to the middle of the platform and flies away, metres.")]
-        [SerializeField, Min(0f)] private float _passedWithin = 45f;
+        [SerializeField, Min(0f)] private float _passedWithin = 130f;
         [Tooltip("From the plane to its place, seconds.")]
         [SerializeField, Min(0.1f)] private float _flightSeconds = 5f;
         [SerializeField] private float _turnDegreesPerSecond = 40f;
@@ -37,6 +40,8 @@ namespace Features.PlaneModule.Yellow.Note {
         private bool _isTaken;
         private Vector3 _takenFrom;
         private float _takenSeconds;
+        private Vector3 _hungScale;
+        private float _hungSeconds;
 
         [Inject]
         private void InjectDependencies(DiveWantedItemModel wantedItem, PlayerControlBlockModel controlBlock, YellowPlaneNoteWindowModel window) {
@@ -50,6 +55,8 @@ namespace Features.PlaneModule.Yellow.Note {
             _lookScale = _look.localScale;
             _look.gameObject.SetActive(false);
             _collider.enabled = false;
+            _hungScale = _hung.localScale;
+            _hung.gameObject.SetActive(false);
         }
 
         private void OnDisable() =>
@@ -66,7 +73,7 @@ namespace Features.PlaneModule.Yellow.Note {
         }
 
         private void WatchPlane() {
-            if (_plane.IsInSight == false) {
+            if (_plane.IsIntro == false) {
                 _passWatch.Reset();
                 return;
             }
@@ -108,8 +115,10 @@ namespace Features.PlaneModule.Yellow.Note {
         }
 
         private void FlyToPlayer() {
-            if (_look.gameObject.activeSelf == false)
+            if (_look.gameObject.activeSelf == false) {
+                HangOnShop();
                 return;
+            }
 
             _takenSeconds += Time.deltaTime;
             float way = _takenSeconds / _pullSeconds;
@@ -124,6 +133,16 @@ namespace Features.PlaneModule.Yellow.Note {
             way *= way;
             _look.position = Vector3.Lerp(_takenFrom, player.GetComponent<CharacterMovableBase>().DrivenBody.Position + Vector3.up, way);
             _look.localScale = _lookScale * (1f - 0.7f * way);
+        }
+
+        // Read and closed, it pops up on the shop and stays there.
+        private void HangOnShop() {
+            if (_window.IsOpen || _hungSeconds >= _hangSeconds)
+                return;
+
+            _hungSeconds += Time.deltaTime;
+            _hung.gameObject.SetActive(true);
+            _hung.localScale = _hungScale * Mathf.SmoothStep(0f, 1f, _hungSeconds / _hangSeconds);
         }
     }
 }
