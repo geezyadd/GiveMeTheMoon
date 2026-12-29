@@ -28,7 +28,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.6, b: 0.25, a: 1}
     _cell: {x: 1.5, y: 1.9999999}
     _opensAfter: 00000000
-    _tier: 13
+    _tier: 12
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 5bf7fd6c7ac56184d974b53afa55dee6, type: 2}
     _level: 2
@@ -36,7 +36,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.6, b: 0.25, a: 1}
     _cell: {x: 3, y: 1.9999999}
     _opensAfter: 01000000
-    _tier: 16
+    _tier: 12
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 5bf7fd6c7ac56184d974b53afa55dee6, type: 2}
     _level: 3
@@ -44,7 +44,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.6, b: 0.25, a: 1}
     _cell: {x: 4.5, y: 1.9999999}
     _opensAfter: 02000000
-    _tier: 17
+    _tier: 13
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: fc8c88b56c12e434d96ff8de9d9b0239, type: 2}
     _level: 2
@@ -52,7 +52,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.6, b: 0.25, a: 1}
     _cell: {x: 1.5, y: 3.1999998}
     _opensAfter: 00000000
-    _tier: 16
+    _tier: 13
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: fc8c88b56c12e434d96ff8de9d9b0239, type: 2}
     _level: 3
@@ -60,7 +60,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.6, b: 0.25, a: 1}
     _cell: {x: 3, y: 3.1999998}
     _opensAfter: 04000000
-    _tier: 17
+    _tier: 13
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 1676cd78471c98b44882d2238fcda78d, type: 2}
     _level: 1
@@ -68,7 +68,7 @@ MonoBehaviour:
     _accent: {r: 0.4, g: 1, b: 0.55, a: 1}
     _cell: {x: 0, y: 0}
     _opensAfter: 
-    _tier: 9
+    _tier: 6
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 9e9b0e6e754584c48ba370266b63bf16, type: 2}
     _level: 1
@@ -76,7 +76,7 @@ MonoBehaviour:
     _accent: {r: 0.4, g: 1, b: 0.55, a: 1}
     _cell: {x: 1.5, y: -0.5999999}
     _opensAfter: 06000000
-    _tier: 13
+    _tier: 6
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 9e9b0e6e754584c48ba370266b63bf16, type: 2}
     _level: 2
@@ -84,7 +84,7 @@ MonoBehaviour:
     _accent: {r: 0.4, g: 1, b: 0.55, a: 1}
     _cell: {x: 3, y: -0.5999999}
     _opensAfter: 07000000
-    _tier: 16
+    _tier: 11
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 1676cd78471c98b44882d2238fcda78d, type: 2}
     _level: 2
@@ -92,4 +92,4 @@ MonoBehaviour:
     _accent: {r: 0.4, g: 1, b: 0.55, a: 1}
     _cell: {x: 1.5, y: 0.60000014}
     _opensAfter: 06000000
-    _tier: 16
+    _tier: 11

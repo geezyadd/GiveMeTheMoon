@@ -565,7 +565,7 @@ the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_De
   playtest showed nobody goes for bigger rocks while small ones are left).** Every broken rock, a drone's too, gives the
   crew its size class's `Experience` (`DiveCrystalReward` → `ServerAddExperience`): T0 and Seed 1, T1 4, T2 10, T3 30, T4 80,
   T5 200, grey ones 0. A run begins at `Start Tier` (1); the experience that opens each next tier is in the
-  sectors since 2026-12-29 (first at 45 for one player, was 18: new stock came before the first goods were bought), times the crew. The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
+  sectors since 2026-12-29 (first at 18 for one player, the last of 14 steps at 2 800), times the crew. The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
   and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
   `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer: a smoky wisp and a bright wavy core (two
   trails on Vefects' trail textures 04 and 03), a round head and sparks. Since 2026-12-27 it is as big as its way is long

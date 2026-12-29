@@ -39,11 +39,11 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
-        public void ALevelBringsAtMostOneNewToy() {
+        public void ALevelBringsAtMostTwoNewToys() {
             foreach (IGrouping<int, ShopTreeNode> level in _trees.SelectMany(tree => tree.Nodes)
                          .Where(node => node.Tier > _progress.StartTier && (node.IsHandWeapon || node.Level == 1))
                          .Where(IsAToy).GroupBy(node => node.Tier))
-                Assert.AreEqual(1, level.Count(), $"level {level.Key}");
+                Assert.LessOrEqual(level.Count(), 2, $"level {level.Key}");
         }
 
         [Test]

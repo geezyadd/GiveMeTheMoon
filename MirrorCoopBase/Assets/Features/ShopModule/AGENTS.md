@@ -64,11 +64,11 @@ catalog instead. What follows describes the ship run's shop.
     the crew's `DiveProgress.OpenTier` (DiveModule) reaches it: `IShopStock` (`ShopStock`) reads the tier, `ShopTreeService`
     gives such a node the state `Hidden` and the server refuses it like a locked one. A node of a tier above the start one
     blinks (`ShopTreeNodeView` `New Beat`) until the pointer has been on it (`ShopNewStockModel`, local). Tiers now
-    (one new toy a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth, tiers named elsewhere are
-    older; since 2026-12-29 by the dive's sectors, DiveModule "Sectors"): from the start drill power x2, rope 60 m, air to 40 s, backpack 1, pocket 1,
-    radio 1; 2 laser, 3 rope, drill power and radio 2, 4 binding bomb, 5 backpack and pocket 2, 6 rope, air, drill power and radio 3, 7 black hole,
-    8 the bomb's first upgrades and backpack 3, 9 collector drone, 10 rope and air 4, 11 ricochet and the hole's first upgrades, 12 drill drone, 13 drone power,
-    cargo and the bomb's last upgrades, 14 the last rope, air, backpack and hole upgrades, 15 roped hole, 16 and 17 ricochet 2 and 3, more drones, laser burst. The impact landing and the crusher left
+    (two new toys a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth, tiers named elsewhere are
+    older; since 2026-12-29 by the dive's sectors, DiveModule "Sectors"): from the start drill power, rope, air and radio 1 to 3 (drill power 1 and 2), pocket 1 to 4;
+    2 laser, 3 Spider bomb and jetpack 1 to 3, 4 drill power 3, 5 ricochet 1 and the bomb's upgrades, 6 collector drone and its cargo, 8 ricochet 2,
+    9 rope and air 4, 10 black hole, 11 its first upgrades and the second collector, 12 drill drone and ricochet 3, 13 the last levels of the rest,
+    14 laser burst, 15 roped hole. The impact landing and the crusher left
     the tools tree on 2026-12-22. Outside a dive (no progress model) every node is open.
   - The view ignores clicks for `Click Pause Seconds` after one, so a double click does not buy two levels. The open tab's
     tree is in `ShopTreeModel`.

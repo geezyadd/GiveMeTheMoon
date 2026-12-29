@@ -47,7 +47,7 @@ MonoBehaviour:
       _spread: 4
     _stock:
     - _note: Laser
-      _experience: 45
+      _experience: 18
   - _name: 2 Flying free
     _distance: {x: 60, y: 115}
     _moneyPerPlayer: 730
@@ -84,12 +84,12 @@ MonoBehaviour:
       _gap: 6
       _spread: 8
     _stock:
-    - _note: Rope 2, drill power 2, radio 2
-      _experience: 85
-    - _note: Bomb
-      _experience: 170
-    - _note: Jetpack 2, pocket 2
-      _experience: 290
+    - _note: Spider bomb, jetpack 1 to 3
+      _experience: 63
+    - _note: Drill power 3
+      _experience: 126
+    - _note: Ricochet 1, bomb upgrades
+      _experience: 203
   - _name: 3 Breaking them in heaps
     _distance: {x: 120, y: 195}
     _moneyPerPlayer: 1960
@@ -138,13 +138,15 @@ MonoBehaviour:
       _gap: 6
       _spread: 8
     _stock:
-    - _note: Rope 3, air 3, drill power 3, radio 3
-      _experience: 430
+    - _note: Collector drone and cargo 1
+      _experience: 301
+    - _note: Plane boost 1
+      _experience: 441
+    - _note: Ricochet 2, plane rockets 1
+      _experience: 616
+    - _note: Rope 4, air 4
+      _experience: 805
     - _note: Black hole
-      _experience: 600
-    - _note: Bomb upgrades 1, jetpack 3
-      _experience: 800
-    - _note: Collector drone
       _experience: 1050
   - _name: 4 They work for me
     _distance: {x: 200, y: 295}
@@ -184,14 +186,12 @@ MonoBehaviour:
       _gap: 6
       _spread: 14
     _stock:
-    - _note: Rope 4, air 4
-      _experience: 1250
-    - _note: Ricochet 1, black hole upgrades 1
-      _experience: 1550
-    - _note: Drill drone
-      _experience: 1900
-    - _note: Drone power 1, cargo 1, bomb upgrades 2
-      _experience: 2300
+    - _note: Black hole upgrades 1, collector drone 2
+      _experience: 1260
+    - _note: Drill drone and power, ricochet 3
+      _experience: 1540
+    - _note: Rope 5, air 5, jetpack 4, the last drones and hole upgrades
+      _experience: 1890
   - _name: 5 Madness
     _distance: {x: 305, y: 430}
     _moneyPerPlayer: 10500
@@ -246,11 +246,7 @@ MonoBehaviour:
       _gap: 8
       _spread: 12
     _stock:
-    - _note: Rope 5, air 5, jetpack 4, black hole upgrades 2
-      _experience: 2700
+    - _note: Laser burst
+      _experience: 2310
     - _note: Roped hole
-      _experience: 3300
-    - _note: Ricochet 2, more drones
-      _experience: 4200
-    - _note: Ricochet 3, laser burst, the last drones
-      _experience: 5200
+      _experience: 2800
