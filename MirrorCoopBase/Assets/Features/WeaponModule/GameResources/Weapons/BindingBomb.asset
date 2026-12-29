@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: BindingBomb
   m_EditorClassIdentifier: 
   _id: binding-bomb
-  _displayName: Binding bomb
-  _shotsPerSecond: 0.1
+  _displayName: Spider bomb
+  _shotsPerSecond: 0.025
   _damagePerHit: 0
   _damageUpgrade: {fileID: 0}
   _rangeMeters: 100

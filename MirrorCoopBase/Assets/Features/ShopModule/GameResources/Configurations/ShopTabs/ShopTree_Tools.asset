@@ -84,7 +84,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.72, b: 0.25, a: 1}
     _cell: {x: 1, y: 1.5}
     _opensAfter: 00000000
-    _tier: 7
+    _tier: 3
   - _handWeapon: {fileID: 11400000, guid: f8a5129266b05704db48ff9925a67ccf, type: 2}
     _upgrade: {fileID: 0}
     _level: 1
@@ -100,7 +100,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.72, b: 0.25, a: 1}
     _cell: {x: 2, y: 1}
     _opensAfter: 08000000
-    _tier: 8
+    _tier: 5
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: a9e68b51b526763499b7f5a0c0fda6cf, type: 2}
     _level: 2
@@ -108,7 +108,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.72, b: 0.25, a: 1}
     _cell: {x: 3, y: 1}
     _opensAfter: 0a000000
-    _tier: 13
+    _tier: 5
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 1beab23966be5a54490b31073a57f1c4, type: 2}
     _level: 1
@@ -116,7 +116,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.72, b: 0.25, a: 1}
     _cell: {x: 2, y: 2}
     _opensAfter: 08000000
-    _tier: 8
+    _tier: 5
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 1beab23966be5a54490b31073a57f1c4, type: 2}
     _level: 2
@@ -124,7 +124,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.72, b: 0.25, a: 1}
     _cell: {x: 3, y: 2}
     _opensAfter: 0c000000
-    _tier: 13
+    _tier: 5
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 6751da9156bde3b4db06ecf8971c478f, type: 2}
     _level: 1

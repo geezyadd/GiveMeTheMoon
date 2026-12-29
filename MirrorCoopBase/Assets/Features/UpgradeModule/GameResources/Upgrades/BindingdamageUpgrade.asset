@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: BindingdamageUpgrade
   m_EditorClassIdentifier: 
   _id: binding-damage
-  _displayName: Binding bomb blow
+  _displayName: Spider bomb blow
   _description: Rocks slam together harder.
   _valueFormat: '{0:0} damage'
   _icon: {fileID: 0}
   _levels:
   - _price: 0
-    _value: 200
+    _value: 240
   - _price: 200
-    _value: 450
+    _value: 1000
   - _price: 400
-    _value: 1200
+    _value: 1680
   _crewWide: 0

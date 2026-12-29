@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: BindingradiusUpgrade
   m_EditorClassIdentifier: 
   _id: binding-radius
-  _displayName: Binding bomb reach
+  _displayName: Spider bomb reach
   _description: The ropes catch rocks from farther away.
   _valueFormat: '{0:0} m'
   _icon: {fileID: 0}
   _levels:
   - _price: 0
-    _value: 14
+    _value: 15
   - _price: 200
-    _value: 18
-  - _price: 400
     _value: 23
+  - _price: 400
+    _value: 30
   _crewWide: 0
