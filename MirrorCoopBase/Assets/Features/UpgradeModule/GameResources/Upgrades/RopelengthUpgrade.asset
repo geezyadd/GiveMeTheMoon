@@ -19,13 +19,13 @@ MonoBehaviour:
   _icon: {fileID: 0}
   _levels:
   - _price: 0
-    _value: 45
-  - _price: 10
+    _value: 40
+  - _price: 20
     _value: 60
-  - _price: 40
-    _value: 90
-  - _price: 90
-    _value: 130
+  - _price: 100
+    _value: 80
+  - _price: 200
+    _value: 100
   - _price: 250
     _value: 200
   - _price: 600

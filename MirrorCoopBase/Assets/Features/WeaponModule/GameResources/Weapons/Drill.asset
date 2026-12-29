@@ -20,7 +20,7 @@ MonoBehaviour:
   _rangeMeters: 3
   _beamUpgrade: {fileID: 11400000, guid: 3dcc2e0a203276a43a4f4a4e85b5b748, type: 2}
   _beamFromMeters: 4.5
-  _beamPlainDamageShare: 0.35
+  _beamPlainDamageShare: 1
   _fireMode:
     rid: 6934439823786377568
   _delivery:

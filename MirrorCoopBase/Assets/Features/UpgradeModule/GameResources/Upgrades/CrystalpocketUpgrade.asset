@@ -19,8 +19,8 @@ MonoBehaviour:
   _icon: {fileID: 0}
   _levels:
   - _price: 0
-    _value: 20
-  - _price: 40
+    _value: 10
+  - _price: 10
     _value: 50
-  - _price: 110
-    _value: 120
+  - _price: 50
+    _value: 100
