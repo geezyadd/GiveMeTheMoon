@@ -11,7 +11,7 @@ namespace Features.DiveModule.Death {
     // until anyone alive comes near, who takes as many as fit; they are never lost. Synced, so a player who joins later sees them too.
     public sealed class DiveDroppedCrystals : NetworkBehaviour {
         [Tooltip("A player this near takes them, metres; for a broken rock's, from its edge.")]
-        [SerializeField, Min(0.1f)] private float _pickUpMeters = 6f;
+        [SerializeField, Min(0.1f)] private float _pickUpMeters = 12f;
         [Tooltip("Nobody takes them for this long, seconds: they fly apart first.")]
         [SerializeField, Min(0f)] private float _restSeconds = 1f;
 

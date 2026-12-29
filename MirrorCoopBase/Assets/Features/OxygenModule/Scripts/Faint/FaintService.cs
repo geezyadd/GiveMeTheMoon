@@ -26,6 +26,10 @@ namespace Features.OxygenModule.Scripts {
             return true;
         }
 
+        // How long a player holds on with an empty tank: longer with nobody to help them once they faint.
+        public float GraceSecondsOf(PlayerLifeBody body) =>
+            _configuration.FaintSeconds > 0f && HasHelper(body) ? _configuration.GraceSeconds : _configuration.AloneGraceSeconds;
+
         // Gives how long the player has been unconscious.
         public float ServerStep(PlayerLifeBody body, float oxygen, float faintedSeconds, float deltaTime) {
             if (OxygenRule.IsEmpty(oxygen) == false) {

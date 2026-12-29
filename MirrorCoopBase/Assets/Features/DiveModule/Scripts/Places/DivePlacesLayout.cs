@@ -23,6 +23,7 @@ namespace Features.DiveModule.Places {
         // In a sector too full for the empty space the places stand this near, metres, and reach this much farther out.
         private const float CROWDED_SPACE = 5f;
         private const float CROWDED_REACH = 1.3f;
+        private static readonly Vector2 AllRound = new(-90f, 90f);
 
         public DivePlacesResult Build(DiveAsteroidFieldConfiguration configuration, DiveSectorsConfiguration sectors,
             Vector3 centre, int shapeCount, int seed, int players, Func<Vector3, float, bool> isFree = null) {
@@ -52,7 +53,7 @@ namespace Features.DiveModule.Places {
             List<DivePlaceGroup> islands = taken.FindAll(group => group.Rocks[0].ClassIndex == NO_CLASS);
             for (int sector = 0; sector < singles.Length; sector++)
                 foreach (int classIndex in singles[sector])
-                    if (TryPlaceSingle(field, islands, classIndex, sectors.Sectors[sector].Distance))
+                    if (TryPlaceSingle(field, islands, classIndex, sectors.Sectors[sector].StrewnDistance, sectors.Sectors[sector].Elevation))
                         Count(configuration, result, sector, classIndex);
             Strew(field, islands, configuration.Places.NearRocks, configuration.Places.NearDistance);
             ScatterGreys(field, islands);
@@ -77,30 +78,31 @@ namespace Features.DiveModule.Places {
                 singles[sector] = fill.Singles(sectors.Sectors[sector], crewFactor);
                 List<DivePlaceGroup> places = fill.Places(sectors.Sectors[sector], crewFactor, singles[sector]);
                 for (int i = 0; i < places.Count; i++)
-                    plans.Add(new Plan(places[i], Even(random, range, i, places.Count), range, sector));
+                    plans.Add(new Plan(places[i], Even(random, range, i, places.Count), range, sectors.Sectors[sector].Elevation, sector));
             }
 
             var island = new[] { new DivePlaceRock(Vector3.zero, settings.IslandRadius * 2f, NO_CLASS) };
             for (int i = 0; i < settings.IslandCount; i++)
                 plans.Add(new Plan(new DivePlaceGroup(island),
-                    Even(random, settings.IslandDistance, i, settings.IslandCount), settings.IslandDistance, NO_SECTOR));
+                    Even(random, settings.IslandDistance, i, settings.IslandCount), settings.IslandDistance, AllRound, NO_SECTOR));
             plans.Sort((a, b) => a.Distance.CompareTo(b.Distance));
             return plans;
         }
 
         // First a spot where nothing else is in the way, then one where some of its rocks may be left out; a big crew's full
-        // sector then takes the places closer together, and at last a little farther out.
+        // sector then takes the places closer together, and at last a little farther out, on any side.
         private static bool TryFindSpot(DiveFieldRocks field, List<DivePlaceGroup> taken, Plan plan) {
             Vector2 empty = field.Configuration.Places.EmptySpace;
             var crowded = new Vector2(Mathf.Min(CROWDED_SPACE, empty.x), empty.y);
-            return TryFindSpot(field, taken, plan, plan.Range, empty, 0f)
-                || TryFindSpot(field, taken, plan, plan.Range, empty, MOST_ROCKS_LEFT_OUT)
-                || TryFindSpot(field, taken, plan, plan.Range, crowded, MOST_ROCKS_LEFT_OUT)
-                || TryFindSpot(field, taken, plan, new Vector2(plan.Range.x, plan.Range.y * CROWDED_REACH), crowded, MOST_ROCKS_LEFT_OUT);
+            return TryFindSpot(field, taken, plan, plan.Range, plan.Elevation, empty, 0f)
+                || TryFindSpot(field, taken, plan, plan.Range, plan.Elevation, empty, MOST_ROCKS_LEFT_OUT)
+                || TryFindSpot(field, taken, plan, plan.Range, plan.Elevation, crowded, MOST_ROCKS_LEFT_OUT)
+                || TryFindSpot(field, taken, plan, new Vector2(plan.Range.x, plan.Range.y * CROWDED_REACH), AllRound,
+                    crowded, MOST_ROCKS_LEFT_OUT);
         }
 
-        private static bool TryFindSpot(DiveFieldRocks field, List<DivePlaceGroup> taken, Plan plan, Vector2 range, Vector2 empty,
-            float mostBlocked) {
+        private static bool TryFindSpot(DiveFieldRocks field, List<DivePlaceGroup> taken, Plan plan, Vector2 range, Vector2 elevation,
+            Vector2 empty, float mostBlocked) {
             DiveAsteroidFieldConfiguration configuration = field.Configuration;
             DivePlaceGroup group = plan.Group;
             Vector3 best = default;
@@ -110,7 +112,7 @@ namespace Features.DiveModule.Places {
                 float distance = i < SPOTS_TO_COMPARE / 2
                     ? plan.Distance
                     : DiveFieldRandom.Range(field.Random, range.x, range.y);
-                Vector3 spot = DiveFieldRandom.Direction(field.Random) * distance;
+                Vector3 spot = DiveFieldRandom.Direction(field.Random, elevation) * distance;
                 float space = group.SpaceToMiddle(spot, configuration.InnerRadius);
                 if (space < 0f || group.IsWithin(spot, configuration.OuterRadius) == false)
                     continue;
@@ -152,7 +154,7 @@ namespace Features.DiveModule.Places {
                     Mathf.Lerp(nearest, field.Configuration.OuterRadius, share.y));
                 int count = Mathf.RoundToInt(classes[classIndex].Count * field.Configuration.Places.GreyShare);
                 for (int i = 0; i < count; i++)
-                    TryPlaceSingle(field, islands, classIndex, range);
+                    TryPlaceSingle(field, islands, classIndex, range, AllRound);
             }
         }
 
@@ -162,18 +164,19 @@ namespace Features.DiveModule.Places {
                 int classIndex = field.Configuration.FindSizeClass(some.ClassName);
                 int count = field.Random.Next(some.Count.x, some.Count.y + 1);
                 for (int i = 0; i < count; i++)
-                    TryPlaceSingle(field, islands, classIndex, distance);
+                    TryPlaceSingle(field, islands, classIndex, distance, AllRound);
             }
         }
 
         // Anywhere in the range where it keeps the field's gap to every rock.
-        private static bool TryPlaceSingle(DiveFieldRocks field, List<DivePlaceGroup> islands, int classIndex, Vector2 range) {
+        private static bool TryPlaceSingle(DiveFieldRocks field, List<DivePlaceGroup> islands, int classIndex, Vector2 range,
+            Vector2 elevation) {
             float size = DiveFieldRandom.Size(field.Random, field.Configuration.SizeClasses[classIndex]);
             var single = new DivePlaceGroup(new[] { new DivePlaceRock(Vector3.zero, size, classIndex) });
             for (int i = 0; i < SPOTS_FOR_SINGLE; i++) {
                 // Between even by volume and even by distance: some are near the platform too.
                 float distance = Mathf.Sqrt(DiveFieldRandom.Range(field.Random, range.x * range.x, range.y * range.y));
-                Vector3 spot = DiveFieldRandom.Direction(field.Random) * distance;
+                Vector3 spot = DiveFieldRandom.Direction(field.Random, elevation) * distance;
                 if (islands.TrueForAll(island => single.SpaceTo(island, spot, ISLAND_GAP) >= ISLAND_GAP)
                     && field.TryAdd(spot, size, classIndex))
                     return true;
@@ -191,14 +194,16 @@ namespace Features.DiveModule.Places {
             public readonly DivePlaceGroup Group;
             public readonly float Distance;
             public readonly Vector2 Range;
+            public readonly Vector2 Elevation;
             public readonly int Sector;
 
             public bool IsIsland => Sector == NO_SECTOR;
 
-            public Plan(DivePlaceGroup group, float distance, Vector2 range, int sector) {
+            public Plan(DivePlaceGroup group, float distance, Vector2 range, Vector2 elevation, int sector) {
                 Group = group;
                 Distance = distance;
                 Range = range;
+                Elevation = elevation;
                 Sector = sector;
             }
         }

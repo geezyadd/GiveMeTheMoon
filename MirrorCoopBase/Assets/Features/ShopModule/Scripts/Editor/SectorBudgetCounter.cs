@@ -5,11 +5,13 @@ using Features.DiveModule.Places;
 using Features.DiveModule.Progress;
 using Features.DiveModule.Sectors;
 using Features.ShopModule.Scripts.Configurations;
+using Features.ShopModule.Scripts.Core;
 using UnityEngine;
 
 namespace Features.ShopModule.Editor {
-    // Holds the sectors' rocks against the prices of the goods they open. Goods that wait for a blueprint are not counted:
-    // the planes are a track of their own.
+    // Holds the sectors' rocks against the prices of the goods they open. The planes are paid from the same money: a plane
+    // opens by its blueprint alone, so it counts to the sector of the first upgrade that waits for the same blueprint, and one
+    // with no upgrades of its own to the last sector.
     public sealed class SectorBudgetCounter {
         private const int FIELDS_TO_AVERAGE = 3;
 
@@ -23,7 +25,7 @@ namespace Features.ShopModule.Editor {
             _field = field;
             _sectors = sectors;
             _progress = progress;
-            _goods = trees.SelectMany(tree => tree.Nodes).Where(node => node.Blueprint == 0).ToList();
+            _goods = trees.SelectMany(tree => tree.Nodes).ToList();
         }
 
         public List<SectorBudget> Count(int players) {
@@ -36,10 +38,10 @@ namespace Features.ShopModule.Editor {
                 SectorBudget budget = budgets[i];
                 // What is there from the start belongs to the first sector.
                 if (i == 0)
-                    budget.GoodsPrice = PriceOf(_goods.Where(node => node.Tier <= _progress.StartTier), players);
+                    budget.GoodsPrice = PriceOf(_goods.Where(node => TierOf(node) <= _progress.StartTier), players);
                 for (int step = 0; step < _sectors.Sectors[i].Stock.Count; step++) {
                     tier++;
-                    List<ShopTreeNode> opened = _goods.Where(node => node.Tier == tier).ToList();
+                    List<ShopTreeNode> opened = _goods.Where(node => TierOf(node) == tier).ToList();
                     budget.GoodsPrice += PriceOf(opened, players);
                     budget.Steps.Add(new SectorBudget.StepBudget {
                         Tier = tier,
@@ -79,6 +81,9 @@ namespace Features.ShopModule.Editor {
 
             return budgets;
         }
+
+        private int TierOf(ShopTreeNode node) =>
+            ShopTreeTierRule.TierOf(node, _goods, _progress.StartTier, _progress.StartTier + _sectors.TierExperience(1).Length);
 
         // Every player buys their own, but one is enough of what serves the whole crew.
         private static long PriceOf(IEnumerable<ShopTreeNode> nodes, int players) =>

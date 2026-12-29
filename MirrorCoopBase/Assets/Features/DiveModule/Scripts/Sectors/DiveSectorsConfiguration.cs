@@ -11,9 +11,26 @@ namespace Features.DiveModule.Sectors {
     public sealed class DiveSectorsConfiguration : ScriptableObject {
         [Tooltip("What every player after the first adds, to the rocks and to the experience the goods need: 1 is as much as the first one has.")]
         [SerializeField, Min(0f)] private float _sharePerExtraPlayer = 1f;
+        [Tooltip("A sector counts as cleared once this much of what its rocks pay is mined: the debug window says so. The sector's goods cost about as much.")]
+        [SerializeField, Range(0.05f, 1f)] private float _clearedShare = 0.7f;
         [SerializeField] private DiveSector[] _sectors = Array.Empty<DiveSector>();
 
         public IReadOnlyList<DiveSector> Sectors => _sectors;
+
+        public float ClearedShare => _clearedShare;
+
+        // Which sector is this far from the platform: the next one begins at its own distance, for the places reach a little past their sector.
+        public int SectorAt(float distance) {
+            int sector = 0;
+            while (sector < _sectors.Length - 1 && distance >= _sectors[sector + 1].Distance.x)
+                sector++;
+
+            return sector;
+        }
+
+        // How many times new goods open in the sectors before this one.
+        public int StepsBefore(int sector) =>
+            _sectors.Take(sector).Sum(before => before.Stock.Count);
 
         // How many times more than a crew of one this crew gets.
         public float CrewFactor(int players) =>

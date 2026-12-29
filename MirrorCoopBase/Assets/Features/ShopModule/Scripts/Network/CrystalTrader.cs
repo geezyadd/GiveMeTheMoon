@@ -8,9 +8,9 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.ShopModule.Scripts.Network {
-    // The trader buys the crystals of every player who holds the button on the CrystalReceiver, crystal by crystal: the
-    // server moves the worth from the pocket to the crew wallet as each one leaves, and every peer sees it fly into the
-    // receiver. Who lets go keeps the rest.
+    // The trader buys the whole pocket of every player who used the CrystalReceiver, crystal by crystal: the server moves
+    // the worth from the pocket to the crew wallet as each one leaves, and every peer sees it fly into the receiver.
+    // Once begun, a sale goes on until the pocket is empty, wherever the seller looks or goes.
     public sealed class CrystalTrader : NetworkBehaviour {
         [SerializeField] private CrystalSaleFlights _flights;
 
@@ -32,12 +32,6 @@ namespace Features.ShopModule.Scripts.Network {
                 _sellers.Add(seller);
         }
 
-        [Server]
-        public void ServerEndSale(NetworkIdentity seller) {
-            _sellers.Remove(seller);
-            _sales.Remove(seller);
-        }
-
         private void Update() {
             if (isServer == false)
                 return;
@@ -47,15 +41,21 @@ namespace Features.ShopModule.Scripts.Network {
                 return;
 
             _secondsToNext = _configuration.GapSeconds;
-            for (int i = 0; i < _sellers.Count; i++)
-                ServerSellOne(_sellers[i]);
+            for (int i = _sellers.Count - 1; i >= 0; i--) {
+                NetworkIdentity seller = _sellers[i];
+                if (seller != null && seller.TryGetComponent(out PlayerCrystals crystals) && crystals.Worth > 0 && crystals.IsAlive) {
+                    ServerSellOne(seller, crystals);
+                    continue;
+                }
+
+                _sellers.RemoveAt(i);
+                // By reference: a seller who left is a destroyed object.
+                if (ReferenceEquals(seller, null) == false)
+                    _sales.Remove(seller);
+            }
         }
 
-        // UseController ends the sale of who is dead, too far away, gone or has nothing left.
-        private void ServerSellOne(NetworkIdentity seller) {
-            if (seller == null || seller.TryGetComponent(out PlayerCrystals crystals) == false || crystals.Worth <= 0)
-                return;
-
+        private void ServerSellOne(NetworkIdentity seller, PlayerCrystals crystals) {
             if (_sales.TryGetValue(seller, out CrystalSaleSplit split) == false) {
                 split = new CrystalSaleSplit(crystals.Worth, crystals.Carried, _configuration.MaxCrystals);
                 _sales.Add(seller, split);

@@ -114,14 +114,15 @@ one is synced in `PlaneRide.Model`, so every peer builds the same. Bought upgrad
 ## The yellow plane (`Scripts/Yellow`, since 2026-12-28)
 It flies past the shop, takes whoever rides it to the island with the cartridge, circles there until they are ready and flies them back.
 - **The first time it is only seen (`YellowPlaneIntro`, since 2026-12-29):** 50 m/s, straight, 75 m from the middle of the platform and 15 m or more above it, along the free line of 12 headings
-  by 3 heights. Its colliders are off, so no rope hooks it. It brings nothing but the note (below). 25 s after it is gone (`After Intro Seconds`) it comes for the crew.
+  by 3 heights. Its colliders are off, so no rope hooks it. It brings nothing but the note (below). It comes at 30 % (`Yellow Calls` → `Intro Share`), long before the first cartridge, as a promise (since 2026-12-29; was: 25 s before it); the flight for the crew is never sooner than 25 s after it (`After Intro Seconds`).
 - **The island is not there before that second flight (`YellowPlaneIsland`, on `CartridgeIsland`; since 2026-12-29, was: from the start):** synced `_isThere`. Its plain parts are switched off,
   of its network objects (television, telescopes) only renderers, colliders and lights. The flight waits until no living player is within 200 m of the island (`Island Clear Within`), so
   nobody sees it appear; the debug button does not wait. It stays for the rest of the run and is there in a continued one. A new part of the island goes into its lists.
 - **It comes by itself (`YellowPlaneCalls`, server, on the prefab; since 2026-12-28, was: the debug button only):** by how far the most upgraded player online is
-  (`UpgradeProgress.ShareOf`, UpgradeModule: bought levels out of all levels of their own upgrades, every level the same). At 30 %, 55 % and 80 %
+  (`UpgradeProgress.ShareOf`, UpgradeModule: bought levels out of all levels of their own upgrades, every level the same). At 50 %, 70 % and 90 %
+  (since 2026-12-29, was 30 / 55 / 80 %: the junk plane is for the dive's fourth sector, the emerald one for the fifth, the space ship for the end)
   (`Yellow Calls` → `Shares`) it brings the next of three cartridges (DioramaModule: a game each) to the island and flies past. Not counted: what the crew
-  buys together, and the plane's own upgrades (`Not Counted`; they wait for a blueprint). 32 levels count now. In the runs up to 2026-12-24 (24-50 min) 30 % came after 12-34 min,
+  buys together, and the plane's own upgrades (`Not Counted`; they wait for a blueprint). 34 levels count now. In the runs up to 2026-12-24 (24-50 min) 30 % came after 12-34 min,
   the best player ended at 34-53 %: 80 % has never been reached.
 - While the cartridge is still on the island it comes again 60 s (was 120) after it was gone (`Again Seconds`). The next cartridge waits until the one before has been
   taken from the island. It comes only while a living player is within 60 m of the shop (`Seen Within`), so that somebody sees it.

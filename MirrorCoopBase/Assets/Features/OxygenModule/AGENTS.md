@@ -28,7 +28,7 @@ overboard query, PlayerLifeModule for the bodies and damage).
 - `OxygenSystem` (server, every frame): for every living server body, where `AirZones` finds no air the tank runs down a
   second per second, where it does it refills to full over
   `RefillSeconds`; with an empty tank for `Grace Seconds` (3 since 2026-12-29, always, whatever the health; was 20 damage
-  a second, 5 s at full health) the player faints or dies (`DamageType.Suffocation`); running out of air takes no health, any air starts the
+  a second, 5 s at full health; alone, with nobody to help after a faint, `Alone Grace Seconds`, 6 since 2026-12-29, was 3 too) the player faints or dies (`DamageType.Suffocation`); running out of air takes no health, any air starts the
   count again. A dead body's tank is kept full, so whoever comes back breathes.
 - Fainting and a crewmate's help (since 2026-12-21, `Scripts/Faint`): where the grace is over,
   `FaintService` (server) lets the player faint instead (`IsFainted` in the `PlayerLife` model) while there is another player who has

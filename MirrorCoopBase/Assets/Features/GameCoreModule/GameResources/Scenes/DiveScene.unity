@@ -5561,7 +5561,7 @@ MonoBehaviour:
   syncDirection: 0
   syncMode: 0
   syncInterval: 0
-  _pickUpMeters: 6
+  _pickUpMeters: 12
   _restSeconds: 1
 --- !u!114 &1031231503
 MonoBehaviour:

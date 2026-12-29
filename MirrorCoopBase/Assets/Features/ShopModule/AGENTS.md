@@ -22,7 +22,7 @@ catalog instead. What follows describes the ship run's shop.
   It is free again when the buyer closes the window, dies, leaves the game or is farther than the purchase distance (7 m),
   so a shove frees it too. The server checks that every frame: a lost close message cannot lock the shop for good.
   Checked on the host with a simulated second player, **not with two real players**.
-- **Crystals are the income (since 2026-12-19):** holding E on the `CrystalReceiver` by the shop (since 2026-12-29, was: coming near) sells the crystals the player carries
+- **Crystals are the income (since 2026-12-19):** one press of E on the `CrystalReceiver` by the shop (since 2026-12-29, was: coming near) sells the crystals the player carries
   into the crew wallet, crystal by crystal (`CrystalTrader` on the dive's `ShopKiosk` -> `CrystalSaleSystem`; the look and the
   numbers are in [DiveModule](../DiveModule/AGENTS.md), "Selling the crystals").
   The run starts with 0 (was 460) and the drill is free. The Weapons and Crew tabs and the sound test drill are off the
@@ -43,10 +43,10 @@ catalog instead. What follows describes the ship run's shop.
   `DiveScene`; a dropped drill used to roll under it, where nobody could reach it.
 - **The shop is four trees (four since 2026-12-23, were two; until 2026-12-20 lists):** Tools (the drill, and the binding
   bomb and the black hole as two branches, each splitting into radius and damage; both lead to the roped hole, tier 5), Upgrades (only the player's own: rope,
-  air, pocket, backpack), Automation (`ShopTree_Automation`, the crew's drones, the collectors first (level 9), the drill drones from level 12: from each kind one branch for how good they
+  air, pocket, backpack), Automation (`ShopTree_Automation`, the crew's drones, the collectors first (level 12), the drill drones from level 14: from each kind one branch for how good they
   are, one for how many) Communication (`ShopTree_Communication`, the crew's radio tower)
   and Plane (`ShopTree_Plane`: the junk plane with blueprint 1, the emerald one with blueprint 2, the space ship with blueprint 3, their flight time, boost and rockets by the crew's level). A tab whose nodes all wait for a
-  higher level is not shown until the first of them opens (`ShopTreeDefinition.HasStock`: Automation comes with level 9). A tab with a
+  higher level is not shown until the first of them opens (`ShopTreeDefinition.HasStock`: Automation comes with level 12). A tab with a
   `ShopTreeDefinition` shows nodes instead of rows. `ShopTree_Tools` (Tools tab): the free drill is the root, drill power
   x2 / x4 / x8 its trunk, the drill laser (40) opens after x2, the impact landing (80) after x4, the crusher (150) after x8: upgrades of the one drill since 2026-12-20, were tools of their own. The laser's branch goes on with three ricochet levels and ends, together with drill power x8, in the laser burst (1000, tier 5, since 2026-12-24). `ShopTree_Upgrades`
   (Upgrades tab): the rope, the air, the pocket; the rope and the air are open from the start, the pocket opens after the first tank. A node sells a hand weapon or one level of an upgrade and has an icon, its branch's colour, a cell
@@ -65,10 +65,11 @@ catalog instead. What follows describes the ship run's shop.
     gives such a node the state `Hidden` and the server refuses it like a locked one. A node of a tier above the start one
     blinks (`ShopTreeNodeView` `New Beat`) until the pointer has been on it (`ShopNewStockModel`, local). Tiers now
     (one new toy a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth, tiers named elsewhere are
-    older; since 2026-12-29 by the dive's sectors, DiveModule "Sectors"): from the start drill power x2, rope 60 m, air to 40 s, backpack 1, pocket 1,
-    radio 1; 2 laser, 3 rope, drill power and radio 2, 4 binding bomb, 5 backpack and pocket 2, 6 rope, air, drill power and radio 3, 7 black hole,
-    8 the bomb's first upgrades and backpack 3, 9 collector drone, 10 rope and air 4, 11 ricochet and the hole's first upgrades, 12 drill drone, 13 drone power,
-    cargo and the bomb's last upgrades, 14 the last rope, air, backpack and hole upgrades, 15 roped hole, 16 and 17 ricochet 2 and 3, more drones, laser burst. The impact landing and the crusher left
+    older; since 2026-12-29 by the dive's sectors, DiveModule "Sectors"): from the start drill power x2, rope 60 m, air 50 s, jetpack 1,
+    pocket 50, radio 1; 2 laser, 3 air 70 s, 4 drill power and rope 2, 5 spider bomb, 6 jetpack, pocket and radio 2, 7 the bomb's reach 1, 8 drill power
+    and rope 3, 9 black hole, 10 the bomb's blow 1, jetpack, pocket and radio 3, 11 rope 4 and air 3, 12 collector drone, 13 ricochet, air 4 and the hole's first
+    upgrades, 14 drill drone and its power, 15 cargo, the bomb's last upgrades, pocket 400, 16 the last rope, air, jetpack and hole upgrades, 17 roped hole,
+    18 ricochet 2 and the second drones, 19 ricochet 3, laser burst, the last drones. The planes come by blueprint. The impact landing and the crusher left
     the tools tree on 2026-12-22. Outside a dive (no progress model) every node is open.
   - The view ignores clicks for `Click Pause Seconds` after one, so a double click does not buy two levels. The open tab's
     tree is in `ShopTreeModel`.
@@ -89,6 +90,8 @@ catalog instead. What follows describes the ship run's shop.
 - the whole stock for tests (since 2026-12-22): the debug window's Upgrades → "Open all shop items"
   (`ShopDebugOpenAllSystem`, editor / development builds, any player) raises `ShopDebugOpenAllRequestEventClass`; `CrewWallet.CmdDebugOpenAll` opens every tier for the crew until the
   run ends (`DiveProgress.ServerOpenAllTiers`); the nodes are still bought one after another, for money;
+- the debug window's Sectors → "Go to sector ..." (`ShopDebugSectorSystem`, host): all goods of the sectors before it for everybody, see DiveModule "Sectors";
+  which tier a plane belongs to is `ShopTreeTierRule`, the balance's inspector uses it too;
 - the shop window (`ShopWindow.prefab`) splits the catalog into tabs on its left: `ShopCatalog._tabs`, one
   `ShopTabDefinition` asset each (`GameResources/Configurations/ShopTabs/`: Weapons = turrets + hand weapons, Engines,
   Tools = repair tools, Radars = radar modules, the beeper to the tactical radar (since 2026-12-06; the asset was ShopTab_Navigation), Helms = control modules, Crew = buying back a crewmate, Sell = the ship's installed modules). A tab takes module slot types
@@ -122,3 +125,4 @@ The shop wallet is the `Wallet` model (`long Balance`). The start value comes fr
 ## The balance's summary (2026-12-29, `Scripts/Editor`, assembly `Features.ShopModule.Editor`)
 `DiveSectorsConfigurationEditor` is the inspector of DiveModule's `DiveSectorsConfiguration` (here, because it needs the prices): `SectorBudgetCounter`
 holds each sector's rocks against the goods its steps open.
+`SectorBudgetTests` keeps the balance: every sector 10-50 % to spare for one player, every step within reach, every level better than the one before.

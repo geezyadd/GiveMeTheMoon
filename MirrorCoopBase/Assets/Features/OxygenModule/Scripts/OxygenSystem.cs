@@ -88,7 +88,7 @@ namespace Features.OxygenModule.Scripts {
             }
 
             breather.NoAirSeconds += deltaTime;
-            if (breather.NoAirSeconds < _configuration.GraceSeconds)
+            if (breather.NoAirSeconds < _faint.GraceSecondsOf(body))
                 return;
 
             breather.NoAirSeconds = 0f;

@@ -101,6 +101,17 @@ namespace Features.DiveModule.Editor.Tests {
             }
         }
 
+        // A calm start: rocks to break right by the platform, in sight from its deck, for everybody.
+        [Test]
+        public void EveryPlayerHasRocksRightByThePlatform([Values(1, 2, 3, 4)] int players, [Values(1, 2, 3)] int seed) {
+            const float NEAR = 36f;
+            const int PER_PLAYER = 20;
+            int near = Build(seed, players).Rocks.Count(rock => _configuration.SizeClasses[rock.SizeClassIndex].CrystalCount > 0
+                && rock.Position.magnitude < NEAR && rock.Position.y > -NEAR * 0.5f);
+
+            Assert.GreaterOrEqual(near, PER_PLAYER * players);
+        }
+
         [Test]
         public void SectorsFollowOneAnotherOutwardInsideTheField() {
             for (int i = 0; i < _sectors.Sectors.Count; i++) {

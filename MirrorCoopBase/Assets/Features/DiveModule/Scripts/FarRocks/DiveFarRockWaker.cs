@@ -32,6 +32,10 @@ namespace Features.DiveModule.FarRocks {
         public void ServerWake(int slot) =>
             _farRocks.ServerWake(slot);
 
+        // The rock is gone for good.
+        public void ServerRemove(int slot) =>
+            _farRocks.ServerRemove(slot);
+
         public void ServerStore(DiveAsteroidHealth rock) =>
             _farRocks.ServerStore(rock);
 

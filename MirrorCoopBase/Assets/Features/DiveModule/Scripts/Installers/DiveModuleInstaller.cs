@@ -17,6 +17,9 @@ namespace Features.DiveModule.Installers {
             container.Bind<Continuation.DiveFieldCapture>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             container.BindInterfacesTo<DiveRockPhysicsDebugSystem>().AsSingle();
+            container.Bind<DiveSectorRocks>().AsSingle();
+            container.Bind<DiveSectorJump>().AsSingle();
+            container.BindInterfacesTo<DiveSectorClearedDebugSystem>().AsSingle();
             container.BindInterfacesTo<DiveCrackStepsDebugSystem>().AsSingle();
             container.BindInterfacesTo<DiveBackdropLightDebugSystem>().AsSingle();
 #endif

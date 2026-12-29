@@ -21,10 +21,13 @@ namespace Features.DiveModule.Progress {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private IDebugActionRegistry _debugActions;
         private IDisposable _debugAction;
+        private Debugging.DiveSectorJump _debugJump;
 
         [Inject]
-        private void InjectDebugActions(IDebugActionRegistry debugActions) =>
+        private void InjectDebugActions(IDebugActionRegistry debugActions, Debugging.DiveSectorJump debugJump) {
             _debugActions = debugActions;
+            _debugJump = debugJump;
+        }
 #endif
 
         [Inject]
@@ -41,13 +44,30 @@ namespace Features.DiveModule.Progress {
             _debugAction = _debugActions.Register(new DebugActionDefinition(DebugSections.UPGRADES, "Give a blueprint",
                 "The crew has found the next blueprint, as if the mini-game was won. Only the host.", () => null,
                 () => ServerAddBlueprint(transform.position)));
+            _debugJump.Attach(this);
 #endif
         }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public override void OnStopServer() {
             _debugAction?.Dispose();
+            _debugJump?.Detach(this);
             base.OnStopServer();
+        }
+
+        // For tests: everything the sectors before this one open is open, as if their rocks had been broken.
+        [Server]
+        public void ServerReachSector(int sector, int blueprints) {
+            int steps = _sectors.StepsBefore(sector);
+            if (steps == 0)
+                return;
+
+            DiveProgressState state = State;
+            int[] totals = _sectors.TierExperience(state.Crew);
+            state.Experience = Mathf.Max(state.Experience, totals[steps - 1]);
+            state.OpenTier = Mathf.Max(state.OpenTier, DiveExperienceRule.TierAt(totals, _configuration.StartTier, state.Experience));
+            state.Blueprints = Mathf.Max(state.Blueprints, blueprints);
+            ServerSetState(state);
         }
 #endif
 

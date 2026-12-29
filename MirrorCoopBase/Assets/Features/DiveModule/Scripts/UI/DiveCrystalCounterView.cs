@@ -4,7 +4,8 @@ using UnityEngine;
 
 namespace Features.DiveModule.UI {
     // The crystal counter on the HUD: a number over a thin line that shows how full the pocket is. It swells at every
-    // crystal and settles back; crystals coming one after another swell it a little more each, up to the top size.
+    // crystal and settles back; crystals coming one after another swell it a little more each, up to the top size. While the
+    // pocket is full it beats, so the player notices without looking at it.
     public sealed class DiveCrystalCounterView : DiveCrystalCounterViewBase {
         [SerializeField] private GameObject _content;
         [SerializeField] private TMP_Text _count;
@@ -25,9 +26,16 @@ namespace Features.DiveModule.UI {
         [Tooltip("The number's and the line's colour while the pocket is full.")]
         [SerializeField] private Color _fullColor = new(1f, 0.45f, 0.2f, 1f);
 
+        [Tooltip("The counter beats once in this many seconds while the pocket is full; 0: it does not.")]
+        [SerializeField, Min(0f)] private float _fullBeatSeconds = 1.6f;
+        [Tooltip("The number's colour at the top of such a beat.")]
+        [SerializeField] private Color _fullBeatColor = Color.white;
+
         private Color _ownColor;
         private Color _restColor;
         private float _swell;
+        private bool _isFull;
+        private float _toBeat;
 
         private void Awake() =>
             _ownColor = _restColor = _count.color;
@@ -36,7 +44,10 @@ namespace Features.DiveModule.UI {
             _content.SetActive(isVisible);
 
         public override void SetCount(int count, int capacity) {
-            bool isFull = count >= capacity;
+            bool isFull = capacity > 0 && count >= capacity;
+            if (isFull && _isFull == false)
+                _toBeat = _fullBeatSeconds;
+            _isFull = isFull;
             _restColor = isFull ? _fullColor : _ownColor;
             _count.text = $"{count} <alpha=#88>/ {capacity}";
             _count.color = _restColor;
@@ -48,13 +59,26 @@ namespace Features.DiveModule.UI {
             _swell = Mathf.Min(_swell + _pulseSize, _maxPulseSize);
 
         private void Update() {
+            BeatWhileFull();
             if (_swell <= 0f)
                 return;
 
             _swell = Mathf.Max(_swell - Mathf.Max(_swell, _pulseSize) * Time.unscaledDeltaTime / _settleSeconds, 0f);
             _pulsed.localScale = Vector3.one * (1f + _swell);
             float heat = Mathf.Clamp01(_swell / Mathf.Max(_pulseSize, 0.0001f));
-            _count.color = Color.Lerp(_restColor, _pulseColor, heat);
+            _count.color = Color.Lerp(_restColor, _isFull ? _fullBeatColor : _pulseColor, heat);
+        }
+
+        private void BeatWhileFull() {
+            if (_isFull == false || _fullBeatSeconds <= 0f)
+                return;
+
+            _toBeat -= Time.unscaledDeltaTime;
+            if (_toBeat > 0f)
+                return;
+
+            _toBeat = _fullBeatSeconds;
+            Pulse();
         }
     }
 }

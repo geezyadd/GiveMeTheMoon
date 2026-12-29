@@ -13,8 +13,10 @@ namespace Features.OxygenModule.Scripts {
         [SerializeField] private bool _spendsAir;
         [Tooltip("How long a platform takes to refill an empty tank, seconds.")]
         [SerializeField, Min(0.1f)] private float _refillSeconds = 3f;
-        [Tooltip("A player with an empty tank holds on this long, whatever their health, then faints or dies, seconds.")]
+        [Tooltip("A player with an empty tank holds on this long, whatever their health, then faints, seconds.")]
         [SerializeField, Min(0f)] private float _graceSeconds = 3f;
+        [Tooltip("The same with no crewmate to help: they do not faint, they die, so there is more time to reach the air, seconds.")]
+        [SerializeField, Min(0f)] private float _aloneGraceSeconds = 6f;
         [Tooltip("The share of a full tank below which the HUD shows the air as running out.")]
         [SerializeField, Range(0f, 1f)] private float _lowShare = 0.3f;
 
@@ -64,6 +66,7 @@ namespace Features.OxygenModule.Scripts {
         public bool SpendsAir => _spendsAir;
         public float RefillSeconds => _refillSeconds;
         public float GraceSeconds => _graceSeconds;
+        public float AloneGraceSeconds => _aloneGraceSeconds;
         public float LowShare => _lowShare;
     }
 }

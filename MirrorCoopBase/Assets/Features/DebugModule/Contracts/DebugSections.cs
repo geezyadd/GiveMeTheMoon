@@ -17,8 +17,10 @@ namespace Features.DebugModule.Contracts {
         // the others stay registered for the tests; add a section here to see it again.
         public const string UPGRADES = "Upgrades";
         public const string FLIGHT = "Flight";
+        // Straight to a later part of the dive.
+        public const string SECTORS = "Sectors";
 
         public static bool IsShown(string section) =>
-            section == UPGRADES || section == FLIGHT;
+            section == UPGRADES || section == FLIGHT || section == SECTORS;
     }
 }

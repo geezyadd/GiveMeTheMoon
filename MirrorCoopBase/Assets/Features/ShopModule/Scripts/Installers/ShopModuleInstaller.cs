@@ -45,6 +45,7 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.BindInterfacesTo<ShopDebugMoneySystem>().AsSingle();
             Container.Bind<ShopDebugOpenAllRequestEventClass>().AsSingle();
             Container.BindInterfacesTo<ShopDebugOpenAllSystem>().AsSingle();
+            Container.BindInterfacesTo<ShopDebugSectorSystem>().AsSingle();
 #endif
             Container.BindInterfacesTo<ShopKioskRangeSystem>().AsSingle();
             Container.BindInterfacesTo<DeadCrewSystem>().AsSingle();

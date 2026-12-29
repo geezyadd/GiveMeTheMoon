@@ -12,6 +12,7 @@ namespace Features.DebugModule.Scripts.Installers {
         public override void InstallBindings() {
             Container.Bind<DebugActionsModel>().AsSingle();
             Container.Bind<DebugPanelModel>().AsSingle();
+            Container.BindInterfacesAndSelfTo<DebugNoticesModel>().AsSingle();
             Container.Bind<IDebugActionRegistry>().To<DebugActionRegistry>().AsSingle();
             Container.Bind<IDebugActionRunService>().To<DebugActionRunService>().AsSingle();
             Container.BindInterfacesTo<DebugActionAvailabilitySystem>().AsSingle();

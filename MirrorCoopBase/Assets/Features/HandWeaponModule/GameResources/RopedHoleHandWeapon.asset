@@ -18,7 +18,7 @@ MonoBehaviour:
   _description: A black hole that ropes every rock within 40 m, jerks them all in,
     grinds them for 4 s and throws out what is left. Takes the place of the spider
     bomb and the black hole. One throw every 20 s.
-  _price: 1200
+  _price: 800
   _itemPrefab: {fileID: 2192727742419377178, guid: d36d184e725d4d1a96de77a22f3fc278, type: 3}
   _weapon: {fileID: 11400000, guid: 5edcff96cdff486fa2414f1a7ebc5a4e, type: 2}
   _replaces:

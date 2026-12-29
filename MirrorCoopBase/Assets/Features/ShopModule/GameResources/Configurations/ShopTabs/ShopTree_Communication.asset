@@ -28,7 +28,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.4392157, b: 0.7058824, a: 1}
     _cell: {x: 1.5, y: 0}
     _opensAfter: 00000000
-    _tier: 3
+    _tier: 6
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: a7f3c2e1d0b94a5c8d6e7f8091a2b3c4, type: 2}
     _level: 3
@@ -36,4 +36,4 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.4392157, b: 0.7058824, a: 1}
     _cell: {x: 3, y: 0}
     _opensAfter: 01000000
-    _tier: 6
+    _tier: 10

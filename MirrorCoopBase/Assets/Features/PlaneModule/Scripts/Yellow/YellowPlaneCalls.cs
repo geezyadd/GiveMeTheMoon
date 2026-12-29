@@ -11,7 +11,7 @@ using Zenject;
 
 namespace Features.PlaneModule.Yellow {
     // On the server: once the most upgraded player is far enough (YellowPlaneCallRule) it puts the next cartridge on the island and
-    // sends the yellow plane past the shop, again and again until somebody has fetched it. Before the first one the plane flies past only to leave its
+    // sends the yellow plane past the shop, again and again until somebody has fetched it. Well before the first one the plane flies past only to leave its
     // note, and the island appears with the flight after that.
     public sealed class YellowPlaneCalls : NetworkBehaviour {
         [SerializeField] private YellowPlane _plane;
@@ -48,7 +48,7 @@ namespace Features.PlaneModule.Yellow {
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         public override void OnStartServer() =>
             _debugAction = _debugActions.Register(new DebugActionDefinition(DebugSections.FLIGHT, "Yellow plane: fly past",
-                "The first time the yellow plane only flies past far off and leaves its note, and comes again by itself soon after; or press again. Then it flies past slowly to the island, where the next cartridge is, circles there until it is taken and flies back; hook it with the rope. Only the host.",
+                "The first time the yellow plane only flies past far off and leaves its note; it comes for the crew by itself later, or press again. Then it flies past slowly to the island, where the next cartridge is, circles there until it is taken and flies back; hook it with the rope. Only the host.",
                 () => null, ServerCallNow));
 
         public override void OnStopServer() =>
@@ -69,10 +69,13 @@ namespace Features.PlaneModule.Yellow {
 
             bool isOneOnIsland = IsCartridgeOnIsland;
             YellowPlaneCallSettings settings = _configuration.YellowCalls;
-            bool isFirst = _offered == 0 && _isIntroduced;
-            if (isFirst ? YellowPlaneCallRule.IsAfterIntroDue(_offered, _secondsGone, settings) && IsIslandClear()
-                : YellowPlaneCallRule.IsNextDue(_offered, _cartridges.Length, isOneOnIsland, ShareOfBest(), settings)
-                    || YellowPlaneCallRule.IsAgainDue(isOneOnIsland, _secondsGone, settings))
+            bool isDue = _offered > 0
+                ? YellowPlaneCallRule.IsNextDue(_offered, _cartridges.Length, isOneOnIsland, ShareOfBest(), settings)
+                    || YellowPlaneCallRule.IsAgainDue(isOneOnIsland, _secondsGone, settings)
+                : _isIntroduced
+                    ? YellowPlaneCallRule.IsFirstDue(_cartridges.Length, ShareOfBest(), _secondsGone, settings) && IsIslandClear()
+                    : YellowPlaneCallRule.IsIntroDue(_offered, ShareOfBest(), settings);
+            if (isDue)
                 ServerCallNow();
         }
 

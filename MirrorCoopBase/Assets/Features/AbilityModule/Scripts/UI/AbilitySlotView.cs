@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace Features.AbilityModule.UI {
     // One ability slot: a white icon over a thin line in the ability's own colour, with its key under it. On cooldown the
     // icon goes dim, the line fills up again and the seconds are counted; ready again it jumps and its glow flashes. One
-    // that lasts (the plane) runs its line down while it is used and beats as its last seconds go. An empty slot is not shown.
+    // that lasts (the plane) runs its line down while it is used and beats as its last seconds go. One that has been ready for
+    // long without a use jumps now and then: players forget what they bought. An empty slot is not shown.
     public sealed class AbilitySlotView : MonoBehaviour {
         [SerializeField] private RectTransform _tile;
         [SerializeField] private Image _glow;
@@ -28,6 +29,11 @@ namespace Features.AbilityModule.UI {
         [Tooltip("The tile beats once a second for this long before its use is over, seconds.")]
         [SerializeField, Min(0f)] private float _useWarnSeconds = 5f;
 
+        [Tooltip("Ready and not used for this long, the tile starts to remind of itself with a jump, seconds; 0: never.")]
+        [SerializeField, Min(0f)] private float _forgottenSeconds = 20f;
+        [Tooltip("Time between two reminders, seconds.")]
+        [SerializeField, Min(0.5f)] private float _remindSeconds = 5f;
+
         private Color _accent = Color.white;
         private bool _hasAbility;
         private bool _isShown = true;
@@ -37,13 +43,16 @@ namespace Features.AbilityModule.UI {
         private double _readyAt = double.NegativeInfinity;
         private float _cooldownSeconds;
         private float _jumpLeft;
+        private float _toReminder;
 
         public void SetKey(string key) =>
             _key.text = key;
 
         public void SetAbility(Sprite icon, Color accent) {
-            if (_hasAbility == false || _icon.sprite != icon)
+            if (_hasAbility == false || _icon.sprite != icon) {
                 _jumpLeft = 1f;
+                _toReminder = _forgottenSeconds;
+            }
 
             _hasAbility = true;
             _accent = accent;
@@ -82,8 +91,10 @@ namespace Features.AbilityModule.UI {
         }
 
         private void Update() {
-            if (_hasAbility)
+            if (_hasAbility) {
                 Refresh();
+                RemindIfForgotten();
+            }
 
             _jumpLeft = Mathf.Max(0f, _jumpLeft - Time.unscaledDeltaTime / _readyJumpSeconds);
             _tile.localScale = Vector3.one * (1f + _readyJump * Mathf.Sin(_jumpLeft * Mathf.PI));
@@ -107,6 +118,20 @@ namespace Features.AbilityModule.UI {
             _seconds.enabled = isCooling;
             if (isCooling)
                 ShowSeconds(left);
+        }
+
+        private void RemindIfForgotten() {
+            if (_isCooling || _isInUse || _forgottenSeconds <= 0f) {
+                _toReminder = _forgottenSeconds;
+                return;
+            }
+
+            _toReminder -= Time.unscaledDeltaTime;
+            if (_toReminder > 0f)
+                return;
+
+            _toReminder = _remindSeconds;
+            _jumpLeft = 1f;
         }
 
         private void ShowIfNeeded() =>

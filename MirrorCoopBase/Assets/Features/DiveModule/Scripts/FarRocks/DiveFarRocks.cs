@@ -112,6 +112,13 @@ namespace Features.DiveModule.FarRocks {
             return woken;
         }
 
+        // The rock is gone for good.
+        [Server]
+        public void ServerRemove(int slot) {
+            _model.Remove(slot);
+            RpcSet(slot, default);
+        }
+
         private DiveAsteroidHealth ServerSpawn(in DiveFarRock rock) {
             Rigidbody body = _spawner.ServerSpawn(new DiveAsteroidPlacement(rock.Position, rock.Size, rock.Rotation,
                 rock.ShapeIndex, rock.SizeClassIndex, rock.VeinVariant));
