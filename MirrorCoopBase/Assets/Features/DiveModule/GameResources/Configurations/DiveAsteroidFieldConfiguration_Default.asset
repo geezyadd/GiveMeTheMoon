@@ -624,7 +624,7 @@ MonoBehaviour:
     _healthWithoutVeins: 1050
     _shardClassName: Crystal T2
     _shardCount: 2
-    _crystalCount: 5
+    _crystalCount: 30
     _crystalLength: {x: 0.75, y: 1.25}
     _crystalPrice: 1
     _veinCount: 3
@@ -645,7 +645,7 @@ MonoBehaviour:
     _healthWithoutVeins: 2400
     _shardClassName: Crystal T3
     _shardCount: 2
-    _crystalCount: 6
+    _crystalCount: 50
     _crystalLength: {x: 1, y: 1.75}
     _crystalPrice: 1
     _veinCount: 4

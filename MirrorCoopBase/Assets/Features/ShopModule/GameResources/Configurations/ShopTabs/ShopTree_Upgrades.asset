@@ -141,3 +141,19 @@ MonoBehaviour:
     _cell: {x: 4.5, y: 3.6}
     _opensAfter: 0a000000
     _tier: 13
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: edaadd35362d9cf468d9a281909cce04, type: 2}
+    _level: 3
+    _icon: {fileID: 21300000, guid: d38a6bf720ea49f4289c88b432263c87, type: 3}
+    _accent: {r: 0.41960785, g: 0.9098039, b: 0.5411765, a: 1}
+    _cell: {x: 3, y: 2.4}
+    _opensAfter: 07000000
+    _tier: 0
+  - _handWeapon: {fileID: 0}
+    _upgrade: {fileID: 11400000, guid: edaadd35362d9cf468d9a281909cce04, type: 2}
+    _level: 4
+    _icon: {fileID: 21300000, guid: d38a6bf720ea49f4289c88b432263c87, type: 3}
+    _accent: {r: 0.41960785, g: 0.9098039, b: 0.5411765, a: 1}
+    _cell: {x: 4.5, y: 2.4}
+    _opensAfter: 10000000
+    _tier: 0
