@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cbd64b46bd97f944ea37086bc8a3ea14, type: 3}
   m_Name: CrystalSaleConfiguration_Default
   m_EditorClassIdentifier: 
-  _range: 8
   _gapSeconds: 0.1
   _maxCrystals: 14
   _crystalLength: {x: 0.45, y: 0.75}
@@ -22,8 +21,8 @@ MonoBehaviour:
   _flySeconds: 0.55
   _burst: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
   _burstScale: 1
-  _pulseKick: 0.07
-  _pulseMost: 0.14
+  _pulseKick: 0.12
+  _pulseMost: 0.25
   _pulsesPerSecond: 5
   _pulseDamping: 0.3
   _lastStrength: 2

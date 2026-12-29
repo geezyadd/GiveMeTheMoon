@@ -9,18 +9,18 @@ namespace Features.DiveModule.Editor.Tests {
         [TestCase(14, 14)]
         [TestCase(50, 13)]
         [TestCase(5000, 14)]
-        public void WhenAPocketIsSplit_ThenItGoesInAtMostTheMostCrystals(long worth, int crystals) {
-            var split = new CrystalSaleSplit(worth, 14);
+        public void WhenAPocketIsSplit_ThenItGoesInAtMostTheMostFlights(int carried, int flights) {
+            var split = new CrystalSaleSplit(carried * 15L, carried, 14);
             int sold = 0;
-            for (long left = worth; left > 0; left -= split.Piece)
+            for (int left = carried; left > 0; left -= split.CrystalsPerFlight)
                 sold++;
 
-            Assert.AreEqual(crystals, sold);
+            Assert.AreEqual(flights, sold);
         }
 
         [Test]
         public void WhenCrystalsLand_ThenEachIsStrongerAndTheLastTheStrongest() {
-            var split = new CrystalSaleSplit(10, 14);
+            var split = new CrystalSaleSplit(10, 10, 14);
             Assert.Less(split.Strength(9, 2f), split.Strength(5, 2f));
             Assert.AreEqual(2f, split.Strength(0, 2f));
         }

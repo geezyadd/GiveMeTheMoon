@@ -283,3 +283,8 @@ MonoBehaviour:
     _input: 1
     _press: 0
     _spot: 0
+  - _type: 57
+    _text: Hold to hand in crystals
+    _input: 1
+    _press: 0
+    _spot: 0

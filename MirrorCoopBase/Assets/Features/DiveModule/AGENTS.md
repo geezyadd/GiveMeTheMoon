@@ -139,7 +139,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   pocket holds a limited number of crystals, whatever each is worth: the player's pocket upgrade (20 / 50 / 120, [UpgradeModule](../UpgradeModule/AGENTS.md),
   the field configuration's `Pocket Upgrade`). The server counts what fits at the break (`CrystalPocketRule`) and sends
   the number with it: the crystals over it are not paid to anybody but hang at the rock until someone with room comes (`DiveDroppedCrystals`, see "Death"; since 2026-12-20, before that they went out and were lost). A sale takes
-  crystals out by their share of the worth. Coming near the trader sells it (see the sale below). Every crystal
+  crystals out by their share of the worth. Holding E on the receiver by the shop sells it (see the sale below). Every crystal
   that goes into the local player makes the HUD number grow (`DiveCrystalCountModel`, plain, bound in `DataInstaller`: it follows the
   arriving crystals and ends at the synced pocket; shown since 2026-12-27 as a white gem and "12 / 20" over a thin line of how full the pocket is, orange while full), and that player alone hears the configuration's `Collect Sound`
   (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), always at its own pitch; it can climb with every crystal in a row (`DiveCrystalPitchClimb`), **off for now**: `Collect
@@ -325,12 +325,13 @@ Crystals of a broken rock go to the nearest **living** player. Checked on the ho
 a drill, back at the shop, returned and took all 12. **Not checked with two players.**
 
 ## Selling the crystals (2026-12-19, `Scripts/Sale`)
-A living player within `Range` (8 m) of the trader's shop sells the pocket crystal by crystal: ShopModule's `CrystalTrader`
-(on `ShopKiosk`) moves the worth to the crew wallet as each crystal leaves and tells every peer to show it, so who walks away
-keeps the rest. `CrystalSaleSplit`: at most `Max Crystals` 14 a pocket, one every 0.1 s, each worth more when the pocket is
-rich. `CrystalSaleFlights` is the look: a crystal pops out of the player, flies into `CrystalWindow` (the `DiveCrystalFlight`
+Since 2026-12-29 nothing is sold by coming near (was: within 8 m of the shop): the player holds E on the `CrystalReceiver`, a machine with a
+funnel right of the van (`DivePlatform/CrystalReceiver`; model in `ShopModule/GameResources/CrystalReceiver`, a first one). ShopModule's
+`CrystalTrader` (on `ShopKiosk`) moves the worth to the crew wallet as each crystal leaves and tells every peer to show it, so who lets go,
+looks away or walks off keeps the rest. The receiver flies in with the van (a rider of `DiveShopCraft`). The collector drones sell as before. `CrystalSaleSplit`: at most `Max Crystals` 14 flights a pocket, one every 0.1 s, each of whole crystals (a hold let go halfway keeps a true count), each worth more when the pocket is
+rich. `CrystalSaleFlights` is the look: a crystal pops out of the player, flies into the receiver's `Mouth` (the `DiveCrystalFlight`
 of the broken rocks, its target is any point now), bursts there with the rocks' sparks, the seller hears the climbing
-collect sound, and `CrystalShopPulse` makes the van's hull (`GD000_Hull_Shell`) swell low and spring back
+collect sound, and `CrystalShopPulse` makes the receiver swell low and spring back
 (`CrystalPulseSpring`), the last crystal the hardest. All numbers are in `CrystalSaleConfiguration_Default`; tests:
 `CrystalSaleTests`. Checked on the host, not with two players.
 

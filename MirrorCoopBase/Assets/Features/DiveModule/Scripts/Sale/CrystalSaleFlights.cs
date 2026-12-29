@@ -8,15 +8,15 @@ using Zenject;
 using Random = UnityEngine.Random;
 
 namespace Features.DiveModule.Sale {
-    // A sold crystal as every peer sees it: it pops out of the player, flies into the shop's window and bursts there, and
-    // the shop pulses; the seller hears it. Only the look: the server sells (ShopModule's CrystalTrader).
+    // A sold crystal as every peer sees it: it pops out of the player, flies into the receiver by the shop and bursts there,
+    // and the receiver pulses; the seller hears it. Only the look: the server sells (ShopModule's CrystalTrader).
     public sealed class CrystalSaleFlights : MonoBehaviour {
         // The pop goes up and to a random side, so the player does not hide the crystals.
         private const float SIDE_SHARE = 1.5f;
 
         [Tooltip("The crystal prefabs, 1 m long each.")]
         [SerializeField] private DiveCrystalFlight[] _crystals = Array.Empty<DiveCrystalFlight>();
-        [Tooltip("Where the crystals go in; its forward is the way the burst points, out of the window.")]
+        [Tooltip("Where the crystals go in; its forward is the way the burst points, out of the mouth.")]
         [SerializeField] private Transform _window;
         [SerializeField] private CrystalShopPulse _pulse;
 

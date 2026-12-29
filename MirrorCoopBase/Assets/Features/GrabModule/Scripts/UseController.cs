@@ -9,7 +9,7 @@ using Zenject;
 namespace Features.GrabModule.Scripts {
     // Server side of using an interactable: checks reach and that the use is still allowed, then performs it.
     // A hold target is used only after the server has seen the button held for its whole hold time. A held control
-    // (IHeldControl) is held while the button is down and lets go when the player leaves reach or may no longer use it.
+    // (IHeldUse) is held while the button is down and lets go when the player leaves reach or may no longer use it.
     public sealed class UseController : NetworkBehaviour {
         [SerializeField] private GrabController _grab;
 
@@ -29,6 +29,7 @@ namespace Features.GrabModule.Scripts {
 
         public float HoldProgress => _holdProgress;
         internal InteractableBase RequestedHoldTarget => _requestedHoldTarget;
+        internal InteractableBase RequestedHeldControl => _requestedHeldControl;
 
         [Inject]
         private void InjectDependencies(InteractionReach reach, IRunLog runLog) {
@@ -56,7 +57,7 @@ namespace Features.GrabModule.Scripts {
             if (CanUse(target) == false)
                 return;
 
-            if (target is IHeldControl) {
+            if (target is IHeldUse) {
                 _requestedHeldControl = target;
                 CmdTakeHeldControl(target);
                 return;
@@ -134,8 +135,8 @@ namespace Features.GrabModule.Scripts {
         private void ServerLetGoHeldControl() {
             InteractableBase target = _serverHeldControlTarget;
             _serverHeldControlTarget = null;
-            if (target != null && target is IHeldControl control)
-                control.ServerLetGo(netIdentity);
+            if (target != null && target is IHeldUse held)
+                held.ServerLetGo(netIdentity);
         }
 
         private void ServerEndHold() {
@@ -190,13 +191,13 @@ namespace Features.GrabModule.Scripts {
             if (target == null || IsInReach(target) == false || target.CanUse(netIdentity, _grab) == false)
                 return;
 
-            if (target is not IHeldControl control)
+            if (target is not IHeldUse held)
                 return;
 
             if (_serverHeldControlTarget != target)
                 ServerLetGoHeldControl();
 
-            if (control.ServerTryTakeHold(netIdentity))
+            if (held.ServerTryTakeHold(netIdentity))
                 _serverHeldControlTarget = target;
         }
 

@@ -2,12 +2,12 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.DiveModule.Sale {
-    // The shop gulps a crystal: its look swells wide and low, springs back thin and tall and settles. Only the look, on
+    // The receiver by the shop gulps a crystal: its look swells wide and low, springs back thin and tall and settles. Only the look, on
     // this peer.
     public sealed class CrystalShopPulse : MonoBehaviour {
         private const float HEIGHT_SHARE = 0.5f;
 
-        [Tooltip("The shop's visual root, with its pivot on the ground.")]
+        [Tooltip("The receiver's visual root, with its pivot on the ground.")]
         [SerializeField] private Transform _shop;
 
         private readonly CrystalPulseSpring _spring = new();
