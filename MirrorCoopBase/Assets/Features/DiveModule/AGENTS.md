@@ -480,6 +480,9 @@ rock's health with it, the last one breaks the rock. The glowing orange marks of
 - **The drill's upgrades**: the laser reaches 25 m and does 0.35 of the damage to plain stone (`WeaponDefinition` `Beam Plain
   Damage Share`, every rock); a fast landing with the impact upgrade opens the nearest vein instead of the whole rock, a rock without veins
   breaks whole as before; the crusher breaks any rock in 2 s as before.
+- **A hit on a vein shows it (2026-12-29):** `DiveAsteroidHitbox` is an `IWeaponImpactFeedback` and an `IWeaponHitKindSource`: a strike on a closed vein
+  throws thin hot sparks on every peer (`Hit Effect` of the vein configuration, `VeinHitSparks`), over the weapon's own impact, and the shooter's
+  crosshair turns hot (WeaponModule, "The hit mark"). An open vein is plain stone, a grey anchor rock gives no mark.
 - Run log: `vein_opened` (who, tool, how many open), `veins` count, `veins=open/all` in `rock_broken`.
 - Checked on the host with damage 4: a T3's vein opens in 2.6 s with the drill and with the laser from 18 m; 3 s on its stone take
   116 of 1200 with the drill and 41 with the laser. An opening sounds like a rock breaking, at 0.4 of its

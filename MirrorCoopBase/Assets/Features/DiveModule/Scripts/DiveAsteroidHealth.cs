@@ -168,6 +168,20 @@ namespace Features.DiveModule {
             ServerDamage(damage);
         }
 
+        // On any peer: what a hit at the point does.
+        public WeaponHitKind HitKindAt(Vector3 point) {
+            if (IsUnbreakable)
+                return WeaponHitKind.None;
+
+            return _veins != null && _veins.IsVeinAt(point) ? WeaponHitKind.WeakSpot : WeaponHitKind.Plain;
+        }
+
+        // On every peer that shows the shot.
+        public void PresentImpact(Vector3 point, Vector3 normal) {
+            if (_veins != null && _veins.IsVeinAt(point))
+                _veins.PlayHit(point, normal);
+        }
+
         // A holder of a weapon that breaks rocks by landing on them: a rock with veins opens its nearest one, any other
         // breaks whole.
         [Server]

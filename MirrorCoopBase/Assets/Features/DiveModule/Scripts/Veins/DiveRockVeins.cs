@@ -93,11 +93,26 @@ namespace Features.DiveModule.Veins {
         public override void OnStopClient() =>
             _veins.Callback -= OnVeinsChanged;
 
+        // On any peer: a hit at the point goes into a closed vein.
+        public bool IsVeinAt(Vector3 point) =>
+            ClosedVeinAt(point) != DiveRockVeinRule.NO_VEIN;
+
+        // The vein spits hot sparks where a shot struck it.
+        public void PlayHit(Vector3 point, Vector3 normal) {
+            if (_configuration.HitEffect == null)
+                return;
+
+            Vector3 up = normal.sqrMagnitude > 0f ? normal : Vector3.up;
+            _vfx.Play(_configuration.HitEffect, point, Quaternion.FromToRotation(Vector3.up, up), _configuration.HitEffectScale);
+        }
+
+        private int ClosedVeinAt(Vector3 point) =>
+            DiveRockVeinRule.ClosedVeinAt(_veins, transform.InverseTransformPoint(point), _configuration.HitReachShare);
+
         // A hit near a closed vein goes into it; false: the hit struck plain stone.
         [Server]
         public bool ServerTryHit(in WeaponHit hit, float damage) {
-            int index = DiveRockVeinRule.ClosedVeinAt(_veins, transform.InverseTransformPoint(hit.Point),
-                _configuration.HitReachShare);
+            int index = ClosedVeinAt(hit.Point);
             if (index == DiveRockVeinRule.NO_VEIN)
                 return false;
 
