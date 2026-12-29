@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Features.DiveModule.Progress;
+using Features.DiveModule.Sectors;
 using Features.ShopModule.Scripts.Configurations;
 using Features.ShopModule.Scripts.Core;
 using NUnit.Framework;
@@ -10,20 +11,22 @@ namespace Features.ShopModule.Editor.Tests {
     // The shop's trees against the levels the crew's experience opens.
     public sealed class ShopStockLevelTests {
         private DiveProgressConfiguration _progress;
+        private int[] _tierExperience;
         private List<ShopTreeDefinition> _trees;
 
-        private int LastTier => _progress.StartTier + _progress.TierExperience.Count;
+        private int LastTier => _progress.StartTier + _tierExperience.Length;
 
         [SetUp]
         public void SetUp() {
             _progress = LoadAll<DiveProgressConfiguration>().Single();
+            _tierExperience = LoadAll<DiveSectorsConfiguration>().Single().TierExperience(1);
             _trees = LoadAll<ShopTreeDefinition>().ToList();
         }
 
         [Test]
         public void EveryLevelNeedsMoreExperienceThanTheOneBefore() {
-            for (int i = 1; i < _progress.TierExperience.Count; i++)
-                Assert.Greater(_progress.TierExperience[i], _progress.TierExperience[i - 1]);
+            for (int i = 1; i < _tierExperience.Length; i++)
+                Assert.Greater(_tierExperience[i], _tierExperience[i - 1]);
         }
 
         [Test]

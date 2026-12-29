@@ -30,3 +30,6 @@ MonoBehaviour:
   - _name: Blueprints
     _typeName: int
     _defaultValue: 
+  - _name: Crew
+    _typeName: int
+    _defaultValue: 

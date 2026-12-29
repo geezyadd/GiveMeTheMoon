@@ -1,0 +1,21 @@
+{
+    "name": "Features.ShopModule.Editor",
+    "rootNamespace": "Features.ShopModule.Editor",
+    "references": [
+        "Features.ShopModule",
+        "Features.DiveModule",
+        "Features.UpgradeModule",
+        "Features.HandWeaponModule"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

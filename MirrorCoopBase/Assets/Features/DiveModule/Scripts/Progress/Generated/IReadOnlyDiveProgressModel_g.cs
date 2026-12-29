@@ -9,12 +9,14 @@ namespace Features.DiveModule.Progress.Generated {
         public int Earned { get; }
         public int Experience { get; }
         public int Blueprints { get; }
+        public int Crew { get; }
         public bool IsAvailable { get; }
 
         public event Action OnOpenTierChanged;
         public event Action OnEarnedChanged;
         public event Action OnExperienceChanged;
         public event Action OnBlueprintsChanged;
+        public event Action OnCrewChanged;
         public event Action OnChanged;
         public event Action OnAvailableChanged;
     }

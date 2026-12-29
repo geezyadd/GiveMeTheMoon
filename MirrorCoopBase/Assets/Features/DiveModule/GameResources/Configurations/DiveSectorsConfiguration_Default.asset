@@ -1,0 +1,256 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d1c5a90e2b84f3c9a6e0d4b8f21c735, type: 3}
+  m_Name: DiveSectorsConfiguration_Default
+  m_EditorClassIdentifier: 
+  _sharePerExtraPlayer: 1
+  _sectors:
+  - _name: 1 Getting the hang of it
+    _distance: {x: 26, y: 55}
+    _moneyPerPlayer: 225
+    _strewnRocks:
+    - _className: Crystal T0
+      _count: {x: 8, y: 10}
+    - _className: Crystal Seed
+      _count: {x: 4, y: 4}
+    _places:
+    - _name: Crumbs
+      _shape: 0
+      _bigRock: 
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 4, y: 6}
+      - _className: Crystal Seed
+        _count: {x: 2, y: 3}
+      - _className: Crystal T1
+        _count: {x: 1, y: 2}
+      _gap: 5
+      _spread: 4
+    - _name: Little nest
+      _shape: 0
+      _bigRock: Crystal T1
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 3, y: 4}
+      - _className: Crystal Seed
+        _count: {x: 2, y: 3}
+      _gap: 5
+      _spread: 4
+    _stock:
+    - _note: Laser
+      _experience: 45
+  - _name: 2 Flying free
+    _distance: {x: 60, y: 115}
+    _moneyPerPlayer: 730
+    _strewnRocks:
+    - _className: Crystal T0
+      _count: {x: 5, y: 7}
+    - _className: Crystal Seed
+      _count: {x: 8, y: 8}
+    - _className: Crystal T1
+      _count: {x: 4, y: 4}
+    _places:
+    - _name: Nest
+      _shape: 0
+      _bigRock: Crystal T2
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 2, y: 4}
+      - _className: Crystal Seed
+        _count: {x: 3, y: 5}
+      - _className: Crystal T1
+        _count: {x: 2, y: 2}
+      _gap: 5
+      _spread: 4
+    - _name: Little bow
+      _shape: 1
+      _bigRock: Crystal T1
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 3, y: 3}
+      - _className: Crystal Seed
+        _count: {x: 3, y: 4}
+      - _className: Crystal T1
+        _count: {x: 2, y: 3}
+      _gap: 6
+      _spread: 8
+    _stock:
+    - _note: Rope 2, drill power 2, radio 2
+      _experience: 85
+    - _note: Bomb
+      _experience: 170
+    - _note: Jetpack 2, pocket 2
+      _experience: 290
+  - _name: 3 Breaking them in heaps
+    _distance: {x: 120, y: 195}
+    _moneyPerPlayer: 1960
+    _strewnRocks:
+    - _className: Crystal Seed
+      _count: {x: 25, y: 25}
+    - _className: Crystal T1
+      _count: {x: 4, y: 4}
+    - _className: Crystal T2
+      _count: {x: 3, y: 3}
+    _places:
+    - _name: Big nest
+      _shape: 0
+      _bigRock: Crystal T3
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 4, y: 6}
+      - _className: Crystal T1
+        _count: {x: 1, y: 1}
+      - _className: Crystal T2
+        _count: {x: 1, y: 2}
+      _gap: 6
+      _spread: 8
+    - _name: Bow of twos
+      _shape: 1
+      _bigRock: Crystal T2
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 4, y: 4}
+      - _className: Crystal T1
+        _count: {x: 2, y: 2}
+      - _className: Crystal T2
+        _count: {x: 1, y: 1}
+      _gap: 6
+      _spread: 8
+    - _name: Guarded giant
+      _shape: 2
+      _bigRock: Crystal T3
+      _rocks:
+      - _className: Crystal T0
+        _count: {x: 3, y: 3}
+      - _className: Crystal T1
+        _count: {x: 2, y: 2}
+      - _className: Crystal Seed
+        _count: {x: 4, y: 6}
+      _gap: 6
+      _spread: 8
+    _stock:
+    - _note: Rope 3, air 3, drill power 3, radio 3
+      _experience: 430
+    - _note: Black hole
+      _experience: 600
+    - _note: Bomb upgrades 1, jetpack 3
+      _experience: 800
+    - _note: Collector drone
+      _experience: 1050
+  - _name: 4 They work for me
+    _distance: {x: 200, y: 295}
+    _moneyPerPlayer: 3150
+    _strewnRocks:
+    - _className: Crystal Seed
+      _count: {x: 35, y: 35}
+    - _className: Crystal T1
+      _count: {x: 4, y: 4}
+    - _className: Crystal T2
+      _count: {x: 4, y: 4}
+    _places:
+    - _name: Ring
+      _shape: 2
+      _bigRock: Crystal T3
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 4, y: 6}
+      - _className: Crystal T1
+        _count: {x: 1, y: 1}
+      - _className: Crystal T2
+        _count: {x: 2, y: 2}
+      _gap: 7
+      _spread: 13
+    - _name: Bridge
+      _shape: 1
+      _bigRock: Crystal T4
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 2, y: 4}
+      - _className: Crystal T1
+        _count: {x: 1, y: 1}
+      - _className: Crystal T2
+        _count: {x: 2, y: 2}
+      - _className: Crystal T3
+        _count: {x: 1, y: 1}
+      _gap: 6
+      _spread: 14
+    _stock:
+    - _note: Rope 4, air 4
+      _experience: 1250
+    - _note: Ricochet 1, black hole upgrades 1
+      _experience: 1550
+    - _note: Drill drone
+      _experience: 1900
+    - _note: Drone power 1, cargo 1, bomb upgrades 2
+      _experience: 2300
+  - _name: 5 Madness
+    _distance: {x: 305, y: 430}
+    _moneyPerPlayer: 10500
+    _strewnRocks:
+    - _className: Crystal Seed
+      _count: {x: 45, y: 45}
+    - _className: Crystal T2
+      _count: {x: 6, y: 6}
+    - _className: Crystal T3
+      _count: {x: 2, y: 2}
+    _places:
+    - _name: Giant heap
+      _shape: 0
+      _bigRock: Crystal T5
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 4, y: 6}
+      - _className: Crystal T2
+        _count: {x: 1, y: 2}
+      - _className: Crystal T3
+        _count: {x: 1, y: 1}
+      - _className: Crystal T4
+        _count: {x: 1, y: 1}
+      _gap: 8
+      _spread: 12
+    - _name: Long bridge
+      _shape: 1
+      _bigRock: Crystal T4
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 4, y: 6}
+      - _className: Crystal T1
+        _count: {x: 1, y: 1}
+      - _className: Crystal T2
+        _count: {x: 2, y: 2}
+      - _className: Crystal T3
+        _count: {x: 2, y: 2}
+      _gap: 7
+      _spread: 18
+    - _name: Spiral
+      _shape: 3
+      _bigRock: Crystal T5
+      _rocks:
+      - _className: Crystal Seed
+        _count: {x: 6, y: 8}
+      - _className: Crystal T1
+        _count: {x: 2, y: 2}
+      - _className: Crystal T2
+        _count: {x: 3, y: 3}
+      - _className: Crystal T3
+        _count: {x: 2, y: 2}
+      _gap: 8
+      _spread: 12
+    _stock:
+    - _note: Rope 5, air 5, jetpack 4, black hole upgrades 2
+      _experience: 2700
+    - _note: Roped hole
+      _experience: 3300
+    - _note: Ricochet 2, more drones
+      _experience: 4200
+    - _note: Ricochet 3, laser burst, the last drones
+      _experience: 5200

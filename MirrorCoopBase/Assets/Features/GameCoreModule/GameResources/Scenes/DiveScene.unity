@@ -9831,6 +9831,7 @@ MonoBehaviour:
   _path: {fileID: 1629987915}
   _shopArrival: {fileID: 7522582733249441985}
   _islands: {fileID: 1629987937}
+  _progress: {fileID: 1172595660}
   _clearSpaces:
   - {fileID: 475043550}
   - {fileID: 812604118}

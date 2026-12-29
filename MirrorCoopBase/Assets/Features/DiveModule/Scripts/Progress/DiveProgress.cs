@@ -1,6 +1,7 @@
 using System;
 using Features.DebugModule.Contracts;
 using Features.DiveModule.Progress.Generated;
+using Features.DiveModule.Sectors;
 using Features.NetworkModelModule.Scripts;
 using Features.RunLogModule.Contracts;
 using Mirror;
@@ -15,6 +16,7 @@ namespace Features.DiveModule.Progress {
         [SerializeField] private DiveStockTrail _trail;
 
         private DiveProgressConfiguration _configuration;
+        private DiveSectorsConfiguration _sectors;
         private IRunLog _runLog;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private IDebugActionRegistry _debugActions;
@@ -26,14 +28,15 @@ namespace Features.DiveModule.Progress {
 #endif
 
         [Inject]
-        private void InjectDependencies(DiveProgressConfiguration configuration, IRunLog runLog) {
+        private void InjectDependencies(DiveProgressConfiguration configuration, DiveSectorsConfiguration sectors, IRunLog runLog) {
+            _sectors = sectors;
             _configuration = configuration;
             _runLog = runLog;
         }
 
         public override void OnStartServer() {
             base.OnStartServer();
-            ServerSetState(new DiveProgressState { OpenTier = _configuration.StartTier, Earned = 0, Experience = 0, Blueprints = 0 });
+            ServerSetState(new DiveProgressState { OpenTier = _configuration.StartTier, Earned = 0, Experience = 0, Blueprints = 0, Crew = 1 });
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _debugAction = _debugActions.Register(new DebugActionDefinition(DebugSections.UPGRADES, "Give a blueprint",
                 "The crew has found the next blueprint, as if the mini-game was won. Only the host.", () => null,
@@ -57,7 +60,7 @@ namespace Features.DiveModule.Progress {
             int before = state.OpenTier;
             state.Experience += amount;
             state.OpenTier = Mathf.Max(before,
-                DiveExperienceRule.TierAt(_configuration.TierExperience, _configuration.StartTier, state.Experience));
+                DiveExperienceRule.TierAt(_sectors.TierExperience(state.Crew), _configuration.StartTier, state.Experience));
             ServerSetState(state);
             if (state.OpenTier == before)
                 return;

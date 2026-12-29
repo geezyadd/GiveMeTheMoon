@@ -38,7 +38,7 @@ MonoBehaviour:
     _accent: {r: 0.45, g: 0.85, b: 1, a: 1}
     _cell: {x: 1.2, y: 2.6}
     _opensAfter: 00000000
-    _tier: 6
+    _tier: 7
     _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 578a40c3bc8256744a181987bc2fc688, type: 2}
@@ -47,7 +47,7 @@ MonoBehaviour:
     _accent: {r: 0.45, g: 0.85, b: 1, a: 1}
     _cell: {x: 2.4, y: 2.6}
     _opensAfter: 02000000
-    _tier: 9
+    _tier: 10
     _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 578a40c3bc8256744a181987bc2fc688, type: 2}
@@ -56,7 +56,7 @@ MonoBehaviour:
     _accent: {r: 0.45, g: 0.85, b: 1, a: 1}
     _cell: {x: 3.6, y: 2.6}
     _opensAfter: 03000000
-    _tier: 12
+    _tier: 14
     _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 5e4f2f039aa69b14faeb37f517ee5494, type: 2}
@@ -65,7 +65,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.5, b: 0.35, a: 1}
     _cell: {x: 2.4, y: 0.6}
     _opensAfter: 01000000
-    _tier: 8
+    _tier: 9
     _blueprint: 2
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 5e4f2f039aa69b14faeb37f517ee5494, type: 2}
@@ -74,7 +74,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.5, b: 0.35, a: 1}
     _cell: {x: 3.6, y: 1.5}
     _opensAfter: 05000000
-    _tier: 11
+    _tier: 12
     _blueprint: 2
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 5e4f2f039aa69b14faeb37f517ee5494, type: 2}
@@ -83,7 +83,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.5, b: 0.35, a: 1}
     _cell: {x: 4.8, y: 1.5}
     _opensAfter: 06000000
-    _tier: 14
+    _tier: 16
     _blueprint: 2
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: b147ba4489dbba44eaea53772a473177, type: 2}
@@ -92,7 +92,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.5, b: 0.35, a: 1}
     _cell: {x: 3.6, y: 0.6}
     _opensAfter: 05000000
-    _tier: 9
+    _tier: 10
     _blueprint: 2
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: b147ba4489dbba44eaea53772a473177, type: 2}
@@ -101,7 +101,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.5, b: 0.35, a: 1}
     _cell: {x: 4.8, y: 0.6}
     _opensAfter: 08000000
-    _tier: 11
+    _tier: 12
     _blueprint: 2
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: b147ba4489dbba44eaea53772a473177, type: 2}
@@ -110,7 +110,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.5, b: 0.35, a: 1}
     _cell: {x: 6, y: 0.6}
     _opensAfter: 09000000
-    _tier: 13
+    _tier: 15
     _blueprint: 2
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 70ba2600b2698aa409ed993402cedcee, type: 2}
@@ -119,7 +119,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.5, b: 0.35, a: 1}
     _cell: {x: 3.6, y: -0.3}
     _opensAfter: 05000000
-    _tier: 10
+    _tier: 11
     _blueprint: 2
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 70ba2600b2698aa409ed993402cedcee, type: 2}
@@ -128,7 +128,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.5, b: 0.35, a: 1}
     _cell: {x: 4.8, y: -0.3}
     _opensAfter: 0b000000
-    _tier: 12
+    _tier: 14
     _blueprint: 2
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 3201eec1cee98244696e6488461d97c7, type: 2}
@@ -137,7 +137,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.85, b: 0.3, a: 1}
     _cell: {x: 1.2, y: -1.4}
     _opensAfter: 00000000
-    _tier: 7
+    _tier: 8
     _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 3201eec1cee98244696e6488461d97c7, type: 2}
@@ -146,7 +146,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.85, b: 0.3, a: 1}
     _cell: {x: 2.4, y: -1.4}
     _opensAfter: 0d000000
-    _tier: 10
+    _tier: 11
     _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 3201eec1cee98244696e6488461d97c7, type: 2}
@@ -155,7 +155,7 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.85, b: 0.3, a: 1}
     _cell: {x: 3.6, y: -1.4}
     _opensAfter: 0e000000
-    _tier: 13
+    _tier: 15
     _blueprint: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: c5f237637f974cd9a238469dbacd67de, type: 2}

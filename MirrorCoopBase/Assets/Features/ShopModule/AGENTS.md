@@ -43,10 +43,10 @@ catalog instead. What follows describes the ship run's shop.
   `DiveScene`; a dropped drill used to roll under it, where nobody could reach it.
 - **The shop is four trees (four since 2026-12-23, were two; until 2026-12-20 lists):** Tools (the drill, and the binding
   bomb and the black hole as two branches, each splitting into radius and damage; both lead to the roped hole, tier 5), Upgrades (only the player's own: rope,
-  air, pocket, backpack), Automation (`ShopTree_Automation`, the crew's drones, the collectors first (level 6), the drill drones from level 12: from each kind one branch for how good they
+  air, pocket, backpack), Automation (`ShopTree_Automation`, the crew's drones, the collectors first (level 9), the drill drones from level 12: from each kind one branch for how good they
   are, one for how many) Communication (`ShopTree_Communication`, the crew's radio tower)
   and Plane (`ShopTree_Plane`: the junk plane with blueprint 1, the emerald one with blueprint 2, the space ship with blueprint 3, their flight time, boost and rockets by the crew's level). A tab whose nodes all wait for a
-  higher level is not shown until the first of them opens (`ShopTreeDefinition.HasStock`: Automation comes with level 6). A tab with a
+  higher level is not shown until the first of them opens (`ShopTreeDefinition.HasStock`: Automation comes with level 9). A tab with a
   `ShopTreeDefinition` shows nodes instead of rows. `ShopTree_Tools` (Tools tab): the free drill is the root, drill power
   x2 / x4 / x8 its trunk, the drill laser (40) opens after x2, the impact landing (80) after x4, the crusher (150) after x8: upgrades of the one drill since 2026-12-20, were tools of their own. The laser's branch goes on with three ricochet levels and ends, together with drill power x8, in the laser burst (1000, tier 5, since 2026-12-24). `ShopTree_Upgrades`
   (Upgrades tab): the rope, the air, the pocket; the rope and the air are open from the start, the pocket opens after the first tank. A node sells a hand weapon or one level of an upgrade and has an icon, its branch's colour, a cell
@@ -65,9 +65,10 @@ catalog instead. What follows describes the ship run's shop.
     gives such a node the state `Hidden` and the server refuses it like a locked one. A node of a tier above the start one
     blinks (`ShopTreeNodeView` `New Beat`) until the pointer has been on it (`ShopNewStockModel`, local). Tiers now
     (one new toy a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth, tiers named elsewhere are
-    older): 2 laser, 3 backpack, 4 drill power x8, 5 ricochet, 6 collector drone and its cargo, 7 binding bomb, 8 its
-    first upgrades and ricochet 2, 9 rope 200 m and tank 90 s, 10 black hole, 11 its first upgrades and the second collector, 12 drill
-    drone and ricochet 3, 13 the last levels of the rest, 14 laser burst, 15 roped hole. The impact landing and the crusher left
+    older; since 2026-12-29 by the dive's sectors, DiveModule "Sectors"): from the start drill power x2, rope 60 m, air to 40 s, backpack 1, pocket 1,
+    radio 1; 2 laser, 3 rope, drill power and radio 2, 4 binding bomb, 5 backpack and pocket 2, 6 rope, air, drill power and radio 3, 7 black hole,
+    8 the bomb's first upgrades and backpack 3, 9 collector drone, 10 rope and air 4, 11 ricochet and the hole's first upgrades, 12 drill drone, 13 drone power,
+    cargo and the bomb's last upgrades, 14 the last rope, air, backpack and hole upgrades, 15 roped hole, 16 and 17 ricochet 2 and 3, more drones, laser burst. The impact landing and the crusher left
     the tools tree on 2026-12-22. Outside a dive (no progress model) every node is open.
   - The view ignores clicks for `Click Pause Seconds` after one, so a double click does not buy two levels. The open tab's
     tree is in `ShopTreeModel`.
@@ -117,3 +118,7 @@ The shop wallet is the `Wallet` model (`long Balance`). The start value comes fr
 
 ## Tests
 - `Features.ShopModule.Editor.Tests` (incl. `ShopAccessRuleTests`: a flight kiosk is allowed in cruise and in Build, dead and too far still refused; a station kiosk in cruise is refused; `FieldTargetRewardSystemTests`: a pop pays its reward once; `ShopSaleRuleTests`: full price bought here, half (rounded down) elsewhere, nothing for a free module; `ShopWindowScrollTests`: the shipped window with 12 items stacks its rows without overlap, the wheel over a row and the scrollbar scroll the list to the last item, the panel fits the windows canvas, another tab lists only its own items, a crew tab hides the list)
+
+## The balance's summary (2026-12-29, `Scripts/Editor`, assembly `Features.ShopModule.Editor`)
+`DiveSectorsConfigurationEditor` is the inspector of DiveModule's `DiveSectorsConfiguration` (here, because it needs the prices): `SectorBudgetCounter`
+holds each sector's rocks against the goods its steps open.

@@ -37,6 +37,7 @@ namespace Features.RunSaveModule {
             data.Earned = progress.Earned;
             data.Experience = progress.Experience;
             data.Blueprints = progress.Blueprints;
+            data.Crew = progress.Crew;
             for (int i = 0; i < _upgradesModel.Levels.Count; i++)
                 if (_upgradesModel.Levels[i] > 0)
                     data.CrewLevels[_catalog.Upgrades[i].Id] = _upgradesModel.Levels[i];
@@ -50,7 +51,8 @@ namespace Features.RunSaveModule {
                 OpenTier = data.OpenTier,
                 Earned = data.Earned,
                 Experience = data.Experience,
-                Blueprints = data.Blueprints
+                Blueprints = data.Blueprints,
+                Crew = Mathf.Max(data.Crew, 1)
             });
             for (int i = 0; i < _catalog.Upgrades.Count; i++)
                 if (data.CrewLevels.TryGetValue(_catalog.Upgrades[i].Id, out int level))
