@@ -1,5 +1,6 @@
 using Features.DiveModule.Progress;
 using Features.DiveModule.Progress.Generated;
+using Features.DiveModule.Sectors;
 using Features.MvpModule;
 
 namespace Features.DiveModule.UI {
@@ -7,8 +8,11 @@ namespace Features.DiveModule.UI {
     public sealed class DiveExperienceBarPresenter : PresenterBehaviour<DiveExperienceBarViewBase> {
         private readonly IReadOnlyDiveProgressModel _model;
         private readonly DiveProgressConfiguration _configuration;
+        private readonly DiveSectorsConfiguration _sectors;
 
-        public DiveExperienceBarPresenter(IReadOnlyDiveProgressModel model, DiveProgressConfiguration configuration) {
+        public DiveExperienceBarPresenter(IReadOnlyDiveProgressModel model, DiveProgressConfiguration configuration,
+            DiveSectorsConfiguration sectors) {
+            _sectors = sectors;
             _model = model;
             _configuration = configuration;
         }
@@ -29,7 +33,7 @@ namespace Features.DiveModule.UI {
             if (_model.IsAvailable == false)
                 return;
 
-            if (DiveExperienceRule.TryGetNext(_configuration.TierExperience, _configuration.StartTier, _model.OpenTier,
+            if (DiveExperienceRule.TryGetNext(_sectors.TierExperience(_model.Crew), _configuration.StartTier, _model.OpenTier,
                     _model.Experience, out int gained, out int needed))
                 View.SetProgress(_model.OpenTier, gained, needed);
             else

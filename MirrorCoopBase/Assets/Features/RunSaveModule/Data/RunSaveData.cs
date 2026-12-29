@@ -12,6 +12,8 @@ namespace Features.RunSaveModule.Data {
         public int Earned;
         public int Experience;
         public int Blueprints;
+        // How many players the field was laid out for; 0 in a save from before the sectors.
+        public int Crew;
         public Dictionary<string, int> CrewLevels = new();
         public List<RunSavePlayer> Players = new();
         // One per cartridge of the yellow plane, in its order (DioramaCartridgeState).

@@ -23,7 +23,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   off gives the spirals below back).** Why: in the playtest nobody left the platform, about a whole run's crystals lay within 140 m, and
   small-to-big belts looked like a pattern. `DivePlacesLayout` (pure, `Scripts/Places`):
   - A **place kind** is data (`DivePlaceKind`): a shape (`Heap`, `Bow` ending at the big rock, `Ring`, `Spiral` round it), one big rock and
-    other rocks of **mixed sizes**, the gap, its distance from the platform, how many a crew of two gets and how many more each further player adds.
+    other rocks of **mixed sizes**, the gap. How many there are and how far out is up to the sectors since 2026-12-29 ("Sectors" below); the counts and distances named here are the ones from before.
     12 kinds, 70 places for two players, 80 for four, about 1 320 / 1 440 rocks with the greys (and 641 props): **as many of every
     size as the spirals had** (about T0 60, T1 70, T2 110, T3 95, T4 55, T5 25, seeds 330, grey 438) plus the `First crumbs` below, only mixed and moved apart. A first try with
     870 rocks and few big ones looked bare: the big ones fill the space. Rocks of a place are never sorted by size.
@@ -33,7 +33,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
     bridges looked drawn with a ruler.
   - `Near Rocks` / `Near Distance`: 190 props more (was 260), only 26-120 m from the platform, 16 m from one to the
     next: the unbreakable anchors to fly along once the small rocks there are gone.
-  - `Strewn Rocks`: about 40 single crystal rocks anywhere between the places. `DiveFieldGrid` finds the near rocks, a field is laid out in 0.06 to 0.1 s.
+  - `Strewn Rocks` (a sector's since 2026-12-29): single crystal rocks anywhere between the places. `DiveFieldGrid` finds the near rocks, a field is laid out in 0.06 to 0.1 s.
   - **`First crumbs`** (9 heaps at 36-68 m, 2 more per further player): small rocks and T1 with a T2 now and then, for the first upgrades. The crew may
     not buy rope or air first, so what a basic tank and rope reach has to be enough: within 70 m about 110 rocks worth 800, for four 155 worth 1 150.
   - What lies near is worth little on purpose (a rock with all its pieces, two players): under 110 m about 1 750, 110-180 m about 1 900,
@@ -537,6 +537,25 @@ their line), `DiveCrystalPathTests` (the throw
 slows down, the crystal backs off first and ends in the player, ever faster), `CrystalPocketRuleTests` (what fits, what is left after a sale), `DiveCrystalCountModelTests` (the counter grows with the arriving crystals and ends at the pocket), `DiveCrystalPitchClimbTests` (each crystal higher up to the limit, over after a pause), `DiveCrystalBeatTests` (the bounce swings both ways, dies
 down and keeps the volume, the glow is full on the break and at the player).
 
+## Sectors: the balance as belts round the platform (since 2026-12-29, branch `feature/dive-balance`, `Scripts/Sectors`)
+The field is cut into belts from the platform outward, a tool of the balance only: nothing in the game shows a sector, closes it or asks to clear it.
+All of it is in one asset, `DiveSectorsConfiguration_Default`, set for a crew of one:
+- **A sector** (`DiveSector`): from where to where it reaches, `Money Per Player`, its strewn rocks, its kinds of places, its stock steps.
+- **Money, not counts:** `DiveSectorFill` (pure) takes the strewn rocks, then adds the kinds of places in turn until the rocks are worth the
+  sector's money (`DiveRockWorth`: a rock with every piece it falls apart into). A place that overshoots by more than half of itself is left out.
+  Rule for the numbers: the price of the sector's goods and a quarter more, so nobody has to look for the last rock.
+- **Crew:** every player after the first adds `Share Per Extra Player` (1) of the rocks and of the experience the goods need (`CrewFactor`). It is the crew the
+  field was laid out for (`DiveProgress.Crew`, synced, in the saves); **a player who joins later adds neither rocks nor experience yet.**
+  A sector too full for the empty space puts its places closer, at last a little farther out (`DivePlacesLayout`).
+- **Stock steps** (`DiveStockStep`): each is the shop's next tier with the experience since the run began that opens it. What it opens is the shop
+  trees' nodes with that `Tier`; the step's note is only for the reader.
+- **The balance on the inspector** (ShopModule's `DiveSectorsConfigurationEditor`): Count lays the field out three times and shows for 1-4 players each
+  sector's money, rocks, the price of its goods, the spare, and what is earned by each step. Goods for one crew (drones, radio) are counted once;
+  goods that wait for a blueprint are not counted. Yellow: under 10 % or over 50 % spare, or a step the field's experience does not reach.
+- Five sectors now: 26-55 m (225), 60-115 (730), 120-195 (1 960), 200-295 (3 150), 305-430 (10 500). First draft, not played through.
+  Crystal rocks in all: about 500 for one player, 1 950 for four; no place without room.
+- The run log's `field_laid_out` has the money and the experience of each sector.
+
 ## Progress: experience opens the shop, the ship's bar (since 2026-12-22, experience since 2026-12-25)
 The crew's way through a dive, one shared atomic model `DiveProgress` (`OpenTier`, `Earned`, `Experience`; definition
 `NetworkModelModule/GameResources/Definitions/DiveProgress.asset`, code in `Scripts/Progress`), its bridge `DiveProgress` on
@@ -544,10 +563,8 @@ the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_De
 - **Experience, not rock tiers, opens the shop (since 2026-12-25; until then the first broken rock of a tier did, but a
   playtest showed nobody goes for bigger rocks while small ones are left).** Every broken rock, a drone's too, gives the
   crew its size class's `Experience` (`DiveCrystalReward` → `ServerAddExperience`): T0 and Seed 1, T1 4, T2 10, T3 30, T4 80,
-  T5 200, grey ones 0. A run begins at `Start Tier` (1); `Tier Experience` holds the run's whole experience for each next tier
-  (18, 63, 126 ... 2 800: 15 tiers; 70 % of the first numbers 25, 90, 180 ... 4 000 since 2026-12-25: a tester had
-  always bought everything before something new opened, so there was no choice; more players go
-  faster). The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
+  T5 200, grey ones 0. A run begins at `Start Tier` (1); the experience that opens each next tier is in the
+  sectors since 2026-12-29 (first at 45 for one player, was 18: new stock came before the first goods were bought), times the crew. The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
   and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
   `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer: a smoky wisp and a bright wavy core (two
   trails on Vefects' trail textures 04 and 03), a round head and sparks. Since 2026-12-27 it is as big as its way is long

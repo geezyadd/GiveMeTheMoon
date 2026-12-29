@@ -1,15 +1,12 @@
-using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.DiveModule.Progress {
-    // The crew's way through a dive: which tier the shop's stock is open to and the experience that opens the next ones, and how much the trader's ship costs.
+    // The crew's way through a dive: which tier the shop's stock is open to when a run begins, and how much the trader's ship
+    // costs. The experience that opens the next tiers is in the sectors (DiveSectorsConfiguration).
     [CreateAssetMenu(fileName = "DiveProgressConfiguration", menuName = "Configurations/Dive/Dive Progress Configuration")]
     public sealed class DiveProgressConfiguration : ScriptableObject {
         [Tooltip("The shop's stock is open to this tier when a run begins: shop nodes of higher tiers wait for experience.")]
         [SerializeField, Min(0)] private int _startTier = 1;
-        [Tooltip("The crew's whole experience in a run that opens each next tier, from the one after Start Tier on; rising.")]
-        [SerializeField] private int[] _tierExperience = Array.Empty<int>();
         [Tooltip("What the crew has to earn in a run (all crystals sold) for the trader's ship.")]
         [SerializeField, Min(1)] private int _shipGoal = 6000;
         [Header("A new tier opened")]
@@ -31,7 +28,6 @@ namespace Features.DiveModule.Progress {
         [SerializeField, Range(0.05f, 1f)] private float _trailLeastSize = 0.22f;
 
         public int StartTier => _startTier;
-        public IReadOnlyList<int> TierExperience => _tierExperience;
         public int ShipGoal => _shipGoal;
         public string NoticeTitle => _noticeTitle;
         public string NoticeSubtitle => _noticeSubtitle;

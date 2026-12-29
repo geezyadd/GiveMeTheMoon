@@ -140,6 +140,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3e9f0b6c51d74a28b7c4d2e8a90f1163
+    m_Address: DiveSectorsConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5216c8b67f99e934f877680a6040c3d7
     m_Address: PlaneConfiguration_Default
     m_ReadOnly: 0

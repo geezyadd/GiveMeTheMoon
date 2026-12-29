@@ -10,9 +10,10 @@ namespace Features.DiveModule.Progress.Generated {
         public int Earned;
         public int Experience;
         public int Blueprints;
+        public int Crew;
 
         public bool Equals(DiveProgressState other) {
-            return EqualityComparer<int>.Default.Equals(OpenTier, other.OpenTier) && EqualityComparer<int>.Default.Equals(Earned, other.Earned) && EqualityComparer<int>.Default.Equals(Experience, other.Experience) && EqualityComparer<int>.Default.Equals(Blueprints, other.Blueprints);
+            return EqualityComparer<int>.Default.Equals(OpenTier, other.OpenTier) && EqualityComparer<int>.Default.Equals(Earned, other.Earned) && EqualityComparer<int>.Default.Equals(Experience, other.Experience) && EqualityComparer<int>.Default.Equals(Blueprints, other.Blueprints) && EqualityComparer<int>.Default.Equals(Crew, other.Crew);
         }
 
         public override bool Equals(object obj) =>
@@ -24,6 +25,7 @@ namespace Features.DiveModule.Progress.Generated {
             hash.Add(Earned);
             hash.Add(Experience);
             hash.Add(Blueprints);
+            hash.Add(Crew);
             return hash.ToHashCode();
         }
     }

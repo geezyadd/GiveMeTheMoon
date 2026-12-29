@@ -3,6 +3,8 @@ using Features.DiveModule.Continuation;
 using Features.DiveModule.FarRocks;
 using Features.DiveModule.Places;
 using Features.DiveModule.Planet;
+using Features.DiveModule.Progress;
+using Features.DiveModule.Sectors;
 using Features.DiveModule.ShopArrival;
 using Features.RunLogModule.Contracts;
 using Mirror;
@@ -23,6 +25,7 @@ namespace Features.DiveModule {
         [SerializeField] private DiveRockPath _path;
         [SerializeField] private DiveShopArrival _shopArrival;
         [SerializeField] private DiveAirIslands _islands;
+        [SerializeField] private DiveProgress _progress;
         [Tooltip("The places of other things in the field.")]
         [SerializeField] private DiveClearSpace[] _clearSpaces;
 
@@ -30,12 +33,14 @@ namespace Features.DiveModule {
         private readonly DivePlacesLayout _placesLayout = new();
         private IRunLog _runLog;
         private DiveAsteroidFieldConfiguration _configuration;
+        private DiveSectorsConfiguration _sectors;
         private DiveContinuationModel _continuation;
         private bool _isLaidOut;
 
         [Inject]
         private void InjectDependencies(DiveAsteroidFieldConfiguration configuration, DiveFieldPlaceModel place, IRunLog runLog,
-            DiveContinuationModel continuation) {
+            DiveContinuationModel continuation, DiveSectorsConfiguration sectors) {
+            _sectors = sectors;
             _continuation = continuation;
             _runLog = runLog;
             _configuration = configuration;
@@ -72,10 +77,11 @@ namespace Features.DiveModule {
         private List<DiveAsteroidPlacement> LayPlacesOut() {
             int seed = _configuration.Places.IsNewEveryRun ? Random.Range(0, int.MaxValue) : _configuration.Seed;
             int players = NetworkServer.connections.Count;
-            DivePlacesResult result = _placesLayout.Build(_configuration, transform.position, _spawner.ShapeCount, seed,
-                players, IsFree);
+            DivePlacesResult result = _placesLayout.Build(_configuration, _sectors, transform.position, _spawner.ShapeCount,
+                seed, players, IsFree);
+            _progress.ServerSetCrew(players);
             _islands.ServerSpawn(result.Islands);
-            _runLog.Write("field_laid_out", $"seed={seed} players={players} places={result.PlaceCount} no_room={result.PlacesWithNoRoom} islands={result.Islands.Count} rocks={result.Rocks.Count}");
+            _runLog.Write("field_laid_out", $"seed={seed} players={players} places={result.PlaceCount} no_room={result.PlacesWithNoRoom} islands={result.Islands.Count} rocks={result.Rocks.Count} sector_money={string.Join("/", result.SectorMoney)} sector_experience={string.Join("/", result.SectorExperience)}");
             return result.Rocks;
         }
 
