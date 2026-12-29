@@ -9,13 +9,13 @@ using Zenject;
 namespace Features.OxygenModule.Scripts {
     // Server: every living player's air runs down while there is none around them and fills up where there is: inside a
     // bubble of air, or on a platform that has no bubble (AirZones);
-    // a player with an empty tank takes suffocation damage every tick until they die or get back; with a crewmate to help
-    // they faint first (FaintService). Air is spent only
+    // a player with an empty tank holds on for the grace seconds, whatever their health, and dies unless they reach air; with
+    // a crewmate to help they faint first (FaintService). Air is spent only
     // where the dead come back by themselves (the dive), not in the lobby.
     public sealed class OxygenSystem : IInitializable, IDisposable, ITickable {
         private sealed class Breather {
             public PlayerOxygen Oxygen;
-            public float SuffocationTimer;
+            public float NoAirSeconds;
             public float FaintedSeconds;
         }
 
@@ -61,7 +61,7 @@ namespace Features.OxygenModule.Scripts {
 
             // Who comes back breathes from a full tank.
             if (body.Damageable.IsDead) {
-                breather.SuffocationTimer = 0f;
+                breather.NoAirSeconds = 0f;
                 breather.Oxygen.ServerSetOxygen(breather.Oxygen.ServerSizeTank());
                 return;
             }
@@ -83,22 +83,18 @@ namespace Features.OxygenModule.Scripts {
 
         private void Suffocate(PlayerLifeBody body, Breather breather, float oxygen, float deltaTime) {
             if (OxygenRule.IsEmpty(oxygen) == false) {
-                breather.SuffocationTimer = 0f;
+                breather.NoAirSeconds = 0f;
                 return;
             }
 
-            breather.SuffocationTimer += deltaTime;
-            if (breather.SuffocationTimer < _configuration.SuffocationTickSeconds)
+            breather.NoAirSeconds += deltaTime;
+            if (breather.NoAirSeconds < _configuration.GraceSeconds)
                 return;
 
-            breather.SuffocationTimer -= _configuration.SuffocationTickSeconds;
-            if (body.Damageable.Health <= _configuration.SuffocationDamage && _faint.ServerTryFaint(body)) {
-                breather.FaintedSeconds = 0f;
-                breather.SuffocationTimer = 0f;
-                return;
-            }
-
-            body.Damageable.ServerApplyDamage(new DamageInfo(_configuration.SuffocationDamage, DamageType.Suffocation));
+            breather.NoAirSeconds = 0f;
+            breather.FaintedSeconds = 0f;
+            if (_faint.ServerTryFaint(body) == false)
+                body.Damageable.ServerKill(DamageType.Suffocation);
         }
 
         private Breather GetBreather(PlayerLifeBody body) {

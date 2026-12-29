@@ -15,8 +15,7 @@ MonoBehaviour:
   _tankUpgrade: {fileID: 11400000, guid: 425bb3ea419158043b5a8927e95b3db7, type: 2}
   _spendsAir: 1
   _refillSeconds: 3
-  _suffocationDamage: 20
-  _suffocationTickSeconds: 1
+  _graceSeconds: 3
   _lowShare: 0.3
   _firstFlightSeconds: 150
   _faintSeconds: 15
