@@ -75,7 +75,8 @@ namespace Features.DiveModule.FarRocks {
         private bool CanBreak(in DiveFarRock rock, float maxHealth) {
             DiveAsteroidSizeClass sizeClass = _configuration.SizeClasses[rock.SizeClassIndex];
             return sizeClass.IsUnbreakable == false
-                && DiveAsteroidHealthRule.MaxHealth(sizeClass, rock.Size, _configuration.HealthPerMeter) <= maxHealth;
+                && DiveAsteroidHealthRule.MaxHealth(sizeClass, rock.Size, _configuration.HealthPerMeter,
+                    rock.VeinVariant == DiveAsteroidPlacement.NO_VEINS) <= maxHealth;
         }
 
         private static bool IsWithin(Vector3 point, Vector3 center, float radius) =>

@@ -340,6 +340,7 @@ MonoBehaviour:
   _crackJumpRush: 0.75
   _crackJumpFlash: 1
   _crackJumpFlashSeconds: 0.25
+  _pushedDriftDamping: 1.2
   _breakFlash: {fileID: 11400000, guid: 48b8232b5f1530449a406dbaba6d1ed2, type: 2}
   _breakFlashScalePerMeter: 0.3
   _breakSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
@@ -428,6 +429,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 15
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -446,6 +448,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 30
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -464,6 +467,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 45
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -482,6 +486,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 15
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 2
@@ -500,6 +505,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 200
+    _healthWithoutVeins: 50
     _shardClassName: Crystal T0
     _shardCount: 2
     _crystalCount: 3
@@ -518,6 +524,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 450
+    _healthWithoutVeins: 112
     _shardClassName: Crystal T1
     _shardCount: 2
     _crystalCount: 4
@@ -536,6 +543,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 1200
+    _healthWithoutVeins: 300
     _shardClassName: Crystal T2
     _shardCount: 2
     _crystalCount: 5
@@ -554,6 +562,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 3000
+    _healthWithoutVeins: 750
     _shardClassName: Crystal T3
     _shardCount: 2
     _crystalCount: 6
@@ -572,6 +581,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 7000
+    _healthWithoutVeins: 1750
     _shardClassName: Crystal T4
     _shardCount: 2
     _crystalCount: 8
@@ -590,6 +600,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 15
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 2
@@ -608,6 +619,7 @@ MonoBehaviour:
     _driftLinearDamping: 5
     _driftAngularDamping: 10
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -626,6 +638,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 1.5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -644,6 +657,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 1.5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -662,6 +676,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -680,6 +695,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -698,6 +714,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -716,6 +733,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -734,6 +752,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -752,6 +771,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -770,6 +790,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -788,6 +809,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -806,6 +828,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -824,6 +847,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -842,6 +866,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -860,6 +885,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -878,6 +904,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -896,6 +923,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -914,6 +942,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -932,6 +961,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -950,6 +980,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -968,6 +999,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -986,6 +1018,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0
@@ -1004,6 +1037,7 @@ MonoBehaviour:
     _driftLinearDamping: 1.2
     _driftAngularDamping: 5
     _health: 0
+    _healthWithoutVeins: 0
     _shardClassName: 
     _shardCount: 0
     _crystalCount: 0

@@ -472,6 +472,10 @@ faster than its plain stone; its light grows as it is drilled; an open vein burs
 rock's health with it, the last one breaks the rock. The glowing orange marks of the first version are gone (2026-12-20).
 - `DiveRockVeins` (on the T1-T5 prefabs, synced list of `DiveRockVein`): at the spawn the server picks spots (one of 4 layouts) among
   those baked into the prefab, far from each other (`DiveRockVeinRule.PickSpots`); a hit within `Hit Reach Share` (0.25) is the vein's.
+- **Only a whole rock of the field has veins (since 2026-12-29):** what a broken rock falls apart into has none, whatever its tier (`DiveAsteroidPlacement.NO_VEINS`, given by
+  `DiveAsteroidBreakup`; kept when the piece turns into a far rock and in a save). Such a piece has a health of its own, `Health Without Veins` of its size class (T1 50, T2 112, T3 300, T4 750, T5 1750:
+  a quarter of `Health`, about what opening its veins took; 0 = the same `Health`), takes the laser's full damage and breaks whole on a fast landing with the impact upgrade. A drill drone
+  picks rocks by health, so it takes on pieces a tier higher than before. The numbers are for the game designer to set.
 - `DiveRockVeinLight`: follows the veins' health and gives them to `DiveGeologyRockSkin`; `Light` 1 untouched to 2 about to open.
 - **The drill's upgrades**: the laser reaches 25 m and does 0.35 of the damage to plain stone (`WeaponDefinition` `Beam Plain
   Damage Share`, every rock); a fast landing with the impact upgrade opens the nearest vein instead of the whole rock, a rock without veins
@@ -480,7 +484,7 @@ rock's health with it, the last one breaks the rock. The glowing orange marks of
 - Checked on the host with damage 4: a T3's vein opens in 2.6 s with the drill and with the laser from 18 m; 3 s on its stone take
   116 of 1200 with the drill and 41 with the laser. An opening sounds like a rock breaking, at 0.4 of its
   volume (`Open Sound`, `Open Sound Volume`, since 2026-12-21; the last one is silent, the rock's own break sounds then). Two players unchecked.
-Tests: `DiveRockVeinRuleTests`.
+Tests: `DiveRockVeinRuleTests`, `DiveRockWithoutVeinsTests`.
 
 ## The planet stage (2026-12-19, a test stand)
 `DivePlanet` (`GameResources/Planet`, the ocean planet, 900 m across in the scene) stands in the middle of `DiveScene`, 1.6 km

@@ -15,6 +15,13 @@ namespace Features.DiveModule {
         public static float MaxHealth(in DiveAsteroidSizeClass sizeClass, float size, float healthPerMeter) =>
             sizeClass.Health > 0f ? sizeClass.Health : MaxHealth(size, healthPerMeter);
 
+        // The same for a rock that may have come without the veins its kind has.
+        public static float MaxHealth(in DiveAsteroidSizeClass sizeClass, float size, float healthPerMeter,
+            bool isWithoutVeins) =>
+            isWithoutVeins && sizeClass.HealthWithoutVeins > 0f
+                ? sizeClass.HealthWithoutVeins
+                : MaxHealth(sizeClass, size, healthPerMeter);
+
         public static float AfterHit(float health, float damage) =>
             Mathf.Max(health - Mathf.Max(damage, 0f), 0f);
 

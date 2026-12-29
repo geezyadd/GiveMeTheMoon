@@ -27,6 +27,8 @@ namespace Features.DiveModule {
         [Tooltip("The health of every rock of this kind, whatever its width. The drill does 10 a second (10 bites " +
             "of 1) before its upgrades, so 30 breaks in 3 s of drilling. 0: by width (the field's Health Per Meter).")]
         [SerializeField, Min(0f)] private float _health;
+        [Tooltip("The health of a rock of this kind that fell out of a bigger one: it has no veins to break it by. 0: the same Health.")]
+        [SerializeField, Min(0f)] private float _healthWithoutVeins;
         [Tooltip("The name of the kind a broken rock falls apart into; empty: it leaves no smaller rocks.")]
         [SerializeField] private string _shardClassName;
         [Tooltip("How many smaller rocks a broken rock falls apart into.")]
@@ -38,7 +40,7 @@ namespace Features.DiveModule {
         [Tooltip("What the trader pays for one crystal out of this rock.")]
         [SerializeField, Min(0)] private int _crystalPrice;
 
-        [Tooltip("How many veins glow on the rock: hitting one breaks it much faster (DiveRockVeinConfiguration). 0: none.")]
+        [Tooltip("How many veins glow on the rock, unless it fell out of a bigger one: hitting one breaks it much faster (DiveRockVeinConfiguration). 0: none.")]
         [SerializeField, Min(0)] private int _veinCount;
         [Tooltip("What the crew learns from breaking one: experience opens the shop's stock (DiveProgress).")]
         [SerializeField, Min(0)] private int _experience;
@@ -68,6 +70,7 @@ namespace Features.DiveModule {
             _driftLinearDamping = driftLinearDamping;
             _driftAngularDamping = driftAngularDamping;
             _health = 0f;
+            _healthWithoutVeins = 0f;
             _shardClassName = string.Empty;
             _shardCount = 0;
             _crystalCount = 0;
@@ -88,6 +91,7 @@ namespace Features.DiveModule {
         public float DriftLinearDamping => _driftLinearDamping;
         public float DriftAngularDamping => _driftAngularDamping;
         public float Health => _health;
+        public float HealthWithoutVeins => _healthWithoutVeins;
         public string ShardClassName => _shardClassName;
         public int ShardCount => _shardCount;
         public int CrystalCount => _crystalCount;

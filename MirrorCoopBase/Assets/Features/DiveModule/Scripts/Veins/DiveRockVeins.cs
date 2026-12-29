@@ -11,7 +11,7 @@ using Zenject;
 namespace Features.DiveModule.Veins {
     // A big rock's veins: hot cracks in its bare stone, where it breaks much faster than anywhere else. The server picks them
     // among the spots baked into the prefab at the spawn and takes the hits near one; an open vein takes its share of the
-    // rock's health with it, so the last one breaks the rock. Synced; DiveRockVeinLight shows them on every peer.
+    // rock's health with it, so the last one breaks the rock. A piece of a broken rock has none. Synced; DiveRockVeinLight shows them on every peer.
     public sealed class DiveRockVeins : NetworkBehaviour {
         // A rock's veins lie in one of so many layouts, so the far rocks of a kind can be drawn in a few goes.
         public const int VARIANT_COUNT = 4;
@@ -28,10 +28,13 @@ namespace Features.DiveModule.Veins {
         private IVfxService _vfx;
         private IRunLog _runLog;
         private IAudioService _audio;
-        private int _variant = DiveAsteroidPlacement.ANY_VEINS;
+        // Synced, for every peer counts the rock's health by whether it has veins.
+        [SyncVar] private int _variant = DiveAsteroidPlacement.ANY_VEINS;
 
         // Server: which layout the veins lie in.
         public int ServerVariant => _variant;
+        // The rock came without veins, though its kind has them.
+        public bool IsWithoutVeins => _variant == DiveAsteroidPlacement.NO_VEINS;
         public int Count => _veins.Count;
         public int OpenCount => DiveRockVeinRule.CountOpen(_veins);
         public DiveRockVein this[int index] => _veins[index];
@@ -63,9 +66,12 @@ namespace Features.DiveModule.Veins {
             _light.Draws(renderer);
 
         // Asked of the prefab too, for a rock with no object.
-        public void PickSpots(in DiveAsteroidSizeClass sizeClass, int variant, List<Vector3> spots) =>
-            DiveRockVeinRule.PickSpots(_stoneSpots, Mathf.Min(sizeClass.VeinCount, DiveGeologyRockSkin.MAX_VEINS),
-                (variant + 0.5f) / VARIANT_COUNT, spots);
+        public void PickSpots(in DiveAsteroidSizeClass sizeClass, int variant, List<Vector3> spots) {
+            int count = variant == DiveAsteroidPlacement.NO_VEINS
+                ? 0
+                : Mathf.Min(sizeClass.VeinCount, DiveGeologyRockSkin.MAX_VEINS);
+            DiveRockVeinRule.PickSpots(_stoneSpots, count, (variant + 0.5f) / VARIANT_COUNT, spots);
+        }
 
         public override void OnStartServer() {
             if (_variant == DiveAsteroidPlacement.ANY_VEINS)

@@ -4,8 +4,8 @@ using Zenject;
 using Random = UnityEngine.Random;
 
 namespace Features.DiveModule {
-    // The smaller rocks a broken rock falls apart into, by its size class, on the server: they start a little
-    // inside each other, are pushed apart and keep the speed the rock had. Its crystals are DiveCrystalBurst's.
+    // The smaller rocks a broken rock falls apart into, by its size class, on the server: they have no
+    // veins whatever their kind, start a little inside each other, are pushed apart and keep the speed the rock had. Its crystals are DiveCrystalBurst's.
     public sealed class DiveAsteroidBreakup : MonoBehaviour {
         [SerializeField] private DiveAsteroidSpawner _spawner;
 
@@ -45,7 +45,7 @@ namespace Features.DiveModule {
                 float distance = DiveAsteroidBreakupLayout.ShardDistance(size, sizeClass.ShardCount,
                     _configuration.ShardOverlap);
                 Rigidbody body = _spawner.ServerSpawn(new DiveAsteroidPlacement(centre + outward * distance, size,
-                    Random.rotationUniform, Random.Range(0, int.MaxValue), shardClass));
+                    Random.rotationUniform, Random.Range(0, int.MaxValue), shardClass, DiveAsteroidPlacement.NO_VEINS));
                 if (body != null)
                     Launch(body, drift + outward * _configuration.ShardSpeed);
             }

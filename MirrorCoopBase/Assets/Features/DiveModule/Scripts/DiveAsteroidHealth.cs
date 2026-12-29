@@ -61,6 +61,8 @@ namespace Features.DiveModule {
         public DiveAsteroid Asteroid => _asteroid;
         public Sync.DiveRockSync Sync => _rest.Sync;
         public int VeinVariant => _veins != null ? _veins.ServerVariant : 0;
+        // A piece of a broken rock, of a kind that has veins otherwise.
+        private bool IsWithoutVeins => _veins != null && _veins.IsWithoutVeins;
         // Nothing hit it yet: it is as whole as when it was made.
         public bool IsUntouched =>
             _health >= MaxHealth && _crackList.Count == 0 && (_veins == null || _veins.IsUntouched);
@@ -76,7 +78,7 @@ namespace Features.DiveModule {
         public float BreakSparksScalePerMeter => _configuration.BreakSparksScalePerMeter;
         public float MaxHealth =>
             _asteroid != null && _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass)
-                ? DiveAsteroidHealthRule.MaxHealth(sizeClass, transform.localScale.x, _configuration.HealthPerMeter)
+                ? DiveAsteroidHealthRule.MaxHealth(sizeClass, transform.localScale.x, _configuration.HealthPerMeter, IsWithoutVeins)
                 : DiveAsteroidHealthRule.MaxHealth(transform.localScale.x, _configuration.HealthPerMeter);
 
         [Inject]
@@ -158,7 +160,9 @@ namespace Features.DiveModule {
                 return;
             }
 
-            damage *= hit.PlainDamageShare;
+            // With no veins to look for, its stone takes the whole hit.
+            if (IsWithoutVeins == false)
+                damage *= hit.PlainDamageShare;
             if (IsAlive)
                 ServerCrack(transform.InverseTransformPoint(hit.Point), damage);
             ServerDamage(damage);
