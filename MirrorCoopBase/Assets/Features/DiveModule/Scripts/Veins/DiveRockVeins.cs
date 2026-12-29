@@ -10,8 +10,9 @@ using Zenject;
 
 namespace Features.DiveModule.Veins {
     // A big rock's veins: hot cracks in its bare stone, where it breaks much faster than anywhere else. The server picks them
-    // among the spots baked into the prefab at the spawn and takes the hits near one; an open vein takes its share of the
-    // rock's health with it, so the last one breaks the rock. A piece of a broken rock has none. Synced; DiveRockVeinLight shows them on every peer.
+    // among the spots baked into the prefab at the spawn and takes the hits near one: each does more damage to the rock
+    // until the vein is used up and open, plain stone from then on. A piece of a broken rock has none. Synced; DiveRockVeinLight
+    // shows them on every peer.
     public sealed class DiveRockVeins : NetworkBehaviour {
         // A rock's veins lie in one of so many layouts, so the far rocks of a kind can be drawn in a few goes.
         public const int VARIANT_COUNT = 4;
@@ -28,6 +29,8 @@ namespace Features.DiveModule.Veins {
         private IVfxService _vfx;
         private IRunLog _runLog;
         private IAudioService _audio;
+        // Server: what the rock will have after the hit that changes a vein now.
+        private float _rockHealthAfterHit;
         // Synced, for every peer counts the rock's health by whether it has veins.
         [SyncVar] private int _variant = DiveAsteroidPlacement.ANY_VEINS;
 
@@ -38,6 +41,10 @@ namespace Features.DiveModule.Veins {
         public int Count => _veins.Count;
         public int OpenCount => DiveRockVeinRule.CountOpen(_veins);
         public DiveRockVein this[int index] => _veins[index];
+        private float VeinHealth =>
+            _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) ? sizeClass.VeinHealth : 0f;
+        private float VeinDamage =>
+            _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) ? sizeClass.VeinDamage : 0f;
 
         public bool IsUntouched {
             get {
@@ -93,43 +100,46 @@ namespace Features.DiveModule.Veins {
         public override void OnStopClient() =>
             _veins.Callback -= OnVeinsChanged;
 
-        // A hit near a closed vein goes into it; false: the hit struck plain stone.
+        // A hit near a closed vein does the vein's damage to the rock at once and uses the vein up; what it has beyond that is
+        // left for the plain stone. False: the hit struck plain stone.
         [Server]
-        public bool ServerTryHit(in WeaponHit hit, float damage) {
+        public bool ServerTryHit(in WeaponHit hit, float damage, out float damageLeft) {
+            damageLeft = damage;
             int index = DiveRockVeinRule.ClosedVeinAt(_veins, transform.InverseTransformPoint(hit.Point),
                 _configuration.HitReachShare);
             if (index == DiveRockVeinRule.NO_VEIN)
                 return false;
 
-            DiveRockVein vein = _veins[index];
-            float health = DiveRockVeinRule.Health(_health.MaxHealth, _veins.Count, _configuration.DamageMultiplier);
-            float left = Mathf.Max(0f, vein.HealthShare - damage / Mathf.Max(health, 0.0001f));
-            ServerSetHealth(index, left);
+            DiveRockVeinStrike strike = DiveRockVeinRule.Strike(_veins[index].HealthShare, damage, VeinHealth, VeinDamage);
+            damageLeft = strike.DamageLeft;
+            ServerStrike(index, strike, damageLeft * hit.PlainDamageShare);
             return true;
         }
 
-        // Opens the closed vein nearest to the point at once, whatever health it has; false: none is left.
+        // Opens the closed vein nearest to the point at once, with the damage it had left; false: none is left.
         [Server]
         public bool ServerOpenNearest(Vector3 point) {
             int index = DiveRockVeinRule.ClosedVeinAt(_veins, transform.InverseTransformPoint(point), float.MaxValue);
             if (index == DiveRockVeinRule.NO_VEIN)
                 return false;
 
-            ServerSetHealth(index, 0f);
+            ServerStrike(index, DiveRockVeinRule.Strike(_veins[index].HealthShare, float.MaxValue, VeinHealth, VeinDamage), 0f);
             return true;
         }
 
-        private void ServerSetHealth(int index, float healthShare) {
-            DiveRockVein vein = _veins[index];
-            _veins[index] = new DiveRockVein(vein.LocalPoint, healthShare);
-            if (healthShare > 0f)
-                return;
+        private void ServerStrike(int index, in DiveRockVeinStrike strike, float plainDamage) {
+            _rockHealthAfterHit = DiveAsteroidHealthRule.AfterHit(_health.Health, strike.RockDamage + plainDamage);
+            _veins[index] = new DiveRockVein(_veins[index].LocalPoint, strike.HealthShare);
+            if (_veins[index].IsOpen)
+                ServerReportOpened();
+            _health.ServerDamage(strike.RockDamage);
+        }
 
+        private void ServerReportOpened() {
             int open = OpenCount;
             _runLog.Write("vein_opened", _health.ServerLastShooter,
                 $"tool={_health.ServerLastWeaponId} open={open} of={_veins.Count} rock_size={transform.localScale.x:0}");
             _runLog.Count("veins", _health.ServerLastShooter);
-            _health.ServerDamage(open == _veins.Count ? _health.Health : _health.MaxHealth / _veins.Count);
         }
 
         private void OnVeinsChanged(SyncList<DiveRockVein>.Operation operation, int index, DiveRockVein previous,
@@ -143,8 +153,10 @@ namespace Features.DiveModule.Veins {
         }
 
         private void PlayOpening(Vector3 point, Vector3 outOfRock) {
-            // The last vein breaks the rock, which has the same sound at full volume.
-            if (OpenCount < _veins.Count)
+            // A vein that breaks the rock is silent: the rock has the same sound at full volume. On the server the hit's
+            // damage comes right after this.
+            float rockHealth = isServer ? _rockHealthAfterHit : _health.Health;
+            if (rockHealth > 0f)
                 _audio.PlayOneShot(_configuration.OpenSound, point, _configuration.OpenSoundVolume);
 
             float size = transform.lossyScale.x * _configuration.OpenEffectShare;

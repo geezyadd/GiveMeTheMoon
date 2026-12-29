@@ -3,6 +3,8 @@ using UnityEngine;
 namespace Features.DiveModule {
     // How much health an asteroid of a size has, what a hit leaves of it and how dark the damage shows it.
     public static class DiveAsteroidHealthRule {
+        private const float ROUNDING = 0.05f;
+
         // How much a rock glows at this damage: 0 up to the start, then softly to 1 at the break. The light and the
         // shine sound both take it.
         public static float Glow(float damage, float startDamage) =>
@@ -22,8 +24,11 @@ namespace Features.DiveModule {
                 ? sizeClass.HealthWithoutVeins
                 : MaxHealth(sizeClass, size, healthPerMeter);
 
-        public static float AfterHit(float health, float damage) =>
-            Mathf.Max(health - Mathf.Max(damage, 0f), 0f);
+        // Less than ROUNDING left is only a rounding of many small hits: the rock is broken.
+        public static float AfterHit(float health, float damage) {
+            float left = health - Mathf.Max(damage, 0f);
+            return left < ROUNDING ? 0f : left;
+        }
 
         // 0 for a whole rock, 1 for one with no health left.
         public static float Damage(float health, float maxHealth) =>

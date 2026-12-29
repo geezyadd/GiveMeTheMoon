@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e462363df6a18b44c8b1a3b4e59273cb, type: 3}
   m_Name: DiveRockVeinConfiguration_Default
   m_EditorClassIdentifier: 
-  _damageMultiplier: 4
   _hitReachShare: 0.25
   _light: {x: 1, y: 2}
   _lightSpeed: 4

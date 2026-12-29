@@ -42,6 +42,10 @@ namespace Features.DiveModule {
 
         [Tooltip("How many veins glow on the rock, unless it fell out of a bigger one: hitting one breaks it much faster (DiveRockVeinConfiguration). 0: none.")]
         [SerializeField, Min(0)] private int _veinCount;
+        [Tooltip("The health of one vein: this much damage uses it up and opens it, and hits there are plain ones from then on. The drill does 10 a second before its upgrades.")]
+        [SerializeField, Min(0f)] private float _veinHealth;
+        [Tooltip("The damage the rock takes while one vein is drilled open, spread evenly over Vein Health: each hit does this / Vein Health times its own damage. If all the veins together do less than Health, the rest is broken on the plain stone.")]
+        [SerializeField, Min(0f)] private float _veinDamage;
         [Tooltip("What the crew learns from breaking one: experience opens the shop's stock (DiveProgress).")]
         [SerializeField, Min(0)] private int _experience;
         [Tooltip("A grey anchor nothing breaks: it only hangs there for the rope (field's Unbreakable Color).")]
@@ -77,6 +81,8 @@ namespace Features.DiveModule {
             _crystalLength = Vector2.zero;
             _crystalPrice = 0;
             _veinCount = 0;
+            _veinHealth = 0f;
+            _veinDamage = 0f;
             _experience = 0;
             _isUnbreakable = false;
         }
@@ -98,6 +104,8 @@ namespace Features.DiveModule {
         public Vector2 CrystalLength => _crystalLength;
         public int CrystalPrice => _crystalPrice;
         public int VeinCount => _veinCount;
+        public float VeinHealth => _veinHealth;
+        public float VeinDamage => _veinDamage;
         public int Experience => _experience;
         public bool IsUnbreakable => _isUnbreakable;
     }

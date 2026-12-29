@@ -2,9 +2,11 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.DiveModule.Veins {
-    // Where a rock's veins lie, which one a hit strikes and how much health one has.
+    // Where a rock's veins lie, which one a hit strikes, what the hit does and how many are open.
     public static class DiveRockVeinRule {
         public const int NO_VEIN = -1;
+        // Less health than this is only a rounding of the sums: the vein is open.
+        private const float ROUNDING = 0.001f;
 
         // Where the veins are, out of the spots they can lie on: each as far from the others as can be, so some are seen from
         // any side. The first one is picked by the roll (0 to 1).
@@ -47,6 +49,15 @@ namespace Features.DiveModule.Veins {
             return nearest;
         }
 
+        // A hit on a closed vein: every point of the vein's health it takes does the vein's damage to the rock at once, spread
+        // evenly over that health. What the hit has beyond the vein's health is left for the plain stone.
+        public static DiveRockVeinStrike Strike(float healthShare, float damage, float veinHealth, float veinDamage) {
+            float health = Mathf.Max(healthShare * veinHealth, 0f);
+            float taken = Mathf.Clamp(damage, 0f, health);
+            float share = health - taken < ROUNDING ? 0f : (health - taken) / veinHealth;
+            return new DiveRockVeinStrike(share, (healthShare - share) * veinDamage, Mathf.Max(damage - taken, 0f));
+        }
+
         public static int CountOpen(IReadOnlyList<DiveRockVein> veins) {
             int open = 0;
             for (int i = 0; i < veins.Count; i++) {
@@ -55,9 +66,5 @@ namespace Features.DiveModule.Veins {
             }
             return open;
         }
-
-        // A vein's health: opening all of them takes the rock's health divided by how much more a hit on a vein does.
-        public static float Health(float rockHealth, int veinCount, float damageMultiplier) =>
-            rockHealth / Mathf.Max(veinCount, 1) / Mathf.Max(damageMultiplier, 0.01f);
     }
 }

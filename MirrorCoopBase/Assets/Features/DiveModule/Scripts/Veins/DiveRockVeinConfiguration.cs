@@ -2,12 +2,10 @@ using Features.VfxModule;
 using UnityEngine;
 
 namespace Features.DiveModule.Veins {
-    // How the veins of the big rocks break and shine. How many a rock has is in its size class.
+    // How the veins of the big rocks break and shine. How many a rock has, their health and damage are in its size class.
     [CreateAssetMenu(fileName = "DiveRockVeinConfiguration", menuName = "Dive/Rock Vein Configuration")]
     public sealed class DiveRockVeinConfiguration : ScriptableObject {
         [Header("Breaking")]
-        [Tooltip("How many times faster a rock breaks by its veins than by its plain stone.")]
-        [SerializeField, Min(1f)] private float _damageMultiplier = 4f;
         [Tooltip("A hit this near a vein strikes it, a share of the rock's size. The cracks reach as far by Vein reach in the GeologyStone and GeologyFar materials.")]
         [SerializeField, Range(0.01f, 0.5f)] private float _hitReachShare = 0.25f;
 
@@ -26,7 +24,6 @@ namespace Features.DiveModule.Veins {
         [Tooltip("How loud an opening is, a share of the event's own volume: quieter than a whole rock breaking.")]
         [SerializeField, Range(0f, 1f)] private float _openSoundVolume = 0.4f;
 
-        public float DamageMultiplier => _damageMultiplier;
         public float HitReachShare => _hitReachShare;
         public Vector2 Light => _light;
         public float LightSpeed => _lightSpeed;

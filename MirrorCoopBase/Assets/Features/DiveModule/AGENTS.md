@@ -467,9 +467,10 @@ ours stands about 3 m tall (its model is scaled 1.76), so the sizes are the pack
 
 ## Veins of the big rocks (2026-12-20, branch `feature/dive-veins`)
 Hot orange cracks show the places to drill on a big crystal rock from the start: T1 one vein (since 2026-12-20, with health 150 → 200), T2 two, T3 three, T4 four, T5 five (`Vein Count`
-of the size class, at most 5, `DiveGeologyRockSkin.MAX_VEINS`). Drilling a vein breaks the rock `Damage Multiplier` (4) times
-faster than its plain stone; its light grows as it is drilled; an open vein bursts, goes dark and takes its share of the
-rock's health with it, the last one breaks the rock. The glowing orange marks of the first version are gone (2026-12-20).
+of the size class, at most 5, `DiveGeologyRockSkin.MAX_VEINS`). A vein has a health of its own (`Vein Health`
+of the size class). **Every hit on a closed vein damages the rock at once (since 2026-12-29, was one blow when it opened)**: `Vein Damage` / `Vein Health`
+times the hit (`DiveRockVeinRule.Strike`), so a whole vein does `Vein Damage`; its light grows as it is drilled. Used up, it bursts, goes dark and
+does no blow of its own; hits there are plain ones from then on, and what the last hit had beyond the vein falls on the stone. The rock breaks at no health, open veins or not; if all of them do less than `Health`, the rest is broken on the plain stone. The glowing orange marks of the first version are gone (2026-12-20).
 - `DiveRockVeins` (on the T1-T5 prefabs, synced list of `DiveRockVein`): at the spawn the server picks spots (one of 4 layouts) among
   those baked into the prefab, far from each other (`DiveRockVeinRule.PickSpots`); a hit within `Hit Reach Share` (0.25) is the vein's.
 - **Only a whole rock of the field has veins (since 2026-12-29):** what a broken rock falls apart into has none, whatever its tier (`DiveAsteroidPlacement.NO_VEINS`, given by
@@ -483,7 +484,7 @@ rock's health with it, the last one breaks the rock. The glowing orange marks of
 - Run log: `vein_opened` (who, tool, how many open), `veins` count, `veins=open/all` in `rock_broken`.
 - Checked on the host with damage 4: a T3's vein opens in 2.6 s with the drill and with the laser from 18 m; 3 s on its stone take
   116 of 1200 with the drill and 41 with the laser. An opening sounds like a rock breaking, at 0.4 of its
-  volume (`Open Sound`, `Open Sound Volume`, since 2026-12-21; the last one is silent, the rock's own break sounds then). Two players unchecked.
+  volume (`Open Sound`, `Open Sound Volume`, since 2026-12-21; one that breaks the rock is silent, the rock's own break sounds then). Two players unchecked.
 Tests: `DiveRockVeinRuleTests`, `DiveRockWithoutVeinsTests`.
 
 ## The planet stage (2026-12-19, a test stand)

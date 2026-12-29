@@ -155,9 +155,11 @@ namespace Features.DiveModule {
             if (IsAlive && crushed > hit.Damage)
                 _crush.Report(hit.Shooter, hit.CrushAirSeconds);
             float damage = Mathf.Max(hit.Damage, crushed);
-            if (IsAlive && _veins != null && _veins.ServerTryHit(hit, damage)) {
-                ServerFirstHitTime = Mathf.Min(ServerFirstHitTime, Time.time);
-                return;
+            if (IsAlive && _veins != null && _veins.ServerTryHit(hit, damage, out float damageLeft)) {
+                if (IsAlive == false || damageLeft <= 0f)
+                    return;
+                // The vein is open: the rest of the hit falls on the stone.
+                damage = damageLeft;
             }
 
             // With no veins to look for, its stone takes the whole hit.
