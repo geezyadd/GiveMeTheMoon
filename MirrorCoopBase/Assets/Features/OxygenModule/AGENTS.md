@@ -5,8 +5,9 @@ here, not in the root file.
 
 ## The idea
 The space-dive prototype's timer (2026-12-15): a player off the platforms breathes from a tank; back on a platform the
-tank refills. An empty tank hurts every second until the player dies or gets back. The backpack's bursts
-([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) and the drill's crusher spend the same air.
+tank refills. An empty tank hurts every second until the player dies or gets back. The drill's crusher
+spends the same air. The jetpack's bursts did too until 2026-12-29, they have their own fuel now
+([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)): it refills inside the bubble marked `Is Shop` (`AirZones.IsNearShop`).
 
 ## Status
 Prototype. Checked on the host in Play mode in `DiveScene`: placed 45 m off the platform the air ran down 30 → 0 in
@@ -55,7 +56,7 @@ overboard query, PlayerLifeModule for the bodies and damage).
   ([HudStyleModule](../HudStyleModule/AGENTS.md)) and the seconds under it, "38 / 50"; was a framed bar; since
   2026-12-20 a better tank is a longer line: 300 wide for the first tank plus `Width Per Extra Second` 8, so 300 / 340 / 460 / 620
   over the upgrade's levels, `Max Width` 660 since 2026-12-27, was 760 and ran into the ship's bar; the first flight's bigger supply keeps the length), `OxygenPresenter` (the local body's tank through `IPlayerBodyRegistry.LocalBody`): shown only while the tank is
-  not full, the low colour pulsing below `LowShare`.
+  not full or the jetpack's fuel still fills near the shop (`RefillHudModel`: both leave the HUD together), the low colour pulsing below `LowShare`.
 - Where there is air (since 2026-12-20, was "on a platform"): inside a bubble (`AirZone`, the sphere's own size), adrift or
   standing. Up to `Owned Meters` 15 past its surface the bubble alone decides; farther away, at a platform with no bubble (the
   start platform), whoever is not overboard (`IShipOverboardQuery`) breathes. Gravity and the drift still go by the

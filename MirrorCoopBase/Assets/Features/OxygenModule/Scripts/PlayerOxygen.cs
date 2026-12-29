@@ -33,7 +33,7 @@ namespace Features.OxygenModule.Scripts {
                 ServerSetOxygen(tankSeconds);
         }
 
-        // Takes air at once for something that burns it (a backpack's burst, the crusher drill).
+        // Takes air at once for something that burns it (the crusher drill).
         [Server]
         public void ServerSpend(float seconds) =>
             ServerSetOxygen(Mathf.Max(0f, Bound.Oxygen - seconds));

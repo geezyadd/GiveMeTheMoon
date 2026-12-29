@@ -13,6 +13,15 @@ namespace Features.OxygenModule.Scripts {
         public void Remove(AirZone zone) =>
             _zones.Remove(zone);
 
+        public bool IsNearShop(Vector3 point) {
+            foreach (AirZone zone in _zones) {
+                if (zone.IsShop && Vector3.Distance(point, zone.transform.position) <= zone.Radius)
+                    return true;
+            }
+
+            return false;
+        }
+
         public bool HasAir(Vector3 point, bool isOnPlatform) {
             bool isOwned = false;
             foreach (AirZone zone in _zones) {

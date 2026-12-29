@@ -13,18 +13,18 @@ MonoBehaviour:
   m_Name: BackpackUpgrade
   m_EditorClassIdentifier: 
   _id: backpack
-  _displayName: Backpack
-  _description: Space in open space throws you where you look. It burns your air.
+  _displayName: Jetpack
+  _description: Allow you to perform short dashes, each consume fuel that can be refilled near shop.
   _valueFormat: '{0:0} m/s'
   _icon: {fileID: 0}
   _levels:
   - _price: 0
     _value: 0
-  - _price: 20
-    _value: 18
   - _price: 50
+    _value: 18
+  - _price: 70
     _value: 26
-  - _price: 100
+  - _price: 150
     _value: 36
   - _price: 400
     _value: 48

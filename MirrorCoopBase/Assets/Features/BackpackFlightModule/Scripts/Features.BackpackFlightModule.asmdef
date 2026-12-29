@@ -8,11 +8,16 @@
         "Features.CameraModule.Contracts",
         "Features.GrappleModule",
         "Features.HintModule.Contracts",
+        "Features.HudStyleModule",
+        "Features.MvpModule",
         "Features.OxygenModule",
         "Features.PlayerAnimationModule",
+        "Features.PlayerLifeModule",
         "Features.RunLogModule.Contracts",
         "Features.UpgradeModule",
-        "NetworkModelModule"
+        "NetworkModelModule",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

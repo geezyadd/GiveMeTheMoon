@@ -22,7 +22,7 @@ tanks: the modules that use a value reference it.
   | Oxygen tank | 20 / 25 / 40 / 60 s (first level 15 → 20 on 2026-12-20) | 10 / 35 / 80 | `OxygenConfiguration` `Tank Upgrade`; no effect while `Spends Air` is off |
   | Crystal pocket | 20 / 50 / 120 crystals | 40 / 110 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
   | Rope (`rope-length`) | 45 / 60 / 90 / 130 m (first level 35 → 45 on 2026-12-20) | 10 / 40 / 90 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
-  | Backpack (`backpack`) | burst of 0 / 18 / 26 / 36 m/s | 20 / 50 / 100 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
+  | Jetpack (`backpack`; named Backpack until 2026-12-29) | burst of 0 / 18 / 26 / 36 m/s; 3 / 6 / 10 bursts of fuel | 20 / 50 / 100 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
   | Laser ricochet (`drill-ricochet`, since 2026-12-22) | 0 / 1 / 2 / 3 hops | 150 / 300 / 550 | `WeaponDefinition` `Ricochet Upgrade` of the drill: the beam hops on to that many rocks (DiveModule, "The laser's ricochet") |
   | Laser burst (`drill-ricochet-split`, since 2026-12-24) | 1 / 4 rocks at once | 1000 | `WeaponDefinition` `Ricochet Split Upgrade` of the drill |
   | Drill drones (`drill-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 / 3 drones | 250 / 450 / 700 | DroneModule |
@@ -34,7 +34,7 @@ tanks: the modules that use a value reference it.
   | Radio tower (`radio`, the crew's) | 12 / 60 / 120 / 300 m | 10 / 35 / 70 | `VoiceConfiguration` `Radio Upgrade`: how far a friend sounds as if next to you |
 
   Far levels since 2026-12-22, sold only once the crew's level opens them (the levels are in ShopModule's file): rope 200 m (250) and 300 m
-  (600), tank 90 s (220) and 120 s (500), backpack 48 (400).
+  (600), tank 90 s (220) and 120 s (500), jetpack 48 (400).
   The impact landing (`drill-impact`) and the crusher (`drill-crusher`) left the catalog on 2026-12-22 (nobody wanted to
   climb to them); their assets and the drill's references stay, so both read as off.
   One rope upgrade since 2026-12-20 (were two, length up to 200 m and a winch that pulled harder: nobody felt the winch).

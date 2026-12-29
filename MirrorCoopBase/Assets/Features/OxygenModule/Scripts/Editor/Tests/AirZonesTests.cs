@@ -27,6 +27,11 @@ namespace Features.OxygenModule.Editor.Tests {
         public void WhenJustOutsideTheBubble_ThenThePlatformGivesNoAir() =>
             Assert.IsFalse(_zones.HasAir(Vector3.right * 10.1f, true));
 
+        [TestCase(9.9f, true)]
+        [TestCase(10.1f, false)]
+        public void WhenInTheShopsBubble_ThenItIsNearTheShop(float distance, bool isNear) =>
+            Assert.AreEqual(isNear, _zones.IsNearShop(Vector3.right * distance));
+
         [TestCase(true)]
         [TestCase(false)]
         public void WhenFarFromTheBubble_ThenOnlyAPlatformGivesAir(bool isOnPlatform) =>

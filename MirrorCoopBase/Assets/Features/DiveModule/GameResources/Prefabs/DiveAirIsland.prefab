@@ -6656,6 +6656,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _ownedMeters: 15
+  _isShop: 0
 --- !u!1 &8362341417981590174
 GameObject:
   m_ObjectHideFlags: 0

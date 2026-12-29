@@ -1646,7 +1646,6 @@ MonoBehaviour:
   _movable: {fileID: 2109845104136634489}
   _drift: {fileID: 7209845104136634601}
   _upgrades: {fileID: 3058527501144875951}
-  _oxygen: {fileID: 8118006650466499693}
   _jet: {fileID: 1528415663802475446}
 --- !u!114 &3622586670728810541
 MonoBehaviour:

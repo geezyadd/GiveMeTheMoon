@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: BackpackFlightConfiguration_Default
   m_EditorClassIdentifier: 
   _burstUpgrade: {fileID: 11400000, guid: b4c1d7e2f3a94c6d8e5f0a1b2c3d4e5f, type: 2}
-  _airPerBurst:
+  _jumpsPerLevel:
   - 0
   - 3
-  - 2.5
-  - 2
+  - 6
+  - 10
+  - 10
+  _refillSecondsPerJump: 0.2
+  _lowShare: 0
   _burstSeconds: 0.3
   _burstGapSeconds: 0.5
   _mostSpeedShare: 1.5

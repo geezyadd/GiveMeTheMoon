@@ -8,8 +8,14 @@ namespace Features.OxygenModule.Scripts {
         [Tooltip("This far past the surface the ball alone decides, meters: the platform inside gives no air there.")]
         [SerializeField, Min(0f)] private float _ownedMeters = 15f;
 
+        [Tooltip("The shop's bubble: jetpacks refill inside. Off on the bubbles away from the shop.")]
+        [SerializeField] private bool _isShop = true;
+
         private AirZones _zones;
         private bool _isRegistered;
+
+        public bool IsShop =>
+            _isShop;
 
         public float Radius =>
             transform.lossyScale.x * 0.5f;

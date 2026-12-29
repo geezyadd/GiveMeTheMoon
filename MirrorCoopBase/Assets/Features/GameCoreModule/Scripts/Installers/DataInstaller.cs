@@ -139,6 +139,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.MenuModule.Scripts.RunSlots.RunSlotsWindowModel>().AsSingle();
             Container.Bind<Features.UpgradeModule.UpgradeRunModel>().AsSingle();
             Container.Bind<Features.UpgradeModule.OwnUpgradesModel>().AsSingle();
+            Container.Bind<Features.OxygenModule.Scripts.UI.RefillHudModel>().AsSingle();
             Container.Bind<Features.AbilityModule.LocalAbilitiesModel>().AsSingle();
             Container.Bind<Features.GrappleModule.GrappleButtonClaim>().AsSingle();
             Container.Bind<Features.PlaneModule.LocalPlaneSkillModel>().AsSingle();

@@ -4,26 +4,30 @@ using Features.PlayerLifeModule.Scripts;
 using Features.UpgradeModule;
 
 namespace Features.OxygenModule.Scripts.UI {
-    // The local player's air as the HUD bar, shown only while the tank is not full (off a platform or refilling).
+    // The local player's air as the HUD bar, shown only while the tank is not full (off a platform or refilling) or
+    // while the jetpack's fuel still fills near the shop, so that both go together.
     // No local player body yet: no bar. The bar is as long as the player's tank upgrade makes it; the first flight's
     // bigger supply is not an upgrade and keeps the length.
     public sealed class OxygenPresenter : PresenterBehaviour<OxygenViewBase> {
         private readonly IPlayerBodyRegistry _playerBodyRegistry;
         private readonly OxygenConfiguration _configuration;
         private readonly OwnUpgradesModel _ownUpgrades;
+        private readonly RefillHudModel _refills;
 
         private IReadOnlyPlayerOxygenModel _tank;
 
         public OxygenPresenter(IPlayerBodyRegistry playerBodyRegistry, OxygenConfiguration configuration,
-                               OwnUpgradesModel ownUpgrades) {
+                               OwnUpgradesModel ownUpgrades, RefillHudModel refills) {
             _playerBodyRegistry = playerBodyRegistry;
             _configuration = configuration;
             _ownUpgrades = ownUpgrades;
+            _refills = refills;
         }
 
         protected override void OnViewSet() {
             _playerBodyRegistry.OnClientBodiesChanged += Rebind;
             _ownUpgrades.OnChanged += RefreshLength;
+            _refills.OnChanged += Refresh;
             Rebind();
             RefreshLength();
         }
@@ -31,6 +35,8 @@ namespace Features.OxygenModule.Scripts.UI {
         protected override void OnDisposed() {
             _playerBodyRegistry.OnClientBodiesChanged -= Rebind;
             _ownUpgrades.OnChanged -= RefreshLength;
+            _refills.OnChanged -= Refresh;
+            _refills.SetAirRefilling(false);
             Unbind();
         }
 
@@ -66,7 +72,8 @@ namespace Features.OxygenModule.Scripts.UI {
         private void Refresh() {
             bool hasTank = _tank != null && _tank.IsAvailable && _tank.TankSeconds > 0f;
             float share = hasTank ? OxygenRule.Share(_tank.Oxygen, _tank.TankSeconds) : 1f;
-            View.SetBarVisible(hasTank && share < 1f);
+            _refills.SetAirRefilling(hasTank && share < 1f);
+            View.SetBarVisible(hasTank && (share < 1f || _refills.IsFuelRefilling));
             View.SetAir(share, share < _configuration.LowShare);
             if (hasTank)
                 View.SetSeconds(_tank.Oxygen, _tank.TankSeconds);

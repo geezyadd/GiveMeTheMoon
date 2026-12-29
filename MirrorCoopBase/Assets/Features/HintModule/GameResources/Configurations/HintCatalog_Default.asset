@@ -204,7 +204,7 @@ MonoBehaviour:
     _press: 0
     _spot: 0
   - _type: 39
-    _text: Backpack burst
+    _text: Jetpack burst
     _input: 8
     _press: 0
     _spot: 0
