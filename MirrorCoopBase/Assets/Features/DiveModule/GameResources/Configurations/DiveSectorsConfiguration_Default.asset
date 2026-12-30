@@ -17,8 +17,10 @@ MonoBehaviour:
   _sectors:
   - _name: 0-50 m
     _distance: {x: 26, y: 50}
+    _elevation: {x: -90, y: 90}
     _moneyPerPlayer: 215
     _strewnRocks: []
+    _strewnDistance: {x: 0, y: 0}
     _places:
     - _name: Little nest
       _shape: 0
@@ -57,8 +59,10 @@ MonoBehaviour:
     _stock: []
   - _name: 50-100 m
     _distance: {x: 50, y: 100}
+    _elevation: {x: -90, y: 90}
     _moneyPerPlayer: 550
     _strewnRocks: []
+    _strewnDistance: {x: 0, y: 0}
     _places:
     - _name: Nest
       _shape: 0
@@ -113,8 +117,10 @@ MonoBehaviour:
       _experience: 50
   - _name: 100-150 m
     _distance: {x: 100, y: 150}
+    _elevation: {x: -90, y: 90}
     _moneyPerPlayer: 950
     _strewnRocks: []
+    _strewnDistance: {x: 0, y: 0}
     _places:
     - _name: Den
       _shape: 0
@@ -169,8 +175,10 @@ MonoBehaviour:
       _experience: 250
   - _name: 150-200 m
     _distance: {x: 150, y: 196}
+    _elevation: {x: -90, y: 90}
     _moneyPerPlayer: 1950
     _strewnRocks: []
+    _strewnDistance: {x: 0, y: 0}
     _places:
     - _name: Giant and court
       _shape: 2
@@ -203,8 +211,10 @@ MonoBehaviour:
       _experience: 850
   - _name: 200-250 m
     _distance: {x: 200, y: 248}
+    _elevation: {x: -90, y: 90}
     _moneyPerPlayer: 3400
     _strewnRocks: []
+    _strewnDistance: {x: 0, y: 0}
     _places:
     - _name: Ring of threes
       _shape: 2
@@ -237,8 +247,10 @@ MonoBehaviour:
     _stock: []
   - _name: 250-300 m
     _distance: {x: 250, y: 298}
+    _elevation: {x: -90, y: 90}
     _moneyPerPlayer: 5400
     _strewnRocks: []
+    _strewnDistance: {x: 0, y: 0}
     _places:
     - _name: Bridge of fours
       _shape: 1
@@ -273,8 +285,10 @@ MonoBehaviour:
       _experience: 3000
   - _name: 300-350 m
     _distance: {x: 300, y: 348}
+    _elevation: {x: -90, y: 90}
     _moneyPerPlayer: 7900
     _strewnRocks: []
+    _strewnDistance: {x: 0, y: 0}
     _places:
     - _name: Giant heap
       _shape: 0
@@ -307,8 +321,10 @@ MonoBehaviour:
     _stock: []
   - _name: 350-400 m
     _distance: {x: 350, y: 398}
+    _elevation: {x: -90, y: 90}
     _moneyPerPlayer: 9400
     _strewnRocks: []
+    _strewnDistance: {x: 0, y: 0}
     _places:
     - _name: Twin titans
       _shape: 0
@@ -341,8 +357,10 @@ MonoBehaviour:
     _stock: []
   - _name: 400-440 m
     _distance: {x: 400, y: 440}
+    _elevation: {x: -90, y: 90}
     _moneyPerPlayer: 7900
     _strewnRocks: []
+    _strewnDistance: {x: 0, y: 0}
     _places:
     - _name: Titan bow
       _shape: 1
