@@ -34,8 +34,12 @@ namespace Features.ShopModule.Scripts.Core {
                 return;
 
             foreach (UpgradeDefinition upgrade in _shopCatalog.Upgrades.Upgrades)
-                if (_shopCatalog.TabOfUpgrade(upgrade) < 0)
+                if (HasLevelsToBuy(upgrade) && _shopCatalog.TabOfUpgrade(upgrade) < 0)
                     Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, upgrade.DisplayName);
         }
+
+        // Every player has the first level; an upgrade with nothing after it only holds a value and is not sold.
+        private static bool HasLevelsToBuy(UpgradeDefinition upgrade) =>
+            upgrade.Levels.Count > 1;
     }
 }

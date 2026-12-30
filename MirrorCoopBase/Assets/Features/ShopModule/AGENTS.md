@@ -99,7 +99,7 @@ catalog instead. What follows describes the ship run's shop.
   Tools = repair tools, Radars = radar modules, the beeper to the tactical radar (since 2026-12-06; the asset was ShopTab_Navigation), Helms = control modules, Crew = buying back a crewmate, Sell = the ship's installed modules). A tab takes module slot types
   (`_moduleSlotTypes`), the repair tools, the hand weapons it names (`_handWeapons`, before a tab that takes all), all
   hand weapons, the backpack's levels (`_includesBackpacks`), the upgrades (`_includesUpgrades`) and / or the crew section; a new category is a new asset
-  added to the catalog's list. `ShopCatalogTabsValidator` logs an error at startup for an entry no tab takes. The
+  added to the catalog's list. `ShopCatalogTabsValidator` logs an error at startup for an entry no tab takes (an upgrade with only its first level is not sold, so it may have none). The
   presenter passes each item's tab (`ShopItemDisplay.TabIndex`) and price (`PriceValue`: `ShopView.SetItems` stands the
   rows from the cheapest up, so a tab reads as a tier progression; the entry index stays for the purchase) and opens the first tab; `ShopView.ShowTab` shows only
   that tab's rows, or the crew section instead of the list on a crew tab (with a note when nobody is dead).
