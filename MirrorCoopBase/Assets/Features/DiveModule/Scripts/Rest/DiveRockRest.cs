@@ -28,9 +28,12 @@ namespace Features.DiveModule.Rest {
             IsFrozen = false;
         }
 
-        // Something is busy with the rock: it does not rest for this long.
-        public void ServerKeepAwake(float seconds) =>
+        // Something is busy with the rock: it wakes at once and does not rest for this long.
+        public void ServerKeepAwake(float seconds) {
             _awakeUntil = Mathf.Max(_awakeUntil, Time.time + seconds);
+            if (IsResting && IsFrozen == false)
+                Wake();
+        }
 
         // Whoever made the rock needs its object: it may rest but never becomes a far rock.
         public void ServerKeepAsObject() =>

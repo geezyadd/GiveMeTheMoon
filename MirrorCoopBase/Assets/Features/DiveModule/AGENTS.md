@@ -197,6 +197,17 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   The glow, the veins' light and the shine sound of any rock run only while there is something to change. Whatever is
   added to a rock should not have an `Update` that runs on an untouched one. Measured on the host in the editor, 1 194
   rocks, 919 of them at rest: main thread 15.7 -> 9.2 ms.
+- **Bodies sleep from 60 m (2026-12-30):** `Sleep Distance` (60 m, a big one its size × 4) is apart from `Rest Distance` now
+  (120 m, × 8.5: past it an untouched rock is data). In between a rock or prop keeps its object and collider, so it can be
+  hooked and hit, but its body, spin and sync sleep. `DiveRockRest.ServerKeepAwake` wakes it at once; the rope calls it as it
+  takes hold (`GrapplePull`).
+- **Far models of what stands in many pieces (2026-12-30):** the islands (52 pieces), the shop's van (129) and the two fridges
+  have a `LODGroup` whose last LOD, past 50 to 65 m, is the same model in one baked mesh (`FarModel` child, `Meshes/Far`), with no shadows.
+  Merging its points to save triangles was tried and smeared the textures. Both together, switched back and forth on the host in the
+  editor: main thread 12.8 -> 11.7 ms, the slowest tenth of the frames 14.5 -> 13.0, batches 1 625 -> 1 505, 270 of 440 bodies
+  asleep. Not checked: a second player, a build. The menu Tools/Dive/Bake
+  far models (`DiveFarModelBaker`) makes them anew: run it after changing one of these models. It saves `DiveScene` and the
+  prefabs. Without a LOD on purpose: the signs, the cone, the rails and the trestle (82 to 428 triangles), the air bubbles.
 - **Untouched rocks share materials (2026-12-22):** a colour many rocks wear (the anchor's grey, the crystals' and veins'
   resting glow) is a shared copy of the material from `DiveRockMaterials`, not a property block, which would keep the
   rock out of the SRP batcher; only a rock that glows or is damaged gets a block. The cracks and light shafts still use

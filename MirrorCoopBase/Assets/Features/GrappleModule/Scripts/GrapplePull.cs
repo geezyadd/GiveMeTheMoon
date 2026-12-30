@@ -1,6 +1,7 @@
 using Features.BackpackModule;
 using Features.CharacterMovableModule.Scripts.Body;
 using Features.DiveModule;
+using Features.DiveModule.Rest;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -11,6 +12,9 @@ namespace Features.GrappleModule {
     // without a rigidbody is a fixed point: only the puller moves. The server lets go of a rope whose target is gone.
     // The player's backpack makes the pull harder, on both ends; the player's rope upgrade reels in faster.
     public sealed class GrapplePull : MonoBehaviour {
+        // How long a rock the rope takes hold of stays awake at least; the hold keeps it so after that.
+        private const float HOOKED_AWAKE_SECONDS = 1f;
+
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private PlayerBackpack _backpack;
         [SerializeField] private GrappleFloorLanding _floorLanding;
@@ -137,6 +141,9 @@ namespace Features.GrappleModule {
                     _cappedBodyMaxTurn = targetBody.maxAngularVelocity;
                     if (targetBody.TryGetComponent(out DiveAsteroid rock))
                         rock.ServerHoldSpin();
+                    // It may rest: the clients must see it move from the first pull.
+                    if (targetBody.TryGetComponent(out DiveRockRest rest))
+                        rest.ServerKeepAwake(HOOKED_AWAKE_SECONDS);
                 }
             }
 

@@ -168,10 +168,15 @@ namespace Features.DiveModule {
             "spin damping, which takes about 5 x the spin: 60 at 12 deg/s).")]
         [SerializeField, Min(0f)] private float _idleSpinRecovery = 80f;
         [Header("Rest (rocks far from every player stand still and cost nothing)")]
-        [Tooltip("A rock farther than this from every player rests, metres. Keep it over what a player's things reach (a " +
+        [Tooltip("The body of a rock farther than this from every player sleeps in the physics, metres. The rock stays an " +
+            "object that can be hooked and hit; whatever touches it wakes it.")]
+        [SerializeField, Min(0f)] private float _sleepDistance = 60f;
+        [Tooltip("A big rock is seen turning from farther off: it sleeps past its size times this, metres.")]
+        [SerializeField, Min(0f)] private float _sleepDistancePerMeter = 4f;
+        [Tooltip("An untouched rock farther than this from every player is data, not an object, metres. Keep it over what a player's things reach (a " +
             "thrown bomb 100).")]
         [SerializeField, Min(0f)] private float _restDistance = 120f;
-        [Tooltip("A big rock is seen turning from farther off: it rests past its size times this, metres.")]
+        [Tooltip("A big rock is seen turning from farther off: it becomes data past its size times this, metres.")]
         [SerializeField, Min(0f)] private float _restDistancePerMeter = 15f;
         [Tooltip("A rock that still drifts faster than this does not rest, m/s.")]
         [SerializeField, Min(0f)] private float _restSpeed = 0.1f;
@@ -345,6 +350,8 @@ namespace Features.DiveModule {
         public float MinIdleSpinDegreesPerSecond => Mathf.Min(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
         public float MaxIdleSpinDegreesPerSecond => Mathf.Max(_idleSpinDegreesPerSecond.x, _idleSpinDegreesPerSecond.y);
         public float IdleSpinRecovery => _idleSpinRecovery;
+        public float SleepDistance => _sleepDistance;
+        public float SleepDistancePerMeter => _sleepDistancePerMeter;
         public float RestDistance => _restDistance;
         public float RestDistancePerMeter => _restDistancePerMeter;
         public float RestSpeed => _restSpeed;

@@ -145,6 +145,8 @@ MonoBehaviour:
   _breakHitStopSeconds: 0
   _idleSpinDegreesPerSecond: {x: 4, y: 12}
   _idleSpinRecovery: 80
+  _sleepDistance: 60
+  _sleepDistancePerMeter: 4
   _restDistance: 120
   _restDistancePerMeter: 8.5
   _restSpeed: 0.1
