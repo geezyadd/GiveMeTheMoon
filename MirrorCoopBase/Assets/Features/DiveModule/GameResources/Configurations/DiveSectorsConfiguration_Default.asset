@@ -108,7 +108,7 @@ MonoBehaviour:
       _gap: 3
       _spread: 1.5
     _stock:
-    - _note: Laser, laser length, ricochet, jetpack, Spider bomb, collector drones, Junk plane, drill power 3
+    - _note: Laser, jetpack, Spider bomb, collector drones, Junk plane, drill power 3
       _experience: 50
   - _name: 100-150 m
     _distance: {x: 100, y: 150}
@@ -164,7 +164,7 @@ MonoBehaviour:
       _gap: 3
       _spread: 1.5
     _stock:
-    - _note: Black hole, drill drones, bomb upgrades, Emerald plane, Space ship, drill power 4
+    - _note: Laser length, ricochet, drill drones, bomb upgrades, Emerald plane, Space ship, drill power 4
       _experience: 250
   - _name: 150-200 m
     _distance: {x: 150, y: 196}
@@ -198,7 +198,7 @@ MonoBehaviour:
       _gap: 3.5
       _spread: 2
     _stock:
-    - _note: Laser burst, black hole upgrades, more drones
+    - _note: Black hole and its upgrades, laser burst, more drones
       _experience: 850
   - _name: 200-250 m
     _distance: {x: 200, y: 248}

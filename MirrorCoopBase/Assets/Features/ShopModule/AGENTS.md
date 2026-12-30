@@ -64,11 +64,11 @@ catalog instead. What follows describes the ship run's shop.
     the crew's `DiveProgress.OpenTier` (DiveModule) reaches it: `IShopStock` (`ShopStock`) reads the tier, `ShopTreeService`
     gives such a node the state `Hidden` and the server refuses it like a locked one. A node of a tier above the start one
     blinks (`ShopTreeNodeView` `New Beat`) until the pointer has been on it (`ShopNewStockModel`, local). Tiers now
-    (five shop levels since 2026-12-30, were 15; five new toys a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth,
-    tiers named elsewhere are older): 1 the drill, drill power 1 and 2, rope, air, pocket and radio 1; 2 rope, air, pocket and radio 2, laser and its length, ricochet 1, jetpack 1,
-    Spider bomb, drill power 3, collector drones 1 and 2 and their cargo 1, Junk plane, plane time and boost 1; 3 rope, air and pocket 3, radio 3 and 4, jetpack 2, ricochet 2, the bomb's reach and
-    blow 1, black hole, drill power 4, drill drones 1 and 2 and their power 1, collector cargo 2, Emerald plane, Space ship, plane time and boost 2, rockets and rocket power 1; 4 rope, air and pocket 4,
-    jetpack 3, laser burst, the bomb's reach and blow 2, the hole's reach and blow, collector drones 3, drill drones 3 and their power 2, rockets and rocket power 2, rocket reload 1; 5 roped hole, the planes' last upgrades.
+    (five shop levels since 2026-12-30, were 15; four new toys a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth,
+    tiers named elsewhere are older): 1 the drill, drill power 1 and 2, rope, air, pocket and radio 1; 2 rope, air, pocket and radio 2, laser, jetpack 1,
+    Spider bomb, drill power 3, collector drones 1 and 2 and their cargo 1, Junk plane, plane time and boost 1; 3 rope, air and pocket 3, radio 3 and 4, jetpack 2, laser length, ricochet 1 and 2, the bomb's reach and
+    blow 1, drill power 4, drill drones 1 and 2 and their power 1, collector cargo 2, Emerald plane, Space ship, plane time and boost 2, rockets and rocket power 1; 4 rope, air and pocket 4,
+    jetpack 3, laser burst, black hole, the bomb's reach and blow 2, the hole's reach and blow, collector drones 3, drill drones 3 and their power 2, rockets and rocket power 2, rocket reload 1; 5 roped hole, the planes' last upgrades.
     A node's `Hidden Until` nodes must be bought before it is shown at all: the Tools tab shows only the free drill until it is taken.
     The impact landing and the crusher left
     the tools tree on 2026-12-22. Outside a dive (no progress model) every node is open.
