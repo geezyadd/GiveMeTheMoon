@@ -22,5 +22,6 @@ namespace Features.SettingsModule.Data {
         public const string MUSIC_VOLUME = "audio.music_volume";
         public const string SFX_VOLUME = "audio.sfx_volume";
         public const string MICROPHONE = "audio.microphone";
+        public const string MICROPHONE_THRESHOLD = "audio.microphone_threshold";
     }
 }

@@ -94,6 +94,8 @@ and drops a fridge into a moat, the other runs inside over it; nobody can jump a
 - **The level is full size and far away** (`Level`, 1500 m from the television), so the player's own body, walk and
   camera work in it unchanged; the props are giant. The glass shows it live: `DioramaScreen` paints it with the level's
   own camera while the local view is within `Seen Distance` 25 m.
+- `VoicePassage` (VoiceModule) on `Level` lets the watcher and the runner hear each other (since 2026-12-30); a new level
+  needs one too: `Entrance` = the glass, `Place Entrance` = the viewpoint.
 - `DioramaTravel` takes the local player along a `DioramaRoute` behind the black screen: a watcher's camera starts for the
   glass while the screen closes and it opens in the level's view; a runner (in and out) keeps their own view, which just
   closes and opens at the new place. `DioramaSeam` has the two views: right before the glass and the level's `Viewpoint`.

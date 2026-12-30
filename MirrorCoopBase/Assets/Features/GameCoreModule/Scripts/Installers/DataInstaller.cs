@@ -51,6 +51,8 @@ using Features.WatcherModule.Server;
 using Features.TelescopeModule.Models;
 using Features.VoiceModule.Effects;
 using Features.VoiceModule.Generated;
+using Features.VoiceModule.Microphone;
+using Features.VoiceModule.Passages;
 using Features.VoiceModule.Speakers;
 using Features.VoiceModule.Streams;
 using Features.VoiceModule.Volume;
@@ -156,6 +158,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<VoiceSpeakersModel>().AsSingle();
             Container.Bind<VoiceEffectsModel>().AsSingle();
             Container.Bind<VoiceVolumesModel>().AsSingle();
+            Container.Bind<MicrophoneLevelModel>().AsSingle();
+            Container.Bind<VoicePassagesModel>().AsSingle();
             ShipRunModelInstaller.Install(Container);
             ShipSocketsModelInstaller.Install(Container);
             ShipConditionModelInstaller.Install(Container);
