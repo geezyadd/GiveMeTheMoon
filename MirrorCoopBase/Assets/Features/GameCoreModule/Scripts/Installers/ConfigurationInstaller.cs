@@ -105,6 +105,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindConfigurationFromAddressables<ReplicaConfiguration>(Address.Configurations.ReplicaConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<HandHoldConfiguration>(Address.Configurations.HandHoldConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.BackpackFlightModule.BackpackFlightConfiguration>(Address.Configurations.BackpackFlightConfiguration_Default).AsSingle();
+            Container.BindConfigurationFromAddressables<Features.CompassModule.CompassConfiguration>(Address.Configurations.CompassConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<Features.PlaneModule.PlaneConfiguration>(Address.Configurations.PlaneConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<FloorLandingConfiguration>(Address.Configurations.FloorLandingConfiguration_Default).AsSingle();
             Container.BindConfigurationFromAddressables<GrappleConfiguration>(Address.Configurations.GrappleConfiguration_Default).AsSingle();

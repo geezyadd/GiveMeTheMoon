@@ -137,7 +137,7 @@ types.
   6. `Features.HandWeaponModule`, `Features.OxygenModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.HandHoldModule`, `Features.GrappleModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.PerformanceLogModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
      WeaponModule), `Features.CustomizationModule`, `Features.DioramaModule`, `Features.NewYearModule` (Mirror, the debug contracts).
   7. `Features.ShopModule`, `Features.CrewInviteModule`,
-     `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`, `Features.RockFocusModule`, `Features.MenuSkitModule`.
+     `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`, `Features.RockFocusModule`, `Features.MenuSkitModule`, `Features.CompassModule`.
   8. `Features.StarTelevisionModule`, `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`, `Features.AbilityModule` (it needs the shop's catalog).
   9. `Features.PlaneModule` (it needs GrappleModule for the tow and AbilityModule for its HUD tile, DioramaModule for the cartridge the yellow plane waits for).
   10. `Features.RunSaveModule` (it reads the shop, the dive, the upgrades and the plane).
@@ -231,6 +231,7 @@ types.
 | [NetworkModelModule](MirrorCoopBase/Assets/Features/NetworkModelModule/AGENTS.md) | synced models: model + bridge + generator |
 | [PlayerProfileModule](MirrorCoopBase/Assets/Features/PlayerProfileModule/AGENTS.md) | player names and nameplates |
 | [HudStyleModule](MirrorCoopBase/Assets/Features/HudStyleModule/AGENTS.md) | the shared look of the HUD (air, crystals, abilities, the drill): white icons over thin lines, like the ship's bar; `HudLine` |
+| [CompassModule](MirrorCoopBase/Assets/Features/CompassModule/AGENTS.md) | the compass line at the top of the HUD in the dive: the shop, crewmates and the marked island with metres and an up / down arrow |
 | [HintModule](MirrorCoopBase/Assets/Features/HintModule/AGENTS.md) | short hints of what is under the crosshair ("Grab [E]"), in the bottom right corner: a component with a list of `HintType`s on any object, texts and buttons in one catalog |
 | [CustomizationModule](MirrorCoopBase/Assets/Features/CustomizationModule/AGENTS.md) | the hero's skin and suit colours: the lobby mirror and its window (palette + custom colour), the per-player synced `PlayerAppearance` model, the local save of the pick |
 | [GameCoreModule](MirrorCoopBase/Assets/Features/GameCoreModule/AGENTS.md) | composition root (installers), shared contracts, scenes |

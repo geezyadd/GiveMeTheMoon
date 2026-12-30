@@ -22,6 +22,20 @@ namespace Features.OxygenModule.Scripts {
             return false;
         }
 
+        // The middle of the shop's air; false where there is no shop.
+        public bool TryFindShop(out Vector3 place) {
+            foreach (AirZone zone in _zones) {
+                if (zone.IsShop == false)
+                    continue;
+
+                place = zone.transform.position;
+                return true;
+            }
+
+            place = default;
+            return false;
+        }
+
         public bool HasAir(Vector3 point, bool isOnPlatform) {
             bool isOwned = false;
             foreach (AirZone zone in _zones) {

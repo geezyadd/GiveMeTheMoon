@@ -116,6 +116,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Features.DiveModule.Installers.DiveModuleInstaller.Install(Container);
             DiveTutorialModuleInstaller.Install(Container);
             Features.BackpackFlightModule.BackpackFlightModuleInstaller.Install(Container);
+            Features.CompassModule.CompassModuleInstaller.Install(Container);
             Features.RunLogModule.RunLogModuleInstaller.Install(Container);
             Features.PerformanceLogModule.PerformanceLogModuleInstaller.Install(Container);
             CrewInviteModuleInstaller.Install(Container);
