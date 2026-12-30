@@ -143,6 +143,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.OxygenModule.Scripts.UI.RefillHudModel>().AsSingle();
             Container.Bind<Features.AbilityModule.LocalAbilitiesModel>().AsSingle();
             Container.Bind<Features.GrappleModule.GrappleButtonClaim>().AsSingle();
+            Container.Bind<Features.GrappleModule.GrappleReachModel>().AsSingle();
             Container.Bind<Features.PlaneModule.LocalPlaneSkillModel>().AsSingle();
             Container.Bind<Features.PlaneModule.Yellow.Note.YellowPlaneNoteWindowModel>().AsSingle();
             Features.DiveModule.Generated.PlayerCrystalsModelInstaller.Install(Container);

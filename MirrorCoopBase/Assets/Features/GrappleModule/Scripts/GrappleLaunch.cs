@@ -19,6 +19,9 @@ namespace Features.GrappleModule {
 
         private GrappleConfiguration _configuration;
 
+        // Standing on a floor, not on a rock.
+        public bool IsOnFloor => _movable.IsSupported && _movable.SurfaceStance.IsStanding == false;
+
         [Inject]
         private void InjectDependencies(GrappleConfiguration configuration) =>
             _configuration = configuration;
