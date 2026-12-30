@@ -22,7 +22,7 @@ catalog instead. What follows describes the ship run's shop.
   It is free again when the buyer closes the window, dies, leaves the game or is farther than the purchase distance (7 m),
   so a shove frees it too. The server checks that every frame: a lost close message cannot lock the shop for good.
   Checked on the host with a simulated second player, **not with two real players**.
-- **Crystals are the income (since 2026-12-19):** holding E on the `CrystalReceiver` by the shop (since 2026-12-29, was: coming near) sells the crystals the player carries
+- **Crystals are the income (since 2026-12-19):** one press of E on the `CrystalReceiver` by the shop (since 2026-12-30; held on 2026-12-29, before that coming near) sells all the crystals the player carries
   into the crew wallet, crystal by crystal (`CrystalTrader` on the dive's `ShopKiosk` -> `CrystalSaleSystem`; the look and the
   numbers are in [DiveModule](../DiveModule/AGENTS.md), "Selling the crystals").
   The run starts with 0 (was 460) and the drill is free. The Weapons and Crew tabs and the sound test drill are off the

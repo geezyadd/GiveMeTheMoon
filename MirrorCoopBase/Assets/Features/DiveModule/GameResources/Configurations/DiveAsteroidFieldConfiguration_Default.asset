@@ -19,7 +19,7 @@ MonoBehaviour:
   _places:
     _isOn: 1
     _isNewEveryRun: 1
-    _emptySpace: {x: 14, y: 40}
+    _emptySpace: {x: 24, y: 40}
     _greyShare: 1
     _strewnRocks:
     - _className: Crystal T0

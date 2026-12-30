@@ -325,10 +325,10 @@ Crystals of a broken rock go to the nearest **living** player. Checked on the ho
 a drill, back at the shop, returned and took all 12. **Not checked with two players.**
 
 ## Selling the crystals (2026-12-19, `Scripts/Sale`)
-Since 2026-12-29 nothing is sold by coming near (was: within 8 m of the shop): the player holds E on the `CrystalReceiver`, a machine with a
+Since 2026-12-29 nothing is sold by coming near (was: within 8 m of the shop): the player presses E once on the `CrystalReceiver`, a machine with a
 funnel right of the van (`DivePlatform/CrystalReceiver`; model in `ShopModule/GameResources/CrystalReceiver`, a first one). ShopModule's
-`CrystalTrader` (on `ShopKiosk`) moves the worth to the crew wallet as each crystal leaves and tells every peer to show it, so who lets go,
-looks away or walks off keeps the rest. The receiver flies in with the van (a rider of `DiveShopCraft`). The collector drones sell as before. `CrystalSaleSplit`: at most `Max Crystals` 14 flights a pocket, one every 0.1 s, each of whole crystals (a hold let go halfway keeps a true count), each worth more when the pocket is
+`CrystalTrader` (on `ShopKiosk`) moves the worth to the crew wallet as each crystal leaves and tells every peer to show it, until the pocket
+is empty or the player dies. The receiver flies in with the van (a rider of `DiveShopCraft`). The collector drones sell as before. `CrystalSaleSplit`: at most `Max Crystals` 14 flights a pocket, one every 0.1 s, each of whole crystals, each worth more when the pocket is
 rich. `CrystalSaleFlights` is the look: a crystal pops out of the player, flies into the receiver's `Mouth` (the `DiveCrystalFlight`
 of the broken rocks, its target is any point now), bursts there with the rocks' sparks, the seller hears the climbing
 collect sound, and `CrystalShopPulse` makes the receiver swell low and spring back
@@ -553,8 +553,8 @@ All of it is in one asset, `DiveSectorsConfiguration_Default`, set for a crew of
 - **The balance on the inspector** (ShopModule's `DiveSectorsConfigurationEditor`): Count lays the field out three times and shows for 1-4 players each
   sector's money, rocks, the price of its goods, the spare, and what is earned by each step. Goods for one crew (drones, radio) are counted once;
   goods that wait for a blueprint are not counted. Yellow: under 10 % or over 50 % spare, or a step the field's experience does not reach.
-- Five sectors now: 26-55 m (225), 60-115 (730), 120-195 (1 960), 200-295 (3 150), 305-430 (10 500). First draft, not played through.
-  Crystal rocks in all: about 500 for one player, 1 950 for four; no place without room.
+- Nine sectors of 50 m since 2026-12-30 (were five): 26-50 m (215), 50-100 (550), 100-150 (950), 150-200 (1 700), 200-250 (350), 250-300 (2 700),
+  300-350 (1 285), 350-400 (4 930), 400-440 (4 050). No strewn rocks: every rock is in a tight group of 9 to 19, groups at least 24 m apart (`Empty Space`).
 - The run log's `field_laid_out` has the money and the experience of each sector.
 
 ## Progress: experience opens the shop, the ship's bar (since 2026-12-22, experience since 2026-12-25)
