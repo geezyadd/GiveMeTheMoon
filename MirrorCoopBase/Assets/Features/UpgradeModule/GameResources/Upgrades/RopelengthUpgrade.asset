@@ -21,10 +21,10 @@ MonoBehaviour:
   - _price: 0
     _value: 40
   - _price: 30
-    _value: 70
+    _value: 60
   - _price: 90
-    _value: 130
+    _value: 80
   - _price: 240
-    _value: 220
+    _value: 100
   - _price: 400
-    _value: 300
+    _value: 150
