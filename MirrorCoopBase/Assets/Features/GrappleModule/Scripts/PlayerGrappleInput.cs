@@ -237,6 +237,7 @@ namespace Features.GrappleModule {
         private void MarkHookedThisPress() {
             _hasHookedThisPress = true;
             _pullTimeAtHook = _grapple.Anchor.PullTime;
+            _reachModel.ReportHook();
         }
 
         // Hooks the rope there; on a rock the feet are planted too once the button has stayed held for the delay.

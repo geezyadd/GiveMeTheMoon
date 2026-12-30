@@ -6,6 +6,8 @@ namespace Features.GrappleModule {
         public bool IsInReach { get; private set; }
 
         public event Action OnChanged;
+        // A press hooked what the mark was on for.
+        public event Action OnHooked;
 
         public void Set(bool isInReach) {
             if (IsInReach == isInReach)
@@ -13,6 +15,11 @@ namespace Features.GrappleModule {
 
             IsInReach = isInReach;
             OnChanged?.Invoke();
+        }
+
+        public void ReportHook() {
+            if (IsInReach)
+                OnHooked?.Invoke();
         }
     }
 }
