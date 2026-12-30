@@ -13,6 +13,7 @@ namespace Features.DioramaModule.Editor.Tests {
         private const string MOAT_PREFAB = "Assets/Features/DioramaModule/GameResources/Prefabs/DioramaMoat.prefab";
         private const string CUBE_PREFAB = "Assets/Features/DioramaModule/GameResources/Prefabs/DioramaCube.prefab";
         private const string MAZE_PREFAB = "Assets/Features/DioramaModule/GameResources/Prefabs/DioramaMaze.prefab";
+        private const string CLAW_PREFAB = "Assets/Features/DioramaModule/GameResources/Prefabs/DioramaClaw.prefab";
         private const string GRADE = "Assets/Features/DioramaModule/GameResources/Profiles/DioramaGrade.asset";
 
         private GameObject _television;
@@ -25,6 +26,7 @@ namespace Features.DioramaModule.Editor.Tests {
         [TestCase(MOAT_PREFAB)]
         [TestCase(CUBE_PREFAB)]
         [TestCase(MAZE_PREFAB)]
+        [TestCase(CLAW_PREFAB)]
         public void TheToyLookIsOffAndHasItsOverrides(string prefab) {
             GameObject diorama = AssetDatabase.LoadAssetAtPath<GameObject>(prefab);
             Volume[] volumes = diorama.GetComponentInChildren<DioramaMiniature>(true).GetComponents<Volume>();
@@ -40,6 +42,7 @@ namespace Features.DioramaModule.Editor.Tests {
         [TestCase(MOAT_PREFAB)]
         [TestCase(CUBE_PREFAB)]
         [TestCase(MAZE_PREFAB)]
+        [TestCase(CLAW_PREFAB)]
         public void EveryPartGoesAwayWithTheStand(string prefab) {
             GameObject diorama = AssetDatabase.LoadAssetAtPath<GameObject>(prefab);
             SerializedProperty parts = new SerializedObject(diorama.GetComponent<DioramaStand>()).FindProperty("_parts");
