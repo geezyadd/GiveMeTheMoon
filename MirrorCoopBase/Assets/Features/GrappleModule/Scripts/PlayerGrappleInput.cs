@@ -20,8 +20,6 @@ namespace Features.GrappleModule {
     public sealed class PlayerGrappleInput : MonoBehaviour {
         // Where a shot into the empty is aimed along the view, metres: far enough for the rope to look straight.
         private const float EMPTY_AIM_DISTANCE = 500f;
-        // The mark on the crosshair asks anew this often, seconds.
-        private const float REACH_CHECK_SECONDS = 0.05f;
 
         [SerializeField] private PlayerGrapple _grapple;
         [SerializeField] private GrappleMiss _miss;
@@ -31,7 +29,6 @@ namespace Features.GrappleModule {
         private GrappleCrewmateAim _crewmateAim;
         private GrappleReachCheck _reachCheck;
         private GrappleReachModel _reachModel;
-        private float _nextReachCheckTime;
         private IInputService _inputService;
         private IGameCameraService _gameCameraService;
         private PlayerControlBlockModel _playerControlBlockModel;
@@ -102,10 +99,9 @@ namespace Features.GrappleModule {
 
         // The mark on the crosshair: whether a press now would hook something.
         private void RefreshReach() {
-            if (_grapple.isOwned == false || Time.unscaledTime < _nextReachCheckTime)
+            if (_grapple.isOwned == false)
                 return;
 
-            _nextReachCheckTime = Time.unscaledTime + REACH_CHECK_SECONDS;
             Camera camera = _gameCameraService.OutputCamera;
             _reachModel.Set(camera != null && _buttonClaim.IsTaken == false && IsInputAllowed()
                 && _reachCheck.WouldHook(camera.transform, _launch.IsOnFloor));
