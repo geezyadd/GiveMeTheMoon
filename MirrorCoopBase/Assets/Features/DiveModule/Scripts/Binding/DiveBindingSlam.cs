@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Features.DiveModule.Leading;
+using Features.DiveModule.Pooling;
 using Features.ExplosionModule.Contracts;
 using Features.WeaponModule.Contracts;
 using UnityEngine;
@@ -10,6 +11,7 @@ namespace Features.DiveModule.Binding {
     internal sealed class DiveBindingSlam {
         private sealed class Rock {
             public DiveAsteroidHealth Health;
+            public DiveRockTicket Ticket;
             public Rigidbody Body;
             public DiveAsteroid Asteroid;
             public Vector3 First;
@@ -18,7 +20,7 @@ namespace Features.DiveModule.Binding {
             public DiveRockBounce Bounce;
             public float Size;
 
-            public bool IsThere => Health != null && Health.IsAlive && Body != null && Body.isKinematic == false;
+            public bool IsThere => Ticket.IsThere && Health.IsAlive && Body.isKinematic == false;
         }
 
         private readonly List<Rock> _rocks = new();
@@ -57,7 +59,7 @@ namespace Features.DiveModule.Binding {
         public void LetGo() {
             EndGroup();
             foreach (Rock rock in _rocks)
-                if (rock.Asteroid != null)
+                if (rock.Ticket.IsThere && rock.Asteroid != null)
                     rock.Asteroid.ServerReleaseSpin();
 
             _rocks.Clear();
@@ -68,7 +70,7 @@ namespace Features.DiveModule.Binding {
                 return;
 
             Rock rock = new() {
-                Health = health, Body = body, Size = health.transform.localScale.x, FirstVelocity = body.linearVelocity
+                Health = health, Ticket = new DiveRockTicket(health), Body = body, Size = health.transform.localScale.x, FirstVelocity = body.linearVelocity
             };
             if (body.TryGetComponent(out rock.Asteroid))
                 rock.Asteroid.ServerHoldSpin();

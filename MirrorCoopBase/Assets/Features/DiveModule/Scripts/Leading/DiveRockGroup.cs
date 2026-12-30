@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Features.DiveModule.Leading {
     // Server: rocks something leads together (the black hole, the binding bomb). While they are in the group they pass
     // through each other and no explosion's wave throws them (the group is their receiver and ignores the hit).
-    internal sealed class DiveRockGroup : IExplosionReceiver {
+    public sealed class DiveRockGroup : IExplosionReceiver {
         // Rocks that overlap when the group ends part softly, m/s.
         private const float PART_SPEED = 1.5f;
 
@@ -40,9 +40,11 @@ namespace Features.DiveModule.Leading {
             _receivers.Add(this);
         }
 
-        // For a rock that is gone.
+        // For a rock that is gone. Its object comes back as another rock, solid to these ones.
         public void Forget(Rigidbody body) {
-            _colliders.Remove(body);
+            if (_colliders.Remove(body, out List<Collider> gone))
+                foreach (List<Collider> others in _colliders.Values)
+                    SetPassing(gone, others, false);
             _bodies.Remove(body);
         }
 
@@ -52,7 +54,8 @@ namespace Features.DiveModule.Leading {
                 if (_bodies[i] == null)
                     continue;
 
-                _bodies[i].maxDepenetrationVelocity = PART_SPEED;
+                if (_bodies[i].gameObject.activeInHierarchy)
+                    _bodies[i].maxDepenetrationVelocity = PART_SPEED;
                 for (int other = 0; other < i; other++)
                     SetPassing(_colliders[_bodies[i]], _colliders[_bodies[other]], false);
             }

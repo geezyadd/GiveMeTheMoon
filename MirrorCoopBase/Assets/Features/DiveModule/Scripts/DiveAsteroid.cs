@@ -1,3 +1,4 @@
+using Features.DiveModule.Pooling;
 using Features.ShipModule.Scripts.Overboard;
 using Mirror;
 using UnityEngine;
@@ -11,7 +12,7 @@ namespace Features.DiveModule {
     // weightless off it, like an item. The server simulates it; clients see it by its network body. While no rope
     // holds it, the server keeps it turning slowly around a random axis (its idle spin); a rope on it (the grapple
     // calls ServerHoldSpin / ServerReleaseSpin) stops that, and the drift's spin damping calms it.
-    public sealed class DiveAsteroid : NetworkBehaviour {
+    public sealed class DiveAsteroid : NetworkBehaviour, IDiveRockPart {
         // A push older than this is not made up for in full.
         private const float MOST_LAG_SECONDS = 0.3f;
 
@@ -23,10 +24,20 @@ namespace Features.DiveModule {
         private DiveAsteroidFieldConfiguration _configuration;
         private Vector3 _idleSpin;
         private int _spinHolds;
+        private DiveRockBodyStart _bodyStart;
 
         [Inject]
         private void InjectDependencies(DiveAsteroidFieldConfiguration configuration) =>
             _configuration = configuration;
+
+        private void Awake() =>
+            _bodyStart = new DiveRockBodyStart(_body);
+
+        public void ResetToNew() {
+            _bodyStart.PutBack(_body);
+            _spinHolds = 0;
+            enabled = true;
+        }
 
         // Server: a rope holds the rock.
         public bool IsSpinHeld => _spinHolds > 0;

@@ -16,7 +16,7 @@ namespace Features.PlaneModule {
         [SerializeField] private PlaneKnock _knock;
 
         // Broken here; on a client they are still there until the server removes them.
-        private readonly HashSet<DiveAsteroidHealth> _broken = new();
+        private readonly HashSet<uint> _broken = new();
 
         private PlaneDamageSettings _damage;
         private IScreenShakeService _screenShake;
@@ -110,9 +110,9 @@ namespace Features.PlaneModule {
         }
 
         private void Break(PlaneVehicle vehicle, DiveAsteroidHealth rock, bool isSmall, Vector3 point, float boostShare) {
-            vehicle.GoThrough(rock.GetComponentsInChildren<Collider>());
-            _broken.RemoveWhere(gone => gone == null);
-            if (_broken.Add(rock) == false)
+            vehicle.GoThrough(rock);
+            _broken.RemoveWhere(netId => NetworkClient.spawned.ContainsKey(netId) == false);
+            if (_broken.Add(rock.netId) == false)
                 return;
 
             ShakeOfBreaking(_plane.Model.Ram, isSmall);

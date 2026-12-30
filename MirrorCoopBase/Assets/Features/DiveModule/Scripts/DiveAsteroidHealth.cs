@@ -1,5 +1,6 @@
 using Features.AudioModule;
 using Features.DiveModule.Cracking;
+using Features.DiveModule.Pooling;
 using Features.DiveModule.Veins;
 using Features.FlightFieldModule.Scripts.Rocks;
 using Features.NetworkModelModule.Scripts;
@@ -15,7 +16,7 @@ namespace Features.DiveModule {
     // on every peer (the field rocks' break effect: chunks of its own material and dust) just before it is removed.
     // Every hit opens a crack where it lands or deepens the crack near it; the cracks are synced too, so every peer,
     // a late one too, draws them the same.
-    public sealed class DiveAsteroidHealth : NetworkBehaviour, IWeaponTarget {
+    public sealed class DiveAsteroidHealth : NetworkBehaviour, IWeaponTarget, IDiveRockPart {
         // Asteroids keep to their own target id range (field rocks 0xF1, meteors 0x3E, pirates 0x9A, tentacles 0x7E,
         // watchers 0xA7, the debug dummy 0xDE).
         private const ulong TARGET_ID_BASE = 0xD1A0000000000000UL;
@@ -43,6 +44,8 @@ namespace Features.DiveModule {
         private Ricochet.DiveLaserRicochet _ricochet;
         private DiveRockRegistry _rocks;
         private DiveCrackSteps _crackSteps;
+        private DiveRockPool _pool;
+        private DiveRockBreakQueue _breaks;
 
         // Server: the rock ran out of health and is about to be removed (it is still whole and in its place).
         public event System.Action<DiveAsteroidHealth> ServerBroken;
@@ -67,7 +70,8 @@ namespace Features.DiveModule {
         public bool IsUntouched =>
             _health >= MaxHealth && _crackList.Count == 0 && (_veins == null || _veins.IsUntouched);
         public ulong TargetId => TARGET_ID_BASE + netId;
-        public bool IsAlive => _health > 0f;
+        // One that is gone is in the pool, with no net id.
+        public bool IsAlive => _health > 0f && netId != 0;
         // A grey anchor rock: hits do nothing to it.
         public bool IsUnbreakable =>
             _asteroid != null && _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass) && sizeClass.IsUnbreakable;
@@ -91,7 +95,11 @@ namespace Features.DiveModule {
                                         WeaponCrushModel crush,
                                         Ricochet.DiveLaserRicochet ricochet,
                                         DiveRockRegistry rocks,
-                                        DiveCrackSteps crackSteps) {
+                                        DiveCrackSteps crackSteps,
+                                        DiveRockPool pool,
+                                        DiveRockBreakQueue breaks) {
+            _pool = pool;
+            _breaks = breaks;
             _crackSteps = crackSteps;
             _rocks = rocks;
             _ricochet = ricochet;
@@ -127,6 +135,16 @@ namespace Features.DiveModule {
             _shineSound?.Dispose();
         }
 
+        public void ResetToNew() {
+            ServerBroken = null;
+            ServerCollectorNetId = 0;
+            ServerCollectedCount = 0;
+            ServerLastShooter = default;
+            ServerLastWeaponId = string.Empty;
+            ServerFirstHitTime = float.PositiveInfinity;
+            _crackList.Reset();
+        }
+
         // A rock of a saved run: it was this far broken. Its cracks are not saved.
         [Server]
         public void ServerRestoreHealth(float health) =>
@@ -145,7 +163,7 @@ namespace Features.DiveModule {
             if (hit.Ricochets > 0)
                 _ricochet.ServerReport(this, hit);
 
-            if (IsUnbreakable)
+            if (IsUnbreakable || IsAlive == false)
                 return;
 
             ServerLastShooter = hit.Shooter;
@@ -188,7 +206,7 @@ namespace Features.DiveModule {
         // breaks whole.
         [Server]
         public void ServerBreakByLanding(Vector3 point, PlayerKey holder, string weaponId) {
-            if (IsUnbreakable)
+            if (IsUnbreakable || IsAlive == false)
                 return;
 
             ServerLastShooter = holder;
@@ -228,9 +246,13 @@ namespace Features.DiveModule {
 
             ServerFirstHitTime = Mathf.Min(ServerFirstHitTime, Time.time);
             _health = DiveAsteroidHealthRule.AfterHit(_health, damage);
-            if (IsAlive)
-                return;
+            if (IsAlive == false)
+                _breaks.ServerBreak(this);
+        }
 
+        // Out of health and its turn has come (DiveRockBreakQueue): it bursts and is gone.
+        [Server]
+        public void ServerFallApart() {
             ServerCollectorNetId = DiveCrystalCollector.ServerFindNearest(transform.position);
             ServerCollectedCount = _asteroid != null && _asteroid.TryGetSizeClass(out DiveAsteroidSizeClass sizeClass)
                 ? DiveCrystalCollector.ServerCountFitting(ServerCollectorNetId, sizeClass.CrystalCount)
@@ -241,7 +263,7 @@ namespace Features.DiveModule {
                 Burst(ServerCollectorNetId, ServerCollectedCount);
             RpcBreak(ServerCollectorNetId, ServerCollectedCount);
             ServerBroken?.Invoke(this);
-            NetworkServer.Destroy(gameObject);
+            _pool.ServerRemove(this);
         }
 
         [ClientRpc]

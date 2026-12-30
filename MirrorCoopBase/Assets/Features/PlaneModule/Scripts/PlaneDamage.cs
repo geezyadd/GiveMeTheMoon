@@ -112,7 +112,7 @@ namespace Features.PlaneModule {
 
             switch (PlaneHitRule.KindOf(isSmall, wing != PlaneWingSides.None, contact.DirectSpeed, _settings)) {
                 case PlaneHitKind.Smash:
-                    _watched.GoThrough(rock.GetComponentsInChildren<Collider>());
+                    _watched.GoThrough(rock);
                     PlaneWingSides side = _watched.Wings.SideOf(contact.Point);
                     if (_isWatchedEmpty)
                         ServerSmash(rock, side);

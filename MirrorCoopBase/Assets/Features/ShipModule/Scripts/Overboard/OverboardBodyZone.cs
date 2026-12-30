@@ -49,10 +49,10 @@ namespace Features.ShipModule.Scripts.Overboard {
                 _collidersInside.Remove(body);
         }
 
-        // A body destroyed inside sends no exit: it is dropped here.
+        // A body destroyed or switched off inside sends no exit: it is dropped here.
         public void CollectInside(ISet<Rigidbody> bodies) {
             foreach (Rigidbody body in _collidersInside.Keys) {
-                if (body == null)
+                if (OverboardDriftBody.IsGone(body))
                     _gone.Add(body);
                 else
                     bodies.Add(body);

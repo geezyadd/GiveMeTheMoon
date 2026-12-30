@@ -1,7 +1,6 @@
 using System;
 using Features.CharacterMovableModule.Scripts;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using Zenject;
 using Random = UnityEngine.Random;
 
@@ -22,19 +21,25 @@ namespace Features.DiveModule {
         private DiveAsteroidFieldConfiguration _configuration;
         private DiveRockBreakModel _breakModel;
         private DiveCrystalCountModel _count;
+        private DiveCrystalFlightPool _pool;
 
         [Inject]
         private void InjectDependencies(DiveAsteroidFieldConfiguration configuration, DiveRockBreakModel breakModel,
-            DiveCrystalCountModel count) {
+            DiveCrystalCountModel count, DiveCrystalFlightPool pool) {
+            _pool = pool;
             _count = count;
             _configuration = configuration;
             _breakModel = breakModel;
         }
 
-        private void Start() =>
+        private void Start() {
             _breakModel.Broke += OnBroke;
+            foreach (DiveCrystalFlight crystal in _crystals)
+                _pool.Prepare(crystal, Mathf.CeilToInt((float)_configuration.PreparedCrystals / _crystals.Length), gameObject.scene);
+        }
 
         private void OnDestroy() {
+            _pool?.Clear();
             if (_breakModel != null)
                 _breakModel.Broke -= OnBroke;
         }
@@ -54,11 +59,8 @@ namespace Features.DiveModule {
         private void Throw(in DiveRockBreak rockBreak, int index, Vector3 outward, float distance,
             CharacterMovableBase player) {
             Vector3 origin = rockBreak.Point + outward * (rockBreak.Size * START_SHARE);
-            DiveCrystalFlight crystal =
-                Instantiate(_crystals[Random.Range(0, _crystals.Length)], origin, Random.rotationUniform);
+            DiveCrystalFlight crystal = _pool.Take(_crystals[Random.Range(0, _crystals.Length)], gameObject.scene);
             Vector2 length = rockBreak.SizeClass.CrystalLength;
-            crystal.transform.localScale = Vector3.one * Random.Range(length.x, length.y);
-            SceneManager.MoveGameObjectToScene(crystal.gameObject, gameObject.scene);
 
             float speed = (_configuration.CrystalSpeed + _configuration.CrystalSpeedPerMeter * rockBreak.Size) *
                 Random.Range(0.7f, 1f);
@@ -71,9 +73,8 @@ namespace Features.DiveModule {
                 Random.insideUnitSphere * _configuration.CrystalSpinDegreesPerSecond,
                 _configuration.CrystalSlowdownSeconds,
                 _configuration.CrystalHoldSeconds + _configuration.CrystalGapSeconds * index,
-                _configuration.CrystalFlySeconds(distance)),
+                _configuration.CrystalFlySeconds(distance)), Random.rotationUniform, Random.Range(length.x, length.y),
                 () => player != null ? DiveCrystalTarget.Point(player) : (Vector3?)null,
-                _configuration,
                 flown => _collect.Collect(player, flown, strength));
         }
     }

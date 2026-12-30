@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Features.DiveModule.Pooling;
 using Mirror;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace Features.DiveModule.Sync {
     // only when the real rock has left it (a rope, a hit, a blast). A client shows the rock at the network timeline,
     // like every other body, and slides over the small step between two motions. A late joiner gets the motion with
     // the spawn. A rock that stands still costs a client nothing until the next motion comes.
-    public sealed class DiveRockSync : NetworkBehaviour {
+    public sealed class DiveRockSync : NetworkBehaviour, IDiveRockPart {
         [SerializeField] private Rigidbody _body;
         [Tooltip("How far the rock's surface may be from where the clients see it before a new motion is sent, metres.")]
         [SerializeField, Min(0.001f)] private float _tolerance = 0.03f;
@@ -27,6 +28,13 @@ namespace Features.DiveModule.Sync {
         private Vector3 _positionStep;
         private Quaternion _rotationStep = Quaternion.identity;
         private float _nextCheckTime;
+
+        public void ResetToNew() {
+            _coming.Clear();
+            _positionStep = Vector3.zero;
+            _rotationStep = Quaternion.identity;
+            enabled = true;
+        }
 
         public override void OnStartServer() {
             _motion = ReadBody();

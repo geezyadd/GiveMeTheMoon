@@ -35,6 +35,12 @@ namespace Features.DiveModule {
                 _innerLight.enabled = false;
         }
 
+        public override void ResetToNew() {
+            _damage = 0f;
+            _glow = 0f;
+            _flash = 0f;
+        }
+
         public override void Show(float damage, DiveAsteroidFieldConfiguration configuration) {
             _configuration = configuration;
             _damage = damage;

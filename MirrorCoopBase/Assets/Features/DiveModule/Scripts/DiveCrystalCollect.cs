@@ -19,17 +19,16 @@ namespace Features.DiveModule {
         [SerializeField] private DiveCrystalCollectPuff _puff;
 
         private readonly List<DiveCrystalCollectPuff> _puffs = new();
-        private readonly DiveCrystalPitchClimb _pitch = new();
         private DiveAsteroidFieldConfiguration _configuration;
         private ICameraKickService _cameraKick;
         private ILocalViewDirectionSource _view;
         private DiveCrystalCountModel _count;
-        private IAudioService _audio;
+        private DiveCrystalChime _chime;
 
         [Inject]
         private void InjectDependencies(DiveAsteroidFieldConfiguration configuration, ICameraKickService cameraKick,
             ILocalViewDirectionSource view, DiveCrystalCountModel count, IAudioService audio) {
-            _audio = audio;
+            _chime = new DiveCrystalChime(audio, configuration);
             _count = count;
             _configuration = configuration;
             _cameraKick = cameraKick;
@@ -44,13 +43,9 @@ namespace Features.DiveModule {
             if (player.isLocalPlayer) {
                 Kick(flown, strength);
                 _count.Arrive();
-                PlaySound();
+                _chime.Play(Time.time);
             }
         }
-
-        private void PlaySound() =>
-            _audio.PlayOneShot2D(_configuration.CollectSound, _pitch.Next(Time.time, _configuration.CollectPitchStepSemitones,
-                _configuration.CollectPitchMaxSemitones, _configuration.CollectPitchResetSeconds));
 
         private void OnDestroy() =>
             _count?.ForgetFlying();

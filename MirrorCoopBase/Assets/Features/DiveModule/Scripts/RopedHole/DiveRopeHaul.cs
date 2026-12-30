@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Features.DiveModule.Binding;
 using Features.DiveModule.BlackHole;
 using Features.DiveModule.Leading;
+using Features.DiveModule.Pooling;
 using Features.ExplosionModule.Contracts;
 using UnityEngine;
 
@@ -11,6 +12,7 @@ namespace Features.DiveModule.RopedHole {
     internal sealed class DiveRopeHaul {
         private sealed class Rock {
             public DiveAsteroidHealth Health;
+            public DiveRockTicket Ticket;
             public Rigidbody Body;
             public DiveAsteroid Asteroid;
             public Vector3 FirstVelocity;
@@ -18,7 +20,7 @@ namespace Features.DiveModule.RopedHole {
             public Vector3 Target;
             public Vector3 LastVelocity;
 
-            public bool IsThere => Health != null && Health.IsAlive && Body != null && Body.isKinematic == false;
+            public bool IsThere => Ticket.IsThere && Health.IsAlive && Body.isKinematic == false;
         }
 
         private readonly List<Rock> _rocks = new();
@@ -58,7 +60,7 @@ namespace Features.DiveModule.RopedHole {
         public void LetGo() {
             _group.End();
             foreach (Rock rock in _rocks)
-                if (rock.Asteroid != null)
+                if (rock.Ticket.IsThere && rock.Asteroid != null)
                     rock.Asteroid.ServerReleaseSpin();
 
             _rocks.Clear();
@@ -68,7 +70,7 @@ namespace Features.DiveModule.RopedHole {
             if (health.TryGetComponent(out Rigidbody body) == false || body.isKinematic)
                 return;
 
-            Rock rock = new() { Health = health, Body = body, FirstVelocity = body.linearVelocity };
+            Rock rock = new() { Health = health, Ticket = new DiveRockTicket(health), Body = body, FirstVelocity = body.linearVelocity };
             if (body.TryGetComponent(out rock.Asteroid))
                 rock.Asteroid.ServerHoldSpin();
 

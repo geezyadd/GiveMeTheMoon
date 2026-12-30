@@ -29,7 +29,7 @@ namespace Features.ShipModule.Scripts.Overboard {
         public void NextTurn(int turns) {
             _turn = (_turn + 1) % Mathf.Max(1, turns);
             foreach (KeyValuePair<uint, Rigidbody> far in _bodies)
-                if (far.Value == null)
+                if (OverboardDriftBody.IsGone(far.Value))
                     _gone.Add(far.Key);
 
             for (int i = 0; i < _gone.Count; i++)

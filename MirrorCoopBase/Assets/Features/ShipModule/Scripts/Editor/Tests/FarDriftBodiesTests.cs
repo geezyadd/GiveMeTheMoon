@@ -37,6 +37,17 @@ namespace Features.ShipModule.Scripts.Editor.Tests {
         }
 
         [Test]
+        public void WhenAFarRockIsSwitchedOffForLater_ThenItIsForgotten() {
+            _body.gameObject.AddComponent<OverboardDriftBody>();
+            _far.Set(NET_ID, _body, true);
+            _body.gameObject.SetActive(false);
+
+            _far.NextTurn(TURNS);
+
+            Assert.AreEqual(0, _far.Count);
+        }
+
+        [Test]
         public void WhenAFarBodyComesNearAZone_ThenItIsCheckedEveryTime() {
             _far.Set(NET_ID, _body, true);
             _near.Add(_body);

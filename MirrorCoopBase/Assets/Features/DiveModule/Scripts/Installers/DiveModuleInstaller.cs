@@ -3,6 +3,7 @@ using Features.DiveModule.Debugging;
 #endif
 using Features.DiveModule.Cracking;
 using Features.DiveModule.FarRocks;
+using Features.DiveModule.Pooling;
 using Features.DiveModule.Rest;
 using Zenject;
 
@@ -13,6 +14,10 @@ namespace Features.DiveModule.Installers {
             container.BindInterfacesTo<DiveRockRestSystem>().AsSingle();
             container.BindInterfacesAndSelfTo<DiveRockMaterials>().AsSingle();
             container.BindInterfacesTo<DiveRockBreakWarmUp>().AsSingle();
+            container.Bind<DiveRockPool>().AsSingle();
+            container.Bind<DiveCrystalDrawer>().AsSingle();
+            container.Bind<DiveCrystalFlightPool>().AsSingle();
+            container.BindInterfacesAndSelfTo<DiveRockBreakQueue>().AsSingle();
             container.Bind<DiveCrackSteps>().AsSingle();
             container.Bind<Continuation.DiveFieldCapture>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD

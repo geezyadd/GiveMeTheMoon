@@ -1,4 +1,5 @@
 using System;
+using Features.DiveModule.Pooling;
 using UnityEngine;
 using Zenject;
 
@@ -6,7 +7,7 @@ namespace Features.DiveModule {
     // Darkens an asteroid's rock as it takes damage: multiplies the material's own base colour by the tint, through a
     // property block, so the shared material is never changed. A rock in its own colour has no block, and rocks that all
     // wear another colour share a copy of the material (DiveRockMaterials says why).
-    public sealed class DiveAsteroidDamageTint : MonoBehaviour {
+    public sealed class DiveAsteroidDamageTint : MonoBehaviour, IDiveRockPart {
         private static readonly int BASE_COLOR = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] private Renderer _renderer;
@@ -22,6 +23,7 @@ namespace Features.DiveModule {
         private DiveRockMaterials _materials;
         private MaterialPropertyBlock _block;
         private Material _material;
+        private Material[] _farMaterials;
         private Color _baseColor = Color.white;
 
         // The rock's renderer (its bounds and material show the break).
@@ -35,8 +37,20 @@ namespace Features.DiveModule {
         private void Awake() {
             _block = new MaterialPropertyBlock();
             _material = _renderer.sharedMaterial;
+            _farMaterials = Array.ConvertAll(_farRenderers, farRenderer => farRenderer.sharedMaterial);
             if (_material != null && _material.HasProperty(BASE_COLOR))
                 _baseColor = _material.GetColor(BASE_COLOR);
+        }
+
+        public void ResetToNew() {
+            PutBack(_renderer, _material);
+            for (int i = 0; i < _farRenderers.Length; i++)
+                PutBack(_farRenderers[i], _farMaterials[i]);
+        }
+
+        private static void PutBack(Renderer target, Material material) {
+            target.SetPropertyBlock(null);
+            target.sharedMaterial = material;
         }
 
         public void Show(Color tint) {

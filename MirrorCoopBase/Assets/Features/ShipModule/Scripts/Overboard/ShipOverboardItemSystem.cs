@@ -164,7 +164,7 @@ namespace Features.ShipModule.Scripts.Overboard {
 
         private void ForgetGoneItems() {
             foreach (Rigidbody body in _drifting.Keys)
-                if (body == null)
+                if (OverboardDriftBody.IsGone(body))
                     _gone.Add(body);
 
             for (int i = 0; i < _gone.Count; i++)

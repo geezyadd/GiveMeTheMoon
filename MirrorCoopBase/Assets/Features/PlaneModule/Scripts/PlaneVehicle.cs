@@ -1,4 +1,5 @@
 using System;
+using Features.DiveModule;
 using Features.GrappleModule;
 using UnityEngine;
 
@@ -8,6 +9,7 @@ namespace Features.PlaneModule {
     public sealed class PlaneVehicle : MonoBehaviour {
         [SerializeField] private Rigidbody _body;
         [SerializeField] private PlaneArms _arms;
+        private PlanePassedRocks _passed;
         [SerializeField] private RopeHandle _ropeHandle;
         [SerializeField] private PlaneWings _wings;
         [SerializeField] private PlanePops _pops;
@@ -291,7 +293,18 @@ namespace Features.PlaneModule {
             _body.angularVelocity = isTurning ? axis * (degrees * Mathf.Deg2Rad / deltaTime) : Vector3.zero;
         }
 
-        // The peer that flies it: it flies on through this as if it had not been there.
+        // The peer that flies it: it flies on through this rock as if it had not been there.
+        public void GoThrough(DiveAsteroidHealth rock) {
+            Collider[] colliders = rock.GetComponentsInChildren<Collider>();
+            _passed ??= new PlanePassedRocks(this);
+            _passed.Add(rock, colliders);
+            GoThrough(colliders);
+        }
+
+        private void FixedUpdate() =>
+            _passed?.DropGone();
+
+        // The same for colliders the caller makes solid again itself.
         public void GoThrough(Collider[] others) {
             SetTouches(others, false);
             _body.linearVelocity = _drivenVelocity;

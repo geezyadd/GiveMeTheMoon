@@ -143,7 +143,7 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   that goes into the local player makes the HUD number grow (`DiveCrystalCountModel`, plain, bound in `DataInstaller`: it follows the
   arriving crystals and ends at the synced pocket; shown since 2026-12-27 as a white gem and "12 / 20" over a thin line of how full the pocket is, orange while full, and since 2026-12-29 it then beats every 1.6 s, `Full Beat Seconds` on the view), and that player alone hears the configuration's `Collect Sound`
   (`event:/Gameplay/Sfx/Gems/green_gem_earn`, 2D), always at its own pitch; it can climb with every crystal in a row (`DiveCrystalPitchClimb`), **off for now**: `Collect
-  Pitch Step Semitones` 0 (1 is a semitone a crystal), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. The HUD shows it top right: `UI/DiveCrystalCounterView` on the
+  Pitch Step Semitones` 0 (1 is a semitone a crystal), up to `Max` 12, over after `Reset Seconds` 2 without a crystal. Crystals that come within `Collect Sound Gap Seconds` 0.04 share one sound (`DiveCrystalChime`, the sale too, since 2026-12-30). The HUD shows it top right: `UI/DiveCrystalCounterView` on the
   `CrystalCounter` object of `GameHudWindow.prefab` (LobbyModule) with `DiveCrystalCounterPresenter`, hidden at none,
   swelling and turning green for a moment at every crystal (`Pulse Size` 0.35, `Max Pulse Size` 0.8, `Settle Seconds`
   0.25 on the view). Checked on the host, not with two players. The rocks' look and glow: see "Geology rocks" below.
@@ -309,6 +309,29 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   20 × 2.5–3.5 m, 800 kg; Large 0 × 5–7 m, 6500 kg (health 15 / 30 / 45) (since 2026-12-15, was 14 / 8 / 3) (about what density 30 gave a mid-sized rock); all with drift
   damping 1.2 / 5 (linear the items' value; angular 5 since 2026-12-17, was the items' 0.4).
 
+## Many rocks breaking at once (since 2026-12-30, `Scripts/Pooling`)
+The laser, bombs, the black hole and above all the ramming space ship break dozens of rocks within a second; one T5 is 63 breaks and
+about 580 crystals. The look is the same as before, only the cost went:
+- **Rocks are pooled** (`DiveRockPool`, every peer its own). Make a rock only by `DiveAsteroidSpawner.ServerSpawn` and take one away only by
+  `DiveAsteroidSpawner.ServerRemove` / `DiveRockPool.ServerRemove`, never `NetworkServer.Destroy`. On a client `DiveRockClientSpawns` gives Mirror
+  the pool's spawn and unspawn handlers. The pieces of `Prepared Rock Falls` 2 of the biggest rocks are made ahead (`DiveRockStockRule`). Props
+  with a dangling door (`DivePropDoor`) are not pooled.
+- **A rock out of the pool is a new rock:** a component on a rock prefab that remembers something implements `IDiveRockPart.ResetToNew`;
+  `DiveRockPoolTests` fails for one that neither does nor is listed there as needing none.
+- **Whoever holds a rock longer than a frame** keeps a `DiveRockTicket` (rock + net id) and asks `IsThere`: a gone rock is not null, it is
+  switched off and later is another one. It waits `Rock Reuse Seconds` 1 before that, so per-frame holders need only see that it is off.
+- **`Physics.IgnoreCollision` outlives switching a collider off:** whoever ignores a rock's colliders puts them back when the rock is gone
+  (`DiveRockGroup.Forget`, `PlanePassedRocks`). Otherwise the plane flew through reused rocks.
+- **Waiting rocks have `HideFlags.NotEditable`** and lose their scene id when taken: else the map change (`ConnectionSceneObjectIds`,
+  Mirror's `SpawnObjects`) takes them for objects of the scene and spawns them.
+- **At most `Most Breaks Per Frame` 2** (`DiveRockBreakQueue`): the others wait for the next frames, already dead (`IsAlive` false).
+- **Flying crystals** are pooled (`DiveCrystalFlightPool`, `Prepared Crystals` 400) and drawn with the hanging ones by `DiveCrystalDrawer` in
+  batches by prefab and 16 steps of glow; `DiveDroppedCrystalsView` draws them all at the end of the frame.
+- **The collect sound was the biggest cause of the jerks:** up to 398 of them at once took the whole FMOD mixer and the main thread waited for it.
+
+Measured in the editor on the host, pocket 9000 (2 T5 by simulated laser hits, 6 T5 rammed): frames over 33 ms 155 -> 12 (laser) and
+162 -> 1 (ram), the ten worst on average 65-89 -> 33-36 ms and 37-47 -> 23-29 ms. Not checked: a second player, a build.
+
 ## Death (2026-12-19, `Scripts/Death`)
 All on the scene object `DiveDeath` (with its own `NetworkIdentity`):
 - `DiveRespawnPlace` gives PlayerLifeModule the respawn place, `DiveShopPlaces` in front of the trader: a dead player is back
@@ -317,7 +340,12 @@ All on the scene object `DiveDeath` (with its own `NetworkIdentity`):
 - `DiveDroppedCrystals` (server, a `SyncList` of `DiveCrystalDrop`): the pocket of the dead falls out where they died, what of
   a broken rock did not fit in the pocket stays at the rock (`DiveCrystalReward`), and both hang there for the rest of the
   run: crystals are never lost. Any living player within 12 m (of the rock's edge; 6 until 2026-12-29: with nothing to hook nearby they were out of reach) takes as many as fit, each worth its share
-  (`CrystalPocketRule.WorthOf`); the rest stays. `DiveDroppedCrystalsView` shows them on every peer, late ones included.
+  (`CrystalPocketRule.WorthOf`); the rest stays. `DiveDroppedCrystalsView` shows them on every peer, late ones included. Since 2026-12-30 a
+  hanging crystal is data, not an object (`DiveHangingCrystal`, a drop's in `DiveHangingDrop`), drawn in batches by
+  `DiveCrystalDrawer` (the flying ones are drawn in the same batches, see "Many rocks breaking at once"); it becomes a `DiveCrystalFlight` only when its turn to fly to its taker comes. A crystal 1 m long
+  is seen from 150 m (`Sight Meters Per Meter`; was any distance) and shrinks over the last fifth (`DiveCrystalSightRule`). Why: a crew
+  with full pockets left 2 800 of them in a run, each turning and drawn by itself. Host in the editor, main thread, 2 820
+  crystals: 49 ms as objects; now 13 ms spread over 80 to 400 m, 15 ms all in sight at 40 to 100 m, 13 ms with none.
   Carried items fall out by the inventory's own drop and hang as any loose item.
 - `DiveFirstFlight`: who is on the way from the start to the shop (`DiveFirstFlightModel`, server), ended within 40 m of the
   shop; OxygenModule gives them a bigger supply. Not begun with `Starts At Shop`.

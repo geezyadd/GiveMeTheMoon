@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Features.AudioModule;
 using Features.DiveModule.Geology;
+using Features.DiveModule.Pooling;
 using Features.RunLogModule.Contracts;
 using Features.VfxModule;
 using Features.WeaponModule.Contracts;
@@ -13,7 +14,7 @@ namespace Features.DiveModule.Veins {
     // among the spots baked into the prefab at the spawn and takes the hits near one: each does more damage to the rock
     // until the vein is used up and open, plain stone from then on. A piece of a broken rock has none. Synced; DiveRockVeinLight
     // shows them on every peer.
-    public sealed class DiveRockVeins : NetworkBehaviour {
+    public sealed class DiveRockVeins : NetworkBehaviour, IDiveRockPart {
         // A rock's veins lie in one of so many layouts, so the far rocks of a kind can be drawn in a few goes.
         public const int VARIANT_COUNT = 4;
 
@@ -62,6 +63,11 @@ namespace Features.DiveModule.Veins {
             _vfx = vfx;
             _runLog = runLog;
             _audio = audio;
+        }
+
+        public void ResetToNew() {
+            _veins.Reset();
+            _variant = DiveAsteroidPlacement.ANY_VEINS;
         }
 
         // Before the spawn.

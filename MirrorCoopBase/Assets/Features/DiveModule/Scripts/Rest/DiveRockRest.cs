@@ -1,3 +1,4 @@
+using Features.DiveModule.Pooling;
 using Features.DiveModule.Sync;
 using UnityEngine;
 
@@ -5,7 +6,7 @@ namespace Features.DiveModule.Rest {
     // Puts one rock to rest on the server and wakes it: a resting rock stands still, its body sleeps in the physics and
     // none of its scripts runs. The body stays an ordinary loose one, so whatever pushes it (a rope, a blast, another
     // rock) wakes it in the physics by itself; DiveRockRestSystem sees that and wakes the rest of the rock.
-    public sealed class DiveRockRest : MonoBehaviour {
+    public sealed class DiveRockRest : MonoBehaviour, IDiveRockPart {
         [SerializeField] private Rigidbody _body;
         [SerializeField] private DiveAsteroid _asteroid;
         [SerializeField] private DiveRockSync _sync;
@@ -19,6 +20,13 @@ namespace Features.DiveModule.Rest {
         public bool IsKeptAsObject { get; private set; }
         // Held in its place whatever is near or pushes it (the debug window's switch).
         public bool IsFrozen { get; private set; }
+
+        public void ResetToNew() {
+            _awakeUntil = 0f;
+            IsResting = false;
+            IsKeptAsObject = false;
+            IsFrozen = false;
+        }
 
         // Something is busy with the rock: it does not rest for this long.
         public void ServerKeepAwake(float seconds) =>

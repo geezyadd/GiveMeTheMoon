@@ -1,5 +1,6 @@
 using Features.DiveModule.Binding;
 using Features.DiveModule.Leading;
+using Features.DiveModule.Pooling;
 using UnityEngine;
 
 namespace Features.DiveModule.BlackHole {
@@ -8,6 +9,7 @@ namespace Features.DiveModule.BlackHole {
     internal sealed class DiveHeldRock {
         private readonly DiveBlackHoleSwirl _swirl;
         private readonly DiveAsteroid _asteroid;
+        private readonly DiveRockTicket _ticket;
         private readonly Vector3 _firstVelocity;
         private readonly Vector3 _firstSpin;
         private readonly Vector3 _spinAxis;
@@ -19,6 +21,7 @@ namespace Features.DiveModule.BlackHole {
 
         public DiveHeldRock(DiveAsteroidHealth rock, Rigidbody body, DiveBlackHoleSwirl swirl, Vector3 center, Vector3 up) {
             Rock = rock;
+            _ticket = new DiveRockTicket(rock);
             Body = body;
             _swirl = swirl;
             _size = rock.transform.localScale.x;
@@ -33,7 +36,7 @@ namespace Features.DiveModule.BlackHole {
 
         public DiveAsteroidHealth Rock { get; }
         public Rigidbody Body { get; }
-        public bool IsThere => Rock != null && Rock.IsAlive && Body != null;
+        public bool IsThere => _ticket.IsThere && Rock.IsAlive;
 
         public void Lead(Vector3 center, float reach, float maxInnerRadius, float deltaTime) {
             if (Body.isKinematic)
@@ -73,7 +76,7 @@ namespace Features.DiveModule.BlackHole {
         }
 
         public void LetGo() {
-            if (_asteroid != null)
+            if (_ticket.IsThere && _asteroid != null)
                 _asteroid.ServerReleaseSpin();
         }
     }

@@ -25,7 +25,7 @@ namespace Features.DiveModule {
 
             var body = rock.GetComponent<Rigidbody>();
             Vector3 drift = body.isKinematic ? Vector3.zero : body.linearVelocity;
-            // The rock is removed only at the end of the frame: until then its pieces must not hit it.
+            // The rock is removed only after its pieces are there: they must not hit it.
             body.detectCollisions = false;
 
             SpawnShards(sizeClass, rock.transform.localScale.x, body.worldCenterOfMass, Random.rotationUniform, drift);

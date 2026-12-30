@@ -24,7 +24,8 @@ namespace Features.DiveModule {
 
         // Flies one step on; false once it is over: the rock is at its place, or broken on the way.
         public bool Advance(float seconds) {
-            if (_body == null)
+            // A broken rock waits switched off in the pool.
+            if (_body == null || _body.gameObject.activeInHierarchy == false)
                 return false;
 
             _flown += seconds;

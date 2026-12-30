@@ -23,6 +23,14 @@ namespace Features.DiveModule.Geology {
         private void InjectDependencies(DiveCrackSteps steps) =>
             _steps = steps;
 
+        public override void ResetToNew() {
+            _damage = 0f;
+            _crackDamage = 0f;
+            _shownDamage = 0f;
+            _shownGlow = 0f;
+            _innerLight.enabled = false;
+        }
+
         public override void Show(float damage, DiveAsteroidFieldConfiguration configuration) {
             _configuration = configuration;
             _damage = damage;

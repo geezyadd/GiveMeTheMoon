@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Features.DiveModule.Pooling;
 using Mirror;
 using UnityEngine;
 
@@ -31,7 +32,7 @@ namespace Features.DiveModule {
 
         private readonly List<DiveAsteroidPlacement> _placements = new();
         private readonly List<DiveRockFlight> _flights = new();
-        private readonly List<GameObject> _rocks = new();
+        private readonly List<DiveRockTicket> _rocks = new();
         private Vector3 _centre;
         private int _launched;
 
@@ -78,9 +79,9 @@ namespace Features.DiveModule {
         public void Remove() {
             _launched = int.MaxValue;
             _flights.Clear();
-            foreach (GameObject rock in _rocks)
-                if (rock != null && NetworkServer.active)
-                    NetworkServer.Destroy(rock);
+            foreach (DiveRockTicket ticket in _rocks)
+                if (ticket.IsThere && NetworkServer.active)
+                    _spawner.ServerRemove(ticket.Rock);
             _rocks.Clear();
         }
 
@@ -94,8 +95,9 @@ namespace Features.DiveModule {
                 return;
 
             // The path keeps its rocks to take them away again.
-            body.GetComponent<DiveAsteroidHealth>().Rest.ServerKeepAsObject();
-            _rocks.Add(body.gameObject);
+            var rock = body.GetComponent<DiveAsteroidHealth>();
+            rock.Rest.ServerKeepAsObject();
+            _rocks.Add(new DiveRockTicket(rock));
             _flights.Add(new DiveRockFlight(body, new Pose(placement.Position, placement.Rotation),
                 UnityEngine.Random.onUnitSphere, _flyTurnDegrees, UnityEngine.Random.Range(_flySeconds.x, _flySeconds.y)));
         }

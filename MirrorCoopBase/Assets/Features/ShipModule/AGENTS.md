@@ -231,6 +231,7 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
   peer only) makes that push 10 times stronger in the editor and development builds (not while it lies limp in a knockdown); the ragdoll turns smoothly to fly head first (PlayerBodyModule), the more the faster it flies: upright below `Head First Min Speed` 0.3 m/s, fully head first from `Head First Full Speed` 6 m/s (since 2026-12-19; before, fully head first from 0.3 m/s and a slower body kept its turn, so a slow flight swapping sides swung the body half a turn over). The fall kill
   skips a drifter (`IShipOverboardQuery`). Ends also on death (`ShipRunRiderService.ServerReleaseRider`). Not restored
   on a rejoin.
+- **A body with `OverboardDriftBody` that is switched off is gone** (`OverboardDriftBody.IsGone`, since 2026-12-30): the dive's rocks wait like that to be used again.
 - **Loose items drift too** (`ShipOverboardItemSystem`, server, every 0.2 s, rule `ShipOverboardRule.DecideItem`, since
   2026-11-27): a grabbable item nobody holds, or since 2026-12-13 a loose body that is no item marked with
   `OverboardDriftBody` (the dive's asteroids and crystals; one spawned out in space drifts at once through `ILooseBodyDrift`), and the server's physics moves (not held, not pinned deck cargo, not

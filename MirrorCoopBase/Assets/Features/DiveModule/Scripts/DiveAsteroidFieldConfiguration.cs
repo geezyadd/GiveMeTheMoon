@@ -203,6 +203,15 @@ namespace Features.DiveModule {
         [SerializeField, Min(0.1f)] private float _shardPushApartSpeed = 4f;
         [Tooltip("A smaller rock is never wider than this share of the rock it came out of.")]
         [SerializeField, Range(0.1f, 1f)] private float _maxShardShare = 0.7f;
+        [Header("Many rocks breaking at once (Pooling)")]
+        [Tooltip("The server breaks at most this many rocks in a frame, the rest in the next ones.")]
+        [SerializeField, Min(1)] private int _mostBreaksPerFrame = 2;
+        [Tooltip("Smaller rocks are made ahead for so many of the biggest rocks falling wholly apart at once.")]
+        [SerializeField, Min(0)] private int _preparedRockFalls = 2;
+        [Tooltip("A rock that is gone waits this long before it comes out as another one, seconds: whoever held it lets go meanwhile.")]
+        [SerializeField, Min(0.5f)] private float _rockReuseSeconds = 1f;
+        [Tooltip("So many flying crystals are made ahead.")]
+        [SerializeField, Min(0)] private int _preparedCrystals = 400;
         [Tooltip("The crew upgrade whose value is how many crystals a player's pocket holds.")]
         [SerializeField] private Features.UpgradeModule.UpgradeDefinition _pocketUpgrade;
         [Header("Crystals out of a broken rock: thrown out, then into the player nearest to the rock (DiveCrystalBurst)")]
@@ -245,6 +254,8 @@ namespace Features.DiveModule {
         [SerializeField, Min(0.01f)] private float _collectKickSeconds = 0.18f;
         [Tooltip("The sound of a crystal going into the local player, heard by that player only (no position).")]
         [SerializeField] private FMODUnity.EventReference _collectSound;
+        [Tooltip("Crystals that come closer together than this share one collect sound, seconds.")]
+        [SerializeField, Min(0f)] private float _collectSoundGapSeconds = 0.04f;
         [Tooltip("Every crystal soon after the last one sounds this much higher, semitones; 0 is always the same pitch.")]
         [SerializeField, Min(0f)] private float _collectPitchStepSemitones = 1f;
         [Tooltip("The collect sound never climbs higher than this above its own pitch, semitones (12 is an octave).")]
@@ -350,6 +361,10 @@ namespace Features.DiveModule {
         public float ShardOverlap => _shardOverlap;
         public float ShardPushApartSpeed => _shardPushApartSpeed;
         public float MaxShardShare => _maxShardShare;
+        public int MostBreaksPerFrame => _mostBreaksPerFrame;
+        public int PreparedRockFalls => _preparedRockFalls;
+        public float RockReuseSeconds => _rockReuseSeconds;
+        public int PreparedCrystals => _preparedCrystals;
         public Features.UpgradeModule.UpgradeDefinition PocketUpgrade => _pocketUpgrade;
         public float CrystalSpeed => _crystalSpeed;
         public float CrystalSpeedPerMeter => _crystalSpeedPerMeter;
@@ -362,6 +377,7 @@ namespace Features.DiveModule {
         public float CollectKickDegrees => _collectKickDegrees;
         public float CollectKickSeconds => _collectKickSeconds;
         public FMODUnity.EventReference CollectSound => _collectSound;
+        public float CollectSoundGapSeconds => _collectSoundGapSeconds;
         public float CollectPitchStepSemitones => _collectPitchStepSemitones;
         public float CollectPitchMaxSemitones => _collectPitchMaxSemitones;
         public float CollectPitchResetSeconds => _collectPitchResetSeconds;

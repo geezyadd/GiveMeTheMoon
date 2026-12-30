@@ -9,6 +9,7 @@ namespace Features.DiveTutorialModule {
         private readonly DiveTutorialConfiguration _configuration;
 
         private DiveAsteroid _rock;
+        private uint _rockNetId;
         private float _nextSearchTime;
 
         public DiveTutorialRockFinder(DiveTutorialConfiguration configuration) =>
@@ -16,6 +17,9 @@ namespace Features.DiveTutorialModule {
 
         // Null while there is none.
         public DiveAsteroid Find(Vector3 from) {
+            // Broken, it waits in the pool to be another rock.
+            if (_rock != null && _rock.netId != _rockNetId)
+                _rock = null;
             if (Time.time < _nextSearchTime)
                 return _rock;
 
@@ -33,6 +37,7 @@ namespace Features.DiveTutorialModule {
 
                 nearest = distance;
                 _rock = rock;
+                _rockNetId = rock.netId;
             }
 
             return _rock;

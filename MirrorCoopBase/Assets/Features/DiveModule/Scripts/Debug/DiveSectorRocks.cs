@@ -1,8 +1,8 @@
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
 using System.Collections.Generic;
 using Features.DiveModule.FarRocks;
+using Features.DiveModule.Pooling;
 using Features.DiveModule.Sectors;
-using Mirror;
 using UnityEngine;
 
 namespace Features.DiveModule.Debugging {
@@ -15,9 +15,12 @@ namespace Features.DiveModule.Debugging {
         private readonly DiveSectorsConfiguration _sectors;
         private readonly DiveAsteroidFieldConfiguration _configuration;
         private readonly DiveFieldPlaceModel _place;
+        private readonly DiveRockPool _pool;
 
         public DiveSectorRocks(DiveFarRockModel farRocks, DiveFarRockWaker waker, DiveRockRegistry rocks,
-            DiveSectorsConfiguration sectors, DiveAsteroidFieldConfiguration configuration, DiveFieldPlaceModel place) {
+            DiveSectorsConfiguration sectors, DiveAsteroidFieldConfiguration configuration, DiveFieldPlaceModel place,
+            DiveRockPool pool) {
+            _pool = pool;
             _farRocks = farRocks;
             _waker = waker;
             _rocks = rocks;
@@ -63,7 +66,7 @@ namespace Features.DiveModule.Debugging {
                     || IsCrystal(rock.Asteroid.SizeClassIndex) == false)
                     continue;
 
-                NetworkServer.Destroy(rock.gameObject);
+                _pool.ServerRemove(rock);
                 swept++;
             }
 

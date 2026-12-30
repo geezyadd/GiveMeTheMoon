@@ -1,35 +1,32 @@
 using UnityEngine;
 
 namespace Features.DiveModule {
-    // Shows the beat of a flying crystal (DiveCrystalBeat): its bounce in its scale and its pulse in its emission.
+    // Shows the beat of a flying crystal (DiveCrystalBeat): its bounce in its scale and its pulse in its glow. The prefab's
+    // own renderer only says what a crystal looks like: DiveCrystalDrawer draws them all together.
     public sealed class DiveCrystalLook : MonoBehaviour {
-        private static readonly int EMISSION_COLOR = Shader.PropertyToID("_EmissionColor");
-
         [SerializeField] private Renderer _crystal;
 
         private DiveAsteroidFieldConfiguration _configuration;
-        private MaterialPropertyBlock _block;
-        private Vector3 _size;
+        private DiveCrystalDrawer _drawer;
+        private int _look;
 
-        public void Begin(DiveAsteroidFieldConfiguration configuration) {
+        public Renderer Renderer => _crystal;
+
+        // Look: the drawer's number of this crystal's prefab.
+        public void Attach(DiveCrystalDrawer drawer, int look, DiveAsteroidFieldConfiguration configuration) {
+            _drawer = drawer;
+            _look = look;
             _configuration = configuration;
-            _block = new MaterialPropertyBlock();
-            _size = transform.localScale;
-            Show(0f, 0f, 1f);
+            _crystal.enabled = false;
         }
 
-        // Size share: 1 is the crystal's own size.
-        public void Show(float age, float progress, float sizeShare) {
+        // For this frame. Length: how long the crystal is now without its bounce, metres.
+        public void Show(Vector3 position, Quaternion rotation, float length, float age, float progress) {
             float stretch = DiveCrystalBeat.Stretch(age, _configuration.CrystalBounceStretch,
                 _configuration.CrystalBouncesPerSecond, _configuration.CrystalBounceSettleSeconds);
-            transform.localScale = Vector3.Scale(_size, DiveCrystalBeat.Scale(stretch)) * sizeShare;
-
             float glow = DiveCrystalBeat.Glow(age, progress, _configuration.CrystalBouncesPerSecond,
                 _configuration.CrystalBounceSettleSeconds);
-            // Set as a vector: SetColor would convert the HDR colour from gamma once more.
-            _block.SetVector(EMISSION_COLOR, _crystal.sharedMaterial.GetColor(EMISSION_COLOR) *
-                Mathf.Lerp(1f, _configuration.CrystalGlowPeak, glow));
-            _crystal.SetPropertyBlock(_block);
+            _drawer.Add(_look, position, rotation, DiveCrystalBeat.Scale(stretch) * length, glow);
         }
     }
 }

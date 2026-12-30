@@ -202,6 +202,7 @@ server. Numbers: `Damage` in the configuration (`PlaneDamageSettings`).
   fridge). The thing flies ahead at 1.25 of the plane's speed and to its side at 0.5, tumbling, with sparks and the break's shake; the plane keeps its speed and does not touch
   it for 1 s (`PlaneVehicle.SetTouches`). The pilot's peer decides; on a client it shows the push at once (`DiveRockSync.ShowPushed`) and the server starts the thing as far on
   as the message was late (`DiveAsteroid.ServerPush`). Two players not checked.
+- **Rocks it went through are solid to it again once they are gone** (`PlanePassedRocks`, since 2026-12-30): their colliders come back with other rocks (DiveModule, "Many rocks breaking at once").
 - **Rocks it breaks do not hold it up:** `PlaneRam` sweeps two physics steps ahead and breaks them before the touch (touched first, the physics stopped the ship for a frame).
   A big rock falls apart into more rocks in its way, up to 15 breaks a second: the screen shakes once, and not again until nothing broke for 0.6 s; small rocks do not shake it.
 - **A pilot who pressed the leave key in time lives.** From the key on nobody steers the plane, but it stays a physical body

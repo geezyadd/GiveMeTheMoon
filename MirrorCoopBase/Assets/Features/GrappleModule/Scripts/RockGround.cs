@@ -16,7 +16,8 @@ namespace Features.GrappleModule {
         // Null on a rock.
         public RopeTop Top { get; }
         private readonly Transform _frame;
-        public bool IsThere => Rock != null || Still != null;
+        // A rock that is gone waits in the pool with no net id.
+        public bool IsThere => (Rock != null && Rock.netId != 0) || Still != null;
 
         public RockGround(NetworkIdentity rock) {
             Rock = rock;

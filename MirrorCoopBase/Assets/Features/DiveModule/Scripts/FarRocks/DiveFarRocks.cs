@@ -96,7 +96,7 @@ namespace Features.DiveModule.FarRocks {
         [Server]
         public void ServerStore(DiveAsteroidHealth rock) {
             DiveFarRock farRock = DataOf(rock);
-            NetworkServer.Destroy(rock.gameObject);
+            _spawner.ServerRemove(rock);
             RpcSet(_model.Add(farRock), farRock);
         }
 

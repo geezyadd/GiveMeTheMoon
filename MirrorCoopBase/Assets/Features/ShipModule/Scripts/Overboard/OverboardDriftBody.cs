@@ -11,6 +11,10 @@ namespace Features.ShipModule.Scripts.Overboard {
         public float DriftLinearDamping { get; private set; }
         public float DriftAngularDamping { get; private set; }
 
+        // Destroyed, or switched off to be used again later (the dive's rocks): it is not in space any more.
+        public static bool IsGone(Rigidbody body) =>
+            body == null || (body.gameObject.activeInHierarchy == false && body.TryGetComponent(out OverboardDriftBody _));
+
         public void SetDriftDamping(float linearDamping, float angularDamping) {
             HasOwnDriftDamping = true;
             DriftLinearDamping = linearDamping;

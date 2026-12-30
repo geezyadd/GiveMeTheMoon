@@ -1,5 +1,6 @@
 using Features.BehaviourTreeModule;
 using Features.DiveModule;
+using Features.DiveModule.Pooling;
 using Features.DroneModule.Flight;
 using UnityEngine;
 
@@ -13,6 +14,7 @@ namespace Features.DroneModule.Drill {
         private readonly DiveDrone _drone;
         private readonly DroneHangar _hangar;
         private DiveAsteroidHealth _rock;
+        private DiveRockTicket _ticket;
         private float _untilStrike;
 
         public DrillDroneBrain(DiveDrone drone, DroneHangar hangar) {
@@ -43,6 +45,7 @@ namespace Features.DroneModule.Drill {
                 return BtStatus.Failure;
 
             _rock.Rest.ServerKeepAwake(KEEP_AWAKE_SECONDS);
+            _ticket = new DiveRockTicket(_rock);
             _hangar.Claims.Claim(_rock);
             return BtStatus.Success;
         }
@@ -98,7 +101,7 @@ namespace Features.DroneModule.Drill {
         }
 
         private bool IsRockGone() =>
-            _rock == null || _rock.IsAlive == false;
+            _ticket.IsThere == false || _rock.IsAlive == false;
 
         private BtStatus Fail() {
             Release();

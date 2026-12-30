@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Features.DiveModule.Cracking;
+using Features.DiveModule.Pooling;
 using UnityEngine;
 using Zenject;
 
@@ -8,7 +9,7 @@ namespace Features.DiveModule.Geology {
     // What a geology rock wears on this peer: its veins, its cracks and its glow go to GeologyRock.shader, GeologyFar.shader,
     // GeologyGem.shader and CrystalLightShaft.shader from here. A rock nothing hit yet wears materials shared by all that look the same (DiveRockMaterials
     // says why); only a hit one has values of its own.
-    public sealed class DiveGeologyRockSkin : MonoBehaviour {
+    public sealed class DiveGeologyRockSkin : MonoBehaviour, IDiveRockPart {
         // As many as the shaders have room for.
         public const int MAX_VEINS = 5;
         public const int MAX_HITS = 6;
@@ -54,6 +55,20 @@ namespace Features.DiveModule.Geology {
             _materials = materials;
             _steps = steps;
             _configuration = configuration;
+        }
+
+        public void ResetToNew() {
+            Array.Clear(_hits, 0, _hits.Length);
+            _veins = Array.Empty<Vector4>();
+            _areVeinsUntouched = true;
+            _lossPercent = 0f;
+            _stoneGlow = 1f;
+            _gemGlow = 1f;
+            _shaftGlow = 0f;
+            _shaftBrightness = 1f;
+            _flash = 0f;
+            Apply();
+            ApplyShafts();
         }
 
         // A jump of the cracks: the light in them and its shafts flare up and fade.
