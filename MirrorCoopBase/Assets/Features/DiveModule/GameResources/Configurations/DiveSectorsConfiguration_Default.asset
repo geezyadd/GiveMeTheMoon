@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DiveSectorsConfiguration_Default
   m_EditorClassIdentifier: 
   _sharePerExtraPlayer: 1
-  _cartridgeExperience: 5e010000b6030000be0a0000
+  _cartridgeExperience: fa00000052030000b80b0000
   _sectors:
   - _name: 0-50 m
     _distance: {x: 24, y: 42}

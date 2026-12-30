@@ -600,8 +600,8 @@ All of it is in one asset, `DiveSectorsConfiguration_Default`, set for a crew of
   when not set) can keep a sector's rocks in sight of the deck. The sectors of 2026-12-30 use neither.
 - **Stock steps** (`DiveStockStep`): each is the shop's next tier with the experience since the run began that opens it. What it opens is the shop
   trees' nodes with that `Tier`; the step's note is only for the reader.
-- **The yellow plane's cartridges** (`Cartridge Experience`, since 2026-12-30): 350, 950 and 2 750, by the same experience as the stock steps (PlaneModule's
-  `YellowPlaneCalls`), each between two of them.
+- **The yellow plane's cartridges** (`Cartridge Experience`, since 2026-12-30): 250, 850 and 3 000 (was 350, 950 and 2 750), the same as the stock steps that open the three planes (PlaneModule's
+  `YellowPlaneCalls`).
 - **The balance on the inspector** (ShopModule's `DiveSectorsConfigurationEditor`): Count lays the field out three times and shows for 1-4 players each
   sector's money, rocks, the price of its goods, the spare, and what is earned by each step. Goods for one crew (drones, radio) are counted once;
   the planes and their upgrades are counted too: a plane to the sector of the first upgrade with its blueprint, the space ship to the last. Yellow: under 10 % or over 50 % spare, or a step the field's experience does not reach.
