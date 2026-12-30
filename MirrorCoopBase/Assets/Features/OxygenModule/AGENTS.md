@@ -46,7 +46,7 @@ overboard query, PlayerLifeModule for the bodies and damage).
   `DiveFirstFlightModel` has the player, the tank is that big.
 - What the local player sees and hears (`Scripts/AirLoss`, since 2026-12-19, no text): `AirLossSystem` drives
   `AirLossView.prefab` (two global volumes, priority 110 / 111) and `AirLossHeart` (`event:/Gameplay/Sfx/Player/player_heart`,
-  a looped 2D event only this player hears). From `Darken From Seconds` 6 (since 2026-12-20, was 10) the edges close in, the most at no air (the strength is the
+  a looped 2D event only this player hears). Below `Low Share` 0.3 of the tank (since 2026-12-30, the same number as the red HUD line; was the last 6 s, only 10 % of the best tank) the edges are seen at once at `Low Edges` 0.35 and close in, the most at no air (the strength is the
   profile's vignette: 0.7, was 0.75, the user's pick 2026-12-20), and the
   heart grows from `Heart Start Volume` 0.25 to 1; with no air the whole view can also fade over the grace, up to
   `Most Blackout Alive` (0 since 2026-12-20: off, was 0.35); dead it is silent at once and black from `Death Blackout Delay` 1.3 s after the death
@@ -73,4 +73,4 @@ overboard query, PlayerLifeModule for the bodies and damage).
 
 ## Tests
 `Features.OxygenModule.Editor.Tests`: `OxygenRuleTests` (runs down off a platform, stops at zero, an empty tank fills
-over the refill time, never overfills, the share, the empty check, the bar's width), `AirLossRuleTests` (the edges over the last seconds, the fade over the grace), `AirBubbleCrossingTests` (a step through the surface, either way), `AirZonesTests` (inside, just outside, far away).
+over the refill time, never overfills, the share, the empty check, the bar's width), `AirLossRuleTests` (the edges below the low share, the heart's volume, the fade over the grace), `AirBubbleCrossingTests` (a step through the surface, either way), `AirZonesTests` (inside, just outside, far away).

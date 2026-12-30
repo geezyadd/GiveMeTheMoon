@@ -17,7 +17,7 @@ namespace Features.OxygenModule.Scripts {
         [SerializeField, Min(0f)] private float _graceSeconds = 3f;
         [Tooltip("The same with no crewmate to help: they do not faint, they die, so there is more time to reach the air, seconds.")]
         [SerializeField, Min(0f)] private float _aloneGraceSeconds = 6f;
-        [Tooltip("The share of a full tank below which the HUD shows the air as running out.")]
+        [Tooltip("The share of a full tank below which the air is running out: the HUD turns red, the view's edges go dark and the heart beats.")]
         [SerializeField, Range(0f, 1f)] private float _lowShare = 0.3f;
 
         [Tooltip("The air for the first flight, from the start of a run to the shop, seconds; then the tank is the upgrade's.")]
@@ -31,8 +31,8 @@ namespace Features.OxygenModule.Scripts {
         [SerializeField, Range(0.05f, 0.95f)] private float _sharedAirShare = 0.5f;
         [Header("What the local player sees and hears as the air runs out")]
         [SerializeField] private AirLossView _airLossView;
-        [Tooltip("The edges start to close in with this much air left, seconds.")]
-        [SerializeField, Min(0.1f)] private float _darkenFromSeconds = 10f;
+        [Tooltip("How dark the edges are as soon as the air is low (Low Share); from there they close in to 1 at no air.")]
+        [SerializeField, Range(0f, 1f)] private float _lowEdges = 0.35f;
         [Tooltip("How far the whole view fades before the death; dead is 1, black.")]
         [SerializeField, Range(0f, 1f)] private float _mostBlackoutAlive = 0.35f;
         [Tooltip("How dark the whole view is as the player faints; black is 1.")]
@@ -52,7 +52,7 @@ namespace Features.OxygenModule.Scripts {
         public UpgradeDefinition TankUpgrade => _tankUpgrade;
         public float FirstFlightSeconds => _firstFlightSeconds;
         public AirLossView AirLossView => _airLossView;
-        public float DarkenFromSeconds => _darkenFromSeconds;
+        public float LowEdges => _lowEdges;
         public float MostBlackoutAlive => _mostBlackoutAlive;
         public float DeathBlackoutDelay => _deathBlackoutDelay;
         public float DarkenPerSecond => _darkenPerSecond;

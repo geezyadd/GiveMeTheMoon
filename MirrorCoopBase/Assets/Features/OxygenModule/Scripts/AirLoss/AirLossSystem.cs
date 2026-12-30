@@ -47,7 +47,7 @@ namespace Features.OxygenModule.Scripts {
             float step = _configuration.DarkenPerSecond * Time.deltaTime;
             float nextEdges = Mathf.MoveTowards(_edges, edges, step);
             float nextBlackout = Mathf.MoveTowards(_blackout, blackout, step);
-            _heart.Show(isDead || nextEdges <= 0f ? 0f : Mathf.Lerp(_configuration.HeartStartVolume, 1f, nextEdges));
+            _heart.Show(isDead ? 0f : AirLossRule.HeartVolume(nextEdges, _configuration.LowEdges, _configuration.HeartStartVolume));
             if (nextEdges == _edges && nextBlackout == _blackout)
                 return;
 
@@ -83,7 +83,9 @@ namespace Features.OxygenModule.Scripts {
             else if (isDead == false)
                 _faintedSeconds = 0f;
             _noAirSeconds = isDead == false && OxygenRule.IsEmpty(tank.Oxygen) ? _noAirSeconds + Time.deltaTime : 0f;
-            edges = isDead ? 1f : AirLossRule.Edges(tank.Oxygen, _configuration.DarkenFromSeconds);
+            edges = isDead
+                ? 1f
+                : AirLossRule.Edges(OxygenRule.Share(tank.Oxygen, tank.TankSeconds), _configuration.LowShare, _configuration.LowEdges);
             if (_body.Life.IsFainted) {
                 blackout = AirLossRule.FaintBlackout(_faintedSeconds, _configuration.FaintSeconds,
                     _configuration.FaintBlackoutStart, _configuration.FaintBlackoutEnd);
