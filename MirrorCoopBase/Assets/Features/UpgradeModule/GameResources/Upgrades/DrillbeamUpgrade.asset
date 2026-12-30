@@ -20,7 +20,7 @@ MonoBehaviour:
   _levels:
   - _price: 0
     _value: 3
-  - _price: 40
+  - _price: 25
     _value: 15
   - _price: 100
     _value: 30
