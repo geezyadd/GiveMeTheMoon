@@ -12,8 +12,6 @@ namespace Features.DiveModule.Progress {
         [Header("A new tier opened")]
         [Tooltip("The line in the middle of the screen when a new tier opens new stock.")]
         [SerializeField] private string _noticeTitle = "NEW STOCK";
-        [Tooltip("In its place when the crew's experience opened a new shop level.")]
-        [SerializeField] private string _levelTitle = "LEVEL UP";
         [Tooltip("Under it; {0} is the names of what is new.")]
         [SerializeField, TextArea] private string _noticeSubtitle = "{0}\n<size=70%>at the gem dealer</size>";
         [Tooltip("At most this many names; the rest are counted.")]
@@ -32,7 +30,6 @@ namespace Features.DiveModule.Progress {
         public int StartTier => _startTier;
         public int ShipGoal => _shipGoal;
         public string NoticeTitle => _noticeTitle;
-        public string LevelTitle => _levelTitle;
         public string NoticeSubtitle => _noticeSubtitle;
         public int NoticeMostNames => _noticeMostNames;
         public float NoticeSeconds => _noticeSeconds;

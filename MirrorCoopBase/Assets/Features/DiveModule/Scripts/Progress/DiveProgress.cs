@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Features.DebugModule.Contracts;
 using Features.DiveModule.Progress.Generated;
 using Features.DiveModule.Sectors;
@@ -9,11 +10,14 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.DiveModule.Progress {
-    // The server's record of the crew's way through a dive: every broken rock gives experience, and enough of it opens the
-    // shop's next tier (the light flies from the rock to the shop on every peer), and every earned coin moves the ship's bar.
+    // The server's record of the crew's way through a dive: every broken rock gives experience to the players who hit it,
+    // and the shop's tier follows the player who has the most, whose experience is the synced one (the light flies from the
+    // rock to the shop on every peer). Every earned coin moves the ship's bar.
     // A found blueprint opens the shop's nodes that wait for it.
     public sealed class DiveProgress : DiveProgressBridge {
         [SerializeField] private DiveStockTrail _trail;
+
+        private readonly DiveCrewExperience _crewExperience = new();
 
         private DiveProgressConfiguration _configuration;
         private DiveSectorsConfiguration _sectors;
@@ -36,6 +40,7 @@ namespace Features.DiveModule.Progress {
 
         public override void OnStartServer() {
             base.OnStartServer();
+            _crewExperience.Clear();
             ServerSetState(new DiveProgressState { OpenTier = _configuration.StartTier, Earned = 0, Experience = 0, Blueprints = 0, Crew = 1 });
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _debugAction = _debugActions.Register(new DebugActionDefinition(DebugSections.UPGRADES, "Give a blueprint",
@@ -52,22 +57,35 @@ namespace Features.DiveModule.Progress {
 #endif
 
         [Server]
-        public void ServerAddExperience(int amount, Vector3 from, PlayerKey opener) {
+        public void ServerAddExperience(PlayerKey player, int amount, Vector3 from) {
             if (amount <= 0)
+                return;
+
+            int own = _crewExperience.Add(player, amount);
+            _runLog.Count("experience", player, amount);
+            // Only the player who has the most moves the shop.
+            if (own <= State.Experience)
                 return;
 
             DiveProgressState state = State;
             int before = state.OpenTier;
-            state.Experience += amount;
+            state.Experience = own;
             state.OpenTier = Mathf.Max(before,
-                DiveExperienceRule.TierAt(_sectors.TierExperience(state.Crew), _configuration.StartTier, state.Experience));
+                DiveExperienceRule.TierAt(_sectors.TierExperience, _configuration.StartTier, state.Experience));
             ServerSetState(state);
             if (state.OpenTier == before)
                 return;
 
-            _runLog.Write("tier_opened", opener, $"tier={state.OpenTier} experience={state.Experience} earned={state.Earned}");
+            _runLog.Write("tier_opened", player, $"tier={state.OpenTier} experience={state.Experience} earned={state.Earned}");
             RpcFlyTrail(from);
         }
+
+        // For a save: every player's own experience, by the stable key.
+        public IReadOnlyDictionary<string, int> ServerExperienceByPlayer => _crewExperience.ByPlayer;
+
+        [Server]
+        public void ServerRestoreExperience(IEnumerable<KeyValuePair<string, int>> byPlayer) =>
+            _crewExperience.Set(byPlayer);
 
         // The light flies to the shop from where it was found.
         [Server]

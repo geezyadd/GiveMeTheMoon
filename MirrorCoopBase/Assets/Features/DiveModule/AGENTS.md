@@ -545,8 +545,8 @@ All of it is in one asset, `DiveSectorsConfiguration_Default`, set for a crew of
 - **Money, not counts:** `DiveSectorFill` (pure) takes the strewn rocks, then adds the kinds of places in turn until the rocks are worth the
   sector's money (`DiveRockWorth`: a rock with every piece it falls apart into). A place that overshoots by more than half of itself is left out.
   Rule for the numbers: the price of the sector's goods and a quarter more, so nobody has to look for the last rock.
-- **Crew:** every player after the first adds `Share Per Extra Player` (1) of the rocks and of the experience the goods need (`CrewFactor`). It is the crew the
-  field was laid out for (`DiveProgress.Crew`, synced, in the saves); **a player who joins later adds neither rocks nor experience yet.**
+- **Crew:** every player after the first adds `Share Per Extra Player` (1) of the rocks (`CrewFactor`), not of the experience the goods need. It is the crew the
+  field was laid out for (`DiveProgress.Crew`, synced, in the saves); **a player who joins later adds no rocks yet.**
   A sector too full for the empty space puts its places closer, at last a little farther out (`DivePlacesLayout`).
 - **Stock steps** (`DiveStockStep`): each is the shop's next tier with the experience since the run began that opens it. What it opens is the shop
   trees' nodes with that `Tier`; the step's note is only for the reader.
@@ -564,26 +564,28 @@ The crew's way through a dive, one shared atomic model `DiveProgress` (`OpenTier
 `NetworkModelModule/GameResources/Definitions/DiveProgress.asset`, code in `Scripts/Progress`), its bridge `DiveProgress` on
 the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_Default`.
 - **Experience, not rock tiers, opens the shop (since 2026-12-25; until then the first broken rock of a tier did, but a
-  playtest showed nobody goes for bigger rocks while small ones are left).** Every broken rock, a drone's too, gives the
-  crew its size class's `Experience` (`DiveCrystalReward` → `ServerAddExperience`): T0 and Seed 1, T1 4, T2 10, T3 30, T4 80,
+  playtest showed nobody goes for bigger rocks while small ones are left).** Every broken rock gives
+  its size class's `Experience` whole to every player who hit it (since 2026-12-30, `DiveAsteroidHealth.ServerHitters`; was once to
+  the crew); one that only a drone, a plane or a bomb hit, to the player who gets its crystals. Each player has their own
+  (`DiveCrewExperience`, server only) and the shop opens for all by the player who has the most: `Experience` in the model is theirs (`DiveCrystalReward` → `ServerAddExperience`): T0 and Seed 1, T1 4, T2 10, T3 30, T4 80,
   T5 200, grey ones 0. A run begins at `Start Tier` (1); the experience that opens each next tier is in the
-  sectors since 2026-12-29 (first at 18 for one player, the last of 14 steps at 2 800), times the crew. The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
+  sectors since 2026-12-29 (50, 250, 850, 3 000 since 2026-12-30), one player's, whatever the crew. The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
   and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
   `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer: a smoky wisp and a bright wavy core (two
   trails on Vefects' trail textures 04 and 03), a round head and sparks. Since 2026-12-27 it is as big as its way is long
   (`Trail Full Size Distance` 40 m, `Trail Least Size` 0.22; from the console to the shop, 7 m, the full one was a stump), its
   arc rises at least `Trail Least Rise` 1.6 m, it ends in the shop's window (`_targetOffset`; was the ground under it) and thins
   out there (`DiveStockTrailLook`).
-- `DiveStockNotice` in `GameHudWindow`: a banner "LEVEL UP" (`Level Title`; "NEW STOCK" for a blueprint) / the names of what this level brought (`IDiveStockNews`, answered by ShopModule's `ShopStockNews`; at most `Notice Most Names` 3, "and N more") / "at the gem dealer" above the middle of the screen (Poppins of the menu with a purple glow, materials `DiveStockNoticeTitle` / `Subtitle`; it rises into place from below, the subtitle follows the title, then it rises on and fades),
+- `DiveStockNotice` in `GameHudWindow`: a banner "NEW STOCK" / the names of what this level brought (`IDiveStockNews`, answered by ShopModule's `ShopStockNews`; at most `Notice Most Names` 3, "and N more") / "at the gem dealer" above the middle of the screen (Poppins of the menu with a purple glow, materials `DiveStockNoticeTitle` / `Subtitle`; it rises into place from below, the subtitle follows the title, then it rises on and fades),
   for `Notice Seconds` 3.5 (a text the user asked for until there are effects); not for the tier a run starts with or a late joiner's.
 - `DiveShipBar` in `GameHudWindow`: at the top of the screen in the banner's style ("SHIP" with the purple glow, a thin violet line that fills, the sums under it), all money earned in the run (`CrewWallet.ServerEarn`
   adds it, sales and debug money alike; purchases do not take it back) against `Ship Goal` (6 000, a guess for about an
   hour). The trader promised the crew a ship once the bar is full; nothing happens yet when it is.
-  Hidden while the player can only move (`PlayerActionLockModel`: inside a mini-game's level). **Switched off since 2026-12-30**: the experience bar has its place; the object and the sum are kept.
+  Hidden while the player can only move (`PlayerActionLockModel`: inside a mini-game's level). **Switched off since 2026-12-30**, on the user's word: it has no purpose yet; the object and the sum are kept.
 - **Big rocks pay more (since 2026-12-25):** a crystal of T2 6 (was 3), T3 15 (was 5), T4 32 (was 8), T5 60 (was 12); T0 1
   and T1 2 as before. For the same drilling a big rock paid 5 to 10 times less than T0, so nobody drilled them.
-- `DiveExperienceBar` in `GameHudWindow`, at the top of the screen (off from 2026-12-25 to 2026-12-30): "SHOP LEVEL n", a line that fills to the next
-  level, the sums, and beside the line what was just gained ("+4 XP"; gains within `Gain Seconds` 1.2 are added up). At the last level "MAX SHOP LEVEL".
+- `DiveExperienceBar` in `GameHudWindow` (the level and the experience to the next one) is switched off since 2026-12-25: the players
+  do not see experience, on the user's word (tried again and taken back on 2026-12-30); the object is kept.
 - ShopModule hides tree nodes of tiers not open yet and lets new ones blink (see its file).
 - Checked on the host 2026-12-25: rocks broken by code open tiers 2 and 3, the notice shows. Two players not checked.
 

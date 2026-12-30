@@ -28,7 +28,7 @@ namespace Features.ShopModule.Editor {
 
         public List<SectorBudget> Count(int players) {
             List<SectorBudget> budgets = CountRocks(players);
-            int[] thresholds = _sectors.TierExperience(players);
+            int[] thresholds = _sectors.TierExperience;
             int tier = _progress.StartTier;
             float experienceBefore = 0f;
             float moneyBefore = 0f;
@@ -72,7 +72,8 @@ namespace Features.ShopModule.Editor {
                 DivePlacesResult result = layout.Build(_field, _sectors, Vector3.zero, 1, seed, players);
                 for (int i = 0; i < budgets.Count; i++) {
                     budgets[i].Money += (float)result.SectorMoney[i] / FIELDS_TO_AVERAGE;
-                    budgets[i].Experience += (float)result.SectorExperience[i] / FIELDS_TO_AVERAGE;
+                    // One player's even share: everyone learns only from the rocks they hit.
+                    budgets[i].Experience += (float)result.SectorExperience[i] / players / FIELDS_TO_AVERAGE;
                     budgets[i].RockCount += (float)result.SectorRocks[i] / FIELDS_TO_AVERAGE;
                 }
             }
