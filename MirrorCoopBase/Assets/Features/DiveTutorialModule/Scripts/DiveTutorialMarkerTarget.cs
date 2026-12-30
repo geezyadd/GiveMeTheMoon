@@ -9,9 +9,11 @@ namespace Features.DiveTutorialModule {
         public Vector3 Point { get; }
         public IReadOnlyList<HintType> Hints { get; }
 
-        public DiveTutorialMarkerIcon Icon => Source == DiveTutorialMarkerSource.DeathPlace
-            ? DiveTutorialMarkerIcon.Skull
-            : DiveTutorialMarkerIcon.Ring;
+        public DiveTutorialMarkerIcon Icon => Source switch {
+            DiveTutorialMarkerSource.DeathPlace => DiveTutorialMarkerIcon.Skull,
+            DiveTutorialMarkerSource.Island => DiveTutorialMarkerIcon.Island,
+            _ => DiveTutorialMarkerIcon.Ring
+        };
 
         public DiveTutorialMarkerTarget(DiveTutorialMarkerSource source, Vector3 point, IReadOnlyList<HintType> hints) {
             Source = source;

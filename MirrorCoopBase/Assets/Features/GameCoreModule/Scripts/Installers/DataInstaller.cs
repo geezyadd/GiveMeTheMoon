@@ -91,6 +91,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.DiveTutorialModule.Gathering.DiveGatheringMarkModel>().AsSingle();
             Container.Bind<Features.DiveTutorialModule.Death.DiveDeathMarkModel>().AsSingle();
             Features.DiveTutorialModule.Gathering.Generated.DiveGatheringModelInstaller.Install(Container);
+            Features.DiveTutorialModule.Gathering.Generated.IslandGatheringModelInstaller.Install(Container);
             Container.Bind<Features.HintModule.Contracts.GuideHintModel>().AsSingle();
             Container.Bind<Features.HintModule.Contracts.FlightHintModel>().AsSingle();
             Container.Bind<Features.ExplosionModule.Stage.ExplosionStageModel>().AsSingle();
@@ -129,6 +130,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.PlayerLifeModule.Scripts.PlayerRespawnModel>().AsSingle();
             Container.Bind<Features.DiveModule.DiveFirstFlightModel>().AsSingle();
             Container.Bind<Features.DiveModule.DiveWantedItemModel>().AsSingle();
+            Container.Bind<Features.DiveModule.DiveIslandMarkModel>().AsSingle();
             Container.Bind<Features.DiveModule.Backdrop.DiveBackdropLightModel>().AsSingle();
             Container.Bind<Features.DiveModule.Death.DiveCrystalDropsModel>().AsSingle();
             PlayerHandModelInstaller.Install(Container);
@@ -148,7 +150,6 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.GrappleModule.GrappleButtonClaim>().AsSingle();
             Container.Bind<Features.GrappleModule.GrappleReachModel>().AsSingle();
             Container.Bind<Features.PlaneModule.LocalPlaneSkillModel>().AsSingle();
-            Container.Bind<Features.PlaneModule.Yellow.Note.YellowPlaneNoteWindowModel>().AsSingle();
             Features.DiveModule.Generated.PlayerCrystalsModelInstaller.Install(Container);
             PlayerProfileModelInstaller.Install(Container);
             PlayerVoiceModelInstaller.Install(Container);

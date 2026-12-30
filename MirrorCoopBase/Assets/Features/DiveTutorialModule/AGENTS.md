@@ -63,6 +63,8 @@ it and waits for everyone. `Scripts/Gathering`:
   fumbling at every rock. 150 s is about 11 s a rock. **No real new player has been timed yet.**
 - `UI/DiveGatheringCounter*` (`DiveGatheringCounter` in `GameHudWindow.prefab`, top right under the crystals): how many of
   the crew are there ("2/4"), for everyone; green at the full count, then gone after `Gathered Shown Seconds` (2 s).
+- The same counter shows the gathering on the cartridge's island (since 2026-12-30): the shared model `IslandGathering`, written by StarTelevisionModule's
+  `StarIslandGathering`; `DiveCrewPresence` counts for both, `Island Gathering Start Distance` 60 m.
 - A late joiner gets the model: in a gathering it is counted and called, after it nothing shows.
 
 Checked on the host alone (called, on, jumped off, back, gathered); **not with two players**.
@@ -89,5 +91,9 @@ while the local player has the controls.
 ## A thing to go and get (2026-12-27)
 `DiveWantedItemModel` (DiveModule, local, `DataInstaller`): whoever owns the thing sets its place, null when there is nothing to
 mark. The same ring and edge arrow, without lines, after every other marker. Used by the cartridge (DioramaModule).
+
+## The cartridge's island (2026-12-30)
+`DiveIslandMarkModel` (DiveModule, local, `DataInstaller`), set by PlaneModule's `YellowPlaneIslandMark` once the crew has the plane's note: the same ring and arrow in orange
+(`Island Color` of the view), before a thing to go and get.
 
 `Features.DiveTutorialModule.Editor.Tests`: the step rule, the marker's place and arrow, a definition for every step.

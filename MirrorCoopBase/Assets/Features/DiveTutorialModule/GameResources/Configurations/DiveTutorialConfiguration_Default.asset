@@ -38,6 +38,7 @@ MonoBehaviour:
   _markerEdgeMarginShare: 0.13
   _markerFadeSeconds: 0.4
   _gatheringStartDistance: 300
+  _islandGatheringStartDistance: 60
   _gatheringTogetherSeconds: 1
   _gatheredShownSeconds: 2
   _gatheringHints: 25000000

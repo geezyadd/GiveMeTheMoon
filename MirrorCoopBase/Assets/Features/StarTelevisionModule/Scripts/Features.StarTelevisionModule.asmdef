@@ -7,9 +7,13 @@
         "Features.ConstellationSearchModule",
         "Features.ConstellationSearchModule.Data",
         "Features.DioramaModule",
+        "Features.DiveTutorialModule",
         "Features.GrabModule",
+        "Features.PlayerLifeModule",
+        "Features.ShipModule",
         "Features.TelescopeModule",
         "Mirror",
+        "NetworkModelModule",
         "Zenject"
     ],
     "autoReferenced": true

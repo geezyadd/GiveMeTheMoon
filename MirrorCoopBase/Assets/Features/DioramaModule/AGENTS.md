@@ -33,7 +33,7 @@ host's checkboxes for the whole crew; a build without the debug window (not a de
   0.5); no key, no hint. The drill never leaves the hand, so it hangs on the back: fixed to the chest bone (`Spine2`) in
   place and turn, on every peer, a synced carrier. The model's root does not turn with the ragdoll, so never take the turn from it. A
   carrier who dies or leaves loses it. Its place is the middle of `CartridgeIsland` (DiveModule), where the
-  yellow plane takes the crew (PlaneModule); once it was taken (`_wasTaken`, synced) and lost, its place is `CartridgeShopPlace` in `DiveScene`, over the
+  yellow plane's note calls the crew (PlaneModule); once it was taken (`_wasTaken`, synced) and lost, its place is `CartridgeShopPlace` in `DiveScene`, over the
   moat's television by the shop, so nobody has to fly for it twice (since 2026-12-28, was: back on the island, where no plane came for it).
 - While the cartridge waits at its place it is marked with the dive's green ring and edge arrow (`_markedWithin` 60 m in `DiveScene`, so that it is not seen from the shop; not
   while a window is open or the player is dead): it sets `DiveWantedItemModel`, DiveTutorialModule draws the mark.

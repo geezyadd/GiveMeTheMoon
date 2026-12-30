@@ -18,6 +18,10 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
+        public void TheFieldHoldsTheExperienceForEveryCartridge() =>
+            Assert.Less(LoadAll<DiveSectorsConfiguration>().Single().CartridgeExperience.Max(), Count().Sum(budget => budget.Experience));
+
+        [Test]
         public void EveryUpgradeIsPaidForOnce() {
             long all = LoadAll<ShopTreeDefinition>().SelectMany(tree => tree.Nodes)
                 .Sum(node => node.IsHandWeapon ? node.HandWeapon.Price : node.Upgrade.Levels[node.Level].Price);

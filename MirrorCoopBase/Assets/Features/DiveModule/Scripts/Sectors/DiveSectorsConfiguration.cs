@@ -13,11 +13,16 @@ namespace Features.DiveModule.Sectors {
         [SerializeField, Min(0f)] private float _sharePerExtraPlayer = 1f;
         [Tooltip("A sector counts as cleared once this much of what its rocks pay is mined: the debug window says so. The sector's goods cost about as much.")]
         [SerializeField, Range(0.05f, 1f)] private float _clearedShare = 0.7f;
+        [Tooltip("The yellow plane comes with the note about its next cartridge at this experience since the run began, one player's (of the one who has the most), " +
+            "as the shop's goods open. One for each cartridge, rising.")]
+        [SerializeField] private int[] _cartridgeExperience = Array.Empty<int>();
         [SerializeField] private DiveSector[] _sectors = Array.Empty<DiveSector>();
 
         public IReadOnlyList<DiveSector> Sectors => _sectors;
 
         public float ClearedShare => _clearedShare;
+
+        public IReadOnlyList<int> CartridgeExperience => _cartridgeExperience;
 
         // Which sector is this far from the platform: the next one begins at its own distance, for the places reach a little past their sector.
         public int SectorAt(float distance) {

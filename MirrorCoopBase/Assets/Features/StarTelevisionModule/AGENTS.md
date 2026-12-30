@@ -3,8 +3,15 @@
 Read the [root AGENTS.md](../../../../AGENTS.md) first (game, rules, module map). Change this module's description
 here, not in the root file.
 
-Since 2026-12-29. The yellow plane (PlaneModule) brings the crew to the island; the cartridge is locked away there until the crew has found
+Since 2026-12-29. The yellow plane's note (PlaneModule) shows the crew the way to the island; the cartridge is locked away there until the crew has found
 its constellations through the telescopes. Then it comes out of the television's screen.
+
+## The whole crew has to be there (since 2026-12-30)
+`StarIslandGathering` (server, on `CartridgeIsland` in `DiveScene`, the bridge of the shared model `IslandGathering`, which lies in DiveTutorialModule with the
+counter that shows it): while a cartridge is locked on the island, everybody alive has to stand on it together for 1 s, by the rule of the first platform
+(`DiveGatheringRule`, `DiveCrewPresence`). Until then there is nothing to find, the television is dark and the telescopes are closed (`Telescope.ServerSetClosed`). The
+count ("2/3") is on everybody's HUD from when the first player is within 60 m. Once gathered it holds until the cartridge is out, whoever leaves or joins; the next cartridge
+needs a new gathering. Dead players are not waited for.
 
 ## The search (`Scripts/Search`)
 - **As many constellations as players**, everybody at a telescope looks for their own one; one player may also find them all, one after the other. The rule is `StarSearchRule`: once
@@ -25,10 +32,10 @@ its constellations through the telescopes. Then it comes out of the television's
 ## The place
 - `StarCamp.prefab` (only looks and colliders): a round deck with a map of the 17 constellations, a garland, a dish, two armchairs, a small television. The four telescopes and
   `StarTelevision` are objects of `DiveScene` of their own (network objects). The art is a stand-in until the artists redraw it.
-- The whole island is hidden until the yellow plane takes the crew there (`YellowPlaneIsland`, PlaneModule).
+- The whole island is hidden until the yellow plane first comes with its note (`YellowPlaneIsland`, PlaneModule).
 
 ## Assembly and tests
-- `Features.StarTelevisionModule` (layer 8; it needs TelescopeModule and DioramaModule).
+- `Features.StarTelevisionModule` (layer 8; it needs TelescopeModule, DioramaModule and DiveTutorialModule).
 - `Features.StarTelevisionModule.Editor.Tests`: how many to find and who gets which, the cartridge's way out.
 
 ## Not checked

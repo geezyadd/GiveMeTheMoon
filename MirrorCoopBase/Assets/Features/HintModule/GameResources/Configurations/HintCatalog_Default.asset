@@ -278,11 +278,6 @@ MonoBehaviour:
     _input: 0
     _press: 0
     _spot: 1
-  - _type: 56
-    _text: Read note
-    _input: 1
-    _press: 0
-    _spot: 0
   - _type: 57
     _text: Hand in crystals
     _input: 1

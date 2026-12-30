@@ -43,6 +43,8 @@ namespace Features.TelescopeModule.Network {
         [SyncVar] private Vector2 _aim = new(0f, START_PITCH_DEGREES);
         // Only a fixed telescope is ever locked.
         [SyncVar] private bool _isLocked;
+        // Nobody may sit down at it now; whoever sits there already stays.
+        [SyncVar] private bool _isClosed;
 
         public TelescopeMount Mount => _mount;
         public Vector2 ShownAim => new(_remoteAim.Yaw, _remoteAim.Pitch);
@@ -95,7 +97,7 @@ namespace Features.TelescopeModule.Network {
             StopSeating();
 
         public override bool CanUse(NetworkIdentity user, GrabController grab) =>
-            _observer == null;
+            _observer == null && _isClosed == false;
 
         public override void ServerUse(NetworkIdentity user, GrabController grab) {
             if (_telescopeObserversModel.TryAdd(user.netId) == false)
@@ -161,6 +163,10 @@ namespace Features.TelescopeModule.Network {
             if (_isFixed)
                 _isLocked = isLocked;
         }
+
+        [Server]
+        public void ServerSetClosed(bool isClosed) =>
+            _isClosed = isClosed;
 
         [Server]
         public void ServerFree() {

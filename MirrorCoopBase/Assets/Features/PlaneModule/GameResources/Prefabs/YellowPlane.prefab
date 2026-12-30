@@ -4919,83 +4919,6 @@ LODGroup:
     - renderer: {fileID: 8798718192030499212}
     - renderer: {fileID: 8519630938425012795}
   m_Enabled: 1
---- !u!1 &2855615054365286040
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 4128732921189116805}
-  m_Layer: 0
-  m_Name: RopePoint
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &4128732921189116805
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2855615054365286040}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.8, z: -7.2000003}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2891739484257750343}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &5716512603470897445
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 9200145293665993632}
-  - component: {fileID: 598299059151399414}
-  m_Layer: 0
-  m_Name: Air
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &9200145293665993632
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5716512603470897445}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: -5}
-  m_LocalScale: {x: 30, y: 30, z: 30}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2891739484257750343}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &598299059151399414
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5716512603470897445}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9ae9fc08113fb214d8f800f79a2c0560, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _ownedMeters: 0
-  _isShop: 0
 --- !u!1 &6957344596899509628
 GameObject:
   m_ObjectHideFlags: 0
@@ -5005,14 +4928,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2891739484257750343}
-  - component: {fileID: 7854762203628725778}
-  - component: {fileID: 4241286992472304549}
-  - component: {fileID: 7472034134091151076}
-  - component: {fileID: 3032800352543354038}
-  - component: {fileID: 4622026501655006699}
   - component: {fileID: 4810325955371319818}
   - component: {fileID: 4186761285054658121}
-  - component: {fileID: 8894642267350285843}
   - component: {fileID: 9185305742260139366}
   m_Layer: 0
   m_Name: Plane
@@ -5035,124 +4952,10 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6142435818964700165}
-  - {fileID: 4128732921189116805}
-  - {fileID: 9200145293665993632}
-  - {fileID: 1655170599402192916}
   - {fileID: 918513461864566164}
   - {fileID: 4338738057967474470}
   m_Father: {fileID: 5712708702215639529}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!54 &7854762203628725778
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6957344596899509628}
-  serializedVersion: 4
-  m_Mass: 1
-  m_Drag: 0
-  m_AngularDrag: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 0
-  m_IsKinematic: 1
-  m_Interpolate: 1
-  m_Constraints: 0
-  m_CollisionDetection: 0
---- !u!65 &4241286992472304549
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6957344596899509628}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 2.24, y: 2.72, z: 13.760001}
-  m_Center: {x: 0, y: 0.71999997, z: 0.32000002}
---- !u!65 &7472034134091151076
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6957344596899509628}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.12, y: 1.2800001, z: 11.5199995}
-  m_Center: {x: -1.9200001, y: -2.4, z: 0.96000004}
---- !u!65 &3032800352543354038
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6957344596899509628}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 1.12, y: 1.2800001, z: 11.5199995}
-  m_Center: {x: 1.9200001, y: -2.4, z: 0.96000004}
---- !u!65 &4622026501655006699
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6957344596899509628}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 7.36, y: 0.48000002, z: 1.9200001}
-  m_Center: {x: 0, y: 1.12, z: -6.4}
 --- !u!114 &4810325955371319818
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5187,35 +4990,6 @@ MonoBehaviour:
       Data3: -1784767865
       Data4: 140655472
     Path: event:/Sfx/SpaceShip/passing_ship
---- !u!114 &8894642267350285843
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6957344596899509628}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 279f4ab2070ec584487ebbb69fab1393, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _strips:
-  - From: {x: -11.2, y: 0.6}
-    To: {x: 11.2, y: 3.4}
-    BackHeight: 2.68
-    FrontHeight: 2.8
-  - From: {x: -0.6, y: -4.5}
-    To: {x: 0.6, y: 0.6}
-    BackHeight: 1.47
-    FrontHeight: 2.6
-  - From: {x: -0.6, y: 3.4}
-    To: {x: 0.6, y: 5.4}
-    BackHeight: 2.75
-    FrontHeight: 1.75
-  _leastAside: 3.5
-  _endMargin: 1.5
-  _roundEdge: 4
-  _roundHeight: 2
 --- !u!114 &9185305742260139366
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5242,11 +5016,9 @@ GameObject:
   m_Component:
   - component: {fileID: 5712708702215639529}
   - component: {fileID: 7937366125416863768}
-  - component: {fileID: 1654667267658548210}
   - component: {fileID: 2428268259227831595}
-  - component: {fileID: 5830274619283746105}
   - component: {fileID: 7752682394281242590}
-  - component: {fileID: 5525759860729564964}
+  - component: {fileID: 999012299265884200}
   m_Layer: 0
   m_Name: YellowPlane
   m_TagString: Untagged
@@ -5287,24 +5059,6 @@ MonoBehaviour:
   serverOnly: 0
   visibility: 0
   hasSpawned: 0
---- !u!114 &1654667267658548210
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7022651192229931338}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6b0e716d20c1baf41915ac8d366357b5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _point: {fileID: 4128732921189116805}
-  _towLength: 10
-  _reelSpeed: 8
-  _reachSlack: 12
-  _tearStretch: 25
-  _top: {fileID: 8894642267350285843}
 --- !u!114 &2428268259227831595
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5321,26 +5075,12 @@ MonoBehaviour:
   syncMode: 0
   syncInterval: 0
   _plane: {fileID: 2891739484257750343}
-  _body: {fileID: 7854762203628725778}
-  _ropeHandle: {fileID: 1654667267658548210}
+  _body: {fileID: 0}
+  _ropeHandle: {fileID: 0}
   _island: {fileID: 0}
   _solid:
     serializedVersion: 2
     m_Bits: 321
---- !u!114 &5830274619283746105
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7022651192229931338}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4e71bd3bdb44379bab6ae1a86018584, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _plane: {fileID: 2428268259227831595}
-  _calls: {fileID: 7752682394281242590}
 --- !u!114 &7752682394281242590
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5359,7 +5099,7 @@ MonoBehaviour:
   _plane: {fileID: 2428268259227831595}
   _island: {fileID: 0}
   _cartridges: []
---- !u!114 &5525759860729564964
+--- !u!114 &999012299265884200
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5368,63 +5108,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 7022651192229931338}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8de1630f9b8617f4ba8b8352483fca20, type: 3}
+  m_Script: {fileID: 11500000, guid: 0d2e2dc1010ad8f439d19e3d2a56e5c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   _plane: {fileID: 2428268259227831595}
---- !u!1 &8349076968254228171
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1655170599402192916}
-  - component: {fileID: 1748194971555061197}
-  m_Layer: 0
-  m_Name: Wing
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1655170599402192916
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8349076968254228171}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 2.4, z: 1.9200001}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2891739484257750343}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &1748194971555061197
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8349076968254228171}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 23.039999, y: 0.56, z: 3.04}
-  m_Center: {x: 0, y: 0, z: 0}
+  _calls: {fileID: 7752682394281242590}
 --- !u!1 &8686143349711849175
 GameObject:
   m_ObjectHideFlags: 0

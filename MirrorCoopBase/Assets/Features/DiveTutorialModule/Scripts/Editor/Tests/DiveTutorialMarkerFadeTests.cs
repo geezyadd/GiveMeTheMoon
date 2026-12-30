@@ -21,6 +21,14 @@ namespace Features.DiveTutorialModule.Editor.Tests {
         }
 
         [Test]
+        public void TheIslandHasAMarkOfItsOwn() {
+            var island = new DiveTutorialMarkerTarget(DiveTutorialMarkerSource.Island, Vector3.up, Array.Empty<HintType>());
+            Assert.AreEqual(DiveTutorialMarkerIcon.Island, island.Icon);
+            Assert.AreEqual(DiveTutorialMarkerIcon.Ring, ROCK.Icon);
+            Assert.AreEqual(DiveTutorialMarkerIcon.Skull, DEATH.Icon);
+        }
+
+        [Test]
         public void WhenATargetAppears_ThenItIsSolidAtOnce() =>
             Assert.AreEqual(1f, _fade.Visibility);
 

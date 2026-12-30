@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Features.HintModule;
 using Features.HintModule.UI;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Features.DiveTutorialModule.UI {
     // A breathing ring (or a skull) over the place with the step's lines to the right of it; at the screen's edge the icon alone,
@@ -13,6 +14,11 @@ namespace Features.DiveTutorialModule.UI {
         [SerializeField] private RectTransform _ring;
         [SerializeField] private RectTransform _skull;
         [SerializeField] private GameObject _arrow;
+        [Tooltip("What takes the colour of the mark: the ring and the arrow.")]
+        [SerializeField] private Graphic[] _colored;
+        [SerializeField] private Color _color = new(0.72f, 1f, 0.3f);
+        [Tooltip("The island the others have flown to.")]
+        [SerializeField] private Color _islandColor = new(1f, 0.52f, 0.1f);
         [SerializeField] private RectTransform _rowRoot;
         [SerializeField] private HintRow _rowTemplate;
         [Tooltip("How much the icon grows and shrinks, a share of its size.")]
@@ -29,8 +35,10 @@ namespace Features.DiveTutorialModule.UI {
         }
 
         public override void SetIcon(DiveTutorialMarkerIcon icon) {
-            _ring.gameObject.SetActive(icon == DiveTutorialMarkerIcon.Ring);
+            _ring.gameObject.SetActive(icon != DiveTutorialMarkerIcon.Skull);
             _skull.gameObject.SetActive(icon == DiveTutorialMarkerIcon.Skull);
+            foreach (Graphic graphic in _colored)
+                graphic.color = icon == DiveTutorialMarkerIcon.Island ? _islandColor : _color;
         }
 
         public override void Place(DiveTutorialMarkerPlacement placement) {
