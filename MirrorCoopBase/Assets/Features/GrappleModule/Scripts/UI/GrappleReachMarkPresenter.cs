@@ -10,13 +10,19 @@ namespace Features.GrappleModule.UI {
 
         protected override void OnViewSet() {
             _reachModel.OnChanged += Refresh;
+            _reachModel.OnHooked += PlayHooked;
             Refresh();
         }
 
-        protected override void OnDisposed() =>
+        protected override void OnDisposed() {
             _reachModel.OnChanged -= Refresh;
+            _reachModel.OnHooked -= PlayHooked;
+        }
 
         private void Refresh() =>
             View.SetInReach(_reachModel.IsInReach);
+
+        private void PlayHooked() =>
+            View.PlayHooked();
     }
 }
