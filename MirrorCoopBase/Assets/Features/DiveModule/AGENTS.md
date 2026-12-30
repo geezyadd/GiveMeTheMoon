@@ -572,16 +572,16 @@ the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_De
   (`Trail Full Size Distance` 40 m, `Trail Least Size` 0.22; from the console to the shop, 7 m, the full one was a stump), its
   arc rises at least `Trail Least Rise` 1.6 m, it ends in the shop's window (`_targetOffset`; was the ground under it) and thins
   out there (`DiveStockTrailLook`).
-- `DiveStockNotice` in `GameHudWindow`: a banner "NEW STOCK" / the names of what this level brought (`IDiveStockNews`, answered by ShopModule's `ShopStockNews`; at most `Notice Most Names` 3, "and N more") / "at the gem dealer" above the middle of the screen (Poppins of the menu with a purple glow, materials `DiveStockNoticeTitle` / `Subtitle`; it rises into place from below, the subtitle follows the title, then it rises on and fades),
+- `DiveStockNotice` in `GameHudWindow`: a banner "LEVEL UP" (`Level Title`; "NEW STOCK" for a blueprint) / the names of what this level brought (`IDiveStockNews`, answered by ShopModule's `ShopStockNews`; at most `Notice Most Names` 3, "and N more") / "at the gem dealer" above the middle of the screen (Poppins of the menu with a purple glow, materials `DiveStockNoticeTitle` / `Subtitle`; it rises into place from below, the subtitle follows the title, then it rises on and fades),
   for `Notice Seconds` 3.5 (a text the user asked for until there are effects); not for the tier a run starts with or a late joiner's.
 - `DiveShipBar` in `GameHudWindow`: at the top of the screen in the banner's style ("SHIP" with the purple glow, a thin violet line that fills, the sums under it), all money earned in the run (`CrewWallet.ServerEarn`
   adds it, sales and debug money alike; purchases do not take it back) against `Ship Goal` (6 000, a guess for about an
   hour). The trader promised the crew a ship once the bar is full; nothing happens yet when it is.
-  Hidden while the player can only move (`PlayerActionLockModel`: inside a mini-game's level).
+  Hidden while the player can only move (`PlayerActionLockModel`: inside a mini-game's level). **Switched off since 2026-12-30**: the experience bar has its place; the object and the sum are kept.
 - **Big rocks pay more (since 2026-12-25):** a crystal of T2 6 (was 3), T3 15 (was 5), T4 32 (was 8), T5 60 (was 12); T0 1
   and T1 2 as before. For the same drilling a big rock paid 5 to 10 times less than T0, so nobody drilled them.
-- `DiveExperienceBar` in `GameHudWindow` (the level and the experience to the next one) is switched off since 2026-12-25: the players
-  do not see experience, on the user's word; the object is kept.
+- `DiveExperienceBar` in `GameHudWindow`, at the top of the screen (off from 2026-12-25 to 2026-12-30): "SHOP LEVEL n", a line that fills to the next
+  level, the sums, and beside the line what was just gained ("+4 XP"; gains within `Gain Seconds` 1.2 are added up). At the last level "MAX SHOP LEVEL".
 - ShopModule hides tree nodes of tiers not open yet and lets new ones blink (see its file).
 - Checked on the host 2026-12-25: rocks broken by code open tiers 2 and 3, the notice shows. Two players not checked.
 
