@@ -605,7 +605,7 @@ All of it is in one asset, `DiveSectorsConfiguration_Default`, set for a crew of
 - **The balance on the inspector** (ShopModule's `DiveSectorsConfigurationEditor`): Count lays the field out three times and shows for 1-4 players each
   sector's money, rocks, the price of its goods, the spare, and what is earned by each step. Goods for one crew (drones, radio) are counted once;
   the planes and their upgrades are counted too: a plane to the sector of the first upgrade with its blueprint, the space ship to the last. Yellow: under 10 % or over 50 % spare, or a step the field's experience does not reach.
-- Nine sectors of 50 m since 2026-12-30 (were five): 26-50 m (215), 50-100 (550), 100-150 (950), 150-200 (1 950), 200-250 (3 400), 250-300 (5 400),
+- Nine sectors of 50 m since 2026-12-30 (were five): 24-42 m (215; was 26-50, the same rocks nearer for a calm start; at 24-40 a crew of four's groups no longer all find room), 50-100 (550), 100-150 (950), 150-200 (1 950), 200-250 (3 400), 250-300 (5 400),
   300-350 (7 900), 350-400 (9 400), 400-440 (7 900). No strewn rocks: every rock is in a tight group of 6 to 19, groups at least 24 m apart (`Empty Space`).
   Most rocks are nearer than 150 m; from there on every sector has fewer but stronger ones (about 120, 75, 60, 50, 45, 40 for one player). `Distance` is where
   a group's middle may stand, in some sectors a little less than the sector, since groups reach over it.

@@ -16,7 +16,7 @@ MonoBehaviour:
   _cartridgeExperience: 5e010000b6030000be0a0000
   _sectors:
   - _name: 0-50 m
-    _distance: {x: 26, y: 50}
+    _distance: {x: 24, y: 42}
     _elevation: {x: -90, y: 90}
     _moneyPerPlayer: 215
     _strewnRocks: []
