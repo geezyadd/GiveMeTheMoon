@@ -22,7 +22,7 @@ catalog instead. What follows describes the ship run's shop.
   It is free again when the buyer closes the window, dies, leaves the game or is farther than the purchase distance (7 m),
   so a shove frees it too. The server checks that every frame: a lost close message cannot lock the shop for good.
   Checked on the host with a simulated second player, **not with two real players**.
-- **Crystals are the income (since 2026-12-19):** one press of E on the `CrystalReceiver` by the shop (since 2026-12-29, was: coming near) sells the crystals the player carries
+- **Crystals are the income (since 2026-12-19):** one press of E on the `CrystalReceiver` by the shop (since 2026-12-30; held on 2026-12-29, before that coming near) sells all the crystals the player carries
   into the crew wallet, crystal by crystal (`CrystalTrader` on the dive's `ShopKiosk` -> `CrystalSaleSystem`; the look and the
   numbers are in [DiveModule](../DiveModule/AGENTS.md), "Selling the crystals").
   The run starts with 0 (was 460) and the drill is free. The Weapons and Crew tabs and the sound test drill are off the
@@ -64,12 +64,12 @@ catalog instead. What follows describes the ship run's shop.
     the crew's `DiveProgress.OpenTier` (DiveModule) reaches it: `IShopStock` (`ShopStock`) reads the tier, `ShopTreeService`
     gives such a node the state `Hidden` and the server refuses it like a locked one. A node of a tier above the start one
     blinks (`ShopTreeNodeView` `New Beat`) until the pointer has been on it (`ShopNewStockModel`, local). Tiers now
-    (one new toy a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth, tiers named elsewhere are
-    older; since 2026-12-29 by the dive's sectors, DiveModule "Sectors"): from the start drill power x2, rope 60 m, air 50 s, jetpack 1,
-    pocket 50, radio 1; 2 laser, 3 air 70 s, 4 drill power and rope 2, 5 spider bomb, 6 jetpack, pocket and radio 2, 7 the bomb's reach 1, 8 drill power
-    and rope 3, 9 black hole, 10 the bomb's blow 1, jetpack, pocket and radio 3, 11 rope 4 and air 3, 12 collector drone, 13 ricochet, air 4 and the hole's first
-    upgrades, 14 drill drone and its power, 15 cargo, the bomb's last upgrades, pocket 400, 16 the last rope, air, jetpack and hole upgrades, 17 roped hole,
-    18 ricochet 2 and the second drones, 19 ricochet 3, laser burst, the last drones. The planes come by blueprint. The impact landing and the crusher left
+    (five shop levels since 2026-12-30, were 15; four new toys a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth,
+    tiers named elsewhere are older): 1 the drill, drill power 1 and 2, rope, air, pocket and radio 1; 2 rope, air, pocket and radio 2, laser, jetpack 1, Spider bomb,
+    drill power 3; 3 rope, air, pocket and radio 3, jetpack 2, ricochet 1, the bomb's reach and blow 1, drill power 4, plane upgrades 1; 4 rope, air and pocket 4,
+    jetpack 3, black hole, ricochet 2, laser burst, the first drones, plane upgrades 2; 5 the bomb's and the hole's last upgrades, more drones, their cargo and power, roped hole, plane upgrades 3.
+    A node's `Hidden Until` nodes must be bought before it is shown at all: the Tools tab shows only the free drill until it is taken.
+    The impact landing and the crusher left
     the tools tree on 2026-12-22. Outside a dive (no progress model) every node is open.
   - The view ignores clicks for `Click Pause Seconds` after one, so a double click does not buy two levels. The open tab's
     tree is in `ShopTreeModel`.

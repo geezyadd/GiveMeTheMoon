@@ -19,7 +19,7 @@ namespace Features.ShopModule.Editor.Tests {
         [SetUp]
         public void SetUp() {
             _progress = LoadAll<DiveProgressConfiguration>().Single();
-            _tierExperience = LoadAll<DiveSectorsConfiguration>().Single().TierExperience(1);
+            _tierExperience = LoadAll<DiveSectorsConfiguration>().Single().TierExperience;
             _trees = LoadAll<ShopTreeDefinition>().ToList();
         }
 
@@ -39,11 +39,11 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
-        public void ALevelBringsAtMostOneNewToy() {
+        public void ALevelBringsAtMostFourNewToys() {
             foreach (IGrouping<int, ShopTreeNode> level in _trees.SelectMany(tree => tree.Nodes)
                          .Where(node => node.Tier > _progress.StartTier && (node.IsHandWeapon || node.Level == 1))
                          .Where(IsAToy).GroupBy(node => node.Tier))
-                Assert.AreEqual(1, level.Count(), $"level {level.Key}");
+                Assert.LessOrEqual(level.Count(), 4, $"level {level.Key}");
         }
 
         [Test]

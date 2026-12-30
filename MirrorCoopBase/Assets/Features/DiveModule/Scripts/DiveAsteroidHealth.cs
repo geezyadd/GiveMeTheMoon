@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Features.AudioModule;
 using Features.DiveModule.Cracking;
 using Features.DiveModule.Pooling;
@@ -54,6 +55,10 @@ namespace Features.DiveModule {
         public uint ServerCollectorNetId { get; private set; }
         // Server: how many of its crystals that player has room for.
         public int ServerCollectedCount { get; private set; }
+
+        // Server: every player who hit the rock while it was whole: each gets its experience.
+        private readonly List<PlayerKey> _serverHitters = new();
+        public IReadOnlyList<PlayerKey> ServerHitters => _serverHitters;
 
         // Server: who hit the rock last and with what, and when it was first hit, for the run's log.
         public PlayerKey ServerLastShooter { get; private set; }
@@ -167,6 +172,7 @@ namespace Features.DiveModule {
                 return;
 
             ServerLastShooter = hit.Shooter;
+            RememberHitter(hit.Shooter);
             ServerLastWeaponId = hit.WeaponId;
             // A weapon that breaks by time takes a share of the rock, whatever its size.
             float crushed = hit.DurabilityShare * MaxHealth;
@@ -186,6 +192,11 @@ namespace Features.DiveModule {
             if (IsAlive)
                 ServerCrack(transform.InverseTransformPoint(hit.Point), damage);
             ServerDamage(damage);
+        }
+
+        private void RememberHitter(PlayerKey player) {
+            if (IsAlive && player.IsEmpty == false && _serverHitters.Contains(player) == false)
+                _serverHitters.Add(player);
         }
 
         // On any peer: what a hit at the point does.
@@ -210,6 +221,7 @@ namespace Features.DiveModule {
                 return;
 
             ServerLastShooter = holder;
+            RememberHitter(holder);
             ServerLastWeaponId = weaponId;
             if (IsAlive && (_veins == null || _veins.ServerOpenNearest(point) == false))
                 ServerDamage(_health);

@@ -13,6 +13,10 @@ namespace Features.ShopModule.Scripts.Core {
 
         public ShopTreeNodeState StateOf(ShopTreeDefinition tree, int nodeIndex, IUpgradeLevels player) {
             ShopTreeNode node = tree.Nodes[nodeIndex];
+            foreach (int before in node.HiddenUntil)
+                if (IsBought(tree.Nodes[before], player) == false)
+                    return ShopTreeNodeState.Hidden;
+
             if (node.IsInStock(_stock.OpenTier, _stock.Blueprints) == false)
                 return ShopTreeNodeState.Hidden;
 

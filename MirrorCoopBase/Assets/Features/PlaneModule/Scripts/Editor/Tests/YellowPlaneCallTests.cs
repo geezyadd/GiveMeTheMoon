@@ -51,8 +51,8 @@ namespace Features.PlaneModule.Editor.Tests {
 
             Assert.AreEqual(CARTRIDGES, settings.Shares.Count);
             CollectionAssert.IsOrdered(settings.Shares);
-            Assert.AreEqual(0.9f, settings.Shares[CARTRIDGES - 1], 0.001f);
-            Assert.Less(settings.IntroShare, settings.Shares[0]);
+            Assert.AreEqual(0.8f, settings.Shares[CARTRIDGES - 1], 0.001f);
+            Assert.LessOrEqual(settings.IntroShare, settings.Shares[0]);
             Assert.AreEqual(8, settings.NotCounted.Count);
             Assert.IsTrue(settings.NotCounted.All(upgrade => upgrade != null && upgrade.Id.StartsWith("plane")));
         }

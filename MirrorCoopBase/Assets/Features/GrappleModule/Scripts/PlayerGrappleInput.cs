@@ -27,6 +27,8 @@ namespace Features.GrappleModule {
 
         private GrappleAim _aim;
         private GrappleCrewmateAim _crewmateAim;
+        private GrappleReachCheck _reachCheck;
+        private GrappleReachModel _reachModel;
         private IInputService _inputService;
         private IGameCameraService _gameCameraService;
         private PlayerControlBlockModel _playerControlBlockModel;
@@ -53,7 +55,8 @@ namespace Features.GrappleModule {
         [Inject]
         private void InjectDependencies(IInputService inputService, IGameCameraService gameCameraService,
             PlayerControlBlockModel playerControlBlockModel, PlayerActionLockModel actionLock, CursorModel cursorModel, GrappleConfiguration configuration,
-            IRunLog runLog, GrappleButtonClaim buttonClaim) {
+            IRunLog runLog, GrappleButtonClaim buttonClaim, GrappleReachModel reachModel) {
+            _reachModel = reachModel;
             _buttonClaim = buttonClaim;
             _runLog = runLog;
             _inputService = inputService;
@@ -67,6 +70,7 @@ namespace Features.GrappleModule {
         private void Start() {
             _aim = new GrappleAim(_configuration, _grapple.netIdentity);
             _crewmateAim = new GrappleCrewmateAim(_configuration, _grapple.netIdentity);
+            _reachCheck = new GrappleReachCheck(_aim, _crewmateAim, _grapple);
             _inputService.HandHold.Started += OnGrapplePressed;
             _inputService.HandHold.Canceled += OnGrappleReleased;
             _inputService.Jump.Started += OnJumpPressed;
@@ -78,16 +82,29 @@ namespace Features.GrappleModule {
             _inputService.HandHold.Canceled -= OnGrappleReleased;
             _inputService.Jump.Started -= OnJumpPressed;
             _actionLock.OnChanged -= OnActionLockChanged;
+            if (_grapple.isOwned)
+                _reachModel.Set(false);
         }
 
         // Still held long enough after the hook on a rock: fly there and stand on it. Once a hook.
         private void Update() {
+            RefreshReach();
             if (_grapple.isOwned == false || _plantRock.IsThere == false || _isGrappleHeld == false || Time.time < _plantTime
                 || IsInputAllowed() == false || IsHookedToPlantRock() == false)
                 return;
 
             _grapple.RequestPlant(_plantPoint, _plantNormal);
             _plantRock = RockGround.None;
+        }
+
+        // The mark on the crosshair: whether a press now would hook something.
+        private void RefreshReach() {
+            if (_grapple.isOwned == false)
+                return;
+
+            Camera camera = _gameCameraService.OutputCamera;
+            _reachModel.Set(camera != null && _buttonClaim.IsTaken == false && IsInputAllowed()
+                && _reachCheck.WouldHook(camera.transform, _launch.IsOnFloor));
         }
 
         private static RockGround RockOf(RaycastHit hit, NetworkIdentity target) {

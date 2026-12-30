@@ -34,6 +34,29 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
+        public void WhenTheDrillIsNotTaken_ThenItIsTheOnlyToolShown() {
+            int drill = OpenNodes(_tools)[0];
+            for (int i = 0; i < _tools.Nodes.Count; i++)
+                Assert.AreEqual(i != drill, _service.StateOf(_tools, i, _levels) == ShopTreeNodeState.Hidden);
+
+            Buy(_tools.Nodes[drill]);
+            for (int i = 0; i < _tools.Nodes.Count; i++)
+                Assert.AreNotEqual(ShopTreeNodeState.Hidden, _service.StateOf(_tools, i, _levels));
+        }
+
+        [Test]
+        public void WhenTheDrillIsTakenAtTheFirstLevel_ThenOnlyDrillPowerOneAndTwoAreAdded() {
+            ShopTreeService service = new(_catalog, new Stock(1));
+            Buy(_tools.Nodes[OpenNodes(_tools)[0]]);
+
+            for (int i = 0; i < _tools.Nodes.Count; i++) {
+                ShopTreeNode node = _tools.Nodes[i];
+                bool isExpected = node.IsHandWeapon ? node.HandWeapon.Price == 0 : node.Upgrade.Id == "drill-damage" && node.Level <= 2;
+                Assert.AreEqual(isExpected, service.StateOf(_tools, i, _levels) != ShopTreeNodeState.Hidden, $"node {i}");
+            }
+        }
+
+        [Test]
         public void WhenNothingIsBought_ThenOnlyTheUpgradesThatWaitForNothingAreOpen() {
             for (int i = 0; i < _upgrades.Nodes.Count; i++) {
                 ShopTreeNodeState expected = _upgrades.Nodes[i].OpensAfter.Count == 0 ? ShopTreeNodeState.Open : ShopTreeNodeState.Locked;
@@ -157,6 +180,20 @@ namespace Features.ShopModule.Editor.Tests {
                 int level = LevelOf(upgrade) + 1;
                 next = level < upgrade.Levels.Count ? upgrade.Levels[level] : default;
                 return level < upgrade.Levels.Count;
+            }
+        }
+
+        private sealed class Stock : IShopStock {
+            public int OpenTier { get; }
+            public int Blueprints => 0;
+            public int StartTier => 1;
+
+            public Stock(int openTier) =>
+                OpenTier = openTier;
+
+            public event System.Action OnChanged {
+                add { }
+                remove { }
             }
         }
 

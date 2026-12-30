@@ -33,7 +33,7 @@ namespace Features.DiveModule.UI {
             if (_model.IsAvailable == false)
                 return;
 
-            if (DiveExperienceRule.TryGetNext(_sectors.TierExperience(_model.Crew), _configuration.StartTier, _model.OpenTier,
+            if (DiveExperienceRule.TryGetNext(_sectors.TierExperience, _configuration.StartTier, _model.OpenTier,
                     _model.Experience, out int gained, out int needed))
                 View.SetProgress(_model.OpenTier, gained, needed);
             else

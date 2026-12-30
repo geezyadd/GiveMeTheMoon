@@ -1,5 +1,6 @@
 using Features.DiveModule.Death;
 using Features.DiveModule.Progress;
+using Features.NetworkModelModule.Scripts;
 using Features.RunLogModule.Contracts;
 using Mirror;
 using UnityEngine;
@@ -15,9 +16,11 @@ namespace Features.DiveModule {
 
         private IRunLog _runLog;
         private DiveFieldPlaceModel _place;
+        private IPlayerIdentityService _identities;
 
         [Inject]
-        private void InjectDependencies(IRunLog runLog, DiveFieldPlaceModel place) {
+        private void InjectDependencies(IRunLog runLog, DiveFieldPlaceModel place, IPlayerIdentityService identities) {
+            _identities = identities;
             _runLog = runLog;
             _place = place;
         }
@@ -28,7 +31,7 @@ namespace Features.DiveModule {
                 return;
 
             DiveRockBreakLog.Write(_runLog, rock, sizeClass, _place.Centre);
-            _progress.ServerAddExperience(sizeClass.Experience, rock.transform.position, rock.ServerLastShooter);
+            ServerTeach(rock, sizeClass.Experience);
             int collected = rock.ServerCollectedCount;
             if (collected > 0 &&
                 NetworkServer.spawned.TryGetValue(rock.ServerCollectorNetId, out NetworkIdentity collector) &&
@@ -44,6 +47,19 @@ namespace Features.DiveModule {
                     Count = left,
                     Worth = (long)left * sizeClass.CrystalPrice
                 });
+        }
+
+        // Everyone who hit the rock learns from it, each the whole of it. One that only a drone, a plane or a bomb hit teaches
+        // the player who gets its crystals.
+        private void ServerTeach(DiveAsteroidHealth rock, int experience) {
+            Vector3 from = rock.transform.position;
+            foreach (PlayerKey player in rock.ServerHitters)
+                _progress.ServerAddExperience(player, experience, from);
+
+            if (rock.ServerHitters.Count == 0 &&
+                NetworkServer.spawned.TryGetValue(rock.ServerCollectorNetId, out NetworkIdentity collector) &&
+                collector.connectionToClient != null)
+                _progress.ServerAddExperience(_identities.GetKey(collector.connectionToClient), experience, from);
         }
 
         // A run starts with empty pockets: the models outlive the last run.

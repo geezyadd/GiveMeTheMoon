@@ -13,3 +13,21 @@
 13. Idea: Beacons that need to be cleared from nearby crystals. More in that idea: we need to clear crystals around our base to ... something, reward or bonuses. Highlight somehow last few crystals(or press button on that beacon to highlight all crystals that is nearby and must be destroyed), because we can't clearly see difference between 100m and 150m.
 14. Move drill icon somewhere but not in bottom mid, it is useless icon, like no real info at all.
 15. Add indicator that you can upgrade something somewhere around counter with all current money in the shop
+16. Ping mark. The player presses a button and a mark appears at the point they are looking at. All teammates see it too, like a small beacon. It stays for 3 to 5 seconds, then disappears. Each player has only one mark: placing a new one removes the old one. When a player looks at or near a mark, it shows the distance in meters from their character to the mark.
+17. We have few problems with reviving teammates. It's not good.
+18. Also, animation of crosshair is squeezing in. Remove it. Just show the blue arcs around
+19. Show Vignette at 40% of Oxygen, indicate early that you lack of o2
+20. Laser long add as upgrade / or simply tweak for 25m
+21. Add ability to hear players in mini-games (in-TV player can hear out-TV players)
+22. Add compass
+23. Drill T4 up price
+24. Find reason to buy automations. Or blend them into current balance so they really can help
+25. UI of crystal (left top corner) block numbers
+26. Hide fuel bar when in space ship/planes (same as oxygen)
+27. Make spaceship as short but powerfull skill with long cd.
+28. Add to spaceship or make other ability: homing missiles
+29. Tower radio add t4
+30. To spaceship add splash dmg - hit rock all rocks around take dmg
+31. fix skills, they are too weak
+32. t5 rocks increase reward
+33. rope think about t4(we need it?)

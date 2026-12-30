@@ -8,9 +8,8 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.ShopModule.Scripts.Network {
-    // The trader buys the whole pocket of every player who used the CrystalReceiver, crystal by crystal: the server moves
+    // The trader buys all the crystals of every player who used the CrystalReceiver, crystal by crystal: the server moves
     // the worth from the pocket to the crew wallet as each one leaves, and every peer sees it fly into the receiver.
-    // Once begun, a sale goes on until the pocket is empty, wherever the seller looks or goes.
     public sealed class CrystalTrader : NetworkBehaviour {
         [SerializeField] private CrystalSaleFlights _flights;
 
@@ -43,26 +42,30 @@ namespace Features.ShopModule.Scripts.Network {
             _secondsToNext = _configuration.GapSeconds;
             for (int i = _sellers.Count - 1; i >= 0; i--) {
                 NetworkIdentity seller = _sellers[i];
-                if (seller != null && seller.TryGetComponent(out PlayerCrystals crystals) && crystals.Worth > 0 && crystals.IsAlive) {
-                    ServerSellOne(seller, crystals);
+                if (ServerSellOne(seller))
                     continue;
-                }
 
                 _sellers.RemoveAt(i);
-                // By reference: a seller who left is a destroyed object.
-                if (ReferenceEquals(seller, null) == false)
-                    _sales.Remove(seller);
+                _sales.Remove(seller);
             }
         }
 
-        private void ServerSellOne(NetworkIdentity seller, PlayerCrystals crystals) {
+        // False when the sale is over: the player is gone or dead, has nothing left or cannot be paid.
+        private bool ServerSellOne(NetworkIdentity seller) {
+            if (seller == null || seller.TryGetComponent(out PlayerCrystals crystals) == false || crystals.Worth <= 0
+                || seller.TryGetComponent(out ShopCustomer customer) == false || customer.IsAlive == false)
+                return false;
+
             if (_sales.TryGetValue(seller, out CrystalSaleSplit split) == false) {
                 split = new CrystalSaleSplit(crystals.Worth, crystals.Carried, _configuration.MaxCrystals);
                 _sales.Add(seller, split);
             }
 
-            if (_saleSystem.ServerSell(crystals, split.CrystalsPerFlight) > 0)
-                RpcFly(seller.netId, split.Strength(crystals.Worth, _configuration.LastStrength));
+            if (_saleSystem.ServerSell(crystals, split.CrystalsPerFlight) <= 0)
+                return false;
+
+            RpcFly(seller.netId, split.Strength(crystals.Worth, _configuration.LastStrength));
+            return crystals.Worth > 0;
         }
 
         [ClientRpc]

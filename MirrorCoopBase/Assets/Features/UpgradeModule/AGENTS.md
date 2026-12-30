@@ -17,24 +17,24 @@ tanks: the modules that use a value reference it.
 
   | Upgrade | Values | Prices | Who uses the value |
   |---|---|---|---|
-  | Drill power | 1 / 2 / 4 / 10 times | 10 / 50 / 150 | `WeaponDefinition` `Damage Upgrade` of the drill |
-  | Drill laser (`drill-beam`) | 3 / 15 m | 30 | `WeaponDefinition` `Beam Upgrade` |
-  | Oxygen tank | 25 / 50 / 70 / 100 / 120 / 150 s | 15 / 50 / 150 / 220 / 400 | `OxygenConfiguration` `Tank Upgrade`; no effect while `Spends Air` is off |
-  | Crystal pocket | 10 / 50 / 100 / 200 / 400 crystals | 10 / 50 / 100 / 200 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
-  | Rope (`rope-length`) | 40 / 60 / 80 / 100 / 200 / 300 m | 20 / 100 / 200 / 250 / 500 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
-  | Jetpack (`backpack`; named Backpack until 2026-12-29) | 0 / 18 / 26 / 36 / 48 m/s; 3 / 6 / 10 / 10 bursts of fuel | 50 / 70 / 150 / 300 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
-  | Laser ricochet (`drill-ricochet`, since 2026-12-22) | 0 / 1 / 2 / 3 hops | 100 / 200 / 300 | `WeaponDefinition` `Ricochet Upgrade` of the drill: the beam hops on to that many rocks (DiveModule, "The laser's ricochet") |
-  | Laser burst (`drill-ricochet-split`, since 2026-12-24) | 1 / 4 rocks at once | 500 | `WeaponDefinition` `Ricochet Split Upgrade` of the drill |
-  | Drill drones (`drill-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 / 3 drones | 150 / 250 / 400 | DroneModule |
-  | Collector drones (`collector-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 drones | 300 / 350 | DroneModule |
-  | Drill drone power (`drill-drone-power`, the crew's, since 2026-12-23) | 12 / 24 / 40 / 60 damage a strike | 200 / 250 / 350 | DroneModule; the first two levels also let them take bigger rocks |
-  | Collector drone cargo (`collector-drone-cargo`, the crew's, since 2026-12-23) | 40 / 100 / 250 crystals | 250 / 300 | DroneModule |
-  | Spider bomb reach / blow (`binding-radius`, `binding-damage`, since 2026-12-23) | 15 / 23 / 30 m; 240 / 1000 / 1680 damage | 200 / 400 each | DiveModule `DiveBindingGrip` |
-  | Black hole size / grind (`black-hole-radius`, `black-hole-damage`, since 2026-12-23) | 18 / 22 / 27 m; 35 / 60 / 100 a tick | 200 / 300 each | DiveModule `DiveBlackHole` |
-  | Radio tower (`radio`, the crew's) | 12 / 100 / 250 / 400 m | 10 / 50 / 70 | `VoiceConfiguration` `Radio Upgrade`: how far a friend sounds as if next to you |
+  | Drill power | x1 / 2 / 4 / 8 (10 / 20 / 40 / 80 damage a second) | 15 / 50 / 130 | `WeaponDefinition` `Damage Upgrade` of the drill |
+  | Drill laser (`drill-beam`) | reach of 3 / 25 m | 40 | `WeaponDefinition` `Beam Upgrade` |
+  | Oxygen tank | 20 / 25 / 40 / 60 s (first level 15 → 20 on 2026-12-20) | 10 / 35 / 80 | `OxygenConfiguration` `Tank Upgrade`; no effect while `Spends Air` is off |
+  | Crystal pocket | 20 / 50 / 120 crystals | 40 / 110 | `DiveAsteroidFieldConfiguration` `Pocket Upgrade` |
+  | Rope (`rope-length`) | 45 / 60 / 90 / 130 m (first level 35 → 45 on 2026-12-20) | 10 / 40 / 90 | `GrappleConfiguration` `Reach Upgrade`: how far it hooks, and how fast it flies the player there |
+  | Jetpack (`backpack`; named Backpack until 2026-12-29) | burst of 0 / 18 / 26 / 36 m/s; 3 / 6 / 10 bursts of fuel | 20 / 50 / 100 | `BackpackFlightConfiguration` `Burst Upgrade` ([BackpackFlightModule](../BackpackFlightModule/AGENTS.md)) |
+  | Laser ricochet (`drill-ricochet`, since 2026-12-22) | 0 / 1 / 2 / 3 hops | 150 / 300 / 550 | `WeaponDefinition` `Ricochet Upgrade` of the drill: the beam hops on to that many rocks (DiveModule, "The laser's ricochet") |
+  | Laser burst (`drill-ricochet-split`, since 2026-12-24) | 1 / 4 rocks at once | 1000 | `WeaponDefinition` `Ricochet Split Upgrade` of the drill |
+  | Drill drones (`drill-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 / 3 drones | 250 / 450 / 700 | DroneModule |
+  | Collector drones (`collector-drones`, the crew's, since 2026-12-22) | 0 / 1 / 2 drones | 300 / 550 | DroneModule |
+  | Drill drone power (`drill-drone-power`, the crew's, since 2026-12-23) | 12 / 24 / 40 / 60 damage a strike | 200 / 350 / 600 | DroneModule; the first two levels also let them take bigger rocks |
+  | Collector drone cargo (`collector-drone-cargo`, the crew's, since 2026-12-23) | 40 / 100 / 250 crystals | 250 / 450 | DroneModule |
+  | Binding bomb reach / blow (`binding-radius`, `binding-damage`, since 2026-12-23) | 14 / 18 / 23 m; 200 / 450 / 1200 damage | 200 / 400 each | DiveModule `DiveBindingGrip` |
+  | Black hole size / grind (`black-hole-radius`, `black-hole-damage`, since 2026-12-23) | 18 / 22 / 27 m; 35 / 60 / 100 a tick | 200 / 400 each | DiveModule `DiveBlackHole` |
+  | Radio tower (`radio`, the crew's) | 12 / 60 / 120 / 300 m | 10 / 35 / 70 | `VoiceConfiguration` `Radio Upgrade`: how far a friend sounds as if next to you |
 
-  Values and prices are the designer's of 2026-12-29, the last levels cheaper and tank 4 and 5 longer (120 / 150 s, were 90 / 120: level 4 was worse than
-  level 3) so that the dive's sectors pay for them. When each level opens is in ShopModule's file.
+  Far levels since 2026-12-22, sold only once the crew's level opens them (the levels are in ShopModule's file): rope 200 m (250) and 300 m
+  (600), tank 90 s (220) and 120 s (500), jetpack 48 (400).
   The impact landing (`drill-impact`) and the crusher (`drill-crusher`) left the catalog on 2026-12-22 (nobody wanted to
   climb to them); their assets and the drill's references stay, so both read as off.
   One rope upgrade since 2026-12-20 (were two, length up to 200 m and a winch that pulled harder: nobody felt the winch).

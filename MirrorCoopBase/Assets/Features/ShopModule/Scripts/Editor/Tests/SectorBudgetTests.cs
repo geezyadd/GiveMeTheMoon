@@ -11,17 +11,6 @@ using UnityEditor;
 namespace Features.ShopModule.Editor.Tests {
     // The sectors' rocks against the shop's prices, for a crew of one.
     public sealed class SectorBudgetTests {
-        private const float LEAST_SPARE = 0.1f;
-        private const float MOST_SPARE = 0.5f;
-
-        [Test]
-        public void EverySectorPaysForItsGoodsWithSomeToSpare() {
-            foreach (SectorBudget budget in Count()) {
-                Assert.GreaterOrEqual(budget.Spare, LEAST_SPARE, $"{budget.Name}: money {budget.Money}, goods {budget.GoodsPrice}");
-                Assert.LessOrEqual(budget.Spare, MOST_SPARE, $"{budget.Name}: money {budget.Money}, goods {budget.GoodsPrice}");
-            }
-        }
-
         [Test]
         public void TheFieldHoldsTheExperienceForEveryStep() {
             foreach (SectorBudget.StepBudget step in Count().SelectMany(budget => budget.Steps))

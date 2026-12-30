@@ -373,10 +373,10 @@ Crystals of a broken rock go to the nearest **living** player. Checked on the ho
 a drill, back at the shop, returned and took all 12. **Not checked with two players.**
 
 ## Selling the crystals (2026-12-19, `Scripts/Sale`)
-Since 2026-12-29 nothing is sold by coming near (was: within 8 m of the shop): the player presses E on the `CrystalReceiver`, a machine with a
+Since 2026-12-29 nothing is sold by coming near (was: within 8 m of the shop): the player presses E once on the `CrystalReceiver`, a machine with a
 funnel right of the van (`DivePlatform/CrystalReceiver`; model in `ShopModule/GameResources/CrystalReceiver`, a first one). ShopModule's
-`CrystalTrader` (on `ShopKiosk`) moves the worth to the crew wallet as each crystal leaves and tells every peer to show it, and one press sells the whole pocket,
-wherever the seller then looks or goes (a hold until later that day: it broke off whenever the aim slipped, half of the pocket stayed); a death stops it. The receiver flies in with the van (a rider of `DiveShopCraft`). The collector drones sell as before. `CrystalSaleSplit`: at most `Max Crystals` 14 flights a pocket, one every 0.1 s, each of whole crystals (a sale that a death stops keeps a true count), each worth more when the pocket is
+`CrystalTrader` (on `ShopKiosk`) moves the worth to the crew wallet as each crystal leaves and tells every peer to show it, until the pocket
+is empty or the player dies. The receiver flies in with the van (a rider of `DiveShopCraft`). The collector drones sell as before. `CrystalSaleSplit`: at most `Max Crystals` 14 flights a pocket, one every 0.1 s, each of whole crystals, each worth more when the pocket is
 rich. `CrystalSaleFlights` is the look: a crystal pops out of the player, flies into the receiver's `Mouth` (the `DiveCrystalFlight`
 of the broken rocks, its target is any point now), bursts there with the rocks' sparks, the seller hears the climbing
 collect sound, and `CrystalShopPulse` makes the receiver swell low and spring back
@@ -593,31 +593,20 @@ All of it is in one asset, `DiveSectorsConfiguration_Default`, set for a crew of
 - **Money, not counts:** `DiveSectorFill` (pure) takes the strewn rocks, then adds the kinds of places in turn until the rocks are worth the
   sector's money (`DiveRockWorth`: a rock with every piece it falls apart into). A place that overshoots by more than half of itself is left out.
   Rule for the numbers: the price of the sector's goods and a quarter more, so nobody has to look for the last rock.
-- **Crew:** every player after the first adds `Share Per Extra Player` (1) of the rocks and of the experience the goods need (`CrewFactor`). It is the crew the
-  field was laid out for (`DiveProgress.Crew`, synced, in the saves); **a player who joins later adds neither rocks nor experience yet.**
+- **Crew:** every player after the first adds `Share Per Extra Player` (1) of the rocks (`CrewFactor`), not of the experience the goods need. It is the crew the
+  field was laid out for (`DiveProgress.Crew`, synced, in the saves); **a player who joins later adds no rocks yet.**
   A sector too full for the empty space puts its places closer, at last a little farther out (`DivePlacesLayout`).
-- **A calm start (2026-12-29):** in the first run every rock broken lay 37-69 m away and the 25 s tank ran out twice. The first sector strews 28 small rocks for
-  every player at 22-32 m (`Strewn Distance`), its heaps begin at 28 m (was 26-55 m for all), and nothing of it lies more than 20 degrees below the
-  platform (`Elevation`): what is under the deck is not seen from it. The air bubble ends at 16.4 m, the first rope reaches 40.
+- **A sector's side and its strewn rocks:** `Elevation` (degrees below and above the platform; all round when not set) and `Strewn Distance` (the whole sector
+  when not set) can keep a sector's rocks in sight of the deck. The sectors of 2026-12-30 use neither.
 - **Stock steps** (`DiveStockStep`): each is the shop's next tier with the experience since the run began that opens it. What it opens is the shop
   trees' nodes with that `Tier`; the step's note is only for the reader.
 - **The balance on the inspector** (ShopModule's `DiveSectorsConfigurationEditor`): Count lays the field out three times and shows for 1-4 players each
   sector's money, rocks, the price of its goods, the spare, and what is earned by each step. Goods for one crew (drones, radio) are counted once;
   the planes and their upgrades are counted too: a plane to the sector of the first upgrade with its blueprint, the space ship to the last. Yellow: under 10 % or over 50 % spare, or a step the field's experience does not reach.
-- Five sectors now, with the designer's prices and formations of 2026-12-29; not played through yet. Minutes are the plan for one player:
-
-  | Sector | Metres | Minutes | Money | Goods | What is new |
-  |---|---|---|---|---|---|
-  | 1 | 22-48 | 8 | 280 | 195 | laser |
-  | 2 | 52-115 | 12 | 740 | 590 | spider bomb; the yellow plane leaves its note |
-  | 3 | 120-195 | 18 | 1 775 | 1 270 | black hole; the first cartridge at its end |
-  | 4 | 200-295 | 20 | 3 890 | 3 260 | junk plane, collector and drill drone, ricochet |
-  | 5 | 305-430 | 22 | 10 825 | 8 660 | emerald plane, roped hole, laser burst, space ship |
-
-  **Steps open earlier since 2026-12-29:** in a run of 27 minutes new goods came when one or none of the wanted ones was left, worst from 15:19 to 18:56.
-  Now 40, 55 | 70, 125, 160, 220 | 285, 480, 680 | 1000, 1300, 1500, 1800, 2050 | 2700, 4200, 5400, 7000 experience for one player (was 50, 65 | 90, 160, 195, 285 |
-  385, 650, 875 | 1325, 1600, 1775, 2100, 2350 | 3225, 5050, 6425, 8250). Air 3 went from sector 3 to the first step of sector 4, air 4 to its third. Crystal rocks in all: about 510 for one player, 2 000 for four; no place without room.
-- T5 pays 80 itself (6 / 15 / 30 / 50 / 80 by tier; was 8, less than a T2).
+- Nine sectors of 50 m since 2026-12-30 (were five): 26-50 m (215), 50-100 (550), 100-150 (950), 150-200 (1 950), 200-250 (3 400), 250-300 (5 400),
+  300-350 (7 900), 350-400 (9 400), 400-440 (7 900). No strewn rocks: every rock is in a tight group of 6 to 19, groups at least 24 m apart (`Empty Space`).
+  Most rocks are nearer than 150 m; from there on every sector has fewer but stronger ones (about 120, 75, 60, 50, 45, 40 for one player). `Distance` is where
+  a group's middle may stand, in some sectors a little less than the sector, since groups reach over it.
 - The run log's `field_laid_out` has the money and the experience of each sector.
 - **For testing (`Scripts/Debug`, editor / development builds, only the host; since 2026-12-29):**
   - A small box over the DEBUG button says that a sector is cleared, how long it took and the experience, once `Cleared Share` (0.7, on the sectors' asset) of
@@ -632,10 +621,12 @@ The crew's way through a dive, one shared atomic model `DiveProgress` (`OpenTier
 `NetworkModelModule/GameResources/Definitions/DiveProgress.asset`, code in `Scripts/Progress`), its bridge `DiveProgress` on
 the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_Default`.
 - **Experience, not rock tiers, opens the shop (since 2026-12-25; until then the first broken rock of a tier did, but a
-  playtest showed nobody goes for bigger rocks while small ones are left).** Every broken rock, a drone's too, gives the
-  crew its size class's `Experience` (`DiveCrystalReward` → `ServerAddExperience`): T0 and Seed 1, T1 4, T2 10, T3 30, T4 80,
+  playtest showed nobody goes for bigger rocks while small ones are left).** Every broken rock gives
+  its size class's `Experience` whole to every player who hit it (since 2026-12-30, `DiveAsteroidHealth.ServerHitters`; was once to
+  the crew); one that only a drone, a plane or a bomb hit, to the player who gets its crystals. Each player has their own
+  (`DiveCrewExperience`, server only) and the shop opens for all by the player who has the most: `Experience` in the model is theirs (`DiveCrystalReward` → `ServerAddExperience`): T0 and Seed 1, T1 4, T2 10, T3 30, T4 80,
   T5 200, grey ones 0. A run begins at `Start Tier` (1); the experience that opens each next tier is in the
-  sectors since 2026-12-29 (first at 40 for one player, was 18: new stock came before the first goods were bought), times the crew. The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
+  sectors since 2026-12-29 (50, 250, 850, 3 000 since 2026-12-30), one player's, whatever the crew. The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
   and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
   `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer: a smoky wisp and a bright wavy core (two
   trails on Vefects' trail textures 04 and 03), a round head and sparks. Since 2026-12-27 it is as big as its way is long
@@ -647,11 +638,11 @@ the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_De
 - `DiveShipBar` in `GameHudWindow`: at the top of the screen in the banner's style ("SHIP" with the purple glow, a thin violet line that fills, the sums under it), all money earned in the run (`CrewWallet.ServerEarn`
   adds it, sales and debug money alike; purchases do not take it back) against `Ship Goal` (6 000, a guess for about an
   hour). The trader promised the crew a ship once the bar is full; nothing happens yet when it is.
-  Hidden while the player can only move (`PlayerActionLockModel`: inside a mini-game's level).
+  Hidden while the player can only move (`PlayerActionLockModel`: inside a mini-game's level). **Switched off since 2026-12-30**, on the user's word: it has no purpose yet; the object and the sum are kept.
 - **Big rocks pay more (since 2026-12-25):** a crystal of T2 6 (was 3), T3 15 (was 5), T4 32 (was 8), T5 60 (was 12); T0 1
   and T1 2 as before. For the same drilling a big rock paid 5 to 10 times less than T0, so nobody drilled them.
 - `DiveExperienceBar` in `GameHudWindow` (the level and the experience to the next one) is switched off since 2026-12-25: the players
-  do not see experience, on the user's word; the object is kept.
+  do not see experience, on the user's word (tried again and taken back on 2026-12-30); the object is kept.
 - ShopModule hides tree nodes of tiers not open yet and lets new ones blink (see its file).
 - Checked on the host 2026-12-25: rocks broken by code open tiers 2 and 3, the notice shows. Two players not checked.
 

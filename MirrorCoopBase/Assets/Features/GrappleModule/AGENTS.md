@@ -25,7 +25,7 @@ The hook is not stored in a player model: a player who rejoins starts unhooked. 
 guesses (the spring is underdamped: a rock bounces back on a caught rope).
 
 ## Assembly
-`Features.GrappleModule` (layer 6; references Mirror, Zenject, `InputModule`, `InputModuleRalization`,
+`Features.GrappleModule` (layer 6; references Mirror, Zenject, `MvpModule`, `UnityEngine.UI`, `InputModule`, `InputModuleRalization`,
 `CharacterMovableModule`, `CameraModule`, `BackpackModule`, `UpgradeModule`, `NetworkModelModule`, `WeaponModule.Contracts`, `WeaponModule`,
 `EntityStatsModule`,
 `ActiveRagdollModule`, `PlayerReplicaModule`, `PlayerLifeModule`, `ShipModule` (since 2026-12-21: the platform's `OverboardArea` for the vault), `DiveModule` (since 2026-12-17: `GrapplePull` stops a hooked rock's idle spin through
@@ -44,6 +44,11 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   lets go of the rope (`PlayerGrapple.LetGo`, at once on the owner's peer), also of a hook the server has not confirmed
   yet: its release reaches the server after the hook; not while the player stands on the rock it planted on
   (`PlayerGrapple.IsStandingOnRock`), unless this very press hooked something new.
+- **The mark on the crosshair (since 2026-12-30, the user's pick of several looks)**: `PlayerGrappleInput` asks `GrappleReachCheck`
+  every frame whether a press now would hook something (the rope's own aim, assist and `IsInReach`) and puts it in the local
+  `GrappleReachModel`; `UI/GrappleReachMarkView` (`RopeReachMark` in `GameHudWindow`) shows four
+  blue arcs around the tool's ring at once; nothing moves or fades and the ring stays as it is (the user's word); they stay `Arcs Hold Seconds` 0.15 longer, so they do not flicker at the rope's end. On also while a rope flies them, for the next target. Off: for the rock or crewmate the rope is on already, over a floor they stand on (rocks and
+  crewmates still count), and while the drill's weak spot mark is lit.
 - `GrappleMiss` (NetworkBehaviour on `DummyPlayer`, its line is the child `GrappleMissLine`; since 2026-12-20): the rope
   flies out to its `Reach` (at most `Miss Max Length` 130 m), hangs, and is sucked back, 0.18 + 0.12 + 0.25 s
   (`GrappleMissMotion`, pure); no new shot meanwhile. The owner sees it at once, the others by an RPC. A rope already
