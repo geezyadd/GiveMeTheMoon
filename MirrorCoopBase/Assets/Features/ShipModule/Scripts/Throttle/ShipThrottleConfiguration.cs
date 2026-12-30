@@ -4,8 +4,7 @@ using Features.CameraModule.Contracts;
 using UnityEngine;
 
 namespace Features.ShipModule.Scripts.Throttle {
-    // The throttle lever: its detents, the launch mark, how heavy the handle feels, how often the holder sends it and
-    // the texts its tooltip shows.
+    // The throttle lever: its detents, the launch mark, how heavy the handle feels and how often the holder sends it.
     [CreateAssetMenu(
         fileName = nameof(ShipThrottleConfiguration) + "_Default",
         menuName = "Configurations/ShipModule/" + nameof(ShipThrottleConfiguration))]
@@ -14,7 +13,7 @@ namespace Features.ShipModule.Scripts.Throttle {
         public sealed class Detent {
             [Tooltip("Where the detent sits: share of the max cruise speed, 0..1.")]
             [Range(0f, 1f)] public float Position;
-            [Tooltip("The mode the tooltip names at this detent.")]
+            [Tooltip("The name of the mode at this detent.")]
             public string Name;
         }
 
@@ -52,14 +51,6 @@ namespace Features.ShipModule.Scripts.Throttle {
         [Tooltip("Other players see the handle ease to the synced position over this time, seconds.")]
         [SerializeField, Min(0f)] private float _remoteSmoothSeconds = 0.12f;
 
-        [Header("Tooltip")]
-        [Tooltip("Shown at a station when the ship is ready to leave.")]
-        [SerializeField] private string _launchHint = "Push past the launch mark to take off.";
-        [Tooltip("Shown at a station when a module the flight needs is not installed.")]
-        [SerializeField] private string _missingModuleReason = "Install both engines to take off.";
-        [Tooltip("Shown at the last station of a run: the ship flies no further.")]
-        [SerializeField] private string _routeEndedReason = "The route ends here: the ship flies no further.";
-
         public IReadOnlyList<Detent> Detents => _detents;
         public float LaunchMark => _launchMark;
         public float ThrottlePerLookUnit => _throttlePerLookUnit;
@@ -75,8 +66,5 @@ namespace Features.ShipModule.Scripts.Throttle {
         public float SendIntervalSeconds => _sendIntervalSeconds;
         public float TakeTimeoutSeconds => _takeTimeoutSeconds;
         public float RemoteSmoothSeconds => _remoteSmoothSeconds;
-        public string LaunchHint => _launchHint;
-        public string MissingModuleReason => _missingModuleReason;
-        public string RouteEndedReason => _routeEndedReason;
     }
 }

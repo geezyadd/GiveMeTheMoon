@@ -3,7 +3,9 @@ using System.Threading.Tasks;
 using Features.GameFlowStateMachineModule.Scripts;
 using Features.GameFlowStateMachineModule.Scripts.States;
 using Features.LoadingScreenModule.Contracts;
+using Features.MenuModule.Scripts.RunSlots;
 using Features.MvpModule;
+using Features.RunSaveModule.Data;
 using Game.Connection;
 using UnityEngine;
 
@@ -16,6 +18,9 @@ namespace Features.MenuModule.Scripts {
         private readonly IConnectionRejectMessages _connectionRejectMessages;
         private readonly ILoadingScreenService _loadingScreen;
         private readonly ConnectionConfig _connectionConfig;
+        private readonly RunSlotsWindowModel _runSlots;
+        private readonly RunSaveSession _runSave;
+        private readonly SteamLaunchInvite _launchInvite;
         private bool _isBusy;
 
         public MenuSessionPresenter(
@@ -25,7 +30,13 @@ namespace Features.MenuModule.Scripts {
             ConnectionRejectModel connectionRejectModel,
             IConnectionRejectMessages connectionRejectMessages,
             ILoadingScreenService loadingScreen,
-            ConnectionConfig connectionConfig) {
+            ConnectionConfig connectionConfig,
+            RunSlotsWindowModel runSlots,
+            RunSaveSession runSave,
+            SteamLaunchInvite launchInvite) {
+            _launchInvite = launchInvite;
+            _runSlots = runSlots;
+            _runSave = runSave;
             _loadingScreen = loadingScreen;
             _connectionConfig = connectionConfig;
             _connectionSession = connectionSession;
@@ -38,36 +49,35 @@ namespace Features.MenuModule.Scripts {
         protected override void OnViewSet() {
             View.OnHostClicked += OnHostClicked;
             View.OnJoinClicked += OnJoinClicked;
-            View.OnHostSteamClicked += OnHostSteamClicked;
-            View.OnJoinSteamClicked += OnJoinSteamClicked;
+            View.OnHostSteamClicked += _runSlots.Open;
+            _runSlots.SlotChosen += OnSlotChosen;
             _steamLobby.JoinRequested += OnSteamJoinRequested;
             _connectionRejectModel.OnLastRejectionChanged += OnLastRejectionChanged;
             ShowLastRejection();
+            if (_launchInvite.TryTake(out ulong lobbyId))
+                OnSteamJoinRequested(lobbyId);
         }
 
         protected override void OnDisposed() {
             View.OnHostClicked -= OnHostClicked;
             View.OnJoinClicked -= OnJoinClicked;
-            View.OnHostSteamClicked -= OnHostSteamClicked;
-            View.OnJoinSteamClicked -= OnJoinSteamClicked;
+            View.OnHostSteamClicked -= _runSlots.Open;
+            _runSlots.SlotChosen -= OnSlotChosen;
             _steamLobby.JoinRequested -= OnSteamJoinRequested;
             _connectionRejectModel.OnLastRejectionChanged -= OnLastRejectionChanged;
         }
 
         void OnHostClicked() =>
-            _ = RunAsync(HostAsync);
+            _ = RunAsync(HostAsync, isSaved: false);
 
         void OnJoinClicked() =>
-            _ = RunAsync(JoinAsync);
+            _ = RunAsync(JoinAsync, isSaved: false);
 
-        void OnHostSteamClicked() =>
-            _ = RunAsync(HostSteamAsync);
-
-        void OnJoinSteamClicked() =>
-            _ = RunAsync(JoinSteamAsync);
+        void OnSlotChosen() =>
+            _ = RunAsync(HostSteamAsync, isSaved: true);
 
         void OnSteamJoinRequested(ulong lobbyId) =>
-            _ = RunAsync(() => JoinSteamLobbyAsync(lobbyId));
+            _ = RunAsync(() => JoinSteamLobbyAsync(lobbyId), isSaved: false);
 
         // A new attempt clears the rejection; its own status text stays.
         void OnLastRejectionChanged() {
@@ -95,13 +105,6 @@ namespace Features.MenuModule.Scripts {
             await _gameFlowStateMachine.EnterAsync<SessionGameFlowState>();
         }
 
-        async Task JoinSteamAsync() {
-            if (ulong.TryParse(View.Address.Trim(), out ulong lobbyId) == false)
-                throw new InvalidOperationException("Enter a Steam lobby id.");
-
-            await JoinSteamLobbyAsync(lobbyId);
-        }
-
         async Task JoinSteamLobbyAsync(ulong lobbyId) {
             await _connectionSession.JoinSteamAsync(lobbyId);
             await _gameFlowStateMachine.EnterAsync<SessionGameFlowState>();
@@ -109,11 +112,15 @@ namespace Features.MenuModule.Scripts {
 
         // A join or host asked for while one is starting or a session runs (a Steam invite accepted after the Join
         // button) is ignored: never a second connection.
-        async Task RunAsync(Func<Task> operation) {
+        // isSaved: the session plays in the chosen save slot.
+        async Task RunAsync(Func<Task> operation, bool isSaved) {
             if (_isBusy || _connectionSession.IsSessionActive)
                 return;
 
             _isBusy = true;
+            _runSlots.Close();
+            if (isSaved == false)
+                _runSave.Stop();
             SetInteractable(false);
             SetStatus("Connecting...");
 

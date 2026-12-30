@@ -66,6 +66,15 @@ namespace Features.PlayerReplicaModule.Editor.Tests {
             AssertNear(new Vector3(-1f, 0f, -1f), _offset.Offset);
         }
 
+        [Test]
+        public void WhenTheSlideIsDropped_ThenNothingIsLeftOfIt() {
+            _offset.HideJump(new Vector3(1f, 0f, 0f), THRESHOLD, MAX_DISTANCE);
+
+            _offset.Clear();
+
+            Assert.AreEqual(Vector3.zero, _offset.Offset);
+        }
+
         private static void AssertNear(Vector3 expected, Vector3 actual) =>
             Assert.AreEqual(0f, Vector3.Distance(expected, actual), TOLERANCE, $"expected {expected}, got {actual}");
     }

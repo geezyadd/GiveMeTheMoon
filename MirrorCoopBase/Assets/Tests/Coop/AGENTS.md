@@ -124,7 +124,7 @@ Short tests of joining, leaving, crashing and quitting, each its own class in `H
 - **The client** (`Client/CoopConnectionClient`, scenario `connection-commands`, picked in `CoopTestClientStartup`) does
   nothing by itself: it takes the host's commands one by one in order (`Shared/CoopConnectionCommands`: `join:<name>`,
   `join-expect-reject:<name>`, `board`, `sit-at-helm`, `sit-at-turret`, `die`, `leave`, `wait-phase:<phase>`,
-  `wait-menu`, `wait-lobby`, `wait-station`, `walk`, `host-and-leave`, `report`, `screenshot:<name>`, `quit`), runs
+  `join-dive:<name>`, `dive` (the running dive in one line, `CoopDiveObserver`), `wait-menu`, `wait-lobby`, `wait-station`, `walk`, `host-and-leave`, `report`, `screenshot:<name>`, `quit`), runs
   each through the menu, the HUD or the player's real commands (`CoopClientPlayerActions`) and answers it with a report
   whose step is the command. Every report carries `CoopObservation` (when in game) plus `CoopRunState`
   (`Shared/CoopRunStateObserver`: hull and its broken modules / open breaches, the local player's

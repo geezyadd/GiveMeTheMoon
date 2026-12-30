@@ -3,7 +3,7 @@ using Features.ConstellationSearchModule.Data;
 using Features.ConstellationSearchModule.Data.Generated;
 
 namespace Features.ConstellationSearchModule.Editor.Tests {
-    public sealed class FakeSearchModel : IReadOnlyConstellationSearchModel {
+    public sealed class FakeSearchModel : IShownConstellationSearch {
         public string ConstellationId { get; private set; }
         public ConstellationSearchPhase Phase { get; private set; }
         public bool IsAvailable { get; private set; } = true;

@@ -31,8 +31,8 @@ namespace Features.WeaponModule.Scripts.Shooting {
             return shots;
         }
 
-        public WeaponShotOutcome Fire(Vector3 origin, Vector3 direction, uint shooterBodyId) {
-            _delivery.Deliver(new WeaponShot(_weapon.Id, origin, direction, _weapon.RangeMeters, shooterBodyId), this);
+        public WeaponShotOutcome Fire(Vector3 origin, Vector3 direction, uint shooterBodyId, float rangeMeters) {
+            _delivery.Deliver(new WeaponShot(_weapon.Id, origin, direction, rangeMeters, shooterBodyId), this);
             return _lastOutcome;
         }
 

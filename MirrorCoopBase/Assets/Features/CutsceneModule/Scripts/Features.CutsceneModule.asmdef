@@ -1,0 +1,22 @@
+{
+    "name": "Features.CutsceneModule",
+    "rootNamespace": "Features.CutsceneModule",
+    "references": [
+        "Features.AudioModule",
+        "Features.CameraModule",
+        "Features.CharacterMovableModule",
+        "Features.LoadingScreenModule.Contracts",
+        "Features.MvpModule",
+        "Mirror",
+        "Zenject"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

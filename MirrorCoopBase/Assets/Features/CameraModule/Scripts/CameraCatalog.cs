@@ -5,10 +5,23 @@ namespace Features.CameraModule.Scripts {
     public sealed class CameraCatalog : ScriptableObject {
         [SerializeField] private string _startupCameraId = CameraIds.TPCamera;
         [SerializeField] private float _defaultBlendSeconds = 0.45f;
-        [SerializeField] private float _minPitch = -70f;
-        [SerializeField] private float _maxPitch = 70f;
+        [Tooltip("How far the look turns down (negative) and up, degrees: 89 is almost straight down / up (90 would lose " +
+            "the yaw). Was -70 / 70 until 2026-12-17.")]
+        [SerializeField, Range(-89f, 0f)] private float _minPitch = -89f;
+        [SerializeField, Range(0f, 89f)] private float _maxPitch = 89f;
         [Tooltip("The third-person camera's field of view is the first-person one (a player setting) plus this, in degrees.")]
         [SerializeField] private float _thirdPersonFieldOfViewOffset = 20f;
+        [Header("Speed widening (the view widens as the player flies fast)")]
+        [Tooltip("The body's speed the view starts to widen at, metres a second (the walk stays below it).")]
+        [SerializeField, Min(0f)] private float _speedWideningStartSpeed = 8f;
+        [Tooltip("The body's speed the view is widest at, metres a second.")]
+        [SerializeField, Min(0.01f)] private float _speedWideningFullSpeed = 30f;
+        [Tooltip("How much wider the view is at the full speed, degrees; 0 is off.")]
+        [SerializeField, Min(0f)] private float _speedWideningDegrees = 10f;
+        [Tooltip("How fast the view widens as the speed grows, seconds.")]
+        [SerializeField, Min(0.01f)] private float _speedWideningRiseSeconds = 0.2f;
+        [Tooltip("How slowly the view narrows back as the speed drops, seconds.")]
+        [SerializeField, Min(0.01f)] private float _speedWideningFallSeconds = 0.5f;
         [SerializeField] private GameCamera _fpCameraPrefab;
         [SerializeField] private GameCamera _tpCameraPrefab;
         [Tooltip("The pilot's far view of the whole ship: it stands right on the view's eye (no follow offset).")]
@@ -44,6 +57,11 @@ namespace Features.CameraModule.Scripts {
         public float MinPitch => _minPitch;
         public float MaxPitch => _maxPitch;
         public float ThirdPersonFieldOfViewOffset => _thirdPersonFieldOfViewOffset;
+        public float SpeedWideningStartSpeed => _speedWideningStartSpeed;
+        public float SpeedWideningFullSpeed => _speedWideningFullSpeed;
+        public float SpeedWideningDegrees => _speedWideningDegrees;
+        public float SpeedWideningRiseSeconds => _speedWideningRiseSeconds;
+        public float SpeedWideningFallSeconds => _speedWideningFallSeconds;
         public GameCamera FpCameraPrefab => _fpCameraPrefab;
         public GameCamera TpCameraPrefab => _tpCameraPrefab;
         public GameCamera ShipCameraPrefab => _shipCameraPrefab;

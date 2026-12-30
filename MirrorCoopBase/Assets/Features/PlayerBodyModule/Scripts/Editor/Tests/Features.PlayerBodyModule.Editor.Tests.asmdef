@@ -2,7 +2,9 @@
     "name": "Features.PlayerBodyModule.Editor.Tests",
     "rootNamespace": "Features.PlayerBodyModule.Editor.Tests",
     "references": [
+        "Features.CharacterMovableModule",
         "Features.PlayerBodyModule",
+        "Features.PlayerAnimationModule",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -22,6 +22,7 @@ namespace Features.CameraModule.Scripts.Services {
         private readonly CameraCatalog _catalog;
         private readonly ScreenShakeModel _screenShakeModel;
         private readonly FreeCameraModel _freeCameraModel;
+        private readonly CinematicCameraModel _cinematicCameraModel;
         private readonly CameraViewMotion _viewMotion;
 
         private Transform _root;
@@ -40,11 +41,13 @@ namespace Features.CameraModule.Scripts.Services {
             CameraCatalog catalog,
             ScreenShakeModel screenShakeModel,
             FreeCameraModel freeCameraModel,
+            CinematicCameraModel cinematicCameraModel,
             CameraViewMotion viewMotion) {
             _model = model;
             _catalog = catalog;
             _screenShakeModel = screenShakeModel;
             _freeCameraModel = freeCameraModel;
+            _cinematicCameraModel = cinematicCameraModel;
             _viewMotion = viewMotion;
         }
 
@@ -179,7 +182,7 @@ namespace Features.CameraModule.Scripts.Services {
         }
 
         public void ToggleFpAndTp() {
-            if (IsShipView || _model.IsThirdPersonLocked)
+            if (IsShipView || _model.IsThirdPersonLocked || _model.IsFirstPersonLocked)
                 return;
 
             string next = ActiveId == CameraIds.FPCamera ? CameraIds.TPCamera : CameraIds.FPCamera;
@@ -191,6 +194,9 @@ namespace Features.CameraModule.Scripts.Services {
                 return;
 
             _model.IsThirdPersonLocked = isLocked;
+            if (_model.IsFirstPersonLocked)
+                return;
+
             bool isOwnView = IsShipView == false && ReferenceEquals(_model.FixedViewEye, null);
             if (isLocked) {
                 _model.ReturnsToFirstPersonAfterLock = isOwnView && ActiveId == CameraIds.FPCamera;
@@ -203,6 +209,29 @@ namespace Features.CameraModule.Scripts.Services {
             _model.ReturnsToFirstPersonAfterLock = false;
             if (returns && isOwnView && ActiveId == CameraIds.TPCamera)
                 BlendTo(CameraIds.FPCamera);
+        }
+
+        public void SetFirstPersonLock(bool isLocked) {
+            if (_model.IsFirstPersonLocked == isLocked)
+                return;
+
+            _model.IsFirstPersonLocked = isLocked;
+            if (isLocked) {
+                bool cameFromFirstPerson = _model.ReturnsToFirstPersonAfterLock || ActiveId == CameraIds.FPCamera;
+                _model.ReturnsToFirstPersonAfterLock = false;
+                _model.CameraIdBeforeFirstPersonLock = cameFromFirstPerson ? CameraIds.FPCamera : CameraIds.TPCamera;
+                BlendTo(CameraIds.FPCamera, 0f);
+                return;
+            }
+
+            string previousId = _model.CameraIdBeforeFirstPersonLock;
+            _model.CameraIdBeforeFirstPersonLock = null;
+            // A camera chosen meanwhile (a dead player's) is left alone.
+            if (ActiveId != CameraIds.FPCamera)
+                return;
+
+            _model.ReturnsToFirstPersonAfterLock = _model.IsThirdPersonLocked && previousId == CameraIds.FPCamera;
+            BlendTo(_model.IsThirdPersonLocked ? CameraIds.TPCamera : previousId, 0f);
         }
 
         public void BeginFixedView(Transform eye) {
@@ -226,22 +255,33 @@ namespace Features.CameraModule.Scripts.Services {
                 BlendTo(previousId, 0f);
         }
 
-        public void BeginShipView(Transform anchor) {
+        public void BeginShipView(Transform anchor) =>
+            BeginShipView(anchor, Vector3.back * _catalog.ShipViewDistance, _catalog.ShipViewStartPitch, false);
+
+        public void BeginShipView(Transform anchor, Vector3 eyeOffset, float startPitch, bool goesOverTheTop,
+            float blendSeconds = 0f) {
             if (anchor == null || _model.TryGet(CameraIds.ShipCamera, out GameCamera shipCamera) == false)
                 return;
 
+            _model.ShipViewEyeOffset = eyeOffset;
+            _model.IsShipViewOverTheTop = goesOverTheTop;
+            _model.ShipViewRoll = 0f;
+            _model.ShipViewStartPitch = startPitch;
             EnsureShipViewPivot();
             if (_model.IsShipView == false && ActiveId != CameraIds.ShipCamera)
                 _model.CameraIdBeforeShipView = ActiveId;
 
             _model.ShipViewAnchor = anchor;
             ApplyBinding(shipCamera);
-            BlendTo(CameraIds.ShipCamera, 0f);
+            BlendTo(CameraIds.ShipCamera, blendSeconds);
         }
 
-        // Both ways are a cut: the caller hides it (the helm covers it with the black screen). A pivot gone with its ship
+        // With no blend time both ways are a cut: the caller hides it (the helm covers it with the black screen). A pivot gone with its ship
         // is made again for the next view. A camera chosen meanwhile (a dead player's) is left alone.
-        public void EndShipView() {
+        public void RollShipView(float degrees) =>
+            _model.ShipViewRoll = degrees;
+
+        public void EndShipView(float blendSeconds = 0f) {
             if (ReferenceEquals(_model.ShipViewAnchor, null))
                 return;
 
@@ -249,7 +289,7 @@ namespace Features.CameraModule.Scripts.Services {
             string previousId = _model.CameraIdBeforeShipView;
             _model.CameraIdBeforeShipView = null;
             if (ActiveId == CameraIds.ShipCamera)
-                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId, 0f);
+                BlendTo(string.IsNullOrEmpty(previousId) ? CameraIds.TPCamera : previousId, blendSeconds);
         }
 
         private void SpawnIdleCameras() {
@@ -364,7 +404,7 @@ namespace Features.CameraModule.Scripts.Services {
         }
 
         private void PlaceShipViewEye() =>
-            _model.ShipViewEye.SetLocalPositionAndRotation(Vector3.back * _catalog.ShipViewDistance, Quaternion.identity);
+            _model.ShipViewEye.SetLocalPositionAndRotation(_model.ShipViewEyeOffset, Quaternion.identity);
 
         private void ReturnLookPivotToRoot() {
             Transform pivot = _model.LookPivot;
@@ -493,6 +533,7 @@ namespace Features.CameraModule.Scripts.Services {
             if (_brain != null)
                 _brain.ManualUpdate();
 
+            ApplyCinematicCamera();
             // The free camera (FreeCameraSystem) wins over the brain's pose while it flies.
             if (_freeCameraModel.IsActive && _output != null)
                 _output.transform.SetPositionAndRotation(_freeCameraModel.Position, _freeCameraModel.Rotation);
@@ -501,6 +542,22 @@ namespace Features.CameraModule.Scripts.Services {
             Action after = AfterPresent;
             if (after != null)
                 after();
+        }
+
+        // The shot is laid over the brain's pose by its weight, with the shake the brain's cameras have now.
+        private void ApplyCinematicCamera() {
+            if (_cinematicCameraModel.IsActive == false || _output == null || _brain == null)
+                return;
+
+            CameraState state = _brain.State;
+            Quaternion shotRotation = _cinematicCameraModel.Rotation;
+            Vector3 shake = shotRotation * (Quaternion.Inverse(state.RawOrientation) * state.PositionCorrection);
+            Transform output = _output.transform;
+            float weight = _cinematicCameraModel.Weight;
+            output.SetPositionAndRotation(
+                Vector3.Lerp(output.position, _cinematicCameraModel.Position + shake, weight),
+                Quaternion.Slerp(output.rotation, shotRotation * state.OrientationCorrection, weight));
+            _output.fieldOfView = Mathf.Lerp(_output.fieldOfView, _cinematicCameraModel.FieldOfView, weight);
         }
 
         private void ApplyLookRig() {

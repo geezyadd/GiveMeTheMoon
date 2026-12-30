@@ -15,6 +15,7 @@ namespace Features.PlayerReplicaModule.Editor.Tests {
             HeightStepLimit = 0.1f,
             LeadLimitSeconds = 0.15f,
             TeleportDistance = 3f,
+            CarriedTeleportSeconds = 0.25f,
             GroundMismatchSeconds = 0.5f
         };
 
@@ -62,6 +63,15 @@ namespace Features.PlayerReplicaModule.Editor.Tests {
 
             Assert.IsTrue(step.IsSnap);
             AssertNear(error, step.Offset);
+        }
+
+        [Test]
+        public void WhenTheRopeCarriesTheOwnerFast_ThenAFewMetresArePulledInOnEveryAxisAndNotSnapped() {
+            PositionCorrectionStep step = PositionCorrection.ComputeCarried(new Vector3(3f, 2f, 0f), 50f, Settings);
+
+            Assert.IsFalse(step.IsSnap);
+            AssertNear(new Vector3(0.3f, 0.2f, 0f), step.Offset);
+            Assert.IsTrue(PositionCorrection.ComputeCarried(new Vector3(3f, 2f, 0f), 5f, Settings).IsSnap);
         }
 
         [Test]

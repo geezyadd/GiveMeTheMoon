@@ -6,5 +6,8 @@ namespace Features.GrabModule.Scripts {
         public bool ServerStore(Grabbable item);
         public void ServerForget(uint itemNetId);
         public void ServerDropAll();
+        // Puts the hand's item away into its slot; false when the hand holds something that is in no slot.
+        public bool ServerStow();
+        public void ServerTakeOut();
     }
 }

@@ -25,12 +25,15 @@ namespace Features.HandWeaponModule.Scripts {
         public HandWeaponDefinition HandDefinition => _definition;
         public WeaponDefinition Definition => _definition.Weapon;
         public IWeaponFeelPresenter Feel { get; private set; }
+        // A melee weapon's swing of the arm; null for a gun.
+        public IWeaponArmSwing ArmSwing { get; private set; }
         public bool IsUsable => true;
         public Sprite InventoryIcon => _definition.Icon;
         public string InventoryName => _definition.DisplayName;
 
         private void Awake() {
             Feel = GetComponent<IWeaponFeelPresenter>();
+            ArmSwing = GetComponent<IWeaponArmSwing>();
             MuzzleOffset = Feel.Muzzle != null
                 ? Quaternion.Inverse(_poseRoot.rotation) * (Feel.Muzzle.position - _poseRoot.position)
                 : Vector3.zero;

@@ -8,14 +8,21 @@ namespace Features.CameraModule.Scripts.Models {
 
         public bool IsFreeCursorRequested => _freeCursorRequests > 0;
 
-        public void RequestFreeCursor() =>
+        public event Action OnFreeCursorRequestedChanged;
+
+        public void RequestFreeCursor() {
             _freeCursorRequests++;
+            if (_freeCursorRequests == 1)
+                OnFreeCursorRequestedChanged?.Invoke();
+        }
 
         public void ReleaseFreeCursor() {
             if (_freeCursorRequests == 0)
                 throw new InvalidOperationException(UNMATCHED_RELEASE_MESSAGE);
 
             _freeCursorRequests--;
+            if (_freeCursorRequests == 0)
+                OnFreeCursorRequestedChanged?.Invoke();
         }
     }
 }

@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 167ee8bcf16beb84f8cdca1cd1cd523f, type: 3}
+  m_Name: ExplosionImpactFrameVfx
+  m_EditorClassIdentifier: 
+  _prefab: {fileID: 2716409385530172644, guid: a84e7ac74a2f436c80fb812d80245fd7, type: 3}
+  _prewarmCount: 1
+  _maxCount: 1
+  _minLifetime: 0.5
+  _maxLifetime: 2

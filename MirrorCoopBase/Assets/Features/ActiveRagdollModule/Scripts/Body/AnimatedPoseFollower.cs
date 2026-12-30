@@ -19,6 +19,9 @@ namespace Features.ActiveRagdollModule {
         private Quaternion _lastRootTarget;
         private bool _hasLastRootTarget;
 
+        // The owner has the pose turn faster than the springs can follow (a somersault): the whole body turns with it.
+        public bool TurnsWhole { get; set; }
+
         private void OnDisable() =>
             _hasLastRootTarget = false;
 
@@ -51,6 +54,8 @@ namespace Features.ActiveRagdollModule {
             Vector3 targetSpin = TargetSpin(target);
             _lastRootTarget = target;
             _hasLastRootTarget = true;
+            if (TurnsWhole)
+                RagdollWholeTurn.Step(_body, target, targetSpin, _body.Profile.WholeTurnShare * _body.ControlFactor);
 
             Rigidbody rigidbody = root.Rigidbody;
             if (damping <= 0f || rigidbody.isKinematic)

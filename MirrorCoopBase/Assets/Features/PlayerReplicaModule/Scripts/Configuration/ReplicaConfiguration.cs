@@ -47,6 +47,8 @@ namespace Features.PlayerReplicaModule.Configuration {
         [SerializeField, Min(0f)] private float _leadLimitSeconds = 0.15f;
         [Tooltip("Past this error, metres, the copy is moved to the target at once.")]
         [SerializeField, Min(0f)] private float _teleportDistance = 3f;
+        [Tooltip("The same for a body the rope or the drift carries: this many seconds of its owner's way, when that is more than the distance above.")]
+        [SerializeField, Min(0f)] private float _carriedTeleportSeconds = 0.25f;
         [Tooltip("How long owner and copy may disagree on standing or flying, seconds, before the vertical dead zone is dropped.")]
         [SerializeField, Min(0f)] private float _groundMismatchSeconds = 0.5f;
 
@@ -69,6 +71,7 @@ namespace Features.PlayerReplicaModule.Configuration {
                 HeightStepLimit = _heightStepLimit,
                 LeadLimitSeconds = _leadLimitSeconds,
                 TeleportDistance = _teleportDistance,
+                CarriedTeleportSeconds = _carriedTeleportSeconds,
                 GroundMismatchSeconds = _groundMismatchSeconds
             };
     }

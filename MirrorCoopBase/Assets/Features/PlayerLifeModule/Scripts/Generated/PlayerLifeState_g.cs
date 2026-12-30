@@ -10,9 +10,10 @@ namespace Features.PlayerLifeModule.Scripts.Generated {
         public float Health;
         public float MaxHealth;
         public global::Features.PlayerLifeModule.Scripts.DamageType LastDamageType;
+        public bool IsFainted;
 
         public bool Equals(PlayerLifeState other) {
-            return EqualityComparer<global::Features.PlayerLifeModule.Scripts.PlayerLifeState>.Default.Equals(LifeState, other.LifeState) && EqualityComparer<float>.Default.Equals(Health, other.Health) && EqualityComparer<float>.Default.Equals(MaxHealth, other.MaxHealth) && EqualityComparer<global::Features.PlayerLifeModule.Scripts.DamageType>.Default.Equals(LastDamageType, other.LastDamageType);
+            return EqualityComparer<global::Features.PlayerLifeModule.Scripts.PlayerLifeState>.Default.Equals(LifeState, other.LifeState) && EqualityComparer<float>.Default.Equals(Health, other.Health) && EqualityComparer<float>.Default.Equals(MaxHealth, other.MaxHealth) && EqualityComparer<global::Features.PlayerLifeModule.Scripts.DamageType>.Default.Equals(LastDamageType, other.LastDamageType) && EqualityComparer<bool>.Default.Equals(IsFainted, other.IsFainted);
         }
 
         public override bool Equals(object obj) =>
@@ -24,6 +25,7 @@ namespace Features.PlayerLifeModule.Scripts.Generated {
             hash.Add(Health);
             hash.Add(MaxHealth);
             hash.Add(LastDamageType);
+            hash.Add(IsFainted);
             return hash.ToHashCode();
         }
     }

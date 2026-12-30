@@ -12,6 +12,42 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 10ca519c1b884d6eb557e539fc0c7f5c, type: 3}
   m_Name: VideoSettingsConfiguration_Default
   m_EditorClassIdentifier: 
+  _graphicsPresets:
+  - _label: Potato
+    _shadowQuality: off
+    _antiAliasing: off
+    _modelDetail: low
+    _textureQuality: half
+    _ambientOcclusion: off
+    _renderScale: 65
+  - _label: Low
+    _shadowQuality: low
+    _antiAliasing: off
+    _modelDetail: low
+    _textureQuality: half
+    _ambientOcclusion: off
+    _renderScale: 85
+  - _label: Medium
+    _shadowQuality: medium
+    _antiAliasing: 2x
+    _modelDetail: medium
+    _textureQuality: full
+    _ambientOcclusion: fast
+    _renderScale: 100
+  - _label: High
+    _shadowQuality: medium
+    _antiAliasing: 4x
+    _modelDetail: high
+    _textureQuality: full
+    _ambientOcclusion: fast
+    _renderScale: 100
+  - _label: Ultra
+    _shadowQuality: high
+    _antiAliasing: 8x
+    _modelDetail: high
+    _textureQuality: full
+    _ambientOcclusion: full
+    _renderScale: 100
   _windowModes:
   - _optionId: fullscreen_window
     _mode: 1
@@ -20,7 +56,7 @@ MonoBehaviour:
   - _optionId: windowed
     _mode: 3
   _antiAliasing:
-  - _optionId: 'off'
+  - _optionId: off
     _samples: 1
   - _optionId: 2x
     _samples: 2
@@ -29,7 +65,7 @@ MonoBehaviour:
   - _optionId: 8x
     _samples: 8
   _shadowLevels:
-  - _optionId: 'off'
+  - _optionId: off
     _shadowmapResolution: 1024
     _shadowDistance: 0
     _cascadeCount: 1
@@ -45,4 +81,31 @@ MonoBehaviour:
     _shadowmapResolution: 4096
     _shadowDistance: 80
     _cascadeCount: 4
+  _modelDetails:
+  - _optionId: low
+    _lodBias: 1
+  - _optionId: medium
+    _lodBias: 1.5
+  - _optionId: high
+    _lodBias: 2
+  _textureQualities:
+  - _optionId: half
+    _skippedSizes: 1
+  - _optionId: full
+    _skippedSizes: 0
+  _ambientOcclusions:
+  - _optionId: off
+    _renderer: 1
+  - _optionId: fast
+    _renderer: 2
+  - _optionId: full
+    _renderer: 0
+  _dynamicResolution:
+    _targetFrameRate: 60
+    _minScale: 0.6
+    _step: 0.05
+    _lowerAbove: 0.95
+    _raiseBelow: 0.8
+    _lowerSeconds: 0.3
+    _raiseSeconds: 1.5
   _unlimitedFrameRateOptionId: unlimited

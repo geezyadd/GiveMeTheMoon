@@ -2,6 +2,7 @@
     "name": "Features.ShipDamageModule",
     "rootNamespace": "Features.ShipDamageModule",
     "references": [
+        "Features.HintModule.Contracts",
         "GUID:3b5eff428eda466ebde9ed0aa64229c5",
         "GUID:d3b0c1a2e4f54a6b9c8d7e6f5a4b3c21",
         "GUID:a637b2d2f1cb470a8bea9746a87397c0",

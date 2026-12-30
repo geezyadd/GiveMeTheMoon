@@ -1,5 +1,6 @@
 using System;
 using Features.ConstellationModule.Scripts.Core;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,7 +15,7 @@ namespace Features.ConstellationSearchModule.Scripts.UI {
         [SerializeField] private RawImage _linesImage;
         [Tooltip("The chart's stars, over the lines with the same rect; their brightness pulses.")]
         [SerializeField] private RawImage _starsImage;
-        [SerializeField] private Text _nameLabel;
+        [SerializeField] private TMP_Text _nameLabel;
         [Tooltip("The panel whose height is the screen's height in canvas units.")]
         [SerializeField] private RectTransform _screenRect;
         [Tooltip("Pulses of the chart's stars per second.")]

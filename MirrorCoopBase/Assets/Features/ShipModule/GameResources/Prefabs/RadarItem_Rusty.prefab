@@ -60,10 +60,6 @@ PrefabInstance:
       propertyPath: _module
       value: 
       objectReference: {fileID: 11400000, guid: 3e86377549b2d6946aa89a0a8d518918, type: 2}
-    - target: {fileID: 8671000000000000001, guid: f9a2b3c4d5e61728394a5b6c7d8e90f1, type: 3}
-      propertyPath: _idleData
-      value: 
-      objectReference: {fileID: 11400000, guid: 028ba75130fc09f42b9dc69a2afc6490, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

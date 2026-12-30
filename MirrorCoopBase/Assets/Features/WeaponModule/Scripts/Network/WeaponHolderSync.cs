@@ -1,4 +1,6 @@
 using Features.NetworkModelModule.Scripts;
+using Features.UpgradeModule;
+using Features.WeaponModule.Contracts;
 using Features.WeaponModule.Scripts.Core;
 using Features.WeaponModule.Scripts.Definitions;
 using Features.WeaponModule.Scripts.Hits;
@@ -20,6 +22,9 @@ namespace Features.WeaponModule.Scripts.Network {
     // A body the server spawned without an owner (a lobby pirate) is its own holder on the server: the server pulls its
     // trigger, takes its shots without a command and tells every client, the host's own client included.
     public sealed class WeaponHolderSync : NetworkBehaviour {
+        [Tooltip("What this player has bought; empty on a body that buys nothing (a pirate).")]
+        [SerializeField] private PlayerUpgrades _upgrades;
+
         [SyncVar]
         private bool _isTriggerHeld;
 
@@ -38,6 +43,7 @@ namespace Features.WeaponModule.Scripts.Network {
         private IWeaponImpactLookup _impactLookup;
         private IProjectileSpawner _projectileSpawner;
         private WeaponShotPresenter _shotPresenter;
+        private LocalWeaponHitModel _localHits;
         private WeaponCatalog _weaponCatalog;
 
         private IWeapon _weapon;
@@ -55,6 +61,8 @@ namespace Features.WeaponModule.Scripts.Network {
         public bool OwnerIsTriggerHeld => _isSentTriggerHeld;
         public Vector3 AimDirection => _aimDirection;
         public IWeapon Weapon => IsAlive(_weapon) ? _weapon : null;
+        // How fast the holder must land for the held weapon to break the rock; 0 for a weapon that does not.
+        public float LandingBreakSpeed => Weapon != null ? WeaponUpgradeRule.LandingBreakSpeed(_weapon.Definition, _upgrades) : 0f;
 
         // The peer that pulls the trigger: the owner of a player's body, or the server for a body nobody owns.
         private bool IsServerHolder => isServer && connectionToClient == null;
@@ -88,6 +96,7 @@ namespace Features.WeaponModule.Scripts.Network {
             IWeaponImpactLookup impactLookup,
             IProjectileSpawner projectileSpawner,
             WeaponShotPresenter shotPresenter,
+            LocalWeaponHitModel localHits,
             WeaponCatalog weaponCatalog) {
             _weaponHitService = weaponHitService;
             _playerIdentityService = playerIdentityService;
@@ -97,6 +106,7 @@ namespace Features.WeaponModule.Scripts.Network {
             _impactLookup = impactLookup;
             _projectileSpawner = projectileSpawner;
             _shotPresenter = shotPresenter;
+            _localHits = localHits;
             _weaponCatalog = weaponCatalog;
         }
 
@@ -213,15 +223,22 @@ namespace Features.WeaponModule.Scripts.Network {
             _isDebugTriggerHeld = isHeld;
 
         private void FireOwnerShot() {
-            WeaponShotOutcome outcome = _shooter.Fire(_aim.Origin, _aim.Direction, netId);
+            WeaponShotOutcome outcome = _shooter.Fire(_aim.Origin, _aim.Direction, netId,
+                WeaponUpgradeRule.RangeMeters(_weapon.Definition, _upgrades));
             WeaponShotMessage message = WeaponShotMessage.From(outcome, _weaponIndex, ++_sequence);
             _shotPresenter.Present(_weapon.Definition, _weapon.Feel, outcome, ProjectileId(message.Sequence), spawnsCopy: isServer == false,
                 _ownColliders.Colliders);
+            if (isLocalPlayer && outcome.IsTargetHit)
+                _localHits.Report(HitKindOf(outcome));
+
             if (IsServerHolder)
                 ServerTakeShot(message);
             else
                 CmdShot(message);
         }
+
+        private static WeaponHitKind HitKindOf(in WeaponShotOutcome outcome) =>
+            outcome.ImpactFeedback is IWeaponHitKindSource source ? source.HitKindAt(outcome.EndPoint) : WeaponHitKind.Plain;
 
         private void SendAim(Vector3 frameAimDirection, bool isTriggerHeld) {
             _isSentTriggerHeld = isTriggerHeld;
@@ -267,7 +284,7 @@ namespace Features.WeaponModule.Scripts.Network {
             ProjectileDefinition projectile = _serverHolding.Weapon.Projectile;
             if (projectile != null)
                 _projectileSpawner.ServerSpawn(projectile, message.Origin, message.Direction * projectile.Speed, ProjectileId(message.Sequence),
-                    _ownColliders.Colliders, ServerEndProjectile);
+                    netId, _ownColliders.Colliders, ServerEndProjectile);
 
             RpcShot(message);
         }
@@ -283,7 +300,7 @@ namespace Features.WeaponModule.Scripts.Network {
 
             WeaponDefinition weapon = _weaponCatalog.Weapons[message.WeaponIndex];
             bool isHeldHere = _shooter != null && IsAlive(_weapon) && _weaponIndex == message.WeaponIndex;
-            WeaponShotOutcome outcome = _shotPresenter.Rebuild(weapon, message);
+            WeaponShotOutcome outcome = _shotPresenter.Rebuild(weapon, message, WeaponUpgradeRule.RangeMeters(weapon, _upgrades));
             _shotPresenter.Present(weapon, isHeldHere ? _weapon.Feel : null, outcome, ProjectileId(message.Sequence), spawnsCopy: isServer == false,
                 _ownColliders.Colliders);
         }

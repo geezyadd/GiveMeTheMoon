@@ -106,6 +106,18 @@ namespace Features.DebugModule.Editor.Tests {
         }
 
         [Test]
+        public void WhenCheckboxRun_ThenItTurnsOver() {
+            bool isOn = false;
+            DebugActionDefinition action = new(DebugSections.FLIGHT, LABEL, DESCRIPTION, ReadUnavailableReason, () => isOn, value => isOn = value);
+
+            action.Run(0f);
+            Assert.IsTrue(action.IsOn);
+
+            action.Run(0f);
+            Assert.IsFalse(action.IsOn);
+        }
+
+        [Test]
         public void WhenPanelToggledTwice_ThenItIsClosedAgain() {
             _debugPanelModel.Toggle();
             Assert.IsTrue(_debugPanelModel.IsOpen);

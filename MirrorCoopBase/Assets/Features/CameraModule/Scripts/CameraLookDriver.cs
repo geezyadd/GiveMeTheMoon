@@ -14,13 +14,16 @@ namespace Features.CameraModule.Scripts {
         private readonly CameraLookLockModel _cameraLookLockModel;
         private readonly CameraCarryTurnModel _cameraCarryTurnModel;
         private readonly CameraLookSettingsModel _lookSettingsModel;
+        private readonly CameraTiltModel _cameraTiltModel;
+        private readonly CinematicCameraModel _cinematicCameraModel;
+        private readonly CameraLookTarget _cameraLookTarget;
 
         public static bool DebugPitchOverride;
         public static float DebugPitch;
 
         private CameraLookRig _rig;
         private Transform _orbitFollow;
-        private Vector2 _pendingLook;
+        private readonly LookInput _lookInput = new();
         private float _yaw;
         private float _pitch;
         private float _shipYaw;
@@ -37,7 +40,10 @@ namespace Features.CameraModule.Scripts {
             CursorModel cursorModel,
             CameraLookLockModel cameraLookLockModel,
             CameraCarryTurnModel cameraCarryTurnModel,
-            CameraLookSettingsModel lookSettingsModel) {
+            CameraLookSettingsModel lookSettingsModel,
+            CameraTiltModel cameraTiltModel,
+            CinematicCameraModel cinematicCameraModel,
+            CameraLookTarget cameraLookTarget) {
             _input = input;
             _model = model;
             _catalog = catalog;
@@ -45,6 +51,9 @@ namespace Features.CameraModule.Scripts {
             _cameraLookLockModel = cameraLookLockModel;
             _cameraCarryTurnModel = cameraCarryTurnModel;
             _lookSettingsModel = lookSettingsModel;
+            _cameraTiltModel = cameraTiltModel;
+            _cinematicCameraModel = cinematicCameraModel;
+            _cameraLookTarget = cameraLookTarget;
         }
 
         public void Initialize() {
@@ -79,7 +88,7 @@ namespace Features.CameraModule.Scripts {
                     rig.Anchor = null;
 
                 UnlockCursor();
-                _pendingLook = Vector2.zero;
+                _lookInput.Drop();
                 return;
             }
 
@@ -88,7 +97,7 @@ namespace Features.CameraModule.Scripts {
                 _yaw = 0f;
                 _pitch = 0f;
                 _synced = true;
-                _pendingLook = Vector2.zero;
+                _lookInput.Drop();
                 _orbitFollow = follow;
             }
 
@@ -96,23 +105,39 @@ namespace Features.CameraModule.Scripts {
             // turns with the platform the player stands on.
             _yaw = Mathf.Repeat(_yaw + _cameraCarryTurnModel.TakeTurn() + 180f, 360f) - 180f;
 
+            // A shot holds the look: the player comes back to the view it glides to.
+            if (_cinematicCameraModel.IsActive) {
+                if (_cinematicCameraModel.KeepsLook == false) {
+                    _yaw = _cinematicCameraModel.LookYaw;
+                    _pitch = _cinematicCameraModel.LookPitch;
+                }
+
+                _lookInput.Drop();
+            }
+
             if (_model.FixedViewEye != null) {
-                _pendingLook = Vector2.zero;
+                _lookInput.Drop();
                 ApplyFixedView(rig);
                 return;
             }
 
             BeginShipViewLook();
 
+            if (_cameraLookTarget.IsOn && _model.IsShipView == false) {
+                _cameraLookTarget.Turn(_model.Eye != null ? _model.Eye : follow, ref _yaw, ref _pitch);
+                _pitch = Mathf.Clamp(_pitch, _catalog.MinPitch, _catalog.MaxPitch);
+                _lookInput.Drop();
+            }
+
             if (_cursorWantedLocked == false || _cursorModel.IsFreeCursorRequested) {
                 UnlockCursor();
-                _pendingLook = Vector2.zero;
+                _lookInput.Drop();
                 ApplyRig(rig, follow);
                 return;
             }
 
-            Vector2 look = _cameraLookLockModel.IsLocked ? Vector2.zero : _pendingLook;
-            _pendingLook = Vector2.zero;
+            Vector2 pendingLook = _lookInput.Take();
+            Vector2 look = _cameraLookLockModel.IsLocked ? Vector2.zero : pendingLook;
             if (look.sqrMagnitude > 0.000001f) {
                 if (_model.IsShipView)
                     Turn(look, ref _shipYaw, ref _shipPitch);
@@ -120,18 +145,35 @@ namespace Features.CameraModule.Scripts {
                     Turn(look, ref _yaw, ref _pitch);
             }
 
+            if (_model.IsShipView && _model.IsShipViewOverTheTop)
+                FollowShipLook();
+
             ApplyRig(rig, follow);
             LockCursor();
+        }
+
+        // The player's own look goes where this view looks, so that the camera only moves over as the view ends and does not
+        // turn between the two.
+        private void FollowShipLook() {
+            Transform anchor = _model.Eye != null ? _model.Eye : _model.Follow;
+            Vector3 forward = _model.ShipViewAnchor.rotation * Quaternion.Euler(_shipPitch, _shipYaw, 0f) * Vector3.forward;
+            PlayerLookToward.Find(Quaternion.Inverse(anchor.rotation) * forward, ref _yaw, ref _pitch);
+            _pitch = Mathf.Clamp(_pitch, _catalog.MinPitch, _catalog.MaxPitch);
         }
 
         private void Turn(Vector2 look, ref float yaw, ref float pitch) {
             float sensitivity = _lookSettingsModel.LookSensitivity;
             float invert = _lookSettingsModel.InvertY ? 1f : -1f;
+            if (_model.IsShipView && _model.IsShipViewOverTheTop) {
+                OverTheTopLook.Turn(look.x * sensitivity, look.y * sensitivity * invert, ref yaw, ref pitch);
+                return;
+            }
+
             yaw += look.x * sensitivity;
             pitch += look.y * sensitivity * invert;
 
-            float minPitch = _catalog != null ? _catalog.MinPitch : -70f;
-            float maxPitch = _catalog != null ? _catalog.MaxPitch : 70f;
+            float minPitch = _catalog != null ? _catalog.MinPitch : -89f;
+            float maxPitch = _catalog != null ? _catalog.MaxPitch : 89f;
             pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
             if (yaw > 180f || yaw < -180f)
                 yaw = Mathf.Repeat(yaw + 180f, 360f) - 180f;
@@ -141,7 +183,7 @@ namespace Features.CameraModule.Scripts {
         private void BeginShipViewLook() {
             if (_model.IsShipView && _wasShipView == false) {
                 _shipYaw = 0f;
-                _shipPitch = _catalog.ShipViewStartPitch;
+                _shipPitch = _model.ShipViewStartPitch;
             }
 
             _wasShipView = _model.IsShipView;
@@ -158,6 +200,7 @@ namespace Features.CameraModule.Scripts {
             rig.Anchor = _model.Eye != null ? _model.Eye : follow;
             rig.Yaw = _yaw;
             rig.Pitch = _pitch;
+            rig.Tilt = _cameraTiltModel.Tilt;
         }
 
         private void ApplyShipRig() {
@@ -168,6 +211,7 @@ namespace Features.CameraModule.Scripts {
             shipRig.Anchor = _model.ShipViewAnchor;
             shipRig.Yaw = _shipYaw;
             shipRig.Pitch = _shipPitch;
+            shipRig.Roll = _model.ShipViewRoll;
         }
 
         // The station turns its eye itself; the free cursor of a window still wins, as in the normal look.
@@ -199,7 +243,7 @@ namespace Features.CameraModule.Scripts {
         private void ResetLook() {
             _rig = null;
             _orbitFollow = null;
-            _pendingLook = Vector2.zero;
+            _lookInput.Drop();
             _yaw = 0f;
             _pitch = 0f;
             _synced = false;
@@ -211,7 +255,7 @@ namespace Features.CameraModule.Scripts {
             if (_cursorWantedLocked == false)
                 return;
 
-            _pendingLook += value;
+            _lookInput.Add(value, Time.frameCount);
         }
 
         private void OnToggleCursor() {

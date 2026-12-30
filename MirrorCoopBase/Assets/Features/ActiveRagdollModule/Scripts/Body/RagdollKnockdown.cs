@@ -37,6 +37,10 @@ namespace Features.ActiveRagdollModule {
             _body.SetControlFactor(0f);
         }
 
+        // Ends the limp time now; the control grows back as after any knockdown.
+        public void GetUp() =>
+            _limpSecondsLeft = 0f;
+
         private void FixedUpdate() {
             if (_limpSecondsLeft > 0f)
                 _limpSecondsLeft -= Time.fixedDeltaTime;

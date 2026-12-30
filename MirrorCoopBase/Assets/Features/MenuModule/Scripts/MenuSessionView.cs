@@ -9,19 +9,18 @@ namespace Features.MenuModule.Scripts {
         public Action OnHostClicked;
         public Action OnJoinClicked;
         public Action OnHostSteamClicked;
-        public Action OnJoinSteamClicked;
 
         public abstract string Address { get; }
         public abstract void SetStatus(string message);
         public abstract void SetInteractable(bool interactable);
     }
 
+    // Host opens the save slots; the address, Host and Join of the debug panel go over the local network.
     public sealed class MenuSessionView : MenuSessionViewBase {
         [UnityEngine.SerializeField] TMP_InputField _addressInput;
         [UnityEngine.SerializeField] Button _hostButton;
         [UnityEngine.SerializeField] Button _joinButton;
         [UnityEngine.SerializeField] Button _hostSteamButton;
-        [UnityEngine.SerializeField] Button _joinSteamButton;
         [UnityEngine.SerializeField] TMP_Text _statusText;
 
         public override string Address =>
@@ -32,14 +31,12 @@ namespace Features.MenuModule.Scripts {
             AddListener(_hostButton, OnHostClickedHandler);
             AddListener(_joinButton, OnJoinClickedHandler);
             AddListener(_hostSteamButton, OnHostSteamClickedHandler);
-            AddListener(_joinSteamButton, OnJoinSteamClickedHandler);
         }
 
         protected override void OnDisable() {
             RemoveListener(_hostButton, OnHostClickedHandler);
             RemoveListener(_joinButton, OnJoinClickedHandler);
             RemoveListener(_hostSteamButton, OnHostSteamClickedHandler);
-            RemoveListener(_joinSteamButton, OnJoinSteamClickedHandler);
             base.OnDisable();
         }
 
@@ -52,7 +49,6 @@ namespace Features.MenuModule.Scripts {
             SetButton(_hostButton, interactable);
             SetButton(_joinButton, interactable);
             SetButton(_hostSteamButton, interactable);
-            SetButton(_joinSteamButton, interactable);
             if (_addressInput != null)
                 _addressInput.interactable = interactable;
         }
@@ -65,9 +61,6 @@ namespace Features.MenuModule.Scripts {
 
         void OnHostSteamClickedHandler() =>
             OnHostSteamClicked?.Invoke();
-
-        void OnJoinSteamClickedHandler() =>
-            OnJoinSteamClicked?.Invoke();
 
         static void AddListener(Button button, UnityEngine.Events.UnityAction action) {
             if (button != null)

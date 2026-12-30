@@ -2,6 +2,7 @@
     "name": "Features.WeaponModule.Editor.Tests",
     "rootNamespace": "Features.WeaponModule.Editor.Tests",
     "references": [
+        "GUID:021a2eea254f42b0bcfea02111716edd",
         "GUID:e596d38ca81247398483edaf270c2ed8",
         "GUID:ec7e8f1783e34cd7a6ba8441101f8f7e",
         "GUID:7c3e1a9b4d2f4e6a8b0c1d2e3f4a5b6c",

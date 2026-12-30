@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 381258ecf36952741bb9ce75fe56e051, type: 3}
+  m_Name: PlaneMachineGunFeelProfile
+  m_EditorClassIdentifier: 
+  _barrelSpinDegreesPerSecond: 1440
+  _muzzleFlashColor: {r: 1, g: 0.85, b: 0.55, a: 0.7}
+  _muzzleFlashSize: 0.8
+  _muzzleFlashFlicker: 0.3
+  _muzzleFlashSeconds: 0.03
+  _muzzleLightIntensity: 2
+  _muzzleLightRange: 8
+  _casingPoolSize: 0
+  _casingLifetimeSeconds: 6
+  _casingFadeSeconds: 1
+  _casingEjectDirection: {x: 1, y: 0.75, z: -0.15}
+  _casingEjectSpeed: 2.6
+  _casingEjectSpeedVariation: 0.4
+  _casingEjectSpreadDegrees: 18
+  _casingSpinDegreesPerSecond: 900
+  _casingSpinMinShare: 0.5
+  _casingSpinMaxShare: 1.5
+  _casingBounciness: 0.35
+  _casingFloorFriction: 0.55
+  _casingRestSpeed: 0.5
+  _casingRestHeight: 0.01
+  _casingPileJitter: 0.02
+  _recoilPositionNoiseMeters: 0.008
+  _recoilRotationNoiseDegrees: 0.8
+  _recoilNoiseFrequency: 22
+  _recoilSettleSeconds: 0.15
+  _recoilKickMeters: 0
+  _recoilKickDegrees: 0
+  _fireShake: {fileID: 11400000, guid: 41d10079caafb204d96df56c76656133, type: 2}
+  _nearImpactShake: {fileID: 11400000, guid: 8e2e2948c5694d84ba42a9dad7b1f7d3, type: 2}
+  _nearImpactDistanceMeters: 30
+  _shotShake: {fileID: 0}
+  _tracerEveryNthShot: 2
+  _tracerSpeedMetersPerSecond: 600
+  _tracerWidthMeters: 0.07
+  _tracerLengthMeters: 12
+  _tracerPoolSize: 16
+  _impactEffect: {fileID: 0}
+  _impactEffectScale: 1
+  _impactSparkCount: 10
+  _impactSparkSpeed: 7
+  _impactDebrisCount: 3
+  _impactDebrisSpeed: 4
+  _impactSprayLean: 0.85
+  _impactMinSpeedShare: 0.4
+  _impactDustDriftSpeed: 0.6
+  _impactDustSizeMeters: 1.6
+  _impactFlashSizeMeters: 2.2
+  _impactFlashSeconds: 0.07
+  _impactFlashMinSizeShare: 0.7
+  _targetFlashSeconds: 0.08
+  _shotSound:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
+  _impactSound:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
+  _firingLoopSound:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 

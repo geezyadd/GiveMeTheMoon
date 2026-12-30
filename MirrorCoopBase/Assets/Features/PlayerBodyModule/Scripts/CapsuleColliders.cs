@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.PlayerBodyModule {
-    // Every collider of the player's capsule (its own and those of its children), not the ragdoll's. While the ragdoll
+    // Every collider of the player's capsule (its own and those of its children), not the ragdoll's and no triggers, which shove nothing. While the ragdoll
     // is the body they stay off: the capsule follows the ragdoll and would otherwise shove it. Others (a revive) may
     // turn them on again, so the ragdoll keeps them off every step.
     public sealed class CapsuleColliders {
@@ -11,7 +11,7 @@ namespace Features.PlayerBodyModule {
 
         public CapsuleColliders(Transform capsule, Transform ragdoll) {
             foreach (Collider found in capsule.GetComponentsInChildren<Collider>(true))
-                if (found.transform.IsChildOf(ragdoll) == false)
+                if (found.isTrigger == false && found.transform.IsChildOf(ragdoll) == false)
                     _colliders.Add(found);
         }
 

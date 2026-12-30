@@ -37,7 +37,7 @@ namespace Features.DebugModule.Scripts.UI {
         private void CollectSections() {
             _sections.Clear();
             foreach (DebugActionDefinition action in _debugActionsModel.Actions) {
-                if (_sections.Contains(action.Section) == false)
+                if (DebugSections.IsShown(action.Section) && _sections.Contains(action.Section) == false)
                     _sections.Add(action.Section);
             }
         }
@@ -60,8 +60,10 @@ namespace Features.DebugModule.Scripts.UI {
                 ShowSection(section);
         }
 
-        private void OnAvailabilityChanged(DebugActionDefinition action) =>
-            View.ShowAvailability(action, _debugActionsModel.GetUnavailableReason(action));
+        private void OnAvailabilityChanged(DebugActionDefinition action) {
+            if (DebugSections.IsShown(action.Section))
+                View.ShowAvailability(action, _debugActionsModel.GetUnavailableReason(action));
+        }
 
         private void OnPanelOpenChanged() =>
             View.ShowPanel(_debugPanelModel.IsOpen);

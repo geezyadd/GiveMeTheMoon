@@ -1,6 +1,7 @@
 using System;
 using Features.GrabModule.Scripts.Held;
 using Features.GrabModule.Scripts.Hold;
+using Features.RunLogModule.Contracts;
 using Mirror;
 using UnityEngine;
 using Zenject;
@@ -8,13 +9,14 @@ using Zenject;
 namespace Features.GrabModule.Scripts {
     // Server side of using an interactable: checks reach and that the use is still allowed, then performs it.
     // A hold target is used only after the server has seen the button held for its whole hold time. A held control
-    // (IHeldControl) is held while the button is down and lets go when the player leaves reach or may no longer use it.
+    // (IHeldUse) is held while the button is down and lets go when the player leaves reach or may no longer use it.
     public sealed class UseController : NetworkBehaviour {
         [SerializeField] private GrabController _grab;
 
         private readonly HoldUseProgress _hold = new HoldUseProgress();
 
         private InteractionReach _reach;
+        private IRunLog _runLog;
         private InteractableBase _serverHoldTarget;
         private InteractableBase _requestedHoldTarget;
         private InteractableBase _serverHeldControlTarget;
@@ -27,10 +29,13 @@ namespace Features.GrabModule.Scripts {
 
         public float HoldProgress => _holdProgress;
         internal InteractableBase RequestedHoldTarget => _requestedHoldTarget;
+        internal InteractableBase RequestedHeldControl => _requestedHeldControl;
 
         [Inject]
-        private void InjectDependencies(InteractionReach reach) =>
+        private void InjectDependencies(InteractionReach reach, IRunLog runLog) {
             _reach = reach;
+            _runLog = runLog;
+        }
 
         public override void OnStopServer() {
             ServerEndHold();
@@ -52,7 +57,7 @@ namespace Features.GrabModule.Scripts {
             if (CanUse(target) == false)
                 return;
 
-            if (target is IHeldControl) {
+            if (target is IHeldUse) {
                 _requestedHeldControl = target;
                 CmdTakeHeldControl(target);
                 return;
@@ -130,8 +135,8 @@ namespace Features.GrabModule.Scripts {
         private void ServerLetGoHeldControl() {
             InteractableBase target = _serverHeldControlTarget;
             _serverHeldControlTarget = null;
-            if (target != null && target is IHeldControl control)
-                control.ServerLetGo(netIdentity);
+            if (target != null && target is IHeldUse held)
+                held.ServerLetGo(netIdentity);
         }
 
         private void ServerEndHold() {
@@ -150,12 +155,19 @@ namespace Features.GrabModule.Scripts {
 
         [Command]
         private void CmdUse(InteractableBase target) {
-            if (target == null || IsInReach(target) == false || target.TryGetHoldSeconds(_grab, out _))
+            if (target == null || target.TryGetHoldSeconds(_grab, out _))
                 return;
 
-            if (target.CanUse(netIdentity, _grab))
+            bool isInReach = IsInReach(target);
+            if (isInReach && target.CanUse(netIdentity, _grab))
                 target.ServerUse(netIdentity, _grab);
+            else
+                LogRefusal(target, isInReach);
         }
+
+        // The player's own peer allowed the use, or it would not have been sent: the two see different things.
+        private void LogRefusal(InteractableBase target, bool isInReach) =>
+            _runLog.Problem("use_refused", connectionToClient, $"what=\"{target.name}\" why={(isInReach ? "not_allowed" : "too_far")} distance={Vector3.Distance(transform.position, target.transform.position):0.0}");
 
         [Command]
         private void CmdBeginHold(InteractableBase target) {
@@ -179,13 +191,13 @@ namespace Features.GrabModule.Scripts {
             if (target == null || IsInReach(target) == false || target.CanUse(netIdentity, _grab) == false)
                 return;
 
-            if (target is not IHeldControl control)
+            if (target is not IHeldUse held)
                 return;
 
             if (_serverHeldControlTarget != target)
                 ServerLetGoHeldControl();
 
-            if (control.ServerTryTakeHold(netIdentity))
+            if (held.ServerTryTakeHold(netIdentity))
                 _serverHeldControlTarget = target;
         }
 

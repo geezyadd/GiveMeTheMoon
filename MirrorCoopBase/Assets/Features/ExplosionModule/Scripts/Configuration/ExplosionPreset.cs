@@ -1,3 +1,4 @@
+using Features.ExplosionModule.Darkness;
 using Features.ScreenShakeModule;
 using FMODUnity;
 using Features.VfxModule;
@@ -20,6 +21,10 @@ namespace Features.ExplosionModule.Configuration {
         [SerializeField] private AnimationCurve _falloff = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
         [Tooltip("Tips the throw up: the direction is outward + up times this, normalized.")]
         [SerializeField, Min(0f)] private float _upwardShare = 0.5f;
+        [Tooltip("The wave pulls bodies in to the centre instead of throwing them away (the binding bomb); the upward share is not used then.")]
+        [SerializeField] private bool _pullsIn;
+        [Tooltip("How much of the speed turns bodies round the centre about the world's up (the black hole's swirl); 0: none.")]
+        [SerializeField, Min(0f)] private float _swirlShare;
         [Tooltip("How long a ragdoll the wave reaches lies limp, s, before it gets up.")]
         [SerializeField, Min(0f)] private float _knockdownSeconds = 2f;
         [Tooltip("A ragdoll is knocked down only where the falloff share is at least this; farther it is only pushed.")]
@@ -37,17 +42,37 @@ namespace Features.ExplosionModule.Configuration {
         [SerializeField, Min(0f)] private float _groundFlatRadius = 2f;
         [Tooltip("The screen shake of a player who sees it go off.")]
         [SerializeField] private ScreenShakeProfile _shake;
+        [Tooltip("A second, longer and weaker shake that goes on after the first. Empty: none.")]
+        [SerializeField] private ScreenShakeProfile _rumble;
         [Tooltip("The shake is full at the centre and fades to nothing at this distance from the camera, m.")]
         [SerializeField, Min(0.1f)] private float _shakeDistance = 25f;
+        [Tooltip("The impact frame: the whole view flashes black and white for a moment, its rays from the blast. Empty: none.")]
+        [SerializeField] private VfxDefinition _impactFrame;
+        [Tooltip("The impact frame's size per metre from the camera to the blast, so it fills the view at any distance.")]
+        [SerializeField, Min(0f)] private float _impactFrameScalePerMeter = 0.08f;
+        [Tooltip("The sky and the view going dark round it (a huge one only). Empty: nothing changes.")]
+        [SerializeField] private ExplosionDarkness _darkness;
+        [Tooltip("How bright the darkness' own light is for this one, as a share of the light in its prefab.")]
+        [SerializeField, Min(0f)] private float _lightShare = 1f;
+        [Tooltip("That light stands this high over the centre, m: over the surface a blast went off on.")]
+        [SerializeField, Min(0f)] private float _lightHeight;
+        [Tooltip("In a scene with a stage of its own (a planet to blow up) the stage plays instead.")]
+        [SerializeField] private bool _usesStage;
+        [Tooltip("The debug window sets this one off this far in front of the camera, m; 0: the configuration's distance.")]
+        [SerializeField, Min(0f)] private float _debugDistance;
         [Header("Sound")]
         [Tooltip("The FMOD event played where it goes off, on each peer by itself. Empty: no sound.")]
         [SerializeField] private EventReference _sound;
+        [Tooltip("A blast farther than this from the camera is heard from its direction as if it were this far, m. 0: from where it is, so it fades out over the event's own distance.")]
+        [SerializeField, Min(0f)] private float _maxSoundDistance;
 
         public string DisplayName => _displayName;
         public float Radius => _radius;
         public float WaveSpeed => _waveSpeed;
         public float CenterSpeed => _centerSpeed;
         public float UpwardShare => _upwardShare;
+        public bool PullsIn => _pullsIn;
+        public float SwirlShare => _swirlShare;
         public float KnockdownSeconds => _knockdownSeconds;
         public float KnockdownMinShare => _knockdownMinShare;
         public VfxDefinition Effect => _effect;
@@ -55,8 +80,22 @@ namespace Features.ExplosionModule.Configuration {
         public float GroundEffectScale => _groundEffectScale;
         public float GroundFlatRadius => _groundFlatRadius;
         public ScreenShakeProfile Shake => _shake;
+        public ScreenShakeProfile Rumble => _rumble;
+        public VfxDefinition ImpactFrame => _impactFrame;
+        public float ImpactFrameScalePerMeter => _impactFrameScalePerMeter;
+        public ExplosionDarkness Darkness => _darkness;
+        public float LightShare => _lightShare;
+        public float LightHeight => _lightHeight;
+        public bool UsesStage => _usesStage;
+        public float DebugDistance => _debugDistance;
         public float ShakeDistance => _shakeDistance;
         public EventReference Sound => _sound;
+        public float MaxSoundDistance => _maxSoundDistance;
+
+        // The same kind of explosion, by the asset's name and not by reference: in a player build a preset referenced from a
+        // scene, a prefab or a weapon asset is a copy of its own, apart from the one another bundle holds.
+        public bool IsSameAs(ExplosionPreset other) =>
+            other != null && (other == this || string.Equals(other.name, name, System.StringComparison.Ordinal));
 
         // One of the ground effects at random; null when there is none.
         public VfxDefinition PickGroundEffect() =>

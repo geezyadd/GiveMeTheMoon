@@ -21,6 +21,7 @@ namespace Features.ShipDamageModule.Scripts {
             Container.BindInterfacesTo<Threats.RandomBreachThreatHandler>().AsSingle();
             Container.BindInterfacesTo<ComponentRegistry<ShipToolRack>>().AsSingle();
             Container.BindInterfacesTo<ShipToolRackStockService>().AsSingle();
+            Container.BindInterfacesTo<ShipModuleRepairHintProvider>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Container.BindInterfacesTo<Debug.ShipDamageDebugSystem>().AsSingle();
 #endif

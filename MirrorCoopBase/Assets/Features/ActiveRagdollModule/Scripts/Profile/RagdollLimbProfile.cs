@@ -30,6 +30,10 @@ namespace Features.ActiveRagdollModule {
                  "One per body.")]
         public bool HeightReference;
 
+        [Tooltip("The animation turns a bone between this limb and its parent limb (for a person: the neck under the head), " +
+                 "so the joint goes with that bone.")]
+        public bool JointFollowsBone;
+
         [Tooltip("How far the joint may turn (applied when baked or by the inspector's \"Apply joint limits\").")]
         public RagdollJointLimits Limits = new();
     }

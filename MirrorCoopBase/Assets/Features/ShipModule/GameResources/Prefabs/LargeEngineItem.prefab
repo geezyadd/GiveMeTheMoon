@@ -202,8 +202,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ea2e96eb0fc33df49bdad2a6927f17c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _idleData: {fileID: 11400000, guid: c4d8e1a0000000019a0b1c2d3e4f500b, type: 2}
-  _readyData: {fileID: 0}
+  _hints: 01000000
+  _unusableHints: 
+  _heldHints: 1f000000
   _source: {fileID: 0}
 --- !u!1001 &2628009859177934599
 PrefabInstance:

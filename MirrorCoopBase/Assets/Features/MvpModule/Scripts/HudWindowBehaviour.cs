@@ -34,6 +34,7 @@ namespace Features.MvpModule {
             if (WindowStatus != WindowStatus.Showed || _windowInstance == null)
                 return;
 
+            _windowInstance.SetOpacity(1f - _hudVisibilityModel.Darkness);
             if (_hudVisibilityModel.IsHidden)
                 _windowInstance.Hide();
             else

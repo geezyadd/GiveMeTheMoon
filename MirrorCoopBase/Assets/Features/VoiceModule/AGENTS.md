@@ -36,6 +36,21 @@ has a `VoiceStream`, a ring buffer anything can read:
   max distance (how far a player is heard: farther the volume is 0), a curve per parameter, 0..1 on both axes (X is
   the distance as a share of the max distance), and the smoothing time. See
   "Distance in FMOD Studio" below.
+- **Near fade** (`VoiceNearFade`, `VoiceConfiguration` > Near Fade, since 2026-12-30): 0 dB up to 1 m, -3 dB at 5 m,
+  -6 dB from 15 m on, the volume of the whole 3D event (`PcmSoundInstance.SetVolume`), so FMOD Studio needs nothing. It
+  goes by the real distance, not the one the radio shortens: without it a voice was at full volume anywhere within the
+  radio's reach and did not tell near from far. The distance is from the camera (the FMOD listener). Not listened to.
+- **Passages** (`Scripts/Passages`, since 2026-12-30): a console game's level lies 1500 m from its television, so its
+  watcher and runner did not hear each other (the watcher listens from the view, 50 to 90 m off the runner). `VoicePassage`
+  on the level's root carries the voices while the level is on: who is inside, who looks in and who stands within
+  `Entrance Reach` (8 m) of the glass hear each other with no fade by the way, only the near one. The runner hears the
+  watcher from the view, those at the glass hear the runner from it. `VoiceSourceService` tells both systems where a voice
+  comes from. A new far place needs only the component. Two players unchecked.
+  Pitch (`VoicePassagePitch`, `VoiceConfiguration` > Passage Pitch): who looks into the level hears the one inside
+  squeaky (`Small` 1.6), the one inside hears those outside low (`Big` 0.7); two inside, two who look in, who only stands
+  at the glass and the dead hear voices unchanged (`VoicePassageRule.GetSize`). The runner's peer does not know who of
+  those at the glass looks in, so all of them sound low. They also get the 3D event's own reverb (`Giant Reverb` 0.9 of
+  `DistanceReverb`), like a voice from the sky. It is `PcmSoundInstance.SetVoicePitch`, nothing in FMOD Studio.
 - **Volume per player** (`Scripts/Volume`). The pause menu (lobby and flight) shows a slider (0..1) per other player
   at its top right (`VoiceVolumesView` in `PauseMenuWindow`, rows from the `VoiceVolumeRow` prefab, names from the
   profile registry). `VoiceVolumesModel` keeps the values on this peer only, for the session (not saved);
@@ -58,6 +73,19 @@ connected now, is null = the system default; the saved name stays, so the device
 it is back. The list is read when the settings window opens; a device plugged in while the game runs is applied on
 the next change of the setting or the next start.
 
+## When the microphone is sent (`Scripts/Microphone`, since 2026-12-30)
+The sound goes through Dissonance's own suppression (`Assets/Plugins/Dissonance/Resources/VoiceSettings.asset`:
+RNNoise 0.61, WebRTC Very High). That removes noise, not breath or chewing, so the channel opens only when both agree:
+- Dissonance's speech detector, `VadSensitivity` Low (was Medium);
+- the loudness: `MicrophoneThresholdGate` measures the suppressed sound (`MicrophoneLevel`, decibels) and holds it
+  against the player's setting `audio.microphone_threshold` (-70 to -20 dB, default -45, applies instantly).
+  `VoiceThreshold` keeps it open for `VoiceConfiguration` > Threshold Hold Seconds (0.35) after the last loud piece.
+
+`ThresholdVoiceBroadcastTrigger` (in place of Dissonance's `VoiceBroadcastTrigger` on `VoiceChat`) asks both. The
+setting's row draws the microphone's level along the slider (`MicrophoneLevelBar` from `MicrophoneLevelModel`): bright
+while it is over the handle. Dissonance records only in a session, so in the main menu the bar stays empty. The
+default is not tuned by ear yet.
+
 ## Using a voice elsewhere (a radio, a mimic)
 `IVoiceStreamService.TryGetStream(player, out stream)`, `stream.CreateReader(delaySeconds)` (up to half of
 `BufferSeconds` late), then `IAudioService.CreatePcmInstance(event, reader)`: its `SetPosition`, `Start`, `Dispose`.
@@ -77,6 +105,15 @@ records a phrase and plays it later copies it out of a reader into a buffer of i
   falls behind, and breaks up.
 - `VoiceEffect_Pitch`: parameter `Pitch`, neutral 1. A parameter must not be global (each player's event has its own
   value) and must be in both events. A new effect: a parameter in both events and a `VoiceEffect` asset, no code.
+
+## The radio tower (since 2026-12-20; the crew's tower since 2026-12-22)
+The upgrade `radio` ([UpgradeModule](../UpgradeModule/AGENTS.md), `VoiceConfiguration` `Radio Upgrade`): 12 m with nothing
+bought, then 60 / 120 / 300. It is the crew's (crew-wide): bought once, every player has it. `RadioTower` (a prefab of
+primitives, PLACEHOLDER art, `Tower/CrewRadioTower`) stands on the shop platform of `DiveScene` behind the van: one lamp
+lights for each level bought, the top one blinks once any is. `VoiceDistanceSystem` takes the better radio of the two players off the distance
+(`VoiceRadioRule`), so within its reach a voice is as loud and clear as next to the ear, and past it fades by the same
+curves. The voice still comes from the friend's side. No radio hiss yet: it needs an effect in the FMOD project. Not
+listened to.
 
 ## Distance in FMOD Studio
 The whole falloff by distance is ours: `VoiceConfiguration_Default` > Distance holds the max distance (40 m: how far
@@ -126,7 +163,8 @@ it is only a component on `VoiceChat`.
 ## Tests
 - `Features.VoiceModule.Editor.Tests`: `MicrophoneDeviceChoiceTests` (default, connected device, case, a device that is
   gone), `VoiceStreamReaderTests` (the delay, order across the end of the buffer,
-  independent readers, running out, skipping ahead), `VoiceLifeRuleTests` (every pair of life states; the rooms and the
+  independent readers, running out, skipping ahead), `VoiceThresholdTests` (the threshold, the hold, the level in
+  decibels), `VoiceNearFadeTests` (the default points, never louder farther, the smoothing), `VoicePassageRuleTests` (who is carried and from where), `VoiceLifeRuleTests` (every pair of life states; the rooms and the
   speakers agree), `VoiceDistanceTests` (the default curves' points, direction and range, silence at and beyond the max distance, the share,
   the smoothing).
 - 2026-12-01, a temporary Play mode test on a host (deleted): speech from a WAV file as the microphone opened the

@@ -74,6 +74,17 @@ namespace Features.AmbienceModule.Editor.Tests {
             AssertRunningAt(0.5f);
         }
 
+        [Test]
+        public void QuietMusicIsMutedOnlyPartlyAndComesBack() {
+            for (int i = 0; i < 3; i++)
+                _starFinding.Advance(false, 0.75f, STEP);
+            Assert.AreEqual(0.75f, _mute.Intensity);
+            Assert.IsFalse(_music.IsStarted);
+
+            Advance(false, 2);
+            AssertStopped();
+        }
+
         private void Advance(bool isSearchOn, int steps) {
             for (int i = 0; i < steps; i++)
                 _starFinding.Advance(isSearchOn, STEP);

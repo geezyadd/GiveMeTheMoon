@@ -1,4 +1,5 @@
 using Features.CharacterMovableModule.Scripts.Body;
+using Features.CharacterMovableModule.Scripts.Landing;
 using Features.CharacterMovableModule.Scripts.MovementControls;
 using Features.CharacterMovableModule.Scripts.PlayerStats;
 using Features.FloatingControllerModule;
@@ -8,6 +9,9 @@ using Zenject;
 
 namespace Features.CharacterMovableModule.Scripts {
     public abstract class CharacterMovableBase : NetworkBehaviour {
+        // A pull that comes and goes from step to step (the rope runs slack for a moment) is one pull.
+        private const float PULL_FADE_SECONDS = 0.25f;
+
         [Header("Body")]
         [SerializeField] private Rigidbody _rb;
         [SerializeField] private FloatingController _floatingController;
@@ -23,6 +27,8 @@ namespace Features.CharacterMovableModule.Scripts {
         private IMovementControls _remoteInput;
         private bool _hasRemoteLook;
         private float _remoteLookYaw;
+        private float _lookPitch;
+        private float _remoteLookPitch;
         private float _moveSpeed;
         private readonly JumpAndAirGravity _jump = new JumpAndAirGravity();
         private readonly JumpPush _jumpPush = new JumpPush();
@@ -31,6 +37,8 @@ namespace Features.CharacterMovableModule.Scripts {
         private float _catchSlideSeconds;
         private IMovableBody _capsuleBody;
         private IMovableBody _drivenBody;
+        private float _pulledUntil;
+        private bool _isCarriedCopy;
 
         public Rigidbody Body => _rb;
 
@@ -45,12 +53,27 @@ namespace Features.CharacterMovableModule.Scripts {
         // The look the body shows on this peer, degrees around the up axis: a copy's packet look while it has one.
         public float ShownLookYaw => _hasRemoteLook && SimulatesSelf == false ? _remoteLookYaw : _facingYaw;
 
+        // The same up and down, degrees from the horizon, plus down. Not synced by itself: 0 on a copy with no packets.
+        public float ShownLookPitch => _hasRemoteLook && SimulatesSelf == false ? _remoteLookPitch : _lookPitch;
+
         // Grows by one on every takeoff of this body (wraps at 255): the state packet carries it, so a remote copy sees
         // every jump even when the packet of that moment is lost.
         public byte JumpCount { get; private set; }
 
         // The synced look direction around the up axis, degrees.
         public float LookYaw => _facingYaw;
+
+        // Up and down, on the peer that simulates the body, degrees from the horizon, plus down.
+        public float LookPitch => _lookPitch;
+
+        // The surface the body stands on when it is not a floor; the look is taken in its tilted frame.
+        public SurfaceStance SurfaceStance { get; } = new();
+
+        // The body comes down on a floor after a flight.
+        public FloorLanding FloorLanding { get; } = new();
+
+        // The body dives off a platform's edge.
+        public PlatformDive PlatformDive { get; } = new();
 
         // Whether the body stands on something right now (the float probe's support).
         public bool IsSupported => HasSupport();
@@ -94,12 +117,41 @@ namespace Features.CharacterMovableModule.Scripts {
         // The body drifts in open space (CharacterDrift moves it): weightless, and the movement neither walks nor jumps.
         public bool IsDrifting { get; private set; }
 
+        // Drifting by itself in open space: no rope pulls it, it stands on no rock, dives and lands nowhere.
+        public bool IsAdrift => IsDrifting && IsLaunched == false && SurfaceStance.IsActive == false
+                                && FloorLanding.IsActive == false && PlatformDive.IsActive == false;
+
         public void SetDrifting(bool isDrifting) {
             IsDrifting = isDrifting;
-            DrivenBody.SetWeightless(isDrifting);
+            DrivenBody.SetWeightless(IsWeightless);
             if (isDrifting)
                 _catchSlide.Cancel();
         }
+
+        // The rope carries the body off the floor (GrappleLaunch on the owner, the packets on a copy): weightless, and the
+        // movement neither walks, brakes nor jumps, until the body drifts in open space or the rope lets go.
+        public bool IsLaunched { get; private set; }
+
+        public void SetLaunched(bool isLaunched) {
+            if (IsLaunched == isLaunched)
+                return;
+
+            IsLaunched = isLaunched;
+            DrivenBody.SetWeightless(IsWeightless);
+        }
+
+        // The body goes over in a somersault onto a floor (FloorLandingWatch moves it): weightless, no walk, no support.
+        public bool IsFlipping { get; private set; }
+
+        public void SetFlipping(bool isFlipping) {
+            if (IsFlipping == isFlipping)
+                return;
+
+            IsFlipping = isFlipping;
+            DrivenBody.SetWeightless(IsWeightless);
+        }
+
+        private bool IsWeightless => IsDrifting || IsLaunched || IsFlipping;
 
         // How the slide after a catch brakes: at this deceleration for up to these seconds. Set on every peer, so a
         // copy slides like its owner.
@@ -114,12 +166,32 @@ namespace Features.CharacterMovableModule.Scripts {
         public void BeginCatchSlide() =>
             _catchSlide.Arm(_catchSlideDeceleration, _catchSlideSeconds);
 
+        // The same soft brake after a landing, for up to these seconds; the player's first walk key takes it over: the
+        // excess goes at this deceleration, and the slide does not come back when the key is let go.
+        public void BeginLandedBrake(float seconds, float takeOverDeceleration) =>
+            _catchSlide.Arm(_catchSlideDeceleration, seconds, takeOverDeceleration);
+
         // On a copy, every step: whether the owner's slide after a catch brakes in the packet the copy shows now.
         public void FollowCatchSlide(bool ownerSlides) =>
             _catchSlide.Follow(ownerSlides, _catchSlideDeceleration, _catchSlideSeconds);
 
         // Whether the last movement step braked the body as a slide after a catch (the owner sends it to copies).
         public bool IsCatchSliding => _catchSlide.IsSliding;
+
+        // Something pulls the body along (the stretched rope), now or a moment ago: the owner sends it to the copies. Told
+        // every physics step it pulls.
+        public bool IsPulled => SimulatesSelf ? Time.fixedTime < _pulledUntil : _isCarriedCopy;
+
+        public void ReportPull() =>
+            _pulledUntil = Time.fixedTime + PULL_FADE_SECONDS;
+
+        // On a copy, every step: its owner is pulled or drifts in the packet the copy shows now, so the copy's legs
+        // neither brake it nor hold it to the floor it may still be over (the owner has left it already).
+        public void FollowCarried(bool isCarried, bool ownerStands) {
+            _isCarriedCopy = isCarried;
+            if (isCarried && ownerStands == false)
+                DrivenBody.PauseSupport();
+        }
 
         // The body lies limp (a knockdown, e.g. an explosion): the movement neither walks nor jumps it until it is up.
         public bool IsKnockedDown { get; private set; }
@@ -130,11 +202,11 @@ namespace Features.CharacterMovableModule.Scripts {
         // Makes the movement drive another body instead of the capsule (null: the capsule again). A drifting player's
         // weightlessness moves over to the new body.
         public void SetDrivenBody(IMovableBody body) {
-            if (IsDrifting)
+            if (IsWeightless)
                 DrivenBody.SetWeightless(false);
 
             _drivenBody = body;
-            if (IsDrifting)
+            if (IsWeightless)
                 DrivenBody.SetWeightless(true);
         }
 
@@ -169,10 +241,23 @@ namespace Features.CharacterMovableModule.Scripts {
         public void SetServerLook(float yaw) =>
             _facingYaw = yaw;
 
+        // On the owner while the controls are blocked, when the camera does not turn the body (a scripted shot): where it
+        // looks, degrees around the up axis. The other peers get it like any look.
+        // The pitch is from the horizon, plus down: without it the head stays bowed as it was when the controls were blocked.
+        public void SetOwnerLook(float yaw, float pitch) {
+            if (isOwned == false)
+                return;
+
+            _facingYaw = yaw;
+            _lookPitch = pitch;
+        }
+
         // On a peer that does not own this body: the look to turn toward instead of the synced one, degrees around the
-        // up axis, so a simulated copy turns at the same moment as it walks. ClearRemoteLook goes back to the synced one.
-        public void SetRemoteLook(float yaw) {
+        // up axis and from the horizon, so a simulated copy turns at the same moment as it walks. ClearRemoteLook goes back
+        // to the synced one.
+        public void SetRemoteLook(float yaw, float pitch) {
             _remoteLookYaw = yaw;
+            _remoteLookPitch = pitch;
             _hasRemoteLook = true;
         }
 
@@ -203,7 +288,8 @@ namespace Features.CharacterMovableModule.Scripts {
             // does not move. Every simulated body, a remote copy too, pushes items by contact. A drifting body is moved
             // by its drift; a knocked down one only by physics.
             IMovementControls source = ActiveInput;
-            if (source == null || DrivenBody.IsKinematic || IsHeld || IsDrifting || IsKnockedDown)
+            if (source == null || DrivenBody.IsKinematic || IsHeld || IsWeightless || IsKnockedDown
+                || IsPulled && SimulatesSelf == false)
                 return;
 
             Simulate(source);
@@ -215,12 +301,16 @@ namespace Features.CharacterMovableModule.Scripts {
                 return;
 
             Vector3 planar = Flatten(DrivenBody.Velocity);
-            _moveSpeed = source.SprintHeld ? ReadStat(PlayerStatType.SprintSpeed) : ReadStat(PlayerStatType.WalkSpeed);
+            _moveSpeed = GroundSpeed(source.SprintHeld);
 
             Vector3 wish = ReadWishDirection(source);
             DrivePlanar(wish, planar);
             ApplyJumpAndAirGravity();
         }
+
+        // How fast the body walks or sprints with the keys all the way down, meters per second.
+        public float GroundSpeed(bool isSprinting) =>
+            ReadStat(isSprinting ? PlayerStatType.SprintSpeed : PlayerStatType.WalkSpeed);
 
         private Vector3 ReadWishDirection(IMovementControls source) {
             Vector3 wish = source.ReadWish();
@@ -267,6 +357,14 @@ namespace Features.CharacterMovableModule.Scripts {
         // The planar velocity after this step: toward the wish at the walk's rate, or during a slide after a catch the
         // speed above the wish braked softly (the walk's rate still reaches the wish; with no key it is not used).
         private Vector3 NextPlanar(Vector3 planar, Vector3 desired, float rate, float airScale) {
+            if (FloorLanding.IsSliding) {
+                _catchSlide.Step(Time.fixedTime, HasSupport(), true);
+                return FloorSlideMotion.Step(planar, new Vector3(desired.x, 0f, desired.z),
+                    FloorLanding.SlideTurnPerSecond * airScale * Time.fixedDeltaTime,
+                    FloorLanding.SlideBraking * airScale * Time.fixedDeltaTime);
+            }
+
+            _catchSlide.SetWalking(desired != Vector3.zero);
             bool isSliding = _catchSlide.Step(Time.fixedTime, HasSupport(), CatchSlideMotion.HasExcess(planar, desired));
             if (isSliding == false)
                 return Vector3.MoveTowards(planar, desired, rate * Time.fixedDeltaTime);
@@ -318,7 +416,8 @@ namespace Features.CharacterMovableModule.Scripts {
             if (cameraTransform == null)
                 return;
 
-            Vector3 flat = cameraTransform.forward;
+            Vector3 flat = Quaternion.Inverse(SurfaceStance.Tilt) * cameraTransform.forward;
+            _lookPitch = -Mathf.Asin(Mathf.Clamp(flat.y, -1f, 1f)) * Mathf.Rad2Deg;
             flat.y = 0f;
             if (flat.sqrMagnitude < 0.0001f)
                 return;

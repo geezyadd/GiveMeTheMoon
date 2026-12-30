@@ -7,10 +7,11 @@ using UnityEngine.UI;
 
 namespace Features.DebugModule.Scripts.UI {
     // One action of the panel: its button, the number field (or the slider, for a value with a range) when the action
-    // takes a value, and the reason it is greyed out. Hovering it shows its description and that reason in the panel's hint line.
+    // takes a value, a checkbox when it is on or off, and the reason it is greyed out. Hovering it shows its description and that reason in the panel's hint line.
     public sealed class DebugActionRowItem : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler {
         private const string HINT_FORMAT = "{0}\n<color=#FF9A7A>{1}</color>";
         private const string SLIDER_LABEL_FORMAT = "{0} {1:0.##}";
+        private const float FOLLOW_AFTER_SECONDS = 0.5f;
 
         [SerializeField] private Button _button;
         [SerializeField] private Text _label;
@@ -19,10 +20,13 @@ namespace Features.DebugModule.Scripts.UI {
         [SerializeField] private InputField _valueField;
         [Tooltip("Shown instead of the number field for a value with a range; every move runs the action.")]
         [SerializeField] private Slider _valueSlider;
+        [SerializeField] private Toggle _checkbox;
         [SerializeField] private Text _reason;
 
         private DebugActionDefinition _action;
         private string _unavailableReason;
+        private float _movedTime = float.NegativeInfinity;
+        private float _shownValue = float.NaN;
 
         public DebugActionDefinition Action => _action;
         public string Hint => _unavailableReason == null ? _action.Description : string.Format(HINT_FORMAT, _action.Description, _unavailableReason);
@@ -38,11 +42,32 @@ namespace Features.DebugModule.Scripts.UI {
         private void OnEnable() {
             _button.onClick.AddListener(OnButtonClicked);
             _valueSlider.onValueChanged.AddListener(OnSliderMoved);
+            _checkbox.onValueChanged.AddListener(OnCheckboxClicked);
         }
 
         private void OnDisable() {
             _button.onClick.RemoveListener(OnButtonClicked);
             _valueSlider.onValueChanged.RemoveListener(OnSliderMoved);
+            _checkbox.onValueChanged.RemoveListener(OnCheckboxClicked);
+        }
+
+        // The slider follows a value changed elsewhere (bought, put back), but not while it is being moved: on a client
+        // the new value comes back from the server a moment later.
+        private void Update() {
+            if (_action != null && _action.IsToggle)
+                _checkbox.SetIsOnWithoutNotify(_action.IsOn);
+
+            if (_action == null || _action.HasValue == false || _action.Value.HasRange == false
+                || Time.unscaledTime < _movedTime + FOLLOW_AFTER_SECONDS)
+                return;
+
+            float current = _action.Value.ShownValue;
+            if (current.Equals(_shownValue))
+                return;
+
+            _shownValue = current;
+            _valueSlider.SetValueWithoutNotify(current);
+            ShowSliderValue(current);
         }
 
         public void Show(DebugActionDefinition action) {
@@ -50,6 +75,8 @@ namespace Features.DebugModule.Scripts.UI {
             gameObject.SetActive(true);
             _label.text = action.Label;
             _valueRoot.SetActive(action.HasValue);
+            _checkbox.gameObject.SetActive(action.IsToggle);
+            _checkbox.SetIsOnWithoutNotify(action.IsOn);
             if (action.HasValue == false)
                 return;
 
@@ -72,6 +99,7 @@ namespace Features.DebugModule.Scripts.UI {
             _unavailableReason = unavailableReason;
             bool isAvailable = unavailableReason == null;
             _button.interactable = isAvailable;
+            _checkbox.interactable = isAvailable;
             _reason.gameObject.SetActive(isAvailable == false);
             _reason.text = unavailableReason;
         }
@@ -87,10 +115,15 @@ namespace Features.DebugModule.Scripts.UI {
             if (_action == null || _action.HasValue == false || _action.Value.HasRange == false)
                 return;
 
+            _movedTime = Time.unscaledTime;
+            _shownValue = value;
             ShowSliderValue(value);
             if (_unavailableReason == null)
                 OnRunClicked?.Invoke(_action, value);
         }
+
+        private void OnCheckboxClicked(bool isOn) =>
+            OnRunClicked?.Invoke(_action, 0f);
 
         private void ShowSliderValue(float value) =>
             _valueLabel.text = string.Format(CultureInfo.InvariantCulture, SLIDER_LABEL_FORMAT, _action.Value.Label, value);

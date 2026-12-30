@@ -17,6 +17,13 @@ namespace Features.ActiveRagdollModule {
         [Tooltip("The probe reaches the root limb's animated height plus this.")]
         public float ProbeExtraLength = 0.3f;
 
+        [Tooltip("The ground the legs last touched stays the ground while their lowest point is no higher than this above it, metres. 0: the ground is taken anew every step.")]
+        [Min(0f)]
+        public float FootGroundHoldHeight = 0.1f;
+        [Tooltip("That ground is let go after this long with no touch of the legs, seconds.")]
+        [Min(0f)]
+        public float FootGroundHoldSeconds = 0.3f;
+
         [Tooltip("After a jump the body does not stand for this long, so the hover does not cancel the jump.")]
         public float StandPauseAfterJump = 0.3f;
 
@@ -44,8 +51,17 @@ namespace Features.ActiveRagdollModule {
         [Tooltip("Height band, metres, over which the stand force grows from zero to full.")]
         public float StandSmoothing = 0.25f;
 
+        [Tooltip("Uneven ground: the body follows a change of the ground's height over about this time, seconds, so it does not " +
+                 "bounce with every stone its feet touch. 0: at once.")]
+        [Min(0f)]
+        public float GroundEaseSeconds = 0.12f;
+        [Tooltip("The body is never held further than this from its height over the ground for that, metres: a higher step " +
+                 "takes it along at once.")]
+        [Min(0f)]
+        public float MaxGroundEase = 0.25f;
+
         [Header("Legs reaching the floor")]
-        [Tooltip("The legs may hang this far above the floor, metres, before the trunk is lowered onto them.")]
+        [Tooltip("The legs may hang this far higher over the floor than the animation has them, metres, before the trunk is lowered onto them.")]
         [Min(0f)]
         public float LegReachTolerance = 0.05f;
         [Tooltip("How fast the trunk drops onto legs that no longer reach the floor: the time constant, seconds.")]
@@ -84,5 +100,13 @@ namespace Features.ActiveRagdollModule {
         [Tooltip("Share of the velocity kept per 1/60 s at full control; the same feel at any physics rate. " +
                  "Sets the top speed and stops the hover from bouncing. A limp body keeps all its velocity.")]
         public float VelocityKeptPer60th = 0.85f;
+        [Tooltip("On the ground, where the owner sets the body's speed itself (a player walking), share of each limb's speed " +
+                 "against the whole body kept per 1/60 s at full control: the body keeps its speed, the limbs stop " +
+                 "swinging against each other. 1: no such drag.")]
+        [Range(0f, 1f)]
+        public float RelativeVelocityKeptPer60th = 0.85f;
+        [Tooltip("The same in the air (a jump, a flight), where loose limbs look better. 1: no such drag.")]
+        [Range(0f, 1f)]
+        public float AirRelativeVelocityKeptPer60th = 1f;
     }
 }

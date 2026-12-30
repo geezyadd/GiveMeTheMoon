@@ -15,7 +15,6 @@ using Features.SonarModule.Data.Generated;
 using Game.Connection;
 using Mirror;
 using Tests.Coop.Shared;
-using Tests.PlayMode.LoopSmoke;
 using Tests.Shared;
 using UnityEngine;
 using Object = UnityEngine.Object;

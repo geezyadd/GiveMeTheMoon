@@ -1,0 +1,21 @@
+{
+    "name": "Features.PerformanceLogModule",
+    "rootNamespace": "Features.PerformanceLogModule",
+    "references": [
+        "Zenject",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Features.SettingsModule",
+        "Features.SettingsModule.Data",
+        "Features.DiveModule"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

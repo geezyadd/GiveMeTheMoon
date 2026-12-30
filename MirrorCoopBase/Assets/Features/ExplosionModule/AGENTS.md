@@ -22,7 +22,7 @@ explosion during the flight's world shift is not moved with the world; a wave re
   `IExplosionReceiverRegistry`, `IExplosionReachPoint` (a long receiver, a tentacle: the wave measures to its point
   nearest the explosion instead of its centre). Receivers in other modules reference only this.
 - `Features.ExplosionModule` (layer 4; references Mirror, Zenject, Contracts, `DebugModule.Contracts`, `CameraModule`,
-  `TargetModule`, `VfxModule`, `ScreenShakeModule`, `AudioModule`, `FMODUnity`). Bindings: `ExplosionModuleInstaller`, called from GameCore's
+  `TargetModule`, `VfxModule`, `ScreenShakeModule`, `AudioModule`, `FMODUnity`, the URP and render pipeline core runtimes). Bindings: `ExplosionModuleInstaller`, called from GameCore's
   `GlobalSceneInstaller`; the configuration is bound in `ConfigurationInstaller`
   (`Address.Configurations.ExplosionConfiguration_Default`).
 
@@ -40,7 +40,7 @@ explosion during the flight's world shift is not moved with the world; a wave re
   own: by reference alone no projectile or mine explosion was sent, fixed 2026-11-27, `ExplosionConfigurationTests`), the layers whose loose
   rigidbodies are thrown, the debug distance.
 - **The look is local, never over the network.** `IExplosionEffects` / `ExplosionEffects` plays the preset's effect at
-  the centre, its sound (`IAudioService.PlayOneShot` at the centre) and the shake (strength 1 - camera distance / shake distance). A projectile's explosion (grenade,
+  the centre, its sound (`IAudioService.PlayOneShot` at the centre, or as near as the preset's `Max Sound Distance`, 0 = off, for a blast too far off to be heard) and the shake (strength 1 - camera distance / shake distance). A projectile's explosion (grenade,
   rocket: WeaponModule's `ProjectileSpawner`) shows it on every peer where that peer's own projectile ends (the
   server's or a copy) and asks the server's wave with `showsEffect: false`; any other explosion (the lobby mine, the
   debug buttons) shows it when its wave starts (`ExplosionMessage.ShowsEffect`).
@@ -49,6 +49,10 @@ explosion during the flight's world shift is not moved with the world; a wave re
   off) and their `...Vfx` definitions (prewarm 1, max 6, life 0.5..6 s); `ScreenShake_ExplosionSmall/Medium/Large`
   (amplitude 2.5 / 4 / 6 since 2026-11-27: at 0.45 / 0.7 / 1.0 the `6D Shake` noise moved the view by ~0.1 degree and nobody saw it; frequency 1, 0.3 / 0.35 / 0.45 s); shake distances 15 / 25 / 40 m. The pack itself sits
   in `Assets/GabrielAguiarProductions` (imported by the user; not yet moved under `Global/Packages`).
+- **Explosions together** (`ExplosionCrowd`, `Crowd` in the configuration, since 2026-12-28): one alone sounds at 0.45 of its event (was 1:
+  it peaked at 1.56 by itself and broke up); each one that went off in the last 1.2 s makes the next 0.6 as loud, and with four of them
+  there the next is not heard. One much nearer (under 0.6 of the other's distance) does not count the farther ones. Only the sound: the
+  look and the wave are not touched. Tests: `ExplosionCrowdTests`.
 - **Ground or air look** (2026-11-27, `demo/ground-explosion`): `ExplosionEffects.Play` asks `ExplosionGroundProbe`
   whether the explosion went off on the ground: a surface on the configuration's `Ground Layers` (Default, Ground,
   FieldRock) at most `Ground Probe Distance` (1 m) under the centre, leaning at most `Ground Max Slope Degrees` (40)
@@ -60,7 +64,26 @@ explosion during the flight's world shift is not moved with the world; a wave re
   the ground look too. Each peer decides by itself, like the rest of the look. Ground looks (the user's pick, random of
   two): `ExplosionGroundV2Small / Medium / Large` and `ExplosionGroundV4...` (+ `...Vfx`), the pack's
   `vfx_StylizedExplosion_v2/v4_S/M/L` with a `ParticleSystemVfx` (Play Once). Tests: `ExplosionGroundProbeTests`.
-- `IExplosionService` / `ExplosionService`: `ServerExplode(centre, preset)`, server only. Sends `ExplosionMessage`
+- **The huge one** (2026-12-19, a look only for now: its wave is 1 m and pushes nothing): preset `ExplosionHuge`, the
+  air explosion at scale 24 (was 5, then 12) and half speed (`ExplosionAirHuge`, every system's `Simulation Speed` halved), a hit and a
+  longer `Rumble` shake reaching 1400 m, an **impact frame**
+  (`ExplosionImpactFrame`, a variant of `Assets/Vefects/Easy Impact Frames`' `VFX_Impact_Frame_01`: an orange (its particle colour) and black
+  billboard with a yellow core (`ExplosionImpactFrame.mat`, our copy of the pack material);
+  a billboard at the blast over everything for 0.3 s, sized by the camera's distance, needs the opaque texture), and a **darkness** (`Darkness/ExplosionDarkness`, prefab
+  `GameResources/Effects/ExplosionDarkness`): a global volume of its own over the scene's (`ExplosionDarknessProfile`:
+  a warm coral fire over plum shadows, nearer the dive scene's blue and pink than plain orange: exposure, contrast, colour filter, shadows / midtones / highlights, vignette) starts 0.25 s later (the frame is seen first), makes the view white for 0.18 s, dark and
+  tinted for 1.1 s, then back over 3 s, while the blast's own light (700 000, 1300 m) burns out; the scene's sky and sun are
+  never touched, its fog is thinned to `Fog Share` 0.12 and given back with the light (`ExplosionFogThinner`: the dive
+  scene's fog would hide a blast 350 m off). The colours are the profile's and the prefab light's. `ExplosionDarknessPlayer` keeps one
+  instance per prefab. Debug window: "Explode: Huge", 350 m in front of the camera (the preset's `Debug Distance`).
+  Tests: `ExplosionDarknessRuleTests`.
+- **A stage for the huge one** (`Stage/IExplosionStage`, `ExplosionStageModel`, bound in `DataInstaller`): a preset with
+  `Uses Stage` (the huge one) plays the scene's stage instead of its own look when the scene has one; now only the dive
+  scene's planet ([DiveModule](../DiveModule/AGENTS.md), "The planet stage"). Its two presets, `ExplosionPlanetNuke`
+  (a nuke standing along the surface: `IExplosionEffects.PlayOnSurface`) and `ExplosionPlanet`, are a look only, not in
+  the configuration's list, so they have no debug button and are never sent. They share `ExplosionDarknessPlanet`: each
+  preset sets the light's share and height, and a blast while it is still dark stays dark until its own white moment.
+- `IExplosionService` / `ExplosionService`: `ServerExplode(centre, preset, showsEffect, ownerNetId)`, server only; the last one is who fired what went off (0: nobody). Sends `ExplosionMessage`
   (centre, preset index) to every client with `NetworkServer.SendToAll`; a server without a local client runs the
   wave itself.
 - `Network/ExplosionNetworkChannel`: the client handler of `ExplosionMessage`, registered again on every client start
@@ -87,3 +110,10 @@ explosion during the flight's world shift is not moved with the world; a wave re
 
 Adding a receiver: a component implementing `IExplosionReceiver` that injects `IExplosionReceiverRegistry`, adds itself
 while on and removes itself when off (see `PlayerExplosionReaction`).
+
+## Pulling presets and the server event (since 2026-12-22)
+`ExplosionPreset.Pulls In`: the wave pulls bodies straight in to the centre at the same speed instead of throwing them
+away (`ExplosionHit.PullsIn`, `VelocityAt`; the upward share is not used). `Swirl Share` adds a turn round the centre
+about the world's up, a share of the speed, to a push or a pull (the black hole). `IExplosionService.ServerExploded` (centre,
+preset) is raised on the server after an explosion went out, for whoever does more there than the wave (DiveModule's
+binding bomb).

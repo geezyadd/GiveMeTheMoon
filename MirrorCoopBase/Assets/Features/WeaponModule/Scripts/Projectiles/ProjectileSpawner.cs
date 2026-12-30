@@ -13,7 +13,7 @@ namespace Features.WeaponModule.Scripts.Projectiles {
         private readonly ProjectilePool _pool;
         private readonly IExplosionService _explosionService;
         private readonly IExplosionEffects _explosionEffects;
-        private readonly Dictionary<ulong, Action<ulong>> _onEndedById = new();
+        private readonly Dictionary<ulong, (uint OwnerNetId, Action<ulong> OnEnded)> _launchesById = new();
 
         public ProjectileSpawner(ProjectilePool pool, IExplosionService explosionService, IExplosionEffects explosionEffects) {
             _pool = pool;
@@ -22,13 +22,14 @@ namespace Features.WeaponModule.Scripts.Projectiles {
         }
 
         public void ServerSpawn(ProjectileDefinition definition, Vector3 position, Vector3 velocity, ulong id,
-                                IReadOnlyList<Collider> ignored, Action<ulong> onEnded) {
-            _onEndedById[id] = onEnded;
-            Spawn(definition, position, velocity, id, isAuthoritative: true, ignored);
+                                uint ownerNetId, IReadOnlyList<Collider> ignored, Action<ulong> onEnded, float lifetimeSeconds = 0f) {
+            _launchesById[id] = (ownerNetId, onEnded);
+            Spawn(definition, position, velocity, id, isAuthoritative: true, ignored, lifetimeSeconds);
         }
 
-        public void SpawnCopy(ProjectileDefinition definition, Vector3 position, Vector3 velocity, ulong id, IReadOnlyList<Collider> ignored) =>
-            Spawn(definition, position, velocity, id, isAuthoritative: false, ignored);
+        public void SpawnCopy(ProjectileDefinition definition, Vector3 position, Vector3 velocity, ulong id, IReadOnlyList<Collider> ignored,
+                              float lifetimeSeconds = 0f) =>
+            Spawn(definition, position, velocity, id, isAuthoritative: false, ignored, lifetimeSeconds);
 
         // The server's projectile went off before this copy ended by itself: the copy goes off where it is now.
         public void EndCopy(ulong id) {
@@ -37,7 +38,7 @@ namespace Features.WeaponModule.Scripts.Projectiles {
         }
 
         private void Spawn(ProjectileDefinition definition, Vector3 position, Vector3 velocity, ulong id, bool isAuthoritative,
-                           IReadOnlyList<Collider> ignored) {
+                           IReadOnlyList<Collider> ignored, float lifetimeSeconds) {
             if (definition.Prefab == null) {
                 Debug.LogError($"Projectile: {definition.name} has no prefab.");
                 return;
@@ -45,7 +46,7 @@ namespace Features.WeaponModule.Scripts.Projectiles {
 
             Projectile projectile = _pool.Get(definition.Prefab);
             projectile.Ended += HandleEnded;
-            projectile.OnSpawned(definition, position, velocity, id, isAuthoritative, ignored);
+            projectile.OnSpawned(definition, position, velocity, id, isAuthoritative, ignored, lifetimeSeconds);
         }
 
         private void HandleEnded(Projectile projectile, Vector3 point) {
@@ -56,11 +57,12 @@ namespace Features.WeaponModule.Scripts.Projectiles {
             if (isAuthoritative == false)
                 return;
 
+            bool isKnown = _launchesById.Remove(id, out (uint OwnerNetId, Action<ulong> OnEnded) launch);
             if (explosion != null)
-                _explosionService.ServerExplode(point, explosion, showsEffect: false);
+                _explosionService.ServerExplode(point, explosion, showsEffect: false, launch.OwnerNetId);
 
-            if (_onEndedById.Remove(id, out Action<ulong> onEnded))
-                onEnded?.Invoke(id);
+            if (isKnown)
+                launch.OnEnded?.Invoke(id);
         }
 
         private void End(Projectile projectile, Vector3 point) {

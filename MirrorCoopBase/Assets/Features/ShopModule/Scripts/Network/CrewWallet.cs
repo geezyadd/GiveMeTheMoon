@@ -1,14 +1,19 @@
 using System;
+using Features.DiveModule.Progress;
 using Features.NetworkModelModule.Scripts;
 using Features.ShopModule.Scripts.Configurations;
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.ShopModule.Scripts.Generated;
 using Mirror;
+using UnityEngine;
 using Zenject;
 
 namespace Features.ShopModule.Scripts.Network {
     public sealed class CrewWallet : WalletBridge, ICrewWallet {
+        [Tooltip("The dive's progress, if this wallet is a dive's: every coin earned moves the ship's bar.")]
+        [SerializeField] private DiveProgress _progress;
+
         // The modules bought at the current station (one entry per purchase), synced so every shop window shows the
         // price the server pays for a sale.
         private readonly SyncList<string> _boughtHere = new SyncList<string>();
@@ -25,6 +30,7 @@ namespace Features.ShopModule.Scripts.Network {
         private ShopBoughtHereModel _shopBoughtHereModel;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         private ShopDebugMoneyRequestEventClass _shopDebugMoneyRequestEventClass;
+        private ShopDebugOpenAllRequestEventClass _shopDebugOpenAllRequestEventClass;
 #endif
 
         public long Balance =>
@@ -42,6 +48,7 @@ namespace Features.ShopModule.Scripts.Network {
             ShopBoughtHereModel shopBoughtHereModel,
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             ShopDebugMoneyRequestEventClass shopDebugMoneyRequestEventClass,
+            ShopDebugOpenAllRequestEventClass shopDebugOpenAllRequestEventClass,
 #endif
             ICrewWalletBindingModel crewWalletBindingModel) {
             _shopSaleRequestEventClass = shopSaleRequestEventClass;
@@ -55,6 +62,7 @@ namespace Features.ShopModule.Scripts.Network {
             _crewWalletBindingModel = crewWalletBindingModel;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _shopDebugMoneyRequestEventClass = shopDebugMoneyRequestEventClass;
+            _shopDebugOpenAllRequestEventClass = shopDebugOpenAllRequestEventClass;
 #endif
         }
 
@@ -78,6 +86,7 @@ namespace Features.ShopModule.Scripts.Network {
             PublishBoughtHere();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _shopDebugMoneyRequestEventClass.OnMoneyRequested += OnDebugMoneyRequested;
+            _shopDebugOpenAllRequestEventClass.OnOpenAllRequested += OnDebugOpenAllRequested;
 #endif
         }
 
@@ -88,6 +97,7 @@ namespace Features.ShopModule.Scripts.Network {
             _boughtHere.OnChange -= OnBoughtHereChanged;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             _shopDebugMoneyRequestEventClass.OnMoneyRequested -= OnDebugMoneyRequested;
+            _shopDebugOpenAllRequestEventClass.OnOpenAllRequested -= OnDebugOpenAllRequested;
 #endif
             base.OnStopClient();
         }
@@ -110,6 +120,8 @@ namespace Features.ShopModule.Scripts.Network {
                 throw new ArgumentOutOfRangeException(nameof(amount), amount, null);
 
             ServerSetBalance(Balance + amount);
+            if (_progress != null)
+                _progress.ServerAddEarned(amount);
         }
 
         [Server]
@@ -185,6 +197,15 @@ namespace Features.ShopModule.Scripts.Network {
 
         private void OnDebugMoneyRequested() =>
             CmdDebugGrantMoney();
+
+        [Command(requiresAuthority = false)]
+        private void CmdDebugOpenAll() {
+            if (_progress != null)
+                _progress.ServerOpenAllTiers();
+        }
+
+        private void OnDebugOpenAllRequested() =>
+            CmdDebugOpenAll();
 #endif
     }
 }

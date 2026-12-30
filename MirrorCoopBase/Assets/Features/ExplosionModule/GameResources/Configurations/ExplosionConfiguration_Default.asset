@@ -16,10 +16,23 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 970623d9690118f4c9b27b0b0d2bcc4e, type: 2}
   - {fileID: 11400000, guid: 55d7170c0c36e444885221b2a5a82ca5, type: 2}
   - {fileID: 11400000, guid: 05711f9ecbf9a9343833e7069b1bdd48, type: 2}
+  - {fileID: 11400000, guid: f93b93c1257e4f83a2ec47ed130ea753, type: 2}
+  - {fileID: 11400000, guid: 7a553b8150c7cf248b27207649b70579, type: 2}
+  - {fileID: 11400000, guid: 6122bba85d68c704bb6601d7972559e8, type: 2}
+  - {fileID: 11400000, guid: 06f8408f7996f2b44808e1c2e22369e7, type: 2}
+  - {fileID: 11400000, guid: bb80ad88cf4741d58d9655031bf2753e, type: 2}
+  - {fileID: 11400000, guid: a84ddc2108c896148ac2c49f3a81b3fa, type: 2}
+  - {fileID: 11400000, guid: 45c59cbd31a104643b7cc6b0b8830396, type: 2}
   _affectedLayers:
     serializedVersion: 2
     m_Bits: 4294967295
   _debugDistance: 4
+  _crowd:
+    _volume: 0.45
+    _seconds: 1.2
+    _nearerShare: 0.6
+    _nextShare: 0.6
+    _most: 4
   _groundLayers:
     serializedVersion: 2
     m_Bits: 321

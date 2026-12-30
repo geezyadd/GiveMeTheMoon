@@ -1,0 +1,25 @@
+{
+    "name": "Features.RunSaveModule.Editor.Tests",
+    "rootNamespace": "Features.RunSaveModule.Editor.Tests",
+    "references": [
+        "Features.DiveModule",
+        "Features.RunSaveModule",
+        "Features.RunSaveModule.Data",
+        "Features.SavingSystemModule.Contracts",
+        "UniTask",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll",
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ]
+}

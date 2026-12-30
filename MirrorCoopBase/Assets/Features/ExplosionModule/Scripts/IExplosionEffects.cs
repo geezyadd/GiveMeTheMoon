@@ -6,5 +6,8 @@ namespace Features.ExplosionModule {
     // network: each peer plays it where it sees the explosion go off.
     public interface IExplosionEffects {
         public void Play(Vector3 center, ExplosionPreset preset);
+
+        // On a surface that faces up: the preset's effect stands along it (a blast on a planet).
+        public void PlayOnSurface(Vector3 center, Vector3 up, ExplosionPreset preset);
     }
 }

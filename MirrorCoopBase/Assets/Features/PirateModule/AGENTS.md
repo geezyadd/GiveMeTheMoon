@@ -1,6 +1,8 @@
 # PirateModule
 
 Lobby pirates: server-owned bodies that look and move like players and live on their own rock island in the lobby.
+**Since 2026-12-13 the lobby has no pirates:** `PirateIsland` and its six walk points were taken off `RockIslands/Island_Pirates`
+in `LobbyScene` (the rock island stays); the module and the `PoiPlatform_Islands` pirates are unchanged.
 Built step by step from the spec "Lobby pirates" (2026-11-27). **Done:** step 1 (the island, the prefab, the server
 spawn, the drift off the island, the explosion reaction) and step 2 (the brain: walk between the walk points, rest,
 and drift back to the island after being blown off — the last one asked by the user instead of the spec's "does not
@@ -86,7 +88,7 @@ claims are indices in that patrol's list.
   gone with its lobby drops its queued respawns.
 - `HealthBar` child: a world-space canvas over the head with a red fill as wide as the health share
   (`PirateHealthBar`, faces each peer's camera).
-- **Drift:** `PirateDriftSystem` (server, every 0.2 s) checks every spawned `PirateDrift` with the loose items' rule
+- **Drift:** `PirateDriftSystem` (server, every 0.2 s) checks every pirate (`PirateDriftRegistry`, not every spawned object since 2026-12-22) with the loose items' rule
   (`ShipOverboardRule.DecideItem`, `OverboardAreas`): outside every area → drift, over a floor again after a moment →
   back to normal, but only over the island the pirate flies to (`ServerSetLanding`). `PirateDrift` syncs the flag
   and runs `CharacterDrift` with the player's drift numbers (`ShipOverboardConfiguration.Drift`), its push scaled by

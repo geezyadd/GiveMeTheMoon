@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<objects serializationModel="Studio.02.03.00">
+	<object class="MixerGroup" id="{a87cd2d6-1520-4793-9bb6-efd9dd74537e}">
+		<property name="name">
+			<value>Gems</value>
+		</property>
+		<relationship name="effectChain">
+			<destination>{9c18583b-a5e1-4c6e-9248-55b77c57d462}</destination>
+		</relationship>
+		<relationship name="panner">
+			<destination>{5b3fae59-c349-45a8-94ec-29f89bbcf2df}</destination>
+		</relationship>
+		<relationship name="output">
+			<destination>{adf58fd5-cb0b-4961-8b43-5417b55dd9f1}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusEffectChain" id="{9c18583b-a5e1-4c6e-9248-55b77c57d462}">
+		<relationship name="effects">
+			<destination>{67ffb593-dfd9-4838-9af3-b4fe7050aa94}</destination>
+		</relationship>
+	</object>
+	<object class="MixerBusPanner" id="{5b3fae59-c349-45a8-94ec-29f89bbcf2df}" />
+	<object class="MixerBusFader" id="{67ffb593-dfd9-4838-9af3-b4fe7050aa94}" />
+</objects>

@@ -19,6 +19,8 @@ namespace Features.GameCoreModule.Scripts.Installers {
             UIByContextInstaller.Install(Container);
 
             Container.BindInterfacesAndSelfTo<MenuWindow>().AsSingle();
+            Container.BindInterfacesAndSelfTo<Features.MenuModule.Scripts.RunSlots.RunSlotsWindow>().AsSingle();
+            Container.BindInterfacesTo<Features.MenuModule.Scripts.RunSlots.RunSlotsWindowSystem>().AsSingle();
             Container.BindInterfacesAndSelfTo<GameHudWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<ShopWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<SonarWindow>().AsSingle();

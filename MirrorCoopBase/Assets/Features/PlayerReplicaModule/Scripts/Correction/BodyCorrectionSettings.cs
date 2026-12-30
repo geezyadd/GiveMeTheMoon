@@ -17,6 +17,8 @@ namespace Features.PlayerReplicaModule.Correction {
         public float LeadLimitSeconds;
         // Past this error, metres, the copy is moved to the target at once.
         public float TeleportDistance;
+        // The same for a fast carried body (the rope, the drift): this many seconds of its owner's way, when that is more.
+        public float CarriedTeleportSeconds;
         // How long the owner and the copy may disagree on standing or flying, seconds, before the dead zone is dropped.
         public float GroundMismatchSeconds;
     }

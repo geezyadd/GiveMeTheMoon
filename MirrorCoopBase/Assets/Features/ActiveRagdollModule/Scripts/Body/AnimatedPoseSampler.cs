@@ -36,6 +36,10 @@ namespace Features.ActiveRagdollModule {
         // it stands to the animated pose as it stands to the real body.
         public event Action<Vector3> RigEvaluating;
 
+        // On every sample, with its seconds: the bones stand in the animated pose (the rig's work in it) and the limbs
+        // have not taken it yet. Who changes the pose over the animation moves the bones here.
+        public event Action<float> PoseSampled;
+
         // Where the body should face, degrees around the up axis; the animation is sampled turned that way, so the
         // body turns toward it by following the pose. Null: the animator's own facing.
         public float? FacingYaw { get; set; }
@@ -44,13 +48,34 @@ namespace Features.ActiveRagdollModule {
         // pose. Identity: upright.
         public Quaternion Tilt { get; set; } = Quaternion.identity;
 
+        private readonly PoseTransition _transition = new();
         private float _shownFacingYaw;
         private bool _hasShownFacing;
 
         // How the pose stands now: the facing it was last sampled at, with the tilt over it (upright on foot, head
         // first while drifting). Smooth, unlike the bones that follow it.
         public Quaternion ShownRotation =>
-            Tilt * Quaternion.Euler(0f, _hasShownFacing ? _shownFacingYaw : _animator.transform.eulerAngles.y, 0f);
+            Tilt * Quaternion.Euler(0f, ShownFacingYaw, 0f);
+
+        // The facing alone, degrees around the up axis.
+        public float ShownFacingYaw => _hasShownFacing ? _shownFacingYaw : _animator.transform.eulerAngles.y;
+
+        // The pose is about to change for quite another one: from what is shown now, still turning as it turns now, it goes
+        // over into the new one in about these seconds, however far apart they are.
+        public void SmoothOver(float seconds) =>
+            _transition.Begin(seconds);
+
+        public bool IsSmoothing => _transition.IsOn;
+
+        // Right after the body woke up: the animator only moves the bones by hand from here on, so the limbs go on from the
+        // pose they woke in and do not jump into the animation's first one.
+        public void TakeOver() {
+            if (_graphReady || _animator.playableGraph.IsValid() == false || TryTakeGraph() == false)
+                return;
+
+            foreach (RagdollLimb limb in _body.Limbs)
+                limb.ReturnToPhysics();
+        }
 
         private void Awake() {
             _body = GetComponent<RagdollBody>();
@@ -63,6 +88,7 @@ namespace Features.ActiveRagdollModule {
             _graphReady = false;
             _firstStepSkipped = false;
             _hasShownFacing = false;
+            _transition.Reset();
         }
 
         private void OnDestroy() =>
@@ -164,6 +190,8 @@ namespace Features.ActiveRagdollModule {
 
             PrepareRig();
             _graph.Evaluate(deltaTime);
+            PoseSampled?.Invoke(deltaTime);
+            _transition.Apply(_body.Limbs, deltaTime);
 
             Vector3 animatedRootPosition = _body.Root.transform.position;
             _animatedRootShift = animatedRootPosition - _body.Root.Rigidbody.position;

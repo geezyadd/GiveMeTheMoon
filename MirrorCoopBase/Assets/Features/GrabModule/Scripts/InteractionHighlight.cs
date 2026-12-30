@@ -1,5 +1,5 @@
 namespace Features.GrabModule.Scripts {
-    // Outlines what the interact button would act on and tells the tooltip what is under the crosshair.
+    // Outlines what the interact button would act on and tells the hints what is under the crosshair.
     public sealed class InteractionHighlight {
         private readonly HoveredInteractableModel _hoveredModel;
 
@@ -18,6 +18,7 @@ namespace Features.GrabModule.Scripts {
             InteractableBase shown = target.Usable != null ? target.Usable : target.LookedAt;
             _hoveredModel.SetInteractable(shown, target.Usable != null);
             _hoveredModel.SetGrabbable(target.Grabbable);
+            _hoveredModel.SetPlainObject(target.PlainObject);
         }
 
         public void Clear() {

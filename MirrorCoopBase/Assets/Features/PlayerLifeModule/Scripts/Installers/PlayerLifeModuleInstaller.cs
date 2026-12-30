@@ -12,6 +12,7 @@ namespace Features.PlayerLifeModule.Scripts.Installers {
             Container.BindInterfacesTo<FallKillSystem>().AsSingle();
             Container.BindInterfacesTo<DriftLimitKillSystem>().AsSingle();
             Container.BindInterfacesTo<PlayerLifeSystem>().AsSingle();
+            Container.BindInterfacesTo<PlayerRespawnSystem>().AsSingle();
             Container.BindInterfacesTo<PlayerLifeQuery>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Container.BindInterfacesTo<DebugLocalPlayerKillSystem>().AsSingle();

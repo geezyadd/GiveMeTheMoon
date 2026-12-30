@@ -1,6 +1,7 @@
 using Features.ShopModule.Scripts.Core;
 using Features.ShopModule.Scripts.Data;
 using Features.ShopModule.Scripts.Systems;
+using Features.ShopModule.Scripts.UI;
 using Zenject;
 
 namespace Features.ShopModule.Scripts.Installers {
@@ -13,8 +14,16 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.Bind<IShopAccessService>().To<ShopAccessService>().AsSingle();
             Container.BindInterfacesTo<ShopKioskConfigurationValidator>().AsSingle();
             Container.Bind<IShopPurchaseService>().To<ShopPurchaseService>().AsSingle();
+            Container.Bind<IShopTreeService>().To<ShopTreeService>().AsSingle();
+            Container.BindInterfacesTo<ShopStock>().AsSingle();
+            Container.Bind<Features.DiveModule.Progress.IDiveStockNews>().To<ShopStockNews>().AsSingle();
+            Container.BindInterfacesAndSelfTo<OwnCarriedTools>().AsSingle();
             Container.Bind<IShopItemStatsService>().To<ShopItemStatsService>().AsSingle();
             Container.Bind<IShopItemSpawnService>().To<ShopItemSpawnService>().AsSingle();
+            Container.Bind<IShopToolHandout>().To<ShopToolHandout>().AsSingle();
+            Container.Bind<ShopToolReturn>().AsSingle();
+            Container.BindInterfacesTo<RejoinToolSystem>().AsSingle();
+            Container.Bind<ICrystalSaleSystem>().To<CrystalSaleSystem>().AsSingle();
             Container.Bind<IShopModuleSlotRule>().To<ShopModuleSlotRule>().AsSingle();
             Container.Bind<IShopPurchaseSystem>().To<ShopPurchaseSystem>().AsSingle();
             Container.Bind<ShopSaleRequestEventClass>().AsSingle();
@@ -29,10 +38,14 @@ namespace Features.ShopModule.Scripts.Installers {
             Container.Bind<IDeadCrewService>().To<DeadCrewService>().AsSingle();
             Container.Bind<IReviveShopSystem>().To<ReviveShopSystem>().AsSingle();
             Container.BindInterfacesTo<ShopWindowSystem>().AsSingle();
+            Container.BindInterfacesTo<ShopKioskHintProvider>().AsSingle();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Container.BindInterfacesTo<ShopDebugOpenSystem>().AsSingle();
             Container.Bind<ShopDebugMoneyRequestEventClass>().AsSingle();
             Container.BindInterfacesTo<ShopDebugMoneySystem>().AsSingle();
+            Container.Bind<ShopDebugOpenAllRequestEventClass>().AsSingle();
+            Container.BindInterfacesTo<ShopDebugOpenAllSystem>().AsSingle();
+            Container.BindInterfacesTo<ShopDebugSectorSystem>().AsSingle();
 #endif
             Container.BindInterfacesTo<ShopKioskRangeSystem>().AsSingle();
             Container.BindInterfacesTo<DeadCrewSystem>().AsSingle();

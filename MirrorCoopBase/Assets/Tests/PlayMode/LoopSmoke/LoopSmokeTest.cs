@@ -4,6 +4,7 @@ using System.Collections;
 using Features.ShipModule.Scripts;
 using NUnit.Framework;
 using UnityEngine.TestTools;
+using Tests.Shared;
 
 namespace Tests.PlayMode.LoopSmoke {
     // Plays the runs below on a host and runs the registered checks (LoopSmokeCheckRegistry) at every slot on the way:

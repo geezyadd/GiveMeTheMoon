@@ -29,6 +29,8 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public float LifetimeSeconds => _lifetimeSeconds;
         public bool ExplodesOnImpact => _explodesOnImpact;
         public bool ExplodesOnBodyImpact => _explodesOnBodyImpact;
+        // How far a straight-flying one gets.
+        public float RangeMeters => _speed * _lifetimeSeconds;
         public ExplosionPreset Explosion => _explosion;
         public int PrewarmCount => _prewarmCount;
     }

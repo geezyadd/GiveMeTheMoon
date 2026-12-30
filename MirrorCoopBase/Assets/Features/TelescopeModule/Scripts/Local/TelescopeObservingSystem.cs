@@ -29,7 +29,7 @@ namespace Features.TelescopeModule.Local {
         private readonly PlayerControlBlockModel _playerControlBlockModel;
         private readonly IPlayerLifeQuery _playerLifeQuery;
         private readonly ConstellationObservationModel _constellationObservationModel;
-        private readonly IReadOnlyConstellationSearchModel _constellationSearchModel;
+        private readonly IShownConstellationSearch _constellationSearchModel;
         private readonly IConstellationAimService _constellationAimService;
         private readonly ILoadingScreenService _loadingScreenService;
         private readonly ConstellationSearchRequests _constellationSearchRequests;
@@ -48,7 +48,7 @@ namespace Features.TelescopeModule.Local {
         public TelescopeObservingSystem(LocalTelescopeModel localTelescopeModel, TelescopeConfiguration telescopeConfiguration, TelescopeInput telescopeInput,
                                         TelescopeView telescopeView, PlayerControlBlockModel playerControlBlockModel, IPlayerLifeQuery playerLifeQuery,
                                         ConstellationObservationModel constellationObservationModel,
-                                        IReadOnlyConstellationSearchModel constellationSearchModel, IConstellationAimService constellationAimService,
+                                        IShownConstellationSearch constellationSearchModel, IConstellationAimService constellationAimService,
                                         ILoadingScreenService loadingScreenService, ConstellationSearchRequests constellationSearchRequests,
                                         HoldUseModel holdUseModel) {
             _localTelescopeModel = localTelescopeModel;
@@ -70,12 +70,14 @@ namespace Features.TelescopeModule.Local {
 
         public void Initialize() {
             _localTelescopeModel.OnChanged += OnTelescopeChanged;
+            _localTelescopeModel.OnLeaveRequested += OnLeaveRequested;
             _playerLifeQuery.OnLocalStateChanged += OnLifeStateChanged;
             _constellationSearchRequests.OnFound += OnOwnFind;
         }
 
         public void Dispose() {
             _localTelescopeModel.OnChanged -= OnTelescopeChanged;
+            _localTelescopeModel.OnLeaveRequested -= OnLeaveRequested;
             _playerLifeQuery.OnLocalStateChanged -= OnLifeStateChanged;
             _constellationSearchRequests.OnFound -= OnOwnFind;
             if (IsAtTelescope)
@@ -110,6 +112,11 @@ namespace Features.TelescopeModule.Local {
                 End();
             if (_localTelescopeModel.Current != null)
                 Begin(_localTelescopeModel.Current);
+        }
+
+        private void OnLeaveRequested() {
+            if (_phase == TelescopeVisitPhase.Observing && _telescope.IsLocked == false)
+                Leave();
         }
 
         private void OnLifeStateChanged(PlayerLifeState state) {

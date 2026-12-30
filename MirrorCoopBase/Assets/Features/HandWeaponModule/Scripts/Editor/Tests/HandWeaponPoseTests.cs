@@ -15,6 +15,31 @@ namespace Features.HandWeaponModule.Editor.Tests {
 
         private readonly HandWeaponPose _pose = new HandWeaponPose();
 
+        [Test]
+        public void WhenSwungWithNegativePitch_ThenTheReachGoesUp() =>
+            Assert.Greater(_pose.Pitched(Vector3.forward, -60f).y, 0.8f);
+
+        [Test]
+        public void WhenSwungWithPositivePitch_ThenTheReachGoesDown() =>
+            Assert.Less(_pose.Pitched(Vector3.forward, 40f).y, -0.6f);
+
+        [Test]
+        public void WhenSwungSideways_ThenTheReachKeepsItsHeading() {
+            Vector3 pitched = _pose.Pitched(Vector3.right, 40f);
+            Assert.AreEqual(0f, pitched.z, 1e-4f);
+            Assert.Greater(pitched.x, 0f);
+        }
+
+        [Test]
+        public void WhenLookingDownAndPitchedFurther_ThenTheReachStopsShortOfStraightDown() {
+            Vector3 pitched = _pose.Pitched(new Vector3(0f, -0.7f, 0.7f).normalized, 70f);
+            Assert.Greater(pitched.z, 0.1f, "The arm swung over to behind the body.");
+        }
+
+        [Test]
+        public void WhenAimIsStraightUp_ThenThePitchLeavesIt() =>
+            Assert.AreEqual(Vector3.up, _pose.Pitched(Vector3.up, 40f));
+
         private Transform _arm;
 
         [SetUp]

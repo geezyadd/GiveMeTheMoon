@@ -9,6 +9,8 @@ A physical prototype to try the idea: two players stand close and both hold the 
 go → both are free. A line between the two chests shows the grip. No arm reach, hand poses, animation, sound or UI.
 
 ## Status
+**Off since 2026-12-13:** `PlayerHandHoldInput` is disabled on `DummyPlayer`, the right mouse button is the rope's
+([GrappleModule](../GrappleModule/AGENTS.md)); the code stays.
 Prototype (2026-12-06, `demo/hand-hold`). Checked: the pure rules (EditMode), the host alone in Play mode (the button
 reaches the server, the slap on the left button still counts). **Not checked with two players yet**; the joint's feel
 numbers are first guesses. The grip is not stored in a player model: a player who leaves or rejoins starts unpaired

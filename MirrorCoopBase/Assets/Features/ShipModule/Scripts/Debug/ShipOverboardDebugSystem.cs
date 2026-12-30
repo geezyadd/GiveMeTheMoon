@@ -5,15 +5,13 @@ using Features.DebugModule.Contracts;
 using Zenject;
 
 namespace Features.ShipModule.Scripts.Debug {
-    // Debug only, any player, local: the debug window's "Drift speed" slider scales how hard this peer's own drifting
-    // body pushes with the move keys (acceleration and top speed), from the configured push (x1) to ten times it. It
-    // starts at the top (the user's choice for play tests, 2026-11-28).
+    // Debug only, any player, local: the debug window's "Fly with the move keys" checkbox lets this peer's own drifting
+    // body fly with the move keys, which the game itself does not allow (CharacterDriftSettings.MoveKeysPush). Off at the start.
     public sealed class ShipOverboardDebugSystem : IInitializable, IDisposable {
-        private const string DRIFT_SPEED_LABEL = "Drift speed";
-        private const string DRIFT_SPEED_DESCRIPTION = "How hard the move keys push you while drifting in open space, times the configured push (acceleration and top speed). This player only.";
-        private const string DRIFT_SPEED_VALUE_LABEL = "x";
-        private const float MIN_SCALE = 1f;
-        private const float MAX_SCALE = 10f;
+        private const string LABEL = "Fly with the move keys";
+        private const string DESCRIPTION = "In open space WASD flies you around, fast. Off: only the rope and the backpack move you. This player only.";
+        // How much stronger than the configured push the flight is: to get around quickly in a test.
+        private const float FLIGHT_SCALE = 10f;
 
         private readonly IDebugActionRegistry _debugActionRegistry;
         private readonly DriftPushScaleModel _driftPushScaleModel;
@@ -25,21 +23,20 @@ namespace Features.ShipModule.Scripts.Debug {
             _driftPushScaleModel = driftPushScaleModel;
         }
 
-        public void Initialize() {
-            _driftPushScaleModel.Scale = MAX_SCALE;
-            DebugActionValue scale = new(DRIFT_SPEED_VALUE_LABEL, MAX_SCALE, MIN_SCALE, MAX_SCALE, ReadScale);
-            _registration = _debugActionRegistry.Register(new DebugActionDefinition(DebugSections.PLAYER, DRIFT_SPEED_LABEL,
-                DRIFT_SPEED_DESCRIPTION, ReadAlwaysAvailable, scale, SetScale));
-        }
+        public void Initialize() =>
+            _registration = _debugActionRegistry.Register(new DebugActionDefinition(DebugSections.FLIGHT, LABEL, DESCRIPTION,
+                ReadAlwaysAvailable, ReadIsOn, SetOn));
 
         public void Dispose() =>
             _registration.Dispose();
 
-        private float ReadScale() =>
-            _driftPushScaleModel.Scale;
+        private bool ReadIsOn() =>
+            _driftPushScaleModel.IsForcedOn;
 
-        private void SetScale(float scale) =>
-            _driftPushScaleModel.Scale = Math.Clamp(scale, MIN_SCALE, MAX_SCALE);
+        private void SetOn(bool isOn) {
+            _driftPushScaleModel.IsForcedOn = isOn;
+            _driftPushScaleModel.Scale = isOn ? FLIGHT_SCALE : 1f;
+        }
 
         private static string ReadAlwaysAvailable() =>
             null;

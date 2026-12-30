@@ -10,6 +10,7 @@ The composition root (installers), the shared contracts and the scenes. Read the
 | What | Where |
 |---|---|
 | Scenes | `GameCoreModule/GameResources/Scenes/`: Bootstrap → Menu → Lobby → Game; only Bootstrap is in Build Settings |
+| The run's scene | since 2026-12-13 the lobby's START loads `DiveScene` (`ConnectionNetworkManager.gameSceneName` in `GlobalScene`; `GameScene`, the ship run, is kept and comes back by setting the field to `GameScene`). `DiveScene` is the space-dive prototype's start: a copy of `GameScene` without the ship, the station pad and `ShipRunDirector`; `DivePlatform` (an unpacked copy of the trader's island without `TraderPlatform`) with the shop kiosk (sign "SHOP", works in any phase), its delivery pad and `OverboardArea` with a `ReturnPoint`; the spawn point stands on the island in front of the kiosk. A ship module bought there is refused (no ship), tools and hand weapons land on the pad |
 
 ## Rendering
 - `GameResources/Rendering/GlobalVolume.prefab`: one global URP `Volume` (priority 0) with

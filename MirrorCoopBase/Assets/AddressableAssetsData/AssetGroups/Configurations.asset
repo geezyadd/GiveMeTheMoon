@@ -15,8 +15,18 @@ MonoBehaviour:
   m_GroupName: Configurations
   m_GUID: ab9a7d689b0bacb49943f2e9296cf1b7
   m_SerializeEntries:
+  - m_GUID: 0350a96e3566e164a8faecfa0c024b2d
+    m_Address: HintCatalog_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 04dbe81fc7a4dce4b92f8850b48a9664
     m_Address: VignetteConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 05b3e639c3d7e1f4ab054773f16dc35d
+    m_Address: DiveStartConfiguration_Default
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -35,6 +45,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 19dda4ba1e6f59c4393a637cda0a9d09
+    m_Address: SpeedLinesConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1d80986534c2a594f89fab9bb4382a99
+    m_Address: OxygenConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 223269699af46d644976d418ac573a53
     m_Address: PirateConfiguration_Default
     m_ReadOnly: 0
@@ -42,6 +62,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 227268c4313359641a4103900ea0aad4
     m_Address: TelescopeConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2466ae2689540d841a32abac78d29616
+    m_Address: DiveTutorialConfiguration_Default
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -90,6 +115,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3e9f0b6c51d74a28b7c4d2e8a90f1163
+    m_Address: DiveSectorsConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4035c228b9dad604cad5e694966499bf
     m_Address: ConstellationSearchConfiguration_Default
     m_ReadOnly: 0
@@ -105,6 +135,21 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4e6f200fdec20ae408b523a6a09509a9
+    m_Address: DiveRockVeinConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 51e41e893dd037642998d396cb0bf8a1
+    m_Address: DiveProgressConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5216c8b67f99e934f877680a6040c3d7
+    m_Address: PlaneConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 57736520f123ae049a41624ad673a514
     m_Address: WatcherConfiguration_Default
     m_ReadOnly: 0
@@ -112,6 +157,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5c9f56af9582e7f4e8692a007a56fa1b
     m_Address: ExplosionConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5ffe9f9cfcb4a6141b2ae65f34dcfe7f
+    m_Address: AudioMixConfiguration_Default
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -130,6 +180,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 66d46af97a8a6f34b9d86166c12bd131
+    m_Address: ViewFadeConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6d51e10bb28e1c4429dece12d7eca418
     m_Address: EmoteCatalog_Default
     m_ReadOnly: 0
@@ -142,6 +197,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 745b6daa3d864aa4b75754e43f38c8df
     m_Address: PlayerAnimationConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 76f4b291b42f1fc4385b648994af1fe9
+    m_Address: UpgradeCatalog_Default
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -200,6 +260,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8fdc1919af4fdb9409d1f5dd0efd0e99
+    m_Address: BackpackFlightConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9305bf30fac942b9bf502bf2f2ea09db
     m_Address: SettingsCatalog_Default
     m_ReadOnly: 0
@@ -207,6 +272,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9563ff054d2b54c4c99e75adb186beb1
     m_Address: CustomizationPaletteConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9620a5ecd41514745af7a95d65af1171
+    m_Address: RockFocusConfiguration_Default
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -227,6 +297,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 9c60857d31a3a9740ad570e7cca6a13b
     m_Address: TentacleConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9d8f6ccf626930a4897cbb8ca13de19b
+    m_Address: BackpackCatalog_Default
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -280,6 +355,16 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b17eb02c69fea31489f72cd094fd873e
+    m_Address: CompassConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b632274502d35ef45b11898e19790302
+    m_Address: GrappleConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b6c04fe845d73fa4e8c316b586722fd0
     m_Address: FieldStructureCatalog_Default
     m_ReadOnly: 0
@@ -320,6 +405,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cb3465bb1efc3db489315011b534e1d2
+    m_Address: AutoExposureConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: cbf5d8174e0a419f6d3c2e50817fa3e8
     m_Address: PlayerStatsConfiguration_Default
     m_ReadOnly: 0
@@ -335,6 +425,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d78b1a304add95b4ea2a19b8e32e18d7
+    m_Address: FloorLandingConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d9b30ae71cc847d686354dc2827f1c47
     m_Address: SavingSystemConfiguration_Default
     m_ReadOnly: 0
@@ -342,6 +437,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d9cf553d4704c9c4f9707f99192c2f9e
     m_Address: ShipThrottleConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: dab139ccfa4cd7446a54df8ca07aff3f
+    m_Address: RunSaveConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db1ed9bf8d24e634ebbdd6be52f69789
+    m_Address: DiveAsteroidFieldConfiguration_Default
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -357,6 +462,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f3722ec860cc0114b924667a63265318
     m_Address: ContractSkyConfiguration_Default
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f4f4f54819cae4948b7c93ce38932a3c
+    m_Address: CrystalSaleConfiguration_Default
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

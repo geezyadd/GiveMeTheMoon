@@ -72,6 +72,11 @@ namespace Tests.Coop.Client {
                 case CoopConnectionCommands.HOST_AND_LEAVE:
                     yield return HostAndLeaveCoroutine();
                     yield break;
+                case CoopConnectionCommands.JOIN_DIVE:
+                    yield return JoinDiveCoroutine(argument);
+                    break;
+                case CoopConnectionCommands.DIVE:
+                    break;
                 case CoopConnectionCommands.SCREENSHOT:
                     yield return ScreenshotCoroutine(argument);
                     break;
@@ -86,6 +91,9 @@ namespace Tests.Coop.Client {
 
             CoopObservation observation = _session.Capture(command);
             observation.RunState.WalkedMeters = _player.WalkedMeters;
+            if (command is CoopConnectionCommands.JOIN_DIVE or CoopConnectionCommands.DIVE)
+                observation.Message = CoopDiveObserver.Describe();
+
             _session.Report(observation);
         }
 
@@ -93,6 +101,13 @@ namespace Tests.Coop.Client {
             yield return _session.WaitForCoroutine(SessionQueries.IsMenuReady, "the menu");
             JoinThroughMenu(playerName);
             yield return _session.WaitForCoroutine(IsInLobbyOrAtStation, "the host's lobby or game at a station");
+            yield return _settle;
+        }
+
+        private IEnumerator JoinDiveCoroutine(string playerName) {
+            yield return _session.WaitForCoroutine(SessionQueries.IsMenuReady, "the menu");
+            JoinThroughMenu(playerName);
+            yield return _session.WaitForCoroutine(CoopDiveObserver.IsInDive, "the running dive");
             yield return _settle;
         }
 

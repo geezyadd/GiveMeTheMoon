@@ -8,7 +8,8 @@ Aim, grab, use and hold-to-use interaction. Read the [root AGENTS.md](../../../.
 ## Key places
 | What | Where |
 |---|---|
-| Interaction | `Assets/Features/GrabModule/`: `LocalPlayerInteraction` (aim, highlight, button; a hold target (repair) is pressed and released with the fire button, LMB, not interact; one with `IsHeldWithRelease` (taking a module out) with the release button, Q), `GrabController` (hand, `PlayerHand` model), `UseController` (single use and the server-run hold to use, `Hold/`), `HeldItemRegistry`, `InteractableBase`, `Grabbable`, `GrabConfiguration`. |
+| Interaction | `Assets/Features/GrabModule/`: `LocalPlayerInteraction` (aim, highlight, button; a hold target (repair) is pressed and released with the fire button, LMB, not interact; one with `IsHeldWithRelease` (taking a module out) with the release button, Q; one with `IsHeldWithInteract` (sharing air with a fainted crewmate) with interact, E, since 2026-12-21), `GrabController` (hand, `PlayerHand` model), `UseController` (single use and the server-run hold to use, `Hold/`), `HeldItemRegistry`, `InteractableBase`, `Grabbable`, `GrabConfiguration`. |
+| Held uses | `Held/IHeldUse` (since 2026-12-29): an interactable that works for as long as interact (E) is held on it, with nothing to move; nothing is one now but the levers (`IHeldControl`), the shop's `CrystalReceiver` takes a plain press. `UseController` calls `ServerTryTakeHold` / `ServerLetGo` with the same checks as a held control; the view stays free, so it ends when the crosshair leaves it too. |
 | Held controls | `Held/`: an interactable that also implements `IHeldControl` (server) and `IHeldControlDriver` (the holder's peer) is moved while the interact button is held, e.g. the ship's throttle lever. Press E on it: `LocalPlayerInteraction` sends `UseController.CmdTakeHeldControl` (reach + `CanUse`, then `IHeldControl.ServerTryTakeHold`), locks the view (`CameraLookLockModel`) and hands the mouse's look input (`MoveHeldControl`, also the tests' entry) to `IHeldControlDriver.LocalDrive` every frame; the driver says when to send a position (`HeldControlFrame`), sent by `CmdMoveHeldControl` (reach checked) to `ServerReceivePosition`. It ends on release (with the last position), a control block (death, a window), the driver reporting the hold lost, the control being destroyed (it went with its map: no last position then), and on the server when the player leaves reach, may no longer use it or disconnects (`ServerLetGo`). The crosshair leaving a moving handle does not end it. A new held control is a new interactable, no branch here. `InteractableBase.ServerUse` is virtual with an empty body (was abstract), so a held control does not override it; every other interactable still overrides it. |
 
 **Carried items (the inventory).** A storable item (`Grabbable.CanStoreInInventory`) is picked up through the hand's
@@ -16,7 +17,8 @@ Aim, grab, use and hold-to-use interaction. Read the [root AGENTS.md](../../../.
 offer. `HeldItemRegistry.SetCarried` gets each holder's slot items: one outside the hand is stowed (`Grabbable.ApplyStow`:
 held out of sight, hidden renderers and colliders), and the hand moving between carried items never releases one. The
 release button (Q, drop / throw) is handled by InventoryModule's `LocalInventoryInput`; `LocalPlayerInteraction.ReleaseHeld`
-is the drop it calls. Death drops the hand and everything carried (`IHeldItemRelease.ServerDropEverything`). See
+is the drop it calls. Death only empties the hand (`IHeldItemRelease.ServerPutAway`), the slots stay; a trigger zone (the shop's counter) does not hide an item
+that lies in it, nor a solid thing to use on it (the note on the shop), from the aim (`InteractionAim`). See
 [InventoryModule](../InventoryModule/AGENTS.md).
 
 An item leaving a hand fires `HeldItemRegistry.OnItemReleased` on that peer (the flying ship's deck catches an item let

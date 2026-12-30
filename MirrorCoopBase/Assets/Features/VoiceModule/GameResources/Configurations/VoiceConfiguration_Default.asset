@@ -28,6 +28,7 @@ MonoBehaviour:
     Path: event:/Voice/player_voice2d
   _bufferSeconds: 10
   _speakerDelaySeconds: 0.06
+  _radioUpgrade: {fileID: 11400000, guid: a7f3c2e1d0b94a5c8d6e7f8091a2b3c4, type: 2}
   _distance:
     _maxDistance: 250
     _smoothingSeconds: 0.1
@@ -145,5 +146,40 @@ MonoBehaviour:
         m_PreInfinity: 2
         m_PostInfinity: 2
         m_RotationOrder: 4
+  _nearFade:
+    _decibelsByMetres:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: -0.75
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 5
+        value: -3
+        inSlope: -0.75
+        outSlope: -0.3
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 15
+        value: -6
+        inSlope: -0.3
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+  _thresholdHoldSeconds: 0.35
   _volumeParameter: VoiceIntensity
   _defaultVolume: 0.7

@@ -14,6 +14,8 @@ namespace Features.GrabModule.Scripts {
         [SerializeField] private Outline _outline;
         [Tooltip("The item can be kept in an inventory slot (hand weapons, tools); off for ship modules.")]
         [SerializeField] private bool _canStoreInInventory;
+        [Tooltip("Once in a player's hand the item stays there: it cannot be dropped or thrown, and it goes with a player who leaves (the drill).")]
+        [SerializeField] private bool _staysInHand;
         [Tooltip("The FMOD event every peer plays where the item comes into a hand (picked up or taken out of a slot). Empty: no sound.")]
         [SerializeField] private EventReference _equipSound;
 
@@ -26,6 +28,7 @@ namespace Features.GrabModule.Scripts {
 
         public bool CanBeGrabbed => _isHeld == false;
         public bool CanStoreInInventory => _canStoreInInventory;
+        public bool StaysInHand => _staysInHand;
         public bool IsStowed => _isStowed;
         public EventReference EquipSound => _equipSound;
 

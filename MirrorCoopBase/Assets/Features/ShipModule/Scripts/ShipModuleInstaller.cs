@@ -37,6 +37,7 @@ namespace Features.ShipModule.Scripts {
             Container.Bind<IShipThrottleDetentRule>().To<ShipThrottleDetentRule>().AsSingle();
             Container.Bind<IShipThrottlePullRule>().To<ShipThrottlePullRule>().AsSingle();
             Container.Bind<IShipThrottleLaunchRule>().To<ShipThrottleLaunchRule>().AsSingle();
+            Container.BindInterfacesTo<ShipThrottleHintProvider>().AsSingle();
             InstallOverboard();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             Container.BindInterfacesTo<Debug.DeckFeelHarness>().AsSingle();

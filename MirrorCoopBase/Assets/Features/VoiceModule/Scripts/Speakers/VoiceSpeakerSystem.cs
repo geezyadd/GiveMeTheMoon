@@ -7,6 +7,7 @@ using Features.NetworkModelModule.Scripts;
 using Features.PlayerLifeModule.Scripts;
 using Features.PlayerLifeModule.Scripts.Generated;
 using Features.VoiceModule.Network;
+using Features.VoiceModule.Passages;
 using Features.VoiceModule.Streams;
 using Zenject;
 using PlayerLifeState = Features.PlayerLifeModule.Scripts.PlayerLifeState;
@@ -22,6 +23,7 @@ namespace Features.VoiceModule.Speakers {
         private readonly IReadOnlyPlayerLifeRegistry _playerLifeRegistry;
         private readonly IAudioService _audioService;
         private readonly VoiceConfiguration _voiceConfiguration;
+        private readonly VoiceSourceService _voiceSourceService;
 
         public VoiceSpeakerSystem(
             VoiceBodiesModel voiceBodiesModel,
@@ -30,7 +32,9 @@ namespace Features.VoiceModule.Speakers {
             IPlayerLifeQuery playerLifeQuery,
             IReadOnlyPlayerLifeRegistry playerLifeRegistry,
             IAudioService audioService,
-            VoiceConfiguration voiceConfiguration) {
+            VoiceConfiguration voiceConfiguration,
+            VoiceSourceService voiceSourceService) {
+            _voiceSourceService = voiceSourceService;
             _voiceBodiesModel = voiceBodiesModel;
             _voiceSpeakersModel = voiceSpeakersModel;
             _voiceStreamService = voiceStreamService;
@@ -73,7 +77,12 @@ namespace Features.VoiceModule.Speakers {
                 _voiceSpeakersModel.Add(player, speaker);
             }
 
-            speaker?.Play(body.MouthPosition);
+            if (speaker == null)
+                return;
+
+            VoiceSource source = _voiceSourceService.Locate(body);
+            speaker.Play(source.Position);
+            speaker.SetPitch(_voiceConfiguration.PassagePitch.Of(source.Size));
         }
 
         private VoiceSpeaker CreateSpeaker(VoiceStream stream, VoiceSpeakerKind kind) {

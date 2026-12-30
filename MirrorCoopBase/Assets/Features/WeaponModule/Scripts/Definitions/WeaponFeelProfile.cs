@@ -102,6 +102,8 @@ namespace Features.WeaponModule.Scripts.Definitions {
         [SerializeField] private EventReference _shotSound;
         [Tooltip("The FMOD event every peer plays where a shot strikes a surface. Empty: no sound (a projectile's explosion has its own).")]
         [SerializeField] private EventReference _impactSound;
+        [Tooltip("The looped FMOD event every peer hears at the weapon while its trigger is held (the drills). Empty: no sound.")]
+        [SerializeField] private EventReference _firingLoopSound;
 
         public float BarrelSpinDegreesPerSecond => _barrelSpinDegreesPerSecond;
         public Color MuzzleFlashColor => _muzzleFlashColor;
@@ -156,5 +158,6 @@ namespace Features.WeaponModule.Scripts.Definitions {
         public float TargetFlashSeconds => _targetFlashSeconds;
         public EventReference ShotSound => _shotSound;
         public EventReference ImpactSound => _impactSound;
+        public EventReference FiringLoopSound => _firingLoopSound;
     }
 }

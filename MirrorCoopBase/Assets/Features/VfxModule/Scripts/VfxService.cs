@@ -7,6 +7,11 @@ namespace Features.VfxModule {
         public VfxService(IVfxPoolRegistry registry) =>
             _registry = registry;
 
+        public void Prepare(VfxDefinition effect) {
+            if (IsPlayable(effect))
+                _registry.Get(effect);
+        }
+
         public void Play(VfxDefinition effect, Vector3 position, Quaternion rotation, float scale = 1f) {
             if (IsPlayable(effect))
                 _registry.Get(effect).Spawn(position, rotation, scale, null);
@@ -16,6 +21,11 @@ namespace Features.VfxModule {
             IsPlayable(effect) && target != null
                 ? new VfxHandle(_registry.Get(effect).Spawn(target.position, target.rotation, 1f, target))
                 : default;
+
+        public void StopAll(VfxDefinition effect) {
+            if (IsPlayable(effect))
+                _registry.Get(effect).ReleaseAll();
+        }
 
         private static bool IsPlayable(VfxDefinition effect) {
             if (effect != null && effect.Prefab != null)

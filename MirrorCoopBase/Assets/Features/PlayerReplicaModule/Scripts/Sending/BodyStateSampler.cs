@@ -55,6 +55,7 @@ namespace Features.PlayerReplicaModule.Sending {
                 RelativeVelocity = velocity,
                 WalkDirection = new Vector2(walk.x, walk.z),
                 LookYaw = YawCompression.Pack(look),
+                LookPitch = (sbyte)Mathf.RoundToInt(_movable.LookPitch),
                 States = ReadStates(input),
                 JumpCount = _movable.JumpCount,
                 AttackCount = _attackPresses != null ? _attackPresses.AttackCount : (byte)0,
@@ -77,6 +78,10 @@ namespace Features.PlayerReplicaModule.Sending {
                 flags |= BodyStateFlags.Drifting;
             if (_movable.IsCatchSliding)
                 flags |= BodyStateFlags.CatchSliding;
+            if (_movable.IsPulled)
+                flags |= BodyStateFlags.Pulled;
+            if (_movable.IsLaunched)
+                flags |= BodyStateFlags.Launched;
 
             return flags;
         }

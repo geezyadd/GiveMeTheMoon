@@ -30,7 +30,7 @@ The loop runs from start to end, but it does not match the design yet:
   timeout;
 - the run has no goal: it ends only when the whole crew is dead or the hull is destroyed (`PlayerLifeSystem` →
   lobby);
-- players can join or come back in the lobby or while the ship stands at a station (`Build`); in flight, in a wreck,
+- players can join or come back in the lobby, at any moment of a dive, or while the ship stands at a station (`Build`); in the ship's flight, in a wreck,
   while the map changes and with a full crew they are turned away with a reason the menu shows (see "Player data and
   rejoin");
 - sound: everything from before was removed on 2026-10-27; since 2026-11-27 sound comes back through FMOD and
@@ -79,7 +79,7 @@ types.
   Addressables (`ConfigurationInstaller`).
 - UI: in-house MVP (`Assets/Features/MvpModule/`): `WindowBehaviour`, `ViewBehaviour`,
   `PresenterBehaviour<TView>`, windows are registered in `WindowsModuleInstaller`; the windows' canvas and the UI event system come from the prefabs in
-  `WindowsRootConfiguration` (`MvpModule/GameResources`), not from components added in code. A HUD window (on the screen the whole session: the game HUD with the crosshair, the contract line)
+  `WindowsRootConfiguration` (`MvpModule/GameResources`), not from components added in code. The windows' canvas (and the loading screen's) scales with "Expand" from 1920×1080 since 2026-12-19 (was Match 0.5): it is never lower than 1080 units, so a window laid out for 16:9 fits an ultrawide screen too. A HUD window (on the screen the whole session: the game HUD with the crosshair, the contract line)
   derives from `HudWindowBehaviour` and goes off while `HudVisibilityModel` has a reason to hide the HUD (the
   telescope's view, the debug window's "Hide UI").
 - Input: New Input System and the generated `IInputService` wrapper
@@ -109,38 +109,42 @@ types.
      (AssetLoader), `Features.FloatingControllerModule`, `Features.MatrixModule`, `Features.PlayerProfileModule.Data`,
      `Features.CrewInviteModule.Data`, `Features.FlightFieldModule.Contracts`,
      `Features.WeaponModule.Contracts`, `Features.CameraModule.Contracts`, `Features.EffectPoolModule` (no references),
-     `Features.DebugModule.Contracts`, `Features.SonarModule.Contracts`, `Features.SonarModule.Data`,
-     `Features.PoolModule` (no references),
+     `Features.DebugModule.Contracts`, `Features.HintModule.Contracts` (no references), `Features.SonarModule.Contracts`, `Features.SonarModule.Data`,
+     `Features.PoolModule` (no references), `Features.RunLogModule.Contracts` (NetworkModel),
      `Features.SpaceHazeModule.Data`, `Features.VignetteModule` (Zenject), `Features.AttackModule.Contracts`, `Features.ExplosionModule.Contracts`,
      `Features.EmoteModule.Contracts`, `Features.EmoteModule.Data` (no references), `Features.CoroutineRunnerModule`,
      `Features.LoadingScreenModule.Contracts` (no references), `Features.SettingsModule.Data` (no references),
      `Features.UiThemeModule` (UGUI, TextMeshPro; its `.Editor` assembly is in its file),
      `Features.SavingSystemModule.Contracts`,
-     `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.DirectorModule.Contracts` (no references), `Features.DirectorModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.CustomizationModule.Data` (NetworkModel), `Features.BehaviourTreeModule` (Zenject; its `.Network`
+     `Features.ConstellationModule.Data` (NetworkModel), `Features.ConstellationSearchModule.Data` (NetworkModel), `Features.DangerModule.Data` (no references), `Features.DirectorModule.Contracts` (no references), `Features.DirectorModule.Data` (no references), `Features.ContractModule.Data` (NetworkModel), `Features.CustomizationModule.Data` (NetworkModel), `Features.HudStyleModule` (no references), `Features.FpsCounterModule` (TextMeshPro), `Features.BehaviourTreeModule` (Zenject; its `.Network`
      (Mirror) and `.Editor` assemblies are in its file); third-party
      `QuickOutline` also has its own asmdef (the unused `Mini Mapa(Radar)` pack was deleted on 2026-10-25).
   2. `Features.CharacterMovableModule` (Contracts, FloatingController, Address, Stats, Input),
      `Features.GameFlowStateMachineModule` (Contracts, SceneLoader), `Features.FlightFieldModule`,
      `Features.SpaceHazeModule`, `Features.ActiveRagdollModule` (FloatingController),
      `Features.TargetModule`, `Features.VfxModule` (PoolModule), `Features.LoadingScreenModule`,
-     `Features.SavingSystemModule`, `Features.ScreenShakeModule` (SettingsModule.Data), `Features.AudioModule`, `Features.SettingsModule` (the video
+     `Features.SavingSystemModule`, `Features.RunSaveModule.Data` (SavingSystemModule.Contracts), `Features.ScreenShakeModule` (SettingsModule.Data), `Features.AudioModule`, `Features.AutoExposureModule`, `Features.SettingsModule` (the video
      settings and the settings window; see its file), `Features.DangerModule`.
   3. `Features.CameraModule`, `Features.GrabModule`, `Features.DebugModule`, `Features.PlayerReplicaModule`,
      `Features.PlayerAnimationModule`, `Features.AmbienceModule`, `Features.ConstellationModule`,
      `Features.ConfirmDialogModule` (Mvp, SettingsModule for focus, Input).
   4. `Features.ShipModule`, `Features.MenuModule` (GameFlow, Mvp, Connection), `Features.PlayerProfileModule`,
      `Features.MovingPlatformModule`, `Features.AttackModule`, `Features.ExplosionModule`, `Features.EmoteModule`,
-     `Features.InventoryModule`, `Features.ConstellationSearchModule`, `Features.PoiChallengeModule`.
+     `Features.InventoryModule`, `Features.ConstellationSearchModule`, `Features.PoiChallengeModule`,
+     `Features.BackpackModule`, `Features.HintModule`, `Features.CutsceneModule`, `Features.UpgradeModule` (NetworkModel; it needs only layer 1).
   5. `Features.WeaponModule` (since 2026-11-26: it uses the input, the camera, the movement's control block and the
-     explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`, `Features.TraderModule`, `Features.FlybyModule`.
-  6. `Features.HandWeaponModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.HandHoldModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
-     WeaponModule), `Features.CustomizationModule`.
-  7. `Features.ShopModule`, `Features.TooltipModule`, `Features.CrewInviteModule`,
-     `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`.
-  8. `Features.WatcherModule` (it needs ContractModule for the parcel).
-  9. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
+     explosions), `Features.PlayerBodyModule`, `Features.ShipImpactModule`, `Features.ShipDamageModule`, `Features.PlayerLifeModule`, `Features.TraderModule`, `Features.FlybyModule`, `Features.DiveModule`.
+  6. `Features.HandWeaponModule`, `Features.OxygenModule`, `Features.TurretModule`, `Features.TelescopeModule`, `Features.PirateModule`, `Features.PoiPathModule`, `Features.VoiceModule`, `Features.HandHoldModule`, `Features.GrappleModule`, `Features.MeteorModule`, `Features.TentacleModule`, `Features.PerformanceLogModule`, `Features.LobbyModule` (Ship, Grab, GameFlow, Mvp, Connection,
+     WeaponModule), `Features.CustomizationModule`, `Features.DioramaModule`, `Features.NewYearModule` (Mirror, the debug contracts).
+  7. `Features.ShopModule`, `Features.CrewInviteModule`,
+     `Features.SonarModule`, `Features.ContractModule`, `Features.DirectorModule`, `Features.PoiDanceModule`, `Features.PoiEyeModule`, `Features.PoiFakeCardsModule`, `Features.DiveTutorialModule`, `Features.BackpackFlightModule`, `Features.RockFocusModule`, `Features.MenuSkitModule`, `Features.CompassModule`.
+  8. `Features.StarTelevisionModule`, `Features.WatcherModule` (it needs ContractModule for the parcel), `Features.RunLogModule` (it reads the shop, the oxygen and the rope), `Features.DroneModule`, `Features.AbilityModule` (it needs the shop's catalog).
+  9. `Features.PlaneModule` (it needs GrappleModule for the tow and AbilityModule for its HUD tile, DioramaModule for the cartridge the yellow plane waits for).
+  10. `Features.RunSaveModule` (it reads the shop, the dive, the upgrades and the plane).
+  11. Composition root: `Features.GameCoreModule`, `Features.BootstrapersModule` (Contracts, GameFlow, SceneLoader).
   Every feature module's tests are a test assembly `Features.<Module>.Editor.Tests` (and `Game.Connection.Editor.Tests`,
-  `NetworkModelModule.Editor.Tests`); its file says what they cover.
+  `NetworkModelModule.Editor.Tests`); its file says what they cover. The loop and coop tests in `Assets/Tests` have
+  their own `Tests.*` assemblies (see [Tests/PlayMode/LoopSmoke](MirrorCoopBase/Assets/Tests/PlayMode/LoopSmoke/AGENTS.md)).
 
 ## Module map
 | Module (details) | What it is |
@@ -158,6 +162,8 @@ types.
 | [ConstellationSearchModule](MirrorCoopBase/Assets/Features/ConstellationSearchModule/AGENTS.md) | finding a constellation on the sky: the crew-wide search service, lining the view up with it, the chart over the screen, the lobby's training stand |
 | [TelescopeModule](MirrorCoopBase/Assets/Features/TelescopeModule/AGENTS.md) | telescopes the players search for constellations through: one player each, at a seat that turns with the tube, only the sky in a round view, all turn to a found constellation |
 | [VignetteModule](MirrorCoopBase/Assets/Features/VignetteModule/AGENTS.md) | the screen's vignettes by `VignetteType`: the scene's own and others over it (the telescope's round one) |
+| [AutoExposureModule](MirrorCoopBase/Assets/Features/AutoExposureModule/AGENTS.md) | the view gets used to the light like an eye (darker into the light, lighter in the dark); off, on a debug checkbox while it is judged |
+| [RockFocusModule](MirrorCoopBase/Assets/Features/RockFocusModule/AGENTS.md) | while the player drills a rock, what is behind it is blurred (depth of field); off, on a debug checkbox while it is judged |
 | [PlayerReplicaModule](MirrorCoopBase/Assets/Features/PlayerReplicaModule/AGENTS.md) | player body sync by state and input, the only one: packet stream, simulated copies with soft correction, carriers, the server's moves of a body |
 | [ActiveRagdollModule](MirrorCoopBase/Assets/Features/ActiveRagdollModule/AGENTS.md) | physical bodies that follow an animation, for any creature (being built) |
 | [PlayerBodyModule](MirrorCoopBase/Assets/Features/PlayerBodyModule/AGENTS.md) | the body the player walks with: the player's own body is the active ragdoll pushed by the movement (being built) |
@@ -165,14 +171,33 @@ types.
 | [TargetModule](MirrorCoopBase/Assets/Features/TargetModule/AGENTS.md) | targets any system can find and act on (`Hittable`, `LookAt`), their registry and the hit event reactions listen to |
 | [AttackModule](MirrorCoopBase/Assets/Features/AttackModule/AGENTS.md) | attacks of any ragdoll body (the slap): the attack as data, its timing, presses, aim, the limb's reach and where it lands |
 | [HandHoldModule](MirrorCoopBase/Assets/Features/HandHoldModule/AGENTS.md) | prototype: two players holding the right mouse button near each other grip; a soft joint between their chests on every peer and a line show it; either one lets go and both are free |
+| [GrappleModule](MirrorCoopBase/Assets/Features/GrappleModule/AGENTS.md) | prototype: the rope on the right mouse button; a press hooks where the camera aims (over the old hook), a miss lets go; the stretched rope pulls the player and a loose rock toward each other |
+| [DiveModule](MirrorCoopBase/Assets/Features/DiveModule/AGENTS.md) | the space dive's physical asteroids floating all around `DiveScene`'s platform, their health (broken by the hammer and guns, darkening as they lose it) |
+| [DiveTutorialModule](MirrorCoopBase/Assets/Features/DiveTutorialModule/AGENTS.md) | the tutorial after the dive's opening: aim at a rock, click or hold to get there, stand, walk; a marker on the rock with an arrow at the screen's edge; then the crew gathers on the platform (marker, a synced count on the HUD) |
+| [DroneModule](MirrorCoopBase/Assets/Features/DroneModule/AGENTS.md) | the crew's drones in the dive: drill drones break rocks, collector drones carry loose crystals to the trader, both fly round obstacles; crew-wide upgrades, behaviour-tree brains |
+| [BackpackFlightModule](MirrorCoopBase/Assets/Features/BackpackFlightModule/AGENTS.md) | the backpack's bursts in open space: Space throws the player for air of the tank, an upgrade with levels |
+| [PlaneModule](MirrorCoopBase/Assets/Features/PlaneModule/AGENTS.md) | prototype: a key puts the player straight into a plane that flies forward and turns after the mouse, with a machine gun and fast rockets that break rocks; small rocks wear its wings down until one breaks off and it winds down in a corkscrew, a big rock hit head on kills the pilot; the same key or Q lets them out; a skill with a flight time, a cooldown and upgrades in the shop (time, rockets, boost); three planes by blueprints: a slow junk one, the emerald one and an armoured space ship that rams rocks |
+| [BackpackModule](MirrorCoopBase/Assets/Features/BackpackModule/AGENTS.md) | the player's backpack levels: bought one after another in the shop's Backpacks tab, a per-player synced level, a better one pulls the grapple rope harder |
+| [UpgradeModule](MirrorCoopBase/Assets/Features/UpgradeModule/AGENTS.md) | the players' upgrades as data (drill damage, oxygen tank, rope, crystal pocket): levels with a price and a value, each player's own synced levels and bought tools, the service whoever uses a value asks |
+| [RunLogModule](MirrorCoopBase/Assets/Features/RunLogModule/AGENTS.md) | the diary of a dive run, a file at every player: purchases, sales, broken rocks, trips, deaths, the numbers it was played with (host), and `problem` lines for what does not add up (a shifted body, a kept rope, a refused shop) |
+| [PerformanceLogModule](MirrorCoopBase/Assets/Features/PerformanceLogModule/AGENTS.md) | a file per launch at every player: the computer, the video settings, FPS and what holds it back (video card or processor), hitches and slowdowns with their likely cause |
+| [OxygenModule](MirrorCoopBase/Assets/Features/OxygenModule/AGENTS.md) | the player's air off the platforms: a per-player tank that runs down off a platform and refills on one, suffocation damage when empty, the HUD tank |
 | [EmoteModule](MirrorCoopBase/Assets/Features/EmoteModule/AGENTS.md) | the emote wheel (hold G, pick with the mouse, release) and the player's emotes, played through the animator on every peer from the replica packets |
+| [FpsCounterModule](MirrorCoopBase/Assets/Features/FpsCounterModule/AGENTS.md) | the FPS counter in the top left corner, in every build |
 | [LoadingScreenModule](MirrorCoopBase/Assets/Features/LoadingScreenModule/AGENTS.md) | the screen that covers scene changes: fade in / fade out with an action after, on host / join, lobby ↔ game, leave to the menu |
 | [SavingSystemModule](MirrorCoopBase/Assets/Features/SavingSystemModule/AGENTS.md) | local save files by ID: commit to encrypted `.sav` files per Steam user, load, delete; Steam Auto-Cloud (PC only) |
 | [UiThemeModule](MirrorCoopBase/Assets/Features/UiThemeModule/AGENTS.md) | the menus' look: the purple `UiTheme` asset (colours, fonts, button colours), `ThemedGraphic` marks on prefab pieces, the editor kit that builds themed buttons / panels and the Tools/UI/Apply UI theme menu; sprites and fonts from `Assets/Global/Packages/SlimUI` |
 | [ConfirmDialogModule](MirrorCoopBase/Assets/Features/ConfirmDialogModule/AGENTS.md) | the "Are you sure?" popup for any action: `IConfirmDialogService.Show(new ConfirmDialogRequest(message, onYes, onNo))`, No / Yes / Esc answer; used by the menu's Exit and the pause menu's Leave |
+| [CutsceneModule](MirrorCoopBase/Assets/Features/CutsceneModule/AGENTS.md) | cutscenes: the stage (camera, no controls, no HUD) and the base of one the whole crew sees at once |
+| [DioramaModule](MirrorCoopBase/Assets/Features/DioramaModule/AGENTS.md) | prototype: a television with a console by the shop and toy worlds inside, a tilt-shift look; three cartridges the yellow plane leads to start its three games for two, one after the other (the claw machine driven by who watches; a small 3x3 cube rolled by who watches; a maze who watches talks the runner through) |
+| [StarTelevisionModule](MirrorCoopBase/Assets/Features/StarTelevisionModule/AGENTS.md) | the cartridge's island: the crew finds a constellation each through telescopes, then the cartridge comes out of a television's screen |
+| [NewYearModule](MirrorCoopBase/Assets/Features/NewYearModule/AGENTS.md) | the New Year look on one checkbox of the debug window: a tree at the trader's, a hat in place of the cap |
+| [MenuModule](MirrorCoopBase/Assets/Features/MenuModule/AGENTS.md) | the main menu window, the window of save slots, the view behind it |
+| [RunSaveModule](MirrorCoopBase/Assets/Features/RunSaveModule/AGENTS.md) | saved runs on the host's computer: slots, autosave of the crew, the players and the rocks, continuing from the menu |
+| [MenuSkitModule](MirrorCoopBase/Assets/Features/MenuSkitModule/AGENTS.md) | the television that stands behind the main menu in static: a click hits it and it shows one of four programmes at random; keys 1-4 in the editor |
 | [SettingsModule](MirrorCoopBase/Assets/Features/SettingsModule/AGENTS.md) | the player's local settings: a definition asset per setting, their catalog, `SettingsModel` with change events, the appliers (each in the module it changes), the settings window with tabs, keyboard / gamepad navigation of windows |
 | Start console (LobbyModule, `StartRunConsole`) | the run starts at a console with a red button on the lobby island, next to the crew terminal: the host aims at it and presses E (`IConnectionSessionService.StartGame`); others see "Only the host starts the run." The HUD has no start button, balance or flight time since 2026-12-05 (the balance is in the shop window) |
-| Pause menu (LobbyModule, `Scripts/Pause`) | Esc in the lobby and the game: Continue, Settings, Leave (the `LeaveSessionView` moved here from the HUD; Leave asks "Leave the session?" through ConfirmDialogModule first); the game goes on, the local player's movement and look are off and the cursor is free while it is open; Esc closes an open shop / sonar / emote wheel / settings window first (`PauseMenuEscapeSystem`; windows that stay open the whole session implement `IBackgroundWindow`: the HUD, the debug overlay) |
+| Pause menu (LobbyModule, `Scripts/Pause`) | Esc in the lobby and the game: Continue, Invite friends (CrewInviteModule, since 2026-12-28), Settings, Leave (the `LeaveSessionView` moved here from the HUD; Leave asks "Leave the session?" through ConfirmDialogModule first); the game goes on, the local player's movement and look are off and the cursor is free while it is open; Esc closes an open shop / sonar / emote wheel / settings window first (`PauseMenuEscapeSystem`; windows that stay open the whole session implement `IBackgroundWindow`: the HUD, the debug overlay) |
 | [CoroutineRunnerModule](MirrorCoopBase/Assets/Features/CoroutineRunnerModule/AGENTS.md) | `ICoroutineRunner`: plain classes run coroutines from one object in GlobalScene |
 | [VfxModule](MirrorCoopBase/Assets/Features/VfxModule/AGENTS.md) | pooled visual effects: an effect as a `VfxDefinition`, particle systems now, VFX Graph when its package is in |
 | [AudioModule](MirrorCoopBase/Assets/Features/AudioModule/AGENTS.md) | sounds through FMOD: `IAudioService`, one-shots at a point or with no position; who plays what (being built) |
@@ -197,14 +222,17 @@ types.
 | [PoiFakeCardsModule](MirrorCoopBase/Assets/Features/PoiFakeCardsModule/AGENTS.md) | the "fake cards" point: a fixed telescope lights a constellation for the seated player only, six plates with charts and card stands; the right card is the point's card, a wrong one a fake that explodes |
 | [ShopModule](MirrorCoopBase/Assets/Features/ShopModule/AGENTS.md) | the station shop, the crew wallet, buying back a dead crewmate |
 | [GrabModule](MirrorCoopBase/Assets/Features/GrabModule/AGENTS.md) | interaction: aim, grab, use, hold to use |
-| [InventoryModule](MirrorCoopBase/Assets/Features/InventoryModule/AGENTS.md) | the player's inventory: 4 slots for hand weapons and tools, the selected slot in the hand, keys 1–4 and the wheel, Q drop / throw, the HUD bar |
+| [InventoryModule](MirrorCoopBase/Assets/Features/InventoryModule/AGENTS.md) | the one tool a player carries in the hand (the drill) and its tile on the HUD; the drill stays in the hand, other items Q drops / throws; no item slots or slot keys since 2026-12-25 |
+| [AbilityModule](MirrorCoopBase/Assets/Features/AbilityModule/AGENTS.md) | the bought abilities (binding bomb, black hole, roped hole) on their own keys (Z / X; C is the plane): launched at once along the view, a cooldown each, the HUD slots at the bottom left |
 | [CameraModule](MirrorCoopBase/Assets/Features/CameraModule/AGENTS.md) | the camera and the camera shake |
 | [PlayerLifeModule](MirrorCoopBase/Assets/Features/PlayerLifeModule/AGENTS.md) | death, damage, spectator |
 | [Connection](MirrorCoopBase/Assets/Features/Connection/AGENTS.md) | connection, authentication, joining a running session |
 | [CrewInviteModule](MirrorCoopBase/Assets/Features/CrewInviteModule/AGENTS.md) | the "Hire crew" terminal |
 | [NetworkModelModule](MirrorCoopBase/Assets/Features/NetworkModelModule/AGENTS.md) | synced models: model + bridge + generator |
 | [PlayerProfileModule](MirrorCoopBase/Assets/Features/PlayerProfileModule/AGENTS.md) | player names and nameplates |
-| [TooltipModule](MirrorCoopBase/Assets/Features/TooltipModule/AGENTS.md) | interaction tooltips |
+| [HudStyleModule](MirrorCoopBase/Assets/Features/HudStyleModule/AGENTS.md) | the shared look of the HUD (air, crystals, abilities, the drill): white icons over thin lines, like the ship's bar; `HudLine` |
+| [CompassModule](MirrorCoopBase/Assets/Features/CompassModule/AGENTS.md) | the compass line at the top of the HUD in the dive: the shop, crewmates and the marked island with metres and an up / down arrow |
+| [HintModule](MirrorCoopBase/Assets/Features/HintModule/AGENTS.md) | short hints of what is under the crosshair ("Grab [E]"), in the bottom right corner: a component with a list of `HintType`s on any object, texts and buttons in one catalog |
 | [CustomizationModule](MirrorCoopBase/Assets/Features/CustomizationModule/AGENTS.md) | the hero's skin and suit colours: the lobby mirror and its window (palette + custom colour), the per-player synced `PlayerAppearance` model, the local save of the pick |
 | [GameCoreModule](MirrorCoopBase/Assets/Features/GameCoreModule/AGENTS.md) | composition root (installers), shared contracts, scenes |
 | [BehaviourTreeModule](MirrorCoopBase/Assets/Features/BehaviourTreeModule/AGENTS.md) | code-built behaviour trees for future enemies: the tree, its nodes and fluent builder, a single-player and a server-only Mirror runner, the BT Inspector editor window |
@@ -216,9 +244,9 @@ types.
 | `Features.PoolModule` | `PoolBase<T>`: free / active items, prewarm, a maximum past which an active item is taken back (`GetRecycleIndex`; `int.MaxValue` for items that must never be taken while in use), `Forget` and `IsAlive` for items destroyed from outside; `VfxPool` and `ProjectilePrefabPool` are built on it |
 | `Features.EffectPoolModule` | `SelfDisablingEffectPool<TEffect>` over `ISelfDisablingEffect`, the pool of effects that disable themselves when over; the rock break and the rock impact effects use it |
 | `Features.CharacterMovableModule` | player movement; it pushes an `IMovableBody` (`CapsuleMovableBody`: the player's rigidbody, floating controller and carrier rider by default, another body through `CharacterMovableBase.SetDrivenBody`; `DrivenBody`, `ActiveControls` and `ShownLookYaw` are what the network copy and the body's owner read; `IsHeld`, set by a ship seat, stops the walk and makes a non-capsule body follow the capsule;
-`IsKnockedDown`, set by PlayerBodyModule's explosion reaction while the ragdoll lies limp, stops the walk and the jump); a jump reaches its takeoff speed over a short push of the legs (`JumpPush`, stat `JumpPushSeconds` 0.07 s since 2026-11-26, was one physics step), with the gravity of the push taken off so the height stays; the body simulation takes its controls through `IMovementControls` (`KeyboardMovementControls`: keyboard and camera for the player's own body; `PacketMovementControls` in PlayerReplicaModule for remote copies; attack presses are not movement controls: see AttackModule's `IAttackPresses`); a body the ship caught in the air slides on over the deck instead of stopping dead (since 2026-12-03: `BeginCatchSlide`, armed by ShipModule's `ShipOverboardRider`, numbers in `ShipOverboardConfiguration`; `CatchSlide` starts the time on the first supported step, ends it after the max seconds or once nothing is faster than the walk wants, a new drift cancels it; `CatchSlideMotion` brakes only the excess, the sideways part and the speed above the wished one, softly, while the part along the wish reaches it at the walk's own acceleration, so a walk or back key works as usual and cannot cut the slide short; in the air both are scaled by `AirControl` like the walk); the numbers are set on every peer (`ConfigureCatchSlide`); the owner sends `IsCatchSliding` in its packets (PlayerReplicaModule's `BodyStateFlags.CatchSliding`) and a copy slides the same way while the packet it shows says so (`FollowCatchSlide`, called by `BodyCopyDriver`); tests: `Features.CharacterMovableModule.Editor.Tests` |
+`IsKnockedDown`, set by PlayerBodyModule's explosion reaction while the ragdoll lies limp, stops the walk and the jump); a jump reaches its takeoff speed over a short push of the legs (`JumpPush`, stat `JumpPushSeconds` 0.07 s since 2026-11-26, was one physics step), with the gravity of the push taken off so the height stays; the body simulation takes its controls through `IMovementControls` (`KeyboardMovementControls`: keyboard and camera for the player's own body; `PacketMovementControls` in PlayerReplicaModule for remote copies; attack presses are not movement controls: see AttackModule's `IAttackPresses`); a body the ship caught in the air slides on over the deck instead of stopping dead (since 2026-12-03: `BeginCatchSlide`, armed by ShipModule's `ShipOverboardRider`, numbers in `ShipOverboardConfiguration`; `CatchSlide` starts the time on the first supported step, ends it after the max seconds or once nothing is faster than the walk wants, a new drift cancels it; `CatchSlideMotion` brakes only the excess, the sideways part and the speed above the wished one, softly, while the part along the wish reaches it at the walk's own acceleration, so a walk or back key works as usual and cannot cut the slide short; in the air both are scaled by `AirControl` like the walk); the numbers are set on every peer (`ConfigureCatchSlide`); the owner sends `IsCatchSliding` in its packets (PlayerReplicaModule's `BodyStateFlags.CatchSliding`) and a copy slides the same way while the packet it shows says so (`FollowCatchSlide`, called by `BodyCopyDriver`); `SurfaceStance` (since 2026-12-17: a body standing on a rock's side, set by GrappleModule: its tilt turns the pose, the eye, the view and the look's facing, `CaptureFacingYaw` takes the camera's forward in the tilted frame); `FloorLanding` (since 2026-12-20, `Scripts/Landing`, numbers in `FloorLandingConfiguration_Default`): `FloorLandingWatch` on `DummyPlayer`, on every peer from the body's own velocity (nothing is sent), looks for the floor ahead after a flight (not after a jump); from 7 m/s the body goes over in a somersault (`FloorFlip`: `IsFlipping`, weightless, down at the floor at its end; `FloorFlipTurn` turns the pose; since 2026-12-28 a body falling too fast to get down within it at 25 m/s, from about 37 m/s, starts it only 15 m over the floor and may fall in it as fast as it flew, `Fast Flip Start Height`: before, it was slowed down tens of metres up and the somersault ended in the air), slower it only turns feet down; the landed body goes on by its speed along the floor (`FloorLandingEnd`, `LandedMotion`, since 2026-12-26): under 2 m/s it stands (the landing pose starts 0.2 s before the touchdown), from 2 m/s it runs the speed out, from 12 m/s (was 9) it slides on its side (it lies down from 0.16 s before the touchdown, `FloorLanding.IsSlidingIn`; `FloorSlideMotion`: the move keys only turn the slide, 120 degrees per second, they do not drive it; its brake grows from 2 to 22 m/s² over 0.9 s, so it glides about 0.7 s and ends at once), gets up at 6.5 m/s (was 5) and runs out the rest; the brake is `BeginLandedBrake` for up to 2.5 s (was 1 s, which ended in a sudden stop); the first walk key takes the run over for good: the speed above the walk's goes at 20 m/s² and the run does not come back when the key is let go (`CatchSlide.SetWalking`); a jump or an edge ends it; at a platform's edge (since 2026-12-26, `FloorEdgeClearance`) a somersault coming in lower than the floor 0.25 s ahead is lifted onto it and one ending short of it is held up to 0.3 s, the body lies down for the slide only over the floor, and a slide slower than 5 m/s (it hit something) gets up at once; `FloorLanding.Throw` (a `FloorThrow` arc) lets a body that something lifted go into a jump onto the floor, the somersault takes the whole arc; `IsClimbing` keeps the landing off until then (GrappleModule's vault, since 2026-12-21); a drifting body's push turns toward the direction the move keys ask for at `Push Turn Per Second` 4 in `CharacterDriftSettings` (since 2026-12-19, was at once: `CharacterDriftPushDirection`); tests: `Features.CharacterMovableModule.Editor.Tests` |
 
-Other modules (Menu, Lobby, Mvp, Input, Stats, GameFlow, Bootstrapers, ...) have no file yet; add one when there is
+Other modules (Lobby, Mvp, Input, Stats, GameFlow, Bootstrapers, ...) have no file yet; add one when there is
 something to describe.
 
 ## How to verify
@@ -284,11 +312,18 @@ How the sync flow, atomic models, `Scope` / `PerPlayer` registries and the gener
 - **Zenject bindings:**
   - Every model is bound in `DataInstaller`, including generated `<Name>ModelInstaller` calls.
   - A module binds its own `IGameplaySession` implementations in its own installer (as `ConnectionModuleInstaller`
-    and `TooltipModuleInstaller` do), not in GameCore.
+    and `HintModuleInstaller` do), not in GameCore.
   - When a class is needed both as itself and through its interfaces, use one
     `Container.BindInterfacesAndSelfTo<T>().AsSingle();`, not `Bind<T>()` plus `Bind(typeof(I...)).To<T>().FromResolve()`.
   - No `.NonLazy()` on a class that implements `IInitializable` or `ITickable`: Zenject already creates it at
     startup. `NonLazy` is only for a class with none of these interfaces that still has to exist from the start.
+- **A change of the controls changes what the game says about them, in the same change.** Whenever an input is changed
+  (what a button does, a click against a hold, which button does it, a new or removed action), update the hints
+  (`HintCatalog_Default`, the objects' `InteractionHint` lists) and the dive tutorial (its steps, `DiveTutorialStepRule`,
+  `DiveTutorialConfiguration_Default`): see [HintModule](MirrorCoopBase/Assets/Features/HintModule/AGENTS.md) and
+  [DiveTutorialModule](MirrorCoopBase/Assets/Features/DiveTutorialModule/AGENTS.md). A key's name on the screen follows
+  the binding by itself; what the button does is written by hand. If they are not updated, **tell the user so in every
+  report** until they are.
 - Verify every platform bug and feature in Play mode.
 - **All repository text is in English:** `.md` files (AGENTS.md, CLAUDE.md, docs, READMEs), code comments, commit
   messages. This holds even when the task or chat is in another language.
@@ -297,7 +332,7 @@ How the sync flow, atomic models, `Scope` / `PerPlayer` registries and the gener
   When you touch a file with a non-English comment, translate that comment.
 
 ## Player data and rejoin (rule for all new features)
-Players can **join a running session while the crew is at a station** (Build phase; joining is closed in flight, see
+Players can **join a running dive at any moment** (since 2026-12-28) and, in the ship mode, a session **while the crew is at a station** (Build phase; joining is closed in flight, see
 "Joining a running session" in [Connection](MirrorCoopBase/Assets/Features/Connection/AGENTS.md)). A player who
 disconnected and joined again **gets their data back**: life
 state, name and the shared crew state come from the models; the hand is empty (the item dropped on leaving); the

@@ -1,3 +1,4 @@
+using Features.PirateModule.Body;
 using Features.PirateModule.Brain;
 using Features.PirateModule.Core;
 using Features.PirateModule.Island;
@@ -20,6 +21,7 @@ namespace Features.PirateModule.Installers {
             Container.Bind<PirateSenses>().AsSingle();
             Container.BindInterfacesTo<PirateSpawnService>().AsSingle();
             Container.BindInterfacesTo<PiratePrefabRegistrationSystem>().AsSingle();
+            Container.Bind<PirateDriftRegistry>().AsSingle();
             Container.BindInterfacesTo<PirateDriftSystem>().AsSingle();
             Container.BindInterfacesTo<PirateRespawnSystem>().AsSingle();
             Container.BindInterfacesTo<PirateCleanupSystem>().AsSingle();

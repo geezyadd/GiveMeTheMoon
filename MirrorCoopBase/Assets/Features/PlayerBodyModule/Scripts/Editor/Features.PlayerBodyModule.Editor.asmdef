@@ -9,6 +9,7 @@
         "Features.CharacterMovableModule",
         "Features.FloatingControllerModule",
         "Features.PlayerReplicaModule",
+        "Features.CameraModule",
         "Features.PlayerAnimationModule",
         "Features.PlayerAnimationModule.Editor"
     ],

@@ -11,7 +11,7 @@ folder):
 ShipImpactModule ──┐
 ShipDamageModule ──┼──> ShipModule (core + Contracts/) ──> Grab, Camera, CharacterMovable, ... (layers 1-3)
 TurretModule ──────┘
-ShipDamageModule <── ShopModule, TooltipModule        GameCoreModule ──> all of them
+ShipDamageModule <── ShopModule                      GameCoreModule ──> all of them
 ```
 The three feature modules do not reference each other: the damage module hears the impacts through
 `IShipServerImpactEvents`, the turret reads `IShipModuleCondition`, both from the core's `Contracts/`.
@@ -105,8 +105,8 @@ the scene's sceneId still matches). Code in `ShipModule/Scripts/Throttle/`, numb
 - **Look:** a dark base, two quadrant plates with a tick scale (minor every 0.1, detents coloured, the orange launch
   mark) and STOP / SLOW / HALF / FULL labels, the arm and the grip (`ShipModule/GameResources/Throttle/` marks);
   `ShipThrottleDisplay` tilts the handle from `StopAngle` to `FullAngle`: the holder's own hand at once, others the
-  synced value eased over `RemoteSmoothSeconds`. The hover tooltip (`ShipThrottleTooltipProvider` in TooltipModule)
-  names the mode and percent and, at a station, how to take off or why the ship cannot.
+  synced value eased over `RemoteSmoothSeconds`. At a station its hint
+  (`ShipThrottleHintProvider`) says how to take off or why the ship cannot.
 - **Debug:** the debug window's Ship → "Throttle = N" (`ShipThrottleDebugSystem` / `IShipThrottleDebug`, host) moves it
   as a push would; the loop tests launch through it.
 
@@ -207,6 +207,7 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
     over its floor after `MinDriftSecondsBeforeCapture`: a contract point's platform in the field (see ContractModule).
   - **On the ground** (no ship: the lobby; or the ship standing at a station): the safe space is any `OverboardArea`
     or the standing ship's volume. An `OverboardArea` is a list of floor colliders, its space their live bounds
+    (its `Gravity Space`, a box where every point counts as over a floor, is for closed places such as a mini-game's level)
     widened the same way (`ShipOverboardRule.IsInArea`), so it follows a moving platform, and an optional return
     point. Placed on the lobby's floors in `LobbyScene` (return point: the lobby's `SpawnPoint`), on `TestPlatform`
     (MovingPlatformModule) and on `StationPad` (no return point). Lobby areas register in a
@@ -215,7 +216,7 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
     or the standing ship's deck again (inside its bounds, above its top: `IsOverFloor`, `IsOverShipDeck`; beside or
     under it the gravity would pull the player off again) after `MinDriftSecondsBeforeCapture` the drift ends and it
     falls back onto the floor; past `AreaMaxDistanceMeters`
-    (100 m from the nearest area) or `AreaMaxDriftSeconds` (60 s) it is put back (`IPlayerBodyPlacement.ServerPlace`)
+    (900 m from the nearest area since 2026-12-19, was 220: the dive's two platforms are 1.6 km apart) or `AreaMaxDriftSeconds` (0: no time limit, since 2026-12-18 for the dive field, was 60 s) it is put back (`IPlayerBodyPlacement.ServerPlace`)
     at the nearest area's return point, else on the standing ship's deck spawn point; no death. **Temporarily off in
     the lobby (2026-11-27):** past the limit nothing happens when an area with a return point is found, so a player
     blown far away there keeps drifting; the stations' deck return still works (`ShipOverboardSystem.ReturnToArea`).
@@ -223,18 +224,35 @@ in open space. Code in `Scripts/Overboard/`, numbers in `ShipOverboardConfigurat
   (`IMovableBody.SetWeightless`), the movement neither walks nor jumps; where the body is simulated for real (the
   owner, the server for an AI body) the speed fades to a slow drift, while a copy keeps the velocity its packets
   bring (since 2026-12-03: a copy fading on its own between packets shook in a fast flight), the owner's
-  move keys push it along the view (not while it lies limp in a knockdown, since 2026-11-27: then it only drifts; 3 m/s² up to 4 m/s, times this peer's `DriftPushScaleModel.Scale`: the debug window's Player → "Drift speed"
-  slider, x1..x10, starts at x10 since 2026-11-28, `Debug/ShipOverboardDebugSystem`); the ragdoll turns smoothly to fly head first (PlayerBodyModule). The fall kill
+  move keys push it weakly, 2 m/s² up to 2 m/s along the view (`Move Keys Push` in `ShipOverboardConfiguration_Default`, off on 2026-12-20,
+  on again since 2026-12-21; the rope and the backpack are the ways to fly fast). They turn it much more than they push it, as in the old
+  fast flight: the pose turns by the flight a push 15 times stronger would give (`Move Keys Turn Scale`, `CharacterDriftKeysTurn`; not on
+  the rope's flight to a rock; another player's copy has the keys only flat, so it does not see the turn up or down). The debug window's Flight → "Fly with the move keys" checkbox (`Debug/ShipOverboardDebugSystem`, off at the start, this
+  peer only) makes that push 10 times stronger in the editor and development builds (not while it lies limp in a knockdown); the ragdoll turns smoothly to fly head first (PlayerBodyModule), the more the faster it flies: upright below `Head First Min Speed` 0.3 m/s, fully head first from `Head First Full Speed` 6 m/s (since 2026-12-19; before, fully head first from 0.3 m/s and a slower body kept its turn, so a slow flight swapping sides swung the body half a turn over). The fall kill
   skips a drifter (`IShipOverboardQuery`). Ends also on death (`ShipRunRiderService.ServerReleaseRider`). Not restored
   on a rejoin.
+- **A body with `OverboardDriftBody` that is switched off is gone** (`OverboardDriftBody.IsGone`, since 2026-12-30): the dive's rocks wait like that to be used again.
 - **Loose items drift too** (`ShipOverboardItemSystem`, server, every 0.2 s, rule `ShipOverboardRule.DecideItem`, since
-  2026-11-27): a grabbable item nobody holds and the server's physics moves (not held, not pinned deck cargo, not
+  2026-11-27): a grabbable item nobody holds, or since 2026-12-13 a loose body that is no item marked with
+  `OverboardDriftBody` (the dive's asteroids and crystals; one spawned out in space drifts at once through `ILooseBodyDrift`), and the server's physics moves (not held, not pinned deck cargo, not
   installed: not kinematic) that is outside every safe space (the ship's volume, in flight or standing, and any
-  `OverboardArea`) loses its gravity and gets `ItemDriftLinearDamping` / `ItemDriftAngularDamping` (1.2 / 0.4; linear was 0.6 until 2026-11-27, now as fast as a player's drift fade), so its
+  `OverboardArea`) loses its gravity and gets `ItemDriftLinearDamping` / `ItemDriftAngularDamping` (1.2 / 0.4; linear was 0.6 until 2026-11-27, now as fast as a player's drift fade; since 2026-12-15 an
+  `OverboardDriftBody` whose owner set its own damping, `SetDriftDamping`, gets that instead: a dive rock's size class), so its
   speed fades to a slow drift; one thrown off the flying ship hangs where it was and falls behind. Right over a floor or
   the deck again after `MinDriftSecondsBeforeCapture` it gets its gravity and damping back; farther than
-  `ItemMaxDistanceMeters` (100 m) from the ship and every area it is removed (`NetworkServer.Destroy`, also a scene
+  `ItemMaxDistanceMeters` (900 m since 2026-12-19 for the dive's path of rocks, was 220, 100 until 2026-12-18) from the ship and every area it is removed (`NetworkServer.Destroy`, also a scene
   item such as the lobby's weapons, and the helm if it is thrown away). Nothing synced: clients see it by its network body.
+- **Rocks far from the platforms are not checked** (since 2026-12-21; before, all 278 rocks asked all 104 floors of the dive's two
+  platforms every 0.2 s, about 30 ms in one frame). An area's `OverboardBodyZone` (a trigger ball on a child on the Ignore Raycast
+  layer, sized on start from the floors, `OverboardBodyZoneShape`) knows the marked bodies (`OverboardDriftBody`) near it; one that drifts
+  outside every zone (`FarDriftBodies`) is checked only every `Far Body Check Seconds` 10 s (its removal past the max distance). Items
+  (grabbables) are always checked: one may be let go of out in space. With a ship, or with an area that has no zone, every body is
+  checked as before: **a new platform in `DiveScene` needs a zone**. Zones stand on both platforms of `DiveScene`; the lobby, the stations and the
+  points have no marked bodies and no zones.
+- **One check asks less** (since 2026-12-22): the floors' bounds are read from the colliders once a frame or physics step
+  (`OverboardFloorBounds`), and a body is asked only what the rule needs (a drifting one whether it is over a floor, any other
+  whether it left the safe spaces; the distance only for one outside every zone). With 5 000 rocks in the dive a check went from 15.7 to
+  about 4.4 ms, still in one frame every 0.2 s.
 - Not done yet: the "man overboard" sonar contact.
 
 ## The station pad's ground

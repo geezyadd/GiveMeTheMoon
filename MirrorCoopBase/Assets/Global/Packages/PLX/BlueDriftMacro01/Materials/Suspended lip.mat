@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Suspended lip
+  m_Shader: {fileID: 4800000, guid: 5e051cccd9c7b71498c096cdaedd3424, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Density: 0.04827073
+    - _Detail: 1
+    - _Haze: 1
+    m_Colors:
+    - _Cold: {r: 0.63, g: 0.56, b: 1.48, a: 0}
+    - _Layer: {r: 0.91, g: 1.05, b: 0, a: 0}
+    - _Slate: {r: 12.032, g: 52.64, b: -2.2, a: 0.49}
+    - _Warm: {r: 1.32, g: 1.46, b: 0.57, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

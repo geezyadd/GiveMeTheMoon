@@ -53,6 +53,13 @@ namespace Features.PlayerLifeModule.Scripts.Generated {
             AssignState(state);
         }
 
+        [Server]
+        public void ServerSetIsFainted(bool value) {
+            PlayerLifeState state = _state;
+            state.IsFainted = value;
+            AssignState(state);
+        }
+
         public PlayerLifeState State => _state;
 
         [Server]
@@ -71,6 +78,7 @@ namespace Features.PlayerLifeModule.Scripts.Generated {
             state.Health = Bound.Health;
             state.MaxHealth = Bound.MaxHealth;
             state.LastDamageType = Bound.LastDamageType;
+            state.IsFainted = Bound.IsFainted;
             _state = state;
         }
 

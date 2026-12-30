@@ -1,0 +1,32 @@
+{
+    "name": "Features.DiveTutorialModule",
+    "rootNamespace": "Features.DiveTutorialModule",
+    "references": [
+        "Features.DiveModule",
+        "Features.CutsceneModule",
+        "Features.GrappleModule",
+        "Features.HintModule",
+        "Features.HintModule.Contracts",
+        "Features.MvpModule",
+        "Unity.TextMeshPro",
+        "Features.CameraModule",
+        "Features.CameraModule.Contracts",
+        "Features.CharacterMovableModule",
+        "Features.PlayerLifeModule",
+        "Features.ShipModule",
+        "Features.UpgradeModule",
+        "NetworkModelModule",
+        "Game.Connection",
+        "Mirror",
+        "Zenject"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

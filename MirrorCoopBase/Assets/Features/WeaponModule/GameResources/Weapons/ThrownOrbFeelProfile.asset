@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 381258ecf36952741bb9ce75fe56e051, type: 3}
+  m_Name: ThrownOrbFeelProfile
+  m_EditorClassIdentifier: 
+  _barrelSpinDegreesPerSecond: 0
+  _muzzleFlashColor: {r: 1, g: 1, b: 1, a: 1}
+  _muzzleFlashSize: 0
+  _muzzleFlashFlicker: 0
+  _muzzleFlashSeconds: 0
+  _muzzleLightIntensity: 0
+  _muzzleLightRange: 0
+  _casingPoolSize: 0
+  _casingLifetimeSeconds: 0
+  _casingFadeSeconds: 0
+  _casingEjectDirection: {x: 0, y: 0, z: 0}
+  _casingEjectSpeed: 0
+  _casingEjectSpeedVariation: 0
+  _casingEjectSpreadDegrees: 0
+  _casingSpinDegreesPerSecond: 0
+  _casingSpinMinShare: 0
+  _casingSpinMaxShare: 0
+  _casingBounciness: 0
+  _casingFloorFriction: 0
+  _casingRestSpeed: 0
+  _casingRestHeight: 0
+  _casingPileJitter: 0
+  _recoilPositionNoiseMeters: 0
+  _recoilRotationNoiseDegrees: 0
+  _recoilNoiseFrequency: 0
+  _recoilSettleSeconds: 0
+  _recoilKickMeters: 0
+  _recoilKickDegrees: 0
+  _fireShake: {fileID: 0}
+  _nearImpactShake: {fileID: 0}
+  _nearImpactDistanceMeters: 0
+  _shotShake: {fileID: 0}
+  _tracerEveryNthShot: 1
+  _tracerSpeedMetersPerSecond: 0
+  _tracerWidthMeters: 0
+  _tracerLengthMeters: 0
+  _tracerPoolSize: 0
+  _impactEffect: {fileID: 0}
+  _impactEffectScale: 1
+  _impactSparkCount: 0
+  _impactSparkSpeed: 0
+  _impactDebrisCount: 0
+  _impactDebrisSpeed: 0
+  _impactSprayLean: 0
+  _impactMinSpeedShare: 0
+  _impactDustDriftSpeed: 0
+  _impactDustSizeMeters: 0
+  _impactFlashSizeMeters: 0
+  _impactFlashSeconds: 0
+  _impactFlashMinSizeShare: 0
+  _targetFlashSeconds: 0
+  _shotSound:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
+  _impactSound:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 
+  _firingLoopSound:
+    Guid:
+      Data1: 0
+      Data2: 0
+      Data3: 0
+      Data4: 0
+    Path: 

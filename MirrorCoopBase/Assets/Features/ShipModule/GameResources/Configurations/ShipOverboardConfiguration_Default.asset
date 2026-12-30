@@ -15,21 +15,28 @@ MonoBehaviour:
   _drift:
     _dampingPerSecond: 1.2
     _driftSpeedMetersPerSecond: 0.6
-    _pushAcceleration: 3
-    _maxPushSpeedMetersPerSecond: 4
+    _moveKeysPush: 1
+    _pushAcceleration: 2
+    _maxPushSpeedMetersPerSecond: 2
+    _moveKeysTurnScale: 15
+    _pushTurnPerSecond: 4
     _headFirstTurnPerSecond: 2
     _headFirstMinSpeedMetersPerSecond: 0.3
+    _headFirstFullSpeedMetersPerSecond: 6
   _volumeEdgeMeters: 2.5
   _volumeMinHeightMeters: -1.5
   _volumeMaxHeightMeters: 8
   _minDriftSecondsBeforeCapture: 1
   _boardLikePlatform: 1
+  _catchKeptSpeedMeters: 6
   _catchSlideDeceleration: 8
   _catchSlideMaxSeconds: 1
   _maxDistanceMeters: 400
   _maxDriftSeconds: 240
-  _areaMaxDistanceMeters: 100
-  _areaMaxDriftSeconds: 60
+  _areaMaxDistanceMeters: 900
+  _areaMaxDriftSeconds: 0
   _itemDriftLinearDamping: 1.2
   _itemDriftAngularDamping: 0.4
-  _itemMaxDistanceMeters: 100
+  _itemMaxDistanceMeters: 900
+  _farBodyCheckSeconds: 10
+  _bodyZoneMarginMeters: 5

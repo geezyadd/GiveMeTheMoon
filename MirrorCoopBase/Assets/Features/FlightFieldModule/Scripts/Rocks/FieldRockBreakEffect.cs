@@ -12,10 +12,13 @@ namespace Features.FlightFieldModule.Scripts.Rocks {
 
         public bool IsPlaying => gameObject.activeSelf;
 
-        public void Play(Vector3 position, float diameter, Material rockMaterial) {
+        public void Play(Vector3 position, float diameter, Material rockMaterial, bool withDust) {
             transform.SetPositionAndRotation(position, Quaternion.identity);
             transform.localScale = Vector3.one * diameter;
             _chunkRenderer.sharedMaterial = rockMaterial;
+            // The root system is the dust; a pooled effect may have played the other way before.
+            ParticleSystem.EmissionModule dust = _particles.emission;
+            dust.enabled = withDust;
             gameObject.SetActive(true);
             _particles.Play(true);
         }

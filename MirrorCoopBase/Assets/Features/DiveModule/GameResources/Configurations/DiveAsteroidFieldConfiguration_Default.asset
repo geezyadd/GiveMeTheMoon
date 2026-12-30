@@ -1,0 +1,836 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 631214d33420ef04fa449f619c5b6847, type: 3}
+  m_Name: DiveAsteroidFieldConfiguration_Default
+  m_EditorClassIdentifier: 
+  _seed: 171
+  _innerRadius: 20
+  _outerRadius: 450
+  _isEvenFill: 0
+  _places:
+    _isOn: 1
+    _isNewEveryRun: 1
+    _emptySpace: {x: 24, y: 40}
+    _greyShare: 1
+    _nearRocks:
+    - _className: Riviera fridge
+      _count: {x: 12, y: 12}
+    - _className: Grove fridge
+      _count: {x: 12, y: 12}
+    - _className: Short rail
+      _count: {x: 8, y: 8}
+    - _className: Long rail
+      _count: {x: 9, y: 9}
+    - _className: Trestle
+      _count: {x: 8, y: 8}
+    - _className: Cone
+      _count: {x: 6, y: 6}
+    - _className: No falling sign
+      _count: {x: 6, y: 6}
+    - _className: Road ends sign
+      _count: {x: 6, y: 6}
+    - _className: Falling rocks sign
+      _count: {x: 6, y: 6}
+    - _className: Parking sign
+      _count: {x: 6, y: 6}
+    - _className: School bus
+      _count: {x: 8, y: 8}
+    - _className: Ice cream van
+      _count: {x: 8, y: 8}
+    - _className: Camper
+      _count: {x: 8, y: 8}
+    - _className: Speedboat
+      _count: {x: 8, y: 8}
+    - _className: Tugboat
+      _count: {x: 8, y: 8}
+    - _className: Submarine
+      _count: {x: 8, y: 8}
+    - _className: Winston armchair
+      _count: {x: 10, y: 10}
+    - _className: Malibu armchair
+      _count: {x: 10, y: 10}
+    - _className: Sunday armchair
+      _count: {x: 10, y: 10}
+    - _className: Moonlight television
+      _count: {x: 10, y: 10}
+    - _className: Picnic television
+      _count: {x: 10, y: 10}
+    - _className: Ambassador television
+      _count: {x: 10, y: 10}
+    _nearDistance: {x: 26, y: 120}
+    _islandCount: 4
+    _islandDistance: {x: 140, y: 380}
+    _islandRadius: 24
+  _chainCount: 4
+  _chainMaxHeight: 0.75
+  _chainSpread: {x: 1.5, y: 4}
+  _chainSpiralAngle: 65
+  _chainSpiralOpening: 0.25
+  _chainGap: {x: 5, y: 0.6}
+  _chainStrayShare: 0
+  _minGap: 5
+  _healthPerMeter: 30
+  _brokenTint: {r: 1, g: 1, b: 1, a: 1}
+  _unbreakableColor: {r: 0.32, g: 0.33, b: 0.37, a: 1}
+  _maxCracks: 6
+  _crackMergeShare: 0.3
+  _crackFullDamageShare: 0.8
+  _crackLeastGrowth: 0.25
+  _crackArmShare: 1.2
+  _crackStepShare: 0.06
+  _crackWidthPerMeter: 0.03
+  _crackLift: 0.01
+  _glowStartDamage: 0.15
+  _crackGlowColor: {r: 0.5, g: 4, b: 0.9, a: 1}
+  _shaftIntensity: 0.55
+  _shaftLengthShare: 0.6
+  _shaftWidthShare: 0.06
+  _shaftSpacingShare: 0.1
+  _shaftSinkShare: 0.03
+  _shaftFlySeconds: 0.35
+  _innerLightColor: {r: 0.35, g: 1, b: 0.5, a: 1}
+  _innerLightIntensity: 6
+  _innerLightRangePerMeter: 3
+  _glowFlickerDamage: 0.75
+  _glowFlickerAmount: 0.35
+  _glowFlickerSpeed: 14
+  _veinEmission: {x: 2.3, y: 4.8}
+  _crystalEmission: {x: 2.6, y: 5.4}
+  _crystalGlowLightColor: {r: 0.5, g: 1, b: 0.1, a: 1}
+  _glowReferenceSize: 3
+  _glowSizeFalloff: 0.44
+  _cracksJump: 0
+  _rockCrackJumps: 6
+  _veinCrackJumps: 5
+  _crackJumpUnevenness: 0.6
+  _crackJumpRush: 0.75
+  _crackJumpFlash: 1
+  _crackJumpFlashSeconds: 0.25
+  _pushedDriftDamping: 1.2
+  _breakFlash: {fileID: 11400000, guid: 48b8232b5f1530449a406dbaba6d1ed2, type: 2}
+  _breakFlashScalePerMeter: 0.3
+  _breakSparks: {fileID: 11400000, guid: 8b2dc44c1bb557e48b375ad7d0803e44, type: 2}
+  _breakSparksScalePerMeter: 1.6
+  _shineSound:
+    Guid:
+      Data1: -1790141303
+      Data2: 1119078167
+      Data3: 244344206
+      Data4: -218105364
+    Path: event:/Gameplay/Sfx/Rock/rock_shine
+  _shineFullVolumeSize: 13.5
+  _shineLeastVolume: 0.25
+  _breakSound:
+    Guid:
+      Data1: -1059925349
+      Data2: 1147996994
+      Data3: 1600302515
+      Data4: 215065997
+    Path: event:/Gameplay/Sfx/Rock/rock_break
+  _breakShake: {fileID: 11400000, guid: 2b819a2f1f04473ba7c5861dcb1e1316, type: 2}
+  _breakReachPerMeter: 3
+  _breakReferenceSize: 2
+  _breakRecoilSpeed: 4
+  _breakKickDegrees: 2.5
+  _breakKickSeconds: 0.35
+  _breakHitStopSeconds: 0
+  _idleSpinDegreesPerSecond: {x: 4, y: 12}
+  _idleSpinRecovery: 80
+  _sleepDistance: 60
+  _sleepDistancePerMeter: 4
+  _restDistance: 120
+  _restDistancePerMeter: 8.5
+  _restSpeed: 0.1
+  _restCheckSeconds: 0.25
+  _farRockChangesPerFrame: 4
+  _farRocksSentPerFrame: 100
+  _farRockMostFog: 0.8
+  _farRockVanishStart: 1.35
+  _aimWakeDistance: 320
+  _aimWakeDegrees: 3
+  _aimWakeCount: 3
+  _aimWakeSeconds: 0.1
+  _shardSpeed: 3
+  _shardOverlap: 0.3
+  _shardPushApartSpeed: 4
+  _maxShardShare: 0.7
+  _pocketUpgrade: {fileID: 11400000, guid: edaadd35362d9cf468d9a281909cce04, type: 2}
+  _crystalSpeed: 6
+  _crystalSpeedPerMeter: 0.8
+  _crystalSlowdownSeconds: 0.35
+  _crystalHoldSeconds: 0.7
+  _crystalGapSeconds: 0.13
+  _crystalFlySeconds: 0.7
+  _crystalFlySecondsPerMeter: 0.015
+  _crystalMaxFlySeconds: 2
+  _crystalSpinDegreesPerSecond: 360
+  _crystalBounceStretch: 0.6
+  _crystalBouncesPerSecond: 3
+  _crystalBounceSettleSeconds: 0.4
+  _crystalGlowPeak: 6
+  _extraRocks: 10000
+  _isCollectFlashOn: 0
+  _collectFlashColor: {r: 0.6, g: 1.1, b: 0.05, a: 1}
+  _collectFlashSeconds: 0.2
+  _collectKickDegrees: 1.2
+  _collectKickSeconds: 0.18
+  _collectSound:
+    Guid:
+      Data1: -2070550578
+      Data2: 1268253592
+      Data3: -1968597847
+      Data4: -432145160
+    Path: event:/Gameplay/Sfx/Gems/green_gem_earn
+  _collectPitchStepSemitones: 0
+  _collectPitchMaxSemitones: 12
+  _collectPitchResetSeconds: 2
+  _ricochetReach: 30
+  _ricochetDamageShare: 0.7
+  _ricochetSecondsBetween: 0.3
+  _sizeClasses:
+  - _name: Small
+    _count: 90
+    _minSize: 1.5
+    _maxSize: 2.5
+    _distanceShare: {x: 0, y: 1}
+    _isInChains: 0
+    _mass: 240
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 15
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Medium
+    _count: 90
+    _minSize: 2.5
+    _maxSize: 3.5
+    _distanceShare: {x: 0.05, y: 0.95}
+    _isInChains: 1
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 30
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Large
+    _count: 0
+    _minSize: 5
+    _maxSize: 7
+    _distanceShare: {x: 0.6, y: 1}
+    _isInChains: 0
+    _mass: 6500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 45
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 0
+  - _name: Crystal T0
+    _count: 60
+    _minSize: 2.8
+    _maxSize: 3.15
+    _distanceShare: {x: 0, y: 0.07}
+    _isInChains: 1
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 30
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 2
+    _crystalLength: {x: 0.45, y: 0.65}
+    _crystalPrice: 1
+    _veinCount: 0
+    _experience: 1
+    _isUnbreakable: 0
+  - _name: Crystal T1
+    _count: 70
+    _minSize: 4.75
+    _maxSize: 5.3
+    _distanceShare: {x: 0.02, y: 0.15}
+    _isInChains: 1
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 240
+    _healthWithoutVeins: 120
+    _shardClassName: Crystal T0
+    _shardCount: 2
+    _crystalCount: 6
+    _crystalLength: {x: 0.5, y: 0.75}
+    _crystalPrice: 1
+    _veinCount: 1
+    _veinHealth: 120
+    _veinDamage: 240
+    _experience: 4
+    _isUnbreakable: 0
+  - _name: Crystal T2
+    _count: 110
+    _minSize: 8
+    _maxSize: 9
+    _distanceShare: {x: 0.09, y: 0.28}
+    _isInChains: 1
+    _mass: 6500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 1000
+    _healthWithoutVeins: 480
+    _shardClassName: Crystal T1
+    _shardCount: 2
+    _crystalCount: 15
+    _crystalLength: {x: 0.6, y: 1}
+    _crystalPrice: 1
+    _veinCount: 2
+    _veinHealth: 240
+    _veinDamage: 500
+    _experience: 10
+    _isUnbreakable: 0
+  - _name: Crystal T3
+    _count: 95
+    _minSize: 13.6
+    _maxSize: 15.2
+    _distanceShare: {x: 0.28, y: 0.53}
+    _isInChains: 1
+    _mass: 20000
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 2400
+    _healthWithoutVeins: 1050
+    _shardClassName: Crystal T2
+    _shardCount: 2
+    _crystalCount: 30
+    _crystalLength: {x: 0.75, y: 1.25}
+    _crystalPrice: 1
+    _veinCount: 3
+    _veinHealth: 350
+    _veinDamage: 830
+    _experience: 30
+    _isUnbreakable: 0
+  - _name: Crystal T4
+    _count: 55
+    _minSize: 23
+    _maxSize: 25.6
+    _distanceShare: {x: 0.53, y: 0.77}
+    _isInChains: 1
+    _mass: 65000
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 4000
+    _healthWithoutVeins: 2400
+    _shardClassName: Crystal T3
+    _shardCount: 2
+    _crystalCount: 50
+    _crystalLength: {x: 1, y: 1.75}
+    _crystalPrice: 1
+    _veinCount: 4
+    _veinHealth: 600
+    _veinDamage: 1000
+    _experience: 80
+    _isUnbreakable: 0
+  - _name: Crystal T5
+    _count: 25
+    _minSize: 39
+    _maxSize: 43
+    _distanceShare: {x: 0.77, y: 1}
+    _isInChains: 1
+    _mass: 200000
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 7000
+    _healthWithoutVeins: 3750
+    _shardClassName: Crystal T4
+    _shardCount: 2
+    _crystalCount: 8
+    _crystalLength: {x: 1.3, y: 2.2}
+    _crystalPrice: 1
+    _veinCount: 5
+    _veinHealth: 750
+    _veinDamage: 1400
+    _experience: 200
+    _isUnbreakable: 0
+  - _name: Crystal Seed
+    _count: 330
+    _minSize: 1.65
+    _maxSize: 1.87
+    _distanceShare: {x: 0.1, y: 1}
+    _isInChains: 0
+    _mass: 240
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 30
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 2
+    _crystalLength: {x: 0.4, y: 0.55}
+    _crystalPrice: 1
+    _veinCount: 0
+    _experience: 1
+    _isUnbreakable: 0
+  - _name: Anchor
+    _count: 258
+    _minSize: 3.5
+    _maxSize: 6
+    _distanceShare: {x: 0.08, y: 1}
+    _isInChains: 0
+    _mass: 200000
+    _driftLinearDamping: 5
+    _driftAngularDamping: 10
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Riviera fridge
+    _count: 34
+    _minSize: 2.7808
+    _maxSize: 2.7808
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 1500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 1.5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Grove fridge
+    _count: 34
+    _minSize: 3.2613
+    _maxSize: 3.2613
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 1500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 1.5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Short rail
+    _count: 22
+    _minSize: 6.0544
+    _maxSize: 6.0544
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 2500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Long rail
+    _count: 26
+    _minSize: 9.1168
+    _maxSize: 9.1168
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 3500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Trestle
+    _count: 24
+    _minSize: 2.7878
+    _maxSize: 2.7878
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Cone
+    _count: 16
+    _minSize: 0.8958
+    _maxSize: 0.8958
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 500
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: No falling sign
+    _count: 18
+    _minSize: 1.3974
+    _maxSize: 1.3974
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Road ends sign
+    _count: 18
+    _minSize: 1.9184
+    _maxSize: 1.9184
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Falling rocks sign
+    _count: 18
+    _minSize: 1.9184
+    _maxSize: 1.9184
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Parking sign
+    _count: 18
+    _minSize: 1.3728
+    _maxSize: 1.3728
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: School bus
+    _count: 20
+    _minSize: 14.527
+    _maxSize: 14.527
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 20000
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Ice cream van
+    _count: 24
+    _minSize: 8.36
+    _maxSize: 8.36
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 12000
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Camper
+    _count: 22
+    _minSize: 11.3362
+    _maxSize: 11.3362
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 16000
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Speedboat
+    _count: 24
+    _minSize: 9.944
+    _maxSize: 9.944
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 8000
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Tugboat
+    _count: 16
+    _minSize: 13.2352
+    _maxSize: 13.2352
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 30000
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Submarine
+    _count: 24
+    _minSize: 6.776
+    _maxSize: 6.776
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 9000
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Winston armchair
+    _count: 16
+    _minSize: 2.0592
+    _maxSize: 2.0592
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 900
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Malibu armchair
+    _count: 16
+    _minSize: 1.7917
+    _maxSize: 1.7917
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 900
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Sunday armchair
+    _count: 16
+    _minSize: 2.2035
+    _maxSize: 2.2035
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 900
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Moonlight television
+    _count: 16
+    _minSize: 1.7723
+    _maxSize: 1.7723
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Picnic television
+    _count: 16
+    _minSize: 1.1634
+    _maxSize: 1.1634
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1
+  - _name: Ambassador television
+    _count: 16
+    _minSize: 1.6192
+    _maxSize: 1.6192
+    _distanceShare: {x: 0.03, y: 0.75}
+    _isInChains: 0
+    _mass: 800
+    _driftLinearDamping: 1.2
+    _driftAngularDamping: 5
+    _health: 0
+    _healthWithoutVeins: 0
+    _shardClassName: 
+    _shardCount: 0
+    _crystalCount: 0
+    _crystalLength: {x: 0, y: 0}
+    _crystalPrice: 0
+    _veinCount: 0
+    _experience: 0
+    _isUnbreakable: 1

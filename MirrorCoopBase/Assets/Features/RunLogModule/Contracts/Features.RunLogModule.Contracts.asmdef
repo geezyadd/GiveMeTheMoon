@@ -1,0 +1,17 @@
+{
+    "name": "Features.RunLogModule.Contracts",
+    "rootNamespace": "Features.RunLogModule.Contracts",
+    "references": [
+        "Mirror",
+        "NetworkModelModule"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

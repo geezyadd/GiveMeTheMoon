@@ -115,7 +115,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SelectSlot1",
+                    "name": "Ability1",
                     "type": "Button",
                     "id": "e1d0438e-11ef-4b92-9b69-1195db529632",
                     "expectedControlType": "Button",
@@ -124,7 +124,7 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SelectSlot2",
+                    "name": "Ability2",
                     "type": "Button",
                     "id": "d629c03d-ed48-410b-ae6d-964365d0c68d",
                     "expectedControlType": "Button",
@@ -133,18 +133,9 @@
                     "initialStateCheck": false
                 },
                 {
-                    "name": "SelectSlot3",
+                    "name": "Ability3",
                     "type": "Button",
                     "id": "b6305e95-f8dd-4577-a261-786ffe74da7b",
-                    "expectedControlType": "Button",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false
-                },
-                {
-                    "name": "SelectSlot4",
-                    "type": "Button",
-                    "id": "6b77decb-4e6a-4b78-8454-d21e27155e10",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -395,44 +386,33 @@
                 {
                     "name": "",
                     "id": "a6587de4-a687-45bb-af01-c62be99ae8ac",
-                    "path": "<Keyboard>/1",
+                    "path": "<Keyboard>/z",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard and Mouse",
-                    "action": "SelectSlot1",
+                    "action": "Ability1",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
                     "id": "8575429a-ea8a-4d52-bad6-8f5523f626a8",
-                    "path": "<Keyboard>/2",
+                    "path": "<Keyboard>/x",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard and Mouse",
-                    "action": "SelectSlot2",
+                    "action": "Ability2",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
                     "id": "8871cba5-69b2-4048-9779-4385245e35b0",
-                    "path": "<Keyboard>/3",
+                    "path": "<Keyboard>/c",
                     "interactions": "",
                     "processors": "",
                     "groups": "Keyboard and Mouse",
-                    "action": "SelectSlot3",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "e751f9ad-044d-4c67-94b4-1f494580b10f",
-                    "path": "<Keyboard>/4",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard and Mouse",
-                    "action": "SelectSlot4",
+                    "action": "Ability3",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

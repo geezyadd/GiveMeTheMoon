@@ -5,7 +5,7 @@
 			<value>Stars</value>
 		</property>
 		<relationship name="folder">
-			<destination>{6ce13a25-3ec0-4e2f-9bd5-2879f58679be}</destination>
+			<destination>{143014d9-30a4-40f5-8348-e7a5587c1944}</destination>
 		</relationship>
 	</object>
 </objects>

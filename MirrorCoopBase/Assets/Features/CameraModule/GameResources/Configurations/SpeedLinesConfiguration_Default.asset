@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3428da476a4b1e64f87c605ef075c5f9, type: 3}
+  m_Name: SpeedLinesConfiguration_Default
+  m_EditorClassIdentifier: 
+  _prefab: {fileID: 8151373920618537208, guid: b2cbc653e55e7804585656ed4b961fe1, type: 3}
+  _startSpeed: 10
+  _fullSpeed: 30
+  _linesPerSecond: 90
+  _opacity: 0.35
+  _aheadMeters: {x: 6, y: 22}
+  _sideMeters: {x: 2.5, y: 7}
+  _backSpeedShare: 0.6
+  _lifetime: 0.45
+  _width: 0.025

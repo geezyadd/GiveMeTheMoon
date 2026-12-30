@@ -1,0 +1,31 @@
+{
+    "name": "Features.BackpackFlightModule",
+    "rootNamespace": "Features.BackpackFlightModule",
+    "references": [
+        "Mirror",
+        "Zenject",
+        "Features.CharacterMovableModule",
+        "Features.CameraModule.Contracts",
+        "Features.GrappleModule",
+        "Features.HintModule.Contracts",
+        "Features.HudStyleModule",
+        "Features.MvpModule",
+        "Features.OxygenModule",
+        "Features.PlayerAnimationModule",
+        "Features.PlayerLifeModule",
+        "Features.RunLogModule.Contracts",
+        "Features.UpgradeModule",
+        "NetworkModelModule",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

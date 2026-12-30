@@ -1,0 +1,25 @@
+{
+    "name": "Features.CompassModule",
+    "rootNamespace": "Features.CompassModule",
+    "references": [
+        "Features.CameraModule",
+        "Features.CharacterMovableModule",
+        "Features.DiveModule",
+        "Features.MvpModule",
+        "Features.OxygenModule",
+        "Features.PlayerLifeModule",
+        "Mirror",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Zenject"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

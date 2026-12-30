@@ -1,0 +1,113 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c9568404b3e2764cba64b0b7fddc4ad, type: 3}
+  m_Name: GrappleConfiguration_Default
+  m_EditorClassIdentifier: 
+  _reachUpgrade: {fileID: 11400000, guid: 9f9dc20a6dff7374e84e15e4e3f19a36, type: 2}
+  _reachServerSlack: 10
+  _aimMask:
+    serializedVersion: 2
+    m_Bits: 499
+  _aimAssistRadius: 0.8
+  _aimAssistMaxDegrees: 5
+  _crewmateAimMask:
+    serializedVersion: 2
+    m_Bits: 512
+  _crewmateLimbReach: 2
+  _launchMinDistance: 5
+  _launchHopHeight: 2.4
+  _launchHopBraking: 16
+  _launchPullLeadSeconds: 0.15
+  _rockHopOffHeight: 0
+  _vaultMaxStartHeight: 4
+  _vaultPushDistance: 1.5
+  _vaultPushSpeed: 16
+  _vaultEdgeClearance: 2.2
+  _vaultCrestHeight: 3
+  _vaultLandingInset: 3
+  _vaultCrestSpeed: 13
+  _vaultBraking: 35
+  _vaultTurnAcceleration: 120
+  _vaultLandingSpeed: 9
+  _vaultCornerRadius: 3
+  _vaultLookAhead: 2.5
+  _missMaxLength: 130
+  _missFlySeconds: 0.18
+  _missHangSeconds: 0.12
+  _missBackSeconds: 0.25
+  _missSagShare: 0.12
+  _missMaxSag: 6
+  _missBackWave: 1.2
+  _linePoints: 16
+  _lineSagShare: 1
+  _lineMaxSag: 3
+  _lineSwayDegrees: 15
+  _lineSwaySpeed: 0.6
+  _lineThrowSagShare: 0.15
+  _lineThrowMaxSag: 4
+  _lineThrowSettleSeconds: 0.5
+  _lineFlySeconds: 0.18
+  _lineHookWave: 0.25
+  _lineSnapWavePerSag: 0.5
+  _lineMaxSnapWave: 0.5
+  _lineSnapMinSag: 0.2
+  _lineWaveSeconds: 0.3
+  _lineWaveFrequency: 9
+  _lineWaveBends: 3
+  _lineSnapKickDegrees: 0.8
+  _lineSnapKickSeconds: 0.2
+  _originHeight: 0.3
+  _minLength: 1.5
+  _reeledLength: 3
+  _reelSpeed: 25
+  _longestReelSeconds: 1.8
+  _stiffness: 40
+  _damping: 8
+  _maxAcceleration: 150
+  _targetTurnShare: 0.8
+  _targetMaxTurnDegreesPerSecond: 2
+  _plantHoldSeconds: 0
+  _jumpOffSpeed: 6
+  _landingKeepSeconds: 0.3
+  _landingKeepDistance: 2
+  _plantStandHeight: 1.2
+  _plantCollisionOffDistance: 0.6
+  _plantCollisionOffSpeed: 1.5
+  _plantStiffness: 80
+  _plantDamping: 14
+  _plantMaxAcceleration: 150
+  _plantApproachBraking: 20
+  _plantApproachEndSpeed: 30
+  _plantMaxBrake: 400
+  _plantTurnSeconds: 0.25
+  _rockFlipSeconds: 0.9
+  _rockFlipMinSeconds: 0.5
+  _rockHopMinSeconds: 0.15
+  _rockHopSeconds: 0.5
+  _rockLandDip: 0.5
+  _rockLandDipSeconds: 0.55
+  _rockHopTurnSeconds: 0.08
+  _rockHopSettleSeconds: 0.06
+  _poseEndBeforeFeetSeconds: 0.1
+  _poseInsteadOfRockFlipChance: 0.5
+  _rockLandSeconds: 0.5
+  _plantLandingTurnSeconds: 0.3
+  _plantPoseTurnSeconds: 0.1
+  _plantTurnsView: 0
+  _plantViewTurnSeconds: 0.6
+  _walkRopeStep: 1.5
+  _walkTurnsView: 0
+  _walkScreenFollowSeconds: 0.15
+  _walkSendSeconds: 0.1
+  _landingTouchDistance: 1
+  _landingNearDistance: 3
+  _landingServerDistance: 8

@@ -103,6 +103,14 @@ namespace Features.PlayerReplicaModule.Editor.Tests {
             Assert.IsTrue(IsDue(turned, START + SEND_INTERVAL * 1.01d));
         }
 
+        [Test]
+        public void WhenTheOwnerOnlyLooksUp_ThenThePacketGoesAtThePacketRate() {
+            _schedule.MarkSent(Standing, START);
+            var looked = new BodyStatePacket { LookPitch = -20 };
+
+            Assert.IsTrue(IsDue(looked, START + SEND_INTERVAL * 1.01d));
+        }
+
         private bool IsDue(in BodyStatePacket packet, double now) =>
             _schedule.IsDue(packet, now, SEND_INTERVAL, IDLE_INTERVAL, IDLE_SPEED);
     }

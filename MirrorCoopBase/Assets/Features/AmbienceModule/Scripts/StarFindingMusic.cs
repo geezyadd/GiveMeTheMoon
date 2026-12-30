@@ -18,12 +18,13 @@ namespace Features.AmbienceModule {
 
         // Moves both intensities by at most this much.
         public void Advance(bool isSearchOn, float maxDelta) =>
-            Advance(isSearchOn, isSearchOn, maxDelta);
+            Advance(isSearchOn, 0f, maxDelta);
 
-        // The same, with the mute also held by something else (other music of its own plays, the search's does not).
-        public void Advance(bool isSearchOn, bool isMuteOn, float maxDelta) {
-            Fade(_mute, isSearchOn || isMuteOn, maxDelta);
-            Fade(_music, isSearchOn, maxDelta);
+        // The same, with the mute also held by something else (other music of its own plays, the search's does not), fully
+        // at 1 or partly: the music is only quiet.
+        public void Advance(bool isSearchOn, float mute, float maxDelta) {
+            Fade(_mute, isSearchOn ? 1f : mute, maxDelta);
+            Fade(_music, isSearchOn ? 1f : 0f, maxDelta);
         }
 
         // Ends both without the cross-fade (leaving the session); the music with its event's own fade.
@@ -37,12 +38,12 @@ namespace Features.AmbienceModule {
             _mute.Dispose();
         }
 
-        private static void Fade(IntensityTrack track, bool isOn, float maxDelta) {
-            if (isOn)
+        private static void Fade(IntensityTrack track, float target, float maxDelta) {
+            if (target > 0f)
                 track.Start();
 
-            track.MoveIntensity(isOn ? 1f : 0f, maxDelta);
-            if (isOn == false && track.Intensity <= 0f)
+            track.MoveIntensity(target, maxDelta);
+            if (target <= 0f && track.Intensity <= 0f)
                 track.Stop();
         }
     }

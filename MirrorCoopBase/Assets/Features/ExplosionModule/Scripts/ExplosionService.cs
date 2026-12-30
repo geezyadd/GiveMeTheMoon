@@ -11,12 +11,14 @@ namespace Features.ExplosionModule {
         private readonly ExplosionConfiguration _configuration;
         private readonly ExplosionWaves _waves;
 
+        public event System.Action<Vector3, ExplosionPreset, uint> ServerExploded;
+
         public ExplosionService(ExplosionConfiguration configuration, ExplosionWaves waves) {
             _configuration = configuration;
             _waves = waves;
         }
 
-        public void ServerExplode(Vector3 center, ExplosionPreset preset, bool showsEffect = true) {
+        public void ServerExplode(Vector3 center, ExplosionPreset preset, bool showsEffect = true, uint ownerNetId = 0) {
             if (NetworkServer.active == false)
                 return;
 
@@ -29,6 +31,8 @@ namespace Features.ExplosionModule {
             NetworkServer.SendToAll(new ExplosionMessage { Center = center, PresetIndex = (byte)index, ShowsEffect = showsEffect });
             if (NetworkClient.active == false)
                 _waves.Start(center, preset, false);
+
+            ServerExploded?.Invoke(center, preset, ownerNetId);
         }
     }
 }

@@ -6,10 +6,10 @@ namespace Features.InventoryModule.Scripts {
         fileName = nameof(InventoryConfiguration) + "_Default",
         menuName = "Configurations/InventoryModule/" + nameof(InventoryConfiguration))]
     public sealed class InventoryConfiguration : ScriptableObject {
-        [Tooltip("How many slots a player has; the keys 1-4 select the first four, the mouse wheel cycles all.")]
-        [SerializeField, Min(1)] private int _slotCount = 4;
+        [Tooltip("How many items a player carries. One: the tool in the hand; there are no keys to pick a slot.")]
+        [SerializeField, Min(1)] private int _slotCount = 1;
 
-        [Tooltip("One slot of the HUD's inventory bar.")]
+        [Tooltip("The tile of a carried item on the HUD.")]
         [SerializeField] private InventorySlotView _slotViewPrefab;
 
         [Tooltip("Seconds the release button is held before the item in the hand is thrown; a shorter press drops it.")]
@@ -21,26 +21,14 @@ namespace Features.InventoryModule.Scripts {
         [Tooltip("Radius, m, the carried items scatter in around the player when everything drops (death, leaving).")]
         [SerializeField, Min(0f)] private float _dropScatterRadius = 0.4f;
 
-        [Tooltip("Scale of the selected slot in the HUD bar.")]
-        [SerializeField, Min(1f)] private float _selectedSlotScale = 1.15f;
-
-        [Tooltip("How fast, 1/s, a slot moves to its selected or idle look (20 = about 0.1 s).")]
-        [SerializeField, Min(0f)] private float _slotAnimationSpeed = 20f;
-
-        [Tooltip("How fast, 1/s, an item's icon fades in when it arrives in a slot.")]
+        [Tooltip("How fast, 1/s, an item's icon fades in when it is picked up.")]
         [SerializeField, Min(0f)] private float _iconFadeSpeed = 10f;
-
-        [Tooltip("Opacity of the selected slot's icon while its item is stowed (the hand is empty).")]
-        [SerializeField, Range(0f, 1f)] private float _stowedIconAlpha = 0.35f;
 
         public int SlotCount => _slotCount;
         public InventorySlotView SlotViewPrefab => _slotViewPrefab;
         public float ThrowHoldSeconds => _throwHoldSeconds;
         public float ThrowSpeed => _throwSpeed;
         public float DropScatterRadius => _dropScatterRadius;
-        public float SelectedSlotScale => _selectedSlotScale;
-        public float SlotAnimationSpeed => _slotAnimationSpeed;
         public float IconFadeSpeed => _iconFadeSpeed;
-        public float StowedIconAlpha => _stowedIconAlpha;
     }
 }

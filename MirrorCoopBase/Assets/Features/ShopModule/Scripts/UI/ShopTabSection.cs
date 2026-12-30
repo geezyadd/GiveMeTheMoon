@@ -3,6 +3,7 @@ namespace Features.ShopModule.Scripts.UI {
     public enum ShopTabSection {
         Items,
         Crew,
-        Sale
+        Sale,
+        Tree
     }
 }

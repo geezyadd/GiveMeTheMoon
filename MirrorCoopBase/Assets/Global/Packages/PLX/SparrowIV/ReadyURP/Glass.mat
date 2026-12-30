@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  m_ObjectHideFlags: 0
+  serializedVersion: 8
+  m_Name: Glass
+  m_Shader: {fileID: 4800000, guid: d65b843daca667834edc77fa8ae91bb5, type: 3}
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 0
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats:
+    - _Hue: 0.5
+    - _Saturation: 1
+    - _Value: 1
+    - _Glow: 1
+    - _Opacity: 0.145
+    m_Colors: []

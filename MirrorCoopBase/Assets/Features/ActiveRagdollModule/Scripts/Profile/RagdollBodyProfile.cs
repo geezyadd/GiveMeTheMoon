@@ -37,6 +37,12 @@ namespace Features.ActiveRagdollModule {
                  "a jump or a landing, while turning toward the look keeps its speed, since the pose turns too. 0: none. " +
                  "Read every physics step, so it can be tuned in Play mode.")]
         [SerializeField, Min(0f)] private float _rootSwingDamping;
+        [Tooltip("While the whole body is turned with its pose (a somersault): how fast it closes what it is behind, per second.")]
+        [SerializeField, Min(0f)] private float _wholeTurnClosePerSecond = 10f;
+        [Tooltip("The fastest it is turned then, radians per second.")]
+        [SerializeField, Min(0f)] private float _wholeTurnMaxSpin = 35f;
+        [Tooltip("How much of the missing spin it gets per physics step, 0 to 1. Less: softer, but later.")]
+        [SerializeField, Range(0f, 1f)] private float _wholeTurnShare = 0.4f;
         [Tooltip("The pose turns toward the wanted facing (a player's look) at most this fast, degrees per second, so a " +
                  "fast spin of the look does not whirl the body round and fling its legs out. 0: at once. Read every " +
                  "physics step, so it can be tuned in Play mode.")]
@@ -66,6 +72,9 @@ namespace Features.ActiveRagdollModule {
         public float PoseDamping => _poseDamping;
         public float PoseTorque => _poseTorque;
         public float RootSwingDamping => _rootSwingDamping;
+        public float WholeTurnClosePerSecond => _wholeTurnClosePerSecond;
+        public float WholeTurnMaxSpin => _wholeTurnMaxSpin;
+        public float WholeTurnShare => _wholeTurnShare;
         public float MaxFacingTurnDegreesPerSecond => _maxFacingTurnDegreesPerSecond;
         public RagdollStandSettings Stand => _stand;
         public float KnockdownRecoverSeconds => _knockdownRecoverSeconds;

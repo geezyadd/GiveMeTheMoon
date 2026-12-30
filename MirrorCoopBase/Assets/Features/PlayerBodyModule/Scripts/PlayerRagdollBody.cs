@@ -1,9 +1,12 @@
 using Features.ActiveRagdollModule;
 using Features.CameraModule.Scripts.Models;
+using Features.CameraModule.Scripts.Services;
 using Features.CharacterMovableModule.Scripts;
 using Features.CharacterMovableModule.Scripts.Drift;
+using Features.CharacterMovableModule.Scripts.Landing;
 using Features.FloatingControllerModule;
 using Features.GameCoreModule.Contracts;
+using Features.PlayerAnimationModule;
 using Features.PlayerReplicaModule;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -26,6 +29,8 @@ namespace Features.PlayerBodyModule {
         // While the ragdoll leads, only it moves the capsule, and the capsule ends each step exactly where it was put.
         // Found farther than this from there, someone else moved it (a respawn, a map change, a world shift).
         private const float TeleportDistance = 0.01f;
+        // Longer than any death: falling asleep ends the limpness (GetUpAnew).
+        private const float LimpUntilGetUpSeconds = 3600f;
 
         [SerializeField] private CharacterMovableBase _movable;
         [SerializeField] private Rigidbody _capsule;
@@ -53,20 +58,41 @@ namespace Features.PlayerBodyModule {
         private bool _isAwake;
         private bool _isSuspended;
         private bool _wasHeld;
+        // The pose has turned all the way to the rock its feet are bound for.
+        private bool _isOnStance;
         private CameraCarryTurnModel _cameraCarryTurnModel;
+        private FloorLandingConfiguration _landingConfiguration;
+        private IGameCameraService _cameras;
+        private PlayerAnimationConfiguration _animationConfiguration;
+        private StandingBodyTurn _standingTurn;
+        private SlipperyLimbs _slipperyLimbs;
+        private readonly FloorFlipTurn _flipTurn = new();
+        private readonly HopTurn _hopTurn = new();
+        private readonly DiveFacing _diveFacing = new();
+        private bool _isShowingFlip;
+        private float _shownYaw;
+        private bool _isRockFlip;
         private bool _hasDrawnYaw;
         private float _lastDrawnYaw;
 
         public bool IsAwake => _isAwake;
+        // The drawn model with its bones; asleep, whoever wakes the body may pose them, and it goes on from that pose.
+        public Transform Model => _ragdoll.transform;
 
         [Inject]
-        private void Construct(CameraCarryTurnModel cameraCarryTurnModel) =>
+        private void Construct(CameraCarryTurnModel cameraCarryTurnModel, FloorLandingConfiguration landingConfiguration,
+            IGameCameraService cameras, PlayerAnimationConfiguration animationConfiguration) {
+            _cameras = cameras;
+            _animationConfiguration = animationConfiguration;
             _cameraCarryTurnModel = cameraCarryTurnModel;
+            _landingConfiguration = landingConfiguration;
+        }
 
         private void Awake() {
             _channel = _movable.GetComponent<BodyStateChannel>();
             _parts = new RagdollBodyParts(_ragdoll);
             _movableBody = new RagdollMovableBody(_ragdoll, _parts.Ground, _parts.Ride);
+            _slipperyLimbs = new SlipperyLimbs(_ragdoll);
             _capsuleColliders = new CapsuleColliders(_capsule.transform, _ragdoll.transform);
             _modelRenderers = _ragdoll.GetComponentsInChildren<Renderer>(true);
             // The skins recompute their bounds from the bones every frame: the imported bind-pose bounds sit around the
@@ -102,6 +128,7 @@ namespace Features.PlayerBodyModule {
         }
 
         private void OnDestroy() {
+            _slipperyLimbs?.Dispose();
             // Awake, the ragdoll lives outside the player and would stay behind.
             if (_isAwake && _ragdoll != null)
                 Destroy(_ragdoll.gameObject);
@@ -111,11 +138,36 @@ namespace Features.PlayerBodyModule {
         // caller can set up the capsule (colliders, freezing) right after without the sleep undoing it.
         public void SetSuspended(bool isSuspended) {
             _isSuspended = isSuspended;
+            if (_copyDriver != null)
+                _copyDriver.IsSuspended = isSuspended;
             if (isSuspended && _isAwake && _ragdoll != null)
                 FallAsleep();
             foreach (Renderer modelRenderer in _modelRenderers)
                 if (modelRenderer != null)
                     modelRenderer.enabled = isSuspended == false;
+        }
+
+        // A fainted player, or a dead one who comes back soon: the body stays in sight, limp, and flies or falls on by
+        // itself until GetUp or GetUpAnew. False when there is no awake ragdoll here to go limp.
+        public bool TryGoLimp() {
+            if (_isAwake == false || _ragdoll == null || _parts.Knockdown == null)
+                return false;
+
+            _parts.Knockdown.KnockDown(LimpUntilGetUpSeconds);
+            return true;
+        }
+
+        // The limp body comes to where it is: its control grows back.
+        public void GetUp() {
+            if (_isAwake && _ragdoll != null && _parts.Knockdown != null)
+                _parts.Knockdown.GetUp();
+        }
+
+        // The limp body is back on its feet at once where the capsule is: it falls asleep, which straightens it, and
+        // wakes up by itself in the next frame.
+        public void GetUpAnew() {
+            if (_isAwake && _ragdoll != null)
+                FallAsleep();
         }
 
         private void Update() {
@@ -180,9 +232,10 @@ namespace Features.PlayerBodyModule {
             if (_wasHeld) {
                 LogSplit($"released from hold: capsule {_capsule.position} root {_ragdoll.Root.Rigidbody.position}");
                 _lastPlacedCapsule = _capsule.position;
-                _parts.Ride.HoldOn(null);
             }
             _wasHeld = false;
+            // Feet planted on something that flies (the yellow plane): it carries the body.
+            _parts.Ride.HoldOn(_movable.SurfaceStance.Carrier);
 
             FollowCapsuleTeleport();
             // Others may turn the capsule dynamic again; while the ragdoll leads it only follows.
@@ -348,6 +401,12 @@ namespace Features.PlayerBodyModule {
 
         private void WakeUp() {
             Vector3 velocity = _capsule.isKinematic ? Vector3.zero : _capsule.linearVelocity;
+            // A look still sliding after its body would be taken for the capsule's place on the ragdoll and stay for good.
+            if (_copyDriver != null)
+                _copyDriver.DropVisualLag();
+            // Put somewhere else in this very frame (a revive), the capsule took the sleeping limbs along only as
+            // transforms: their rigidbodies still are at the old place, and the offset would keep the whole way between.
+            Physics.SyncTransforms();
             _capsuleOffset = _capsule.position - _ragdoll.Root.Rigidbody.position;
             LogSplit($"wake: offset {_capsuleOffset} (len {_capsuleOffset.magnitude:F2}, rest {_restOffsetLength:F2})"
                      + $" capsule {_capsule.position} held {_movable.IsHeld} capsuleKinematic {_capsule.isKinematic}");
@@ -363,6 +422,7 @@ namespace Features.PlayerBodyModule {
             _ragdoll.StopAllMotion();
             _ragdoll.AddVelocityChangeToAll(velocity);
             _parts.SetRunning(true);
+            _parts.Sampler.TakeOver();
             _parts.HandLocomotionToOwner();
 
             _capsuleColliders.TurnOff();
@@ -376,6 +436,7 @@ namespace Features.PlayerBodyModule {
         private void FallAsleep() {
             Vector3 velocity = _ragdoll.AverageVelocity;
             _movable.SetDrivenBody(null);
+            _slipperyLimbs.Set(false);
             _parts.Ride.HoldOn(null);
             _headFirstTurn.Reset();
             _parts.Sampler.Tilt = Quaternion.identity;
@@ -409,15 +470,109 @@ namespace Features.PlayerBodyModule {
         // How the pose is turned: toward the shown look, and head first while drifting. The animator's parameters are
         // PlayerAnimationModule's (PlayerAnimationDriver).
         private void DrivePose() {
-            _parts.Sampler.FacingYaw = _movable.ShownLookYaw;
+            FloorLanding landing = _movable.FloorLanding;
+            // The injected parts come after Awake, so it is made here.
+            _standingTurn ??= new StandingBodyTurn(_movable, _parts.Ground, _cameras, _animationConfiguration);
+            float standingYaw = _standingTurn.Step(_movable.ShownLookYaw, Time.deltaTime);
+            SurfaceStance stance = _movable.SurfaceStance;
+            bool isRockFlip = stance.IsActive && stance.Landing.IsFlipping;
+            bool isFlyingFree = (_movable.IsDrifting && landing.IsActive == false) || stance.IsActive;
+            if (_movable.PlatformDive.IsActive && _movable.PlatformDive.FacingYaw.HasValue)
+                _diveFacing.Face(_movable.PlatformDive.FacingYaw.Value);
+            float flyingYaw = _diveFacing.Step(_movable.PlatformDive.IsActive || isRockFlip, isFlyingFree, _shownYaw, standingYaw,
+                _animationConfiguration.Dive.OutTurnPerSecond, Time.deltaTime);
+            float yaw = landing.FacingYaw ?? flyingYaw;
+            if (isRockFlip && _isRockFlip == false)
+                _flipTurn.Begin(Quaternion.Inverse(stance.Tilt) * _parts.Sampler.Tilt, _shownYaw, yaw,
+                    _landingConfiguration.RockFlipMinDegrees,
+                    _landingConfiguration.RockFlipMaxDegreesPerSecond * stance.Landing.FlipSeconds);
+            else if (landing.IsFlipping && _isShowingFlip == false)
+                _flipTurn.Begin(_parts.Sampler.Tilt, _shownYaw, yaw);
+
+            _isRockFlip = isRockFlip;
+            _isShowingFlip = landing.IsFlipping || isRockFlip;
+            _parts.Follower.TurnsWhole = _isShowingFlip || stance.IsHopping || _movable.PlatformDive.IsActive || IsTurningInFlight();
+            _slipperyLimbs.Set(landing.IsSlidingIn || landing.IsSliding || landing.IsRunningOut);
+            _shownYaw = yaw;
+            _parts.Sampler.FacingYaw = yaw;
+            _parts.Drag.IsHeldStanding = _movable.IsHeld || _movable.SurfaceStance.IsStanding;
             TurnHeadFirstWhileDrifting();
         }
 
-        // A drifting body turns smoothly to fly head first; caught by a carrier or back on its feet it stands upright
-        // again. Each peer shows it on its own from the body's velocity.
+        // One flight pose goes over into another: the springs alone would swing past it.
+        private bool IsTurningInFlight() =>
+            _parts.Sampler.IsSmoothing && (_movable.IsDrifting || _movable.IsLaunched) && _movable.SurfaceStance.IsStanding == false;
+
+        // From the flight's tilt to the surface's, then exactly with it.
+        private Quaternion TurnToStance(Quaternion shown, SurfaceStance stance) {
+            const float caughtUpDegrees = 2f;
+            _isOnStance |= Quaternion.Angle(shown, stance.Tilt) < caughtUpDegrees;
+            if (_isOnStance)
+                return stance.Tilt;
+
+            float share = 1f - Mathf.Exp(-Time.deltaTime / Mathf.Max(stance.PoseTurnSeconds, 0.0001f));
+            return Quaternion.Slerp(shown, stance.Tilt, share);
+        }
+
+        // The dive's clip turns the body over by itself and ends head first; the drift goes on from the usual head first turn,
+        // and the pose's smoothing goes over between the two.
+        private void TurnThroughDive() {
+            const float atOncePerSecond = 1000f;
+            _parts.Sampler.Tilt = _movable.PlatformDive.Tilt;
+            _headFirstTurn.Step(_drift.IsDrifting, _ragdoll.AverageVelocity, _drift.Settings, atOncePerSecond, Time.deltaTime);
+        }
+
+        // A drifting body turns smoothly to fly head first; caught by a carrier, coming down on a floor (quickly, or
+        // over in a somersault: FloorLanding) or back on its feet it stands upright again. Each peer shows it on its own from the body's velocity. A body landing or standing on a rock's side turns
+        // to the stance's tilt instead, and flies on from it.
         private void TurnHeadFirstWhileDrifting() {
+            SurfaceStance stance = _movable.SurfaceStance;
+            if (_isRockFlip) {
+                _isOnStance = false;
+                _parts.Sampler.Tilt = stance.Tilt * _flipTurn.Rotation(stance.Landing.FlipShare, stance.Landing.IsTurnedByClip);
+                _headFirstTurn.Hold(_parts.Sampler.Tilt);
+                return;
+            }
+
+            if (stance.IsHopping) {
+                _isOnStance = false;
+                _parts.Sampler.Tilt = _hopTurn.Tilt(_parts.Sampler.Tilt, stance.Tilt,
+                    Quaternion.Euler(0f, _parts.Sampler.ShownFacingYaw, 0f), stance.Landing);
+                _headFirstTurn.Hold(_parts.Sampler.Tilt);
+                return;
+            }
+
+            if (stance.IsActive && stance.IsFlyingIn == false) {
+                _parts.Sampler.Tilt = TurnToStance(_parts.Sampler.Tilt, stance);
+                _headFirstTurn.Hold(_parts.Sampler.Tilt);
+                return;
+            }
+
+            _isOnStance = false;
+            if (_isShowingFlip) {
+                _parts.Sampler.Tilt = _flipTurn.Rotation(_movable.FloorLanding.FlipShare,
+                    _movable.FloorLanding.IsTurnedByClip);
+                _headFirstTurn.Hold(_parts.Sampler.Tilt);
+                return;
+            }
+
+            if (_movable.PlatformDive.IsActive) {
+                TurnThroughDive();
+                return;
+            }
+
+            if (_movable.FloorLanding.IsActive && _drift.Settings != null) {
+                _parts.Sampler.Tilt = _headFirstTurn.Step(false, Vector3.zero, _drift.Settings,
+                    1f / _landingConfiguration.TurnSeconds, Time.deltaTime);
+                return;
+            }
+
             bool isFlying = _drift.IsDrifting && (_parts.Ride == null || _parts.Ride.Carrier == null);
-            _parts.Sampler.Tilt = _headFirstTurn.Step(isFlying, _ragdoll.AverageVelocity, _drift.Settings, Time.deltaTime);
+            // A flight to a rock's side is over in about a second: the body goes head first as fast as it flips to land.
+            _parts.Sampler.Tilt = stance.IsFlyingIn && _drift.Settings != null
+                ? _headFirstTurn.Step(isFlying, _ragdoll.AverageVelocity, _drift.Settings,
+                    Mathf.Max(1f / Mathf.Max(stance.PoseTurnSeconds, 0.01f), _drift.Settings.HeadFirstTurnPerSecond), Time.deltaTime)
+                : _headFirstTurn.Step(isFlying, _ragdoll.AverageVelocity + _drift.KeysTurnFlight, _drift.Settings, Time.deltaTime);
         }
     }
 }

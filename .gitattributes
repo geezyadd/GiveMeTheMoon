@@ -1,0 +1,2 @@
+# FMOD asks to repair its Mac libraries on every editor reload when these have Windows line endings.
+MirrorCoopBase/Assets/Plugins/FMOD/**/Info.plist text eol=lf

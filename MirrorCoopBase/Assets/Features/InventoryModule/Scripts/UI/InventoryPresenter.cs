@@ -1,21 +1,25 @@
+using Features.CharacterMovableModule.Scripts.Models;
 using Features.InventoryModule.Scripts.Generated;
 using Features.MvpModule;
 using UnityEngine;
 
 namespace Features.InventoryModule.Scripts.UI {
-    // The local player's inventory as the HUD bar: each slot's item, and the selected slot (the one just picked
-    // while the server has not confirmed it yet). No local inventory (before the player spawns): no bar.
+    // What the local player carries as tiles on the HUD. Nothing carried, no player yet or the actions locked: nothing is shown.
     public sealed class InventoryPresenter : PresenterBehaviour<InventoryViewBase> {
         private readonly LocalInventoryBindingModel _localInventoryBindingModel;
         private readonly InventoryConfiguration _inventoryConfiguration;
         private readonly IInventoryItemDisplaySource _inventoryItemDisplaySource;
+
+        private readonly PlayerActionLockModel _actionLock;
 
         private IReadOnlyPlayerInventoryModel _inventory;
 
         public InventoryPresenter(
             LocalInventoryBindingModel localInventoryBindingModel,
             InventoryConfiguration inventoryConfiguration,
-            IInventoryItemDisplaySource inventoryItemDisplaySource) {
+            IInventoryItemDisplaySource inventoryItemDisplaySource,
+            PlayerActionLockModel actionLock) {
+            _actionLock = actionLock;
             _localInventoryBindingModel = localInventoryBindingModel;
             _inventoryConfiguration = inventoryConfiguration;
             _inventoryItemDisplaySource = inventoryItemDisplaySource;
@@ -24,28 +28,27 @@ namespace Features.InventoryModule.Scripts.UI {
         protected override void OnViewSet() {
             View.CreateSlots(_inventoryConfiguration);
             _localInventoryBindingModel.OnInventoryChanged += Rebind;
-            _localInventoryBindingModel.OnPredictedSlotChanged += RefreshSelection;
+            _actionLock.OnChanged += Rebind;
             Rebind();
         }
 
         protected override void OnDisposed() {
             _localInventoryBindingModel.OnInventoryChanged -= Rebind;
-            _localInventoryBindingModel.OnPredictedSlotChanged -= RefreshSelection;
+            _actionLock.OnChanged -= Rebind;
             Unbind();
         }
 
         private void Rebind() {
             Unbind();
             _inventory = _localInventoryBindingModel.Inventory;
-            View.SetBarVisible(_inventory != null);
-            if (_inventory == null)
+            if (_inventory == null || _actionLock.IsLocked) {
+                _inventory = null;
+                View.HideAll();
                 return;
+            }
 
             _inventory.OnSlotItemNetIdsChanged += RefreshItems;
-            _inventory.OnSelectedSlotChanged += RefreshSelection;
-            _inventory.OnIsStowedChanged += RefreshSelection;
             RefreshItems();
-            RefreshSelection();
         }
 
         private void Unbind() {
@@ -53,8 +56,6 @@ namespace Features.InventoryModule.Scripts.UI {
                 return;
 
             _inventory.OnSlotItemNetIdsChanged -= RefreshItems;
-            _inventory.OnSelectedSlotChanged -= RefreshSelection;
-            _inventory.OnIsStowedChanged -= RefreshSelection;
             _inventory = null;
         }
 
@@ -69,11 +70,6 @@ namespace Features.InventoryModule.Scripts.UI {
                 View.SetSlotItem(slot, icon, itemName);
             else
                 View.ClearSlotItem(slot);
-        }
-
-        private void RefreshSelection() {
-            if (_inventory != null)
-                View.SetSelectedSlot(_localInventoryBindingModel.DisplayedSlot, _localInventoryBindingModel.IsDisplayedSlotStowed);
         }
     }
 }

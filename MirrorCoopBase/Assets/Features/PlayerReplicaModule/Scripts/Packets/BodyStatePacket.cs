@@ -15,6 +15,8 @@ namespace Features.PlayerReplicaModule.Packets {
         public Vector2 WalkDirection;
         // The look direction around the platform's up axis, see YawCompression.
         public ushort LookYaw;
+        // The look up and down, whole degrees from the horizon, plus down.
+        public sbyte LookPitch;
         public BodyStateFlags States;
         // Grows by one with every jump, so a copy sees a jump even when the packet of that moment was lost.
         public byte JumpCount;

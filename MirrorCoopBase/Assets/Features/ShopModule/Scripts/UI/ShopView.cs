@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.ShopModule.Scripts.UI {
-    // Tabs on the left, the open tab's items (or the crew buy-back, or the ship's modules for sale) on the right.
+    // Tabs in a row on top, under them the open tab's items (or the crew buy-back, the ship's modules for sale, a tree).
     public sealed class ShopView : ShopViewBase {
         [SerializeField] private ShopTabButton _tabTemplate;
         [SerializeField] private RectTransform _tabParent;
@@ -11,6 +11,7 @@ namespace Features.ShopModule.Scripts.UI {
         [SerializeField] private RectTransform _content;
         [SerializeField] private ScrollRect _itemsScroll;
         [SerializeField] private GameObject _crewSection;
+        [SerializeField] private GameObject _treeSection;
         [SerializeField] private Button _closeButton;
         [Header("Sale tab")]
         [Tooltip("Shown on the sale tab when the ship has no module to sell.")]
@@ -56,6 +57,9 @@ namespace Features.ShopModule.Scripts.UI {
             }
         }
 
+        public override void SetTabShown(int index, bool isShown) =>
+            _tabs[index].gameObject.SetActive(isShown);
+
         // Rows keep their catalog entry index for the purchase, but stand in the list from the cheapest up.
         public override void SetItems(IReadOnlyList<ShopItemDisplay> items) {
             _rowTemplate.gameObject.SetActive(false);
@@ -75,6 +79,9 @@ namespace Features.ShopModule.Scripts.UI {
                 _rows[index].transform.SetAsLastSibling();
         }
 
+        public override void SetItem(int index, ShopItemDisplay item) =>
+            _rows[index].Bind(index, item);
+
         public override void SetItemAffordable(int index, bool isAffordable) =>
             _rows[index].SetAffordable(isAffordable);
 
@@ -87,8 +94,9 @@ namespace Features.ShopModule.Scripts.UI {
                 _rows[i].gameObject.SetActive(section == ShopTabSection.Items && _rowTabs[i] == tabIndex);
 
             ShowSaleRows();
-            _itemsScroll.gameObject.SetActive(section != ShopTabSection.Crew);
+            _itemsScroll.gameObject.SetActive(section != ShopTabSection.Crew && section != ShopTabSection.Tree);
             _crewSection.SetActive(section == ShopTabSection.Crew);
+            _treeSection.SetActive(section == ShopTabSection.Tree);
             _itemsScroll.verticalNormalizedPosition = 1f;
         }
 

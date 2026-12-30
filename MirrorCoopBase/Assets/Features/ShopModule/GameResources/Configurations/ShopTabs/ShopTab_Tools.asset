@@ -16,4 +16,9 @@ MonoBehaviour:
   _moduleSlotTypes: 
   _includesRepairTools: 1
   _includesHandWeapons: 0
+  _handWeapons: []
+  _includesBackpacks: 0
+  _includesUpgrades: 0
+  _tree: {fileID: 11400000, guid: 6b844cef7b480d842a94fda87f845a44, type: 2}
   _showsCrew: 0
+  _showsSale: 0

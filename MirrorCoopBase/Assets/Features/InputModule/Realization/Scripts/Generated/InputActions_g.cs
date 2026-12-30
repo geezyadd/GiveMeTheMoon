@@ -201,7 +201,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""SelectSlot1"",
+                    ""name"": ""Ability1"",
                     ""type"": ""Button"",
                     ""id"": ""e1d0438e-11ef-4b92-9b69-1195db529632"",
                     ""expectedControlType"": ""Button"",
@@ -210,7 +210,7 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""SelectSlot2"",
+                    ""name"": ""Ability2"",
                     ""type"": ""Button"",
                     ""id"": ""d629c03d-ed48-410b-ae6d-964365d0c68d"",
                     ""expectedControlType"": ""Button"",
@@ -219,18 +219,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""SelectSlot3"",
+                    ""name"": ""Ability3"",
                     ""type"": ""Button"",
                     ""id"": ""b6305e95-f8dd-4577-a261-786ffe74da7b"",
-                    ""expectedControlType"": ""Button"",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                },
-                {
-                    ""name"": ""SelectSlot4"",
-                    ""type"": ""Button"",
-                    ""id"": ""6b77decb-4e6a-4b78-8454-d21e27155e10"",
                     ""expectedControlType"": ""Button"",
                     ""processors"": """",
                     ""interactions"": """",
@@ -481,44 +472,33 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
                 {
                     ""name"": """",
                     ""id"": ""a6587de4-a687-45bb-af01-c62be99ae8ac"",
-                    ""path"": ""<Keyboard>/1"",
+                    ""path"": ""<Keyboard>/z"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Keyboard and Mouse"",
-                    ""action"": ""SelectSlot1"",
+                    ""action"": ""Ability1"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
                 {
                     ""name"": """",
                     ""id"": ""8575429a-ea8a-4d52-bad6-8f5523f626a8"",
-                    ""path"": ""<Keyboard>/2"",
+                    ""path"": ""<Keyboard>/x"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Keyboard and Mouse"",
-                    ""action"": ""SelectSlot2"",
+                    ""action"": ""Ability2"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
                 {
                     ""name"": """",
                     ""id"": ""8871cba5-69b2-4048-9779-4385245e35b0"",
-                    ""path"": ""<Keyboard>/3"",
+                    ""path"": ""<Keyboard>/c"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": ""Keyboard and Mouse"",
-                    ""action"": ""SelectSlot3"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""e751f9ad-044d-4c67-94b4-1f494580b10f"",
-                    ""path"": ""<Keyboard>/4"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": ""Keyboard and Mouse"",
-                    ""action"": ""SelectSlot4"",
+                    ""action"": ""Ability3"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -639,10 +619,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         m_MovementMap_Reload = m_MovementMap.FindAction("Reload", throwIfNotFound: true);
         m_MovementMap_ToggleCursor = m_MovementMap.FindAction("ToggleCursor", throwIfNotFound: true);
         m_MovementMap_Emote = m_MovementMap.FindAction("Emote", throwIfNotFound: true);
-        m_MovementMap_SelectSlot1 = m_MovementMap.FindAction("SelectSlot1", throwIfNotFound: true);
-        m_MovementMap_SelectSlot2 = m_MovementMap.FindAction("SelectSlot2", throwIfNotFound: true);
-        m_MovementMap_SelectSlot3 = m_MovementMap.FindAction("SelectSlot3", throwIfNotFound: true);
-        m_MovementMap_SelectSlot4 = m_MovementMap.FindAction("SelectSlot4", throwIfNotFound: true);
+        m_MovementMap_Ability1 = m_MovementMap.FindAction("Ability1", throwIfNotFound: true);
+        m_MovementMap_Ability2 = m_MovementMap.FindAction("Ability2", throwIfNotFound: true);
+        m_MovementMap_Ability3 = m_MovementMap.FindAction("Ability3", throwIfNotFound: true);
         m_MovementMap_SelectSlotScroll = m_MovementMap.FindAction("SelectSlotScroll", throwIfNotFound: true);
         // UiMap
         m_UiMap = asset.FindActionMap("UiMap", throwIfNotFound: true);
@@ -745,10 +724,9 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
     private readonly InputAction m_MovementMap_Reload;
     private readonly InputAction m_MovementMap_ToggleCursor;
     private readonly InputAction m_MovementMap_Emote;
-    private readonly InputAction m_MovementMap_SelectSlot1;
-    private readonly InputAction m_MovementMap_SelectSlot2;
-    private readonly InputAction m_MovementMap_SelectSlot3;
-    private readonly InputAction m_MovementMap_SelectSlot4;
+    private readonly InputAction m_MovementMap_Ability1;
+    private readonly InputAction m_MovementMap_Ability2;
+    private readonly InputAction m_MovementMap_Ability3;
     private readonly InputAction m_MovementMap_SelectSlotScroll;
     /// <summary>
     /// Provides access to input actions defined in input action map "MovementMap".
@@ -810,21 +788,17 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// </summary>
         public InputAction @Emote => m_Wrapper.m_MovementMap_Emote;
         /// <summary>
-        /// Provides access to the underlying input action "MovementMap/SelectSlot1".
+        /// Provides access to the underlying input action "MovementMap/Ability1".
         /// </summary>
-        public InputAction @SelectSlot1 => m_Wrapper.m_MovementMap_SelectSlot1;
+        public InputAction @Ability1 => m_Wrapper.m_MovementMap_Ability1;
         /// <summary>
-        /// Provides access to the underlying input action "MovementMap/SelectSlot2".
+        /// Provides access to the underlying input action "MovementMap/Ability2".
         /// </summary>
-        public InputAction @SelectSlot2 => m_Wrapper.m_MovementMap_SelectSlot2;
+        public InputAction @Ability2 => m_Wrapper.m_MovementMap_Ability2;
         /// <summary>
-        /// Provides access to the underlying input action "MovementMap/SelectSlot3".
+        /// Provides access to the underlying input action "MovementMap/Ability3".
         /// </summary>
-        public InputAction @SelectSlot3 => m_Wrapper.m_MovementMap_SelectSlot3;
-        /// <summary>
-        /// Provides access to the underlying input action "MovementMap/SelectSlot4".
-        /// </summary>
-        public InputAction @SelectSlot4 => m_Wrapper.m_MovementMap_SelectSlot4;
+        public InputAction @Ability3 => m_Wrapper.m_MovementMap_Ability3;
         /// <summary>
         /// Provides access to the underlying input action "MovementMap/SelectSlotScroll".
         /// </summary>
@@ -891,18 +865,15 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @Emote.started += instance.OnEmote;
             @Emote.performed += instance.OnEmote;
             @Emote.canceled += instance.OnEmote;
-            @SelectSlot1.started += instance.OnSelectSlot1;
-            @SelectSlot1.performed += instance.OnSelectSlot1;
-            @SelectSlot1.canceled += instance.OnSelectSlot1;
-            @SelectSlot2.started += instance.OnSelectSlot2;
-            @SelectSlot2.performed += instance.OnSelectSlot2;
-            @SelectSlot2.canceled += instance.OnSelectSlot2;
-            @SelectSlot3.started += instance.OnSelectSlot3;
-            @SelectSlot3.performed += instance.OnSelectSlot3;
-            @SelectSlot3.canceled += instance.OnSelectSlot3;
-            @SelectSlot4.started += instance.OnSelectSlot4;
-            @SelectSlot4.performed += instance.OnSelectSlot4;
-            @SelectSlot4.canceled += instance.OnSelectSlot4;
+            @Ability1.started += instance.OnAbility1;
+            @Ability1.performed += instance.OnAbility1;
+            @Ability1.canceled += instance.OnAbility1;
+            @Ability2.started += instance.OnAbility2;
+            @Ability2.performed += instance.OnAbility2;
+            @Ability2.canceled += instance.OnAbility2;
+            @Ability3.started += instance.OnAbility3;
+            @Ability3.performed += instance.OnAbility3;
+            @Ability3.canceled += instance.OnAbility3;
             @SelectSlotScroll.started += instance.OnSelectSlotScroll;
             @SelectSlotScroll.performed += instance.OnSelectSlotScroll;
             @SelectSlotScroll.canceled += instance.OnSelectSlotScroll;
@@ -953,18 +924,15 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
             @Emote.started -= instance.OnEmote;
             @Emote.performed -= instance.OnEmote;
             @Emote.canceled -= instance.OnEmote;
-            @SelectSlot1.started -= instance.OnSelectSlot1;
-            @SelectSlot1.performed -= instance.OnSelectSlot1;
-            @SelectSlot1.canceled -= instance.OnSelectSlot1;
-            @SelectSlot2.started -= instance.OnSelectSlot2;
-            @SelectSlot2.performed -= instance.OnSelectSlot2;
-            @SelectSlot2.canceled -= instance.OnSelectSlot2;
-            @SelectSlot3.started -= instance.OnSelectSlot3;
-            @SelectSlot3.performed -= instance.OnSelectSlot3;
-            @SelectSlot3.canceled -= instance.OnSelectSlot3;
-            @SelectSlot4.started -= instance.OnSelectSlot4;
-            @SelectSlot4.performed -= instance.OnSelectSlot4;
-            @SelectSlot4.canceled -= instance.OnSelectSlot4;
+            @Ability1.started -= instance.OnAbility1;
+            @Ability1.performed -= instance.OnAbility1;
+            @Ability1.canceled -= instance.OnAbility1;
+            @Ability2.started -= instance.OnAbility2;
+            @Ability2.performed -= instance.OnAbility2;
+            @Ability2.canceled -= instance.OnAbility2;
+            @Ability3.started -= instance.OnAbility3;
+            @Ability3.performed -= instance.OnAbility3;
+            @Ability3.canceled -= instance.OnAbility3;
             @SelectSlotScroll.started -= instance.OnSelectSlotScroll;
             @SelectSlotScroll.performed -= instance.OnSelectSlotScroll;
             @SelectSlotScroll.canceled -= instance.OnSelectSlotScroll;
@@ -1322,33 +1290,26 @@ public partial class @InputActions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnEmote(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "SelectSlot1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Ability1" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnSelectSlot1(InputAction.CallbackContext context);
+        void OnAbility1(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "SelectSlot2" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Ability2" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnSelectSlot2(InputAction.CallbackContext context);
+        void OnAbility2(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "SelectSlot3" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Ability3" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnSelectSlot3(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "SelectSlot4" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnSelectSlot4(InputAction.CallbackContext context);
+        void OnAbility3(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "SelectSlotScroll" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>

@@ -43,7 +43,7 @@ namespace Features.WeaponModule.Editor.Tests {
         public void WhenARayShotIsFired_ThenItsOutcomeIsTheStruckTarget() {
             WeaponShooter shooter = CreateShooter(new HitscanDelivery(0f, new TargetEverywhereRaycast(TARGET_ID), new SequenceWeaponRandom(MIDDLE_OF_RANGE)));
 
-            WeaponShotOutcome outcome = shooter.Fire(Vector3.zero, Vector3.forward, 0);
+            WeaponShotOutcome outcome = shooter.Fire(Vector3.zero, Vector3.forward, 0, _weapon.RangeMeters);
 
             Assert.IsTrue(outcome.IsTargetHit);
             Assert.AreEqual(TARGET_ID, outcome.TargetId);
@@ -53,7 +53,7 @@ namespace Features.WeaponModule.Editor.Tests {
         public void WhenALaunchIsFired_ThenItStrikesNothingAndLeavesAlongTheAim() {
             WeaponShooter shooter = CreateShooter(new LaunchDelivery(0f, new SequenceWeaponRandom(MIDDLE_OF_RANGE)));
 
-            WeaponShotOutcome outcome = shooter.Fire(Vector3.zero, Vector3.forward, 0);
+            WeaponShotOutcome outcome = shooter.Fire(Vector3.zero, Vector3.forward, 0, _weapon.RangeMeters);
 
             Assert.IsFalse(outcome.IsImpact);
             Assert.IsFalse(outcome.IsTargetHit);

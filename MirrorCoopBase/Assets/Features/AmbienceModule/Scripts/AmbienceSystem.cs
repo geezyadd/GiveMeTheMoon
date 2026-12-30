@@ -9,31 +9,36 @@ using UnityEngine;
 using Zenject;
 
 namespace Features.AmbienceModule {
-    // The music of the session (from the lobby until leaving to the menu). The idle and the tension music start together
-    // and play all the time; the danger near the player moves their intensities smoothly from one to the other. During a
+    // The music of the session. The idle and the tension music start together and play while SessionMusicModel is on (not in
+    // the lobby, in the dive after its opening); the danger near the player moves their intensities smoothly from one to the other. During a
     // constellation search StarFindingMusic mutes them and plays its own; the same mute is held
-    // while MusicMuteModel asks for it (a dance floor plays its music). Local on each peer, from its own game flow and
+    // while MusicMuteModel asks for it (a dance floor plays its music), and a part of it while it asks for quiet (a cutscene). The background ambience plays under all of it, in the lobby too,
+    // never muted, and starts over when its event ends. Local on each peer, from its own game flow and
     // danger; the search is the synced one.
     public sealed class AmbienceSystem : IInitializable, IDisposable, ITickable {
         private readonly IGameFlowStateMachineService _gameFlow;
         private readonly AmbienceConfiguration _configuration;
         private readonly DangerModel _dangerModel;
-        private readonly IReadOnlyConstellationSearchModel _constellationSearchModel;
+        private readonly IShownConstellationSearch _constellationSearchModel;
         private readonly MusicMuteModel _musicMuteModel;
+        private readonly SessionMusicModel _sessionMusicModel;
         private readonly IntensityTrack _idle;
         private readonly IntensityTrack _tension;
         private readonly StarFindingMusic _starFinding;
+        private readonly SoundInstance _ambience;
 
         private bool _isInSession;
 
         public AmbienceSystem(IGameFlowStateMachineService gameFlow, IAudioService audioService, AmbienceConfiguration configuration,
-                              DangerModel dangerModel, IReadOnlyConstellationSearchModel constellationSearchModel,
-                              MusicMuteModel musicMuteModel) {
+                              DangerModel dangerModel, IShownConstellationSearch constellationSearchModel,
+                              MusicMuteModel musicMuteModel, SessionMusicModel sessionMusicModel) {
+            _sessionMusicModel = sessionMusicModel;
             _gameFlow = gameFlow;
             _configuration = configuration;
             _dangerModel = dangerModel;
             _constellationSearchModel = constellationSearchModel;
             _musicMuteModel = musicMuteModel;
+            _ambience = audioService.CreateInstance(configuration.Ambience);
             _idle = new IntensityTrack(audioService.CreateInstance(configuration.IdleMusic));
             _tension = new IntensityTrack(audioService.CreateInstance(configuration.TensionMusic));
             _starFinding = new StarFindingMusic(
@@ -53,6 +58,7 @@ namespace Features.AmbienceModule {
         public void Dispose() {
             _gameFlow.StateEntered -= OnStateEntered;
             _gameFlow.StateExited -= OnStateExited;
+            _ambience.Dispose();
             _idle.Dispose();
             _tension.Dispose();
             _starFinding.Dispose();
@@ -62,14 +68,36 @@ namespace Features.AmbienceModule {
             if (_isInSession == false)
                 return;
 
+            if (_ambience.IsPlaying == false)
+                _ambience.Start();
+
+            PlaySessionMusic();
+            bool isSearchOn = IsSearchOn;
+            float mute = MuteIntensity(isSearchOn);
+            _starFinding.Advance(isSearchOn, mute,
+                MaxDelta(mute > 0f ? _configuration.SearchFadeSeconds : _configuration.SearchEndFadeSeconds));
+        }
+
+        private float MuteIntensity(bool isSearchOn) {
+            if (isSearchOn || _musicMuteModel.IsMuted)
+                return 1f;
+
+            return _musicMuteModel.IsQuiet ? _configuration.QuietIntensity : 0f;
+        }
+
+        private void PlaySessionMusic() {
+            if (_sessionMusicModel.IsOn == false) {
+                _idle.Stop();
+                _tension.Stop();
+                return;
+            }
+
+            _idle.Start();
+            _tension.Start();
             float danger = _dangerModel.Danger;
             float maxDelta = MaxDelta(_configuration.IntensityFadeSeconds);
             _idle.MoveIntensity(1f - danger, maxDelta);
             _tension.MoveIntensity(danger, maxDelta);
-            bool isSearchOn = IsSearchOn;
-            bool isMuteOn = isSearchOn || _musicMuteModel.IsMuted;
-            _starFinding.Advance(isSearchOn, isMuteOn,
-                MaxDelta(isMuteOn ? _configuration.SearchFadeSeconds : _configuration.SearchEndFadeSeconds));
         }
 
         // How far an intensity moves this frame when all the way takes these seconds.
@@ -77,12 +105,8 @@ namespace Features.AmbienceModule {
             fadeSeconds > 0f ? Time.unscaledDeltaTime / fadeSeconds : 1f;
 
         private void OnStateEntered(Type stateType) {
-            if (stateType != typeof(SessionGameFlowState))
-                return;
-
-            _isInSession = true;
-            _idle.Start();
-            _tension.Start();
+            if (stateType == typeof(SessionGameFlowState))
+                _isInSession = true;
         }
 
         private void OnStateExited(Type stateType) {
@@ -92,6 +116,7 @@ namespace Features.AmbienceModule {
             // Muted music is cut at once: its own fade-out would be heard when the snapshot lets go.
             bool fadeOut = _starFinding.IsMuting == false;
             _isInSession = false;
+            _ambience.Stop();
             _idle.Stop(fadeOut);
             _tension.Stop(fadeOut);
             _starFinding.End();

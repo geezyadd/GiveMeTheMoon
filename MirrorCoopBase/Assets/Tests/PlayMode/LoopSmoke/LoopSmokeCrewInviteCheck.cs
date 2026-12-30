@@ -8,24 +8,24 @@ using Features.CrewInviteModule.Scripts.Core;
 using Features.CrewInviteModule.Scripts.Network;
 using Features.GrabModule.Scripts;
 using Features.ShipModule.Scripts;
-using Features.TooltipModule.Scripts.UI;
+using Features.HintModule.UI;
 using Game.Connection;
 using Mirror;
 using NUnit.Framework;
 using Tests.Shared;
+using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace Tests.PlayMode.LoopSmoke {
-    // The "Hire crew" terminal the way a player meets it: aims at it, reads the tooltip and presses interact. The test
+    // The "Hire crew" terminal the way a player meets it: aims at it, reads the hint and presses interact. The test
     // session has no Steam lobby, so for the local player the terminal stays inactive with the Steam reason; the shared
     // CrewRoster must count the crew up to the slot limit and back, and close the join window in flight.
     public sealed class LoopSmokeCrewInviteCheck {
         private const int FIRST_FILLER_CONNECTION_ID = 90011;
         private const string FILLER_CLIENT_ID = "loop-smoke-crew-filler-";
         private const string FILLER_NAME = "CrewFiller";
-        private const string NO_STEAM_TEXT = "Steam is not running.";
+        private const string NO_STEAM_TEXT = "Steam is not running";
         private const float APPROACH_DISTANCE = 2.5f;
         private const float STAND_HEIGHT = 0.8f;
         private const float STAND_SETTLE_SECONDS = 1f;
@@ -95,7 +95,7 @@ namespace Tests.PlayMode.LoopSmoke {
                 yield return LoopSmokeHandCheck.AimAtCoroutine(ConsoleCenter(terminal));
                 Assert.AreSame(terminal, Interaction.Target.LookedAt, "The crew invite terminal is not under the crosshair.");
                 Assert.IsNull(Interaction.Target.Usable, "The crew invite terminal is usable without Steam.");
-                yield return LoopSmokeShopCheck.WaitForCoroutine(IsNoSteamTooltipShown, $"the tooltip \"{NO_STEAM_TEXT}\" on the terminal");
+                yield return LoopSmokeShopCheck.WaitForCoroutine(IsNoSteamHintShown, $"the hint \"{NO_STEAM_TEXT}\" on the terminal");
                 Interaction.Interact();
                 for (int i = 0; i < FRAMES_FOR_INTERACT_ROUND_TRIP; i++)
                     yield return null;
@@ -140,12 +140,12 @@ namespace Tests.PlayMode.LoopSmoke {
         private bool IsRosterAt(int playerCount) =>
             _crewRosterModel.IsAvailable && _crewRosterModel.PlayerCount == playerCount;
 
-        private static bool IsNoSteamTooltipShown() {
-            InteractionTooltipView view = Object.FindAnyObjectByType<InteractionTooltipView>();
+        private static bool IsNoSteamHintShown() {
+            InteractionHintView view = Object.FindAnyObjectByType<InteractionHintView>();
             if (view == null || view.IsShown == false)
                 return false;
 
-            foreach (Text text in view.GetComponentsInChildren<Text>()) {
+            foreach (TMP_Text text in view.GetComponentsInChildren<TMP_Text>()) {
                 if (text.text == NO_STEAM_TEXT)
                     return true;
             }

@@ -16,6 +16,10 @@ namespace Features.SettingsModule {
             Container.BindInterfacesTo<DisplayModeSettingsApplier>().AsSingle();
             Container.BindInterfacesTo<FrameRateSettingsApplier>().AsSingle();
             Container.BindInterfacesTo<RenderPipelineSettingsApplier>().AsSingle();
+            // After the one above: it changes the URP asset's copy that one makes.
+            Container.BindInterfacesTo<RenderScaleSettingsApplier>().AsSingle();
+            Container.BindInterfacesTo<AmbientOcclusionSettingApplier>().AsSingle();
+            Container.BindInterfacesTo<DetailSettingsApplier>().AsSingle();
             Container.Bind<ISettingsWindowService>().To<SettingsWindowService>().AsSingle();
             Container.BindInterfacesTo<SettingsWindowEscapeSystem>().AsSingle();
         }

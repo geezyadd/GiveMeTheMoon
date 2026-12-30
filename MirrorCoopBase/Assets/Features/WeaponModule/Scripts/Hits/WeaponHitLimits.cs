@@ -13,7 +13,7 @@ namespace Features.WeaponModule.Scripts.Hits {
             MaxHitsPerShot = maxHitsPerShot;
         }
 
-        public static WeaponHitLimits CreateFor(WeaponDefinition weapon) =>
-            new WeaponHitLimits(weapon.ShotsPerSecond, weapon.RangeMeters, weapon.Delivery.MaxHitsPerShot);
+        public static WeaponHitLimits CreateFor(WeaponDefinition weapon, float rangeMeters) =>
+            new WeaponHitLimits(weapon.ShotsPerSecond, rangeMeters, weapon.Delivery.MaxHitsPerShot);
     }
 }

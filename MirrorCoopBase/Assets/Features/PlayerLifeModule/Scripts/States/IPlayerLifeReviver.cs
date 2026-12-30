@@ -1,4 +1,5 @@
 using Features.NetworkModelModule.Scripts;
+using UnityEngine;
 
 namespace Features.PlayerLifeModule.Scripts {
     public interface IPlayerLifeReviver {
@@ -9,5 +10,8 @@ namespace Features.PlayerLifeModule.Scripts {
 
         // Brings a dead player back on the ship's deck; only valid when CanServerRevive is true.
         public void ServerRevive(PlayerKey key);
+
+        // Brings a dead player back at this pose, with full health.
+        public void ServerReviveAt(PlayerKey key, Pose pose);
     }
 }

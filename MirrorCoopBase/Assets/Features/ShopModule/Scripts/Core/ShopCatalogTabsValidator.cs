@@ -1,5 +1,7 @@
+using Features.HandWeaponModule.Scripts;
 using Features.ShipModule.Scripts;
 using Features.ShopModule.Scripts.Configurations;
+using Features.UpgradeModule;
 using UnityEngine;
 using Zenject;
 
@@ -21,8 +23,23 @@ namespace Features.ShopModule.Scripts.Core {
             if (_shopCatalog.Tools.Count > 0 && _shopCatalog.TabOfRepairTools() < 0)
                 Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, "repair tools");
 
-            if (_shopCatalog.HandWeapons.Count > 0 && _shopCatalog.TabOfHandWeapons() < 0)
-                Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, "hand weapons");
+            foreach (HandWeaponDefinition handWeapon in _shopCatalog.HandWeapons)
+                if (_shopCatalog.TabOfHandWeapon(handWeapon) < 0)
+                    Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, handWeapon.DisplayName);
+
+            if (_shopCatalog.Backpacks != null && _shopCatalog.Backpacks.UpgradeCount > 0 && _shopCatalog.TabOfBackpacks() < 0)
+                Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, "backpacks");
+
+            if (_shopCatalog.Upgrades == null)
+                return;
+
+            foreach (UpgradeDefinition upgrade in _shopCatalog.Upgrades.Upgrades)
+                if (HasLevelsToBuy(upgrade) && _shopCatalog.TabOfUpgrade(upgrade) < 0)
+                    Debug.LogErrorFormat(NO_TAB_ERROR, _shopCatalog.name, upgrade.DisplayName);
         }
+
+        // Every player has the first level; an upgrade with nothing after it only holds a value and is not sold.
+        private static bool HasLevelsToBuy(UpgradeDefinition upgrade) =>
+            upgrade.Levels.Count > 1;
     }
 }

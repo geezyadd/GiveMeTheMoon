@@ -29,6 +29,10 @@ namespace Features.PlayerLifeModule.Scripts {
         public bool IsDead =>
             _rule.IsDead(Bound.Health);
 
+        // Out of air and limp, waiting for a crewmate's air (OxygenModule); not dead yet.
+        public bool IsFainted =>
+            Bound.IsFainted;
+
         [Inject]
         private void InjectDependencies(PlayerDamageConfiguration configuration, IPlayerDamageRule rule) {
             _configuration = configuration;
@@ -63,6 +67,7 @@ namespace Features.PlayerLifeModule.Scripts {
         public void ServerRestore() {
             ServerSetMaxHealth(_configuration.MaxHealth);
             ServerSetHealth(_configuration.MaxHealth);
+            ServerSetIsFainted(false);
         }
     }
 }

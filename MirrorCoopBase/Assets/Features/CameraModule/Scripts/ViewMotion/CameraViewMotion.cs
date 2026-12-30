@@ -37,6 +37,9 @@ namespace Features.CameraModule.Scripts.ViewMotion {
         }
 
         public CameraViewMotionPose Advance(CameraLookRig rig, float deltaTime) {
+            // TEMP (testing): all view motion is off: no tilt, bob, breathing or look inertia. Remove to bring it back.
+            return CameraViewMotionPose.None;
+
             CharacterMovableBase movable = _characterMovableModel.LocalMovable;
             bool isOn = IsOwnFirstPersonView(rig, movable);
             _viewWeight = Mathf.MoveTowards(_viewWeight, isOn ? 1f : 0f, deltaTime / _configuration.ViewFadeSeconds);

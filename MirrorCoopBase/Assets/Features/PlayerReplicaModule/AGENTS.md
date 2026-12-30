@@ -41,6 +41,11 @@ The body is the one the movement drives (`CharacterMovableBase.DrivenBody`): the
 `Features.PlayerReplicaModule` (layer 3; references Mirror, Mirror.Components, Zenject, `CharacterMovableModule`,
 `FloatingControllerModule`, `GameCoreModule.Contracts`, `DebugModule.Contracts`, `AttackModule.Contracts`,
 `EmoteModule.Contracts`).
+- `BodyCopyDriver.IsSuspended` (since 2026-12-21, set by PlayerBodyModule for a dead player): a frozen body is not
+  corrected. Before, every correction of the frozen body only piled up the look's offset, and the respawn took that
+  offset for the capsule's place on the ragdoll: the capsule stayed 5-9 m beside the visible player for the rest of
+  the run (no shop, no air, weightless on the platform). A placement by the server and the wake-up after a death now
+  also drop the offset at once (`ReplicaVisualLag.Drop`).
 - `BodyCopyDriver.IsMovedLocally`: something on this peer moves the copy itself (a grabber tentacle holding it,
   PlayerBodyModule's `PlayerTentacleCatch`): the copy keeps simulating but is not corrected until it is cleared.
 - `BodyCopyDriver` (on `DummyPlayer`, runs after the float probe and before the movement, so a packet's controls
@@ -54,7 +59,14 @@ The body is the one the movement drives (`CharacterMovableBase.DrivenBody`): the
   stats). A drifting body (packet flag `Drifting`, set from `CharacterMovableBase.IsDrifting`) counts as steering: it
   does not brake, so the copy is led along its velocity and may gain speed, and the height dead zone (kept for jumps)
   is off since a drift has no gravity; without it a copy of a body pushed in open space (an AI pirate flying back,
-  a player pushing overboard) fell behind and snapped every few packets. While the shown packet has `CatchSliding` (the owner
+  a player pushing overboard) fell behind and snapped every few packets.   **The rope off a platform (since 2026-12-20).** In a two-player game 16 snaps of 3-4 m were logged in 40 minutes, all at
+  8-12 m from the dive's platform: the rope already pulled the owner, but the drift had not begun, so with no walk key
+  pressed the copy counted as standing, braked with its own legs and was pulled only gently. Now the owner sends
+  `Launched` (since 2026-12-20: the rope carries the owner off a floor, `CharacterMovableBase.IsLaunched`; the copy is
+  weightless and shows the jump start) and `Pulled` (`CharacterMovableBase.ReportPull`, called by GrapplePull), and while it is pulled or drifts the copy does not
+  walk or stand on its own (`FollowCarried`), is pulled on every axis by the same share (`ComputeCarried`; was at most
+  0.1 m a step up and down), and snaps only past 0.25 s of its owner's way (`Carried Teleport Seconds`) when that is more
+  than 3 m. While the shown packet has `CatchSliding` (the owner
   slides on over the deck after the ship caught it, `CharacterMovableBase.IsCatchSliding`), the copy brakes the same soft
   way (`FollowCatchSlide`) instead of stopping dead and being pulled after its owner (since 2026-12-03). A body a seat holds (kinematic, collisions off) is left alone until it is dynamic again. After a move by the
   server (`BodyStateChannel.OnPlaced`) the copy stops, holds still at the new place and starts over from the first
@@ -104,7 +116,8 @@ The body is the one the movement drives (`CharacterMovableBase.DrivenBody`): the
 - `Configuration/ReplicaConfiguration` (Addressables `ReplicaConfiguration_Default`, bound in
   `ConfigurationInstaller`): send rates, the placement wait, the push limits and the correction numbers.
 - `Packets/`: `BodyStatePacket` (public fields so the network layer serializes it), `BodyStateFlags`,
-  `YawCompression` (look angle in two bytes), `PacketSequenceFilter` (drops older and out-of-order packets, number
+  `YawCompression` (look angle in two bytes; the look up and down, for the head, is `LookPitch`, whole degrees in one byte,
+  since 2026-12-26), `PacketSequenceFilter` (drops older and out-of-order packets, number
   wraps), `JumpCounterTracker` (a copy jumps once for any number of missed jumps).
 - `Correction/`: `BodyCorrectionSettings` (filled from the configuration),
   `CorrectionTarget`, `PositionCorrection` + `PositionCorrectionStep`, `VelocityReconciliation` (per axis: scale down

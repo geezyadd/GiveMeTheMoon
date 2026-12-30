@@ -7,12 +7,10 @@ using Zenject;
 using Object = UnityEngine.Object;
 
 namespace Features.SettingsModule.Video {
-    // Shadow quality, MSAA and render scale from the player's settings into the render pipeline. It works on a runtime
+    // Shadow quality and MSAA from the player's settings into the render pipeline. It works on a runtime
     // copy of the project's URP asset (changing the asset itself in the editor would write into the asset file) and
     // puts the project's asset back on dispose.
-    public sealed class RenderPipelineSettingsApplier : IInitializable, IDisposable {
-        private const float PERCENT = 100f;
-
+    public sealed class RenderPipelineSettingsApplier : IRuntimeRenderPipelineAsset, IInitializable, IDisposable {
         private readonly SettingsModel _settingsModel;
         private readonly VideoSettingsConfiguration _configuration;
 
@@ -23,6 +21,8 @@ namespace Features.SettingsModule.Video {
             _settingsModel = settingsModel;
             _configuration = configuration;
         }
+
+        public UniversalRenderPipelineAsset Asset => _runtimeAsset;
 
         public void Initialize() {
             _projectQualityAsset = QualitySettings.renderPipeline;
@@ -49,7 +49,7 @@ namespace Features.SettingsModule.Video {
         }
 
         private void OnValueChanged(string key) {
-            if (key == SettingKeys.SHADOW_QUALITY || key == SettingKeys.ANTI_ALIASING || key == SettingKeys.RENDER_SCALE)
+            if (key == SettingKeys.SHADOW_QUALITY || key == SettingKeys.ANTI_ALIASING)
                 Apply();
         }
 
@@ -62,8 +62,6 @@ namespace Features.SettingsModule.Video {
 
             if (_configuration.TryGetAntiAliasingSamples(_settingsModel.GetChoice(SettingKeys.ANTI_ALIASING), out int samples))
                 _runtimeAsset.msaaSampleCount = samples;
-
-            _runtimeAsset.renderScale = _settingsModel.GetSlider(SettingKeys.RENDER_SCALE) / PERCENT;
         }
     }
 }

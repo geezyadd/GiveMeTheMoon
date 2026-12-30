@@ -39,6 +39,17 @@ namespace Features.ExplosionModule.Editor.Tests {
             Assert.AreEqual(-1, configuration.IndexOf(null));
         }
 
+        [Test]
+        public void WhenAPresetIsACopy_ThenItIsTheSameExplosion() {
+            ExplosionPreset opening = CreatePreset("BlackHoleOpenExplosion");
+            ExplosionPreset copy = CreatePreset("BlackHoleOpenExplosion");
+
+            Assert.IsTrue(opening.IsSameAs(copy));
+            Assert.IsTrue(opening.IsSameAs(opening));
+            Assert.IsFalse(opening.IsSameAs(CreatePreset("ExplosionSmall")));
+            Assert.IsFalse(opening.IsSameAs(null));
+        }
+
         private ExplosionPreset CreatePreset(string name) {
             ExplosionPreset preset = ScriptableObject.CreateInstance<ExplosionPreset>();
             preset.name = name;

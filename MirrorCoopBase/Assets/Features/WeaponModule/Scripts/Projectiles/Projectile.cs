@@ -14,8 +14,11 @@ namespace Features.WeaponModule.Scripts.Projectiles {
 
         [SerializeField] private Rigidbody _rigidbody;
         [SerializeField] private Collider _collider;
+        [Tooltip("Trails that stay behind for a moment when it ends; none: they vanish with it.")]
+        [SerializeField] private ProjectileTail _tail;
 
         private readonly List<Collider> _ignored = new();
+        private TrailRenderer[] _trails;
         private ProjectileDefinition _definition;
         private Vector3 _straightVelocity;
         private float _lifetimeLeft;
@@ -29,12 +32,16 @@ namespace Features.WeaponModule.Scripts.Projectiles {
         public ProjectileDefinition Definition => _definition;
         public bool IsActive => gameObject.activeSelf;
 
+        private void Awake() =>
+            _trails = GetComponentsInChildren<TrailRenderer>(true);
+
+        // lifetimeSeconds: 0 for the definition's own.
         public void OnSpawned(ProjectileDefinition definition, Vector3 position, Vector3 velocity, ulong id, bool isAuthoritative,
-                              IReadOnlyList<Collider> ignored) {
+                              IReadOnlyList<Collider> ignored, float lifetimeSeconds = 0f) {
             _definition = definition;
             Id = id;
             IsAuthoritative = isAuthoritative;
-            _lifetimeLeft = definition.LifetimeSeconds;
+            _lifetimeLeft = lifetimeSeconds > 0f ? lifetimeSeconds : definition.LifetimeSeconds;
             _hasEnded = false;
             _straightVelocity = velocity;
             transform.SetPositionAndRotation(position, velocity.sqrMagnitude > 0f ? Quaternion.LookRotation(velocity) : Quaternion.identity);
@@ -45,12 +52,25 @@ namespace Features.WeaponModule.Scripts.Projectiles {
             _rigidbody.useGravity = definition.UsesGravity;
             _rigidbody.linearVelocity = velocity;
             _rigidbody.angularVelocity = Vector3.zero;
+            if (_tail != null)
+                _tail.Attach(transform);
+
+            ClearTrails();
         }
 
         public void OnDespawned() {
             RestoreCollisions();
             _definition = null;
+            if (_tail != null)
+                _tail.LeaveBehind(transform.parent, _rigidbody.position);
+
             gameObject.SetActive(false);
+        }
+
+        // A pooled projectile would draw its trail from where it ended the last time.
+        private void ClearTrails() {
+            foreach (TrailRenderer trail in _trails)
+                trail.Clear();
         }
 
         public void Tick(float deltaTime) {

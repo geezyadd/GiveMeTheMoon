@@ -59,7 +59,8 @@ namespace Features.ExplosionModule.DebugActions {
 
         private void Explode(ExplosionPreset preset) {
             Transform view = _cameraService.OutputCamera.transform;
-            _explosionService.ServerExplode(view.position + view.forward * _configuration.DebugDistance, preset);
+            float distance = preset.DebugDistance > 0f ? preset.DebugDistance : _configuration.DebugDistance;
+            _explosionService.ServerExplode(view.position + view.forward * distance, preset);
         }
     }
 }

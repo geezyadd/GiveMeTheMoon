@@ -9,7 +9,7 @@ namespace Features.ConstellationSearchModule.Scripts.Systems {
     // The local player, every frame they observe the sky during a search: once their view has stayed lined up with
     // the sought constellation long enough without a break the find is reported, once per search.
     public sealed class ConstellationAimSystem : ITickable {
-        private readonly IReadOnlyConstellationSearchModel _constellationSearchModel;
+        private readonly IShownConstellationSearch _constellationSearchModel;
         private readonly IConstellationAimService _constellationAimService;
         private readonly ConstellationSearchRequests _constellationSearchRequests;
         private readonly ConstellationSearchConfiguration _constellationSearchConfiguration;
@@ -20,7 +20,7 @@ namespace Features.ConstellationSearchModule.Scripts.Systems {
         private bool _wasAligned;
         private float _alignedSeconds;
 
-        public ConstellationAimSystem(IReadOnlyConstellationSearchModel constellationSearchModel, IConstellationAimService constellationAimService,
+        public ConstellationAimSystem(IShownConstellationSearch constellationSearchModel, IConstellationAimService constellationAimService,
                                       ConstellationSearchRequests constellationSearchRequests, ConstellationSearchConfiguration constellationSearchConfiguration,
                                       ConstellationObservationModel constellationObservationModel) {
             _constellationSearchModel = constellationSearchModel;

@@ -18,14 +18,16 @@ namespace Features.HandHoldModule {
         private readonly HandHoldWishRule _wishRule = new();
         private IInputService _inputService;
         private PlayerControlBlockModel _playerControlBlockModel;
+        private PlayerActionLockModel _actionLock;
         private CursorModel _cursorModel;
         private bool _isButtonHeld;
 
         [Inject]
         private void InjectDependencies(IInputService inputService, PlayerControlBlockModel playerControlBlockModel,
-            CursorModel cursorModel) {
+            PlayerActionLockModel actionLock, CursorModel cursorModel) {
             _inputService = inputService;
             _playerControlBlockModel = playerControlBlockModel;
+            _actionLock = actionLock;
             _cursorModel = cursorModel;
         }
 
@@ -49,9 +51,9 @@ namespace Features.HandHoldModule {
                 isSeated: _movable.IsHeld,
                 isControlBlocked: _playerControlBlockModel.IsBlocked,
                 isCursorFree: _cursorModel.IsFreeCursorRequested);
-            // Once gripped, only letting go of the button lets go; the gating only refuses a new grip.
+            // Once gripped, only letting go of the button or an action lock lets go; the gating only refuses a new grip.
             bool keepsGrip = _isButtonHeld && _handHold.IsPaired;
-            _handHold.SetOwnerWish(keepsGrip || _wishRule.Allows(state));
+            _handHold.SetOwnerWish(_actionLock.IsLocked == false && (keepsGrip || _wishRule.Allows(state)));
         }
 
         private void OnHandHoldStarted() =>

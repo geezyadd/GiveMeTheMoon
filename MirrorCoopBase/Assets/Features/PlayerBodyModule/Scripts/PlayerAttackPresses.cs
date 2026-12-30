@@ -22,6 +22,7 @@ namespace Features.PlayerBodyModule {
 
         private IInputService _inputService;
         private PlayerControlBlockModel _controlBlock;
+        private PlayerActionLockModel _actionLock;
         private CursorModel _cursor;
         private byte _ownCount;
 
@@ -29,7 +30,9 @@ namespace Features.PlayerBodyModule {
         public byte AttackCount => _movable.isOwned ? _ownCount : _copy.ShownAttackCount;
 
         [Inject]
-        private void Construct(IInputService inputService, PlayerControlBlockModel controlBlock, CursorModel cursor) {
+        private void Construct(IInputService inputService, PlayerControlBlockModel controlBlock,
+            PlayerActionLockModel actionLock, CursorModel cursor) {
+            _actionLock = actionLock;
             _inputService = inputService;
             _controlBlock = controlBlock;
             _cursor = cursor;
@@ -48,7 +51,7 @@ namespace Features.PlayerBodyModule {
             var state = new PlayerAttackPressRule.State(
                 isHolding: _hand.IsHolding,
                 isSeated: _movable.IsHeld,
-                isControlBlocked: _controlBlock.IsBlocked,
+                isControlBlocked: _controlBlock.IsBlocked || _actionLock.IsLocked,
                 isCursorFree: _cursor.IsFreeCursorRequested,
                 isAttacking: _attacker.IsAttacking);
             if (PlayerAttackPressRule.Allows(state))

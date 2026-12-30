@@ -23,6 +23,10 @@ stay capsules; the feel numbers are not tuned. The animator and its parameters a
 `Features.PlayerBodyModule.Editor.Tests` (`PlayerAttackPressRuleTests`: a free press counts, an item in the hand, a
 seat, a control block, a free cursor or a running attack refuse it; `HitPushRuleTests`: a fast limb scaled, a slow
 one raised to the minimum along its motion, a still one toward the head).
+- `PlayerBodyFlash` (on `DummyPlayer`; `IBodyFlash` in CharacterMovableModule): lights the whole model up for a moment in
+  an HDR colour, like an emission. The hero's skin shader has no emission colour, so each skin is drawn once more over
+  itself with the additive `BodyFlash` shader; the model's materials and tints stay as they are. A hidden body does not
+  flash. Used by DiveModule's crystals.
 - `PlayerRagdollBody` (on `DummyPlayer`, execution order −190: after the carriers take their step pose, before what
   reads the body): wakes the ragdoll while the player is owned here or its `BodyCopyDriver` simulates it as a copy,
   and it is not suspended; keeps it asleep otherwise (`IsAwake`, read by HandHoldModule's joint).
@@ -59,10 +63,18 @@ one raised to the minimum along its motion, a still one toward the head).
     does not walk while held, the walk animation stays idle, and no carrier turn is added to the camera (the held
     capsule already turns the view).
   - Each frame: the sampled animation is turned to the shown look and, while the player drifts overboard, smoothly
-    tilted to fly head first (`AnimatedPoseSampler.Tilt`, `CharacterDriftHeadFirstTurn`); the local player's camera
+    tilted to fly head first (`AnimatedPoseSampler.Tilt`, `CharacterDriftHeadFirstTurn`), coming down on a floor turned feet
+    down, over in a somersault or leaping to a near rock (`HopTurn`: chest along the way, `FloorLanding.HopDirection`, off the back leg, then feet onto the surface, the front one first), facing where it flies (the movement's `FloorLanding`); the local player's camera
     turns with the carrier the ragdoll rides (`CameraCarryTurnModel`). The animator's parameters are set by
-    `PlayerAnimationDriver` (PlayerAnimationModule).
+    `PlayerAnimationDriver` (PlayerAnimationModule). While a landed body slides or runs its speed out, its limbs have no
+    friction (`SlipperyLimbs`): lying on the floor they gripped it and stopped the slide at once.
+    A dive off a platform (`PlatformDive`) is turned by its clip the same way; then the head first turn goes on. Through it the body faces the way it jumped, not the look (`DiveFacing`, since 2026-12-26; turned with the look, the lying body swung round), and after it turns to the look at most 200 degrees per second. So is a body whose flight pose is changing (`AnimatedPoseSampler.IsSmoothing`).
+    Through a somersault the whole body is turned with its pose (`AnimatedPoseFollower.TurnsWhole`, `RagdollWholeTurn`,
+    since 2026-12-26): the springs alone turn it at 17 rad/s at most, so in a short one (0.5 s) it was up to 113 degrees
+    behind and landed lying flat.
   - `SetSuspended` (from `PlayerLifeBody` for a dead player): falls asleep at once and hides the model's renderers.
+  - `TryGoLimp` (same caller: a fainted player, or a dead one who comes back by themselves): limp in sight; `GetUp` lets a fainted one
+    come to on the spot, `GetUpAnew` puts a revived one straight on its feet by one sleep and wake.
   - A turned-off player object turns its detached ragdoll off too; destroyed while awake, it destroys it. A ragdoll
     lost under a live player hands the walking back to the capsule.
 - The slap aims at a head through PlayerAnimationModule's `LimbReach` (on the ragdoll's root), whose `RightHand` chain
@@ -106,14 +118,42 @@ one raised to the minimum along its motion, a still one toward the head).
   a held (seated) player waits up to `Held Wait Seconds` (1 s) for the seat to let go (ShipModule's
   `ShipRiderExplosionEject` stands them up on the server). A sleeping ragdoll is not thrown. The baker adds
   `RagdollKnockdown` to the ragdoll and wires this component.
+- Standing on a rock's side (2026-12-17, CharacterMovable's `SurfaceStance`, set by GrappleModule's `GrapplePlantTilt`):
+  the pose shows the stance's tilt instead of the head-first turn (`CharacterDriftHeadFirstTurn.Hold`, so flying on
+  starts from it), and `RagdollEyeSteadier` turns the eye's rest place with the tilt round the hips (round the capsule
+  it ended up a metre past the head) and does not steady it.
+- `EyeGlide` (used by `RagdollEyeSteadier`: `GlideOn`, `ShiftGlide`, `StopGlide`): the eye flies on at a given speed and eases
+  onto its place, for a body that wakes from a standstill (the jump out of the plane, PlaneModule).
+- `RagdollEyeSteadier` (on `DummyPlayer`; refs: the camera eye, `PlayerRagdollBody`, the ragdoll, its ground sensor,
+  the movement): keeps the camera eye steady while the ragdoll leads. The capsule follows the root limb, which sways
+  and bounces when the limbs move hard (a hammer blow sent the hips 13 cm and 2.5 m/s, the view with them). The eye's
+  level place is the limbs' drawn centre of mass plus its slowly followed offset from it (kept in the frame of the
+  shown look since 2026-12-19, was the hips' heading: flat in a head-first flight the hips look down and that heading
+  flipped with every roll, so the view hopped sideways on a strafe; not checked in Play mode yet); its height is smoothed while
+  the body stands and follows the body in the air and for a moment after landing (the landing sag stays); heights are
+  kept in the frame of the carrier stood on. Held, knocked down or asleep: no correction (blended out). Measured
+  2026-12-14 on a hammer blow: view 13 cm / 2.5 m/s → 5 cm / 0.6 m/s; a jump and a sideways push followed without lag.
+  Walking, steps and the ship deck not checked in Play mode yet. Numbers are serialized fields on the component.
+  A weightless body (drifting, since 2026-12-19) carries its eye `Flight Eye Height` 0.6 m over the limbs' drawn centre
+  of mass, followed on a leash (`EyeLeash`, pure: `Flight Follow Per Second` 5, `Flight Leash` 0.1 m), blended in and
+  out over the blend time; it does not look at the capsule, which trails the body by a physics step, nor at how the
+  body lies. It stays through a knockdown of the weightless body (before, the eye hopped to the capsule when the
+  body went limp and glided back when it woke).
 - `CapsuleColliders`: the capsule's colliders (not the ragdoll's), turned off, kept off and restored.
 - `RagdollMovableBody`: `IMovableBody` over `RagdollBody` + `RagdollGroundSensor` + `RagdollCarrierRide` (root limb
   position, mass-weighted velocity, total mass, acceleration and velocity change on every limb, `PauseSupport` = the
   sensor's stand pause after a jump, `MoveBy` shifts every limb, `SetVelocity` shifts every limb's velocity by the same
   amount, the ride as `Rider`).
+- `StandingBodyTurn` (made by `PlayerRagdollBody`, since 2026-12-26, was: the body turned with the look at once): a
+  standing body comes round after the look softly (`BodyTurn`, pure: about 0.2 s, at most 220 degrees per second, never
+  more than 70 degrees behind; numbers `BodyTurn` in `PlayerAnimationConfiguration_Default`), and its feet step round
+  (PlayerAnimationModule's `TurnStepPose`). Not in the owner's own first person (the hand and what it holds hang on the
+  shoulders and would fall behind the aim), in a seat, walking, in the air or on a rock's side: there the body faces the
+  look as before. The look itself, the aim and what goes over the network do not change.
 - `OwnBodyHider` (on `DummyPlayer`): on the local player, while the active camera is the first-person one
-  (`IGameCameraService.ActiveId == FPCamera`), every renderer of the model (Hero's `Body`, `Hands`, `HeadMesh`, `Legs`
-  and `Courier Cap` meshes) only casts shadows; in the third-person view and for other players the whole body is drawn.
+  (`IGameCameraService.ActiveId == FPCamera`), the renderers of the model (Hero's `Body`, `HeadMesh`, `Legs`
+  and `Courier Cap` meshes) only cast shadows, and `Hands` too while the player can only move (`PlayerActionLockModel`:
+  a mini-game's level); in the third-person view and for other players the whole body is drawn.
 - `RagdollBodyParts`: the ragdoll components switched together, the hand-over of locomotion, the pose reset.
 - Editor: `PlayerRagdollBaker` (Tools > Ragdoll > Bake Ragdoll Into Player): on the humanoid in `DummyPlayer` adds
   the ragdoll components, fills `GameResources/PlayerRagdollProfile` from the avatar, bakes the limbs, puts every limb

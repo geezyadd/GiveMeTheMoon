@@ -155,7 +155,7 @@ namespace Tests.Coop.Client {
         private static bool TryFindDebugRow(string label, out DebugActionRowItem row) {
             row = null;
             DebugPanelView view = Object.FindAnyObjectByType<DebugPanelView>();
-            return SessionQueries.Resolve<DebugActionsModel>().TryFind(DebugSections.SHOP, label, out DebugActionDefinition action)
+            return SessionQueries.Resolve<DebugActionsModel>().TryFind(DebugSections.UPGRADES, label, out DebugActionDefinition action)
                    && view != null && view.TryGetDebugRow(action, out row);
         }
 
