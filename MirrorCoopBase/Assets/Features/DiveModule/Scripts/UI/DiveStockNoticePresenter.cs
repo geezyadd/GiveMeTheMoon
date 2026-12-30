@@ -4,7 +4,7 @@ using Features.DiveModule.Progress.Generated;
 using Features.MvpModule;
 
 namespace Features.DiveModule.UI {
-    // The crew's experience or a blueprint they found opened new stock in the shop: every player reads in the middle of the screen what is new. The tier a run
+    // The crew's experience or a blueprint they found opened new stock in the shop: every player reads in the middle of the screen what is new, a new level even when it brought nothing. The tier a run
     // starts with, or the one a late joiner finds, says nothing.
     public sealed class DiveStockNoticePresenter : PresenterBehaviour<DiveStockNoticeViewBase> {
         private readonly IReadOnlyDiveProgressModel _model;
@@ -47,7 +47,8 @@ namespace Features.DiveModule.UI {
             int before = _shownTier;
             _shownTier = _model.OpenTier;
             if (isNew)
-                Show(_news.NamesOpened(new DiveStock(before, _model.Blueprints), new DiveStock(_model.OpenTier, _model.Blueprints)));
+                Show(_configuration.LevelTitle, _news.NamesOpened(new DiveStock(before, _model.Blueprints),
+                    new DiveStock(_model.OpenTier, _model.Blueprints)));
         }
 
         private void OnBlueprintsChanged() {
@@ -57,16 +58,19 @@ namespace Features.DiveModule.UI {
             int before = _shownBlueprints;
             _shownBlueprints = _model.Blueprints;
             if (before >= 0 && _model.Blueprints > before && _model.Blueprints < int.MaxValue)
-                Show(_news.NamesOpened(new DiveStock(_model.OpenTier, before), new DiveStock(_model.OpenTier, _model.Blueprints)));
+                ShowBlueprint(_news.NamesOpened(new DiveStock(_model.OpenTier, before), new DiveStock(_model.OpenTier, _model.Blueprints)));
         }
 
-        private void Show(IReadOnlyList<string> opened) {
-            if (opened.Count == 0)
-                return;
+        private void ShowBlueprint(IReadOnlyList<string> opened) {
+            if (opened.Count > 0)
+                Show(_configuration.NoticeTitle, opened);
+        }
 
-            string names = DiveStockNewsText.Of(opened, _configuration.NoticeMostNames);
-            View.Show(_configuration.NoticeTitle, string.Format(_configuration.NoticeSubtitle, names),
-                _configuration.NoticeSeconds);
+        private void Show(string title, IReadOnlyList<string> opened) {
+            string subtitle = opened.Count > 0
+                ? string.Format(_configuration.NoticeSubtitle, DiveStockNewsText.Of(opened, _configuration.NoticeMostNames))
+                : string.Empty;
+            View.Show(title, subtitle, _configuration.NoticeSeconds);
         }
     }
 }

@@ -22,7 +22,7 @@ host's computer, only that host can continue the run.
 ## What
 | Saved | By |
 |---|---|
-| crew money, open tier, earned, every player's experience (an older save has only the crew's: everyone in it goes on from that), blueprints, crew upgrades, the yellow plane's cartridges | `RunSaveCrew` |
+| crew money, open tier, earned, experience (a save of 2026-12-30 may have every player's own: they are added up), blueprints, crew upgrades, the yellow plane's cartridges | `RunSaveCrew` |
 | each player's upgrade levels, bought tools, crystals in the pocket, by the stable player key | `RunSavePlayers` |
 | every rock (place, size, class, shape, vein, health left) and the air islands | `DiveFieldCapture` (DiveModule), packed by `RunSaveFieldCodec` |
 

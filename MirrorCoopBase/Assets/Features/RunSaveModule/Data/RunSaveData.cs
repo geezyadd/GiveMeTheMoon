@@ -10,9 +10,9 @@ namespace Features.RunSaveModule.Data {
         public long Balance;
         public int OpenTier;
         public int Earned;
-        // Of the player who has the most.
+        // The whole crew's.
         public int Experience;
-        // Every player's own, by their stable key. Empty in a save from before 2026-12-30.
+        // Only in a save from 2026-12-30, when every player had their own: by their stable key. Not written any more.
         public Dictionary<string, int> PlayerExperience = new();
         public int Blueprints;
         // How many players the field was laid out for; 0 in a save from before the sectors.
