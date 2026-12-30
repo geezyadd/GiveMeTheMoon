@@ -49,7 +49,7 @@ namespace Features.DiveModule.BlackHole {
                 _axis = axis;
 
             float hold = _swirl.HoldAt(_seconds);
-            Vector3 orbit = _swirl.VelocityAt(offset, _axis, _size, reach, maxInnerRadius);
+            Vector3 orbit = _swirl.VelocityAt(offset, _axis, _size, reach, maxInnerRadius, _swirl.PullTimesOf(reach));
             Body.linearVelocity = Vector3.Lerp(_firstVelocity, orbit, hold);
             _lastSpin = Vector3.Lerp(_firstSpin, _spinAxis * _swirl.SpinAt(offset.magnitude, _size, reach), hold);
             Body.angularVelocity = _lastSpin;

@@ -1,21 +1,15 @@
 using UnityEngine;
 
 namespace Features.GrappleModule.UI {
-    // Four very short arcs always stand around the ring of the tool in hand. In reach each opens to both sides into a full
-    // arc and shuts again out of reach, always at the same thickness. A press that hooks makes them flash and jump out a
-    // little. The ring itself is never touched: it tells whether the tool is ready.
+    // In reach, four arcs stand around the ring of the tool in hand, at once and without an animation; out of reach the
+    // crosshair is as it always was. Only a press that hooks makes the arcs flash and jump out a little. The ring itself is
+    // never touched: it tells whether the tool is ready.
     public sealed class GrappleReachMarkView : GrappleReachMarkViewBase {
         [Tooltip("The opacity of the ring of the tool in hand: the arcs give way with it to the drill's weak spot mark.")]
         [SerializeField] private CanvasGroup _ringGroup;
         [SerializeField] private GrappleReachArcsGraphic _arcs;
-
-        [Header("In reach")]
-        [Tooltip("How far a shut arc reaches to each side of its middle, degrees.")]
-        [SerializeField, Range(0f, 45f)] private float _shutHalfDegrees = 5f;
-        [SerializeField, Range(0f, 45f)] private float _openHalfDegrees = 24f;
-        [SerializeField, Range(0f, 1f)] private float _shutOpacity = 0.55f;
-        [SerializeField, Min(0.001f)] private float _openSeconds = 0.13f;
-        [SerializeField, Min(0.001f)] private float _shutSeconds = 0.11f;
+        [Tooltip("The arcs stay this long after the last moment in reach, seconds: they do not flicker at the very end of the rope.")]
+        [SerializeField, Min(0f)] private float _arcsHoldSeconds = 0.15f;
 
         [Header("On a hook")]
         [SerializeField] private Color _color = Color.white;
@@ -28,7 +22,7 @@ namespace Features.GrappleModule.UI {
         [SerializeField, Min(0.001f)] private float _pushBackSeconds = 0.09f;
 
         private bool _isInReach;
-        private float _openness;
+        private float _arcsLeft;
         private float _offset;
         private float _offsetAtHook;
         private float _sinceHook = float.PositiveInfinity;
@@ -43,18 +37,22 @@ namespace Features.GrappleModule.UI {
         }
 
         private void Update() {
-            // The rock just hooked is no target any more, but the arcs stay open until the flash is over.
-            bool isOpen = _isInReach || _sinceHook < _flashHoldSeconds + _flashFadeSeconds;
-            _openness = Mathf.MoveTowards(_openness, isOpen ? 1f : 0f, Time.unscaledDeltaTime / (isOpen ? _openSeconds : _shutSeconds));
-            float open = Mathf.SmoothStep(0f, 1f, _openness);
+            _arcsLeft = _isInReach ? _arcsHoldSeconds : _arcsLeft - Time.unscaledDeltaTime;
+            // The rock just hooked is no target any more, but the arcs stay until the flash is over.
+            bool isFlashing = _sinceHook < _flashHoldSeconds + _flashFadeSeconds;
+            float alpha = _isInReach || _arcsLeft > 0f || isFlashing ? _ringGroup.alpha : 0f;
             _offset = OffsetAt(_sinceHook);
             float flash = 1f - Mathf.Clamp01((_sinceHook - _flashHoldSeconds) / _flashFadeSeconds);
+            _sinceHook += Time.unscaledDeltaTime;
+
+            _arcs.enabled = alpha > 0.004f;
+            if (_arcs.enabled == false)
+                return;
 
             Color color = Color.Lerp(_color, _flashColor, flash);
-            color.a = Mathf.Lerp(_shutOpacity, 1f, open) * _ringGroup.alpha;
+            color.a = alpha;
             _arcs.color = color;
-            _arcs.SetArcs(Mathf.Lerp(_shutHalfDegrees, _openHalfDegrees, open), _offset);
-            _sinceHook += Time.unscaledDeltaTime;
+            _arcs.SetOffset(_offset);
         }
 
         private float OffsetAt(float sinceHook) {

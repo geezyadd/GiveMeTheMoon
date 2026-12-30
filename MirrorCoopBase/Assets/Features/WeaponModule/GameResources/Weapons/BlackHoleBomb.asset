@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _id: black-hole
   _displayName: Black hole
-  _shotsPerSecond: 0.06666667
+  _shotsPerSecond: 0.016666668
   _damagePerHit: 0
   _damageUpgrade: {fileID: 0}
   _rangeMeters: 100

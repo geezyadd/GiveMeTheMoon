@@ -30,8 +30,10 @@ namespace Features.DiveModule.BlackHole {
         [SerializeField, Min(0.1f)] private float _openSeconds = 4f;
         [Tooltip("How often the pull is set off and the core grinds, seconds.")]
         [SerializeField, Min(0.05f)] private float _tickSeconds = 0.35f;
-        [Tooltip("Rocks whose centre is this close to the hole are ground, meters; for a hole of the upgrade's first reach.")]
+        [Tooltip("Rocks whose centre is this close to the hole are ground, meters; for a hole of the size Size One Meters.")]
         [SerializeField, Min(0f)] private float _coreRadius = 5f;
+        [Tooltip("The reach the hole's look and Core Radius are made for, metres; both grow with the reach.")]
+        [SerializeField, Min(1f)] private float _sizeOneMeters = 18f;
         [Tooltip("How far it pulls rocks in from, metres; its look and core grow with it. The wave that drags items and " +
             "crewmates keeps the pull explosion's own radius.")]
         [SerializeField] private UpgradeDefinition _radiusUpgrade;
@@ -100,9 +102,9 @@ namespace Features.DiveModule.BlackHole {
             StartCoroutine(KeepOpen(center, core, strength.Damage));
         }
 
-        // Times the hole of the upgrade's first reach.
+        // Times the hole its look is made for.
         private float SizeOf(DiveBlackHoleStrength strength) =>
-            strength.Reach / _radiusUpgrade.Levels[0].Value;
+            strength.Reach / _sizeOneMeters;
 
         private IEnumerator KeepOpen(Vector3 center, float core, float damage) {
             WaitForSeconds tick = new(_tickSeconds);

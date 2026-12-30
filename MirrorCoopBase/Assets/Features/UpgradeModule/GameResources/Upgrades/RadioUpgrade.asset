@@ -23,8 +23,10 @@ MonoBehaviour:
     _value: 12
   - _price: 10
     _value: 100
-  - _price: 50
+  - _price: 25
     _value: 250
   - _price: 70
     _value: 400
+  - _price: 120
+    _value: 800
   _crewWide: 1

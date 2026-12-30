@@ -34,9 +34,9 @@ namespace Features.DroneModule {
         [SerializeField] private DiveDroppedCrystals _droppedCrystals;
         [Header("Drill drones")]
         [Tooltip("The healthiest rock a drill drone takes at each level of its damage; the last one for the levels after it.")]
-        [SerializeField] private float[] _drillMaxHealthByDamageLevel = { 20f, 220f, 500f };
+        [SerializeField] private float[] _drillMaxHealthByDamageLevel = { 1000f, 2400f, 4000f };
         [Tooltip("How far from home a drone looks for work, metres.")]
-        [SerializeField, Min(1f)] private float _searchMeters = 140f;
+        [SerializeField, Min(1f)] private float _searchMeters = 300f;
         [Tooltip("Seconds between a drill drone's strikes.")]
         [SerializeField, Min(0.05f)] private float _drillSeconds = 0.4f;
         [Header("Places in the air over home")]

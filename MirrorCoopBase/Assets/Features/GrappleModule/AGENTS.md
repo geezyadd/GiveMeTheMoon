@@ -46,12 +46,12 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   (`PlayerGrapple.IsStandingOnRock`), unless this very press hooked something new.
 - **The mark on the crosshair (since 2026-12-30, the user's pick of several looks)**: `PlayerGrappleInput` asks `GrappleReachCheck`
   every frame whether a press now would hook something (the rope's own aim, assist and `IsInReach`) and puts it in the local
-  `GrappleReachModel`; `UI/GrappleReachMarkView` (`RopeReachMark` in `GameHudWindow`) draws four blue arcs around the
-  tool's ring (`GrappleReachArcsGraphic`, a mesh): out of reach very short and a little see-through, always there; in reach
-  they open to both sides in 0.13 s and shut in 0.11 s, always at one thickness (the user's word), and the ring stays as it
-  is. A press that hooks makes them flash bright and jump out 6 px (`GrappleReachModel.OnHooked`); they stay open until the
-  flash is over. Open also while a rope flies them, for the next target. Shut: for the rock or crewmate the rope is on
-  already and over a floor they stand on (rocks and crewmates still count). Hidden while the drill's weak spot mark is lit.
+  `GrappleReachModel`; `UI/GrappleReachMarkView` (`RopeReachMark` in `GameHudWindow`) shows four blue arcs around the
+  tool's ring at once (`GrappleReachArcsGraphic`, a mesh); showing and hiding has no animation and the ring stays as it is
+  (the user's word, after trying arcs that open and shut); they stay `Arcs Hold Seconds` 0.15 longer, so they do not flicker
+  at the rope's end. Only a press that hooks makes them flash bright and jump out 6 px (`GrappleReachModel.OnHooked`); they
+  stay until the flash is over. On also while a rope flies them, for the next target. Off: for the rock or crewmate the rope
+  is on already, over a floor they stand on (rocks and crewmates still count), and while the drill's weak spot mark is lit.
 - `GrappleMiss` (NetworkBehaviour on `DummyPlayer`, its line is the child `GrappleMissLine`; since 2026-12-20): the rope
   flies out to its `Reach` (at most `Miss Max Length` 130 m), hangs, and is sucked back, 0.18 + 0.12 + 0.25 s
   (`GrappleMissMotion`, pure); no new shot meanwhile. The owner sees it at once, the others by an RPC. A rope already

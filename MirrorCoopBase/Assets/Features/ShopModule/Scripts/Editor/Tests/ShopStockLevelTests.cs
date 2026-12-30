@@ -10,6 +10,11 @@ using UnityEditor;
 namespace Features.ShopModule.Editor.Tests {
     // The shop's trees against the levels the crew's experience opens.
     public sealed class ShopStockLevelTests {
+        // A plane waits for its blueprint and for the crew's level.
+        private const int JUNK_PLANE_TIER = 3;
+        private const int EMERALD_PLANE_TIER = 4;
+        private const int SPACE_SHIP_TIER = 5;
+
         private DiveProgressConfiguration _progress;
         private int[] _tierExperience;
         private List<ShopTreeDefinition> _trees;
@@ -68,10 +73,11 @@ namespace Features.ShopModule.Editor.Tests {
             ShopStockNews news = new(LoadAll<ShopCatalog>().Single());
 
             Assert.IsFalse(plane.HasStock(LastTier, 0));
-            Assert.IsTrue(plane.HasStock(_progress.StartTier, 1));
-            CollectionAssert.AreEqual(new[] { "Junk plane" }, NamesOfBlueprint(news, _progress.StartTier, 1));
-            CollectionAssert.AreEqual(new[] { "Emerald plane" }, NamesOfBlueprint(news, _progress.StartTier, 2));
-            CollectionAssert.AreEqual(new[] { "Space ship" }, NamesOfBlueprint(news, _progress.StartTier, 3));
+            Assert.IsFalse(plane.HasStock(_progress.StartTier, 3));
+            Assert.IsTrue(plane.HasStock(JUNK_PLANE_TIER, 1));
+            CollectionAssert.Contains(NamesOfBlueprint(news, JUNK_PLANE_TIER, 1), "Junk plane");
+            CollectionAssert.Contains(NamesOfBlueprint(news, EMERALD_PLANE_TIER, 2), "Emerald plane");
+            CollectionAssert.AreEqual(new[] { "Space ship" }, NamesOfBlueprint(news, SPACE_SHIP_TIER, 3));
         }
 
         [Test]

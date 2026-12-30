@@ -16,14 +16,15 @@ MonoBehaviour:
   _displayName: Spider bomb
   _icon: {fileID: 21300000, guid: 332a8c0d6af2fce46970cb408441e00b, type: 3}
   _description: Throws a bomb that ropes every rock around it and slams them together.
-    Crewmates nearby get pulled in too. One throw every 40 s.
+    Crewmates nearby get pulled in too. One throw every 40 s, sooner with its upgrade.
   _price: 80
   _itemPrefab: {fileID: 2192727742419377178, guid: b9abf4f4adaedcf49b13975694fbbaec, type: 3}
   _weapon: {fileID: 11400000, guid: 002bb115fd70c654d9a945eeb59346a0, type: 2}
   _replaces: []
   _abilitySlot: 0
-  _reachMeters: 14
+  _reachMeters: 15
   _reachUpgrade: {fileID: 11400000, guid: a9e68b51b526763499b7f5a0c0fda6cf, type: 2}
+  _cooldownUpgrade: {fileID: 11400000, guid: 7c3e5a1f9b2d4e68a0c4d6f8b1a3e5c7, type: 2}
   _crosshairLayers:
     serializedVersion: 2
     m_Bits: 833
