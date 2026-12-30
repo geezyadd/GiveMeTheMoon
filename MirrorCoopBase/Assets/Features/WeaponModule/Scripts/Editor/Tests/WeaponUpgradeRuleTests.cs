@@ -31,7 +31,8 @@ namespace Features.WeaponModule.Editor.Tests {
         public void WhenTheBeamIsBought_ThenTheDrillReachesFartherAndOnlyTheFarStrikeIsTheBeam() {
             _holder.Raise(_drill.BeamUpgrade);
 
-            Assert.AreEqual(25f, WeaponUpgradeRule.RangeMeters(_drill, _holder));
+            Assert.AreEqual(_drill.BeamUpgrade.Levels[1].Value, WeaponUpgradeRule.RangeMeters(_drill, _holder));
+            Assert.Greater(WeaponUpgradeRule.RangeMeters(_drill, _holder), _drill.RangeMeters);
             Assert.IsFalse(WeaponUpgradeRule.IsBeamAlone(_drill, _drill.RangeMeters));
             Assert.IsTrue(WeaponUpgradeRule.IsBeamAlone(_drill, 10f));
         }
@@ -47,13 +48,13 @@ namespace Features.WeaponModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenTheRicochetIsBought_ThenEachLevelIsOneMoreHop() {
+        public void WhenTheRicochetIsBought_ThenEachLevelGivesItsHops() {
             Assert.AreEqual(0, WeaponUpgradeRule.Ricochets(_drill, _holder));
-            _holder.Raise(_drill.RicochetUpgrade);
-            Assert.AreEqual(1, WeaponUpgradeRule.Ricochets(_drill, _holder));
-            _holder.Raise(_drill.RicochetUpgrade);
-            _holder.Raise(_drill.RicochetUpgrade);
-            Assert.AreEqual(3, WeaponUpgradeRule.Ricochets(_drill, _holder));
+            for (int level = 1; level < _drill.RicochetUpgrade.Levels.Count; level++) {
+                _holder.Raise(_drill.RicochetUpgrade);
+                Assert.AreEqual((int)_drill.RicochetUpgrade.Levels[level].Value, WeaponUpgradeRule.Ricochets(_drill, _holder));
+            }
+
             Assert.AreEqual(0, WeaponUpgradeRule.Ricochets(_drill, null));
         }
 
