@@ -168,155 +168,111 @@ MonoBehaviour:
       _experience: 250
   - _name: 150-200 m
     _distance: {x: 150, y: 196}
-    _moneyPerPlayer: 2850
+    _moneyPerPlayer: 1950
     _strewnRocks: []
     _places:
-    - _name: Guarded giant
+    - _name: Giant and court
       _shape: 2
       _bigRock: Crystal T3
       _rocks:
+      - _className: Crystal T2
+        _count: {x: 2, y: 2}
       - _className: Crystal T1
         _count: {x: 2, y: 2}
-      - _className: Crystal T2
-        _count: {x: 1, y: 1}
       - _className: Crystal T0
-        _count: {x: 2, y: 2}
+        _count: {x: 1, y: 1}
       - _className: Crystal Seed
-        _count: {x: 7, y: 7}
+        _count: {x: 3, y: 4}
       _gap: 3.5
       _spread: 2
-    - _name: Big nest
-      _shape: 0
-      _bigRock: Crystal T3
-      _rocks:
-      - _className: Crystal T3
-        _count: {x: 1, y: 1}
-      - _className: Crystal T2
-        _count: {x: 1, y: 2}
-      - _className: Crystal T1
-        _count: {x: 2, y: 3}
-      - _className: Crystal Seed
-        _count: {x: 6, y: 8}
-      _gap: 3.5
-      _spread: 2.5
     - _name: Bow of twos
       _shape: 1
       _bigRock: Crystal T2
       _rocks:
       - _className: Crystal T2
-        _count: {x: 1, y: 1}
+        _count: {x: 2, y: 2}
       - _className: Crystal T1
         _count: {x: 3, y: 3}
-      - _className: Crystal T0
-        _count: {x: 2, y: 2}
       - _className: Crystal Seed
-        _count: {x: 8, y: 8}
+        _count: {x: 3, y: 4}
       _gap: 3.5
       _spread: 2
     _stock:
     - _note: Black hole, drones, laser burst
       _experience: 850
   - _name: 200-250 m
-    _distance: {x: 205, y: 245}
-    _moneyPerPlayer: 2450
+    _distance: {x: 200, y: 248}
+    _moneyPerPlayer: 3400
     _strewnRocks: []
     _places:
-    - _name: Ring
+    - _name: Ring of threes
       _shape: 2
       _bigRock: Crystal T3
       _rocks:
-      - _className: Crystal T2
-        _count: {x: 2, y: 2}
-      - _className: Crystal T1
+      - _className: Crystal T3
         _count: {x: 1, y: 1}
+      - _className: Crystal T2
+        _count: {x: 3, y: 3}
+      - _className: Crystal T1
+        _count: {x: 2, y: 2}
       - _className: Crystal Seed
-        _count: {x: 8, y: 8}
+        _count: {x: 2, y: 2}
       _gap: 4
       _spread: 2
-    - _name: Cloud
+    - _name: Guarded giant
       _shape: 0
-      _bigRock: 
-      _rocks:
-      - _className: Crystal T2
-        _count: {x: 3, y: 3}
-      - _className: Crystal T1
-        _count: {x: 3, y: 3}
-      - _className: Crystal Seed
-        _count: {x: 10, y: 10}
-      _gap: 3.5
-      _spread: 3
-    _stock: []
-  - _name: 250-300 m
-    _distance: {x: 255, y: 281}
-    _moneyPerPlayer: 9000
-    _strewnRocks: []
-    _places:
-    - _name: Bridge
-      _shape: 1
       _bigRock: Crystal T4
       _rocks:
       - _className: Crystal T3
         _count: {x: 2, y: 2}
       - _className: Crystal T2
-        _count: {x: 3, y: 3}
+        _count: {x: 2, y: 2}
       - _className: Crystal T1
         _count: {x: 1, y: 1}
       - _className: Crystal Seed
-        _count: {x: 7, y: 7}
+        _count: {x: 2, y: 2}
+      _gap: 4
+      _spread: 3
+    _stock: []
+  - _name: 250-300 m
+    _distance: {x: 250, y: 298}
+    _moneyPerPlayer: 5400
+    _strewnRocks: []
+    _places:
+    - _name: Bridge of fours
+      _shape: 1
+      _bigRock: Crystal T4
+      _rocks:
+      - _className: Crystal T4
+        _count: {x: 1, y: 1}
+      - _className: Crystal T3
+        _count: {x: 2, y: 2}
+      - _className: Crystal T2
+        _count: {x: 2, y: 2}
+      - _className: Crystal T1
+        _count: {x: 1, y: 1}
+      - _className: Crystal Seed
+        _count: {x: 1, y: 1}
       _gap: 4
       _spread: 3
     - _name: Ring
       _shape: 2
-      _bigRock: Crystal T3
+      _bigRock: Crystal T4
       _rocks:
-      - _className: Crystal T2
+      - _className: Crystal T3
         _count: {x: 3, y: 3}
-      - _className: Crystal T1
+      - _className: Crystal T2
         _count: {x: 2, y: 2}
       - _className: Crystal Seed
-        _count: {x: 9, y: 9}
+        _count: {x: 2, y: 2}
       _gap: 4
       _spread: 2.5
     _stock:
     - _note: Roped hole, last upgrades
       _experience: 3000
   - _name: 300-350 m
-    _distance: {x: 300, y: 350}
-    _moneyPerPlayer: 1285
-    _strewnRocks: []
-    _places:
-    - _name: Long bridge
-      _shape: 1
-      _bigRock: Crystal T4
-      _rocks:
-      - _className: Crystal T3
-        _count: {x: 2, y: 2}
-      - _className: Crystal T2
-        _count: {x: 3, y: 3}
-      - _className: Crystal T1
-        _count: {x: 1, y: 1}
-      - _className: Crystal Seed
-        _count: {x: 8, y: 8}
-      _gap: 4
-      _spread: 3
-    - _name: Giant heap
-      _shape: 0
-      _bigRock: Crystal T5
-      _rocks:
-      - _className: Crystal T3
-        _count: {x: 1, y: 1}
-      - _className: Crystal T2
-        _count: {x: 2, y: 2}
-      - _className: Crystal T1
-        _count: {x: 1, y: 1}
-      - _className: Crystal Seed
-        _count: {x: 8, y: 8}
-      _gap: 5
-      _spread: 4
-    _stock: []
-  - _name: 350-400 m
-    _distance: {x: 350, y: 400}
-    _moneyPerPlayer: 4930
+    _distance: {x: 300, y: 348}
+    _moneyPerPlayer: 7900
     _strewnRocks: []
     _places:
     - _name: Giant heap
@@ -324,67 +280,95 @@ MonoBehaviour:
       _bigRock: Crystal T5
       _rocks:
       - _className: Crystal T4
-        _count: {x: 1, y: 1}
+        _count: {x: 2, y: 2}
       - _className: Crystal T3
         _count: {x: 2, y: 2}
       - _className: Crystal T2
-        _count: {x: 2, y: 2}
-      - _className: Crystal T1
         _count: {x: 1, y: 1}
       - _className: Crystal Seed
-        _count: {x: 9, y: 9}
+        _count: {x: 1, y: 1}
+      _gap: 5
+      _spread: 4
+    - _name: Long bridge
+      _shape: 1
+      _bigRock: Crystal T4
+      _rocks:
+      - _className: Crystal T4
+        _count: {x: 1, y: 1}
+      - _className: Crystal T3
+        _count: {x: 3, y: 3}
+      - _className: Crystal T2
+        _count: {x: 1, y: 1}
+      - _className: Crystal Seed
+        _count: {x: 1, y: 1}
+      _gap: 4
+      _spread: 3
+    _stock: []
+  - _name: 350-400 m
+    _distance: {x: 350, y: 398}
+    _moneyPerPlayer: 9400
+    _strewnRocks: []
+    _places:
+    - _name: Twin titans
+      _shape: 0
+      _bigRock: Crystal T5
+      _rocks:
+      - _className: Crystal T5
+        _count: {x: 1, y: 1}
+      - _className: Crystal T4
+        _count: {x: 2, y: 2}
+      - _className: Crystal T3
+        _count: {x: 1, y: 1}
+      - _className: Crystal T2
+        _count: {x: 1, y: 1}
+      - _className: Crystal Seed
+        _count: {x: 1, y: 1}
       _gap: 5
       _spread: 4
     - _name: Spiral
       _shape: 3
       _bigRock: Crystal T5
       _rocks:
+      - _className: Crystal T4
+        _count: {x: 3, y: 3}
       - _className: Crystal T3
         _count: {x: 2, y: 2}
-      - _className: Crystal T2
-        _count: {x: 4, y: 4}
-      - _className: Crystal T1
-        _count: {x: 1, y: 1}
       - _className: Crystal Seed
-        _count: {x: 11, y: 11}
+        _count: {x: 1, y: 1}
       _gap: 4.5
       _spread: 3
     _stock: []
   - _name: 400-440 m
     _distance: {x: 400, y: 440}
-    _moneyPerPlayer: 4050
+    _moneyPerPlayer: 7900
     _strewnRocks: []
     _places:
     - _name: Titan bow
       _shape: 1
       _bigRock: Crystal T5
       _rocks:
-      - _className: Crystal T4
+      - _className: Crystal T5
         _count: {x: 1, y: 1}
+      - _className: Crystal T4
+        _count: {x: 2, y: 2}
       - _className: Crystal T3
-        _count: {x: 3, y: 3}
+        _count: {x: 1, y: 1}
       - _className: Crystal T2
-        _count: {x: 3, y: 3}
-      - _className: Crystal T1
         _count: {x: 1, y: 1}
       - _className: Crystal Seed
-        _count: {x: 9, y: 9}
+        _count: {x: 1, y: 1}
       _gap: 5
       _spread: 4
-    - _name: Long bridge
-      _shape: 1
-      _bigRock: Crystal T4
+    - _name: Titan ring
+      _shape: 2
+      _bigRock: Crystal T5
       _rocks:
       - _className: Crystal T4
-        _count: {x: 1, y: 1}
+        _count: {x: 3, y: 3}
       - _className: Crystal T3
         _count: {x: 2, y: 2}
-      - _className: Crystal T2
-        _count: {x: 3, y: 3}
-      - _className: Crystal T1
-        _count: {x: 1, y: 1}
       - _className: Crystal Seed
-        _count: {x: 10, y: 10}
-      _gap: 4.5
+        _count: {x: 1, y: 1}
+      _gap: 5
       _spread: 3
     _stock: []
