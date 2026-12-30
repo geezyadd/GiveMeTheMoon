@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.GrappleModule.UI {
-    // Four arcs around the rect's centre (right, up, left, down) with round ends, drawn as a mesh with soft edges, so they
-    // can change their length at one and the same thickness. Sizes are in the canvas's units.
+    // Four arcs around the rect's centre (right, up, left, down) with round ends, drawn as a mesh with soft edges, so each
+    // can stand out from its place on its own side. Sizes are in the canvas's units.
     public sealed class GrappleReachArcsGraphic : MaskableGraphic {
         private const int ARCS = 4;
         private const int CAP_STEPS = 6;
@@ -11,18 +11,18 @@ namespace Features.GrappleModule.UI {
         private const int VERTICES_IN_STEP = 4;
 
         [Tooltip("From the centre to the middle of the arcs' line.")]
-        [SerializeField, Min(0f)] private float _radius = 24.8f;
+        [SerializeField, Min(0f)] private float _radius = 24.7f;
         [SerializeField, Min(0f)] private float _thickness = 3.6f;
+        [Tooltip("How far each arc reaches to both sides of its middle, degrees.")]
+        [SerializeField, Range(0f, 45f)] private float _halfDegrees = 24.7f;
 
-        private float _halfDegrees;
         private float _offset;
 
-        // Half Degrees: how far each arc reaches to both sides of its middle. Offset: how far it stands out from its place.
-        public void SetArcs(float halfDegrees, float offset) {
-            if (_halfDegrees.Equals(halfDegrees) && _offset.Equals(offset))
+        // How far each arc stands out from its place.
+        public void SetOffset(float offset) {
+            if (_offset.Equals(offset))
                 return;
 
-            _halfDegrees = halfDegrees;
             _offset = offset;
             SetVerticesDirty();
         }

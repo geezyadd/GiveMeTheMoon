@@ -3457,21 +3457,22 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4417200111222333001}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e7e1df80db5947e6bc7aee6ba0f25e3a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.36, g: 0.78, b: 1, a: 0.55}
+  m_Color: {r: 0.36, g: 0.78, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  _radius: 24.8
+  _radius: 24.7
   _thickness: 3.6
+  _halfDegrees: 24.7
 --- !u!114 &4417200111222333005
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3486,11 +3487,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _ringGroup: {fileID: 676800828240632505}
   _arcs: {fileID: 4417200111222333004}
-  _shutHalfDegrees: 5
-  _openHalfDegrees: 24
-  _shutOpacity: 0.55
-  _openSeconds: 0.13
-  _shutSeconds: 0.11
+  _arcsHoldSeconds: 0.15
   _color: {r: 0.36, g: 0.78, b: 1, a: 1}
   _flashColor: {r: 0.88, g: 0.97, b: 1, a: 1}
   _flashHoldSeconds: 0.07
