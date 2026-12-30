@@ -15,7 +15,7 @@ MonoBehaviour:
   _id: roped-hole
   _displayName: Roped hole
   _icon: {fileID: 21300000, guid: 5b2785d39a0240cfb255faca73051d52, type: 3}
-  _description: A black hole that ropes every rock within 40 m, jerks them all in,
+  _description: A black hole that ropes every rock within 60 m, jerks them all in,
     grinds them for 4 s and throws out what is left. Takes the place of the spider
     bomb and the black hole. One throw every 20 s.
   _price: 1200
@@ -25,7 +25,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 07c39064ab9cbc140aba3bea273a4329, type: 2}
   - {fileID: 11400000, guid: f8a5129266b05704db48ff9925a67ccf, type: 2}
   _abilitySlot: 0
-  _reachMeters: 40
+  _reachMeters: 60
   _reachUpgrade: {fileID: 0}
   _crosshairLayers:
     serializedVersion: 2

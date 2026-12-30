@@ -44,4 +44,4 @@ MonoBehaviour:
     _accent: {r: 1, g: 0.4392157, b: 0.7058824, a: 1}
     _cell: {x: 4.5, y: 0}
     _opensAfter: 02000000
-    _tier: 3
+    _tier: 4

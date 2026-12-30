@@ -17,13 +17,13 @@ MonoBehaviour:
   _icon: {fileID: 21300000, guid: 3e8e02ef8001d9242b6644718376c4d7, type: 3}
   _description: Throws a black hole that sucks in and swirls everything around for
     4 s and grinds the rocks that reach its core. Crewmates too. One throw every
-    15 s.
+    60 s.
   _price: 250
   _itemPrefab: {fileID: 2192727742419377178, guid: 8305274fa6656494991d4df78e668e90, type: 3}
   _weapon: {fileID: 11400000, guid: a75a75f359044e34c87034a5f2c9e0e8, type: 2}
   _replaces: []
   _abilitySlot: 1
-  _reachMeters: 18
+  _reachMeters: 25
   _reachUpgrade: {fileID: 11400000, guid: 6751da9156bde3b4db06ecf8971c478f, type: 2}
   _reachTakesEdges: 1
   _crosshairLayers:

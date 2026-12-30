@@ -66,9 +66,10 @@ catalog instead. What follows describes the ship run's shop.
     blinks (`ShopTreeNodeView` `New Beat`) until the pointer has been on it (`ShopNewStockModel`, local). Tiers now
     (five shop levels since 2026-12-30, were 15; four new toys a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth,
     tiers named elsewhere are older): 1 the drill, drill power 1 and 2, rope, air, pocket and radio 1; 2 rope, air, pocket and radio 2, laser, jetpack 1,
-    Spider bomb, drill power 3, collector drones 1 and 2 and their cargo 1, Junk plane, plane time and boost 1; 3 rope, air and pocket 3, radio 3 and 4, jetpack 2, laser length, ricochet 1 and 2, the bomb's reach and
-    blow 1, drill power 4, drill drones 1 and 2 and their power 1, collector cargo 2, Emerald plane, Space ship, plane time and boost 2, rockets and rocket power 1; 4 rope, air and pocket 4,
-    jetpack 3, laser burst, black hole, the bomb's reach and blow 2, the hole's reach and blow, collector drones 3, drill drones 3 and their power 2, rockets and rocket power 2, rocket reload 1; 5 roped hole, the planes' last upgrades.
+    Spider bomb, drill power 3; 3 rope, air, pocket and radio 3, jetpack 2, laser length, ricochet 1, the bomb's reach and cooldown 1, drill power 4, collector drone 1 and cargo 1,
+    Junk plane, plane time and boost 1; 4 rope, air, pocket and radio 4, jetpack 3, ricochet 2, black hole and its size, the bomb's reach and cooldown 2, collector drone 2 and cargo 2,
+    drill drone 1 and its power 1, Emerald plane, rockets and rocket power 1; 5 roped hole, laser burst, the hole's damage, the other drones, Space ship, the other plane upgrades.
+    The Spider bomb's blow is no longer upgraded (its asset keeps only the first level): it breaks a T1, its second branch is the cooldown (`HandWeaponDefinition` `Cooldown Upgrade`).
     A node's `Hidden Until` nodes must be bought before it is shown at all: the Tools tab shows only the free drill until it is taken.
     The impact landing and the crusher left
     the tools tree on 2026-12-22. Outside a dive (no progress model) every node is open.
@@ -85,7 +86,7 @@ catalog instead. What follows describes the ship run's shop.
   `WalletConfiguration.DebugGrantAmount` (1 000) through `ServerEarn`;
   - **Stock by blueprints (since 2026-12-27).** A node's `Blueprint` (0 = needs none) hides it the same way until the crew has
     found that many (`DiveProgress.Blueprints`, `IShopStock.Blueprints`, `ShopTreeNode.IsInStock`). The whole Plane tab waits
-    for the first one and for level 2 (the Emerald plane and the Space ship for level 3); it is announced like a new level and blinks.
+    for the first one and for level 3 (the Emerald plane for level 4, the Space ship for level 5); it is announced like a new level and blinks.
     What waits for both a level and a blueprint is announced once it has both (`IDiveStockNews.NamesOpened(before, now)`). In the debug window: Upgrades → "Give a blueprint" (host);
     "Open all shop items" opens these nodes too;
 - the whole stock for tests (since 2026-12-22): the debug window's Upgrades → "Open all shop items"

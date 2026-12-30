@@ -59,7 +59,7 @@ namespace Features.AbilityModule.UI {
             }
 
             ShopTreeNode node = _shopCatalog.NodeOfHandWeapon(handWeapons[ability]);
-            View.SetCooldown(slot, _abilities.ReadyAt(ability), handWeapons[ability].CooldownSeconds);
+            View.SetCooldown(slot, _abilities.ReadyAt(ability), handWeapons[ability].CooldownSecondsFor(_ownUpgrades.Levels));
             View.SetAbility(slot, node != null ? node.Icon : handWeapons[ability].Icon, node?.Accent ?? Color.white);
         }
     }

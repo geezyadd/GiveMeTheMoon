@@ -150,7 +150,7 @@ namespace Features.AbilityModule {
             _ownColliders.Collect(_impactLookup, netId, _grab.Held);
 
         private float CooldownOf(int ability) =>
-            HandWeapons[ability].CooldownSeconds;
+            HandWeapons[ability].CooldownSecondsFor(_upgrades);
 
         private ulong ProjectileId(ushort sequence) =>
             ABILITY_PROJECTILE | ((ulong)netId << 16) | sequence;

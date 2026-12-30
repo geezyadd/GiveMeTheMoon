@@ -10,8 +10,8 @@ everything). Nobody owns a drone; they work for the whole crew.
 - **Drill drones** (`Drill/`): fly out to the nearest rock they may take and drill it until it breaks (a beam to it,
   a spinning bit); the crystals go as from any broken rock, to the player nearest to it. Upgrade `drill-drones`
   (crew-wide, 250 / 450 / 700, from the crew's level 12, in the shop's Automation tab): each level is one more drone. Upgrade
-  `drill-drone-power` (since 2026-12-23): 12 / 24 / 40 / 60 damage a strike, and a bigger rock it may take
-  (`Drill Max Health By Damage Level` 20 / 220 / 500, the last one for the levels after it; was tied to the count).
+  `drill-drone-power` (since 2026-12-23): 20 / 40 / 50 damage a strike (since 2026-12-30), and a bigger rock it may take
+  (`Drill Max Health By Damage Level` 1000 / 2400 / 4000: T2, T3, T4, the last one for the levels after it; was tied to the count).
 - **Collector drones** (`Collector/`): fetch the crystals hanging in space (DiveModule's `DiveDroppedCrystals`: those
   that did not fit a pocket, a dead player's), take as many crystals of a drop as they have
   room for (`ServerTake`; was the whole drop until 2026-12-23), go on to the next drop until they are full or nothing is
@@ -20,7 +20,7 @@ everything). Nobody owns a drone; they work for the whole crew.
   level is one more drone. Upgrade `collector-drone-cargo` (since 2026-12-23): 40 / 100 / 250 crystals a trip.
 - `DroneHangar` (on the `CrewWallet` object in `DiveScene`): on the server it keeps as many drones of each kind flying as
   the crew's levels say (spawns or removes them) and answers the drones: home (`DivePlatform`), the trader (`ShopKiosk`),
-  the rocks (`DiveRockRegistry`; with none in reach the drone takes the nearest far rock, `DiveFarRockWaker`), the drops, the wallet; numbers on it (`Search Meters` 140, a strike every
+  the rocks (`DiveRockRegistry`; with none in reach the drone takes the nearest far rock, `DiveFarRockWaker`), the drops, the wallet; numbers on it (`Search Meters` 300, was 140, a strike every
   `Drill Seconds` 0.4). `DroneTargetClaims` keeps two drones off the same target.
 - `DiveDrone` (both prefabs, `GameResources/Prefabs`): the server flies it (`FlyTo`, `Hover`), a network transform
   carries it (`Sync Direction` must be Server To Client: with Client To Server and no owner nobody but the host saw it

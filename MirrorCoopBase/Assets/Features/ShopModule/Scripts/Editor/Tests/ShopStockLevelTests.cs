@@ -11,8 +11,9 @@ namespace Features.ShopModule.Editor.Tests {
     // The shop's trees against the levels the crew's experience opens.
     public sealed class ShopStockLevelTests {
         // A plane waits for its blueprint and for the crew's level.
-        private const int JUNK_PLANE_TIER = 2;
-        private const int OTHER_PLANES_TIER = 3;
+        private const int JUNK_PLANE_TIER = 3;
+        private const int EMERALD_PLANE_TIER = 4;
+        private const int SPACE_SHIP_TIER = 5;
 
         private DiveProgressConfiguration _progress;
         private int[] _tierExperience;
@@ -75,8 +76,8 @@ namespace Features.ShopModule.Editor.Tests {
             Assert.IsFalse(plane.HasStock(_progress.StartTier, 3));
             Assert.IsTrue(plane.HasStock(JUNK_PLANE_TIER, 1));
             CollectionAssert.Contains(NamesOfBlueprint(news, JUNK_PLANE_TIER, 1), "Junk plane");
-            CollectionAssert.Contains(NamesOfBlueprint(news, OTHER_PLANES_TIER, 2), "Emerald plane");
-            CollectionAssert.AreEqual(new[] { "Space ship" }, NamesOfBlueprint(news, OTHER_PLANES_TIER, 3));
+            CollectionAssert.Contains(NamesOfBlueprint(news, EMERALD_PLANE_TIER, 2), "Emerald plane");
+            CollectionAssert.AreEqual(new[] { "Space ship" }, NamesOfBlueprint(news, SPACE_SHIP_TIER, 3));
         }
 
         [Test]

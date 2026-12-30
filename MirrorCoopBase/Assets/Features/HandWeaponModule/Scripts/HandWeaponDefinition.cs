@@ -23,6 +23,8 @@ namespace Features.HandWeaponModule.Scripts {
         [Tooltip("An ability: how far round the place it goes off it reaches, metres, shown while aiming. The upgrade's value when there is one.")]
         [SerializeField, Min(0f)] private float _reachMeters = 10f;
         [SerializeField] private UpgradeDefinition _reachUpgrade;
+        [Tooltip("An ability: the upgrade whose value is its cooldown, seconds; none: the weapon's own.")]
+        [SerializeField] private UpgradeDefinition _cooldownUpgrade;
         [Tooltip("An ability: it takes a rock it touches by the edge (the black hole); off, by the rock's centre.")]
         [SerializeField] private bool _reachTakesEdges;
         [Tooltip("What the crosshair's ray can rest on; the shot flies from the muzzle to that point. Use the weapon's hit layers.")]
@@ -51,6 +53,7 @@ namespace Features.HandWeaponModule.Scripts {
         public IReadOnlyList<HandWeaponDefinition> Replaces => _replaces;
         public bool IsAbility => _abilitySlot >= 0;
         public int AbilitySlot => _abilitySlot;
+        // The weapon's own, with no upgrade.
         public float CooldownSeconds => _weapon.ShotsPerSecond > 0f ? 1f / _weapon.ShotsPerSecond : 0f;
         public float ReachMeters => _reachMeters;
         public UpgradeDefinition ReachUpgrade => _reachUpgrade;
@@ -62,5 +65,9 @@ namespace Features.HandWeaponModule.Scripts {
         public float AimSendIntervalSeconds => _aimSendIntervalSeconds;
         public float AimSendMinDegrees => _aimSendMinDegrees;
         public float RemoteAimSmoothingSeconds => _remoteAimSmoothingSeconds;
+
+        // With what its owner has bought.
+        public float CooldownSecondsFor(IUpgradeLevels owner) =>
+            _cooldownUpgrade != null ? owner.ValueOf(_cooldownUpgrade) : CooldownSeconds;
     }
 }

@@ -10,6 +10,8 @@ namespace Features.DiveModule.BlackHole {
 
         [Tooltip("How fast a rock comes in, m/s; near the middle up to Near Boost times more.")]
         [SerializeField, Min(0f)] private float _pullSpeed = 8f;
+        [Tooltip("The reach at which Pull Speed counts as it is, metres: a wider hole pulls as many times faster, so its far rocks are in the core as soon.")]
+        [SerializeField, Min(1f)] private float _pullReach = 12f;
         [Tooltip("How fast it goes round near the middle, m/s; half of it at the pull's edge.")]
         [SerializeField, Min(0f)] private float _orbitSpeed = 10f;
         [SerializeField, Min(1f)] private float _nearBoost = 1.6f;
@@ -32,6 +34,10 @@ namespace Features.DiveModule.BlackHole {
 
         public float CalmSeconds => _calmSeconds;
 
+        // How many times faster than Pull Speed a hole of this reach pulls.
+        public float PullTimesOf(float reach) =>
+            Mathf.Max(1f, reach / _pullReach);
+
         // How much the hole has a rock by now: 0 its own way, 1 the hole's.
         public float HoldAt(float seconds) =>
             Mathf.SmoothStep(0f, 1f, seconds / _easeSeconds);
@@ -50,7 +56,8 @@ namespace Features.DiveModule.BlackHole {
         public static Vector3 KeptAcross(Vector3 axis, Vector3 offset) =>
             Vector3.ProjectOnPlane(axis, offset).normalized;
 
-        public Vector3 VelocityAt(Vector3 offset, Vector3 axis, float size, float reach, float maxInnerRadius) {
+        public Vector3 VelocityAt(Vector3 offset, Vector3 axis, float size, float reach, float maxInnerRadius,
+            float pullTimes = 1f) {
             float distance = offset.magnitude;
             if (distance < MIN_LENGTH)
                 return Vector3.zero;
@@ -58,7 +65,7 @@ namespace Features.DiveModule.BlackHole {
             Vector3 outward = offset / distance;
             float near = NearnessAt(distance, reach);
             float inner = Mathf.Min(_innerRadius + _innerRadiusPerMeter * size, maxInnerRadius);
-            float inward = _pullSpeed * Mathf.Lerp(1f, _nearBoost, near)
+            float inward = _pullSpeed * pullTimes * Mathf.Lerp(1f, _nearBoost, near)
                 * Mathf.Clamp((distance - inner) / _settleMeters, -1f, 1f);
             return Vector3.Cross(axis, outward) * (_orbitSpeed * Mathf.Lerp(0.5f, 1f, near)) - outward * inward;
         }

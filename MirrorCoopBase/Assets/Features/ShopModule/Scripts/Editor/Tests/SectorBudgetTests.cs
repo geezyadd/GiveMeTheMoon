@@ -28,7 +28,7 @@ namespace Features.ShopModule.Editor.Tests {
         [Test]
         public void AHigherLevelIsNeverWorse() {
             foreach (UpgradeDefinition upgrade in LoadAll<ShopTreeDefinition>().SelectMany(tree => tree.Nodes)
-                         .Where(node => node.IsHandWeapon == false && node.Upgrade.Id != "plane_rocket_reload").Select(node => node.Upgrade).Distinct())
+                         .Where(node => node.IsHandWeapon == false && node.Upgrade.Id is not ("plane_rocket_reload" or "binding-cooldown")).Select(node => node.Upgrade).Distinct())
                 for (int level = 1; level < upgrade.Levels.Count; level++)
                     Assert.Greater(upgrade.Levels[level].Value, upgrade.Levels[level - 1].Value, $"{upgrade.DisplayName} {level}");
         }
