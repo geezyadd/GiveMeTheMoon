@@ -3462,7 +3462,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 48, y: 48}
+  m_SizeDelta: {x: 58, y: 58}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4417200111222333003
 CanvasRenderer:
@@ -3514,12 +3514,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 363733e8767e5e8da2a36a70a40240f9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _ring: {fileID: 7822157090624964862}
   _ringGroup: {fileID: 676800828240632505}
   _arcs: {fileID: 4417200111222333004}
-  _ringScale: 0.62
   _arcsHoldSeconds: 0.15
-  _seconds: 0.12
 --- !u!1 &3645477853991029009
 GameObject:
   m_ObjectHideFlags: 0
