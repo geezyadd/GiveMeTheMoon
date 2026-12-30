@@ -173,8 +173,8 @@ MonoBehaviour:
     - _note: Collector drone and cargo 1
       _experience: 301
   - _name: 150-200 m
-    _distance: {x: 150, y: 200}
-    _moneyPerPlayer: 1700
+    _distance: {x: 150, y: 196}
+    _moneyPerPlayer: 2850
     _strewnRocks: []
     _places:
     - _name: Guarded giant
@@ -225,8 +225,8 @@ MonoBehaviour:
     - _note: Ricochet 2, plane rockets 1
       _experience: 616
   - _name: 200-250 m
-    _distance: {x: 200, y: 250}
-    _moneyPerPlayer: 350
+    _distance: {x: 205, y: 245}
+    _moneyPerPlayer: 2450
     _strewnRocks: []
     _places:
     - _name: Ring
@@ -257,8 +257,8 @@ MonoBehaviour:
     - _note: Rope 4, air 4
       _experience: 805
   - _name: 250-300 m
-    _distance: {x: 250, y: 300}
-    _moneyPerPlayer: 2700
+    _distance: {x: 255, y: 281}
+    _moneyPerPlayer: 9000
     _strewnRocks: []
     _places:
     - _name: Bridge

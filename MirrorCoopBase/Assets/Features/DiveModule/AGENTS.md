@@ -553,8 +553,9 @@ All of it is in one asset, `DiveSectorsConfiguration_Default`, set for a crew of
 - **The balance on the inspector** (ShopModule's `DiveSectorsConfigurationEditor`): Count lays the field out three times and shows for 1-4 players each
   sector's money, rocks, the price of its goods, the spare, and what is earned by each step. Goods for one crew (drones, radio) are counted once;
   goods that wait for a blueprint are not counted. Yellow: under 10 % or over 50 % spare, or a step the field's experience does not reach.
-- Nine sectors of 50 m since 2026-12-30 (were five): 26-50 m (215), 50-100 (550), 100-150 (950), 150-200 (1 700), 200-250 (350), 250-300 (2 700),
+- Nine sectors of 50 m since 2026-12-30 (were five): 26-50 m (215), 50-100 (550), 100-150 (950), 150-200 (2 850), 200-250 (2 450), 250-300 (9 000),
   300-350 (1 285), 350-400 (4 930), 400-440 (4 050). No strewn rocks: every rock is in a tight group of 9 to 19, groups at least 24 m apart (`Empty Space`).
+  From 150 to 300 m each sector has 20 % more rocks than the one before; `Distance` is where a group's middle may stand, a little less than the sector there, since groups reach over it.
 - The run log's `field_laid_out` has the money and the experience of each sector.
 
 ## Progress: experience opens the shop, the ship's bar (since 2026-12-22, experience since 2026-12-25)
