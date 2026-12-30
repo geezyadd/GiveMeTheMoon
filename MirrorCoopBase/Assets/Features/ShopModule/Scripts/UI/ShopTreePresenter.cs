@@ -13,7 +13,6 @@ namespace Features.ShopModule.Scripts.UI {
         private const string PRICE_FORMAT = "{0:N0}";
         private const string FREE = "Free";
         private const string UPGRADE_STATS_FORMAT = "{0}  >  {1}";
-        private const string GOAL_FORMAT = "Opens at shop level {0}.\n{1}";
         private const string HAND_WEAPON_STATS_FORMAT = "Range {0:0} m";
 
         private readonly ShopTreeModel _shopTreeModel;
@@ -99,7 +98,7 @@ namespace Features.ShopModule.Scripts.UI {
         }
 
         private bool IsNew(ShopTreeDefinition tree, int index, ShopTreeNodeState state) =>
-            state != ShopTreeNodeState.Hidden && IsInStock(tree.Nodes[index]) && (tree.Nodes[index].Tier > _stock.StartTier || tree.Nodes[index].Blueprint > 0)
+            state != ShopTreeNodeState.Hidden && (tree.Nodes[index].Tier > _stock.StartTier || tree.Nodes[index].Blueprint > 0)
             && _newStock.IsSeen(tree.name, index) == false;
 
         // A bought hand weapon can be bought again once the player no longer carries it: in place of a lost one. An ability
@@ -123,19 +122,15 @@ namespace Features.ShopModule.Scripts.UI {
             return new ShopTreeNodeDisplay(upgrade.DisplayName, node.Icon, node.Accent, node.Level,
                 state == ShopTreeNodeState.Bought ? string.Empty : FormatPrice(price),
                 string.Format(UPGRADE_STATS_FORMAT, upgrade.FormatValue(node.Level - 1), upgrade.FormatValue(node.Level)),
-                IsInStock(node) ? upgrade.Description : string.Format(GOAL_FORMAT, node.Tier, upgrade.Description), state, isAffordable, isAffordable && state == ShopTreeNodeState.Open, isNew);
+                upgrade.Description, state, isAffordable, isAffordable && state == ShopTreeNodeState.Open, isNew);
         }
-
-        private bool IsInStock(ShopTreeNode node) =>
-            node.IsInStock(_stock.OpenTier, _stock.Blueprints);
 
         private static string FormatPrice(long price) =>
             price > 0 ? string.Format(PRICE_FORMAT, price) : FREE;
 
         private void OnNodePointed(int index) {
             ShopTreeDefinition tree = _shopTreeModel.Tree;
-            // A goal that is not in stock yet stays unseen: it is news once its level opens it.
-            if (tree == null || _newStock.IsSeen(tree.name, index) || IsInStock(tree.Nodes[index]) == false)
+            if (tree == null || _newStock.IsSeen(tree.name, index))
                 return;
 
             _newStock.MarkSeen(tree.name, index);

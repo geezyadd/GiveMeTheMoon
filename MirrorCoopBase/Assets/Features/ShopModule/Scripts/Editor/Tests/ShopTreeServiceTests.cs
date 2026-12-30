@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Linq;
 using Features.ShopModule.Scripts.Configurations;
 using Features.ShopModule.Scripts.Core;
 using Features.UpgradeModule;
@@ -46,19 +45,14 @@ namespace Features.ShopModule.Editor.Tests {
         }
 
         [Test]
-        public void WhenALevelIsOpen_ThenTheNextDrillPowerIsShownAsTheGoal([Values(1, 2, 3, 4, 5)] int level) {
-            ShopTreeService service = new(_catalog, new Stock(level));
+        public void WhenTheDrillIsTakenAtTheFirstLevel_ThenOnlyDrillPowerOneAndTwoAreAdded() {
+            ShopTreeService service = new(_catalog, new Stock(1));
             Buy(_tools.Nodes[OpenNodes(_tools)[0]]);
 
-            bool isBeforeInStock = true;
-            for (int step = 1; step <= 4; step++) {
-                int index = _tools.Nodes.ToList().FindIndex(node => node.IsHandWeapon == false && node.Upgrade.Id == "drill-damage" && node.Level == step);
-                bool isInStock = _tools.Nodes[index].Tier <= level;
-                ShopTreeNodeState state = service.StateOf(_tools, index, _levels);
-                Assert.AreEqual(isInStock || isBeforeInStock, state != ShopTreeNodeState.Hidden, $"drill power {step}");
-                if (isInStock == false)
-                    Assert.AreNotEqual(ShopTreeNodeState.Open, state, $"drill power {step}");
-                isBeforeInStock = isInStock;
+            for (int i = 0; i < _tools.Nodes.Count; i++) {
+                ShopTreeNode node = _tools.Nodes[i];
+                bool isExpected = node.IsHandWeapon ? node.HandWeapon.Price == 0 : node.Upgrade.Id == "drill-damage" && node.Level <= 2;
+                Assert.AreEqual(isExpected, service.StateOf(_tools, i, _levels) != ShopTreeNodeState.Hidden, $"node {i}");
             }
         }
 

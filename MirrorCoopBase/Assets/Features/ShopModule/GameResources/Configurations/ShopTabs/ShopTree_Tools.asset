@@ -48,7 +48,6 @@ MonoBehaviour:
     _opensAfter: 02000000
     _tier: 2
     _hiddenUntil: 00000000
-    _isGoal: 1
   - _handWeapon: {fileID: 0}
     _upgrade: {fileID: 11400000, guid: 3dcc2e0a203276a43a4f4a4e85b5b748, type: 2}
     _level: 1
@@ -175,4 +174,3 @@ MonoBehaviour:
     _opensAfter: 03000000
     _tier: 3
     _hiddenUntil: 00000000
-    _isGoal: 1

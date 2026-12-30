@@ -69,7 +69,6 @@ catalog instead. What follows describes the ship run's shop.
     drill power 3; 3 rope, air, pocket and radio 3, jetpack 2, ricochet 1, the bomb's reach and blow 1, drill power 4, plane upgrades 1; 4 rope, air and pocket 4,
     jetpack 3, black hole, ricochet 2, laser burst, the first drones, plane upgrades 2; 5 the bomb's and the hole's last upgrades, more drones, their cargo and power, roped hole, plane upgrades 3.
     A node's `Hidden Until` nodes must be bought before it is shown at all: the Tools tab shows only the free drill until it is taken.
-    A node with `Is Goal` (drill power 3 and 4) is shown locked, with "Opens at shop level n", one step ahead of the stock.
     The impact landing and the crusher left
     the tools tree on 2026-12-22. Outside a dive (no progress model) every node is open.
   - The view ignores clicks for `Click Pause Seconds` after one, so a double click does not buy two levels. The open tab's
