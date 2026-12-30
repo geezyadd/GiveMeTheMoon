@@ -53,9 +53,7 @@ MonoBehaviour:
         _count: {x: 1, y: 1}
       _gap: 2.5
       _spread: 1
-    _stock:
-    - _note: Laser
-      _experience: 18
+    _stock: []
   - _name: 50-100 m
     _distance: {x: 50, y: 100}
     _moneyPerPlayer: 550
@@ -110,10 +108,8 @@ MonoBehaviour:
       _gap: 3
       _spread: 1.5
     _stock:
-    - _note: Spider bomb, jetpack 1 to 3
-      _experience: 63
-    - _note: Drill power 3
-      _experience: 126
+    - _note: Laser, jetpack, Spider bomb, drill power 3
+      _experience: 50
   - _name: 100-150 m
     _distance: {x: 100, y: 150}
     _moneyPerPlayer: 950
@@ -168,10 +164,8 @@ MonoBehaviour:
       _gap: 3
       _spread: 1.5
     _stock:
-    - _note: Ricochet 1, bomb upgrades
-      _experience: 203
-    - _note: Collector drone and cargo 1
-      _experience: 301
+    - _note: Ricochet, bomb upgrades, drill power 4
+      _experience: 250
   - _name: 150-200 m
     _distance: {x: 150, y: 196}
     _moneyPerPlayer: 2850
@@ -220,10 +214,8 @@ MonoBehaviour:
       _gap: 3.5
       _spread: 2
     _stock:
-    - _note: Plane boost 1
-      _experience: 441
-    - _note: Ricochet 2, plane rockets 1
-      _experience: 616
+    - _note: Black hole, drones, laser burst
+      _experience: 850
   - _name: 200-250 m
     _distance: {x: 205, y: 245}
     _moneyPerPlayer: 2450
@@ -253,9 +245,7 @@ MonoBehaviour:
         _count: {x: 10, y: 10}
       _gap: 3.5
       _spread: 3
-    _stock:
-    - _note: Rope 4, air 4
-      _experience: 805
+    _stock: []
   - _name: 250-300 m
     _distance: {x: 255, y: 281}
     _moneyPerPlayer: 9000
@@ -288,10 +278,8 @@ MonoBehaviour:
       _gap: 4
       _spread: 2.5
     _stock:
-    - _note: Black hole
-      _experience: 1050
-    - _note: Black hole upgrades 1, collector drone 2
-      _experience: 1260
+    - _note: Roped hole, last upgrades
+      _experience: 3000
   - _name: 300-350 m
     _distance: {x: 300, y: 350}
     _moneyPerPlayer: 1285
@@ -325,9 +313,7 @@ MonoBehaviour:
         _count: {x: 8, y: 8}
       _gap: 5
       _spread: 4
-    _stock:
-    - _note: Drill drone and power, ricochet 3
-      _experience: 1540
+    _stock: []
   - _name: 350-400 m
     _distance: {x: 350, y: 400}
     _moneyPerPlayer: 4930
@@ -363,11 +349,7 @@ MonoBehaviour:
         _count: {x: 11, y: 11}
       _gap: 4.5
       _spread: 3
-    _stock:
-    - _note: Rope 5, air 5, jetpack 4, the last drones and hole upgrades
-      _experience: 1890
-    - _note: Laser burst
-      _experience: 2310
+    _stock: []
   - _name: 400-440 m
     _distance: {x: 400, y: 440}
     _moneyPerPlayer: 4050
@@ -405,6 +387,4 @@ MonoBehaviour:
         _count: {x: 10, y: 10}
       _gap: 4.5
       _spread: 3
-    _stock:
-    - _note: Roped hole
-      _experience: 2800
+    _stock: []

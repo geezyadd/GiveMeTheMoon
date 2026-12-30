@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Features.ShopModule.Scripts.Configurations;
 using Features.ShopModule.Scripts.Core;
 using Features.UpgradeModule;
@@ -31,6 +32,34 @@ namespace Features.ShopModule.Editor.Tests {
 
             Assert.AreEqual(1, open.Count);
             Assert.AreEqual(0, _tools.Nodes[open[0]].HandWeapon.Price);
+        }
+
+        [Test]
+        public void WhenTheDrillIsNotTaken_ThenItIsTheOnlyToolShown() {
+            int drill = OpenNodes(_tools)[0];
+            for (int i = 0; i < _tools.Nodes.Count; i++)
+                Assert.AreEqual(i != drill, _service.StateOf(_tools, i, _levels) == ShopTreeNodeState.Hidden);
+
+            Buy(_tools.Nodes[drill]);
+            for (int i = 0; i < _tools.Nodes.Count; i++)
+                Assert.AreNotEqual(ShopTreeNodeState.Hidden, _service.StateOf(_tools, i, _levels));
+        }
+
+        [Test]
+        public void WhenALevelIsOpen_ThenTheNextDrillPowerIsShownAsTheGoal([Values(1, 2, 3, 4, 5)] int level) {
+            ShopTreeService service = new(_catalog, new Stock(level));
+            Buy(_tools.Nodes[OpenNodes(_tools)[0]]);
+
+            bool isBeforeInStock = true;
+            for (int step = 1; step <= 4; step++) {
+                int index = _tools.Nodes.ToList().FindIndex(node => node.IsHandWeapon == false && node.Upgrade.Id == "drill-damage" && node.Level == step);
+                bool isInStock = _tools.Nodes[index].Tier <= level;
+                ShopTreeNodeState state = service.StateOf(_tools, index, _levels);
+                Assert.AreEqual(isInStock || isBeforeInStock, state != ShopTreeNodeState.Hidden, $"drill power {step}");
+                if (isInStock == false)
+                    Assert.AreNotEqual(ShopTreeNodeState.Open, state, $"drill power {step}");
+                isBeforeInStock = isInStock;
+            }
         }
 
         [Test]
@@ -157,6 +186,20 @@ namespace Features.ShopModule.Editor.Tests {
                 int level = LevelOf(upgrade) + 1;
                 next = level < upgrade.Levels.Count ? upgrade.Levels[level] : default;
                 return level < upgrade.Levels.Count;
+            }
+        }
+
+        private sealed class Stock : IShopStock {
+            public int OpenTier { get; }
+            public int Blueprints => 0;
+            public int StartTier => 1;
+
+            public Stock(int openTier) =>
+                OpenTier = openTier;
+
+            public event System.Action OnChanged {
+                add { }
+                remove { }
             }
         }
 

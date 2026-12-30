@@ -20,13 +20,11 @@ MonoBehaviour:
   _levels:
   - _price: 0
     _value: 25
-  - _price: 15
+  - _price: 20
     _value: 50
-  - _price: 50
-    _value: 70
-  - _price: 150
-    _value: 100
-  - _price: 220
-    _value: 90
-  - _price: 500
-    _value: 120
+  - _price: 75
+    _value: 85
+  - _price: 200
+    _value: 130
+  - _price: 350
+    _value: 180

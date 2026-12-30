@@ -13,8 +13,12 @@ namespace Features.ShopModule.Scripts.Core {
 
         public ShopTreeNodeState StateOf(ShopTreeDefinition tree, int nodeIndex, IUpgradeLevels player) {
             ShopTreeNode node = tree.Nodes[nodeIndex];
-            if (node.IsInStock(_stock.OpenTier, _stock.Blueprints) == false)
-                return ShopTreeNodeState.Hidden;
+            foreach (int before in node.HiddenUntil)
+                if (IsBought(tree.Nodes[before], player) == false)
+                    return ShopTreeNodeState.Hidden;
+
+            if (IsInStock(node) == false)
+                return IsNextGoal(tree, node) ? ShopTreeNodeState.Locked : ShopTreeNodeState.Hidden;
 
             if (IsBought(node, player))
                 return ShopTreeNodeState.Bought;
@@ -45,6 +49,21 @@ namespace Features.ShopModule.Scripts.Core {
 
         public int EntryOf(ShopTreeNode node) =>
             node.IsHandWeapon ? _shopCatalog.EntryOfHandWeapon(node.HandWeapon) : _shopCatalog.EntryOfUpgrade(node.Upgrade);
+
+        private bool IsInStock(ShopTreeNode node) =>
+            node.IsInStock(_stock.OpenTier, _stock.Blueprints);
+
+        // A goal is shown one step ahead of the stock.
+        private bool IsNextGoal(ShopTreeDefinition tree, ShopTreeNode node) {
+            if (node.IsGoal == false)
+                return false;
+
+            foreach (int before in node.OpensAfter)
+                if (IsInStock(tree.Nodes[before]) == false)
+                    return false;
+
+            return true;
+        }
 
         // An upgrade's entry sells its next level, so it is the node of that level.
         private bool IsSoldBy(int entryIndex, ShopTreeNode node, IUpgradeLevels player) =>

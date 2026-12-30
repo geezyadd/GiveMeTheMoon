@@ -64,11 +64,13 @@ catalog instead. What follows describes the ship run's shop.
     the crew's `DiveProgress.OpenTier` (DiveModule) reaches it: `IShopStock` (`ShopStock`) reads the tier, `ShopTreeService`
     gives such a node the state `Hidden` and the server refuses it like a locked one. A node of a tier above the start one
     blinks (`ShopTreeNodeView` `New Beat`) until the pointer has been on it (`ShopNewStockModel`, local). Tiers now
-    (two new toys a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth, tiers named elsewhere are
-    older; since 2026-12-29 by the dive's sectors, DiveModule "Sectors"): from the start drill power, rope, air and radio 1 to 3 (drill power 1 and 2), pocket 1 to 4;
-    2 laser, 3 Spider bomb and jetpack 1 to 3, 4 drill power 3, 5 ricochet 1 and the bomb's upgrades, 6 collector drone and its cargo, 8 ricochet 2,
-    9 rope and air 4, 10 black hole, 11 its first upgrades and the second collector, 12 drill drone and ricochet 3, 13 the last levels of the rest,
-    14 laser burst, 15 roped hole. The impact landing and the crusher left
+    (five shop levels since 2026-12-30, were 15; four new toys a level at most, guarded by `ShopStockLevelTests`; the trees' assets are the truth,
+    tiers named elsewhere are older): 1 the drill, drill power 1 and 2, rope, air, pocket and radio 1; 2 rope, air, pocket and radio 2, laser, jetpack 1, Spider bomb,
+    drill power 3; 3 rope, air, pocket and radio 3, jetpack 2, ricochet 1, the bomb's reach and blow 1, drill power 4, plane upgrades 1; 4 rope, air and pocket 4,
+    jetpack 3, black hole, ricochet 2, laser burst, the first drones, plane upgrades 2; 5 the bomb's and the hole's last upgrades, more drones, their cargo and power, roped hole, plane upgrades 3.
+    A node's `Hidden Until` nodes must be bought before it is shown at all: the Tools tab shows only the free drill until it is taken.
+    A node with `Is Goal` (drill power 3 and 4) is shown locked, with "Opens at shop level n", one step ahead of the stock.
+    The impact landing and the crusher left
     the tools tree on 2026-12-22. Outside a dive (no progress model) every node is open.
   - The view ignores clicks for `Click Pause Seconds` after one, so a double click does not buy two levels. The open tab's
     tree is in `ShopTreeModel`.

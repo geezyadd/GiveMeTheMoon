@@ -24,6 +24,6 @@ MonoBehaviour:
     _value: 0
   - _price: 300
     _value: 1
-  - _price: 550
+  - _price: 600
     _value: 2
   _crewWide: 1

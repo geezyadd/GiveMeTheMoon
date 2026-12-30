@@ -28,6 +28,10 @@ namespace Features.ShopModule.Scripts.Configurations {
         [Tooltip("The node stays hidden until the crew has found this many blueprints in a dive (the prizes of the television's " +
             "mini-games). 0: needs none.")]
         [SerializeField, Min(0)] private int _blueprint;
+        [Tooltip("The nodes (their places in the list) that must all be bought before this one is shown at all. Empty: shown, locked or open, as soon as it is in stock.")]
+        [SerializeField] private int[] _hiddenUntil = Array.Empty<int>();
+        [Tooltip("A goal to save for: shown locked, with the shop level that opens it, already while the ones it opens after are in stock.")]
+        [SerializeField] private bool _isGoal;
 
         public HandWeaponDefinition HandWeapon => _handWeapon;
         public UpgradeDefinition Upgrade => _upgrade;
@@ -39,6 +43,8 @@ namespace Features.ShopModule.Scripts.Configurations {
         public bool IsHandWeapon => _handWeapon != null;
         public int Tier => _tier;
         public int Blueprint => _blueprint;
+        public IReadOnlyList<int> HiddenUntil => _hiddenUntil;
+        public bool IsGoal => _isGoal;
 
         public bool IsInStock(int openTier, int blueprints) =>
             _tier <= openTier && _blueprint <= blueprints;

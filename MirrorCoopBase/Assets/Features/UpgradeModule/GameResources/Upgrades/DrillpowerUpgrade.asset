@@ -22,7 +22,9 @@ MonoBehaviour:
     _value: 1
   - _price: 10
     _value: 2
-  - _price: 50
+  - _price: 60
     _value: 4
   - _price: 150
     _value: 10
+  - _price: 350
+    _value: 20
