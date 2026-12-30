@@ -3518,7 +3518,7 @@ MonoBehaviour:
   _ringGroup: {fileID: 676800828240632505}
   _arcs: {fileID: 4417200111222333004}
   _ringScale: 0.62
-  _arcsStartScale: 1.5
+  _arcsHoldSeconds: 0.15
   _seconds: 0.12
 --- !u!1 &3645477853991029009
 GameObject:

@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 namespace Features.GrappleModule.UI {
-    // In reach, the ring of the tool in hand closes in on the crosshair's dot and four arcs come in around it; out of reach
+    // In reach, the ring of the tool in hand closes in on the crosshair's dot and four arcs stand around it at once; out of reach
     // the crosshair is as it always was. The ring keeps its own colour: it tells whether the tool is ready.
     public sealed class GrappleReachMarkView : GrappleReachMarkViewBase {
         [Tooltip("The ring of the tool in hand: it closes in.")]
@@ -12,13 +12,14 @@ namespace Features.GrappleModule.UI {
         [SerializeField] private Image _arcs;
         [Tooltip("The ring's size in reach, a share of its own.")]
         [SerializeField, Range(0.3f, 1f)] private float _ringScale = 0.62f;
-        [Tooltip("How far out the arcs start, a share of their size.")]
-        [SerializeField, Min(1f)] private float _arcsStartScale = 1.5f;
-        [Tooltip("How long the mark takes to come and to go, seconds.")]
+        [Tooltip("The arcs stay this long after the last moment in reach, seconds: they do not flicker at the very end of the rope.")]
+        [SerializeField, Min(0f)] private float _arcsHoldSeconds = 0.15f;
+        [Tooltip("How long the ring takes to close in and to open, seconds.")]
         [SerializeField, Min(0.01f)] private float _seconds = 0.12f;
 
         private bool _isInReach;
         private float _shown;
+        private float _arcsLeft;
 
         public override void SetInReach(bool isInReach) =>
             _isInReach = isInReach;
@@ -28,7 +29,8 @@ namespace Features.GrappleModule.UI {
             float eased = Mathf.SmoothStep(0f, 1f, _shown);
             _ring.localScale = ScaleOf(Mathf.Lerp(1f, _ringScale, eased));
 
-            float alpha = eased * _ringGroup.alpha;
+            _arcsLeft = _isInReach ? _arcsHoldSeconds : _arcsLeft - Time.unscaledDeltaTime;
+            float alpha = _isInReach || _arcsLeft > 0f ? _ringGroup.alpha : 0f;
             _arcs.enabled = alpha > 0.004f;
             if (_arcs.enabled == false)
                 return;
@@ -36,7 +38,6 @@ namespace Features.GrappleModule.UI {
             Color color = _arcs.color;
             color.a = alpha;
             _arcs.color = color;
-            _arcs.rectTransform.localScale = ScaleOf(Mathf.Lerp(_arcsStartScale, 1f, eased));
         }
 
         private static Vector3 ScaleOf(float scale) =>
