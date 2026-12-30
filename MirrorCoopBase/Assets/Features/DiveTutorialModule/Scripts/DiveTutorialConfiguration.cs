@@ -30,6 +30,8 @@ namespace Features.DiveTutorialModule {
         [Header("Gathering on the platform")]
         [Tooltip("The crew is called to the platform once the first player is this near it, metres.")]
         [SerializeField, Min(0f)] private float _gatheringStartDistance = 300f;
+        [Tooltip("On the cartridge's island: the crew is counted on the HUD once the first player is this near it, metres.")]
+        [SerializeField, Min(0f)] private float _islandGatheringStartDistance = 60f;
         [Tooltip("Everyone must be on the platform together for this long, seconds.")]
         [SerializeField, Min(0f)] private float _gatheringTogetherSeconds = 1f;
         [Tooltip("How long the full count stays on the HUD, seconds.")]
@@ -56,6 +58,7 @@ namespace Features.DiveTutorialModule {
         public float MarkerEdgeMarginShare => _markerEdgeMarginShare;
         public float MarkerFadeSeconds => _markerFadeSeconds;
         public float GatheringStartDistance => _gatheringStartDistance;
+        public float IslandGatheringStartDistance => _islandGatheringStartDistance;
         public float GatheringTogetherSeconds => _gatheringTogetherSeconds;
         public float GatheredShownSeconds => _gatheredShownSeconds;
         public IReadOnlyList<HintType> GatheringHints => _gatheringHints;

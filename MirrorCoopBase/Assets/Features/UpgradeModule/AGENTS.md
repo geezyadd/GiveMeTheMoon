@@ -54,7 +54,6 @@ tanks: the modules that use a value reference it.
   whole crew: the shared synced model `CrewUpgrades` (`Levels`, `Run`; bridge `CrewUpgrades` on the `CrewWallet` object
   of `DiveScene`) holds its level, `UpgradeLevels` reads it from there for every player, so whoever buys it everyone has
   it, a player who joins later too. The shop raises it through `CrewUpgradesAccess` (the server's way to the bridge).
-- `UpgradeProgress.ShareOf`: how much of their own upgrades a player has bought, 0 to 1 (PlaneModule: when the yellow plane comes).
 - `IUpgradeLevelsService.Of(PlayerKey)`: for whoever has only the key (`WeaponHitService`, the shooter's damage).
   `OwnUpgradesModel`: what the player of this peer has bought, for the shop window.
 - The shop raises the buyer's level on the server (`PlayerUpgrades.ServerRaise`, ShopModule).

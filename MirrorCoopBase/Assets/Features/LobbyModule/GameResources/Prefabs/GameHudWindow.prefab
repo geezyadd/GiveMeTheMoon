@@ -1798,6 +1798,11 @@ MonoBehaviour:
   _ring: {fileID: 1910705056935581784}
   _skull: {fileID: 2234689104876263734}
   _arrow: {fileID: 4806567251761408066}
+  _colored:
+  - {fileID: 5762122486946207905}
+  - {fileID: 6124819239492027762}
+  _color: {r: 0.72156864, g: 1, b: 0.3019608, a: 1}
+  _islandColor: {r: 1, g: 0.52, b: 0.1, a: 1}
   _rowRoot: {fileID: 6833430954074799414}
   _rowTemplate: {fileID: 7819162939011585631}
   _breathShare: 0.12

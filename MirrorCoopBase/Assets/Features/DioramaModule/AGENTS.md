@@ -18,22 +18,22 @@ host's checkboxes for the whole crew; a build without the debug window (not a de
 - Whoever is inside a level is put out in front of its television first; who looks in gets their view back.
 
 ## The cartridge and the console (2026-12-27, `Scripts/Cartridge`)
-**Three cartridges, three games, one television, one after the other (since 2026-12-28, was: only the moat):** the claw (the moat,
-its watcher drops the fridge), the cube, the maze, in the order of `DioramaConsole._games` (an override in `DiveScene`: cartridge, stand, goal).
+**Three cartridges, three games, one television, one after the other (since 2026-12-28, was: only the moat):** the claw machine
+(since 2026-12-30, was the moat with the fridge), the cube, the maze, in the order of `DioramaConsole._games` (an override in `DiveScene`: cartridge, stand, goal).
 - **One cartridge at a time.** While one is in the console no other fits. `_throwOutSeconds` (8) after its game is won it is gone for good
   (`DioramaCartridge.ServerSpend`), the television goes black and the next one can go in.
 - A cartridge does not exist until it is offered (`ServerOffer`, by PlaneModule's `YellowPlaneCalls`): not seen, not marked.
-- `DioramaMoat` has the television, the console, the pads and their labels. `DioramaCube` and `DioramaMaze` stand at the very same place
+- `DioramaMoat` has the television, the console, the pads and their labels; its own level is no game now and never comes on. `DioramaClaw`, `DioramaCube` and `DioramaMaze` stand at the very same place
   in `DiveScene` with their own television's look switched off (`Body`, `Glass`): in the scene their seam and screen are given the moat's glass, their
   watch and door lie over the pads P1 and P2 and light up those pads' outlines. The moat's own pads are off while its level is (`_levelColliders`).
-  **Moving the television means moving all three stands and putting their `Level` back**; a stand comes on only when the others are off.
+  **Moving the television means moving all four stands and putting their `Level` back**; a stand comes on only when the others are off.
 - All three cartridges look alike (ORBIT).
 - `DioramaCartridge` (`DioramaCartridge.prefab`, a scene object of `DiveScene`): it flies by itself
   onto the back of a living player who comes within `_pullDistance` (8 m, the server picks the nearest; `_pullSeconds`
   0.5); no key, no hint. The drill never leaves the hand, so it hangs on the back: fixed to the chest bone (`Spine2`) in
   place and turn, on every peer, a synced carrier. The model's root does not turn with the ragdoll, so never take the turn from it. A
   carrier who dies or leaves loses it. Its place is the middle of `CartridgeIsland` (DiveModule), where the
-  yellow plane takes the crew (PlaneModule); once it was taken (`_wasTaken`, synced) and lost, its place is `CartridgeShopPlace` in `DiveScene`, over the
+  yellow plane's note calls the crew (PlaneModule); once it was taken (`_wasTaken`, synced) and lost, its place is `CartridgeShopPlace` in `DiveScene`, over the
   moat's television by the shop, so nobody has to fly for it twice (since 2026-12-28, was: back on the island, where no plane came for it).
 - While the cartridge waits at its place it is marked with the dive's green ring and edge arrow (`_markedWithin` 60 m in `DiveScene`, so that it is not seen from the shop; not
   while a window is open or the player is dead): it sets `DiveWantedItemModel`, DiveTutorialModule draws the mark.
@@ -94,6 +94,8 @@ and drops a fridge into a moat, the other runs inside over it; nobody can jump a
 - **The level is full size and far away** (`Level`, 1500 m from the television), so the player's own body, walk and
   camera work in it unchanged; the props are giant. The glass shows it live: `DioramaScreen` paints it with the level's
   own camera while the local view is within `Seen Distance` 25 m.
+- `VoicePassage` (VoiceModule) on `Level` lets the watcher and the runner hear each other (since 2026-12-30); a new level
+  needs one too: `Entrance` = the glass, `Place Entrance` = the viewpoint.
 - `DioramaTravel` takes the local player along a `DioramaRoute` behind the black screen: a watcher's camera starts for the
   glass while the screen closes and it opens in the level's view; a runner (in and out) keeps their own view, which just
   closes and opens at the new place. `DioramaSeam` has the two views: right before the glass and the level's `Viewpoint`.
@@ -171,7 +173,7 @@ that point where they look.
   way out, camera, light and water size anew. The materials are the cube's, so bake the cube first after a palette change.
 
 ## The claw: a toy machine (test, 2026-12-27)
-Prefab `DioramaClaw`, on the platform beside the moat's television; code in `Scripts/Claw`. The runner is one of the toys;
+Prefab `DioramaClaw`, the first cartridge's game on the console's television (since 2026-12-30, was a test television beside it); code in `Scripts/Claw`. The runner is one of the toys;
 the watcher drives a claw, takes them and drops them into the mouth of a money box, where the golden crystal is. In the other tests the watcher
 turns, moves and talks; here **the runner commands**, because only they know how deep the claw is.
 - **The watcher sees the machine straight from the front** through a narrow lens, and the sill and the toys hide the floor.

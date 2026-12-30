@@ -72,7 +72,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   hooked to its rider, and while they ride (`PlayerGrapple.Handle`, set on every peer) it holds the handle's point and reels in
   to its `Tow Length` at its `Reel Speed`. Only the hooking player is pulled. When the ride ends the rope lets go
   (`handle_gone`), or it would jump to the rider's body. Stretched `Tear Stretch` (25 m) past its
-  length the rope tears: a player stuck behind a rock was shot out at 100 m/s. Something nobody rides (PlaneModule's yellow plane)
+  length the rope tears: a player stuck behind a rock was shot out at 100 m/s. Something nobody rides (PlaneModule's yellow plane until 2026-12-30)
   has the handle on its own network object and is its own `Rider` while it can be held (since 2026-12-28); it has a `RopeTop`, so it does not tow (below). The server allows its `Reach Slack` more: it is large and fast.
 - `GrapplePull` (on `DummyPlayer`, every physics step on every peer): `GrappleRope.Tension` on the pair's reduced mass,
   times the player's backpack; the rope upgrade no longer pulls harder (since 2026-12-20)
@@ -158,7 +158,7 @@ guesses (the spring is underdamped: a rock bounces back on a caught rope).
   more is sent. Flying there, the somersault, the hop off a floor, walking and jumping off are the rocks'. Their colliders are not
   convex, so `RockWalkSurface` takes the nearest place on the triangles (`RockWalkMesh`; the mesh must be readable). They are solid
   only once they have come to rest after the blast. Their shader has no view fade.
-- **On top of something that flies (`RopeTop`, since 2026-12-28; the yellow plane)**: a `RopeHandle` with a `Top` does not tow, it is
+- **On top of something that flies (`RopeTop`, since 2026-12-28; it was for the yellow plane, nothing uses it since 2026-12-30)**: a `RopeHandle` with a `Top` does not tow, it is
   a third kind of `RockGround`: wherever it is hit, the rope plants the feet on its top (`PlayerGrappleInput.ShootAtTop`,
   `RopeTop.LandingFor`: from below on the wing, clear of the body; from above where it was hit), always with the somersault. From
   below the flight goes round the wing's nearer edge and comes down on it (`RopeTop.AimAt`), not through it. The walk is the

@@ -2061,6 +2061,7 @@ MonoBehaviour:
   _unusableHints: 
   _heldHints: 
   _source: {fileID: 0}
+  _place: {fileID: 0}
 --- !u!1 &3948890146751484482
 GameObject:
   m_ObjectHideFlags: 0
@@ -7311,6 +7312,7 @@ GameObject:
   - component: {fileID: 7709617827992764776}
   - component: {fileID: 1445625979655215289}
   - component: {fileID: 2859892096797838028}
+  - component: {fileID: 6338543820022139980}
   m_Layer: 0
   m_Name: Level
   m_TagString: Untagged
@@ -7873,6 +7875,22 @@ MonoBehaviour:
   - {fileID: 7928588742585087250}
   - {fileID: 42809013413807352}
   _level: {fileID: 575636687051344030}
+--- !u!114 &6338543820022139980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4535203922965460854}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e80c1cbe324673f4f814dced39ee2ed5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _entrance: {fileID: 2923602628605692507}
+  _entranceReach: 8
+  _placeEntrance: {fileID: 8200955126877274814}
+  _placeRadius: 150
 --- !u!1 &4554642331342514775
 GameObject:
   m_ObjectHideFlags: 0
@@ -14285,6 +14303,7 @@ MonoBehaviour:
   _unusableHints: 
   _heldHints: 
   _source: {fileID: 0}
+  _place: {fileID: 0}
 --- !u!1 &7000167052925992899
 GameObject:
   m_ObjectHideFlags: 0
@@ -20714,6 +20733,7 @@ MonoBehaviour:
   _unusableHints: 
   _heldHints: 
   _source: {fileID: 0}
+  _place: {fileID: 0}
 --- !u!114 &8692455259139642423
 MonoBehaviour:
   m_ObjectHideFlags: 0

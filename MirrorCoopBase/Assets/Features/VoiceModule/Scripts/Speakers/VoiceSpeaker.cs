@@ -18,10 +18,10 @@ namespace Features.VoiceModule.Speakers {
 
         public VoiceSpeakerKind Kind { get; }
 
-        // Follows the mouth, and starts the event: the first time, and again when it has ended or FMOD has stopped it.
-        public void Play(Vector3 mouth) {
+        // Follows where the voice comes from, and starts the event: the first time, and again when it has ended or FMOD has stopped it.
+        public void Play(Vector3 source) {
             if (Kind == VoiceSpeakerKind.Spatial)
-                _sound.SetPosition(mouth);
+                _sound.SetPosition(source);
 
             if (_sound.HasEvent && _sound.IsPlaying == false)
                 _sound.Start();
@@ -29,6 +29,13 @@ namespace Features.VoiceModule.Speakers {
 
         public void SetParameter(string parameterName, float value) =>
             _sound.SetParameter(parameterName, value);
+
+        public void SetVolume(float volume) =>
+            _sound.SetVolume(volume);
+
+        // 1 is unchanged; after Play, which starts the event.
+        public void SetPitch(float pitch) =>
+            _sound.SetVoicePitch(pitch);
 
         public void Dispose() =>
             _sound.Dispose();

@@ -29,7 +29,6 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.BindInterfacesAndSelfTo<ConstellationChartWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<EmoteWheelWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<CustomizationWindow>().AsSingle();
-            Container.BindInterfacesAndSelfTo<Features.PlaneModule.Yellow.Note.YellowPlaneNoteWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<SettingsWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<PauseMenuWindow>().AsSingle();
             Container.BindInterfacesAndSelfTo<ConfirmDialogWindow>().AsSingle();

@@ -10,12 +10,9 @@ namespace Features.PlaneModule.Yellow {
         private readonly Dictionary<Vector3Int, List<Vector4>> _farRocks = new();
         private readonly LayerMask _solid;
         private readonly float _widest;
-        private readonly Transform _plane;
-        private readonly Collider[] _touched = new Collider[32];
 
-        // Asked for no more than the widest room. The plane itself, circling while its way is looked for, is not in its own way.
-        public YellowPlaneObstacles(DiveFarRockModel farRocks, LayerMask solid, float widest, Transform plane) {
-            _plane = plane;
+        // Asked for no more than the widest room.
+        public YellowPlaneObstacles(DiveFarRockModel farRocks, LayerMask solid, float widest) {
             _solid = solid;
             _widest = widest;
             for (int slot = 0; slot < farRocks.SlotCount; slot++)
@@ -31,12 +28,7 @@ namespace Features.PlaneModule.Yellow {
                         return true;
                 }
 
-            int count = Physics.OverlapSphereNonAlloc(point, room, _touched, _solid, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < count; i++)
-                if (_touched[i].transform.IsChildOf(_plane) == false)
-                    return true;
-
-            return false;
+            return Physics.CheckSphere(point, room, _solid, QueryTriggerInteraction.Ignore);
         }
 
         // Into every cell it can block a point of.

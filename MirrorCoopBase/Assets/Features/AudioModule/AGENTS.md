@@ -53,7 +53,8 @@ GameCore's `GlobalSceneInstaller`.
   releases the instance. An empty reference gives an instance that does nothing.
 - `PcmSoundInstance` (`IAudioService.CreatePcmInstance(sound, source)`, `Scripts/Streaming`): an event whose programmer
   instrument plays live mono samples from an `IPcmSource`, read on FMOD's threads: `SetPosition`, `Start`,
-  `SetParameter`, `IsPlaying`. Its owner must `Dispose` it. VoiceModule uses it.
+  `SetParameter`, `IsPlaying`, `SetVoicePitch` (`EventPitchShift`: an FMOD pitch shifter on the event, the speed stays,
+  set every frame; the event's own pitch breaks a live source up). Its owner must `Dispose` it. VoiceModule uses it.
 - `MixerPump` (`IAudioService.CreateMixerPump(onMix)`): calls back on FMOD's mixer thread for every mixed block, at
   `MixerSampleRate`; what it plays is silence. Its owner must `Dispose` it. VoiceModule writes the voices by it.
 - `Mix/EffectsBusGuard` (since 2026-12-28, numbers in `AudioMixConfiguration_Default`): on the bus `bus:/All/Sfx`, before its fader, a

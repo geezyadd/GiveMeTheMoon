@@ -18,7 +18,7 @@ MonoBehaviour:
   _denoiseAmount: 3
   _bgSoundRemovalEnabled: 1
   _bgSoundRemovalAmount: 0.6141091
-  _vadSensitivity: 1
+  _vadSensitivity: 0
   _aecAmount: 2
   _aecDelayAgnostic: 1
   _aecExtendedFilter: 1

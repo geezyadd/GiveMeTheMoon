@@ -56,6 +56,7 @@ The player's settings of this machine (local, not networked): video, controls, g
 | `audio.music_volume` | slider 0–100 %, step 5, applies instantly | 100 |
 | `audio.sfx_volume` | slider 0–100 %, step 5, applies instantly | 100 |
 | `audio.microphone` | microphone (VoiceModule): "System default" + the connected recording devices, applies instantly | empty (system default) |
+| `audio.microphone_threshold` | slider -70–-20 dB, step 1, applies instantly; the row also shows the microphone's level (VoiceModule) | -45 |
 
 The defaults are what the game had before the settings, so with the defaults it looks and plays the same,
 but for the two savings of 2026-12-30: ambient occlusion was `full`, dynamic resolution did not exist.
@@ -137,7 +138,7 @@ The screen shake slider is a multiple of its default: `SliderSettingDefinition.S
   sets its definition, dropped into its tab's container in the window. A row's presenter shows the draft value and
   writes the player's change into the draft. The window finds a tab's settings (for Reset tab) from the rows under
   the tab's container. The Video tab has the window, the frame rate and the field of view, the Graphics tab the presets and
-  what they set. The Audio tab has the three volume rows and the microphone row.
+  what they set. The Audio tab has the three volume rows, the microphone row and its threshold.
 - New setting in the window: a variant of the base row with the definition, dropped into the tab's container.
 
 ## Keyboard / gamepad navigation (`Scripts/UI/Focus`)

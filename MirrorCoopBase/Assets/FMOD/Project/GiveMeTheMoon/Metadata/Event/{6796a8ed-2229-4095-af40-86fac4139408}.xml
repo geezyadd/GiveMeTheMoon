@@ -208,10 +208,10 @@
 			<value>1</value>
 		</property>
 		<property name="soundSize">
-			<value>4.5999999</value>
+			<value>34</value>
 		</property>
 		<property name="minimumExtent">
-			<value>36</value>
+			<value>78</value>
 		</property>
 	</object>
 	<object class="SFXReverbEffect" id="{6354131b-214d-44cd-a8e2-a866fabcd1ba}">

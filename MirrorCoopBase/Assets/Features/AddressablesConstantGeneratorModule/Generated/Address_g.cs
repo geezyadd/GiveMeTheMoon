@@ -16,12 +16,11 @@ namespace Features.AddressablesConstantsGenerator.Generated {
             public const string CustomizationWindow = "CustomizationWindow";
             public const string ContractHudWindow = "ContractHudWindow";
             public const string PauseMenuWindow = "PauseMenuWindow";
-            public const string YellowPlaneNoteWindow = "YellowPlaneNoteWindow";
             public const string DebugWindow = "DebugWindow";
             public const string ConstellationChartWindow = "ConstellationChartWindow";
             public const string ContractBoardWindow = "ContractBoardWindow";
             public const string RunSlotsWindow = "RunSlotsWindow";
-            public static List<string> AllAddressablesInGroup = new List<string>() {"ShopWindow","MenuWindow","GameHudWindow","SonarWindow","ConfirmDialogWindow","SettingsWindow","EmoteWheelWindow","CustomizationWindow","ContractHudWindow","PauseMenuWindow","YellowPlaneNoteWindow","DebugWindow","ConstellationChartWindow","ContractBoardWindow","RunSlotsWindow",};
+            public static List<string> AllAddressablesInGroup = new List<string>() {"ShopWindow","MenuWindow","GameHudWindow","SonarWindow","ConfirmDialogWindow","SettingsWindow","EmoteWheelWindow","CustomizationWindow","ContractHudWindow","PauseMenuWindow","DebugWindow","ConstellationChartWindow","ContractBoardWindow","RunSlotsWindow",};
         }
         public static partial class Scenes {
             public const string ADDRESSABLE_GROUP_NAME = "Scenes";

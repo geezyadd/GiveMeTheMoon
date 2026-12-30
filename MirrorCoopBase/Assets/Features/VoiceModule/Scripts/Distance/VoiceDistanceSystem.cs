@@ -5,6 +5,7 @@ using Mirror;
 using Features.NetworkModelModule.Scripts;
 using Features.UpgradeModule;
 using Features.VoiceModule.Network;
+using Features.VoiceModule.Passages;
 using Features.VoiceModule.Speakers;
 using UnityEngine;
 using Zenject;
@@ -12,13 +13,16 @@ using Zenject;
 namespace Features.VoiceModule.Distance {
     // Sets the distance parameters (VoiceDistanceSettings) of every living player's 3D voice by the distance from the
     // FMOD listener to their mouth, each frame and smoothed. A new speaker gets them before its event starts. The 2D
-    // voices of the dead are left alone. The players' radios make the distance shorter (VoiceRadioRule).
+    // voices of the dead are left alone. The players' radios make the distance shorter (VoiceRadioRule), except for the
+    // near fade (VoiceNearFade), which goes by the real one. A voice a passage carries (VoicePassage) is not faded by the
+    // way.
     public sealed class VoiceDistanceSystem : IInitializable, IDisposable, ILateTickable {
         private readonly VoiceBodiesModel _voiceBodiesModel;
         private readonly VoiceSpeakersModel _voiceSpeakersModel;
         private readonly VoiceConfiguration _voiceConfiguration;
         private readonly IUpgradeLevelsService _upgrades;
         private readonly OwnUpgradesModel _ownUpgrades;
+        private readonly VoiceSourceService _voiceSourceService;
         // The values last set on each player's speaker; a different speaker starts again from its target.
         private readonly Dictionary<PlayerKey, SpeakerValues> _setValues = new();
 
@@ -27,7 +31,9 @@ namespace Features.VoiceModule.Distance {
             VoiceSpeakersModel voiceSpeakersModel,
             VoiceConfiguration voiceConfiguration,
             IUpgradeLevelsService upgrades,
-            OwnUpgradesModel ownUpgrades) {
+            OwnUpgradesModel ownUpgrades,
+            VoiceSourceService voiceSourceService) {
+            _voiceSourceService = voiceSourceService;
             _upgrades = upgrades;
             _ownUpgrades = ownUpgrades;
             _voiceBodiesModel = voiceBodiesModel;
@@ -62,8 +68,7 @@ namespace Features.VoiceModule.Distance {
                 || speaker.Kind != VoiceSpeakerKind.Spatial)
                 return;
 
-            float distance = HeardDistance(body);
-            VoiceDistanceValues target = DistanceSettings.Evaluate(distance);
+            VoiceDistanceValues target = Evaluate(body);
             VoiceDistanceValues values = _setValues.TryGetValue(player, out SpeakerValues last) && last.Speaker == speaker
                 ? VoiceDistanceValues.Smooth(last.Values, target, deltaTime, DistanceSettings.SmoothingSeconds)
                 : target;
@@ -76,7 +81,7 @@ namespace Features.VoiceModule.Distance {
             if (speaker.Kind != VoiceSpeakerKind.Spatial || TryGetBody(player, out PlayerVoice body) == false)
                 return;
 
-            Apply(player, speaker, DistanceSettings.Evaluate(HeardDistance(body)));
+            Apply(player, speaker, Evaluate(body));
         }
 
         private void OnBodyRemoved(PlayerVoice body) =>
@@ -87,6 +92,7 @@ namespace Features.VoiceModule.Distance {
             SetParameter(speaker, settings.Attenuation, values.Attenuation);
             SetParameter(speaker, settings.Reverb, values.Reverb);
             SetParameter(speaker, settings.Delay, values.Delay);
+            speaker.SetVolume(values.NearVolume);
             _setValues[player] = new SpeakerValues(speaker, values);
         }
 
@@ -96,16 +102,25 @@ namespace Features.VoiceModule.Distance {
                 speaker.SetParameter(parameter.ParameterName, value);
         }
 
-        private float HeardDistance(PlayerVoice body) {
+        private VoiceDistanceValues Evaluate(PlayerVoice body) {
+            VoiceSource source = _voiceSourceService.Locate(body);
+            float distance = DistanceToListener(source.Position);
+            VoiceDistanceValues values = DistanceSettings
+                .Evaluate(source.IsCarried ? 0f : HeardDistance(body, distance))
+                .WithNearVolume(_voiceConfiguration.NearFade.Evaluate(distance));
+            return source.Size == VoiceSize.Big ? values.WithReverbFrom(_voiceConfiguration.GiantReverb) : values;
+        }
+
+        private float HeardDistance(PlayerVoice body, float distance) {
             UpgradeDefinition radio = _voiceConfiguration.RadioUpgrade;
-            return VoiceRadioRule.HeardDistance(DistanceToListener(body.MouthPosition),
+            return VoiceRadioRule.HeardDistance(distance,
                 _upgrades.Of(body.Key).ValueOf(radio), _ownUpgrades.Levels.ValueOf(radio));
         }
 
         // From where the 3D sound is heard (the nearest FMOD listener, its attenuation object if it has one). Without a
         // listener a voice is treated as next to it.
-        private static float DistanceToListener(Vector3 mouth) =>
-            StudioListener.ListenerCount > 0 ? StudioListener.DistanceToNearestListener(mouth) : 0f;
+        private static float DistanceToListener(Vector3 source) =>
+            StudioListener.ListenerCount > 0 ? StudioListener.DistanceToNearestListener(source) : 0f;
 
         private bool TryGetBody(PlayerKey player, out PlayerVoice body) {
             IReadOnlyList<PlayerVoice> bodies = _voiceBodiesModel.Bodies;

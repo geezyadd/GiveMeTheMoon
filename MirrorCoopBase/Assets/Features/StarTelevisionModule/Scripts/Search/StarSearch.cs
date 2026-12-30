@@ -4,6 +4,8 @@ using System.Linq;
 using Features.ConstellationModule.Scripts.Definitions;
 using Features.ConstellationSearchModule.Data;
 using Features.DioramaModule.Cartridge;
+using Features.DiveTutorialModule.Gathering;
+using Features.DiveTutorialModule.Gathering.Generated;
 using Features.TelescopeModule.Network;
 using Mirror;
 using UnityEngine;
@@ -12,7 +14,8 @@ using Zenject;
 namespace Features.StarTelevisionModule.Search {
     // The search on the cartridge's island: while a cartridge is locked there, the crew has as many constellations to find as
     // it has players, everybody at a telescope their own one, one player alone all of them. The server deals them out;
-    // what is found stays found, whoever dies, leaves the island or the session.
+    // what is found stays found, whoever dies, leaves the island or the session. Until the whole crew has gathered there
+    // (StarIslandGathering) there is nothing to find and the telescopes are closed.
     public sealed class StarSearch : NetworkBehaviour {
         [Tooltip("In the scene: the telescopes of the island; there are never more constellations than telescopes.")]
         [SerializeField] private Telescope[] _telescopes = Array.Empty<Telescope>();
@@ -27,20 +30,24 @@ namespace Features.StarTelevisionModule.Search {
         private ConstellationCatalog _catalog;
         private ConstellationSearchRequests _requests;
         private StarRevealTiming _timing;
+        private IReadOnlyIslandGatheringModel _gathering;
         private bool _isBegun;
 
         public IReadOnlyList<StarSearchEntry> Entries => _entries;
         public bool IsOn => _entries.Count > 0;
+        public bool IsCartridgeLocked => _cartridges.Any(cartridge => cartridge.IsLocked);
         // All are found and the last one has been looked at.
         public bool IsDone => IsOn && _entries.All(IsLookedAt);
         // Who found the last one; 0: nobody yet.
         public uint LastFinder => IsOn ? _entries.OrderByDescending(entry => entry.FoundAt).First().FoundBy : 0;
 
         [Inject]
-        private void InjectDependencies(ConstellationCatalog catalog, ConstellationSearchRequests requests, StarRevealTiming timing) {
+        private void InjectDependencies(ConstellationCatalog catalog, ConstellationSearchRequests requests, StarRevealTiming timing,
+                                        IReadOnlyIslandGatheringModel gathering) {
             _catalog = catalog;
             _requests = requests;
             _timing = timing;
+            _gathering = gathering;
         }
 
         public override void OnStartServer() {
@@ -92,7 +99,12 @@ namespace Features.StarTelevisionModule.Search {
             if (isServer == false)
                 return;
 
-            if (_cartridges.Any(cartridge => cartridge.IsLocked) == false) {
+            bool isLocked = IsCartridgeLocked;
+            bool isGathered = _gathering.Phase == DiveGatheringPhase.Gathered;
+            foreach (Telescope telescope in _telescopes)
+                telescope.ServerSetClosed(isLocked && isGathered == false);
+
+            if (isLocked == false || isGathered == false) {
                 ServerEnd();
                 return;
             }

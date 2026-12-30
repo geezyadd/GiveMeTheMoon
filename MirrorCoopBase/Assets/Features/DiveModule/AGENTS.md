@@ -60,9 +60,9 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
     area with no return point, a 22 m air bubble), spawned by `DiveAirIslands`. Checked on the host: gravity holds, the tank refills.
   - **The cartridge's island** (`CartridgeIsland`, since 2026-12-28) is a scene instance of `DiveAirIsland.prefab` at (260, -42, -219), 340 m from the
     shop, behind the planet's remains: it must not be seen from there (100 of 100 sight lines from the platform to it and its bubble end on the remains; was (140, 30, 0), in plain
-    sight). Scale 1.7 (0.65 for the others: a player who ropes onto it from the yellow plane comes in fast and slid off a small one), its `AirBubble` 23.5 so that the bubble (20 m) stays hidden. Its `ZenAutoInjecter` is removed there: on
+    sight). Scale 1.7 (0.65 for the others: a player who ropes onto it comes in fast and slid off a small one), its `AirBubble` 23.5 so that the bubble (20 m) stays hidden. Its `ZenAutoInjecter` is removed there: on
     an object of the scene it breaks the scene's injection. `DiveClearSpace` (46 m, a scene object at the same place) keeps the field's rocks away; the
-    field asks every one in `_clearSpaces`; two more keep the yellow plane's way back free before the shop (PlaneModule). Moving the island: move both and the cartridge, clear of the planet's remains but behind them.
+    field asks every one in `_clearSpaces`; two more before the shop were for the yellow plane's old way back and are not needed any more (PlaneModule). Moving the island: move both and the cartridge, clear of the planet's remains but behind them.
   - Not checked: a client, the feel of the distances, the crystals' value against the prices.
 - **Before that, and with the places off, the field is four spirals of rocks (since 2026-12-20; before that day's change ten straight chains, whose far rocks
   hid behind the near ones seen from the station, and first an even ball, which looked like noise).**
@@ -600,6 +600,8 @@ All of it is in one asset, `DiveSectorsConfiguration_Default`, set for a crew of
   when not set) can keep a sector's rocks in sight of the deck. The sectors of 2026-12-30 use neither.
 - **Stock steps** (`DiveStockStep`): each is the shop's next tier with the experience since the run began that opens it. What it opens is the shop
   trees' nodes with that `Tier`; the step's note is only for the reader.
+- **The yellow plane's cartridges** (`Cartridge Experience`, since 2026-12-30): 350, 950 and 2 750, by the same experience as the stock steps (PlaneModule's
+  `YellowPlaneCalls`), each between two of them.
 - **The balance on the inspector** (ShopModule's `DiveSectorsConfigurationEditor`): Count lays the field out three times and shows for 1-4 players each
   sector's money, rocks, the price of its goods, the spare, and what is earned by each step. Goods for one crew (drones, radio) are counted once;
   the planes and their upgrades are counted too: a plane to the sector of the first upgrade with its blueprint, the space ship to the last. Yellow: under 10 % or over 50 % spare, or a step the field's experience does not reach.

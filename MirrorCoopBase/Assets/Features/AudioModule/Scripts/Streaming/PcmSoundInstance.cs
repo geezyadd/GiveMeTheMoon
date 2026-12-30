@@ -27,6 +27,7 @@ namespace Features.AudioModule {
         private readonly IPcmSource _source;
         private readonly object _readLock = new();
         private readonly HashSet<string> _missingParameters = new();
+        private readonly EventPitchShift _pitchShift = new();
 
         private EventInstance _instance;
         private float[] _samples = new float[DECODE_BUFFER_SAMPLES];
@@ -81,11 +82,25 @@ namespace Features.AudioModule {
                 Debug.LogWarning($"Audio: '{ReadPath()}' does not take the parameter '{parameterName}' ({result}).");
         }
 
+        // Multiplies the volume the event has in FMOD Studio: 1 is unchanged, 0 is silence.
+        public void SetVolume(float volume) {
+            if (_instance.isValid())
+                _instance.setVolume(volume);
+        }
+
+        // 1 is unchanged, 2 an octave higher; the speed stays. Set it every frame while the event plays: it takes hold only
+        // once the event has started.
+        public void SetVoicePitch(float pitch) {
+            if (_instance.isValid())
+                _pitchShift.Set(_instance, pitch);
+        }
+
         // Stops it with its fade and releases the instance; it reads its source until the fade is over.
         public void Dispose() {
             if (_instance.isValid() == false)
                 return;
 
+            _pitchShift.Remove();
             _instance.stop(STOP_MODE.ALLOWFADEOUT);
             _instance.release();
             _instance.clearHandle();
