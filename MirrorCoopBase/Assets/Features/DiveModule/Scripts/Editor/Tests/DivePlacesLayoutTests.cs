@@ -125,6 +125,14 @@ namespace Features.DiveModule.Editor.Tests {
         }
 
         [Test]
+        public void ABiggerCrewNeedsMoreExperience() {
+            int[] one = _sectors.TierExperience(1);
+            int[] four = _sectors.TierExperience(4);
+            for (int i = 0; i < one.Length; i++)
+                Assert.AreEqual(one[i] * _sectors.CrewFactor(4), four[i], 1f);
+        }
+
+        [Test]
         public void SameSeedSameField() {
             List<DiveAsteroidPlacement> first = Build(5, 2).Rocks;
             CollectionAssert.AreEqual(first.Select(rock => rock.Position), Build(5, 2).Rocks.Select(rock => rock.Position));

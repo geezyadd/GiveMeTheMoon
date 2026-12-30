@@ -119,7 +119,7 @@ them back; that code is gone, see the git history before that date).
   by 3 heights. No colliders, so no rope hooks it. What is in the way comes from `YellowPlaneObstacles`: colliders and **the far rocks, which are only data (`DiveFarRockModel`)**.
   The one synced value is `YellowPlanePass` (start time, from, to), every peer moves its own plane by a smoothed server clock. Numbers: `Yellow` in the configuration.
 - **When it comes (`YellowPlaneCalls`, server, on the prefab):** by experience, as the shop's goods open (since 2026-12-30; was by the share of upgrades bought, 30 / 55 / 80 %):
-  the experience of the player who has the most (`DiveProgress`), at 350, 950 and 2 750 (`Cartridge Experience` of `DiveSectorsConfiguration_Default`, next to the shop's
+  the crew's experience (`DiveProgress`), at 350, 950 and 2 750 times the crew (`Cartridge Experience` of `DiveSectorsConfiguration_Default`, next to the shop's
   50 / 250 / 850 / 3 000), for one of the three cartridges each (DioramaModule: a game each). The numbers are about where the old shares came, reckoned from the prices and the rocks
   for one player; not played. Not while a cartridge is still on the island, and only while a living player is within 60 m of the shop (`Seen Within`), so that somebody sees it.
 - **The island is not there before the first of these flights (`YellowPlaneIsland`, on `CartridgeIsland`):** synced `_isThere`. Its plain parts are switched off,

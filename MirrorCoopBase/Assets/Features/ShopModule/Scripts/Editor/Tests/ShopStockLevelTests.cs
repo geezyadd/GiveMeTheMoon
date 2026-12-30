@@ -24,7 +24,7 @@ namespace Features.ShopModule.Editor.Tests {
         [SetUp]
         public void SetUp() {
             _progress = LoadAll<DiveProgressConfiguration>().Single();
-            _tierExperience = LoadAll<DiveSectorsConfiguration>().Single().TierExperience;
+            _tierExperience = LoadAll<DiveSectorsConfiguration>().Single().TierExperience(1);
             _trees = LoadAll<ShopTreeDefinition>().ToList();
         }
 

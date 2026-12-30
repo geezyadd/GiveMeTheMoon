@@ -593,8 +593,8 @@ All of it is in one asset, `DiveSectorsConfiguration_Default`, set for a crew of
 - **Money, not counts:** `DiveSectorFill` (pure) takes the strewn rocks, then adds the kinds of places in turn until the rocks are worth the
   sector's money (`DiveRockWorth`: a rock with every piece it falls apart into). A place that overshoots by more than half of itself is left out.
   Rule for the numbers: the price of the sector's goods and a quarter more, so nobody has to look for the last rock.
-- **Crew:** every player after the first adds `Share Per Extra Player` (1) of the rocks (`CrewFactor`), not of the experience the goods need. It is the crew the
-  field was laid out for (`DiveProgress.Crew`, synced, in the saves); **a player who joins later adds no rocks yet.**
+- **Crew:** every player after the first adds `Share Per Extra Player` (1) of the rocks and of the experience the goods and the cartridges need (`CrewFactor`). It is the crew the
+  field was laid out for (`DiveProgress.Crew`, synced, in the saves); **a player who joins later adds neither rocks nor experience yet.**
   A sector too full for the empty space puts its places closer, at last a little farther out (`DivePlacesLayout`).
 - **A sector's side and its strewn rocks:** `Elevation` (degrees below and above the platform; all round when not set) and `Strewn Distance` (the whole sector
   when not set) can keep a sector's rocks in sight of the deck. The sectors of 2026-12-30 use neither.
@@ -623,12 +623,10 @@ The crew's way through a dive, one shared atomic model `DiveProgress` (`OpenTier
 `NetworkModelModule/GameResources/Definitions/DiveProgress.asset`, code in `Scripts/Progress`), its bridge `DiveProgress` on
 the `CrewWallet` object of `DiveScene`; numbers in `DiveProgressConfiguration_Default`.
 - **Experience, not rock tiers, opens the shop (since 2026-12-25; until then the first broken rock of a tier did, but a
-  playtest showed nobody goes for bigger rocks while small ones are left).** Every broken rock gives
-  its size class's `Experience` whole to every player who hit it (since 2026-12-30, `DiveAsteroidHealth.ServerHitters`; was once to
-  the crew); one that only a drone, a plane or a bomb hit, to the player who gets its crystals. Each player has their own
-  (`DiveCrewExperience`, server only) and the shop opens for all by the player who has the most: `Experience` in the model is theirs (`DiveCrystalReward` → `ServerAddExperience`): T0 and Seed 1, T1 4, T2 10, T3 30, T4 80,
+  playtest showed nobody goes for bigger rocks while small ones are left).** Every broken rock, a drone's too, gives the
+  crew its size class's `Experience` once, whoever broke it (`DiveCrystalReward` → `ServerAddExperience`): T0 and Seed 1, T1 4, T2 10, T3 30, T4 80,
   T5 200, grey ones 0. A run begins at `Start Tier` (1); the experience that opens each next tier is in the
-  sectors since 2026-12-29 (50, 250, 850, 3 000 since 2026-12-30), one player's, whatever the crew. The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
+  sectors since 2026-12-29 (50, 250, 850, 3 000 since 2026-12-30), for one player, times the crew. The rule is `DiveExperienceRule`. A new tier writes `tier_opened` to the run log,
   and a purple light (`DiveStockTrail`, prefab `DiveStockTrail`, an arc of
   `Trail Seconds` 1.6) flies from the rock to the `ShopKiosk` on every peer: a smoky wisp and a bright wavy core (two
   trails on Vefects' trail textures 04 and 03), a round head and sparks. Since 2026-12-27 it is as big as its way is long

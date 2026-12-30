@@ -30,7 +30,7 @@ namespace Features.ShopModule.Editor {
 
         public List<SectorBudget> Count(int players) {
             List<SectorBudget> budgets = CountRocks(players);
-            int[] thresholds = _sectors.TierExperience;
+            int[] thresholds = _sectors.TierExperience(players);
             int tier = _progress.StartTier;
             float experienceBefore = 0f;
             float moneyBefore = 0f;
@@ -74,8 +74,7 @@ namespace Features.ShopModule.Editor {
                 DivePlacesResult result = layout.Build(_field, _sectors, Vector3.zero, 1, seed, players);
                 for (int i = 0; i < budgets.Count; i++) {
                     budgets[i].Money += (float)result.SectorMoney[i] / FIELDS_TO_AVERAGE;
-                    // One player's even share: everyone learns only from the rocks they hit.
-                    budgets[i].Experience += (float)result.SectorExperience[i] / players / FIELDS_TO_AVERAGE;
+                    budgets[i].Experience += (float)result.SectorExperience[i] / FIELDS_TO_AVERAGE;
                     budgets[i].RockCount += (float)result.SectorRocks[i] / FIELDS_TO_AVERAGE;
                 }
             }
@@ -84,7 +83,7 @@ namespace Features.ShopModule.Editor {
         }
 
         private int TierOf(ShopTreeNode node) =>
-            ShopTreeTierRule.TierOf(node, _goods, _progress.StartTier, _progress.StartTier + _sectors.TierExperience.Length);
+            ShopTreeTierRule.TierOf(node, _goods, _progress.StartTier, _progress.StartTier + _sectors.TierExperience(1).Length);
 
         // Every player buys their own, but one is enough of what serves the whole crew.
         private static long PriceOf(IEnumerable<ShopTreeNode> nodes, int players) =>
