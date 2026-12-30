@@ -30,6 +30,9 @@ namespace Features.DiveModule {
         public DiveCrystalDrawer(DiveAsteroidFieldConfiguration configuration) =>
             _configuration = configuration;
 
+        // Crystals drawn in the last frame.
+        public int DrawnCount { get; private set; }
+
         // Asked once for a prefab; Add takes it.
         public int LookOf(DiveCrystalFlight prefab) {
             if (_indices.TryGetValue(prefab, out int index))
@@ -48,6 +51,7 @@ namespace Features.DiveModule {
 
         // All that were added since the last time.
         public void Draw() {
+            DrawnCount = 0;
             foreach (Look look in _looks)
                 for (int step = 0; step <= GLOW_STEPS; step++)
                     Draw(look, look.Crystals[step], look.Settings[step]);
@@ -63,6 +67,7 @@ namespace Features.DiveModule {
                 Graphics.RenderMeshInstanced(settings, look.Mesh, 0, _drawn, count);
             }
 
+            DrawnCount += places.Count;
             places.Clear();
         }
 

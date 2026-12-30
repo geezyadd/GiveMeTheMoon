@@ -1,0 +1,22 @@
+{
+    "name": "Features.PerformanceLogModule.Editor.Tests",
+    "rootNamespace": "Features.PerformanceLogModule.Editor.Tests",
+    "references": [
+        "Features.PerformanceLogModule"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

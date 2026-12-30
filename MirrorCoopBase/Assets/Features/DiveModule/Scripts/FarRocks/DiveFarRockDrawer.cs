@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using Features.DiveModule.Opening;
 using Features.DiveModule.Veins;
+using Unity.Collections;
+using Unity.Mathematics;
 using UnityEngine;
 using Zenject;
 
 namespace Features.DiveModule.FarRocks {
-    // Draws this peer's far rocks: every frame it sorts the ones the main camera sees by kind and LOD, and each such
-    // group goes to the GPU in one go. They look like their objects would, so a rock may turn into one in plain sight.
+    // Draws this peer's far rocks: every frame the ones the main camera sees are sorted by kind and LOD (DiveFarRockSorter),
+    // and each such group goes to the GPU in one go. They look like their objects would, so a rock may turn into one in plain sight.
     public sealed class DiveFarRockDrawer : MonoBehaviour {
         // The view is taken before the camera's last move of the frame: a rock this far outside it is drawn too, a share
         // of its distance.
@@ -15,21 +17,14 @@ namespace Features.DiveModule.FarRocks {
         // Read by GeologyFarView.hlsl.
         private static readonly int FAR_VIEW = Shader.PropertyToID("_DiveRockFarView");
 
-        // What drawing needs of a slot's rock; no look: the slot is empty.
-        private struct Drawn {
-            public DiveFarRockLook Look;
-            public Vector3 Position;
-            public float Size;
-            public Matrix4x4 Place;
-        }
-
         [SerializeField] private DiveAsteroidSpawner _spawner;
         [SerializeField] private DiveFieldReveal _reveal;
 
-        private readonly Dictionary<(int sizeClass, int shape, int variant), DiveFarRockLook> _looks = new();
+        private readonly Dictionary<(int sizeClass, int shape, int variant), int> _looks = new();
         private readonly List<DiveFarRockLook> _lookList = new();
         private readonly Plane[] _planes = new Plane[VIEW_PLANES];
-        private Drawn[] _drawn = System.Array.Empty<Drawn>();
+        private NativeArray<float4> _viewPlanes;
+        private DiveFarRockSorter _sorter;
         private DiveFarRockModel _model;
         private DiveAsteroidFieldConfiguration _configuration;
         private DiveFarRockLookBuilder _builder;
@@ -38,6 +33,8 @@ namespace Features.DiveModule.FarRocks {
         private void InjectDependencies(DiveFarRockModel model, DiveRockMaterials materials,
             DiveAsteroidFieldConfiguration configuration, DiveRockVeinConfiguration veinConfiguration) {
             _model = model;
+            _sorter = new DiveFarRockSorter();
+            _viewPlanes = new NativeArray<float4>(VIEW_PLANES, Allocator.Persistent);
             _configuration = configuration;
             _builder = new DiveFarRockLookBuilder(materials, configuration, veinConfiguration);
             _model.SlotChanged += OnSlotChanged;
@@ -53,6 +50,8 @@ namespace Features.DiveModule.FarRocks {
 
             _model.SlotChanged -= OnSlotChanged;
             _model.Cleared -= OnCleared;
+            _sorter.Dispose();
+            _viewPlanes.Dispose();
         }
 
         private void LateUpdate() {
@@ -67,59 +66,55 @@ namespace Features.DiveModule.FarRocks {
             if (_model.RockCount == 0 || shown <= 0f)
                 return;
 
-            GeometryUtility.CalculateFrustumPlanes(view, _planes);
-            Vector3 eye = view.transform.position;
-            Matrix4x4 shrink = Matrix4x4.Scale(Vector3.one * shown);
-            int count = Mathf.Min(_model.SlotCount, _drawn.Length);
-            for (int slot = 0; slot < count; slot++) {
-                ref Drawn rock = ref _drawn[slot];
-                if (rock.Look == null)
-                    continue;
-
-                float distance = Mathf.Max(Vector3.Distance(rock.Position, eye), 0.01f);
-                if (IsInView(rock.Position, rock.Size + distance * VIEW_MARGIN))
-                    rock.Look.Add(shown < 1f ? rock.Place * shrink : rock.Place, rock.Size * shown * screenShare / distance);
-            }
-
-            foreach (DiveFarRockLook look in _lookList)
-                look.Draw();
+            _sorter.Sort(ViewOf(view, screenShare, shown));
+            for (int look = 0; look < _lookList.Count; look++)
+                Draw(look);
         }
 
-        private bool IsInView(Vector3 point, float radius) {
+        private DiveFarRockView ViewOf(Camera view, float screenShare, float shown) {
+            GeometryUtility.CalculateFrustumPlanes(view, _planes);
             for (int i = 0; i < VIEW_PLANES; i++)
-                if (_planes[i].GetDistanceToPoint(point) < -radius)
-                    return false;
+                _viewPlanes[i] = new float4(_planes[i].normal, _planes[i].distance);
 
-            return true;
+            return new DiveFarRockView {
+                Planes = _viewPlanes,
+                Eye = view.transform.position,
+                ScreenShare = screenShare,
+                Shown = shown,
+                Margin = VIEW_MARGIN
+            };
+        }
+
+        private void Draw(int look) {
+            for (int lod = 0; lod < _lookList[look].LeastHeights.Count; lod++) {
+                (int first, int count) = _sorter.RangeOf(look, lod);
+                if (count > 0)
+                    _lookList[look].Draw(lod, _sorter.Gathered, first, count);
+            }
         }
 
         private void OnSlotChanged(int slot) {
-            if (slot >= _drawn.Length)
-                System.Array.Resize(ref _drawn, Mathf.Max(slot + 1, _drawn.Length * 2));
-
-            _drawn[slot] = _model.TryGet(slot, out DiveFarRock rock)
-                ? new Drawn {
-                    Look = LookOf(rock),
-                    Position = rock.Position,
-                    Size = rock.Size,
-                    Place = Matrix4x4.TRS(rock.Position, rock.Rotation, Vector3.one * rock.Size)
-                }
-                : default;
+            if (_model.TryGet(slot, out DiveFarRock rock))
+                _sorter.Set(slot, LookOf(rock), rock);
+            else
+                _sorter.Remove(slot);
         }
 
         private void OnCleared() =>
-            System.Array.Clear(_drawn, 0, _drawn.Length);
+            _sorter.Clear();
 
-        private DiveFarRockLook LookOf(in DiveFarRock rock) {
+        // The look's place in the list, the same as in the sorter.
+        private int LookOf(in DiveFarRock rock) {
             DiveAsteroidSizeClass sizeClass = _configuration.SizeClasses[rock.SizeClassIndex];
             // Without veins every variant looks the same.
             var key = (rock.SizeClassIndex, rock.ShapeIndex, sizeClass.VeinCount > 0 ? rock.VeinVariant : 0);
-            if (_looks.TryGetValue(key, out DiveFarRockLook look))
+            if (_looks.TryGetValue(key, out int look))
                 return look;
 
-            look = _builder.Build(_spawner.ShapesOf(rock.SizeClassIndex)[rock.ShapeIndex], sizeClass, key.Item3);
+            DiveFarRockLook built = _builder.Build(_spawner.ShapesOf(rock.SizeClassIndex)[rock.ShapeIndex], sizeClass, key.Item3);
+            _lookList.Add(built);
+            look = _sorter.AddLook(built.LeastHeights);
             _looks[key] = look;
-            _lookList.Add(look);
             return look;
         }
     }

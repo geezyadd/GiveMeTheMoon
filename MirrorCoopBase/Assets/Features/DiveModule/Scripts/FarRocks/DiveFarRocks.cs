@@ -53,7 +53,7 @@ namespace Features.DiveModule.FarRocks {
             }
         }
 
-        // The whole field at once, before anyone has seen it.
+        // Many rocks at once: the whole field before anyone has seen it, or more of them later.
         [Server]
         public void ServerFill(IReadOnlyList<DiveAsteroidPlacement> placements) {
             for (int i = 0; i < placements.Count; i++) {
@@ -117,6 +117,15 @@ namespace Features.DiveModule.FarRocks {
         public void ServerRemove(int slot) {
             _model.Remove(slot);
             RpcSet(slot, default);
+        }
+
+        // Many at once.
+        [Server]
+        public void ServerRemove(IReadOnlyList<int> slots) {
+            foreach (int slot in slots)
+                _model.Remove(slot);
+
+            ServerSendAllAnew();
         }
 
         private DiveAsteroidHealth ServerSpawn(in DiveFarRock rock) {

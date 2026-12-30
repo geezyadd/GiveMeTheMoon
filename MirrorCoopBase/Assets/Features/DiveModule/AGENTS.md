@@ -181,7 +181,10 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   - The rope reaches farther (300 m) than rocks are objects, and it needs a collider: `DiveFarRockAim` on each peer asks
     for the 3 nearest far rocks along the view, 10 times a second; they stay objects for 10 s.
   - `DiveFarRockDrawer` draws them by GPU instancing, a draw per kind, shape, vein layout and LOD, with the prefabs' own
-    LODs. `DiveFarRockLookBuilder` reads the look off the prefab, so what changes an untouched rock's look must answer
+    LODs. Which rocks are in view, and their groups, `DiveFarRockSorter` finds each frame in Burst jobs on all cores
+    (`DiveFarRockSortJob`, `DiveFarRockGatherJob`, since 2026-12-30); the drawer waits for them. In the editor, by the shop: 0.5 ->
+    0.29 ms with 1 200 far rocks, 3.1 -> 0.57 ms with 11 000. `DiveFarRockSorterTests` compares it with looking at the rocks
+    one by one. `DiveFarRockLookBuilder` reads the look off the prefab, so what changes an untouched rock's look must answer
     `UntouchedMaterialOf` (`DiveRockGlow`, `DiveAsteroidDamageTint`) too, and a rock's material needs `Enable GPU Instancing`.
     Far rocks cast no shadows. Veins lie in one of `DiveRockVeins.VARIANT_COUNT` (4) layouts for this.
   - Measured on the host in the editor with 5 011 rocks at the station: 4 481 are data, 530 objects; median frame 15.0 and
@@ -201,6 +204,12 @@ moves them, one put over the platform falls and lies on it. **Not checked with t
   (120 m, × 8.5: past it an untouched rock is data). In between a rock or prop keeps its object and collider, so it can be
   hooked and hit, but its body, spin and sync sleep. `DiveRockRest.ServerKeepAwake` wakes it at once; the rope calls it as it
   takes hold (`GrapplePull`).
+- **"A lot of rocks"** (debug window, host, since 2026-12-30; `DiveManyRocksDebugSystem`, `DiveExtraRocks`): 10 000 more rocks
+  (`Extra Rocks`) of the field's own kinds, evenly through its ball, for everyone; off takes them out. Each has a size of its
+  own (`DiveExtraRocksModel`), by which it is known as data and as an object and left out of a saved run; the pieces of a
+  broken one are not. Measured on the host in the editor, by the shop, High: main thread 11.5 -> 16.3 ms, GPU 5.5 -> 6.6,
+  batches 1 462 -> 1 684, triangles 1.25 -> 3.6 M, objects 437 -> 595; Potato with them 13.4 ms, GPU 4.0. Putting them in
+  takes one 140 ms frame. Not checked: a second player, the middle of the field.
 - **Far models of what stands in many pieces (2026-12-30):** the islands (52 pieces), the shop's van (129) and the two fridges
   have a `LODGroup` whose last LOD, past 50 to 65 m, is the same model in one baked mesh (`FarModel` child, `Meshes/Far`), with no shadows.
   Merging its points to save triangles was tried and smeared the textures. Both together, switched back and forth on the host in the

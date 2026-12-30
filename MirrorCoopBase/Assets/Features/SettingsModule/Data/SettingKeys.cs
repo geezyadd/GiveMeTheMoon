@@ -9,6 +9,10 @@ namespace Features.SettingsModule.Data {
         public const string SHADOW_QUALITY = "video.shadow_quality";
         public const string ANTI_ALIASING = "video.anti_aliasing";
         public const string RENDER_SCALE = "video.render_scale";
+        public const string DYNAMIC_RESOLUTION = "video.dynamic_resolution";
+        public const string AMBIENT_OCCLUSION = "video.ambient_occlusion";
+        public const string MODEL_DETAIL = "video.model_detail";
+        public const string TEXTURE_QUALITY = "video.texture_quality";
         public const string FIELD_OF_VIEW = "video.field_of_view";
         public const string MOUSE_SENSITIVITY = "controls.mouse_sensitivity";
         public const string INVERT_Y = "controls.invert_y";

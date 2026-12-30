@@ -4,6 +4,8 @@
     "references": [
         "Features.HudStyleModule",
         "Unity.TextMeshPro",
+        "Unity.Burst",
+        "Unity.Mathematics",
         "Features.DebugModule.Contracts",
         "Features.RunLogModule.Contracts",
         "Features.PlayerLifeModule",

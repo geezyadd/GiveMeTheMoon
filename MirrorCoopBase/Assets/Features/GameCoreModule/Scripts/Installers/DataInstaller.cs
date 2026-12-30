@@ -81,6 +81,7 @@ namespace Features.GameCoreModule.Scripts.Installers {
             Container.Bind<Features.DiveModule.DiveRockBreakModel>().AsSingle();
             Container.Bind<Features.DiveModule.DiveRockRegistry>().AsSingle();
             Container.Bind<Features.DiveModule.FarRocks.DiveFarRockModel>().AsSingle();
+            Container.Bind<Features.DiveModule.FarRocks.DiveExtraRocksModel>().AsSingle();
             Container.Bind<Features.DiveModule.FarRocks.DiveFarRockWaker>().AsSingle();
             Container.Bind<Features.DiveModule.Ricochet.DiveLaserRicochet>().AsSingle();
             Container.Bind<Features.DiveModule.DiveCrystalCountModel>().AsSingle();

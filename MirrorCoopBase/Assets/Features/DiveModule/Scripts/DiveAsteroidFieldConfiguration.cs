@@ -247,6 +247,8 @@ namespace Features.DiveModule {
         [SerializeField, Min(0.01f)] private float _crystalBounceSettleSeconds = 0.4f;
         [Tooltip("How many times its own emission a crystal burns at on a beat and as it reaches the player.")]
         [SerializeField, Min(1f)] private float _crystalGlowPeak = 6f;
+        [Header("The debug window's \"A lot of rocks\" (DiveExtraRocks)")]
+        [SerializeField, Min(1)] private int _extraRocks = 10000;
         [Header("A crystal going into a player (DiveCrystalCollect)")]
         [Tooltip("Whether the player's whole body flashes at every crystal; the two numbers below are that flash.")]
         [SerializeField] private bool _isCollectFlashOn;
@@ -368,6 +370,7 @@ namespace Features.DiveModule {
         public float ShardOverlap => _shardOverlap;
         public float ShardPushApartSpeed => _shardPushApartSpeed;
         public float MaxShardShare => _maxShardShare;
+        public int ExtraRocks => _extraRocks;
         public int MostBreaksPerFrame => _mostBreaksPerFrame;
         public int PreparedRockFalls => _preparedRockFalls;
         public float RockReuseSeconds => _rockReuseSeconds;

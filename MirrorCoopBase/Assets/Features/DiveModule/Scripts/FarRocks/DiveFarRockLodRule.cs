@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+using Unity.Collections;
 using UnityEngine;
 
 namespace Features.DiveModule.FarRocks {
@@ -10,10 +10,11 @@ namespace Features.DiveModule.FarRocks {
         public static float ScreenShare(float verticalFieldOfView, float lodBias) =>
             lodBias / (2f * Mathf.Tan(verticalFieldOfView * 0.5f * Mathf.Deg2Rad));
 
-        // Each model shows while the rock is at least this high on the screen, the best model first.
-        public static int LodAt(float height, IReadOnlyList<float> leastHeights) {
-            for (int i = 0; i < leastHeights.Count; i++)
-                if (height >= leastHeights[i])
+        // Each model shows while the rock is at least this high on the screen, the best model first. The rock's own heights are
+        // the count from the first.
+        public static int LodAt(float height, in NativeArray<float> leastHeights, int first, int count) {
+            for (int i = 0; i < count; i++)
+                if (height >= leastHeights[first + i])
                     return i;
 
             return NOT_SEEN;

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Features.DiveModule.FarRocks {
@@ -35,6 +36,13 @@ namespace Features.DiveModule.FarRocks {
         // The rock is gone for good.
         public void ServerRemove(int slot) =>
             _farRocks.ServerRemove(slot);
+
+        // Many at once: a peer gets the whole list anew in parts, not a message for each.
+        public void ServerAdd(IReadOnlyList<DiveAsteroidPlacement> placements) =>
+            _farRocks.ServerFill(placements);
+
+        public void ServerRemove(IReadOnlyList<int> slots) =>
+            _farRocks.ServerRemove(slots);
 
         public void ServerStore(DiveAsteroidHealth rock) =>
             _farRocks.ServerStore(rock);

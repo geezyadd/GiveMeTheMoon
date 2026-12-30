@@ -6,6 +6,7 @@
         "Features.PlaneModule",
         "Features.StarTelevisionModule",
         "Features.RunLogModule",
+        "Features.PerformanceLogModule",
         "Features.RunSaveModule.Data",
         "Features.AbilityModule",
         "Features.AutoExposureModule",

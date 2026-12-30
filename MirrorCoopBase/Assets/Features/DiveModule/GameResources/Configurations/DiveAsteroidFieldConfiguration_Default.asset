@@ -177,6 +177,7 @@ MonoBehaviour:
   _crystalBouncesPerSecond: 3
   _crystalBounceSettleSeconds: 0.4
   _crystalGlowPeak: 6
+  _extraRocks: 10000
   _isCollectFlashOn: 0
   _collectFlashColor: {r: 0.6, g: 1.1, b: 0.05, a: 1}
   _collectFlashSeconds: 0.2

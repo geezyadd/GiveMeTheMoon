@@ -50,6 +50,50 @@ namespace Features.SettingsModule.Editor.Tests {
             }
         }
 
+        [Test]
+        public void EveryModelDetailOption_HasALodBias() {
+            foreach (SettingChoiceOption option in GetOptions(SettingKeys.MODEL_DETAIL)) {
+                Assert.That(_configuration.TryGetLodBias(option.Id, out float lodBias), Is.True, option.Id);
+                Assert.That(lodBias, Is.GreaterThan(0f), option.Id);
+            }
+        }
+
+        [Test]
+        public void EveryTextureQualityOption_HasASize() {
+            foreach (SettingChoiceOption option in GetOptions(SettingKeys.TEXTURE_QUALITY))
+                Assert.That(_configuration.TryGetSkippedTextureSizes(option.Id, out _), Is.True, option.Id);
+        }
+
+        [Test]
+        public void EveryAmbientOcclusionOption_HasARendererOfTheUrpAsset() {
+            var pipeline = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)QualitySettings.renderPipeline;
+            foreach (SettingChoiceOption option in GetOptions(SettingKeys.AMBIENT_OCCLUSION)) {
+                Assert.That(_configuration.TryGetAmbientOcclusionRenderer(option.Id, out int renderer), Is.True, option.Id);
+                Assert.That(renderer, Is.LessThan(pipeline.rendererDataList.Length), option.Id);
+                Assert.That(pipeline.rendererDataList[renderer], Is.Not.Null, option.Id);
+            }
+        }
+
+        [Test]
+        public void EveryGraphicsPreset_CanBeWritten_AndMatchesOnlyItself() {
+            Assert.That(_configuration.GraphicsPresets, Is.Not.Empty);
+            foreach (GraphicsPreset preset in _configuration.GraphicsPresets) {
+                SettingsModel model = CreateModel();
+                preset.WriteTo(model);
+                foreach (GraphicsPreset other in _configuration.GraphicsPresets)
+                    Assert.That(other.Matches(model), Is.EqualTo(other == preset), $"{preset.Label} / {other.Label}");
+            }
+        }
+
+        [Test]
+        public void TheDefaults_AreAGraphicsPreset() {
+            SettingsModel model = CreateModel();
+            Assert.That(_configuration.GraphicsPresets, Has.Some.Matches<GraphicsPreset>(preset => preset.Matches(model)));
+        }
+
+        private static SettingsModel CreateModel() =>
+            new(AddressableConfigurationLoader.Load<SettingsCatalog>(Address.Configurations.SettingsCatalog_Default));
+
         private System.Collections.Generic.IReadOnlyList<SettingChoiceOption> GetOptions(string key) =>
             ((ChoiceSettingDefinition)_model.GetDefinition(key)).Options;
     }

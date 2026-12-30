@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Features.DiveModule.FarRocks;
 using NUnit.Framework;
+using Unity.Collections;
 using UnityEngine;
 
 namespace Features.DiveModule.Editor.Tests {
@@ -54,8 +55,10 @@ namespace Features.DiveModule.Editor.Tests {
         [TestCase(0.5f, 0)]
         [TestCase(0.05f, 1)]
         [TestCase(0.001f, DiveFarRockLodRule.NOT_SEEN)]
-        public void Lod_IsTheBestModelTheHeightAllows(float height, int lod) =>
-            Assert.AreEqual(lod, DiveFarRockLodRule.LodAt(height, new[] { 0.1f, 0.01f }));
+        public void Lod_IsTheBestModelTheHeightAllows(float height, int lod) {
+            using var heights = new NativeArray<float>(new[] { 9f, 0.1f, 0.01f }, Allocator.Temp);
+            Assert.AreEqual(lod, DiveFarRockLodRule.LodAt(height, heights, 1, 2));
+        }
 
         private static DiveFarRock RockAt(Vector3 position) =>
             new(position, Quaternion.identity, 4f, 1, 0, 2);
