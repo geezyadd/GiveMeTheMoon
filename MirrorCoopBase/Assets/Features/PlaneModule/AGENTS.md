@@ -14,7 +14,7 @@ one is synced in `PlaneRide.Model`, so every peer builds the same. Bought upgrad
 |---|---|---|---|---|---|---|
 | Junk (`JunkPlane.prefab`, `PlaneJunkUpgrade`) | blueprint 1 | 150 | 30 / 40 | 60 | 45 | none |
 | Emerald (`EmeraldZeroPlane.prefab`, `PlaneEmeraldUpgrade`) | blueprint 2, after the junk one | 350 | 40 / 60 | 75 | 100 | as many as bought |
-| Space ship (`SpaceShip.prefab`, `PlaneSpaceShipUpgrade`) | blueprint 3, after the emerald one | 800 | 50 / 80 | 85 | armoured, wings do not wear | as many as bought |
+| Space ship (`SpaceShip.prefab`, `PlaneSpaceShipUpgrade`) | blueprint 3, after the emerald one | 800 | 50 / 80 | 130 (was 85; gathers it at 320 a second per second, was 160, eases at 3.5, was 2.5) | armoured, wings do not wear | as many as bought |
 
 - `JunkPlane` and `JunkPlaneWreck` are prefab variants of the emerald ones: rusty, patched materials (`JunkPlaneSurface`; the left wing and
   the rudder wear `JunkPlaneWing`, as if from another plane) and `EngineSmoke`, always on. A new material needs its pair in `Dissolve`.

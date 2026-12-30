@@ -166,10 +166,10 @@ MonoBehaviour:
     _flight:
       _speed: 50
       _acceleration: 80
-      _turnDegreesPerSecond: 85
-      _turnAcceleration: 160
+      _turnDegreesPerSecond: 250
+      _turnAcceleration: 320
       _turnChangePerSecond: 600
-      _turnEasePerSecond: 2.5
+      _turnEasePerSecond: 3.5
       _bankPerDegree: 1.2
       _maxBankDegrees: 55
       _bankPerSecond: 4
