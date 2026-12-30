@@ -72,7 +72,8 @@ namespace Features.PlaneModule.Yellow {
             }
 
             if (_plane.IsFlying == false && IsAnybodyNearShop() && IsIslandClear()
-                && YellowPlaneCallRule.IsNextDue(_offered, IsCartridgeOnIsland, _progress.Experience, _sectors.CartridgeExperience))
+                && YellowPlaneCallRule.IsNextDue(_offered, IsCartridgeOnIsland, _progress.Experience, _sectors.CartridgeExperience,
+                    _sectors.CrewFactor(_progress.Crew)))
                 ServerCallNext();
         }
 

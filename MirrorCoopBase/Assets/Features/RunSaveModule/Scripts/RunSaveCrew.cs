@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using Features.DioramaModule.Cartridge;
 using Features.DiveModule.Progress;
@@ -37,7 +36,6 @@ namespace Features.RunSaveModule {
             data.OpenTier = progress.OpenTier;
             data.Earned = progress.Earned;
             data.Experience = progress.Experience;
-            data.PlayerExperience = new Dictionary<string, int>(_progress.ServerExperienceByPlayer);
             data.Blueprints = progress.Blueprints;
             data.Crew = progress.Crew;
             for (int i = 0; i < _upgradesModel.Levels.Count; i++)
@@ -52,14 +50,11 @@ namespace Features.RunSaveModule {
             _progress.ServerSetState(new DiveProgressState {
                 OpenTier = data.OpenTier,
                 Earned = data.Earned,
-                Experience = data.Experience,
+                // In a save from when every player had their own, the crew's is all of theirs together.
+                Experience = data.PlayerExperience is { Count: > 0 } ? data.PlayerExperience.Values.Sum() : data.Experience,
                 Blueprints = data.Blueprints,
                 Crew = Mathf.Max(data.Crew, 1)
             });
-            // A save from when the crew shared its experience: everyone in it goes on from the whole.
-            _progress.ServerRestoreExperience(data.PlayerExperience is { Count: > 0 }
-                ? data.PlayerExperience
-                : data.Players.ToDictionary(player => player.Key, _ => data.Experience));
             for (int i = 0; i < _catalog.Upgrades.Count; i++)
                 if (data.CrewLevels.TryGetValue(_catalog.Upgrades[i].Id, out int level))
                     for (int raised = 0; raised < level; raised++)

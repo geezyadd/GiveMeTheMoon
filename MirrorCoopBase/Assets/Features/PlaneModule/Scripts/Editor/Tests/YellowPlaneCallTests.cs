@@ -18,11 +18,16 @@ namespace Features.PlaneModule.Editor.Tests {
         [TestCase(2, 900, true)]
         [TestCase(3, 100000, false)]
         public void ACartridgeComesAtItsExperience(int offered, int experience, bool isDue) =>
-            Assert.AreEqual(isDue, YellowPlaneCallRule.IsNextDue(offered, false, experience, Needed));
+            Assert.AreEqual(isDue, YellowPlaneCallRule.IsNextDue(offered, false, experience, Needed, 1f));
+
+        [TestCase(299, false)]
+        [TestCase(300, true)]
+        public void ABiggerCrewNeedsMoreForACartridge(int experience, bool isDue) =>
+            Assert.AreEqual(isDue, YellowPlaneCallRule.IsNextDue(0, false, experience, Needed, 3f));
 
         [Test]
         public void WhenOneIsStillOnTheIsland_ThenTheNextOneWaits() =>
-            Assert.IsFalse(YellowPlaneCallRule.IsNextDue(1, true, 100000, Needed));
+            Assert.IsFalse(YellowPlaneCallRule.IsNextDue(1, true, 100000, Needed, 1f));
 
         [Test]
         public void EveryCartridgeHasItsExperience() {
